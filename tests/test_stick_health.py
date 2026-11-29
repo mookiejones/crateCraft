@@ -402,8 +402,23 @@ class StickHealthTests(unittest.TestCase):
         marker.mkdir()
         self._audio("Music/a.mp3")
         report = stick_health.check_stick(marker, **_quiet())
-        self.assertEqual(Path(report.drive), self.stick)
+        self.assertEqual(Path(report.drive).resolve(), self.stick.resolve())
         self.assertFalse(report.missing_drive)
+
+    def test_dotdot_and_a_null_do_not_escape(self) -> None:
+        """``..`` is resolved, and a null byte is not opened.
+
+        Returns:
+            None.
+        """
+        self._audio("Music/one.mp3", b"kept")
+        nested = self.stick / "Music" / ".."
+        report = stick_health.check_stick(nested, **_quiet())
+        self.assertEqual(Path(report.drive).resolve(), self.stick.resolve())
+        self.assertEqual(report.status, "ok")
+        refused = stick_health.check_stick(str(self.stick) + "\x00", **_quiet())
+        self.assertTrue(refused.missing_drive)
+        self.assertEqual(stick_health.drive_kind(self.stick / "Music" / "one.mp3"), "file")
 
     def test_mount_list_skips_the_system_root(self) -> None:
         """A removable mount is listed. ``/`` is not.

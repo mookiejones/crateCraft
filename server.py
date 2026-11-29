@@ -3779,10 +3779,9 @@ class Handler(BaseHTTPRequestHandler):
         raw = query_text(query, "drive", "") or ""
         if not raw.strip():
             raise library.LibraryError("Choose a drive.", 400)
-        path = Path(raw)
-        if path.is_file():
+        if stick_health.drive_kind(raw) == "file":
             raise library.LibraryError(stick_health.CHOOSE_FOLDER, 400)
-        report = stick_health.check_stick(path)
+        report = stick_health.check_stick(raw)
         self.send_json(report.to_dict())
 
     def _serve_audio(self, raw_query: str, query: dict[str, list[str]], *, head: bool) -> None:

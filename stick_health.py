@@ -419,6 +419,81 @@ def _windows_drives() -> list[dict[str, object]]:
     return rows
 
 
+def normalized_drive(drive: Path | str) -> str | None:
+    """Resolve a drive path and keep it only when it stays under a filesystem root.
+
+    ``os.path.realpath`` and ``os.path.normpath`` collapse ``..`` and
+    shortcuts. The result is used only when it starts with that filesystem
+    root (``/`` on Unix, the drive prefix on Windows). A null byte is refused.
+
+    Args:
+        drive: A path from the command line or from ``drive=``.
+
+    Returns:
+        The normalized path, or None when it cannot be used.
+    """
+    text = os.fspath(drive)
+    if "\x00" in text or not text.strip():
+        return None
+    try:
+        path = os.path.normpath(os.path.realpath(text))
+    except (OSError, ValueError):
+        return None
+    if os.name == "nt":
+        base = os.path.splitdrive(path)[0] + "\\"
+    else:
+        base = os.path.abspath(os.sep)
+    if not base or not path.startswith(base):
+        return None
+    return path
+
+
+def accepted_drive(drive: Path | str) -> Path | None:
+    """Return the real directory a stick check may read.
+
+    A path whose last part is ``_Serato_`` uses the folder above it.
+    The result is a directory. A file and a missing path return None.
+
+    Args:
+        drive: A path from the command line or from ``drive=``.
+
+    Returns:
+        The directory to read, or None.
+    """
+    path = normalized_drive(drive)
+    if path is None:
+        return None
+    root = Path(path)
+    if root.name.casefold() == "_serato_" and root.parent != root:
+        parent = normalized_drive(root.parent)
+        if parent is None:
+            return None
+        root = Path(parent)
+    if not root.is_dir():
+        return None
+    return root
+
+
+def drive_kind(drive: Path | str) -> str:
+    """Classify a requested drive path without trusting it as a file name.
+
+    Args:
+        drive: A path from the command line or from ``drive=``.
+
+    Returns:
+        ``ok`` for a directory, ``file`` when the path is a file, and
+        ``missing`` otherwise.
+    """
+    path = normalized_drive(drive)
+    if path is None:
+        return "missing"
+    if os.path.isfile(path):
+        return "file"
+    if accepted_drive(drive) is None:
+        return "missing"
+    return "ok"
+
+
 def _default_read(path: Path, _attempt: int, size: int) -> bytes:
     """Read up to ``size`` bytes from the start of a file.
 
@@ -916,17 +991,15 @@ def check_stick(
         The report. The stick and the Serato library are not written.
         Read-back copies live in the temp directory and are deleted.
     """
-    raw = Path(drive)
-    text = str(raw)
-    name = raw.name or text
-    if raw.name.casefold() == "_serato_" and raw.parent != raw:
-        raw = raw.parent
-        text = str(raw)
-        name = raw.name or text
+    shown = normalized_drive(drive) or os.fspath(drive)
+    root = accepted_drive(drive)
     players = ONELIBRARY_PLAYERS
-    if not raw.is_dir():
+    if root is None:
+        name = shown
+        if "\x00" not in shown:
+            name = Path(shown).name or shown
         return StickReport(
-            drive=text,
+            drive=shown,
             name=name,
             missing_drive=True,
             status="unavailable",
@@ -950,28 +1023,30 @@ def check_stick(
         )
     read = reader or _default_read
     now = clock or time.monotonic
+    text = str(root)
+    name = root.name or text
     if filesystem is None:
-        filesystem = drive_check.detect_filesystem(raw)
+        filesystem = drive_check.detect_filesystem(root)
     elif filesystem == "":
         filesystem = None
-    free, total = _usage(raw, usage)
+    free, total = _usage(root, usage)
     part = _partition_map(
-        raw,
+        root,
         partition_map=partition_map,
         partition_blob=partition_blob,
         probe=probe_partition,
         mounts=mounts,
     )
-    backup = _time_machine(raw)
-    has_serato = _child_named(raw, ("_Serato_",)) is not None
+    backup = _time_machine(root)
+    has_serato = _child_named(root, ("_Serato_",)) is not None
     if backup:
         blocked = "time_machine"
     elif has_serato:
         blocked = "serato"
     else:
         blocked = "never"
-    coverage = _coverage(raw, read)
-    chosen = _pick_sample(_collect_audio(raw), sample_limit)
+    coverage = _coverage(root, read)
+    chosen = _pick_sample(_collect_audio(root), sample_limit)
     rows: list[SampleRow] = []
     cleaned = True
     for path in chosen:
