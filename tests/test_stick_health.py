@@ -120,10 +120,11 @@ class StickHealthTests(unittest.TestCase):
 
         opens: list[int] = []
         real_open = os.open
+        stick_real = os.path.normcase(os.path.realpath(self.stick))
 
         def spy_open(path: object, flags: int, *args: object) -> int:
-            text = os.fspath(path)  # type: ignore[arg-type]
-            if str(self.stick) in str(text):
+            text = os.path.normcase(os.path.realpath(os.fspath(path)))  # type: ignore[arg-type]
+            if text == stick_real or text.startswith(stick_real + os.sep):
                 opens.append(flags)
                 self.assertEqual(flags & os.O_ACCMODE, os.O_RDONLY)
             return real_open(path, flags, *args)  # type: ignore[arg-type]
