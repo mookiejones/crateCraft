@@ -126,7 +126,8 @@ class StickHealthTests(unittest.TestCase):
             text = os.path.normcase(os.path.realpath(os.fspath(path)))  # type: ignore[arg-type]
             if text == stick_real or text.startswith(stick_real + os.sep):
                 opens.append(flags)
-                self.assertEqual(flags & os.O_ACCMODE, os.O_RDONLY)
+                accmode = getattr(os, "O_ACCMODE", os.O_RDONLY | os.O_WRONLY | os.O_RDWR)
+                self.assertEqual(flags & accmode, os.O_RDONLY)
             return real_open(path, flags, *args)  # type: ignore[arg-type]
 
         with patch("stick_health.tempfile.mkstemp", spy_mkstemp), patch("stick_health.os.open", spy_open):
