@@ -71,7 +71,7 @@ The list under that line names each problem. Fix it on the laptop. The check doe
 5. Click **Back up**. Each file is hash-checked. A failed verify is shown and the stick is not marked backed up.
 6. The line remembers **Last backed up to … on …** for that stick.
 
-Dest cannot be the source stick, the same disk as the stick, a `_Serato_` folder, or the Serato library. A later run skips a file only when the size and the SHA-256 match. On a FAT or exFAT stick, a clock difference of up to 2 seconds still counts as the same file when the hash matches. Different bytes are copied again.
+Dest cannot be the source stick, the same disk as the stick, a `_Serato_` folder, or the Serato library. A later run skips a file only when the size and the SHA-256 match. On a FAT or exFAT stick, a clock difference of up to 2 seconds still counts as the same file when the hash matches. Different bytes are copied again. A name that is the same letters, with the accents composed or split, counts as that same file, and a changed file replaces the copy already there. If a folder cannot be read, the line says so and the stick is not marked backed up.
 
 ## Copy smart crates to the drive
 

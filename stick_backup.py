@@ -6,11 +6,14 @@ user-chosen folder, drive, or mounted disk image. The source stick is
 never written. Dest cannot be the source, the same physical disk as the
 source, ``_Serato_``, or the live Serato library. Each copied file is
 hash-checked. A stick is marked backed up only when every intended file
-verified. Incremental compare uses NFC path keys. A same-size file
-is skipped only when SHA-256 matches. On FAT and exFAT the 2-second mtime
-window applies only after that hash match, so a changed same-size file is
-copied again. A stick database older than the newest track is warned about
-before backup and again after a verified copy.
+verified and every folder could be listed. Incremental compare uses NFC
+path keys, so a destination file stored under the other Unicode spelling
+is the same file and is not copied twice. A same-size file is skipped
+only when SHA-256 matches. On FAT and exFAT the 2-second mtime window
+applies only after that hash match, so a changed same-size file is copied
+again onto the spelling that is already there. A stick database older
+than the newest track is warned about before backup and again after a
+verified copy. An unreadable folder is warned about and is not a success.
 
 ``python3 stick_backup.py SOURCE DEST`` prints the preview as JSON.
 ``--copy`` writes after confirm.
@@ -55,6 +58,10 @@ STALE_DB = (
     "This stick's Serato database is older than tracks on the stick. "
     "Tracks may be missing in Serato even though the files are there."
 )
+UNREADABLE = "Some files could not be read. The stick was not marked backed up."
+WARN_STALE = "stale"
+WARN_UNREADABLE = "unreadable"
+_SKIP_SERATO = frozenset({"_serato_"})
 
 
 def _normalized(path: Path) -> Path:
@@ -391,6 +398,56 @@ def _refuse_dest(dest: Path, source: Path) -> None:
         raise LibraryError(DEST_SAME_DISK)
 
 
+def _warning_fields(stale: str | None, unreadable: bool) -> dict[str, object]:
+    """English warning text and stable codes for the page to translate.
+
+    Args:
+        stale: Stale-database sentence, or None.
+        unreadable: True when a directory could not be listed.
+
+    Returns:
+        ``warning`` (None when both are quiet) and ``warning_codes``.
+    """
+    sentences: list[str] = []
+    codes: list[str] = []
+    if stale:
+        sentences.append(stale)
+        codes.append(WARN_STALE)
+    if unreadable:
+        sentences.append(UNREADABLE)
+        codes.append(WARN_UNREADABLE)
+    warning: str | None = " ".join(sentences) if sentences else None
+    return {"warning": warning, "warning_codes": codes}
+
+
+def _stale_from_music(source: Path, music: Sequence[tuple[str, Path]]) -> str | None:
+    """Warn when ``database V2`` is older than the listed music files.
+
+    Args:
+        source: Stick root.
+        music: Non-``_Serato_`` files already listed from that stick.
+
+    Returns:
+        Warning sentence, or None when the database is not older.
+    """
+    database = source / "_Serato_" / "database V2"
+    db_mtime = _mtime(database)
+    if db_mtime is None:
+        return None
+    newest: float | None = None
+    for _rel, path in music:
+        stamp = _mtime(path)
+        if stamp is None:
+            continue
+        if newest is None or stamp > newest:
+            newest = stamp
+    if newest is None:
+        return None
+    if db_mtime + MTIME_TOLERANCE < newest:
+        return STALE_DB
+    return None
+
+
 def stale_database_warning(source: Path) -> str | None:
     """Warn when ``database V2`` is older than tracks on the stick.
 
@@ -400,56 +457,55 @@ def stale_database_warning(source: Path) -> str | None:
     Returns:
         Warning sentence, or None when the check is fine or unavailable.
     """
-    database = source / "_Serato_" / "database V2"
-    db_mtime = _mtime(database)
-    if db_mtime is None:
-        return None
-    newest = _newest_track_mtime(source)
-    if newest is None:
-        return None
-    if db_mtime + MTIME_TOLERANCE < newest:
-        return STALE_DB
-    return None
+    music, _unreadable = _walk_files(source, skip_names=_SKIP_SERATO)
+    return _stale_from_music(source, music)
 
 
-def _newest_track_mtime(source: Path) -> float | None:
-    """Newest mtime of a non-``_Serato_`` file on the stick."""
-    newest: float | None = None
-    for _rel, path in _iter_music_files(source):
-        stamp = _mtime(path)
-        if stamp is None:
-            continue
-        if newest is None or stamp > newest:
-            newest = stamp
-    return newest
+def _walk_files(
+    root: Path, *, skip_names: frozenset[str]
+) -> tuple[list[tuple[str, Path]], bool]:
+    """List regular files under ``root`` without following links.
 
+    ``skip_names`` are case-folded directory names that are not entered.
+    A directory that cannot be listed sets the unreadable flag. The walk
+    then continues with the folders it can still read. Nothing is written.
 
-def _iter_music_files(source: Path) -> list[tuple[str, Path]]:
-    """List music (non-``_Serato_``) files under the stick root."""
+    Args:
+        root: Directory to list.
+        skip_names: Case-folded directory names to leave out.
+
+    Returns:
+        Relative POSIX paths, and True when any directory could not be listed.
+    """
     found: list[tuple[str, Path]] = []
-    source_root = str(source)
+    unreadable = False
+    root_text = str(root)
+    try:
+        if root.is_symlink() or not root.is_dir():
+            return found, False
+    except OSError:
+        return found, True
 
-    def onerror(error: OSError) -> None:
-        raise error
+    def onerror(_error: OSError) -> None:
+        nonlocal unreadable
+        unreadable = True
 
     try:
         for dirpath, dirnames, filenames in os.walk(
-            source_root, followlinks=False, onerror=onerror
+            root_text, followlinks=False, onerror=onerror
         ):
-            # Stay inside the opened stick; skip anything that escaped.
+            # Stay inside the opened folder; skip anything that escaped.
             if not (
-                dirpath == source_root
-                or dirpath.startswith(source_root + os.sep)
+                dirpath == root_text or dirpath.startswith(root_text + os.sep)
             ):
                 dirnames[:] = []
                 continue
-            current = Path(dirpath)
             kept: list[str] = []
             for name in dirnames:
-                if name.casefold() == "_serato_" or name in (".", ".."):
+                if name in (".", "..") or name.casefold() in skip_names:
                     continue
                 child = os.path.join(dirpath, name)
-                if not child.startswith(source_root + os.sep):
+                if not child.startswith(root_text + os.sep):
                     continue
                 if os.path.islink(child):
                     continue
@@ -459,30 +515,39 @@ def _iter_music_files(source: Path) -> list[tuple[str, Path]]:
                 if name in (".", "..") or "\x00" in name:
                     continue
                 joined = os.path.join(dirpath, name)
-                if not joined.startswith(source_root + os.sep):
+                if not joined.startswith(root_text + os.sep):
                     continue
                 path = Path(joined)
                 if path.is_symlink() or not path.is_file():
                     continue
                 try:
-                    rel = path.relative_to(source).as_posix()
+                    rel = path.relative_to(root).as_posix()
                 except ValueError:
                     continue
                 found.append((rel, path))
     except OSError:
-        return found
-    return found
+        unreadable = True
+    return found, unreadable
 
 
-def _iter_serato_files(source: Path) -> list[tuple[str, Path]]:
-    """List ``_Serato_`` files a stick backup copies."""
+def _iter_serato_files(source: Path) -> tuple[list[tuple[str, Path]], bool]:
+    """List ``_Serato_`` files a stick backup copies.
+
+    Returns:
+        Relative paths from the stick root, and True when a folder in
+        ``_Serato_`` could not be listed.
+    """
     import snapshots
 
     root = source / "_Serato_"
     root_text = str(root)
     items: list[tuple[str, Path]] = []
     try:
-        for rel, path in snapshots.iter_backup_files(root):
+        listed = snapshots.iter_backup_files(root)
+    except OSError:
+        return items, True
+    try:
+        for rel, path in listed:
             if _unsafe_rel_parts(Path(rel).parts):
                 continue
             text = str(path)
@@ -492,8 +557,51 @@ def _iter_serato_files(source: Path) -> list[tuple[str, Path]]:
                 continue
             items.append((f"_Serato_/{rel}", path))
     except OSError:
-        return items
-    return items
+        return items, True
+    return items, False
+
+
+def _index_dest(
+    files: Sequence[tuple[str, Path]],
+) -> dict[str, list[tuple[str, Path]]]:
+    """Map an NFC relative key to the dest files that share it.
+
+    Args:
+        files: Relative path and file under the backup folder.
+
+    Returns:
+        Key to the spellings found, in listing order.
+    """
+    index: dict[str, list[tuple[str, Path]]] = {}
+    for rel, path in files:
+        key = rel_key(rel)
+        if not key:
+            continue
+        index.setdefault(key, []).append((rel, path))
+    return index
+
+
+def _existing_dest(
+    index: Mapping[str, list[tuple[str, Path]]], key: str, rel: str
+) -> Path | None:
+    """Return the dest file for this key, preferring the source spelling.
+
+    Args:
+        index: Dest files grouped by :func:`rel_key`.
+        key: NFC key for the source file.
+        rel: Source relative path.
+
+    Returns:
+        The dest path to compare or replace, or None when this key is new.
+    """
+    rows = index.get(key)
+    if not rows:
+        return None
+    exact = rel.replace("\\", "/")
+    for stored, path in rows:
+        if stored == exact:
+            return path
+    return rows[0][1]
 
 
 def _row(rel: str, source: Path, dest: Path) -> dict[str, object]:
@@ -507,21 +615,38 @@ def _row(rel: str, source: Path, dest: Path) -> dict[str, object]:
 
 
 def _scan(source: Path, dest: Path) -> dict[str, object]:
-    """Classify stick files against dest. Does not write."""
+    """Classify stick files against dest. Does not write.
+
+    A dest file whose relative path is the other Unicode spelling of the
+    source path is the same file. When the bytes differ it is replaced in
+    place, so a second spelling is not added.
+    """
     import drive_check
 
     fat = fat_family(drive_check.detect_filesystem(source))
+    music, music_bad = _walk_files(source, skip_names=_SKIP_SERATO)
+    serato, serato_bad = _iter_serato_files(source)
+    if dest.is_dir():
+        dest_files, dest_bad = _walk_files(dest, skip_names=frozenset())
+    else:
+        dest_files, dest_bad = [], False
+    index = _index_dest(dest_files)
+    unreadable = music_bad or serato_bad or dest_bad
     copy: list[dict[str, object]] = []
     mismatch: list[dict[str, object]] = []
     skip_count = 0
     seen: set[str] = set()
-    for rel, path in _iter_music_files(source) + _iter_serato_files(source):
+    for rel, path in music + serato:
         key = rel_key(rel)
         if not key or key in seen:
             continue
         seen.add(key)
-        dest_path = _dest_for(dest, rel)
+        existing = _existing_dest(index, key, rel)
+        if existing is not None and not _under_base(dest, existing):
+            existing = None
+        dest_path = existing if existing is not None else _dest_for(dest, rel)
         if dest_path is None:
+            mismatch.append(_row(rel, path, dest))
             continue
         item = _row(rel, path, dest_path)
         if not _is_file(path):
@@ -530,14 +655,9 @@ def _scan(source: Path, dest: Path) -> dict[str, object]:
         if _is_file(dest_path) and files_match(path, dest_path, fat=fat):
             skip_count += 1
             continue
-        if _is_file(dest_path):
-            # Dest exists but does not match — needs a fresh copy.
-            copy.append(item)
-        else:
-            copy.append(item)
-    warning = stale_database_warning(source)
+        copy.append(item)
     remembered = last_backup(source)
-    return {
+    body: dict[str, object] = {
         "source": str(source),
         "dest": str(dest),
         "copy": copy,
@@ -545,10 +665,12 @@ def _scan(source: Path, dest: Path) -> dict[str, object]:
         "skip_count": skip_count,
         "mismatch": mismatch,
         "mismatch_count": len(mismatch),
-        "warning": warning,
+        "unreadable": unreadable,
         "last_backup": remembered,
         "fat_tolerance": fat,
     }
+    body.update(_warning_fields(_stale_from_music(source, music), unreadable))
+    return body
 
 
 def _cap_lists(report: dict[str, object]) -> dict[str, object]:
@@ -570,6 +692,7 @@ def _plan(
 ) -> dict[str, object]:
     """Public JSON from a scan."""
     body = _cap_lists(dict(report))
+    body.pop("unreadable", None)
     body["preview"] = not written
     body["written"] = written
     body["copied"] = copied
@@ -586,24 +709,29 @@ def status(source: object) -> dict[str, object]:
         source: Stick root with ``_Serato_``.
 
     Returns:
-        Report with ``last_backup`` and optional ``warning``.
+        Report with ``last_backup``, ``warning``, and ``warning_codes``.
     """
     stick = _open_source(source)
     remembered = last_backup(stick)
     dest = None
     if isinstance(remembered, dict) and isinstance(remembered.get("dest"), str):
         dest = remembered["dest"]
-    return {
+    music, music_bad = _walk_files(stick, skip_names=_SKIP_SERATO)
+    _serato, serato_bad = _iter_serato_files(stick)
+    body: dict[str, object] = {
         "preview": True,
         "written": False,
         "source": str(stick),
         "dest": dest,
-        "warning": stale_database_warning(stick),
         "last_backup": remembered,
         "copy_count": 0,
         "skip_count": 0,
         "mismatch_count": 0,
     }
+    body.update(
+        _warning_fields(_stale_from_music(stick, music), music_bad or serato_bad)
+    )
+    return body
 
 
 def preview(source: object, dest: object) -> dict[str, object]:
@@ -653,7 +781,8 @@ def copy_files(source: object, dest: object) -> dict[str, object]:
     """Copy stick files onto dest and verify. Never writes the stick.
 
     Dest is created when missing. A stick is marked backed up only when
-    every planned file verified and there are no mismatches.
+    every planned file verified, there are no mismatches, and every folder
+    could be listed. The source stick is only read.
 
     Args:
         source: Stick root.
@@ -708,10 +837,33 @@ def copy_files(source: object, dest: object) -> dict[str, object]:
     after["mismatch_count"] = len(mismatch)
     after["copy"] = remaining
     after["copy_count"] = len(remaining)
+    if scan.get("unreadable") is True or after.get("unreadable") is True:
+        # A listing error on either pass stays visible. The second scan can
+        # miss it when the folder is readable again, and the stick is still
+        # not marked backed up.
+        raw_codes = after.get("warning_codes")
+        codes = (
+            [item for item in raw_codes if isinstance(item, str)]
+            if isinstance(raw_codes, list)
+            else []
+        )
+        if WARN_UNREADABLE not in codes:
+            codes.append(WARN_UNREADABLE)
+        after["warning_codes"] = codes
+        current = after.get("warning")
+        text = current if isinstance(current, str) else ""
+        if UNREADABLE not in text:
+            after["warning"] = f"{text} {UNREADABLE}".strip()
     verified = (
-        len(mismatch) == 0
+        scan.get("unreadable") is not True
+        and after.get("unreadable") is not True
+        and len(mismatch) == 0
         and int(after.get("copy_count") or 0) == 0
-        and (copied > 0 or int(scan.get("skip_count") or 0) > 0 or int(after.get("skip_count") or 0) > 0)
+        and (
+            copied > 0
+            or int(scan.get("skip_count") or 0) > 0
+            or int(after.get("skip_count") or 0) > 0
+        )
     )
     if verified:
         remember_backup(stick, path)
