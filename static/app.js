@@ -14975,7 +14975,9 @@ Error generating stack: ` + x.message + `
         "stickBackup.last": "Last backed up to {dest} on {date}.",
         "stickBackup.never": "Not backed up yet.",
         "stickBackup.preview": "Preview",
+        "stickBackup.stale": "This stick's Serato database is older than tracks on the stick. Tracks may be missing in Serato even though the files are there.",
         "stickBackup.status": "{copy} to copy, {skip} already match, {mismatch} do not match.",
+        "stickBackup.unreadable": "Some files could not be read. The stick was not marked backed up.",
         "stickBackup.verified": "Backup verified.",
         "stickBackup.warning": "{warning}",
         "tooltip.historyRescueCompare": "Show a per-session diff. Nothing is written.",
@@ -17943,7 +17945,9 @@ Error generating stack: ` + x.message + `
         "stickBackup.last": "Última copia en {dest} el {date}.",
         "stickBackup.never": "Aún no se ha copiado.",
         "stickBackup.preview": "Vista previa",
+        "stickBackup.stale": "La base de datos de Serato de este stick es más antigua que las pistas del stick. Puede que falten pistas en Serato aunque los archivos estén ahí.",
         "stickBackup.status": "{copy} por copiar, {skip} ya coinciden, {mismatch} no coinciden.",
+        "stickBackup.unreadable": "Algunos archivos no se pudieron leer. El stick no se marcó como copiado.",
         "stickBackup.verified": "Copia verificada.",
         "stickBackup.warning": "{warning}",
         "tooltip.historyRescueCompare": "Muestra un diff por sesión. No se escribe nada.",
@@ -90887,6 +90891,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // src/lib/gig/stick-backup-view.ts
+  function stickBackupWarningText(report) {
+    let codes = report.warning_codes;
+    if (Array.isArray(codes)) {
+      let lines = [];
+      for (let code of codes) {
+        if (typeof code != "string") continue;
+        let key = WARNING_KEYS[code];
+        key && lines.push(t(key));
+      }
+      if (lines.length > 0) return lines.join(" ");
+    }
+    return typeof report.warning == "string" ? report.warning : "";
+  }
   function hasStickBackupDest(dest) {
     return dest.trim().length > 0;
   }
@@ -90899,7 +90916,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         skip: Number(report.skip_count) || 0,
         mismatch: Number(report.mismatch_count) || 0
       })
-    ), typeof report.warning == "string" && report.warning && parts.push(report.warning);
+    );
+    let warning = stickBackupWarningText(report);
+    warning && parts.push(warning);
     let last = report.last_backup;
     return last && typeof last.dest == "string" && typeof last.at == "string" && parts.push(
       t("stickBackup.last", {
@@ -90908,10 +90927,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       })
     ), parts.join(" ");
   }
-  var init_stick_backup_view = __esm({
+  var WARNING_KEYS, init_stick_backup_view = __esm({
     "src/lib/gig/stick-backup-view.ts"() {
       "use strict";
       init_i18n();
+      WARNING_KEYS = {
+        stale: "stickBackup.stale",
+        unreadable: "stickBackup.unreadable"
+      };
     }
   });
 
