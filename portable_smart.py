@@ -840,7 +840,7 @@ def _encode_rules(parsed: Mapping[str, object] | None) -> bytes | None:
     conjunction = parsed.get("conjunction")
     if conjunction not in {"AND", "OR"}:
         return None
-    live = parsed.get("live_updates", True)
+    live = parsed.get("live_updates", False)
     if not isinstance(live, bool):
         return None
     chunks: list[bytes] = []
@@ -1003,7 +1003,7 @@ def _blob(space: str, item: Mapping[str, object]) -> dict[str, object]:
     return {
         "spaces": [space],
         "conjunction": conjunction if conjunction in {"AND", "OR"} else "AND",
-        "live_updates": True if not isinstance(live, bool) else live,
+        "live_updates": False if not isinstance(live, bool) else live,
         "rules": leaves,
     }
 
@@ -1043,7 +1043,7 @@ def _rule_key(blob: Mapping[str, object]) -> tuple[object, ...]:
     spaces = blob.get("spaces")
     return (
         blob.get("conjunction"),
-        blob.get("live_updates", True),
+        blob.get("live_updates", False),
         tuple(spaces) if isinstance(spaces, list) else (),
         _json_rules(blob.get("rules")),
     )

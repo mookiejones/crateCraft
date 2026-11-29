@@ -40,6 +40,7 @@ RAIL_KEYS = (
     "view.audio",
     "view.gain",
     "view.broken",
+    "view.live",
     "view.streams",
     "view.snapshots",
     "view.group.gig",
@@ -313,6 +314,7 @@ class DesktopMenuTests(unittest.TestCase):
                     catalog["view.audio"],
                     catalog["view.gain"],
                     catalog["view.broken"],
+                    catalog["view.live"],
                     catalog["view.streams"],
                 ],
             )

@@ -378,7 +378,20 @@ describe("preset dialog", () => {
     await previewPreset();
     expect(el("preset-intro").dataset.i18n).toBe("presets.introNative");
     expect(el("preset-intro").textContent).toMatch(/live smart crate/);
+    expect(el("preset-live-label").hidden).toBe(false);
+    expect((el("preset-live") as HTMLInputElement).checked).toBe(false);
     expect(el("preset-create").disabled).toBe(false);
+  });
+
+  it("sends Live Update only when that box is checked on a live crate", async () => {
+    choose("bpm");
+    el("preset-bpm").value = "120";
+    answer({ body: { count: 4, native: true } });
+    await previewPreset();
+    (el("preset-live") as HTMLInputElement).checked = true;
+    answer({ body: { id: 9, name: "BPM 120 ±3", added: 4, native: true } });
+    await createPreset();
+    expect(calls[1]?.body.preset).toMatchObject({ kind: "bpm", live_updates: true });
   });
 
   it("keeps the copy-crate intro when a crate limit is on", async () => {

@@ -91,6 +91,7 @@ describe("parseHash", () => {
       "audio",
       "gain",
       "broken",
+      "live",
       "streams",
       "snapshots",
       "gig",

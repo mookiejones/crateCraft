@@ -84,6 +84,8 @@ export interface ElementIds {
   "preset-rule-list": HTMLDivElement;
   "preset-add-rule": HTMLButtonElement;
   "preset-add-group": HTMLButtonElement;
+  "preset-live": HTMLInputElement;
+  "preset-live-label": HTMLLabelElement;
   "preset-scope": HTMLInputElement;
   "preset-scope-label": HTMLLabelElement;
   "preset-scope-text": HTMLSpanElement;
@@ -267,6 +269,16 @@ export interface ElementIds {
   "broken-status": HTMLParagraphElement;
   "broken-report": HTMLDivElement;
   "broken-heading": HTMLHeadingElement;
+  "live-panel": HTMLElement;
+  "live-scope": HTMLParagraphElement;
+  "live-hint": HTMLParagraphElement;
+  "live-refresh": HTMLButtonElement;
+  "live-off": HTMLButtonElement;
+  "live-on": HTMLButtonElement;
+  "live-undo": HTMLButtonElement;
+  "live-status": HTMLParagraphElement;
+  "live-report": HTMLDivElement;
+  "live-heading": HTMLHeadingElement;
   "streams-panel": HTMLElement;
   "streams-scope": HTMLParagraphElement;
   "streams-hint": HTMLParagraphElement;

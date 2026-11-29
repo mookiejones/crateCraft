@@ -37,7 +37,7 @@ Quit Serato DJ Pro before **New**, **Rename**, **Color**, or **Delete**. When Se
 | **Rename** | Type **Rename crate**. The tracks stay. |
 | **Color** | Type one of `none`, `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink`. |
 | **Delete** | Confirm in the dialog. Nested crates go too. The tracks stay in the library. |
-| **Preset** | Choose Mixes with a key, BPM range, Not played lately, or Custom rules. Preview, then Create crate. When the rules fit, this is a live smart crate. Mixed AND/OR, play history, and a crate limit stay a copy crate whose name ends in ⟳. |
+| **Preset** | Choose Mixes with a key, BPM range, Not played lately, or Custom rules. Preview, then Create crate. When the rules fit, this is a live smart crate with Live Update off. Check **Live Update** when Serato should re-check it. Mixed AND/OR, play history, and a crate limit stay a copy crate whose name ends in ⟳. |
 | **Tree** | Choose BPM bands, Keys, Genres, or Genre families. Preview, then Create tree. Empty subcrates are not made. Optional **Only tracks in** limits to the selected crate. |
 | **Sync folder** | Type a folder path. Preview, then confirm. Library tracks whose files sit in that folder are added. Files that are not in the library stay skipped. Optional subcrates map each subfolder to a child crate. Optional full remove takes out members whose files left that crate's folder. |
 | **Local copy** | Preview, then **Make local copy**. The new crate holds only the local tracks. Streaming tracks stay in the original. The copy sits under `_crateCraft generated` / `Local copies`. A crate that is already local, all streaming, or already a generated copy is not written. |

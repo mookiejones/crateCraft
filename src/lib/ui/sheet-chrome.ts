@@ -28,6 +28,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   audio: "view.audio",
   gain: "view.gain",
   broken: "view.broken",
+  live: "view.live",
   streams: "view.streams",
   snapshots: "view.snapshots",
   gig: "view.gig",

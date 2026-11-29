@@ -1,8 +1,9 @@
 """DJ presets: live Serato smart crates when the flat model fits, else ``⟳`` (#26).
 
 Unscoped ``harmonic`` and ``bpm``, and a flattenable custom ``rules`` tree,
-write a type-2 smart crate with a ``.scrate`` filename. Serato live-updates
-those. Crate scope, ``unplayed``, mixed nested AND/OR, and crate-tree kinds
+write a type-2 smart crate with a ``.scrate`` filename. Live Update is off
+unless the request sets ``live_updates`` true for that crate. Crate scope,
+``unplayed``, mixed nested AND/OR, and crate-tree kinds
 stay a normal crate whose name ends in ``⟳``, remembered in
 ``preset-crates.json`` beside ``settings.json`` (never in the Serato folder).
 
@@ -487,7 +488,7 @@ def preview(space: str, preset: object) -> dict[str, object]:
         LibraryError: If the preset is invalid or the library is missing.
     """
     clean = normalize(preset)
-    blob = smart_rules.to_native(clean, space)
+    blob = smart_rules.to_native(clean, space, _live_choice(preset))
     native = blob is not None
     with closing(library.read_conn()) as conn:
         ids = smart_rules.asset_ids(conn, space, blob) if blob is not None else matching_ids(conn, space, clean)
@@ -598,15 +599,33 @@ def _expect_smart(write: object, crate_id: int, blob: Mapping[str, object]) -> N
     write.check(check)  # type: ignore[attr-defined]
 
 
-def create(space: str, preset: object, parent: int | None = None, name: str = "") -> dict[str, object]:
-    """Save a preset as a live smart crate when it fits, else a ``⟳`` crate.
+def _live_choice(preset: object) -> bool:
+    """Return whether this preset asked for Live Update.
+
+    Args:
+        preset: Preset JSON. A missing flag, and any value that is not
+            ``True``, is off. The flag is not invented.
+
+    Returns:
+        True only when the preset object sets ``live_updates`` to true.
+    """
+    if not isinstance(preset, Mapping):
+        return False
+    return preset.get("live_updates") is True
+
+
+def create(space: str, preset: object, parent: int | None = None, name: str = "", live_updates: bool | None = None) -> dict[str, object]:
+    """Save a preset as a smart crate when it fits, else a ``⟳`` crate.
 
     Args:
         space: Space name.
-        preset: Preset JSON.
+        preset: Preset JSON. ``live_updates`` true on that object turns
+            Live Update on for this crate. Anything else leaves it off.
         parent: Parent crate id, or None for the top level.
         name: Crate name. Empty uses :func:`default_name`. ``⟳`` is added
             on a refreshable copy when the name does not already end in it.
+        live_updates: Explicit choice. None uses the preset's
+            ``live_updates`` field, which defaults to off.
 
     Returns:
         ``id``, ``name``, ``added``, ``preset``, ``native``, ``updated``,
@@ -619,7 +638,8 @@ def create(space: str, preset: object, parent: int | None = None, name: str = ""
     import safe_write
 
     clean = normalize(preset)
-    blob = smart_rules.to_native(clean, space)
+    chosen = _live_choice(preset) if live_updates is None else live_updates
+    blob = smart_rules.to_native(clean, space, chosen)
     native = blob is not None
     label = (name or "").strip() or default_name(clean, native=native)
     if not native and not label.endswith(SUFFIX.strip()):
@@ -971,7 +991,9 @@ def action(payload: Mapping[str, object]) -> dict[str, object]:
     Args:
         payload: ``action`` is ``preview``, ``create``, ``refresh``,
             ``refresh_all``, or ``list``. ``preview`` and ``create`` take ``space`` and ``preset``;
-            ``create`` also takes ``parent`` and ``name``. ``refresh`` takes ``id``.
+            ``create`` also takes ``parent`` and ``name``. ``live_updates``
+            true on the preset turns Live Update on for that crate. A missing
+            flag stays off. ``refresh`` takes ``id``.
 
     Returns:
         That action's result.
