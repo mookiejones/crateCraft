@@ -134,6 +134,7 @@ export interface ElementIds {
   "gig-refresh": HTMLButtonElement;
   "gig-target": HTMLSelectElement;
   "tonight-build": HTMLButtonElement;
+  "tonight-undo": HTMLButtonElement;
   "portable-panel": HTMLElement;
   "portable-drive": HTMLSelectElement;
   "portable-check": HTMLButtonElement;

@@ -2578,7 +2578,7 @@ class Handler(BaseHTTPRequestHandler):
                             and (
                                 payload.get("action") == "preview"
                                 or (
-                                    payload.get("action") == "create"
+                                    payload.get("action") in ("create", "undo")
                                     and payload.get("confirm") is not True
                                 )
                             )

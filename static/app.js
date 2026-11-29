@@ -12698,6 +12698,8 @@ Error generating stack: ` + x.message + `
         "error.tree_bad_genres": "Choose at least 1 track per genre and up to 100 genres.",
         "error.tree_empty": "No tracks fit that crate tree.",
         "error.tonight_empty": "No tracks fit tonight crates.",
+        "error.tonight_undo_missing": "There is no tonight-crates snapshot to undo.",
+        "error.tonight_undo_stale": "The library changed since tonight crates were built.",
         "error.tree_unknown": "That crate tree is not available.",
         "error.undo_needs_confirm": "Confirm undo before it is saved.",
         "error.upload_too_large": "That upload is too large.",
@@ -12902,6 +12904,11 @@ Error generating stack: ` + x.message + `
         "gig.tonightConfirm": "Create {count} crates under {folder} / {tonight}? Re-running replaces only that Tonight folder. Quit Serato first.",
         "gig.tonightEmpty": "No tracks fit tonight crates.",
         "gig.tonightWritten": "Tonight crates ready under {folder} / {tonight} ({count} crates).",
+        "gig.tonightUndo": "Undo tonight crates",
+        "gig.tonightUndoConfirm": "Put the library back to before these Tonight crates? This is refused if anything else changed since that write. Quit Serato first.",
+        "gig.tonightUndoNone": "There is no tonight-crates snapshot to undo.",
+        "gig.tonightUndone": "Tonight crates were undone.",
+        "gig.tonightUndoing": "Undoing tonight crates…",
         "gig.updateSafety": "Safe to update?",
         "gig.updateYes": "Yes. This Serato, this system, and the connected hardware are cleared.",
         "gig.updateNotCleared": "Not cleared. Do not update before the gig.",
@@ -13424,6 +13431,8 @@ Error generating stack: ` + x.message + `
         "operations.action.restore": "Restore",
         "operations.action.restoreRecover": "Recover restore",
         "operations.action.saveTrack": "Save track",
+        "operations.action.tonightCrates": "Tonight crates",
+        "operations.action.tonightUndo": "Undo tonight crates",
         "operations.actionOther": "Library edit",
         "operations.beforeOnly": "Before {before}.",
         "operations.empty": "No checked edits yet. Each library edit and each restore is listed here after it is checked.",
@@ -14254,6 +14263,7 @@ Error generating stack: ` + x.message + `
         "tooltip.gigShowAll": "Show every item in this list.",
         "tooltip.gigTarget": "Choose the player for this gig. A library of 10,000 tracks or more warns only for the XDJ-1000MK2. Nothing is written.",
         "tooltip.gigTonight": "Build Newest adds, Most played, and by-decade crates under _crateCraft generated / Tonight. Re-run replaces only that Tonight folder. Quit Serato first.",
+        "tooltip.gigTonightUndo": "Put the library back to the snapshot saved before the last Tonight crates write, and only when nothing else has changed since. Quit Serato first.",
         "tooltip.gigUpdateDownloads": "Open Serato's download page. crateCraft does not download or install Serato.",
         "tooltip.gigUpdateSupport": "Open Serato's note on macOS 27 and Serato DJ Pro or Lite 5.1.0. crateCraft does not change the system.",
         "tooltip.gigUpdateLexicon": "Open Lexicon's DJ software updates page. crateCraft does not read that page.",
@@ -15649,6 +15659,8 @@ Error generating stack: ` + x.message + `
         "error.tree_bad_genres": "Elige al menos 1 pista por género y hasta 100 géneros.",
         "error.tree_empty": "Ninguna pista encaja en ese árbol de cajas.",
         "error.tonight_empty": "Ninguna pista encaja en las cajas de esta noche.",
+        "error.tonight_undo_missing": "No hay una copia de las cajas de esta noche para deshacer.",
+        "error.tonight_undo_stale": "La biblioteca cambió desde que se crearon las cajas de esta noche.",
         "error.tree_unknown": "Ese árbol de cajas no está disponible.",
         "error.undo_needs_confirm": "Confirma la acción de deshacer antes de guardarla.",
         "error.upload_too_large": "Ese archivo es demasiado grande.",
@@ -15853,6 +15865,11 @@ Error generating stack: ` + x.message + `
         "gig.tonightConfirm": "¿Crear {count} cajas bajo {folder} / {tonight}? Al repetirlo solo se sustituye esa carpeta Tonight. Cierra Serato primero.",
         "gig.tonightEmpty": "Ninguna pista encaja en las cajas de esta noche.",
         "gig.tonightWritten": "Cajas de esta noche listas bajo {folder} / {tonight} ({count} cajas).",
+        "gig.tonightUndo": "Deshacer cajas de esta noche",
+        "gig.tonightUndoConfirm": "¿Devolver la biblioteca a antes de estas cajas de esta noche? Se rechaza si algo más cambió desde esa escritura. Cierra Serato primero.",
+        "gig.tonightUndoNone": "No hay una copia de las cajas de esta noche para deshacer.",
+        "gig.tonightUndone": "Se deshicieron las cajas de esta noche.",
+        "gig.tonightUndoing": "Deshaciendo las cajas de esta noche…",
         "gig.updateSafety": "¿Seguro actualizar?",
         "gig.updateYes": "Sí. Esta versión de Serato, este sistema y el hardware conectado están aprobados.",
         "gig.updateNotCleared": "No aprobado. No actualices antes del bolo.",
@@ -16375,6 +16392,8 @@ Error generating stack: ` + x.message + `
         "operations.action.restore": "Restaurar",
         "operations.action.restoreRecover": "Recuperar restauración",
         "operations.action.saveTrack": "Guardar pista",
+        "operations.action.tonightCrates": "Cajas de esta noche",
+        "operations.action.tonightUndo": "Deshacer cajas de esta noche",
         "operations.actionOther": "Edición de la biblioteca",
         "operations.beforeOnly": "Antes {before}.",
         "operations.empty": "Todavía no hay cambios comprobados. Cada edición y cada restauración aparecen aquí después de la comprobación.",
@@ -17205,6 +17224,7 @@ Error generating stack: ` + x.message + `
         "tooltip.gigShowAll": "Muestra todos los elementos de esta lista.",
         "tooltip.gigTarget": "Elige el reproductor de este bolo. Una biblioteca de 10.000 pistas o más avisa solo para el XDJ-1000MK2. No se escribe nada.",
         "tooltip.gigTonight": "Crea cajas de Añadidos recientes, Más reproducidas y por década bajo _crateCraft generated / Tonight. Al repetirlo solo se sustituye esa carpeta Tonight. Cierra Serato primero.",
+        "tooltip.gigTonightUndo": "Devuelve la biblioteca a la copia guardada antes de la última escritura de cajas de esta noche, y solo si nada más cambió desde entonces. Cierra Serato primero.",
         "tooltip.gigUpdateDownloads": "Abre la página de descargas de Serato. crateCraft no descarga ni instala Serato.",
         "tooltip.gigUpdateSupport": "Abre la nota de Serato sobre macOS 27 y Serato DJ Pro o Lite 5.1.0. crateCraft no cambia el sistema.",
         "tooltip.gigUpdateLexicon": "Abre la página de actualizaciones de software DJ de Lexicon. crateCraft no lee esa página.",
@@ -18592,6 +18612,7 @@ Error generating stack: ` + x.message + `
       "gig-refresh": tips.gigRefresh,
       "gig-target": tips.gigTarget,
       "tonight-build": tips.gigTonight,
+      "tonight-undo": tips.gigTonightUndo,
       "drift-refresh": tips.driftRefresh,
       "cloud-refresh": tips.cloudRefresh,
       "octave-refresh": tips.octaveRefresh,
@@ -19272,6 +19293,7 @@ Error generating stack: ` + x.message + `
         gigRefresh: spec("tooltip.gigRefresh"),
         gigTarget: spec("tooltip.gigTarget"),
         gigTonight: spec("tooltip.gigTonight"),
+        gigTonightUndo: spec("tooltip.gigTonightUndo"),
         gigUpdateDownloads: spec("tooltip.gigUpdateDownloads"),
         gigUpdateSupport: spec("tooltip.gigUpdateSupport"),
         gigUpdateLexicon: spec("tooltip.gigUpdateLexicon"),
@@ -89513,10 +89535,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return EDIT_FIELDS.includes(value) ? value : "genre";
   }
   function FieldEditorBar({ selectedIds }) {
-    let list = useTrackList(), [field2, setField] = (0, import_react37.useState)("genre"), [value, setValue] = (0, import_react37.useState)(""), [plan, setPlan] = (0, import_react37.useState)(null), [previewed, setPreviewed] = (0, import_react37.useState)(null), [busy9, setBusy] = (0, import_react37.useState)(!1), [status4, setStatus] = (0, import_react37.useState)(""), [writeFiles, setWriteFiles] = (0, import_react37.useState)(!1), idsKey = selectedIds.join(",");
+    let list = useTrackList(), [field2, setField] = (0, import_react37.useState)("genre"), [value, setValue] = (0, import_react37.useState)(""), [plan, setPlan] = (0, import_react37.useState)(null), [previewed, setPreviewed] = (0, import_react37.useState)(null), [busy9, setBusy2] = (0, import_react37.useState)(!1), [status4, setStatus] = (0, import_react37.useState)(""), [writeFiles, setWriteFiles] = (0, import_react37.useState)(!1), idsKey = selectedIds.join(",");
     (0, import_react37.useEffect)(() => {
       let count = idsKey === "" ? 0 : idsKey.split(",").filter(Boolean).length;
-      setPlan(null), setPreviewed(null), setBusy(!1), setStatus(fieldEditShows(count) ? fieldEditSelectedText(count) : "");
+      setPlan(null), setPreviewed(null), setBusy2(!1), setStatus(fieldEditShows(count) ? fieldEditSelectedText(count) : "");
     }, [idsKey]);
     let current4 = (0, import_react37.useMemo)(
       () => ({ ids: [...selectedIds], field: field2, value, files: writeFiles }),
@@ -89532,7 +89554,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         value: nextValue,
         files: writeFiles
       };
-      setBusy(!0), setStatus(t("fieldEdit.checking"));
+      setBusy2(!0), setStatus(t("fieldEdit.checking"));
       try {
         let nextPlan = await previewFieldEdit(
           request.ids,
@@ -89544,17 +89566,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       } catch (error2) {
         setPlan(null), setPreviewed(null), setStatus(failureOf(error2).message);
       } finally {
-        setBusy(!1);
+        setBusy2(!1);
       }
     }
     async function onApply() {
       if (fieldEditApplyReady(plan, previewed, current4, list.writable, busy9)) {
-        setBusy(!0);
+        setBusy2(!0);
         try {
           await applyFieldEdit(current4.ids, current4.field, current4.value, writeFiles);
         } catch {
         } finally {
-          setBusy(!1);
+          setBusy2(!1);
         }
       }
     }
@@ -90894,7 +90916,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickBackupPanel.tsx
   function StickBackupPanel() {
-    let live = (0, import_react43.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react43.useState)(""), [report, setReport] = (0, import_react43.useState)(null), [error2, setError] = (0, import_react43.useState)(""), [busy9, setBusy] = (0, import_react43.useState)(!1), tokenRef = (0, import_react43.useRef)(0), ready = !!source && hasStickBackupDest(dest) && !busy9;
+    let live = (0, import_react43.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react43.useState)(""), [report, setReport] = (0, import_react43.useState)(null), [error2, setError] = (0, import_react43.useState)(""), [busy9, setBusy2] = (0, import_react43.useState)(!1), tokenRef = (0, import_react43.useRef)(0), ready = !!source && hasStickBackupDest(dest) && !busy9;
     (0, import_react43.useEffect)(() => {
       if (!source) {
         setReport(null);
@@ -90912,7 +90934,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }, [source]);
     async function run(action, confirm) {
       let token4 = ++tokenRef.current;
-      setBusy(!0), setError("");
+      setBusy2(!0), setError("");
       try {
         let payload = action === "preview" && !confirm ? await fetchStickBackupPreview(source, dest) : await postStickBackup(action, source, dest, confirm);
         if (token4 !== tokenRef.current) return;
@@ -90921,7 +90943,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         if (token4 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token4 === tokenRef.current && setBusy(!1);
+        token4 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime255.jsxs)("section", { id: "stick-backup", className: "operations", "aria-labelledby": "stick-backup-heading", children: [
@@ -93011,27 +93033,27 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section,
     onReload
   }) {
-    let count = section?.count ?? 0, tracks = section?.tracks ?? [], accordion = useSectionOpen(count > 0), [note, setNote] = (0, import_react50.useState)(""), [busy9, setBusy] = (0, import_react50.useState)(!1), [canApply, setCanApply] = (0, import_react50.useState)(!1);
+    let count = section?.count ?? 0, tracks = section?.tracks ?? [], accordion = useSectionOpen(count > 0), [note, setNote] = (0, import_react50.useState)(""), [busy9, setBusy2] = (0, import_react50.useState)(!1), [canApply, setCanApply] = (0, import_react50.useState)(!1);
     async function review() {
-      setBusy(!0), setCanApply(!1);
+      setBusy2(!0), setCanApply(!1);
       try {
         let plan = await previewSuspiciousCues();
         setCanApply(plan.dropped > 0), setNote(plan.dropped > 0 ? t("health.cuesDropped", { count: plan.dropped }) : t("health.cuesClear"));
       } catch (error2) {
         setNote(error2 instanceof Error ? error2.message : t("health.unreadable"));
       } finally {
-        setBusy(!1);
+        setBusy2(!1);
       }
     }
     async function removeDuplicates() {
-      setBusy(!0);
+      setBusy2(!0);
       try {
         let plan = await applySuspiciousCues();
         setCanApply(!1), setNote(plan.written ? t("health.cuesRemoved", { count: plan.dropped }) : t("health.cuesClear")), await onReload();
       } catch (error2) {
         setNote(error2 instanceof Error ? error2.message : t("health.unreadable"));
       } finally {
-        setBusy(!1);
+        setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(
@@ -93155,9 +93177,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section,
     onReload
   }) {
-    let count = section?.count ?? 0, groups = section?.groups ?? [], accordion = useSectionOpen(count > 0), [note, setNote] = (0, import_react50.useState)(""), [busy9, setBusy] = (0, import_react50.useState)(!1), [canApply, setCanApply] = (0, import_react50.useState)(!1);
+    let count = section?.count ?? 0, groups = section?.groups ?? [], accordion = useSectionOpen(count > 0), [note, setNote] = (0, import_react50.useState)(""), [busy9, setBusy2] = (0, import_react50.useState)(!1), [canApply, setCanApply] = (0, import_react50.useState)(!1);
     async function review() {
-      setBusy(!0), setCanApply(!1);
+      setBusy2(!0), setCanApply(!1);
       try {
         let plan = await previewPathForms();
         setCanApply(plan.dropped > 0), setNote(
@@ -93166,18 +93188,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       } catch (error2) {
         setNote(error2 instanceof Error ? error2.message : t("health.unreadable"));
       } finally {
-        setBusy(!1);
+        setBusy2(!1);
       }
     }
     async function keepOne() {
-      setBusy(!0);
+      setBusy2(!0);
       try {
         let plan = await applyPathForms();
         setCanApply(!1), setNote(plan.written ? t("health.pathFormsDone", { count: plan.dropped }) : t("health.pathFormsClear")), await onReload();
       } catch (error2) {
         setNote(error2 instanceof Error ? error2.message : t("health.unreadable"));
       } finally {
-        setBusy(!1);
+        setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(
@@ -94239,7 +94261,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     paused,
     revision
   }) {
-    let space = state.space, [report, setReport] = (0, import_react57.useState)(null), [status4, setStatus] = (0, import_react57.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react57.useState)(""), [drop, setDrop] = (0, import_react57.useState)(""), [genre, setGenre] = (0, import_react57.useState)(""), [parent, setParent] = (0, import_react57.useState)(""), [field2, setField] = (0, import_react57.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react57.useState)(!1), [plan, setPlan] = (0, import_react57.useState)(null), [busy9, setBusy] = (0, import_react57.useState)(!1);
+    let space = state.space, [report, setReport] = (0, import_react57.useState)(null), [status4, setStatus] = (0, import_react57.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react57.useState)(""), [drop, setDrop] = (0, import_react57.useState)(""), [genre, setGenre] = (0, import_react57.useState)(""), [parent, setParent] = (0, import_react57.useState)(""), [field2, setField] = (0, import_react57.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react57.useState)(!1), [plan, setPlan] = (0, import_react57.useState)(null), [busy9, setBusy2] = (0, import_react57.useState)(!1);
     (0, import_react57.useEffect)(() => {
       let controller = new AbortController(), alive = !0;
       return (async () => {
@@ -94258,7 +94280,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let names = report ? Object.keys(report.parents).sort((left3, right3) => left3.localeCompare(right3)) : [], selected2 = names.includes(genre) ? genre : names[0] ?? "", targets = report && selected2 ? moveTargets(report.parents, selected2) : [], parentValue = parent !== "" && targets.includes(parent) ? parent : "", locked = paused || busy9;
     async function move(name, nextParent) {
       if (!(!name || locked)) {
-        setBusy(!0);
+        setBusy2(!0);
         try {
           let payload = await postJSON("/api/genre-families", {
             action: "reparent",
@@ -94274,7 +94296,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         } catch (error2) {
           setStatus(messageOf(error2, t("families.badReport")));
         } finally {
-          setBusy(!1), setDrag(""), setDrop("");
+          setBusy2(!1), setDrag(""), setDrop("");
         }
       }
     }
@@ -94290,7 +94312,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       setDrop(""), canDrop(target, source) && await move(source, target);
     }
     async function preview() {
-      setBusy(!0);
+      setBusy2(!0);
       try {
         let payload = await postJSON("/api/genre-families", {
           action: "write-preview",
@@ -94306,12 +94328,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       } catch (error2) {
         setStatus(messageOf(error2, t("families.badReport")));
       } finally {
-        setBusy(!1);
+        setBusy2(!1);
       }
     }
     async function apply() {
       if (!(!writable || !plan || plan.changes.length === 0)) {
-        setBusy(!0);
+        setBusy2(!0);
         try {
           let payload = await postJSON("/api/genre-families", {
             action: "write-apply",
@@ -94328,7 +94350,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         } catch (error2) {
           setStatus(messageOf(error2, t("families.badReport")));
         } finally {
-          setBusy(!1);
+          setBusy2(!1);
         }
       }
     }
@@ -95390,6 +95412,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         crate_prepare: "operations.action.cratePrepare",
         crate_remove_library: "operations.action.crateRemoveLibrary",
         save_track: "operations.action.saveTrack",
+        tonight_crates: "operations.action.tonightCrates",
+        tonight_undo: "operations.action.tonightUndo",
         import_m3u: "operations.action.importM3u",
         lan_stage: "operations.action.lanStage",
         lan_stage_undo: "operations.action.lanStageUndo",
@@ -96037,25 +96061,25 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/LanStagePanel.tsx
   function LanStagePanel() {
-    let [host, setHost] = (0, import_react62.useState)(""), [port, setPort] = (0, import_react62.useState)("8766"), [code, setCode] = (0, import_react62.useState)(""), [selected2, setSelected] = (0, import_react62.useState)([]), [previewIds, setPreviewIds] = (0, import_react62.useState)([]), [fingerprint, setFingerprint] = (0, import_react62.useState)(""), [report, setReport] = (0, import_react62.useState)(null), [status4, setStatus] = (0, import_react62.useState)(null), [inboxId, setInboxId] = (0, import_react62.useState)(""), [acceptReady, setAcceptReady] = (0, import_react62.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react62.useState)(!1), [error2, setError] = (0, import_react62.useState)(""), [busy9, setBusy] = (0, import_react62.useState)(!1), tokenRef = (0, import_react62.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected2, previewIds, fingerprint) && host.trim() !== "" && Number.isInteger(portNumber), snapshotId3 = report?.snapshot_id || status4?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
+    let [host, setHost] = (0, import_react62.useState)(""), [port, setPort] = (0, import_react62.useState)("8766"), [code, setCode] = (0, import_react62.useState)(""), [selected2, setSelected] = (0, import_react62.useState)([]), [previewIds, setPreviewIds] = (0, import_react62.useState)([]), [fingerprint, setFingerprint] = (0, import_react62.useState)(""), [report, setReport] = (0, import_react62.useState)(null), [status4, setStatus] = (0, import_react62.useState)(null), [inboxId, setInboxId] = (0, import_react62.useState)(""), [acceptReady, setAcceptReady] = (0, import_react62.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react62.useState)(!1), [error2, setError] = (0, import_react62.useState)(""), [busy9, setBusy2] = (0, import_react62.useState)(!1), tokenRef = (0, import_react62.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected2, previewIds, fingerprint) && host.trim() !== "" && Number.isInteger(portNumber), snapshotId3 = report?.snapshot_id || status4?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
     function toggleCrate3(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id)), setFingerprint(""), setPreviewIds([]);
     }
     async function run(body2) {
       let token4 = ++tokenRef.current;
-      setBusy(!0), setError("");
+      setBusy2(!0), setError("");
       try {
         let payload = await postLanStage(body2);
         return token4 !== tokenRef.current ? null : isQueuedWrite(payload) ? (setNotice(t("gigLock.queued")), payload) : (setReport(payload), payload);
       } catch (caught) {
         return token4 !== tokenRef.current || setError(failureOf(caught).message), null;
       } finally {
-        token4 === tokenRef.current && setBusy(!1);
+        token4 === tokenRef.current && setBusy2(!1);
       }
     }
     async function refresh() {
       let token4 = ++tokenRef.current;
-      setBusy(!0), setError("");
+      setBusy2(!0), setError("");
       try {
         let payload = await fetchLanStage();
         if (token4 !== tokenRef.current) return;
@@ -96066,7 +96090,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         if (token4 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token4 === tokenRef.current && setBusy(!1);
+        token4 === tokenRef.current && setBusy2(!1);
       }
     }
     let line2 = error2 || addedText(report) || stageStatusText(report), problems = [...report?.skipped ?? [], ...report?.failed ?? [], ...report?.unmatched ?? []];
@@ -96440,10 +96464,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/MusicMirrorPanel.tsx
   function MusicMirrorPanel() {
-    let [dest, setDest] = (0, import_react63.useState)(""), [report, setReport] = (0, import_react63.useState)(null), [error2, setError] = (0, import_react63.useState)(""), [busy9, setBusy] = (0, import_react63.useState)(!1), tokenRef = (0, import_react63.useRef)(0), ready = hasMirrorDest(dest) && !busy9;
+    let [dest, setDest] = (0, import_react63.useState)(""), [report, setReport] = (0, import_react63.useState)(null), [error2, setError] = (0, import_react63.useState)(""), [busy9, setBusy2] = (0, import_react63.useState)(!1), tokenRef = (0, import_react63.useRef)(0), ready = hasMirrorDest(dest) && !busy9;
     async function run(action, confirm) {
       let token4 = ++tokenRef.current;
-      setBusy(!0), setError("");
+      setBusy2(!0), setError("");
       try {
         let payload = action === "preview" && !confirm ? await fetchMirrorPreview(dest) : await postMirror(action, dest, confirm);
         if (token4 !== tokenRef.current) return;
@@ -96456,7 +96480,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         if (token4 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token4 === tokenRef.current && setBusy(!1);
+        token4 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)("section", { id: "music-mirror", className: "operations", "aria-labelledby": "music-mirror-heading", children: [
@@ -96698,10 +96722,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/GigLockPanel.tsx
   function GigLockPanel() {
-    let [listing, setListing] = (0, import_react64.useState)(null), [error2, setError] = (0, import_react64.useState)(""), [busy9, setBusy] = (0, import_react64.useState)(!1), tokenRef = (0, import_react64.useRef)(0);
+    let [listing, setListing] = (0, import_react64.useState)(null), [error2, setError] = (0, import_react64.useState)(""), [busy9, setBusy2] = (0, import_react64.useState)(!1), tokenRef = (0, import_react64.useRef)(0);
     async function load() {
       let token4 = ++tokenRef.current;
-      setBusy(!0), setError("");
+      setBusy2(!0), setError("");
       try {
         let payload = await fetchWriteQueue();
         if (token4 !== tokenRef.current) return;
@@ -96710,12 +96734,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         if (token4 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token4 === tokenRef.current && setBusy(!1);
+        token4 === tokenRef.current && setBusy2(!1);
       }
     }
     async function run(action, confirm = !1, id) {
       let token4 = ++tokenRef.current;
-      setBusy(!0), setError("");
+      setBusy2(!0), setError("");
       try {
         let payload = await postWriteQueue(action, confirm, id);
         if (token4 !== tokenRef.current) return;
@@ -96724,7 +96748,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         if (token4 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token4 === tokenRef.current && setBusy(!1);
+        token4 === tokenRef.current && setBusy2(!1);
       }
     }
     (0, import_react64.useEffect)(() => {
@@ -96829,19 +96853,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function BatchPanel() {
     let batch = useBatch();
     useCrates();
-    let [error2, setError] = (0, import_react65.useState)(""), [busy9, setBusy] = (0, import_react65.useState)(!1), listing = batch.listing, queued = listing.queue.length > 0, canDest = canQueueActiveCrate();
+    let [error2, setError] = (0, import_react65.useState)(""), [busy9, setBusy2] = (0, import_react65.useState)(!1), listing = batch.listing, queued = listing.queue.length > 0, canDest = canQueueActiveCrate();
     (0, import_react65.useEffect)(() => {
       refreshBatch().catch(() => {
       });
     }, []);
     async function run(body2) {
-      setBusy(!0), setError("");
+      setBusy2(!0), setError("");
       try {
         await batch.postBatch(body2);
       } catch (caught) {
         setError(failureOf(caught).message);
       } finally {
-        setBusy(!1);
+        setBusy2(!1);
       }
     }
     let destination = listing.destination ? t("batch.destination", { name: listing.destination.name || String(listing.destination.id) }) : t("batch.noDestination"), preview = listing.preview, status4 = error2 || (preview ? `${t("batch.first", { name: preview.first.name || String(preview.first.id) })} ${t("batch.wouldAdd", { count: preview.would_add })}` : queued ? listing.queue.map((item) => item.name || String(item.id)).join(", ") : t("batch.empty"));
@@ -98164,60 +98188,115 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // src/lib/gig/tonight.ts
+  function setBusy(active2, status4) {
+    busy7 = active2;
+    for (let id of ["tonight-build", "tonight-undo"]) {
+      let button = el(id);
+      button.disabled = active2, button.setAttribute("aria-busy", active2 ? "true" : "false");
+    }
+    status4 && (el("gig-status").textContent = status4);
+  }
   async function buildTonightCrates() {
-    if (busy7) return;
-    busy7 = !0;
-    let button = el("tonight-build");
-    button.disabled = !0, button.setAttribute("aria-busy", "true"), el("gig-status").textContent = t("gig.tonightBusy");
-    try {
-      let preview = await postJSON("/api/tonight", {
-        action: "preview",
-        space: state.space
-      });
-      if (isQueuedWrite(preview)) {
-        el("gig-status").textContent = t("gigLock.queued");
-        return;
+    if (!busy7) {
+      setBusy(!0, t("gig.tonightBusy"));
+      try {
+        let preview = await postJSON("/api/tonight", {
+          action: "preview",
+          space: state.space
+        });
+        if (isQueuedWrite(preview)) {
+          el("gig-status").textContent = t("gigLock.queued");
+          return;
+        }
+        let crateCount = (preview.children ?? []).length;
+        if (!crateCount) {
+          el("gig-status").textContent = t("gig.tonightEmpty");
+          return;
+        }
+        let folder = String(preview.folder || "_crateCraft generated"), tonight = String(preview.tonight || "Tonight");
+        if (!await openConfirm({
+          title: t("gig.tonight"),
+          message: t("gig.tonightConfirm", { count: crateCount, folder, tonight }),
+          confirmLabel: t("gig.tonight")
+        })) {
+          el("gig-status").textContent = "";
+          return;
+        }
+        let created = await postJSON("/api/tonight", {
+          action: "create",
+          confirm: !0,
+          space: state.space
+        });
+        if (isQueuedWrite(created)) {
+          el("gig-status").textContent = t("gigLock.queued");
+          return;
+        }
+        if (!created.written) {
+          el("gig-status").textContent = t("gig.tonightEmpty");
+          return;
+        }
+        await bridge.reloadLibrary(), el("gig-status").textContent = created.warning || t("gig.tonightWritten", {
+          folder: String(created.folder || folder),
+          tonight: String(created.tonight || tonight),
+          count: created.children?.length ?? crateCount
+        });
+      } catch (error2) {
+        if (failureOf(error2).status === 409) {
+          bridge.lockDown(error2);
+          return;
+        }
+        el("gig-status").textContent = failureOf(error2).message;
+      } finally {
+        setBusy(!1, "");
       }
-      let crateCount = (preview.children ?? []).length;
-      if (!crateCount) {
-        el("gig-status").textContent = t("gig.tonightEmpty");
-        return;
+    }
+  }
+  async function undoTonightCrates() {
+    if (!busy7) {
+      setBusy(!0, t("gig.tonightUndoing"));
+      try {
+        let probe = await postJSON("/api/tonight", {
+          action: "undo",
+          space: state.space
+        });
+        if (isQueuedWrite(probe)) {
+          el("gig-status").textContent = t("gigLock.queued");
+          return;
+        }
+        let snapshotId3 = probe.snapshot_id;
+        if (!snapshotId3) {
+          el("gig-status").textContent = t("gig.tonightUndoNone");
+          return;
+        }
+        if (!await openConfirm({
+          title: t("gig.tonightUndo"),
+          message: t("gig.tonightUndoConfirm"),
+          confirmLabel: t("gig.tonightUndo")
+        })) {
+          el("gig-status").textContent = "";
+          return;
+        }
+        let undone = await postJSON("/api/tonight", {
+          action: "undo",
+          confirm: !0,
+          snapshot_id: snapshotId3,
+          space: state.space
+        });
+        if (isQueuedWrite(undone)) {
+          el("gig-status").textContent = t("gigLock.queued");
+          return;
+        }
+        await bridge.reloadLibrary(), el("gig-status").textContent = t("gig.tonightUndone");
+      } catch (error2) {
+        let failed = failureOf(error2);
+        if (failed.status === 409 && failed.payload?.serato) {
+          bridge.lockDown(error2);
+          return;
+        }
+        el("gig-status").textContent = failed.message;
+      } finally {
+        setBusy(!1, "");
       }
-      let folder = String(preview.folder || "_crateCraft generated"), tonight = String(preview.tonight || "Tonight");
-      if (!await openConfirm({
-        title: t("gig.tonight"),
-        message: t("gig.tonightConfirm", { count: crateCount, folder, tonight }),
-        confirmLabel: t("gig.tonight")
-      })) {
-        el("gig-status").textContent = "";
-        return;
-      }
-      let created = await postJSON("/api/tonight", {
-        action: "create",
-        confirm: !0,
-        space: state.space
-      });
-      if (isQueuedWrite(created)) {
-        el("gig-status").textContent = t("gigLock.queued");
-        return;
-      }
-      if (!created.written) {
-        el("gig-status").textContent = t("gig.tonightEmpty");
-        return;
-      }
-      await bridge.reloadLibrary(), el("gig-status").textContent = created.warning || t("gig.tonightWritten", {
-        folder: String(created.folder || folder),
-        tonight: String(created.tonight || tonight),
-        count: created.children?.length ?? crateCount
-      });
-    } catch (error2) {
-      if (failureOf(error2).status === 409) {
-        bridge.lockDown(error2);
-        return;
-      }
-      el("gig-status").textContent = failureOf(error2).message;
-    } finally {
-      busy7 = !1, button.disabled = !1, button.setAttribute("aria-busy", "false");
     }
   }
   var busy7, init_tonight = __esm({
@@ -98283,6 +98362,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       loadGigCheck(!0);
     }), el("tonight-build").addEventListener("click", () => {
       buildTonightCrates();
+    }), el("tonight-undo").addEventListener("click", () => {
+      undoTonightCrates();
     }), mountIsland(el("gig-report"), (0, import_react69.createElement)(GigReport)));
   }
   async function loadGigCheck(keepStep = !1) {
@@ -101590,7 +101671,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/pages/CrateActions.tsx
   function LocalMirrorDialog({ open, onClose }) {
-    let [reply, setReply] = (0, import_react90.useState)(null), [error2, setError] = (0, import_react90.useState)(""), [loading, setLoading] = (0, import_react90.useState)(!1), [busy9, setBusy] = (0, import_react90.useState)(!1);
+    let [reply, setReply] = (0, import_react90.useState)(null), [error2, setError] = (0, import_react90.useState)(""), [loading, setLoading] = (0, import_react90.useState)(!1), [busy9, setBusy2] = (0, import_react90.useState)(!1);
     (0, import_react90.useEffect)(() => {
       if (!open) return;
       let crate = state.activeCrate;
@@ -101618,7 +101699,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     async function createCopy() {
       let crate = state.activeCrate;
       if (typeof crate == "number") {
-        setBusy(!0), setError("");
+        setBusy2(!0), setError("");
         try {
           let body2 = await postJSON("/api/local-mirror", {
             action: "create",
@@ -101635,7 +101716,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           let failure = failureOf(err);
           setError(failure.message), failure.status === 409 && ((await Promise.resolve().then(() => (init_views(), views_exports))).lockDown(failure), onClose());
         } finally {
-          setBusy(!1);
+          setBusy2(!1);
         }
       }
     }
@@ -102202,13 +102283,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/HistoryRescuePanel.tsx
   function HistoryRescuePanel() {
-    let [source, setSource] = (0, import_react91.useState)(""), [selected2, setSelected] = (0, import_react91.useState)([]), [sources, setSources] = (0, import_react91.useState)([]), [report, setReport] = (0, import_react91.useState)(null), [error2, setError] = (0, import_react91.useState)(""), [busy9, setBusy] = (0, import_react91.useState)(!1), tokenRef = (0, import_react91.useRef)(0), rows = historyRescueSessionRows(report), ids = selected2.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source && !busy9, readyWrite = ids.length > 0 && !busy9;
+    let [source, setSource] = (0, import_react91.useState)(""), [selected2, setSelected] = (0, import_react91.useState)([]), [sources, setSources] = (0, import_react91.useState)([]), [report, setReport] = (0, import_react91.useState)(null), [error2, setError] = (0, import_react91.useState)(""), [busy9, setBusy2] = (0, import_react91.useState)(!1), tokenRef = (0, import_react91.useRef)(0), rows = historyRescueSessionRows(report), ids = selected2.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source && !busy9, readyWrite = ids.length > 0 && !busy9;
     function toggleSession(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id));
     }
     async function run(action, confirm) {
       let token4 = ++tokenRef.current;
-      setBusy(!0), setError("");
+      setBusy2(!0), setError("");
       try {
         let payload;
         if (action === "scan" ? (payload = await fetchHistoryRescueCatalog(), setSources(Array.isArray(payload.sources) ? payload.sources : []), setSelected([])) : action === "preview" && source && ids.length === 0 ? (payload = await fetchHistoryRescueCompare(source), setSelected([])) : payload = await postHistoryRescue(action, source || "live", ids, confirm), token4 !== tokenRef.current) return;
@@ -102221,7 +102302,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         if (token4 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token4 === tokenRef.current && setBusy(!1);
+        token4 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(
@@ -102549,7 +102630,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/CueEditor.tsx
   function CueEditor({ track, writable }) {
-    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react92.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react92.useState)(() => padsFromCues(track.cues)), [pending, setPending] = (0, import_react92.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react92.useState)(null), [palette2, setPalette] = (0, import_react92.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react92.useState)(null), [editable, setEditable] = (0, import_react92.useState)(!1), [reasonText3, setReasonText] = (0, import_react92.useState)(null), [busy9, setBusy] = (0, import_react92.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react92.useState)(null), [status4, setStatus] = (0, import_react92.useState)(""), [undoId, setUndoId] = (0, import_react92.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending), diffs = pendingDiffs(baseline, pending), canEdit = writable && editable && !busy9;
+    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react92.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react92.useState)(() => padsFromCues(track.cues)), [pending, setPending] = (0, import_react92.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react92.useState)(null), [palette2, setPalette] = (0, import_react92.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react92.useState)(null), [editable, setEditable] = (0, import_react92.useState)(!1), [reasonText3, setReasonText] = (0, import_react92.useState)(null), [busy9, setBusy2] = (0, import_react92.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react92.useState)(null), [status4, setStatus] = (0, import_react92.useState)(""), [undoId, setUndoId] = (0, import_react92.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending), diffs = pendingDiffs(baseline, pending), canEdit = writable && editable && !busy9;
     (0, import_react92.useEffect)(() => {
       let cancelled = !1;
       return setBaseline(padsFromCues(track.cues)), setPending(padsFromCues(track.cues)), setSwapFrom(null), setStatus(""), previewCueEdit(track.id, space).then((plan) => {
@@ -102578,7 +102659,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
     async function onApply() {
       if (!(!canEdit || !dirty)) {
-        setBusy(!0), setStatus(t("markers.cueEdit.applying"));
+        setBusy2(!0), setStatus(t("markers.cueEdit.applying"));
         try {
           let result = await applyCueEdit(track.id, space, pending, fingerprint);
           if (!result.written) {
@@ -102593,13 +102674,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           let message = failureOf(error2).message;
           setStatus(message), list.setNotice(message, "error");
         } finally {
-          setBusy(!1);
+          setBusy2(!1);
         }
       }
     }
     async function onUndoLast() {
       if (!(!undoId || busy9)) {
-        setBusy(!0);
+        setBusy2(!0);
         try {
           await undoCueEdit(undoId), lastUndoSnapshot = null, setUndoId(null);
           let plan = await previewCueEdit(track.id, space), next3 = plan.before.map((pad) => pad);
@@ -102608,7 +102689,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           let message = failureOf(error2).message;
           setStatus(message), list.setNotice(message, "error");
         } finally {
-          setBusy(!1);
+          setBusy2(!1);
         }
       }
     }
@@ -103255,24 +103336,24 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     embedded = !1,
     onSavedCount
   }) {
-    let list = useTrackList(), path = relatedPath(track), [busy9, setBusy] = (0, import_react94.useState)(!!path), [loadError, setLoadError] = (0, import_react94.useState)(""), [payload, setPayload] = (0, import_react94.useState)(null), [query, setQuery] = (0, import_react94.useState)(""), [chosen, setChosen] = (0, import_react94.useState)(null), [note, setNote] = (0, import_react94.useState)(""), [rating, setRating] = (0, import_react94.useState)(""), [mutual, setMutual] = (0, import_react94.useState)(!0), [versionOf, setVersionOf] = (0, import_react94.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react94.useState)(null), [versionBusy, setVersionBusy] = (0, import_react94.useState)(!1), [saving2, setSaving] = (0, import_react94.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react94.useState)(!1);
+    let list = useTrackList(), path = relatedPath(track), [busy9, setBusy2] = (0, import_react94.useState)(!!path), [loadError, setLoadError] = (0, import_react94.useState)(""), [payload, setPayload] = (0, import_react94.useState)(null), [query, setQuery] = (0, import_react94.useState)(""), [chosen, setChosen] = (0, import_react94.useState)(null), [note, setNote] = (0, import_react94.useState)(""), [rating, setRating] = (0, import_react94.useState)(""), [mutual, setMutual] = (0, import_react94.useState)(!0), [versionOf, setVersionOf] = (0, import_react94.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react94.useState)(null), [versionBusy, setVersionBusy] = (0, import_react94.useState)(!1), [saving2, setSaving] = (0, import_react94.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react94.useState)(!1);
     (0, import_react94.useEffect)(() => {
       if (!path) {
-        setBusy(!1), setPayload(null), setLoadError("");
+        setBusy2(!1), setPayload(null), setLoadError("");
         return;
       }
       let cancelled = !1;
-      setBusy(!0), setLoadError("");
+      setBusy2(!0), setLoadError("");
       let params = relatedQuery(path, list.space, crateOnly, list.activeCrate);
       return (async () => {
         try {
           let response = await fetch(`/api/related?${params}`), body2 = await readJSONOr(response, {});
           if (cancelled) return;
           if (!response.ok) throw new Error(t("related.loadFailed"));
-          setPayload(body2), setBusy(!1);
+          setPayload(body2), setBusy2(!1);
         } catch (error2) {
           if (cancelled) return;
-          setBusy(!1), setLoadError(failureOf(error2).message);
+          setBusy2(!1), setLoadError(failureOf(error2).message);
         }
       })(), () => {
         cancelled = !0;
