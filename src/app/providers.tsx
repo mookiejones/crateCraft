@@ -128,6 +128,7 @@ import { getDriftSnapshot, subscribeDrift } from "../lib/gig/drift";
 import { getOctaveSnapshot, subscribeOctave } from "../lib/gig/octave";
 import { getPlayersSnapshot, subscribePlayers } from "../lib/gig/players";
 import { portableSnapshot, subscribePortable } from "../lib/gig/portable";
+import { getStickSnapshot, subscribeStick } from "../lib/gig/stick-health";
 import { subscribeHealth } from "../lib/health/health-events";
 import { getHealthListSnapshot } from "../lib/health/health-list";
 import { getHealthSnapshot, loadHealth, navigateHealth } from "../lib/health/health";
@@ -288,6 +289,7 @@ function readGigValue(): GigContextValue {
     octave: getOctaveSnapshot(),
     players: getPlayersSnapshot(),
     portable: portableSnapshot(),
+    stick: getStickSnapshot(),
     nextStep: nextGigStep,
     backStep: backGigStep,
     exit: exitGigCheck,
@@ -472,6 +474,7 @@ export function GigProvider({ children }: { children: ReactNode }) {
     const stopOctave = subscribeOctave(refresh);
     const stopPlayers = subscribePlayers(refresh);
     const stopPortable = subscribePortable(refresh);
+    const stopStick = subscribeStick(refresh);
     return () => {
       stopGig();
       stopCloud();
@@ -479,6 +482,7 @@ export function GigProvider({ children }: { children: ReactNode }) {
       stopOctave();
       stopPlayers();
       stopPortable();
+      stopStick();
     };
   }, []);
   const current = useMemo(() => value, [value]);

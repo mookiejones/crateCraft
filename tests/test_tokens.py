@@ -635,6 +635,7 @@ _TEXT: tuple[tuple[str, tuple[str, ...], float, int], ...] = (
     (".app-bar-lock", ("--color-warn-bg",), 15, 400),
     (".verdict", ("--color-card",), 13, 400),
     ('.verdict[data-verdict="wont_play"]', ("--color-card",), 13, 400),
+    (".stick-dying", ("--color-card",), 13, 700),
     (".rail select", ("--color-bg",), 15, 400),
     (".rail-field input", ("--color-bg",), 15, 400),
     (".view-group-label", ("--color-bg",), 13, 600),

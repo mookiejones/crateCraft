@@ -658,6 +658,20 @@ def _reverse_for(item: Mapping[str, Any], outcome: Mapping[str, object]) -> dict
                 "space": space,
             },
         }
+    if path == "/api/tonight" and payload.get("action") == "create":
+        result = outcome.get("result")
+        snapshot_id = result.get("snapshot_id") if isinstance(result, dict) else None
+        if not isinstance(snapshot_id, str) or not snapshot_id:
+            return None
+        return {
+            "path": "/api/tonight",
+            "payload": {
+                "action": "undo",
+                "confirm": True,
+                "snapshot_id": snapshot_id,
+                "space": space,
+            },
+        }
     if path == "/api/lan-stage" and payload.get("action") == "accept":
         result = outcome.get("result")
         snapshot_id = result.get("snapshot_id") if isinstance(result, dict) else None

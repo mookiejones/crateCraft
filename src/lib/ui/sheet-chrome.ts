@@ -34,6 +34,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   gig: "view.gig",
   cloud: "view.cloud",
   portable: "view.portable",
+  stick: "view.stick",
   drift: "view.drift",
   octave: "view.octave",
   players: "view.players",

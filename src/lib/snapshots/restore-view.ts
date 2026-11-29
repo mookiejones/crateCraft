@@ -19,6 +19,8 @@ export const OPERATION_ACTIONS: Record<string, MessageKey> = {
   crate_prepare: "operations.action.cratePrepare",
   crate_remove_library: "operations.action.crateRemoveLibrary",
   save_track: "operations.action.saveTrack",
+  tonight_crates: "operations.action.tonightCrates",
+  tonight_undo: "operations.action.tonightUndo",
   import_m3u: "operations.action.importM3u",
   lan_stage: "operations.action.lanStage",
   lan_stage_undo: "operations.action.lanStageUndo",

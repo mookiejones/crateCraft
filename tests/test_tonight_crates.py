@@ -17,6 +17,7 @@ from unittest import mock
 
 import library
 import tonight_crates
+import write_queue
 from library import LibraryError, SeratoOpen
 from tests.fixture import TempLibrary, open_database
 from tests import test_server
@@ -158,6 +159,12 @@ class CreateTests(unittest.TestCase):
             _seed(temp)
             result = tonight_crates.create(temp.db, library.LIBRARY_SPACE, newest=3, played=2)
             self.assertTrue(result["written"])
+            self.assertIsInstance(result.get("snapshot_id"), str)
+            self.assertTrue(result.get("snapshot_id"))
+            store = tonight_crates._store_path()
+            self.assertEqual(store.name, "tonight-undo.json")
+            self.assertNotEqual(store.resolve().parent, temp.db.resolve().parent)
+            self.assertFalse(str(store.resolve()).startswith(str(temp.db.resolve().parent)))
             generated = _find("_crateCraft generated")
             self.assertIsNotNone(generated)
             tonight = _find("Tonight", generated)
@@ -249,6 +256,110 @@ class CreateTests(unittest.TestCase):
                 tonight_crates.create(temp.db, library.LIBRARY_SPACE)
             self.assertEqual(_digest(temp.db), before)
 
+    def test_undo_removes_only_the_generated_tonight_tree(self) -> None:
+        with TempLibrary() as temp:
+            _seed(temp)
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                outside = cast(
+                    int,
+                    library.crate_action({"action": "create", "name": "DJ keep", "assets": [2]})["id"],
+                )
+            made = tonight_crates.create(temp.db, library.LIBRARY_SPACE, newest=2, played=1)
+            snapshot_id = str(made["snapshot_id"])
+            status = tonight_crates.undo_status()
+            self.assertEqual(status["snapshot_id"], snapshot_id)
+            self.assertFalse(status["written"])
+            undone = tonight_crates.undo(snapshot_id)
+            self.assertTrue(undone["undone"])
+            self.assertIsNone(_find("_crateCraft generated"))
+            self.assertEqual(_find("DJ keep"), outside)
+            self.assertIsNone(tonight_crates.undo_status()["snapshot_id"])
+            with self.assertRaises(LibraryError) as caught:
+                tonight_crates.undo(snapshot_id)
+            self.assertEqual(caught.exception.status, 409)
+            self.assertIn("snapshot", caught.exception.message)
+
+    def test_undo_without_confirm_does_not_write(self) -> None:
+        with TempLibrary() as temp:
+            _seed(temp)
+            tonight_crates.create(temp.db, library.LIBRARY_SPACE, newest=2, played=1)
+            before = _digest(temp.db)
+            result = tonight_crates.action({"action": "undo", "space": library.LIBRARY_SPACE})
+            self.assertEqual((result["preview"], result["written"]), (True, False))
+            self.assertIsInstance(result["snapshot_id"], str)
+            self.assertEqual(_digest(temp.db), before)
+            self.assertIsNotNone(_find("_crateCraft generated"))
+
+    def test_undo_refuses_when_the_library_changed(self) -> None:
+        with TempLibrary() as temp:
+            _seed(temp)
+            made = tonight_crates.create(temp.db, library.LIBRARY_SPACE, newest=2, played=1)
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                library.crate_action({"action": "create", "name": "After", "assets": [1]})
+            before = _digest(temp.db)
+            with self.assertRaises(LibraryError) as caught:
+                tonight_crates.undo(str(made["snapshot_id"]))
+            self.assertEqual(caught.exception.message, tonight_crates.UNDO_STALE)
+            self.assertEqual(_digest(temp.db), before)
+            self.assertIsNotNone(_find("Tonight", _find("_crateCraft generated")))
+            self.assertIsNotNone(_find("After"))
+
+    def test_undo_refuses_a_different_snapshot_id(self) -> None:
+        with TempLibrary() as temp:
+            _seed(temp)
+            tonight_crates.create(temp.db, library.LIBRARY_SPACE, newest=2, played=1)
+            before = _digest(temp.db)
+            with self.assertRaises(LibraryError) as caught:
+                tonight_crates.undo("not-the-tonight-snapshot")
+            self.assertEqual(caught.exception.message, tonight_crates.UNDO_MISSING)
+            self.assertEqual(_digest(temp.db), before)
+            self.assertIsNotNone(_find("_crateCraft generated"))
+
+    def test_serato_running_blocks_undo(self) -> None:
+        with TempLibrary() as temp:
+            _seed(temp)
+            made = tonight_crates.create(temp.db, library.LIBRARY_SPACE, newest=2, played=1)
+            before = _digest(temp.db)
+            with mock.patch("snapshots.serato_dj_running", return_value=True), self.assertRaises(LibraryError) as caught:
+                tonight_crates.undo(str(made["snapshot_id"]))
+            self.assertEqual(caught.exception.status, 409)
+            self.assertEqual(_digest(temp.db), before)
+            self.assertIsNotNone(_find("_crateCraft generated"))
+            self.assertEqual(tonight_crates.undo_status()["snapshot_id"], made["snapshot_id"])
+
+    def test_undo_record_is_scoped_to_the_library_path(self) -> None:
+        with TempLibrary() as first:
+            _seed(first)
+            made = tonight_crates.create(first.db, library.LIBRARY_SPACE, newest=2, played=1)
+            with TempLibrary() as second:
+                self.assertIsNone(tonight_crates.undo_status()["snapshot_id"])
+                self.assertNotEqual(tonight_crates._library_key(), str(first.db.resolve()))
+            self.assertEqual(tonight_crates._library_key(), str(first.db.resolve()))
+            self.assertEqual(tonight_crates.undo_status()["snapshot_id"], made["snapshot_id"])
+
+    def test_queued_create_reverses_as_undo(self) -> None:
+        reverse = write_queue._reverse_for(
+            {"path": "/api/tonight", "payload": {"action": "create", "space": library.LIBRARY_SPACE}},
+            {"result": {"snapshot_id": "snap-1", "written": True}},
+        )
+        self.assertIsNotNone(reverse)
+        assert reverse is not None
+        self.assertEqual(
+            reverse["payload"],
+            {
+                "action": "undo",
+                "confirm": True,
+                "snapshot_id": "snap-1",
+                "space": library.LIBRARY_SPACE,
+            },
+        )
+        self.assertIsNone(
+            write_queue._reverse_for(
+                {"path": "/api/tonight", "payload": {"action": "create"}},
+                {"result": {"written": False}},
+            )
+        )
+
     def test_create_without_confirm_is_preview(self) -> None:
         with TempLibrary() as temp:
             _seed(temp)
@@ -285,6 +396,22 @@ class ApiTests(unittest.TestCase):
         self.assertIn("_crateCraft generated", names)
         self.assertIn("Tonight", names)
         self.assertIn("Newest adds", names)
+        snapshot_id = str(body["snapshot_id"])
+        before = _digest(self.library.db)
+        status, probe = self.request("/api/tonight", {"action": "undo"})
+        self.assertEqual(status, 200)
+        self.assertEqual(cast(dict, probe)["snapshot_id"], snapshot_id)
+        self.assertFalse(cast(dict, probe)["written"])
+        self.assertEqual(_digest(self.library.db), before)
+        status, undone = self.request(
+            "/api/tonight",
+            {"action": "undo", "confirm": True, "snapshot_id": snapshot_id},
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(cast(dict, undone)["undone"])
+        status, library_after = self.request("/api/library")
+        names_after = [crate["name"] for crate in cast(dict, library_after)["crates"]]
+        self.assertNotIn("_crateCraft generated", names_after)
 
 
 if __name__ == "__main__":

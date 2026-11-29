@@ -26,6 +26,7 @@
 [Streaming repair](Streaming-Repair)
 [BPM check](BPM-Check)
 [Cloud-only](Cloud-Only)
+[Stick check](Stick-Check)
 [Won't play](Wont-Play)
 
 **The app**

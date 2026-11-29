@@ -131,6 +131,7 @@ export interface PageState {
   driftToken: number;
   octaveToken: number;
   playersToken: number;
+  stickToken: number;
   healthToken: number;
   statsToken: number;
   scanToken: number;
@@ -222,6 +223,7 @@ export const state: PageState = {
   driftToken: 0,
   octaveToken: 0,
   playersToken: 0,
+  stickToken: 0,
   healthToken: 0,
   statsToken: 0,
   scanToken: 0,
