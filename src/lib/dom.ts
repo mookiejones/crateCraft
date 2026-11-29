@@ -146,6 +146,12 @@ export interface ElementIds {
   "portable-view-verdict": HTMLParagraphElement;
   "portable-view-summary": HTMLParagraphElement;
   "portable-view-findings": HTMLDivElement;
+  "stick-panel": HTMLElement;
+  "stick-drive": HTMLSelectElement;
+  "stick-run": HTMLButtonElement;
+  "stick-status": HTMLParagraphElement;
+  "stick-report": HTMLDivElement;
+  "stick-before-export": HTMLButtonElement;
   "cloud-panel": HTMLElement;
   "cloud-scope": HTMLParagraphElement;
   "cloud-status": HTMLParagraphElement;

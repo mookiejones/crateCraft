@@ -3536,3 +3536,8 @@ dialog .settings-field select {
 }
 
 .verdict[data-verdict="wont_play"] { color: var(--color-danger); }
+
+.stick-dying {
+  color: var(--color-danger);
+  font-weight: 700;
+}

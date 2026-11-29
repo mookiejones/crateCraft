@@ -96,6 +96,7 @@ describe("parseHash", () => {
       "gig",
       "cloud",
       "portable",
+      "stick",
       "drift",
       "octave",
       "players",
