@@ -1260,6 +1260,7 @@ export interface StickBackupReport {
   copied?: number;
   verified?: boolean;
   warning?: string | null;
+  warning_codes?: string[];
   last_backup?: { dest?: string; at?: string; verified?: boolean } | null;
   copy?: StickBackupRow[];
   copy_count?: number;
