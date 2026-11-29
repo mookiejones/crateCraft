@@ -17,6 +17,20 @@ import stick_backup
 from library import LibraryError
 
 
+def _stored_spellings(folder: Path, name: str) -> list[str]:
+    """Stored file names in ``folder`` that share ``name``'s NFC key.
+
+    ``Path.exists`` is true for both spellings on a volume that ignores
+    Unicode normalization, so the directory entry is what shows a second file.
+    """
+    key = stick_backup.rel_key(name)
+    return sorted(
+        entry.name
+        for entry in folder.iterdir()
+        if entry.is_file() and not entry.is_symlink() and stick_backup.rel_key(entry.name) == key
+    )
+
+
 def _tree_stamp(root: Path) -> list[tuple[str, int, int]]:
     """Relative path, size, and mtime for every regular file under ``root``."""
     rows: list[tuple[str, int, int]] = []
@@ -263,14 +277,19 @@ class StickBackupTests(unittest.TestCase):
             before = _tree_stamp(stick)
             with self._separate_disks():
                 report = stick_backup.preview(str(stick), str(dest))
-            rels = {row["rel"] for row in report["copy"] if isinstance(row, dict)}
-            self.assertNotIn(f"Music/{nfd}", rels)
+            music = [
+                str(row["rel"])
+                for row in report["copy"]
+                if isinstance(row, dict) and str(row.get("rel") or "").startswith("Music/")
+            ]
+            self.assertEqual(music, [])
             self.assertGreaterEqual(int(report["skip_count"]), 1)
             with self._separate_disks():
                 copied = stick_backup.copy_files(str(stick), str(dest))
             self.assertTrue(copied["verified"])
-            self.assertFalse((dest / "Music" / nfd).exists())
-            self.assertEqual((dest / "Music" / nfc).read_bytes(), body)
+            stored = _stored_spellings(dest / "Music", nfc)
+            self.assertEqual(len(stored), 1)
+            self.assertEqual((dest / "Music" / stored[0]).read_bytes(), body)
             self.assertEqual(_tree_stamp(stick), before)
 
     def test_nfc_dest_with_different_bytes_replaces_that_file(self) -> None:
@@ -300,8 +319,9 @@ class StickBackupTests(unittest.TestCase):
             ):
                 report = stick_backup.copy_files(str(stick), str(dest))
             self.assertTrue(report["verified"])
-            self.assertFalse((dest / "Music" / nfd).exists())
-            self.assertEqual(other.read_bytes(), body)
+            stored = _stored_spellings(dest / "Music", nfc)
+            self.assertEqual(len(stored), 1)
+            self.assertEqual((dest / "Music" / stored[0]).read_bytes(), body)
             self.assertEqual(_tree_stamp(stick), before)
             self.assertIn("stale", report["warning_codes"])
 
