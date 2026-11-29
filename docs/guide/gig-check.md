@@ -37,7 +37,7 @@ This check does not change rekordbox. It does not write a USB stick. The score d
 
 ## Tonight crates
 
-**Tonight crates** sits next to **Check again** on Ready. One confirm builds ready-to-play crates under **`_crateCraft generated` / `Tonight`**: **Newest adds**, **Most played**, and one crate per decade from the year field. Quit Serato DJ Pro before confirm. A re-run replaces only that Tonight folder and the crates inside it. Crates you made yourself stay put. An empty plan does not write.
+**Tonight crates** sits next to **Check again** on Ready. One confirm builds ready-to-play crates under **`_crateCraft generated` / `Tonight`**: **Newest adds**, **Most played**, and one crate per decade from the year field. Quit Serato DJ Pro before confirm. A re-run replaces only that Tonight folder and the crates inside it. Crates you made yourself stay put. An empty plan does not write. **Undo tonight crates** puts the library back to before that write. It is refused if anything else changed since, and it does nothing until you confirm. Quit Serato first.
 
 The same check from a terminal, in the repository directory:
 

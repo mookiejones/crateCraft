@@ -977,6 +977,8 @@ export interface TonightPlan {
   existing?: { id: number; name: string } | null;
   replaced?: { id: number; name: string } | null;
   warning?: string;
+  snapshot_id?: string | null;
+  undone?: boolean;
   error?: string;
   code?: string;
 }

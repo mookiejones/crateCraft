@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bridge } from "../lib/bridge";
 import { el } from "../lib/dom";
 import { wireGigCheck } from "../lib/gig/gig";
-import { buildTonightCrates } from "../lib/gig/tonight";
+import { buildTonightCrates, undoTonightCrates } from "../lib/gig/tonight";
 import { setLocale } from "../lib/i18n";
 import { cancelConfirm } from "../lib/ui/shared-dialog";
 import { mountSharedDialogs, unmountSharedDialogs } from "../lib/ui/shared-dialog-mount";
@@ -61,10 +61,46 @@ function stubTonightFetch(opts: { childCount?: number; written?: boolean } = {})
   });
 }
 
-function postBodies(fetchMock: ReturnType<typeof vi.fn>): Array<{ action?: string; confirm?: boolean }> {
+function postBodies(fetchMock: ReturnType<typeof vi.fn>): Array<{
+  action?: string;
+  confirm?: boolean;
+  snapshot_id?: string;
+}> {
   return fetchMock.mock.calls
     .filter((call) => (call[1] as RequestInit | undefined)?.method === "POST")
-    .map((call) => JSON.parse(String((call[1] as RequestInit).body)) as { action?: string; confirm?: boolean });
+    .map((call) => JSON.parse(String((call[1] as RequestInit).body)) as {
+      action?: string;
+      confirm?: boolean;
+      snapshot_id?: string;
+    });
+}
+
+function stubUndoFetch(snapshotId: string | null) {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url === "/api/tonight" && init?.method === "POST") {
+      const body = JSON.parse(String(init.body)) as { action?: string; confirm?: boolean };
+      if (body.action === "undo" && body.confirm !== true) {
+        return reply({
+          preview: true,
+          written: false,
+          undone: false,
+          snapshot_id: snapshotId,
+          folder: "_crateCraft generated",
+          tonight: "Tonight",
+        });
+      }
+      return reply({
+        preview: false,
+        written: true,
+        undone: true,
+        snapshot_id: snapshotId,
+        folder: "_crateCraft generated",
+        tonight: "Tonight",
+      });
+    }
+    return reply({ crates: [] });
+  });
 }
 
 describe("tonight crates", () => {
@@ -98,7 +134,12 @@ describe("tonight crates", () => {
     const button = document.getElementById("tonight-build") as HTMLButtonElement;
     expect(button.textContent).toContain("Tonight crates");
     expect(button.dataset.tooltipKey).toBe("tooltip.gigTonight");
-    expect(button.dataset.tooltipKey).not.toBe(button.textContent?.trim());
+    expect(button.getAttribute("data-tooltip")).not.toBe(button.textContent?.trim());
+    const undo = document.getElementById("tonight-undo") as HTMLButtonElement;
+    expect(undo.textContent).toContain("Undo tonight crates");
+    expect(undo.dataset.tooltipKey).toBe("tooltip.gigTonightUndo");
+    expect(undo.getAttribute("data-tooltip")).not.toBe(undo.textContent?.trim());
+    expect(undo.getAttribute("data-tooltip")).not.toBe(undo.getAttribute("aria-label"));
   });
 
   it("opens a labeled confirm then posts create with confirm", async () => {
@@ -141,9 +182,51 @@ describe("tonight crates", () => {
     expect(postBodies(fetchMock)).toEqual([{ action: "preview", space: "Serato Library" }]);
   });
 
+  it("confirms then posts undo with the snapshot id", async () => {
+    const fetchMock = stubUndoFetch("snap-9");
+    vi.stubGlobal("fetch", fetchMock);
+    const run = undoTonightCrates();
+    await vi.waitFor(() => expect(el("confirm-dialog").open).toBe(true));
+    expect(el("confirm-title").textContent).toBe("Undo tonight crates");
+    expect(el("confirm-message").textContent).toContain("anything else changed");
+    el("confirm-confirm").click();
+    await run;
+    await vi.waitFor(() => {
+      expect(document.getElementById("gig-status")!.textContent).toBe("Tonight crates were undone.");
+    });
+    expect(postBodies(fetchMock)).toEqual([
+      { action: "undo", space: "Serato Library" },
+      { action: "undo", confirm: true, snapshot_id: "snap-9", space: "Serato Library" },
+    ]);
+    expect(bridge.reloadLibrary).toHaveBeenCalled();
+  });
+
+  it("does not undo when the confirm is cancelled", async () => {
+    const fetchMock = stubUndoFetch("snap-9");
+    vi.stubGlobal("fetch", fetchMock);
+    const run = undoTonightCrates();
+    await vi.waitFor(() => expect(el("confirm-dialog").open).toBe(true));
+    el("confirm-cancel").click();
+    await run;
+    expect(postBodies(fetchMock)).toEqual([{ action: "undo", space: "Serato Library" }]);
+    expect(bridge.reloadLibrary).not.toHaveBeenCalled();
+  });
+
+  it("does not open confirm when there is no snapshot", async () => {
+    const fetchMock = stubUndoFetch(null);
+    vi.stubGlobal("fetch", fetchMock);
+    await undoTonightCrates();
+    expect(el("confirm-dialog").open).toBe(false);
+    expect(document.getElementById("gig-status")!.textContent).toBe("There is no tonight-crates snapshot to undo.");
+    expect(postBodies(fetchMock)).toEqual([{ action: "undo", space: "Serato Library" }]);
+  });
+
   it("shows the confirm in Spanish", async () => {
     setLocale("es");
     applyStaticTooltips(document.body);
+    const undo = document.getElementById("tonight-undo") as HTMLButtonElement;
+    expect(undo.dataset.tooltip).toContain("Cierra Serato");
+    expect(undo.dataset.tooltip).not.toBe("Deshacer cajas de esta noche");
     const fetchMock = stubTonightFetch();
     vi.stubGlobal("fetch", fetchMock);
     const run = buildTonightCrates();
