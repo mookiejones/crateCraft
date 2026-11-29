@@ -6,6 +6,8 @@
  * engines. Confirm still posts only after the person confirms.
  */
 
+import type { MessageKey } from "../i18n";
+
 export const SHARED_DIALOG_IDS = [
   "consent-dialog",
   "merge-dialog",
@@ -43,6 +45,12 @@ export type ConfirmState = {
   title: string;
   message: string;
   confirmLabel: string;
+  /** Visible Cancel label. Missing stays the usual Cancel. */
+  cancelLabel?: string;
+  /** Tooltip key for Confirm. Missing stays the usual confirm tip. */
+  confirmTip?: MessageKey;
+  /** Tooltip key for Cancel. Missing stays the usual cancel tip. */
+  cancelTip?: MessageKey;
 };
 
 const openIds = new Set<SharedDialogId>();

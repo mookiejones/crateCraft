@@ -207,6 +207,8 @@ export const tips = {
   historyRescueRestore: spec("tooltip.historyRescueRestore"),
   backupDrives: spec("tooltip.backupDrives"),
   snapshotsUndo: spec("tooltip.snapshotsUndo"),
+  sessionFlushContinue: spec("tooltip.sessionFlushContinue"),
+  sessionFlushWait: spec("tooltip.sessionFlushWait"),
   consentDecline: spec("tooltip.consentDecline"),
   consentAccept: spec("tooltip.consentAccept"),
   telemetry: spec("tooltip.telemetry"),

@@ -55,6 +55,8 @@ import {
   setNotice,
 } from "./views";
 import { serverMessage, t } from "../i18n";
+import type { SessionFlush } from "../api-types";
+import { confirmFreshCrates } from "../session-flush";
 import {
   applyAppearance,
   applyCopies,
@@ -250,14 +252,26 @@ function fillRekordboxReport(lines: string[]) {
 }
 
 /**
- * Fetch the loss report and XML, then open the dialog when it is closed.
+ * Open the Rekordbox report, after the quit-first prompt when Serato is open.
  *
- * A later call ignores an earlier reply. Failure writes the dialog status
- * while the dialog is open, and the notice bar otherwise.
+ * Continuing still fetches the report. Not now does not. A later call
+ * ignores an earlier reply. Failure writes the dialog status while the
+ * dialog is open, and the notice bar otherwise.
  *
  * @returns {void}
  */
 function requestRekordboxReport(): void {
+  if (!state.seratoRunning) {
+    fetchRekordboxReport();
+    return;
+  }
+  void confirmFreshCrates().then((gate) => {
+    if (gate === "cancel") return;
+    fetchRekordboxReport();
+  });
+}
+
+function fetchRekordboxReport(): void {
   const token = ++rekordboxReportToken;
   rekordboxXml = "";
   fetch(rekordboxExportUrl(true))
@@ -274,7 +288,8 @@ function requestRekordboxReport(): void {
       fillRekordboxReport(body.report || []);
       smartRows = readSmartCrates(body);
       paintRekordboxSmart();
-      el("rekordbox-status").textContent = "";
+      const flush = body.session_flush as SessionFlush | undefined;
+      el("rekordbox-status").textContent = flush?.crates_pending_flush ? t("sessionFlush.mayMiss") : "";
       if (!el("rekordbox-dialog").open) el("rekordbox-dialog").showModal();
     })
     .catch((error) => {

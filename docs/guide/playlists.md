@@ -2,7 +2,7 @@
 
 **Export** writes an M3U playlist. **Rekordbox** writes `rekordbox.xml`. **Import** makes a crate from an M3U file. Both playlists use the tracks already in the library. Import does not copy audio onto the computer.
 
-Quit Serato before you import. Export and Rekordbox only read the library. Rekordbox also reads cue points from the audio files and does not change them.
+Quit Serato before you import. Export and Rekordbox only read the library. Rekordbox also reads cue points from the audio files and does not change them. If Serato DJ Pro is open, **Export** and **Rekordbox** ask you to quit first so today's crates are included. **Continue anyway** still writes the file, and the page says it may be missing today's crates. **Not now** does not write the file. Quit Serato and click the button again so the next export reads the crates Serato writes when it quits.
 
 ## Export
 

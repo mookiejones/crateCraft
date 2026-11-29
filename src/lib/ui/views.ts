@@ -112,6 +112,7 @@ import {
 } from "./tooltip-strings";
 import { paintRows } from "./virtual-scroll";
 import { codedText, formatNumber, messageParams, serverMessage, t, type MessageKey } from "../i18n";
+import { confirmFreshCrates } from "../session-flush";
 import { formatHash, parseHash, writeHash } from "./hash-route";
 import { groupForMode, modeForGroup, paintNav, rememberMode } from "./nav";
 import { paintSheetChrome } from "./sheet-chrome";
@@ -495,19 +496,40 @@ export function playlistCrate(): number | "all" | null {
 }
 
 /**
+ * Start the browser download for one crate.
+ *
+ * @param crate Selected crate, or all for the space.
+ * @param stale True when Serato was open, so the page names the missing crates.
+ * @returns {void}
+ */
+function downloadM3u(crate: number | "all", stale: boolean): void {
+  const link = document.createElement("a");
+  link.href = `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`;
+  link.download = "crate.m3u";
+  link.click();
+  if (stale) writeNotice(t("sessionFlush.mayMiss"), "info");
+}
+
+/**
  * Download an M3U of the selected crate.
  *
- * Off Crates this does nothing. Does not write the library.
+ * Off Crates this does nothing. While Serato is open, the page asks to
+ * quit first. Continuing still downloads the file and says today's crates
+ * may be missing. Does not write the library.
  *
  * @returns {void}
  */
 export function exportPlaylistM3u(): void {
   const crate = playlistCrate();
   if (crate == null) return;
-  const link = document.createElement("a");
-  link.href = `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`;
-  link.download = "crate.m3u";
-  link.click();
+  if (!state.seratoRunning) {
+    downloadM3u(crate, false);
+    return;
+  }
+  void confirmFreshCrates().then((gate) => {
+    if (gate === "cancel") return;
+    downloadM3u(crate, gate === "stale");
+  });
 }
 
 /**
@@ -2032,6 +2054,9 @@ export function paintFolderAccess(info: SeratoStatus | null | undefined): void {
 export function applyStatus(info: SeratoStatus | null | undefined) {
   state.serato = info;
   state.writable = Boolean(info?.writable);
+  if (typeof info?.serato_running === "boolean") {
+    state.seratoRunning = info.serato_running;
+  }
   const status = el("status");
   status.textContent = statusLine(info);
   status.hidden = info?.writable !== false;

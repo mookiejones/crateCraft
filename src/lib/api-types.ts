@@ -34,6 +34,23 @@ export interface SeratoStatus {
   generation?: LibraryGeneration;
   /** Windows Controlled folder access. Missing before the server answers. */
   controlled_folder_access?: "off" | "on" | "audit" | "unknown" | "unsupported";
+  /** True when a Serato DJ process is running. Missing before the server answers. */
+  serato_running?: boolean;
+}
+
+/**
+ * Read-time notice when Serato has not flushed today's crates.
+ *
+ * `crates` are the names on disk in `_Serato_` at the moment of the read.
+ * A crate that exists only in Serato's memory is not listed.
+ */
+export interface SessionFlush {
+  serato_open?: boolean;
+  crates_pending_flush?: boolean;
+  code?: string;
+  message?: string;
+  may_miss?: string;
+  crates?: string[];
 }
 
 export interface EditFields {
@@ -950,6 +967,8 @@ export interface GigReport {
   scope?: { space: string; crate_id: number | null; crate_name: string | null };
   checked_at?: string;
   update_safety?: GigUpdateSafety | null;
+  /** Set when this check read `_Serato_` while Serato DJ was open. */
+  session_flush?: SessionFlush;
   error?: string;
 }
 
