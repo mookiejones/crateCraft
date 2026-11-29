@@ -30,6 +30,7 @@ export type CrateActions = {
   split: () => void;
   saveView: () => void;
   exportM3u: () => void;
+  stickCheck: () => void;
   exportRekordbox: () => void;
 };
 
@@ -50,6 +51,7 @@ const actions: CrateActions = {
   split: noop,
   saveView: noop,
   exportM3u: noop,
+  stickCheck: noop,
   exportRekordbox: noop,
 };
 

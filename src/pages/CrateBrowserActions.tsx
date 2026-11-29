@@ -43,6 +43,13 @@ export function CrateBrowserActions() {
           onClick: () => crates.saveView(),
         },
         {
+          id: "stick-before-export",
+          label: t("stick.beforeExport"),
+          tip: tips.stickBeforeExport,
+          hidden: crates.exportHidden,
+          onClick: () => crates.stickCheck(),
+        },
+        {
           id: "export-m3u",
           label: t("export.m3u"),
           tip: tips.exportM3u,

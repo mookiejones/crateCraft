@@ -1844,6 +1844,65 @@ export interface StreamingSwapPlan {
   code?: string;
 }
 
+export interface StickDriveRow {
+  path: string;
+  label: string;
+  filesystem: string | null;
+}
+
+export interface StickDriveList {
+  drives: StickDriveRow[];
+  format_offered: boolean;
+  error?: string;
+  code?: string;
+}
+
+export interface StickCoverageItem {
+  id: string;
+  state: string;
+  present: boolean | null;
+  passed: boolean;
+  detail: string;
+}
+
+export interface StickSampleRow {
+  name: string;
+  bytes: number;
+  seconds: number;
+  read_back: boolean;
+  error: string;
+  slow: boolean;
+}
+
+export interface StickHealthReport {
+  drive: string;
+  name: string;
+  missing_drive: boolean;
+  status: string;
+  dying: boolean;
+  passed: boolean;
+  slow: boolean;
+  read_errors: number;
+  warning: string;
+  partition_map: string;
+  filesystem: string | null;
+  free_bytes: number | null;
+  total_bytes: number | null;
+  format_offered: boolean;
+  format_blocked: string;
+  time_machine: boolean;
+  samples: StickSampleRow[];
+  sample_count: number;
+  bytes_read: number;
+  seconds: number;
+  coverage: StickCoverageItem[];
+  onelibrary_players: string[];
+  temp_cleaned: boolean;
+  writes: boolean;
+  error?: string;
+  code?: string;
+}
+
 export interface ErrorBody {
   error?: string;
   /** Stable code for a known error sentence. The page translates it. */
