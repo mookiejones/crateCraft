@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 import time
+import unicodedata
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -14,6 +15,25 @@ import error_codes
 import folder_sync
 import stick_backup
 from library import LibraryError
+
+
+def _tree_stamp(root: Path) -> list[tuple[str, int, int]]:
+    """Relative path, size, and mtime for every regular file under ``root``."""
+    rows: list[tuple[str, int, int]] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        kept: list[str] = []
+        for name in dirnames:
+            child = os.path.join(dirpath, name)
+            if not os.path.islink(child):
+                kept.append(name)
+        dirnames[:] = kept
+        for name in filenames:
+            path = Path(dirpath) / name
+            if path.is_symlink() or not path.is_file():
+                continue
+            stat = path.stat()
+            rows.append((path.relative_to(root).as_posix(), stat.st_size, stat.st_mtime_ns))
+    return sorted(rows)
 
 
 def _stick(root: Path) -> Path:
@@ -67,6 +87,7 @@ class StickBackupTests(unittest.TestCase):
             self.assertTrue(report["preview"])
             self.assertGreaterEqual(int(report["copy_count"]), 2)
             self.assertEqual(report["warning"], stick_backup.STALE_DB)
+            self.assertIn("stale", report["warning_codes"])
             rels = {row["rel"] for row in report["copy"] if isinstance(row, dict)}
             self.assertIn("Music/track.mp3", rels)
             self.assertTrue(any(str(rel).startswith("_Serato_/") for rel in rels))
@@ -221,6 +242,116 @@ class StickBackupTests(unittest.TestCase):
             assert isinstance(last, dict)
             self.assertEqual(Path(str(last.get("dest") or "")).name, "backup")
             self.assertEqual(body["warning"], stick_backup.STALE_DB)
+            self.assertIn("stale", body["warning_codes"])
+
+    def test_nfc_dest_spelling_is_not_copied_again(self) -> None:
+        """A dest file under the other Unicode spelling is the same file.
+
+        The source stick is not modified. A second spelling is not created.
+        """
+        nfc = "caf\u00e9.mp3"
+        nfd = unicodedata.normalize("NFD", nfc)
+        self.assertNotEqual(nfc, nfd)
+        with tempfile.TemporaryDirectory() as raw:
+            stick = _stick(Path(raw) / "stick")
+            source = stick / "Music" / "track.mp3"
+            source.rename(stick / "Music" / nfd)
+            body = (stick / "Music" / nfd).read_bytes()
+            dest = Path(raw) / "backup"
+            (dest / "Music").mkdir(parents=True)
+            (dest / "Music" / nfc).write_bytes(body)
+            before = _tree_stamp(stick)
+            with self._separate_disks():
+                report = stick_backup.preview(str(stick), str(dest))
+            rels = {row["rel"] for row in report["copy"] if isinstance(row, dict)}
+            self.assertNotIn(f"Music/{nfd}", rels)
+            self.assertGreaterEqual(int(report["skip_count"]), 1)
+            with self._separate_disks():
+                copied = stick_backup.copy_files(str(stick), str(dest))
+            self.assertTrue(copied["verified"])
+            self.assertFalse((dest / "Music" / nfd).exists())
+            self.assertEqual((dest / "Music" / nfc).read_bytes(), body)
+            self.assertEqual(_tree_stamp(stick), before)
+
+    def test_nfc_dest_with_different_bytes_replaces_that_file(self) -> None:
+        """Same size and a close FAT stamp still recopies when the hash differs.
+
+        The existing spelling is replaced. A second file is not added, and
+        the stick is not written.
+        """
+        nfc = "caf\u00e9.mp3"
+        nfd = unicodedata.normalize("NFD", nfc)
+        with tempfile.TemporaryDirectory() as raw:
+            stick = _stick(Path(raw) / "stick")
+            source = stick / "Music" / "track.mp3"
+            renamed = stick / "Music" / nfd
+            source.rename(renamed)
+            body = renamed.read_bytes()
+            dest = Path(raw) / "backup"
+            (dest / "Music").mkdir(parents=True)
+            other = dest / "Music" / nfc
+            other.write_bytes(b"x" * len(body))
+            now = time.time()
+            os.utime(renamed, (now, now))
+            os.utime(other, (now + 1.5, now + 1.5))
+            before = _tree_stamp(stick)
+            with self._separate_disks(), mock.patch(
+                "stick_backup.fat_family", return_value=True
+            ):
+                report = stick_backup.copy_files(str(stick), str(dest))
+            self.assertTrue(report["verified"])
+            self.assertFalse((dest / "Music" / nfd).exists())
+            self.assertEqual(other.read_bytes(), body)
+            self.assertEqual(_tree_stamp(stick), before)
+            self.assertIn("stale", report["warning_codes"])
+
+    def test_unreadable_folder_is_not_marked_backed_up(self) -> None:
+        """A listing error copies nothing as a finished backup.
+
+        The source tree is left as it was. The stale-database warning
+        still shows, and the stick is not remembered.
+        """
+        real_walk = os.walk
+
+        def walk(top, topdown=True, onerror=None, followlinks=False):
+            injected = False
+            for item in real_walk(
+                top, topdown=topdown, onerror=onerror, followlinks=followlinks
+            ):
+                yield item
+                text = str(top)
+                if (
+                    not injected
+                    and onerror is not None
+                    and "stick" in text
+                    and "_Serato_" not in text
+                ):
+                    injected = True
+                    onerror(OSError(13, "Permission denied", text))
+
+        with tempfile.TemporaryDirectory() as raw:
+            stick = _stick(Path(raw) / "stick")
+            dest = Path(raw) / "backup"
+            before = _tree_stamp(stick)
+            with self._separate_disks(), mock.patch("stick_backup.os.walk", walk):
+                report = stick_backup.copy_files(str(stick), str(dest))
+            self.assertFalse(report["verified"])
+            self.assertIsNone(stick_backup.last_backup(stick))
+            self.assertIn("unreadable", report["warning_codes"])
+            self.assertIn("stale", report["warning_codes"])
+            self.assertIn(stick_backup.UNREADABLE, str(report["warning"]))
+            self.assertEqual(_tree_stamp(stick), before)
+
+    def test_warning_codes_match_catalogs(self) -> None:
+        root = Path(__file__).resolve().parents[1] / "locales"
+        english = json.loads((root / "en.json").read_text(encoding="utf-8"))
+        spanish = json.loads((root / "es.json").read_text(encoding="utf-8"))
+        self.assertEqual(english["stickBackup.stale"], stick_backup.STALE_DB)
+        self.assertEqual(english["stickBackup.unreadable"], stick_backup.UNREADABLE)
+        self.assertNotEqual(spanish["stickBackup.stale"], english["stickBackup.stale"])
+        self.assertNotEqual(
+            spanish["stickBackup.unreadable"], english["stickBackup.unreadable"]
+        )
 
     def test_nfc_rel_key(self) -> None:
         nfd = "Music/cafe\u0301.mp3"

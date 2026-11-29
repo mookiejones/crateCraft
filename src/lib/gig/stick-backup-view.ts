@@ -2,8 +2,33 @@
  * Pure helpers for the stick backup panel on Check drive (#481).
  */
 
-import { t } from "../i18n";
+import { t, type MessageKey } from "../i18n";
 import type { StickBackupReport } from "../api-types";
+
+const WARNING_KEYS: Readonly<Record<string, MessageKey>> = {
+  stale: "stickBackup.stale",
+  unreadable: "stickBackup.unreadable",
+};
+
+/**
+ * Warning line in the active language.
+ *
+ * Known `warning_codes` are translated. A report without those codes
+ * keeps the English sentence the server sent.
+ */
+export function stickBackupWarningText(report: StickBackupReport): string {
+  const codes = report.warning_codes;
+  if (Array.isArray(codes)) {
+    const lines: string[] = [];
+    for (const code of codes) {
+      if (typeof code !== "string") continue;
+      const key = WARNING_KEYS[code];
+      if (key) lines.push(t(key));
+    }
+    if (lines.length > 0) return lines.join(" ");
+  }
+  return typeof report.warning === "string" ? report.warning : "";
+}
 
 export type StickBackupAction = "preview" | "copy";
 
@@ -40,9 +65,8 @@ export function stickBackupStatusText(report: StickBackupReport | null): string 
       }),
     );
   }
-  if (typeof report.warning === "string" && report.warning) {
-    parts.push(report.warning);
-  }
+  const warning = stickBackupWarningText(report);
+  if (warning) parts.push(warning);
   const last = report.last_backup;
   if (last && typeof last.dest === "string" && typeof last.at === "string") {
     parts.push(

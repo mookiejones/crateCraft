@@ -68,7 +68,7 @@ A missing drive, or a missing file in the crate you selected, is **Not ready** e
 
 ## What changed
 
-**Check drive** sits beside this check in the same rail group. Pick a connected drive that has a `_Serato_` folder. The report is read-only. An unplugged drive is named and is not treated as a missing file. **Back up this stick** copies the stick's music and `_Serato_` to another drive or disk image without writing the stick. **Review stick cues** and **Import empty pads** sit under the report. Review writes nothing. Import copies cues into empty pads and does not replace a cue you already have. See [Check a portable drive](files.md#check-a-portable-drive) and [Back up this stick](files.md#back-up-this-stick).
+**Check drive** sits beside this check in the same rail group. Pick a connected drive that has a `_Serato_` folder. The report is read-only. An unplugged drive is named and is not treated as a missing file. **Back up this stick** copies the stick's music and `_Serato_` to another drive or disk image without writing the stick. A folder that cannot be read is not marked backed up. **Review stick cues** and **Import empty pads** sit under the report. Review writes nothing. Import copies cues into empty pads and does not replace a cue you already have. See [Check a portable drive](files.md#check-a-portable-drive) and [Back up this stick](files.md#back-up-this-stick).
 
 **Cloud-only** sits beside this check in the same rail group. It lists tracks whose audio is still in the cloud, and files the check could not prove are on this computer. It does not download them. See [Cloud-only](cloud-only.md).
 
