@@ -86,6 +86,7 @@ ERROR_CODES: dict[str, str] = {
     path_forms.NEEDS_CONFIRM: "path_forms_needs_confirm",
     stick_cues.NEEDS_CONFIRM: "stick_cues_needs_confirm",
     stick_cues.NEEDS_DRIVE: "stick_needs_drive",
+    "Choose a drive folder.": "stick_needs_folder",
     "Choose a crate for a tempo check.": "tempo_needs_crate",
     "Choose a crate for a BPM check.": "bpm_needs_crate",
     "Choose a crate, or scan the whole library.": "player_needs_crate",

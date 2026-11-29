@@ -39,6 +39,8 @@ The line at the bottom of the rail counts the files in the folder, or the music 
 3. The note says **This only reads the drive. Nothing is copied or deleted.** While the check runs, the line says **Checking this drive.** On Organize files the title is **Portable drive**. Under **Gig**, pick the drive at the top; problems sit in a table whose **Problem** column names the fault.
 4. Read the result. On Organize files, **Close** leaves the dialog. Nothing was copied or deleted.
 
+**Stick check**, under **Gig** and on Crates before **Export**, times a sample of tracks and reads those bytes again. It also shows the partition map, the file system, and free space. A red line means the stick is slow or failing. It does not format the drive, including a drive that holds a Time Machine backup or a `_Serato_` folder. [Stick check](stick-check.md) is the full page.
+
 | What you see | Meaning |
 | --- | --- |
 | **Ready to leave the laptop.** | Nothing needs fixing. The next line can say **Every crate track on GIGDRIVE is on this drive.** A drive with no crates says **This drive has no crates.** |

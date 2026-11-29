@@ -74,6 +74,7 @@ import snapshots
 import cue_edit
 import stick_backup
 import stick_cues
+import stick_health
 import suspicious_cues
 import tag_cleanup
 import tempo_drift
@@ -2008,6 +2009,9 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/drive-check":
                 self._get_drive_check(query)
                 return
+            if parsed.path == "/api/stick-health":
+                self._get_stick_health(query)
+                return
             if parsed.path == "/api/settings":
                 self.send_json(telemetry.public_settings())
                 return
@@ -3756,6 +3760,28 @@ class Handler(BaseHTTPRequestHandler):
             raise library.LibraryError("Choose a drive.", 400)
         crates = [item.strip() for item in query.get("crate", []) if item.strip()]
         report = drive_check.check_drive(raw, crates or None)
+        self.send_json(report.to_dict())
+
+    def _get_stick_health(self, query: dict[str, list[str]]) -> None:
+        """Time a sample on a gig drive, or list drives when none was chosen.
+
+        Args:
+            query: Parsed query. ``drive`` is the drive folder. When the
+                parameter is absent, the response lists candidate drives
+                and does not read audio.
+
+        Raises:
+            library.LibraryError: ``drive`` is blank or names a file.
+        """
+        if "drive" not in query:
+            self.send_json({"drives": stick_health.list_drives(), "format_offered": False})
+            return
+        raw = query_text(query, "drive", "") or ""
+        if not raw.strip():
+            raise library.LibraryError("Choose a drive.", 400)
+        if stick_health.drive_kind(raw) == "file":
+            raise library.LibraryError(stick_health.CHOOSE_FOLDER, 400)
+        report = stick_health.check_stick(raw)
         self.send_json(report.to_dict())
 
     def _serve_audio(self, raw_query: str, query: dict[str, list[str]], *, head: bool) -> None:
