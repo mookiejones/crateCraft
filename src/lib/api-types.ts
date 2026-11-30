@@ -996,6 +996,8 @@ export interface TonightPlan {
   existing?: { id: number; name: string } | null;
   replaced?: { id: number; name: string } | null;
   warning?: string;
+  snapshot_id?: string | null;
+  undone?: boolean;
   error?: string;
   code?: string;
 }
@@ -1747,6 +1749,36 @@ export interface BrokenSmartPlan {
   code?: string;
 }
 
+/** One smart crate on the Live Update list (#504). */
+export interface LiveUpdateCrate {
+  id: number;
+  name: string;
+  path: string;
+  /** True, false, or null when the flag was not a boolean. */
+  live_updates: boolean | null;
+  rule_count: number | null;
+  match_count: number | null;
+  heavy: boolean;
+  toggleable: boolean;
+}
+
+/** GET/POST /api/live-update plan. */
+export interface LiveUpdatePlan {
+  checked: number;
+  heavy: number;
+  heavy_rules: number;
+  heavy_matches: number;
+  crates: LiveUpdateCrate[];
+  preview?: boolean;
+  written?: boolean;
+  changed?: number;
+  snapshot_id?: string | null;
+  warning?: string;
+  queued?: boolean;
+  error?: string;
+  code?: string;
+}
+
 export interface AudioChangedTrack {
   id: number;
   name: string;
@@ -1857,6 +1889,65 @@ export interface StreamingSwapPlan {
   preview: boolean;
   written: boolean;
   swaps?: Array<{ asset_id: number; path: string }>;
+  error?: string;
+  code?: string;
+}
+
+export interface StickDriveRow {
+  path: string;
+  label: string;
+  filesystem: string | null;
+}
+
+export interface StickDriveList {
+  drives: StickDriveRow[];
+  format_offered: boolean;
+  error?: string;
+  code?: string;
+}
+
+export interface StickCoverageItem {
+  id: string;
+  state: string;
+  present: boolean | null;
+  passed: boolean;
+  detail: string;
+}
+
+export interface StickSampleRow {
+  name: string;
+  bytes: number;
+  seconds: number;
+  read_back: boolean;
+  error: string;
+  slow: boolean;
+}
+
+export interface StickHealthReport {
+  drive: string;
+  name: string;
+  missing_drive: boolean;
+  status: string;
+  dying: boolean;
+  passed: boolean;
+  slow: boolean;
+  read_errors: number;
+  warning: string;
+  partition_map: string;
+  filesystem: string | null;
+  free_bytes: number | null;
+  total_bytes: number | null;
+  format_offered: boolean;
+  format_blocked: string;
+  time_machine: boolean;
+  samples: StickSampleRow[];
+  sample_count: number;
+  bytes_read: number;
+  seconds: number;
+  coverage: StickCoverageItem[];
+  onelibrary_players: string[];
+  temp_cleaned: boolean;
+  writes: boolean;
   error?: string;
   code?: string;
 }

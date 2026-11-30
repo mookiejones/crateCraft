@@ -25,7 +25,7 @@ import { GIG_STEP_COUNT, gigScopeLabel } from "./gig-view";
 import { serverMessage, t } from "../i18n";
 import { confirmFreshCrates } from "../session-flush";
 import { state } from "../state";
-import { buildTonightCrates } from "./tonight";
+import { buildTonightCrates, undoTonightCrates } from "./tonight";
 
 type GigListener = (snapshot: GigSnapshot) => void;
 
@@ -148,6 +148,9 @@ export function wireGigCheck(exit: () => void): void {
   });
   el("tonight-build").addEventListener("click", () => {
     void buildTonightCrates();
+  });
+  el("tonight-undo").addEventListener("click", () => {
+    void undoTonightCrates();
   });
   mountIsland(el("gig-report"), createElement(GigReportView));
 }

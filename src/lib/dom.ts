@@ -84,6 +84,8 @@ export interface ElementIds {
   "preset-rule-list": HTMLDivElement;
   "preset-add-rule": HTMLButtonElement;
   "preset-add-group": HTMLButtonElement;
+  "preset-live": HTMLInputElement;
+  "preset-live-label": HTMLLabelElement;
   "preset-scope": HTMLInputElement;
   "preset-scope-label": HTMLLabelElement;
   "preset-scope-text": HTMLSpanElement;
@@ -134,6 +136,7 @@ export interface ElementIds {
   "gig-refresh": HTMLButtonElement;
   "gig-target": HTMLSelectElement;
   "tonight-build": HTMLButtonElement;
+  "tonight-undo": HTMLButtonElement;
   "portable-panel": HTMLElement;
   "portable-drive": HTMLSelectElement;
   "portable-check": HTMLButtonElement;
@@ -146,6 +149,12 @@ export interface ElementIds {
   "portable-view-verdict": HTMLParagraphElement;
   "portable-view-summary": HTMLParagraphElement;
   "portable-view-findings": HTMLDivElement;
+  "stick-panel": HTMLElement;
+  "stick-drive": HTMLSelectElement;
+  "stick-run": HTMLButtonElement;
+  "stick-status": HTMLParagraphElement;
+  "stick-report": HTMLDivElement;
+  "stick-before-export": HTMLButtonElement;
   "cloud-panel": HTMLElement;
   "cloud-scope": HTMLParagraphElement;
   "cloud-status": HTMLParagraphElement;
@@ -267,6 +276,16 @@ export interface ElementIds {
   "broken-status": HTMLParagraphElement;
   "broken-report": HTMLDivElement;
   "broken-heading": HTMLHeadingElement;
+  "live-panel": HTMLElement;
+  "live-scope": HTMLParagraphElement;
+  "live-hint": HTMLParagraphElement;
+  "live-refresh": HTMLButtonElement;
+  "live-off": HTMLButtonElement;
+  "live-on": HTMLButtonElement;
+  "live-undo": HTMLButtonElement;
+  "live-status": HTMLParagraphElement;
+  "live-report": HTMLDivElement;
+  "live-heading": HTMLHeadingElement;
   "streams-panel": HTMLElement;
   "streams-scope": HTMLParagraphElement;
   "streams-hint": HTMLParagraphElement;

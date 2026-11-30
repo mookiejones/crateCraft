@@ -234,13 +234,20 @@ def _bpm_rules(bpm: float, spread: float) -> list[dict[str, object]]:
     return [low_rule, high_rule]
 
 
-def _blob(space: str, conjunction: str, rules: Sequence[Mapping[str, object]]) -> dict[str, object]:
-    """Wrap native rules in the live Serato JSON envelope.
+def _blob(
+    space: str,
+    conjunction: str,
+    rules: Sequence[Mapping[str, object]],
+    live_updates: bool = False,
+) -> dict[str, object]:
+    """Wrap native rules in the Serato JSON envelope.
 
     Args:
         space: Space name stored in ``spaces``.
         conjunction: ``AND`` or ``OR``.
         rules: Compiled leaves.
+        live_updates: Live Update flag. Crates this app writes default to
+            off. The caller turns it on for one crate.
 
     Returns:
         The object written to ``smart_crate_rules.rules``.
@@ -248,17 +255,24 @@ def _blob(space: str, conjunction: str, rules: Sequence[Mapping[str, object]]) -
     return {
         "spaces": [space],
         "conjunction": conjunction,
-        "live_updates": True,
+        "live_updates": live_updates,
         "rules": [dict(rule) for rule in rules],
     }
 
 
-def to_native(preset: Mapping[str, object], space: str) -> dict[str, object] | None:
+def to_native(
+    preset: Mapping[str, object],
+    space: str,
+    live_updates: bool = False,
+) -> dict[str, object] | None:
     """Compile a preset to Serato smart-crate JSON when the flat model fits.
 
     Args:
         preset: A preset from :func:`smart_presets.normalize`.
         space: Space name stored on the rules blob.
+        live_updates: Live Update flag stored on the blob. The default is
+            off, so Serato does not re-check the crate until the DJ turns
+            it on.
 
     Returns:
         The rules object, or None when the preset needs a ``⟳`` crate.
@@ -268,14 +282,14 @@ def to_native(preset: Mapping[str, object], space: str) -> dict[str, object] | N
     kind = preset.get("kind")
     if kind == "harmonic":
         rules = _harmonic_rules(str(preset["key"]))
-        return _blob(space, "OR", rules) if rules else None
+        return _blob(space, "OR", rules, live_updates) if rules else None
     if kind == "bpm":
-        return _blob(space, "AND", _bpm_rules(float(preset["bpm"]), float(preset["range"])))  # type: ignore[arg-type]
+        return _blob(space, "AND", _bpm_rules(float(preset["bpm"]), float(preset["range"])), live_updates)  # type: ignore[arg-type]
     if kind == "rules":
         flat = _flatten_rules(preset)
         if flat is None:
             return None
-        return _blob(space, str(preset["conjunction"]), flat)
+        return _blob(space, str(preset["conjunction"]), flat, live_updates)
     return None
 
 

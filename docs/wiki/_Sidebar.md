@@ -22,9 +22,11 @@
 [Audio changed](Audio-Changed)
 [Gain changed](Gain-Changed)
 [Broken smart crates](Broken-Smart-Crates)
+[Live Update](Live-Update)
 [Streaming repair](Streaming-Repair)
 [BPM check](BPM-Check)
 [Cloud-only](Cloud-Only)
+[Stick check](Stick-Check)
 [Won't play](Wont-Play)
 
 **The app**

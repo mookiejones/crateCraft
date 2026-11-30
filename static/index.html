@@ -11,7 +11,7 @@
   and previews a rename, move, replace, or delete before it is saved.
   Backups lists hash-checked library snapshots and previews a
   restore before it is confirmed. Ready is a read-only ready score,
-  Check drive, Tempo drift, BPM check, and Won't play.
+  Check drive, Stick check, Tempo drift, BPM check, and Won't play.
   tokens.css, app.css, and app.js are local files. The page talks only to
   the library server on 127.0.0.1. It does not open master.sqlite itself.
 -->
@@ -72,11 +72,13 @@
           <button type="button" id="audio-tab" data-view="audio" role="tab" hidden aria-controls="audio-panel" data-i18n="view.audio">Audio changed</button>
           <button type="button" id="gain-tab" data-view="gain" role="tab" hidden aria-controls="gain-panel" data-i18n="view.gain">Gain changed</button>
           <button type="button" id="broken-tab" data-view="broken" role="tab" hidden aria-controls="broken-panel" data-i18n="view.broken">Broken smart crates</button>
+          <button type="button" id="live-tab" data-view="live" role="tab" hidden aria-controls="live-panel" data-i18n="view.live">Live Update</button>
           <button type="button" id="streams-tab" data-view="streams" role="tab" hidden aria-controls="streams-panel" data-i18n="view.streams">Streaming repair</button>
           <button type="button" data-view="snapshots" role="tab" hidden data-i18n="view.snapshots">Backups</button>
           <button type="button" id="gig-tab" data-view="gig" role="tab" hidden aria-controls="gig-panel" data-i18n="view.gig">Ready</button>
           <button type="button" id="cloud-tab" data-view="cloud" role="tab" hidden aria-controls="cloud-panel" data-i18n="view.cloud">Cloud-only</button>
           <button type="button" id="portable-tab" data-view="portable" role="tab" hidden aria-controls="portable-panel" data-i18n="view.portable">Check drive</button>
+          <button type="button" id="stick-tab" data-view="stick" role="tab" hidden aria-controls="stick-panel" data-i18n="view.stick">Stick check</button>
           <button type="button" id="drift-tab" data-view="drift" role="tab" hidden aria-controls="drift-panel" data-i18n="view.drift">Tempo drift</button>
           <button type="button" id="octave-tab" data-view="octave" role="tab" hidden aria-controls="octave-panel" data-i18n="view.octave">BPM check</button>
           <button type="button" id="players-tab" data-view="players" role="tab" hidden aria-controls="players-panel" data-i18n="view.players">Won't play</button>
@@ -168,6 +170,7 @@
             <div id="crate-browser-actions" class="crate-browser-actions">
               <button id="crate-split" type="button" aria-pressed="false" data-i18n="crates.split">Split</button>
               <button id="crate-save-view" type="button" data-i18n="crates.saveView">Save view</button>
+              <button id="stick-before-export" type="button" data-i18n="stick.beforeExport">Stick check</button>
               <button id="export-m3u" type="button" data-i18n="export.m3u">Export</button>
             </div>
             <button id="export-rekordbox" type="button" title="Download rekordbox.xml" data-i18n-attr="title:rekordbox.downloadTitle">Rekordbox</button>
@@ -264,6 +267,7 @@
           </label>
           <button id="gig-refresh" type="button" data-i18n="gig.checkAgain">Check again</button>
           <button id="tonight-build" type="button" data-i18n="gig.tonight">Tonight crates</button>
+          <button id="tonight-undo" type="button" data-i18n="gig.tonightUndo">Undo tonight crates</button>
         </div>
         <p id="gig-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="gig-report" class="gig-report"></div>
@@ -300,6 +304,20 @@
         <p id="portable-view-verdict" tabindex="-1"></p>
         <p id="portable-view-summary"></p>
         <div id="portable-view-findings" class="report-grid"></div>
+      </section>
+
+      <section id="stick-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="stick-heading" aria-busy="false">
+        <h2 id="stick-heading" class="visually-hidden" data-i18n="stick.heading">Stick check</h2>
+        <div class="browser-bar">
+          <label class="rail-field">
+            <span class="visually-hidden" data-i18n="stick.driveLabel">Drive</span>
+            <select id="stick-drive"></select>
+          </label>
+          <button id="stick-run" type="button" data-i18n="stick.run">Check stick</button>
+        </div>
+        <p id="stick-hint" class="gig-note" data-i18n="stick.intro">Run this before you export a stick. It times a sample of tracks and reads those bytes again. A red result means the stick is slow or failing. Nothing is formatted or repaired.</p>
+        <p id="stick-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="stick-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="drift-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="drift-heading" aria-busy="false">
@@ -544,6 +562,20 @@
         <p id="broken-hint" class="gig-note" data-i18n="broken.intro">Lists smart crates that lost their rules. Check again writes nothing. Repair puts the saved rules back. Quit Serato first.</p>
         <p id="broken-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="broken-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="live-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="live-heading" aria-busy="false">
+        <h2 id="live-heading" class="visually-hidden" data-i18n="live.heading">Live Update</h2>
+        <div class="browser-bar">
+          <p id="live-scope" class="files-path" data-i18n="gig.wholeSpace">Whole space</p>
+          <button id="live-refresh" type="button" data-i18n="gig.checkAgain">Check again</button>
+          <button id="live-off" type="button" data-i18n="live.turnOff">Turn off</button>
+          <button id="live-on" type="button" data-i18n="live.turnOn">Turn on</button>
+          <button id="live-undo" type="button" data-i18n="live.undo">Undo Live Update</button>
+        </div>
+        <p id="live-hint" class="gig-note" data-i18n="live.intro">Lists each smart crate's Live Update flag, how many rules it has, and how many tracks it last matched. A heavy crate has Live Update on and either many rules or a large match list. Check again writes nothing. Turning a flag on or off writes the library. Quit Serato first.</p>
+        <p id="live-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="live-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="streams-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="streams-heading" aria-busy="false">
@@ -813,6 +845,10 @@
         <button id="preset-add-group" type="button" data-i18n="presets.addGroup">Add group</button>
       </div>
     </div>
+    <label class="check" id="preset-live-label" hidden>
+      <input id="preset-live" type="checkbox">
+      <span data-i18n="presets.liveUpdate">Live Update</span>
+    </label>
     <label class="check" id="preset-scope-label" hidden>
       <input id="preset-scope" type="checkbox">
       <span id="preset-scope-text"></span>

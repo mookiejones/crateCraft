@@ -5,12 +5,14 @@ Builds a labelled folder tree under ``_crateCraft generated`` / ``Tonight``
 through one ``safe_write`` session. Preview is read-only. Create writes only
 while Serato is quit. A re-run deletes only the ``Tonight`` crate under that
 generated folder (and its children), never a crate the DJ made elsewhere.
-Empty groups are skipped. An empty plan does not write.
+Empty groups are skipped. An empty plan does not write. Undo puts that
+preimage back when the library still matches the write.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sqlite3
@@ -18,11 +20,6 @@ import sys
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-
-import gig_check
-import history_stats
-import library
-from library import LibraryError
 
 GENERATED_FOLDER = "_crateCraft generated"
 TONIGHT_FOLDER = "Tonight"
@@ -34,6 +31,17 @@ LIMIT_MAX = 500
 YEAR_PREFIX = re.compile(r"^(\d{4})")
 INVALID = "That request is not valid."
 EMPTY_PLAN = "No tracks fit tonight crates."
+UNDO_MISSING = "There is no tonight-crates snapshot to undo."
+UNDO_STALE = "The library changed since tonight crates were built."
+STORE_NAME = "tonight-undo.json"
+_MISSING_SNAPSHOT = "The pre-write snapshot is missing."
+
+# These names are read while this module is still loading: local_mirrors
+# imports GENERATED_FOLDER through write_queue and error_codes.
+import gig_check
+import history_stats
+import library
+from library import LibraryError
 
 
 def _limit(raw: object, default: int) -> int:
@@ -333,6 +341,266 @@ def _expect_named(write: object, crate_id: int, wanted: str) -> None:
     write.check(check)  # type: ignore[attr-defined]
 
 
+def _store_path() -> Path:
+    """Return ``tonight-undo.json`` beside ``settings.json``.
+
+    Returns:
+        The path. The file may not exist yet. It is not inside the Serato folder.
+    """
+    import app_config
+
+    return app_config.config_dir() / STORE_NAME
+
+
+def _library_key() -> str:
+    """Key the undo record by the library file it belongs to.
+
+    Returns:
+        The resolved path of ``library.MASTER``. Windows and macOS both
+        use that one spelling.
+    """
+    return str(Path(library.MASTER).resolve())
+
+
+def _read_store() -> dict[str, dict[str, object]]:
+    """Read every remembered tonight undo.
+
+    Returns:
+        ``{library path: record}``. A missing or damaged file reads as empty.
+    """
+    try:
+        data = json.loads(_store_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {str(key): value for key, value in data.items() if isinstance(value, dict)}
+
+
+def _write_store(data: Mapping[str, Mapping[str, object]]) -> None:
+    """Replace the undo file. It stays beside settings, not in the library.
+
+    Args:
+        data: Records keyed by resolved library path.
+    """
+    path = _store_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _quote_ident(name: str) -> str:
+    """Quote one SQLite identifier.
+
+    Args:
+        name: Table or column name from ``sqlite_master``.
+
+    Returns:
+        The name in double quotes.
+    """
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _fingerprint_conn(conn: sqlite3.Connection) -> str:
+    """Hash every user table so a later edit is visible.
+
+    A read or a WAL checkpoint does not change the hash. A committed row
+    change does. ``sqlite_*`` tables are skipped.
+
+    Args:
+        conn: Read-only connection to one database copy.
+
+    Returns:
+        A SHA-256 hex digest of the rows.
+    """
+    digest = hashlib.sha256()
+    tables = conn.execute(
+        """
+        SELECT name FROM sqlite_master
+        WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+        ORDER BY name
+        """
+    ).fetchall()
+    for (name,) in tables:
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+            continue
+        quoted = _quote_ident(name)
+        digest.update(name.encode())
+        columns = conn.execute(f"PRAGMA table_info({quoted})").fetchall()
+        for column in columns:
+            digest.update(b"\0")
+            digest.update(str(column[1]).encode())
+        rows = conn.execute(f"SELECT * FROM {quoted} ORDER BY rowid").fetchall()
+        for row in rows:
+            for cell in row:
+                digest.update(b"\x1f")
+                if cell is None:
+                    digest.update(b"\x00")
+                elif isinstance(cell, bytes):
+                    digest.update(cell)
+                else:
+                    digest.update(str(cell).encode())
+            digest.update(b"\x1e")
+    return digest.hexdigest()
+
+
+def _fingerprint_file(path: Path) -> str | None:
+    """Hash one database file without opening the live file for write.
+
+    Args:
+        path: ``master.sqlite`` or ``root.sqlite``.
+
+    Returns:
+        The digest, or None when the file is missing. A shortcut is missing.
+    """
+    if path.is_symlink() or not path.is_file():
+        return None
+    conn = library.read_conn(path)
+    try:
+        return _fingerprint_conn(conn)
+    finally:
+        conn.close()
+
+
+def _fingerprint() -> dict[str, str | None]:
+    """Hash the master database and ``root.sqlite`` when it is present.
+
+    Returns:
+        ``master`` and ``root`` digests. ``root`` is None when that file
+        is absent.
+    """
+    master = Path(library.MASTER).resolve()
+    return {
+        "master": _fingerprint_file(master),
+        "root": _fingerprint_file(master.parent / "root.sqlite"),
+    }
+
+
+def _remember(snapshot_id: str) -> None:
+    """Store the preimage id and the library fingerprint for this file.
+
+    Args:
+        snapshot_id: Id from the tonight ``safe_write`` session.
+    """
+    data = _read_store()
+    data[_library_key()] = {"snapshot_id": snapshot_id, "fingerprint": _fingerprint()}
+    _write_store(data)
+
+
+def _forget() -> None:
+    """Drop the undo record for the open library."""
+    data = _read_store()
+    data.pop(_library_key(), None)
+    _write_store(data)
+
+
+def _record() -> dict[str, object] | None:
+    """Return the undo record for the open library, if one was stored."""
+    found = _read_store().get(_library_key())
+    if not isinstance(found, dict):
+        return None
+    snapshot_id = found.get("snapshot_id")
+    fingerprint = found.get("fingerprint")
+    if not isinstance(snapshot_id, str) or not snapshot_id:
+        return None
+    if not isinstance(fingerprint, dict):
+        return None
+    return {"snapshot_id": snapshot_id, "fingerprint": fingerprint}
+
+
+def _preimage_ready(snapshot_id: str) -> bool:
+    """Return whether that preimage directory is still a real folder.
+
+    Args:
+        snapshot_id: Id stored beside settings.
+
+    Returns:
+        True when the directory is inside the write-check store.
+    """
+    import safe_write
+
+    directory = safe_write._image_dir(snapshot_id)
+    return directory is not None and not directory.is_symlink() and directory.is_dir()
+
+
+def _undo_snapshot() -> str | None:
+    """Return the snapshot id undo can still apply, or None.
+
+    A missing preimage forgets the record. A library that no longer matches
+    the write stays stored so a later undo of that other edit can match again.
+    """
+    record = _record()
+    if record is None:
+        return None
+    snapshot_id = str(record["snapshot_id"])
+    if not _preimage_ready(snapshot_id):
+        _forget()
+        return None
+    if _fingerprint() != record["fingerprint"]:
+        return None
+    return snapshot_id
+
+
+def undo_status() -> dict[str, object]:
+    """Describe whether tonight crates can be undone. Does not write.
+
+    Returns:
+        ``preview`` true, ``written`` false, and ``snapshot_id`` when the
+        preimage still matches the library.
+    """
+    return {
+        "preview": True,
+        "written": False,
+        "undone": False,
+        "snapshot_id": _undo_snapshot(),
+        "folder": GENERATED_FOLDER,
+        "tonight": TONIGHT_FOLDER,
+    }
+
+
+def undo(snapshot_id: str) -> dict[str, object]:
+    """Put the tonight preimage back when the library still matches.
+
+    Args:
+        snapshot_id: Id returned by create. Any other id is refused.
+
+    Returns:
+        ``undone`` true. The undo record is removed.
+
+    Raises:
+        LibraryError: The id does not match, the library changed, or the
+            preimage is missing. Nothing is written in those cases.
+        library.SeratoOpen: Serato still holds the library.
+    """
+    import safe_write
+
+    if not isinstance(snapshot_id, str) or not snapshot_id:
+        raise LibraryError(UNDO_MISSING, 409)
+    record = _record()
+    if record is None or record.get("snapshot_id") != snapshot_id:
+        raise LibraryError(UNDO_MISSING, 409)
+    if not _preimage_ready(snapshot_id):
+        _forget()
+        raise LibraryError(UNDO_MISSING, 409)
+    if _fingerprint() != record["fingerprint"]:
+        raise LibraryError(UNDO_STALE, 409)
+    try:
+        safe_write.undo_preimage(snapshot_id, operation="tonight_undo", target=TONIGHT_FOLDER)
+    except LibraryError as exc:
+        if exc.message == _MISSING_SNAPSHOT:
+            _forget()
+        raise
+    _forget()
+    return {
+        "ok": True,
+        "preview": False,
+        "written": True,
+        "undone": True,
+        "snapshot_id": snapshot_id,
+        "folder": GENERATED_FOLDER,
+        "tonight": TONIGHT_FOLDER,
+    }
+
+
 def create(
     database: Path,
     space: str,
@@ -454,18 +722,31 @@ def create(
             "count": sum(int(str(item["count"])) for item in made_children),
             "replaced": replaced,
             "warning": warning,
+            "snapshot_id": write.snapshot_id,
         }
 
-    return safe_write.run("tonight_crates", TONIGHT_FOLDER, apply)
+    result = safe_write.run("tonight_crates", TONIGHT_FOLDER, apply)
+    snapshot_id = result.get("snapshot_id")
+    if result.get("written") and isinstance(snapshot_id, str) and snapshot_id:
+        try:
+            _remember(snapshot_id)
+        except (OSError, sqlite3.Error, LibraryError):
+            result.pop("snapshot_id", None)
+    else:
+        result.pop("snapshot_id", None)
+    return result
 
 
 def action(payload: Mapping[str, object]) -> dict[str, object]:
     """Run one ``POST /api/tonight`` request.
 
     Args:
-        payload: ``action`` is ``preview`` or ``create``. Both take ``space``
-            and optional ``newest`` / ``played`` limits. ``create`` writes
-            only when ``confirm`` is true; without it the preview is returned.
+        payload: ``action`` is ``preview``, ``create``, or ``undo``. Preview
+            and create take ``space`` and optional ``newest`` / ``played``
+            limits. ``create`` writes only when ``confirm`` is true; without
+            it the preview is returned. ``undo`` without ``confirm`` reports
+            ``snapshot_id`` and does not write. ``undo`` with ``confirm`` true
+            also needs that ``snapshot_id``.
 
     Returns:
         That action's result.
@@ -486,6 +767,13 @@ def action(payload: Mapping[str, object]) -> dict[str, object]:
         return preview(database, space, newest=newest, played=played)
     if kind == "create":
         return create(database, space, newest=newest, played=played)
+    if kind == "undo":
+        if not confirm:
+            return undo_status()
+        raw_id = payload.get("snapshot_id")
+        if not isinstance(raw_id, str):
+            raise LibraryError(UNDO_MISSING, 409)
+        return undo(raw_id)
     raise LibraryError("That action is not available.")
 
 

@@ -24,9 +24,11 @@ import { repaintReanalyze } from "../health/reanalyze";
 import { repaintAudioChanged } from "../health/audio-changed";
 import { repaintGainChanged } from "../health/gain-changed";
 import { repaintBrokenSmart } from "../health/broken-smart";
+import { repaintLiveUpdate } from "../health/live-update";
 import { repaintStreamingSwap } from "../health/streaming-swap";
 import { repaintCrateCompare } from "../crates/crate-compare";
 import { repaintPortable } from "../gig/portable";
+import { repaintStick } from "../gig/stick-health";
 import { applyStatic, initialLocale, onLocaleChange, setLocale } from "../i18n";
 import { repaintPlayer } from "../player/player";
 import { repaintQuickOpen } from "./quick-open";
@@ -56,6 +58,7 @@ export function repaintAll(): void {
   if (state.mode === "drift") repaintDrift();
   if (state.mode === "octave") repaintOctave();
   if (state.mode === "players") repaintPlayers();
+  if (state.mode === "stick") repaintStick();
   if (state.mode === "health") repaintHealth();
   if (state.mode === "stats") repaintHistoryStats();
   if (state.mode === "scan") repaintScan();
@@ -67,6 +70,7 @@ export function repaintAll(): void {
   if (state.mode === "audio") repaintAudioChanged();
   if (state.mode === "gain") repaintGainChanged();
   if (state.mode === "broken") repaintBrokenSmart();
+  if (state.mode === "live") repaintLiveUpdate();
   if (state.mode === "streams") repaintStreamingSwap();
   if (state.mode === "compare") repaintCrateCompare();
   repaintPortable();

@@ -55,11 +55,13 @@ describe("rail groups", () => {
       "audio",
       "gain",
       "broken",
+      "live",
       "streams",
       "snapshots",
       "gig",
       "cloud",
       "portable",
+      "stick",
       "drift",
       "octave",
       "players",
@@ -77,11 +79,13 @@ describe("rail groups", () => {
     expect(document.querySelector("[data-view='audio']")?.textContent).toBe("Audio changed");
     expect(document.querySelector("[data-view='gain']")?.textContent).toBe("Gain changed");
     expect(document.querySelector("[data-view='broken']")?.textContent).toBe("Broken smart crates");
+    expect(document.querySelector("[data-view='live']")?.textContent).toBe("Live Update");
     expect(document.querySelector("[data-view='streams']")?.textContent).toBe("Streaming repair");
     expect(document.querySelector("[data-view='snapshots']")?.textContent).toBe("Backups");
     expect(document.querySelector("[data-view='gig']")?.textContent).toBe("Ready");
     expect(document.querySelector("[data-view='cloud']")?.textContent).toBe("Cloud-only");
     expect(document.querySelector("[data-view='portable']")?.textContent).toBe("Check drive");
+    expect(document.querySelector("[data-view='stick']")?.textContent).toBe("Stick check");
     expect(document.querySelector("[data-view='drift']")?.textContent).toBe("Tempo drift");
   });
 
@@ -116,6 +120,7 @@ describe("rail groups", () => {
     expect(document.querySelector("[data-view='gig']")?.textContent).toBe("Listo");
     expect(document.querySelector("[data-view='cloud']")?.textContent).toBe("Solo en la nube");
     expect(document.querySelector("[data-view='portable']")?.textContent).toBe("Comprobar unidad");
+    expect(document.querySelector("[data-view='stick']")?.textContent).toBe("Comprobar pendrive");
     expect(document.querySelector("[data-view='drift']")?.textContent).toBe("Tempo inestable");
     expect(document.querySelector("[data-view='players']")?.textContent).toBe("No suena");
   });

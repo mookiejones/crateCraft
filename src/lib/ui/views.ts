@@ -44,9 +44,11 @@ import { loadReanalyze, showReanalyzeFailure } from "../health/reanalyze";
 import { loadAudioChanged, showAudioChangedFailure } from "../health/audio-changed";
 import { loadGainChanged, showGainChangedFailure } from "../health/gain-changed";
 import { loadBrokenSmart, showBrokenSmartFailure } from "../health/broken-smart";
+import { loadLiveUpdate, showLiveUpdateFailure } from "../health/live-update";
 import { loadStreamingSwap, showStreamingSwapFailure } from "../health/streaming-swap";
 import { loadCrateCompare, showCrateCompareFailure } from "../crates/crate-compare";
 import { loadPortableView, showPortableFailure } from "../gig/portable";
+import { loadStickView, showStickFailure } from "../gig/stick-health";
 import { mountFilesIslands } from "../files/files-mount";
 import {
   FILES_SEARCH_MS,
@@ -547,6 +549,7 @@ export function renderShell() {
   const gigMode = state.mode === "gig";
   const cloudMode = state.mode === "cloud";
   const portableMode = state.mode === "portable";
+  const stickMode = state.mode === "stick";
   const driftMode = state.mode === "drift";
   const octaveMode = state.mode === "octave";
   const playersMode = state.mode === "players";
@@ -562,6 +565,7 @@ export function renderShell() {
   const audioMode = state.mode === "audio";
   const gainMode = state.mode === "gain";
   const brokenMode = state.mode === "broken";
+  const liveMode = state.mode === "live";
   const streamsMode = state.mode === "streams";
   const historyMode = state.mode === "history";
   const showCrates = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode;
@@ -569,6 +573,7 @@ export function renderShell() {
   el("crate-actions").hidden = !cratesMode;
   el("crate-list").hidden = !showCrates;
   el("export-m3u").hidden = !cratesMode;
+  el("stick-before-export").hidden = !cratesMode;
   el("export-rekordbox").hidden = !cratesMode;
   el("import-m3u").hidden = !cratesMode;
   el("session-list").hidden = !historyMode;
@@ -584,7 +589,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || driftMode || octaveMode || playersMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -593,6 +598,7 @@ export function renderShell() {
   el("gig-panel").hidden = !gigMode;
   el("cloud-panel").hidden = !cloudMode;
   el("portable-panel").hidden = !portableMode;
+  el("stick-panel").hidden = !stickMode;
   el("drift-panel").hidden = !driftMode;
   el("octave-panel").hidden = !octaveMode;
   el("players-panel").hidden = !playersMode;
@@ -608,6 +614,7 @@ export function renderShell() {
   el("audio-panel").hidden = !audioMode;
   el("gain-panel").hidden = !gainMode;
   el("broken-panel").hidden = !brokenMode;
+  el("live-panel").hidden = !liveMode;
   el("streams-panel").hidden = !streamsMode;
   const listNote = healthListNote();
   if (listNote) el("mode-note").textContent = listNote;
@@ -622,6 +629,10 @@ export function renderShell() {
   }
   if (portableMode) {
     el("mode-note").textContent = t("mode.portable");
+    document.querySelector(".rules")?.remove();
+  }
+  if (stickMode) {
+    el("mode-note").textContent = t("mode.stick");
     document.querySelector(".rules")?.remove();
   }
   if (driftMode) {
@@ -684,6 +695,10 @@ export function renderShell() {
     el("mode-note").textContent = t("mode.broken");
     document.querySelector(".rules")?.remove();
   }
+  if (liveMode) {
+    el("mode-note").textContent = t("mode.live");
+    document.querySelector(".rules")?.remove();
+  }
   if (streamsMode) {
     el("mode-note").textContent = t("mode.streams");
     document.querySelector(".rules")?.remove();
@@ -731,7 +746,7 @@ export function renderShell() {
     el("crate-foot").textContent = state.activeCrate === "all" ? t("crates.allTracks") : (crate?.name ?? t("crates.selectedCrate"));
     return;
   }
-  if (tagsMode || lostMode || audioMode || gainMode || brokenMode || streamsMode || statsMode || compareMode) {
+  if (tagsMode || lostMode || audioMode || gainMode || brokenMode || liveMode || streamsMode || statsMode || compareMode) {
     el("crate-foot").textContent = t("gig.wholeSpace");
     return;
   }
@@ -790,6 +805,10 @@ export function renderList() {
     return;
   }
   if (state.mode === "portable") {
+    paintDualChrome();
+    return;
+  }
+  if (state.mode === "stick") {
     paintDualChrome();
     return;
   }
@@ -2726,6 +2745,7 @@ export function setMode(mode: string) {
   if (mode === "gig") loadGigCheck().catch(showGigFailure);
   if (mode === "cloud") loadCloud().catch(showCloudFailure);
   if (mode === "portable") loadPortableView().catch(showPortableFailure);
+  if (mode === "stick") loadStickView().catch(showStickFailure);
   if (mode === "drift") loadDrift().catch(showDriftFailure);
   if (mode === "octave") loadOctave().catch(showOctaveFailure);
   if (mode === "players") loadPlayers().catch(showPlayersFailure);
@@ -2740,6 +2760,7 @@ export function setMode(mode: string) {
   if (mode === "audio") loadAudioChanged().catch(showAudioChangedFailure);
   if (mode === "gain") loadGainChanged().catch(showGainChangedFailure);
   if (mode === "broken") loadBrokenSmart().catch(showBrokenSmartFailure);
+  if (mode === "live") loadLiveUpdate().catch(showLiveUpdateFailure);
   if (mode === "streams") loadStreamingSwap().catch(showStreamingSwapFailure);
   if (mode === "compare") loadCrateCompare().catch(showCrateCompareFailure);
   renderList();
@@ -2932,6 +2953,7 @@ export function wireLibrary(): void {
     if (state.mode === "gig") jobs.push(loadGigCheck().catch(showGigFailure));
     if (state.mode === "cloud") jobs.push(loadCloud().catch(showCloudFailure));
     if (state.mode === "portable") jobs.push(loadPortableView().catch(showPortableFailure));
+    if (state.mode === "stick") jobs.push(loadStickView().catch(showStickFailure));
     if (state.mode === "drift") jobs.push(loadDrift().catch(showDriftFailure));
     if (state.mode === "octave") jobs.push(loadOctave().catch(showOctaveFailure));
     if (state.mode === "players") jobs.push(loadPlayers().catch(showPlayersFailure));
@@ -2946,12 +2968,14 @@ export function wireLibrary(): void {
     if (state.mode === "audio") jobs.push(loadAudioChanged().catch(showAudioChangedFailure));
     if (state.mode === "gain") jobs.push(loadGainChanged().catch(showGainChangedFailure));
     if (state.mode === "broken") jobs.push(loadBrokenSmart().catch(showBrokenSmartFailure));
+    if (state.mode === "live") jobs.push(loadLiveUpdate().catch(showLiveUpdateFailure));
     if (state.mode === "streams") jobs.push(loadStreamingSwap().catch(showStreamingSwapFailure));
     if (state.mode === "compare") jobs.push(loadCrateCompare().catch(showCrateCompareFailure));
     Promise.all(jobs).catch(showFailure);
   });
 
   el("export-m3u").addEventListener("click", () => exportPlaylistM3u());
+  el("stick-before-export").addEventListener("click", () => setMode("stick"));
   el("import-m3u").addEventListener("click", () => {
     if (playlistCrate() == null) return;
     if (!state.writable) {
@@ -2979,6 +3003,7 @@ export function wireLibrary(): void {
       if (state.mode === "gig") return loadGigCheck().catch(showGigFailure);
       if (state.mode === "cloud") return loadCloud().catch(showCloudFailure);
       if (state.mode === "portable") return loadPortableView().catch(showPortableFailure);
+      if (state.mode === "stick") return loadStickView().catch(showStickFailure);
       if (state.mode === "drift") return loadDrift().catch(showDriftFailure);
       if (state.mode === "octave") return loadOctave().catch(showOctaveFailure);
       if (state.mode === "players") return loadPlayers().catch(showPlayersFailure);
@@ -2993,6 +3018,7 @@ export function wireLibrary(): void {
       if (state.mode === "audio") return loadAudioChanged().catch(showAudioChangedFailure);
       if (state.mode === "gain") return loadGainChanged().catch(showGainChangedFailure);
       if (state.mode === "broken") return loadBrokenSmart().catch(showBrokenSmartFailure);
+      if (state.mode === "live") return loadLiveUpdate().catch(showLiveUpdateFailure);
       if (state.mode === "streams") return loadStreamingSwap().catch(showStreamingSwapFailure);
       if (state.mode === "compare") return loadCrateCompare().catch(showCrateCompareFailure);
       return null;
@@ -3107,6 +3133,7 @@ bindCrateActions({
     deleteCrate().catch((error) => setNotice(failureOf(error).message, "error"));
   },
   exportM3u: exportPlaylistM3u,
+  stickCheck: () => setMode("stick"),
 });
 historyActions.loadHistory = loadHistory;
 historyActions.openSession = openSession;

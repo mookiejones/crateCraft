@@ -109,7 +109,7 @@ class ToNativeTests(unittest.TestCase):
     """The compiled JSON matches the live Serato 4.0.10 rule shape."""
 
     def test_bpm_is_uint32_inclusive_bounds(self) -> None:
-        """120 ±3 is AND of BPM ≥117 and ≤123, live_updates on, no members.
+        """120 ±3 is AND of BPM ≥117 and ≤123, Live Update off, no members.
 
         Returns:
             None.
@@ -117,8 +117,11 @@ class ToNativeTests(unittest.TestCase):
         blob = smart_rules.to_native(_bpm(None), "Serato Library")
         assert blob is not None
         self.assertEqual(blob["conjunction"], "AND")
-        self.assertTrue(blob["live_updates"])
+        self.assertFalse(blob["live_updates"])
         self.assertEqual(blob["spaces"], ["Serato Library"])
+        chosen = smart_rules.to_native(_bpm(None), "Serato Library", True)
+        assert chosen is not None
+        self.assertTrue(chosen["live_updates"])
         self.assertEqual(
             blob["rules"],
             [
@@ -150,7 +153,7 @@ class ToNativeTests(unittest.TestCase):
         )
         assert blob is not None
         self.assertEqual(blob["conjunction"], "OR")
-        self.assertTrue(blob["live_updates"])
+        self.assertFalse(blob["live_updates"])
         values = [rule["value"] for rule in blob["rules"]]
         self.assertTrue(all(rule["type"] == "STRING" and rule["attribute"] == "key" and rule["operation"] == "IS" for rule in blob["rules"]))
         self.assertIn("Am", values)

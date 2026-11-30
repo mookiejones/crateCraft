@@ -131,6 +131,7 @@ export interface PageState {
   driftToken: number;
   octaveToken: number;
   playersToken: number;
+  stickToken: number;
   healthToken: number;
   statsToken: number;
   scanToken: number;
@@ -142,6 +143,7 @@ export interface PageState {
   audioToken: number;
   gainToken: number;
   brokenToken: number;
+  liveToken: number;
   streamsToken: number;
   compareToken: number;
   view: Track[];
@@ -221,6 +223,7 @@ export const state: PageState = {
   driftToken: 0,
   octaveToken: 0,
   playersToken: 0,
+  stickToken: 0,
   healthToken: 0,
   statsToken: 0,
   scanToken: 0,
@@ -232,6 +235,7 @@ export const state: PageState = {
   audioToken: 0,
   gainToken: 0,
   brokenToken: 0,
+  liveToken: 0,
   streamsToken: 0,
   compareToken: 0,
   view: [],
