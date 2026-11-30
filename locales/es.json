@@ -1434,7 +1434,8 @@
     "other": "{name} guardada con {count} pistas."
   },
   "presets.intro": "La app elige las pistas y guarda una caja normal cuyo nombre termina en ⟳. Serato la reproduce como cualquier caja. Se actualiza cuando esta app se abre con Serato cerrado, o cuando pulsas Actualizar.",
-  "presets.introNative": "Cuando las reglas caben en lo que Serato guarda, esta app escribe una caja inteligente en vivo. Serato la actualiza por su cuenta. AND/OR mezclados, el historial de reproducción y un límite de caja siguen siendo una caja normal cuyo nombre termina en ⟳.",
+  "presets.introNative": "Cuando las reglas caben en lo que Serato guarda, esta app escribe una caja inteligente en vivo con la actualización en vivo apagada. Actívala abajo si Serato debe volver a comprobar las reglas. AND/OR mezclados, el historial de reproducción y un límite de caja siguen siendo una caja normal cuyo nombre termina en ⟳.",
+  "presets.liveUpdate": "Actualización en vivo",
   "presets.key": "Tonalidad",
   "presets.keyHelp": "Camelot, como 8A, o un nombre de tonalidad, como Am.",
   "presets.kind": "Preajuste",
@@ -2609,6 +2610,7 @@
   "error.cue_edit_bad_pads": "Esa lista de cues no es válida.",
   "error.gain_cannot_rewrite": "No se pudo reescribir la ganancia guardada, así que no se cambió nada.",
   "error.broken_rules_rolled_back": "La escritura no coincidió con lo pedido, así que la biblioteca volvió a como estaba. Las reglas de la caja inteligente siguen faltando.",
+  "error.live_update_rolled_back": "La escritura no coincidió con lo pedido, así que la biblioteca volvió a como estaba. La marca de actualización en vivo no se leyó de vuelta.",
   "error.gain_did_not_stick": "La ganancia no se leyó como 0 dB, así que los archivos volvieron a como estaban.",
   "error.gain_frames_moved": "Otras etiquetas de Serato habrían cambiado, así que los archivos volvieron a como estaban.",
   "error.gain_needs_confirm": "Confirma antes de restablecer la ganancia guardada a 0 dB.",
@@ -2672,6 +2674,55 @@
   },
   "broken.summaryClear": "Ninguna caja inteligente ha perdido sus reglas.",
   "broken.undo": "Deshacer reparación",
+  "live.checking": "Comprobando…",
+  "live.confirmOff": "Confirmar apagado",
+  "live.confirmOn": "Confirmar activado",
+  "live.empty": "No hay cajas inteligentes en este espacio.",
+  "live.flag.off": "Actualización en vivo apagada",
+  "live.flag.on": "Actualización en vivo activa",
+  "live.flag.unknown": "Actualización en vivo desconocida",
+  "live.heading": "Actualización en vivo",
+  "live.heavy": "Pesada",
+  "live.intro": "Lista la marca de actualización en vivo de cada caja inteligente, cuántas reglas tiene y cuántas pistas coincidieron. Una caja pesada tiene la actualización en vivo activa y muchas reglas o una lista grande. Comprobar de nuevo no escribe nada. Cambiar la marca escribe la biblioteca. Cierra Serato primero.",
+  "live.matches": {
+    "one": "{count} coincidencia",
+    "other": "{count} coincidencias"
+  },
+  "live.matchesUnknown": "Coincidencias desconocidas",
+  "live.nothing": "Esas cajas ya tienen esa marca, o la marca es desconocida.",
+  "live.previewOff": {
+    "one": "Apaga la actualización en vivo de {count} caja inteligente. No se escribe nada hasta que confirmes.",
+    "other": "Apaga la actualización en vivo de {count} cajas inteligentes. No se escribe nada hasta que confirmes."
+  },
+  "live.previewOn": {
+    "one": "Activa la actualización en vivo de {count} caja inteligente. No se escribe nada hasta que confirmes.",
+    "other": "Activa la actualización en vivo de {count} cajas inteligentes. No se escribe nada hasta que confirmes."
+  },
+  "live.rules": {
+    "one": "{count} regla",
+    "other": "{count} reglas"
+  },
+  "live.rulesUnknown": "Reglas desconocidas",
+  "live.summary": {
+    "one": "{checked} cajas inteligentes. {count} es pesada.",
+    "other": "{checked} cajas inteligentes. {count} son pesadas."
+  },
+  "live.threshold": "Pesada significa que la actualización en vivo está activa y la caja tiene {rules} reglas o más, o {matches} coincidencias o más.",
+  "live.turnOff": "Apagar",
+  "live.turnOn": "Activar",
+  "live.turning": "Guardando…",
+  "live.undo": "Deshacer actualización en vivo",
+  "live.unknownNote": "No se encontró la marca de actualización en vivo, así que esta caja se queda como está.",
+  "live.unreadable": "No se pudo leer el informe de actualización en vivo.",
+  "live.unreachable": "No se alcanzó el servidor de la biblioteca. Comprueba que esté en marcha y pulsa Comprobar de nuevo",
+  "live.writtenOff": {
+    "one": "Se apagó la actualización en vivo de {count} caja inteligente.",
+    "other": "Se apagó la actualización en vivo de {count} cajas inteligentes."
+  },
+  "live.writtenOn": {
+    "one": "Se activó la actualización en vivo de {count} caja inteligente.",
+    "other": "Se activó la actualización en vivo de {count} cajas inteligentes."
+  },
   "broken.unreadable": "No se pudo leer el informe de cajas inteligentes.",
   "broken.unreachable": "No se alcanzó el servidor de la biblioteca. Comprueba que está en marcha y pulsa Comprobar de nuevo",
   "broken.unrestorable": "No se encontraron reglas guardadas. No se inventará ninguna.",
@@ -2691,6 +2742,7 @@
     "other": "Se guardaron {count} pistas en {name}, dentro de {folder}."
   },
   "mode.broken": "Lista las cajas inteligentes que perdieron sus reglas. Reparar vuelve a escribir esas reglas. Cierra Serato primero.",
+  "mode.live": "Lista la marca de actualización en vivo de cada caja inteligente. Cambiarla escribe la biblioteca. Cierra Serato primero.",
   "mode.gain": "Lista las pistas cuya ganancia guardada no es 0 dB. Restablecer escribe solo esa ganancia. Los cues, la rejilla, la vista general y el análisis se quedan. Cierra Serato primero.",
   "mode.streams": "Apunta una pista gris de Beatport o Beatsource a un archivo local. El color y el orden en la caja se quedan en esa fila. Cierra Serato primero.",
   "tooltip.gainConfirmCrate": "Guarda la caja Ganancia cambiada dentro de la carpeta de crateCraft. Cierra Serato primero. El archivo de audio se queda.",
@@ -2704,9 +2756,19 @@
   "tooltip.brokenRepair": "Muestra el plan de reparación de las cajas que marcaste. No se escribe nada hasta que confirmes.",
   "tooltip.brokenUndo": "Devuelve la última reparación desde su copia. Cierra Serato primero.",
   "tooltip.viewBroken": "Busca cajas inteligentes que perdieron sus reglas y devuelve las reglas guardadas.",
+  "tooltip.viewLive": "Mira qué cajas inteligentes vuelven a comprobar sus reglas y cambia esa marca con Serato cerrado.",
+  "tooltip.liveRefresh": "Vuelve a comprobar las marcas de actualización en vivo. No se escribe nada.",
+  "tooltip.liveOff": "Muestra el plan para apagar la actualización en vivo de las cajas que marcaste. No se escribe nada hasta que confirmes.",
+  "tooltip.liveOn": "Muestra el plan para activar la actualización en vivo de las cajas que marcaste. No se escribe nada hasta que confirmes.",
+  "tooltip.liveUndo": "Devuelve el último cambio de actualización en vivo desde su copia de seguridad. Cierra Serato primero.",
+  "tooltip.livePick": "Incluye esta caja inteligente en el cambio de actualización en vivo. Una caja sin marca sigue en la lista y no se cambia.",
+  "tooltip.liveConfirmOff": "Apaga la actualización en vivo de las cajas que marcaste y vuelve a leer la marca. Cierra Serato primero. Deshacer devuelve la biblioteca.",
+  "tooltip.liveConfirmOn": "Activa la actualización en vivo de las cajas que marcaste y vuelve a leer la marca. Cierra Serato primero. Deshacer devuelve la biblioteca.",
+  "tooltip.presetLive": "Deja que Serato vuelva a comprobar esta caja inteligente nueva mientras pinchas. Déjala apagada y la caja se queda como se guardó hasta que la cambies.",
   "tooltip.gainUndo": "Devuelve el último restablecimiento de ganancia desde su copia. Cierra Serato primero.",
   "tooltip.viewGain": "Lista las pistas cuya ganancia guardada no es 0 dB. Restablecer escribe solo esa ganancia, después de confirmar. Cierra Serato primero.",
   "view.broken": "Cajas inteligentes rotas",
+  "view.live": "Actualización en vivo",
   "tooltip.viewStreams": "Sustituye una pista gris de Beatport o Beatsource por un archivo local. El color y el orden en la caja se quedan. Cierra Serato primero.",
   "tooltip.streamsRefresh": "Vuelve a buscar pistas grises de Beatport y Beatsource. No se escribe nada.",
   "tooltip.streamsRepair": "Muestra el plan de reparación de cada coincidencia local única. No se escribe nada hasta que confirmes.",

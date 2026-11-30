@@ -3131,7 +3131,7 @@ def _create_crate(conn: sqlite3.Connection, space: str, parent_id: object, name:
     crate_type = 2 if smart else 1
     stored = _stored_name(conn, parent, name, crate_type, None)
     if smart and not rules:
-        rules = {"conjunction": "AND", "live_updates": True, "rules": [], "spaces": [space]}
+        rules = {"conjunction": "AND", "live_updates": False, "rules": [], "spaces": [space]}
     blob = _rules_blob(rules) if smart else None
     order = conn.execute(
         "SELECT COALESCE(MAX(list_order), 0) + 1 FROM container WHERE parent_id = ?",

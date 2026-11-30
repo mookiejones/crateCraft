@@ -1730,6 +1730,36 @@ export interface BrokenSmartPlan {
   code?: string;
 }
 
+/** One smart crate on the Live Update list (#504). */
+export interface LiveUpdateCrate {
+  id: number;
+  name: string;
+  path: string;
+  /** True, false, or null when the flag was not a boolean. */
+  live_updates: boolean | null;
+  rule_count: number | null;
+  match_count: number | null;
+  heavy: boolean;
+  toggleable: boolean;
+}
+
+/** GET/POST /api/live-update plan. */
+export interface LiveUpdatePlan {
+  checked: number;
+  heavy: number;
+  heavy_rules: number;
+  heavy_matches: number;
+  crates: LiveUpdateCrate[];
+  preview?: boolean;
+  written?: boolean;
+  changed?: number;
+  snapshot_id?: string | null;
+  warning?: string;
+  queued?: boolean;
+  error?: string;
+  code?: string;
+}
+
 export interface AudioChangedTrack {
   id: number;
   name: string;

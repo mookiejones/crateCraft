@@ -316,6 +316,8 @@ export function syncPresetIntro(native: boolean): void {
   const intro = el("preset-intro");
   intro.dataset.i18n = key;
   intro.textContent = t(key);
+  const live = document.getElementById("preset-live-label");
+  if (live instanceof HTMLElement) live.hidden = !native;
 }
 
 /**

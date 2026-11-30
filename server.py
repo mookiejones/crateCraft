@@ -50,6 +50,7 @@ import legacy_library
 import audio_changed
 import stored_gain
 import broken_smart
+import live_update
 import streaming_swap
 import lost_tags
 import library
@@ -2260,6 +2261,10 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 self.send_json(broken_smart.scan(Path(library.MASTER), space))
                 return
+            if parsed.path == "/api/live-update":
+                space = require_space(query_text(query, "space"))
+                self.send_json(live_update.scan(Path(library.MASTER), space))
+                return
             if parsed.path == "/api/energy":
                 space = require_space(query_text(query, "space"))
                 crate_id = crate_query(query_text(query, "crate", "all") or "all")
@@ -2544,6 +2549,7 @@ class Handler(BaseHTTPRequestHandler):
                     families = parsed.path == "/api/genre-families"
                     losting = parsed.path == "/api/lost-tags"
                     breaking = parsed.path == "/api/broken-smart"
+                    living = parsed.path == "/api/live-update"
                     energizing = parsed.path == "/api/energy"
                     swapping = parsed.path == "/api/audio-changed"
                     gaining = parsed.path == "/api/gain-changed"
@@ -2620,6 +2626,13 @@ class Handler(BaseHTTPRequestHandler):
                         or (losting and payload.get("action") == "preview")
                         or (
                             breaking
+                            and (
+                                payload.get("action") == "preview"
+                                or payload.get("confirm") is not True
+                            )
+                        )
+                        or (
+                            living
                             and (
                                 payload.get("action") == "preview"
                                 or payload.get("confirm") is not True
@@ -2801,6 +2814,10 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = broken_smart.action(request)
+                    elif living:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = live_update.action(request)
                     elif energizing:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))

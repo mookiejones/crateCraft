@@ -83,7 +83,7 @@ The page says **Crate created.** There is no drag and drop. A new crate is creat
 3. Preview the match count.
 4. Confirm **Create crate**.
 
-When the rules fit what Serato stores, the app writes a live smart crate. Serato updates it on its own. Mixed AND/OR, play history, and a crate limit stay a normal crate whose name ends in ⟳. Refresh shows on those copy crates.
+When the rules fit what Serato stores, the app writes a live smart crate with Live Update off. Check **Live Update** when Serato should re-check that crate. Mixed AND/OR, play history, and a crate limit stay a normal crate whose name ends in ⟳. Refresh shows on those copy crates.
 
 ## Rename, color, and delete
 
@@ -99,7 +99,7 @@ The color names in the track editor are **None**, **Red**, **Orange**, **Yellow*
 
 ## Smart crates
 
-A smart crate shows the word **smart** on its row. Its tracks come from rules, not from checkboxes. **Preset** writes a live smart crate when the rules fit. You can still make one in Serato DJ Pro and edit the rules here.
+A smart crate shows the word **smart** on its row. Its tracks come from rules, not from checkboxes. **Preset** writes a live smart crate when the rules fit, with Live Update off unless you check it. You can still make one in Serato DJ Pro and edit the rules here. **Live Update** under **Health** lists each flag and can turn it on or off. Quit Serato first.
 
 1. Select the smart crate.
 2. Read the **Matches** line. It states the rules in a sentence, joined with **and** or **or**.

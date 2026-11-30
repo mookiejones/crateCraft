@@ -154,7 +154,9 @@ export async function createPreset(): Promise<void> {
   el("preset-status").textContent = "";
   const name = el("preset-name").value.trim() || presetName(preset);
   try {
-    const reply = await postJSON<CreateReply>("/api/smart-preset", { action: "create", space: state.space, preset, name });
+    const liveOn = !el("preset-live-label").hidden && (el("preset-live") as HTMLInputElement).checked;
+    const sent = liveOn ? { ...preset, live_updates: true } : preset;
+    const reply = await postJSON<CreateReply>("/api/smart-preset", { action: "create", space: state.space, preset: sent, name });
     el("preset-dialog").close();
     if (isQueuedWrite(reply)) {
       setNotice(t("gigLock.queued"));

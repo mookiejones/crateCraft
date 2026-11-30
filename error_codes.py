@@ -81,6 +81,8 @@ ERROR_CODES: dict[str, str] = {
     "The gain did not read back as 0 dB, so the files were put back.": "gain_did_not_stick",
     "The write did not match what was asked, so the library was put back. "
     "The smart-crate rules are still missing.": "broken_rules_rolled_back",
+    "The write did not match what was asked, so the library was put back. "
+    "The Live Update flag did not read back.": "live_update_rolled_back",
     "Other Serato tags would have changed, so the files were put back.": "gain_frames_moved",
     "Stored gain could not be rewritten, so nothing was kept.": "gain_cannot_rewrite",
     path_forms.NEEDS_CONFIRM: "path_forms_needs_confirm",

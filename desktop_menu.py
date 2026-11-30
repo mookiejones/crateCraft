@@ -169,6 +169,7 @@ def build_menu(dispatch: Dispatch, language: str | None) -> list[object]:
                         item("view.audio", "view-audio"),
                         item("view.gain", "view-gain"),
                         item("view.broken", "view-broken"),
+                        item("view.live", "view-live"),
                         item("view.streams", "view-streams"),
                     ],
                 ),

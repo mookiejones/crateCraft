@@ -143,6 +143,7 @@ export interface PageState {
   audioToken: number;
   gainToken: number;
   brokenToken: number;
+  liveToken: number;
   streamsToken: number;
   compareToken: number;
   view: Track[];
@@ -234,6 +235,7 @@ export const state: PageState = {
   audioToken: 0,
   gainToken: 0,
   brokenToken: 0,
+  liveToken: 0,
   streamsToken: 0,
   compareToken: 0,
   view: [],

@@ -83,6 +83,7 @@ QUEUEABLE = frozenset(
         "/api/tag-clusters",
         "/api/lost-tags",
         "/api/broken-smart",
+        "/api/live-update",
         "/api/energy",
         "/api/reanalyze",
         "/api/audio-changed",
@@ -542,6 +543,10 @@ def _replay(path: str, payload: Mapping[str, object]) -> dict[str, object]:
         import broken_smart
 
         return broken_smart.action(request)
+    if path == "/api/live-update":
+        import live_update
+
+        return live_update.action(request)
     if path == "/api/energy":
         return energy_level.action(request)
     if path == "/api/reanalyze":
