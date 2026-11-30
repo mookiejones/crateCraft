@@ -6,6 +6,8 @@ import { tagDiffText, tagEditLines } from "../lib/gig/gig-view";
 import { setLocale, t } from "../lib/i18n";
 import * as restore from "../lib/snapshots/restore";
 import { applyStaticTooltips } from "../lib/ui/tooltip";
+import { el } from "../lib/dom";
+import { unmountSharedDialogs } from "../lib/ui/shared-dialog-mount";
 import { state } from "../lib/state";
 import { installPage } from "./test-page";
 
@@ -457,15 +459,23 @@ describe("gig in the active language", () => {
 
     vi.stubGlobal("fetch", vi.fn(async () => reply(report)));
     state.seratoRunning = true;
-    await loadGigCheck();
-    clickAction("next");
-    clickAction("next");
-    clickAction("next");
-    clickAction("next");
-    clickAction("next");
-    const revert = document.querySelector<HTMLButtonElement>('[data-gig-action="revert"]');
-    expect(revert).not.toBeNull();
-    expect(revert!.disabled).toBe(true);
-    state.seratoRunning = false;
+    try {
+      const pending = loadGigCheck();
+      await vi.waitFor(() => expect(el("confirm-dialog").open).toBe(true));
+      expect(el("confirm-message").textContent).toContain("Quit Serato first so today's crates are included");
+      el("confirm-confirm").click();
+      await pending;
+      clickAction("next");
+      clickAction("next");
+      clickAction("next");
+      clickAction("next");
+      clickAction("next");
+      const revert = document.querySelector<HTMLButtonElement>('[data-gig-action="revert"]');
+      expect(revert).not.toBeNull();
+      expect(revert!.disabled).toBe(true);
+    } finally {
+      state.seratoRunning = false;
+      unmountSharedDialogs();
+    }
   });
 });

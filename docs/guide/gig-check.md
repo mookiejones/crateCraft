@@ -1,6 +1,6 @@
 # Ready
 
-**Ready** is a read-only gig check. It scores the library and lists what is holding it back. It does not change the library, the crates, or the audio files. You can run it while Serato DJ Pro is open.
+**Ready** is a read-only gig check. It scores the library and lists what is holding it back. It does not change the library, the crates, or the audio files. If Serato DJ Pro is open, Ready asks you to quit first so today's crates are included. **Continue anyway** still runs the check, and the report says it may be missing today's crates. **Not now** leaves the check unrun. Quit Serato and press **Check again** so the next check reads the crates Serato writes when it quits.
 
 ## Run the check
 

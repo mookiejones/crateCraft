@@ -201,6 +201,9 @@ export function GigReport() {
         </span>
       </p>
       <GigUpdate payload={payload} />
+      {payload.session_flush?.crates_pending_flush
+        ? <p id="gig-session-flush" className="gig-note" role="status">{t("sessionFlush.mayMiss")}</p>
+        : null}
       {freezeText
         ? <p id="gig-deck-freeze" className="gig-note" role="status">{freezeText}</p>
         : null}

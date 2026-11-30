@@ -834,6 +834,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(exc.message, file=sys.stderr)
         return 2
     try:
+        import session_flush
+
+        session_flush.warn()
         xml_text, report = export_rekordbox(
             str(args.space),
             crate_id,
