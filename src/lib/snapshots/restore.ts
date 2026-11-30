@@ -20,6 +20,7 @@ import type { SnapshotsSnapshot } from "../../containers/SnapshotsContext";
 import { messageParams, serverMessage, t } from "../i18n";
 import { state } from "../state";
 import { openConfirm } from "../ui/shared-dialog";
+import { confirmFreshCrates } from "../session-flush";
 
 let reloadLibrary: () => Promise<void> = async () => {};
 
@@ -363,11 +364,20 @@ export function closePlan(): void {
  * @returns {Promise<void>}
  */
 export async function takeSnapshot() {
+  if (state.seratoRunning) {
+    const gate = await confirmFreshCrates();
+    if (gate === "cancel") return;
+  }
   taking = true;
   paint();
   try {
-    await postJSON("/api/snapshots", { action: "create" });
-    state.snapshotMessage = "snapshots.saved";
+    const saved = await postJSON<{ session_flush?: { crates_pending_flush?: boolean } }>(
+      "/api/snapshots",
+      { action: "create" },
+    );
+    state.snapshotMessage = saved.session_flush?.crates_pending_flush
+      ? "sessionFlush.savedMayMiss"
+      : "snapshots.saved";
     await loadSnapshots();
   } finally {
     taking = false;

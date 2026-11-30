@@ -41,18 +41,24 @@ export function ConfirmDialog() {
       <DialogActions>
         <Button
           id="confirm-cancel"
-          ref={tooltipRef(tips.confirmCancel)}
+          aria-label={prompt.cancelLabel || t("common.cancel")}
+          ref={tooltipRef(prompt.cancelTip ? { key: prompt.cancelTip } : tips.confirmCancel)}
           type="button"
           autoFocus={open}
           sx={{ minHeight: 44 }}
           onClick={() => cancelConfirm()}
         >
-          {t("common.cancel")}
+          {prompt.cancelLabel || t("common.cancel")}
         </Button>
         <Button
           id="confirm-confirm"
+          aria-label={prompt.confirmLabel || t("common.confirm")}
           ref={tooltipRef(
-            prompt.confirmLabel === t("write.forceWrite") ? tips.forceWrite : tips.confirmAction,
+            prompt.confirmTip
+              ? { key: prompt.confirmTip }
+              : prompt.confirmLabel === t("write.forceWrite")
+                ? tips.forceWrite
+                : tips.confirmAction,
           )}
           type="button"
           variant="contained"

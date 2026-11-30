@@ -68,6 +68,7 @@ import rekordbox
 import related
 import relink
 import version_family
+import session_flush
 import setup_flow
 import smart_presets
 import smart_rules
@@ -2139,6 +2140,7 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 raw_crate = query_text(query, "crate", "all") or "all"
                 crate_id = crate_query(raw_crate)
+                flush = session_flush.read_now()
                 body = library.export_m3u(space, crate_id).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "audio/x-mpegurl; charset=utf-8")
@@ -2147,6 +2149,8 @@ class Handler(BaseHTTPRequestHandler):
                     "Content-Disposition", "attachment; filename=crate.m3u"
                 )
                 self.send_header("Cache-Control", "no-store")
+                if flush.get("crates_pending_flush"):
+                    self.send_header(session_flush.PENDING_HEADER, "1")
                 self.end_headers()
                 self.wfile.write(body)
                 return
@@ -2288,12 +2292,15 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 raw_crate = query_text(query, "crate", "all") or "all"
                 raw_target = query_text(query, "target", gig_check.UNKNOWN_TARGET) or gig_check.UNKNOWN_TARGET
+                flush = session_flush.read_now()
                 report = gig_check.run_gig_check(
                     space=space,
                     crate_id=crate_query(raw_crate),
                     target=raw_target,
                 )
-                self.send_json(gig_check.report_to_dict(report))
+                body = gig_check.report_to_dict(report)
+                body["session_flush"] = flush
+                self.send_json(body)
                 return
             if parsed.path == "/api/cloud-files":
                 space = require_space(query_text(query, "space"))
@@ -2360,6 +2367,7 @@ class Handler(BaseHTTPRequestHandler):
                     query_text(parse_qs(parsed.query, keep_blank_values=True), "frozen")
                 )
                 smart_crates: list[dict[str, object]] = []
+                flush = session_flush.read_now()
                 xml_text, report = rekordbox.export_rekordbox(
                     space,
                     crate_id,
@@ -2376,6 +2384,7 @@ class Handler(BaseHTTPRequestHandler):
                             "xml": xml_text,
                             "filename": "rekordbox.xml",
                             "smart_crates": smart_crates,
+                            "session_flush": flush,
                         }
                     )
                     return
@@ -2387,6 +2396,8 @@ class Handler(BaseHTTPRequestHandler):
                     "Content-Disposition", "attachment; filename=rekordbox.xml"
                 )
                 self.send_header("Cache-Control", "no-store")
+                if flush.get("crates_pending_flush"):
+                    self.send_header(session_flush.PENDING_HEADER, "1")
                 self.end_headers()
                 self.wfile.write(body)
                 return
@@ -3613,8 +3624,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(library.backup_connected_drives())
             return
         if action == "create":
+            flush = session_flush.read_now()
             info = store.take("manual", "Snapshot taken in the app.")
-            self.send_json({"ok": True, "snapshot": info})
+            self.send_json({"ok": True, "snapshot": info, "session_flush": flush})
             return
         if action == "plan":
             self.send_json(store.plan(str(payload.get("id") or "")))
