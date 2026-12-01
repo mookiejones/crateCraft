@@ -13783,6 +13783,12 @@ Error generating stack: ` + x.message + `
         "search.fieldAll": "All fields",
         "search.fieldLabel": "Search field",
         "search.tracks": "Search tracks",
+        "sessionFlush.continue": "Continue anyway",
+        "sessionFlush.mayMiss": "This result may be missing today's crates.",
+        "sessionFlush.message": "Quit Serato first so today's crates are included. If you continue, this result may be missing today's crates.",
+        "sessionFlush.savedMayMiss": "Backup saved. This result may be missing today's crates.",
+        "sessionFlush.title": "Quit Serato first",
+        "sessionFlush.wait": "Not now",
         "settings.about": "About crateCraft",
         "settings.libraryStays": "Your library never leaves your machine",
         "settings.colorway": "Theme",
@@ -14450,6 +14456,8 @@ Error generating stack: ` + x.message + `
         "tooltip.selectFilePath": "Select {name} at {path} for rename, move, or delete.",
         "tooltip.selectRow": "Select {name}. Enter opens this row.",
         "tooltip.session": "Show the tracks played in the session {name}.",
+        "tooltip.sessionFlushContinue": "Run this backup, export, or check while Serato is still open.",
+        "tooltip.sessionFlushWait": "Stop here, quit Serato, then run it again so today's crates are on disk.",
         "tooltip.settings": "Open settings.",
         "tooltip.settingsClose": "Close settings. Esc.",
         "tooltip.shortcuts": "Keyboard shortcuts for this screen. ? opens this list.",
@@ -16806,6 +16814,12 @@ Error generating stack: ` + x.message + `
         "search.fieldAll": "Todos los campos",
         "search.fieldLabel": "Campo de búsqueda",
         "search.tracks": "Buscar pistas",
+        "sessionFlush.continue": "Continuar de todos modos",
+        "sessionFlush.mayMiss": "Este resultado puede no tener las cajas de hoy.",
+        "sessionFlush.message": "Cierra Serato primero para que se incluyan las cajas de hoy. Si continúas, este resultado puede no tener las cajas de hoy.",
+        "sessionFlush.savedMayMiss": "Copia guardada. Este resultado puede no tener las cajas de hoy.",
+        "sessionFlush.title": "Cierra Serato primero",
+        "sessionFlush.wait": "Ahora no",
         "settings.about": "Acerca de crateCraft",
         "settings.libraryStays": "Tu biblioteca no sale de este equipo",
         "settings.colorway": "Tema",
@@ -17473,6 +17487,8 @@ Error generating stack: ` + x.message + `
         "tooltip.selectFilePath": "Selecciona {name} en {path} para renombrar, mover o eliminar.",
         "tooltip.selectRow": "Selecciona {name}. Intro abre esta fila.",
         "tooltip.session": "Muestra las pistas reproducidas en la sesión {name}.",
+        "tooltip.sessionFlushContinue": "Haz la copia, la exportación o la comprobación con Serato todavía abierto.",
+        "tooltip.sessionFlushWait": "Para aquí, cierra Serato y vuelve a ejecutarla para que las cajas de hoy estén en el disco.",
         "tooltip.settings": "Abre los ajustes.",
         "tooltip.settingsClose": "Cierra los ajustes. Esc.",
         "tooltip.shortcuts": "Atajos de teclado de esta pantalla. ? abre esta lista.",
@@ -19189,6 +19205,8 @@ Error generating stack: ` + x.message + `
         historyRescueRestore: spec("tooltip.historyRescueRestore"),
         backupDrives: spec("tooltip.backupDrives"),
         snapshotsUndo: spec("tooltip.snapshotsUndo"),
+        sessionFlushContinue: spec("tooltip.sessionFlushContinue"),
+        sessionFlushWait: spec("tooltip.sessionFlushWait"),
         consentDecline: spec("tooltip.consentDecline"),
         consentAccept: spec("tooltip.consentAccept"),
         telemetry: spec("tooltip.telemetry"),
@@ -92663,20 +92681,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               Button_default,
               {
                 id: "confirm-cancel",
-                ref: tooltipRef2(tips.confirmCancel),
+                "aria-label": prompt.cancelLabel || t("common.cancel"),
+                ref: tooltipRef2(prompt.cancelTip ? { key: prompt.cancelTip } : tips.confirmCancel),
                 type: "button",
                 autoFocus: open,
                 sx: { minHeight: 44 },
                 onClick: () => cancelConfirm(),
-                children: t("common.cancel")
+                children: prompt.cancelLabel || t("common.cancel")
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime263.jsx)(
               Button_default,
               {
                 id: "confirm-confirm",
+                "aria-label": prompt.confirmLabel || t("common.confirm"),
                 ref: tooltipRef2(
-                  prompt.confirmLabel === t("write.forceWrite") ? tips.forceWrite : tips.confirmAction
+                  prompt.confirmTip ? { key: prompt.confirmTip } : prompt.confirmLabel === t("write.forceWrite") ? tips.forceWrite : tips.confirmAction
                 ),
                 type: "button",
                 variant: "contained",
@@ -97462,6 +97482,92 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   });
 
+  // src/lib/ui/status-poll.ts
+  async function refreshStatus() {
+    return inFlight || (inFlight = (async () => {
+      try {
+        let response = await fetch("/api/status"), info = await readJSONOr(response, {});
+        if (!response.ok)
+          throw new Error(t("status.refreshFailed"));
+        applyStatus(info);
+      } catch (error2) {
+        setNotice2(failureOf(error2).message, "error");
+      } finally {
+        inFlight = null;
+      }
+    })(), inFlight);
+  }
+  function pageVisible() {
+    return typeof document < "u" && document.visibilityState !== "hidden";
+  }
+  function stopPolling() {
+    timer2 != null && (clearInterval(timer2), timer2 = null);
+  }
+  function startPolling() {
+    timer2 != null || !pageVisible() || (timer2 = setInterval(() => {
+      if (!pageVisible()) {
+        stopPolling();
+        return;
+      }
+      refreshStatus();
+    }, POLL_MS2));
+  }
+  function onVisibilityOrFocus() {
+    if (!pageVisible()) {
+      stopPolling();
+      return;
+    }
+    refreshStatus(), startPolling();
+  }
+  function paintStatusRefresh(info) {
+    let button = document.getElementById("status-refresh");
+    if (!(button instanceof HTMLButtonElement)) return;
+    let show3 = info?.writable === !1;
+    button.hidden = !show3, button.textContent = t("status.checkAgain"), button.setAttribute("aria-label", t("status.checkAgain")), setTooltip(button, tips.statusRefresh);
+  }
+  function wireStatusPoll(hooks2) {
+    if (applyStatus = hooks2.applyStatus, setNotice2 = hooks2.setNotice, wired2) return;
+    wired2 = !0;
+    let button = document.getElementById("status-refresh");
+    button instanceof HTMLButtonElement && button.addEventListener("click", () => {
+      refreshStatus();
+    }), document.addEventListener("visibilitychange", onVisibilityOrFocus), window.addEventListener("focus", onVisibilityOrFocus), pageVisible() && startPolling();
+  }
+  var POLL_MS2, applyStatus, setNotice2, timer2, inFlight, wired2, init_status_poll = __esm({
+    "src/lib/ui/status-poll.ts"() {
+      "use strict";
+      init_api();
+      init_i18n();
+      init_tooltip();
+      init_tooltip_strings();
+      POLL_MS2 = 5e3, applyStatus = () => {
+      }, setNotice2 = () => {
+      }, timer2 = null, inFlight = null, wired2 = !1;
+    }
+  });
+
+  // src/lib/session-flush.ts
+  async function confirmFreshCrates() {
+    return !state.seratoRunning || (await refreshStatus(), !state.seratoRunning) ? "fresh" : (mountSharedDialogs(), await openConfirm({
+      title: t("sessionFlush.title"),
+      message: t("sessionFlush.message"),
+      confirmLabel: t("sessionFlush.continue"),
+      cancelLabel: t("sessionFlush.wait"),
+      confirmTip: "tooltip.sessionFlushContinue",
+      cancelTip: "tooltip.sessionFlushWait"
+    }) ? "stale" : "cancel");
+  }
+  var init_session_flush = __esm({
+    "src/lib/session-flush.ts"() {
+      "use strict";
+      init_i18n();
+      init_state();
+      init_status_poll();
+      init_shared_dialog();
+      init_shared_dialog_mount();
+    }
+  });
+
   // src/lib/snapshots/restore.ts
   function bindLibraryReload(reload) {
     reloadLibrary = reload;
@@ -97593,11 +97699,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     planOpen = !1, paint();
   }
   async function takeSnapshot() {
-    taking = !0, paint();
-    try {
-      await postJSON("/api/snapshots", { action: "create" }), state.snapshotMessage = "snapshots.saved", await loadSnapshots();
-    } finally {
-      taking = !1, paint();
+    if (!(state.seratoRunning && await confirmFreshCrates() === "cancel")) {
+      taking = !0, paint();
+      try {
+        let saved = await postJSON(
+          "/api/snapshots",
+          { action: "create" }
+        );
+        state.snapshotMessage = saved.session_flush?.crates_pending_flush ? "sessionFlush.savedMayMiss" : "snapshots.saved", await loadSnapshots();
+      } finally {
+        taking = !1, paint();
+      }
     }
   }
   async function pruneSnapshot(snapshotId4) {
@@ -97688,6 +97800,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_state();
       init_shared_dialog();
+      init_session_flush();
       reloadLibrary = async () => {
       };
       hosts = /* @__PURE__ */ new WeakMap(), listeners20 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "";
@@ -98396,6 +98509,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(GigUpdate, { payload }),
+      payload.session_flush?.crates_pending_flush ? /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { id: "gig-session-flush", className: "gig-note", role: "status", children: t("sessionFlush.mayMiss") }) : null,
       freezeText ? /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { id: "gig-deck-freeze", className: "gig-note", role: "status", children: freezeText }) : null,
       done ? /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)(import_jsx_runtime288.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t("gig.done") }),
@@ -98612,6 +98726,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), mountIsland(el("gig-report"), (0, import_react70.createElement)(GigReport)));
   }
   async function loadGigCheck(keepStep = !1) {
+    if (state.seratoRunning && await confirmFreshCrates() === "cancel")
+      return;
     let token4 = ++state.gigToken;
     keepStep || (stepIndex = 0), beginBusy11();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate), target = el("gig-target").value || "unknown";
@@ -98652,6 +98768,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_dom();
       init_gig_view();
       init_i18n();
+      init_session_flush();
       init_state();
       init_tonight();
       listeners21 = /* @__PURE__ */ new Set(), stepIndex = 0, latest12 = null, checkedAt = null, exitGig = () => {
@@ -104648,70 +104765,6 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   });
 
-  // src/lib/ui/status-poll.ts
-  async function refreshStatus() {
-    return inFlight || (inFlight = (async () => {
-      try {
-        let response = await fetch("/api/status"), info = await readJSONOr(response, {});
-        if (!response.ok)
-          throw new Error(t("status.refreshFailed"));
-        applyStatus(info);
-      } catch (error2) {
-        setNotice2(failureOf(error2).message, "error");
-      } finally {
-        inFlight = null;
-      }
-    })(), inFlight);
-  }
-  function pageVisible() {
-    return typeof document < "u" && document.visibilityState !== "hidden";
-  }
-  function stopPolling() {
-    timer2 != null && (clearInterval(timer2), timer2 = null);
-  }
-  function startPolling() {
-    timer2 != null || !pageVisible() || (timer2 = setInterval(() => {
-      if (!pageVisible()) {
-        stopPolling();
-        return;
-      }
-      refreshStatus();
-    }, POLL_MS2));
-  }
-  function onVisibilityOrFocus() {
-    if (!pageVisible()) {
-      stopPolling();
-      return;
-    }
-    refreshStatus(), startPolling();
-  }
-  function paintStatusRefresh(info) {
-    let button = document.getElementById("status-refresh");
-    if (!(button instanceof HTMLButtonElement)) return;
-    let show3 = info?.writable === !1;
-    button.hidden = !show3, button.textContent = t("status.checkAgain"), button.setAttribute("aria-label", t("status.checkAgain")), setTooltip(button, tips.statusRefresh);
-  }
-  function wireStatusPoll(hooks2) {
-    if (applyStatus = hooks2.applyStatus, setNotice2 = hooks2.setNotice, wired2) return;
-    wired2 = !0;
-    let button = document.getElementById("status-refresh");
-    button instanceof HTMLButtonElement && button.addEventListener("click", () => {
-      refreshStatus();
-    }), document.addEventListener("visibilitychange", onVisibilityOrFocus), window.addEventListener("focus", onVisibilityOrFocus), pageVisible() && startPolling();
-  }
-  var POLL_MS2, applyStatus, setNotice2, timer2, inFlight, wired2, init_status_poll = __esm({
-    "src/lib/ui/status-poll.ts"() {
-      "use strict";
-      init_api();
-      init_i18n();
-      init_tooltip();
-      init_tooltip_strings();
-      POLL_MS2 = 5e3, applyStatus = () => {
-      }, setNotice2 = () => {
-      }, timer2 = null, inFlight = null, wired2 = !1;
-    }
-  });
-
   // src/lib/ui/virtual-scroll.ts
   function mountPane(list, pane) {
     let root = mountIsland(
@@ -105190,11 +105243,21 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function playlistCrate() {
     return state.mode !== "crates" ? null : state.activeCrate;
   }
+  function downloadM3u(crate, stale) {
+    let link = document.createElement("a");
+    link.href = `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`, link.download = "crate.m3u", link.click(), stale && setNotice(t("sessionFlush.mayMiss"), "info");
+  }
   function exportPlaylistM3u() {
     let crate = playlistCrate();
-    if (crate == null) return;
-    let link = document.createElement("a");
-    link.href = `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`, link.download = "crate.m3u", link.click();
+    if (crate != null) {
+      if (!state.seratoRunning) {
+        downloadM3u(crate, !1);
+        return;
+      }
+      confirmFreshCrates().then((gate) => {
+        gate !== "cancel" && downloadM3u(crate, gate === "stale");
+      });
+    }
   }
   function renderShell() {
     markHistoryColumns();
@@ -105421,7 +105484,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     })));
   }
   function applyStatus2(info) {
-    state.serato = info, state.writable = !!info?.writable;
+    state.serato = info, state.writable = !!info?.writable, typeof info?.serato_running == "boolean" && (state.seratoRunning = info.serato_running);
     let status4 = el("status");
     status4.textContent = statusLine(info), status4.hidden = info?.writable !== !1, paintStatusRefresh(info), paintGeneration(info), paintFolderAccess(info), renderShell();
   }
@@ -105872,6 +105935,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_strings();
       init_virtual_scroll();
       init_i18n();
+      init_session_flush();
       init_hash_route();
       init_nav();
       init_sheet_chrome();
@@ -106191,6 +106255,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_files_mount();
   init_views();
   init_i18n();
+  init_session_flush();
   init_settings();
   var rekordboxXml = "", frozenChoice = null, smartRows = [], smartRoot = null, mergePreview = null, mergeToken = 0, mergeLoading = !1, replaceFromId = null, replaceToId = null, replacePreview = null, replaceToken = 0, replaceLoading = !1, consentSettled = !1, privacySync = !1, relinkPlan = null, relinkLoading = !1, relinkChosen = /* @__PURE__ */ new Map(), relinkChecked = /* @__PURE__ */ new Set();
   function rekordboxExportUrl(report) {
@@ -106239,16 +106304,26 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   function requestRekordboxReport() {
+    if (!state.seratoRunning) {
+      fetchRekordboxReport();
+      return;
+    }
+    confirmFreshCrates().then((gate) => {
+      gate !== "cancel" && fetchRekordboxReport();
+    });
+  }
+  function fetchRekordboxReport() {
     let token4 = ++rekordboxReportToken;
     rekordboxXml = "", fetch(rekordboxExportUrl(!0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
-      if (token4 === rekordboxReportToken) {
-        if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
-          let message = serverMessage(body2, t("rekordbox.failed"));
-          el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
-          return;
-        }
-        rekordboxXml = body2.xml, fillRekordboxReport(body2.report || []), smartRows = readSmartCrates(body2), paintRekordboxSmart(), el("rekordbox-status").textContent = "", el("rekordbox-dialog").open || el("rekordbox-dialog").showModal();
+      if (token4 !== rekordboxReportToken) return;
+      if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
+        let message = serverMessage(body2, t("rekordbox.failed"));
+        el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
+        return;
       }
+      rekordboxXml = body2.xml, fillRekordboxReport(body2.report || []), smartRows = readSmartCrates(body2), paintRekordboxSmart();
+      let flush = body2.session_flush;
+      el("rekordbox-status").textContent = flush?.crates_pending_flush ? t("sessionFlush.mayMiss") : "", el("rekordbox-dialog").open || el("rekordbox-dialog").showModal();
     }).catch((error2) => {
       if (token4 !== rekordboxReportToken) return;
       let message = failureOf(error2).message;

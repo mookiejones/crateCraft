@@ -23,6 +23,7 @@ import type { GigSnapshot } from "../../containers/GigContext";
 import { el } from "../dom";
 import { GIG_STEP_COUNT, gigScopeLabel } from "./gig-view";
 import { serverMessage, t } from "../i18n";
+import { confirmFreshCrates } from "../session-flush";
 import { state } from "../state";
 import { buildTonightCrates, undoTonightCrates } from "./tonight";
 
@@ -164,6 +165,10 @@ export function wireGigCheck(exit: () => void): void {
  * @returns {Promise<void>}
  */
 export async function loadGigCheck(keepStep = false): Promise<void> {
+  if (state.seratoRunning) {
+    const gate = await confirmFreshCrates();
+    if (gate === "cancel") return;
+  }
   const token = ++state.gigToken;
   if (!keepStep) stepIndex = 0;
   beginBusy();

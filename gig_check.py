@@ -2161,6 +2161,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
     database = None if args.database is None else Path(str(args.database))
     try:
+        import session_flush
+
+        session_flush.warn()
         report = run_gig_check(database, str(args.space), crate_id, target=str(args.target))
     except library.LibraryError as exc:
         print(exc.message, file=sys.stderr)
