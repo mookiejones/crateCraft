@@ -206,12 +206,12 @@ class PinTests(unittest.TestCase):
         self.assertEqual(
             macos,
             [
-                "pyobjc-core==13.0",
-                "pyobjc-framework-Cocoa==13.0",
-                "pyobjc-framework-Quartz==13.0",
-                "pyobjc-framework-WebKit==13.0",
-                "pyobjc-framework-Security==13.0",
-                "pyobjc-framework-UniformTypeIdentifiers==13.0",
+                "pyobjc-core==13.1",
+                "pyobjc-framework-Cocoa==13.1",
+                "pyobjc-framework-Quartz==13.1",
+                "pyobjc-framework-WebKit==13.1",
+                "pyobjc-framework-Security==13.1",
+                "pyobjc-framework-UniformTypeIdentifiers==13.1",
             ],
         )
 
