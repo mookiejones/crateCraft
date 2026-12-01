@@ -124,6 +124,8 @@ export function CrateOverflowMenu({
         anchorEl={anchor}
         open={open}
         disableRestoreFocus
+        // FocusTrap yanks focus back to the paper if More is focused while open.
+        disableEnforceFocus
         onClose={() => {
           const skip = skipRestore.current;
           skipRestore.current = false;

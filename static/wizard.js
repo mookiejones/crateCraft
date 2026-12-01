@@ -12433,10 +12433,10 @@ Error generating stack: ` + x.message + `
     UPDATE_CHOICE_EVENT: () => UPDATE_CHOICE_EVENT,
     open: () => open
   });
-  var import_react9 = __toESM(require_react(), 1), import_react_dom = __toESM(require_react_dom(), 1), import_client = __toESM(require_client(), 1);
+  var import_react10 = __toESM(require_react(), 1), import_react_dom = __toESM(require_react_dom(), 1), import_client = __toESM(require_client(), 1);
 
   // src/pages/WizardScreen.tsx
-  var import_react8 = __toESM(require_react(), 1);
+  var import_react9 = __toESM(require_react(), 1);
 
   // node_modules/@mui/material/Button/Button.mjs
   var React34 = __toESM(require_react(), 1);
@@ -12660,13 +12660,16 @@ Error generating stack: ` + x.message + `
   }
   function cssContainerQueries(themeInput) {
     let toContainerQuery = (mediaQuery, name) => mediaQuery.replace("@media", name ? `@container ${name}` : "@container");
-    function attachCq(node3, name) {
-      node3.up = (...args) => toContainerQuery(themeInput.breakpoints.up(...args), name), node3.down = (...args) => toContainerQuery(themeInput.breakpoints.down(...args), name), node3.between = (...args) => toContainerQuery(themeInput.breakpoints.between(...args), name), node3.only = (...args) => toContainerQuery(themeInput.breakpoints.only(...args), name), node3.not = (...args) => {
+    function attachCq(node2, name) {
+      node2.up = (...args) => toContainerQuery(themeInput.breakpoints.up(...args), name), node2.down = (...args) => toContainerQuery(themeInput.breakpoints.down(...args), name), node2.between = (...args) => toContainerQuery(themeInput.breakpoints.between(...args), name), node2.only = (...args) => toContainerQuery(themeInput.breakpoints.only(...args), name), node2.not = (...args) => {
         let result = toContainerQuery(themeInput.breakpoints.not(...args), name);
-        return result.includes("not all and") ? result.replace("not all and ", "").replace("min-width:", "width<").replace("max-width:", "width>").replace("and", "or") : result;
+        return result.includes("not all and") ? result.replace("not all and ", "").replace("min-width:", "width<").replace("max-width:", "width>").replace(") and (", ") or (") : result;
       };
     }
-    let node2 = {}, containerQueries = (name) => (attachCq(node2, name), node2);
+    let containerQueries = (name) => {
+      let node2 = {};
+      return attachCq(node2, name), node2;
+    };
     return attachCq(containerQueries), {
       ...themeInput,
       containerQueries
@@ -12698,7 +12701,8 @@ Error generating stack: ` + x.message + `
       ...other
     } = breakpoints, sortedValues = sortBreakpointsValues(values2), keys = Object.keys(sortedValues);
     function up(key) {
-      return `@media (min-width:${typeof values2[key] == "number" ? values2[key] : key}${unit})`;
+      let value = typeof values2[key] == "number" ? values2[key] : key;
+      return typeof value == "string" && Number.isNaN(Number(value)) ? `@media (min-width:${value})` : `@media (min-width:${value}${unit})`;
     }
     function down(key) {
       return `@media (max-width:${(typeof values2[key] == "number" ? values2[key] : key) - step / 100}${unit})`;
@@ -12896,7 +12900,7 @@ Error generating stack: ` + x.message + `
   for (let key in aliases)
     CSS_PROPERTIES[key] = CSS_PROPERTIES[aliases[key]];
   var marginKeys = /* @__PURE__ */ new Set(["m", "mt", "mr", "mb", "ml", "mx", "my", "margin", "marginTop", "marginRight", "marginBottom", "marginLeft", "marginX", "marginY", "marginInline", "marginInlineStart", "marginInlineEnd", "marginBlock", "marginBlockStart", "marginBlockEnd"]), paddingKeys = /* @__PURE__ */ new Set(["p", "pt", "pr", "pb", "pl", "px", "py", "padding", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "paddingX", "paddingY", "paddingInline", "paddingInlineStart", "paddingInlineEnd", "paddingBlock", "paddingBlockStart", "paddingBlockEnd"]), spacingKeys = /* @__PURE__ */ new Set([...marginKeys, ...paddingKeys]);
-  function createUnaryUnit(theme, themeKey, defaultValue, propName) {
+  function createBaseUnit(theme, themeKey, defaultValue, propName) {
     let themeSpacing = getPath(theme, themeKey, !0) ?? defaultValue;
     return typeof themeSpacing == "number" || typeof themeSpacing == "string" ? (val) => typeof val == "string" ? val : typeof themeSpacing == "string" ? themeSpacing.startsWith("var(") && val === 0 ? 0 : themeSpacing.startsWith("var(") && val === 1 ? themeSpacing : `calc(${val} * ${themeSpacing})` : themeSpacing * val : Array.isArray(themeSpacing) ? (val) => {
       if (typeof val == "string")
@@ -12906,11 +12910,30 @@ Error generating stack: ` + x.message + `
     } : typeof themeSpacing == "function" ? themeSpacing : () => {
     };
   }
+  var transformersByTheme = /* @__PURE__ */ new WeakMap();
+  function isSeparateKeyedScale(scale, base) {
+    return typeof scale == "function" && !!scale.keys && base !== scale;
+  }
+  function createUnaryUnit(theme, themeKey, defaultValue, propName) {
+    let base = createBaseUnit(theme, themeKey, defaultValue, propName), scale = theme?.[themeKey];
+    if (isSeparateKeyedScale(scale, base)) {
+      let cache = transformersByTheme.get(theme);
+      if ((!cache || cache.scale !== scale) && (cache = {
+        scale,
+        byProp: {}
+      }, transformersByTheme.set(theme, cache)), !cache.byProp[propName]) {
+        let keyed = (value) => typeof value == "string" && scale.keys.has(value) ? scale(value) : base(value);
+        keyed.keys = scale.keys, cache.byProp[propName] = keyed;
+      }
+      return cache.byProp[propName];
+    }
+    return base;
+  }
   function createUnarySpacing(theme) {
     return createUnaryUnit(theme, "spacing", 8, "spacing");
   }
   function getValue(transformer, propValue) {
-    return typeof propValue == "string" || propValue == null ? propValue : transformer(propValue);
+    return propValue == null ? propValue : typeof propValue == "string" ? transformer.keys?.has(propValue) ? transformer(propValue) : propValue : transformer(propValue);
   }
   var container = [""];
   function style2(props, keys) {
@@ -14392,8 +14415,9 @@ Error generating stack: ` + x.message + `
     typeof HTMLElement < "u" ? /* @__PURE__ */ createCache({
       key: "css"
     }) : null
-  ), CacheProvider = EmotionCacheContext.Provider;
-  var withEmotionCache = function(func) {
+  ), CacheProvider = EmotionCacheContext.Provider, __unsafe_useEmotionCache = function() {
+    return (0, import_react.useContext)(EmotionCacheContext);
+  }, withEmotionCache = function(func) {
     return /* @__PURE__ */ (0, import_react.forwardRef)(function(props, ref) {
       var cache = (0, import_react.useContext)(EmotionCacheContext);
       return func(props, cache, ref);
@@ -14734,6 +14758,9 @@ Error generating stack: ` + x.message + `
   function internal_serializeStyles(styles2) {
     return wrapper[0] = styles2, serializeStyles(wrapper);
   }
+  function internal_useNonce() {
+    return __unsafe_useEmotionCache()?.nonce;
+  }
 
   // node_modules/@mui/system/createTheme/shape.mjs
   var shape = {
@@ -14937,6 +14964,7 @@ Error generating stack: ` + x.message + `
     }
     return results;
   }
+  var sxStyleFunctions = /* @__PURE__ */ new WeakSet();
   function createStyled3(input = {}) {
     let {
       themeId,
@@ -14948,7 +14976,7 @@ Error generating stack: ` + x.message + `
       attachTheme(props, themeId, defaultTheme2);
     }
     return (tag, inputOptions = {}) => {
-      internal_mutateStyles(tag, (styles2) => styles2.filter((style3) => style3 !== styleFunctionSx_default));
+      internal_mutateStyles(tag, (styles2) => styles2.filter((style3) => !sxStyleFunctions.has(style3)));
       let {
         name: componentName,
         slot: componentSlot,
@@ -14964,11 +14992,12 @@ Error generating stack: ` + x.message + `
         componentSlot && componentSlot !== "Root" && componentSlot !== "root" || !1
       ), skipSx = inputSkipSx || !1, shouldForwardPropOption = shouldForwardProp;
       componentSlot === "Root" || componentSlot === "root" ? shouldForwardPropOption = rootShouldForwardProp2 : componentSlot ? shouldForwardPropOption = slotShouldForwardProp2 : isStringTag(tag) && (shouldForwardPropOption = void 0);
-      let defaultStyledResolver = styled_engine_default(tag, {
+      let sxOwner = {}, engineOptions = {
         shouldForwardProp: shouldForwardPropOption,
         label: generateStyledLabel(componentName, componentSlot),
-        ...options2
-      }), transformStyle = (style3) => {
+        ...options2,
+        sxOwner
+      }, defaultStyledResolver = styled_engine_default(tag, engineOptions), transformStyle = (style3) => {
         if (style3.__emotion_real === style3)
           return style3;
         if (typeof style3 == "function")
@@ -14995,7 +15024,11 @@ Error generating stack: ` + x.message + `
         }), componentName && !skipVariantsResolver && expressionsTail.push(function(props) {
           let themeVariants = props.theme?.components?.[componentName]?.variants;
           return themeVariants ? processStyleVariants(props, themeVariants, [], props.theme.modularCssLayers ? "theme" : void 0) : null;
-        }), skipSx || expressionsTail.push(styleFunctionSx_default), Array.isArray(expressionsBody[0])) {
+        }), !skipSx) {
+          let styleSx = (props) => props.$muiSxOwner && props.$muiSxOwner !== sxOwner ? null : styleFunctionSx_default(props);
+          sxStyleFunctions.add(styleSx), expressionsTail.push(styleSx);
+        }
+        if (Array.isArray(expressionsBody[0])) {
           let inputStrings = expressionsBody.shift(), placeholdersHead = new Array(expressionsHead.length).fill(""), placeholdersTail = new Array(expressionsTail.length).fill(""), outputStrings;
           outputStrings = [...placeholdersHead, ...inputStrings, ...placeholdersTail], outputStrings.raw = [...placeholdersHead, ...inputStrings.raw, ...placeholdersTail], expressionsHead.unshift(outputStrings);
         }
@@ -15046,7 +15079,7 @@ Error generating stack: ` + x.message + `
       throw new Error(formatMuiErrorMessage(9, color2));
     let values2 = color2.substring(marker + 1, color2.length - 1), colorSpace;
     if (type === "color") {
-      if (values2 = values2.split(" "), colorSpace = values2.shift(), values2.length === 4 && values2[3].charAt(0) === "/" && (values2[3] = values2[3].slice(1)), !["srgb", "display-p3", "a98-rgb", "prophoto-rgb", "rec-2020"].includes(colorSpace))
+      if (values2 = values2.split(/\s*\/\s*|\s+/), colorSpace = values2.shift(), !["srgb", "display-p3", "a98-rgb", "prophoto-rgb", "rec-2020"].includes(colorSpace))
         throw new Error(formatMuiErrorMessage(10, colorSpace));
     } else
       values2 = values2.split(",");
@@ -15073,7 +15106,7 @@ Error generating stack: ` + x.message + `
     } = color2, {
       values: values2
     } = color2;
-    return type.includes("rgb") ? values2 = values2.map((n, i) => i < 3 ? parseInt(n, 10) : n) : type.includes("hsl") && (values2[1] = `${values2[1]}%`, values2[2] = `${values2[2]}%`), type.includes("color") ? values2 = `${colorSpace} ${values2.join(" ")}` : values2 = `${values2.join(", ")}`, `${type}(${values2})`;
+    return type.includes("rgb") ? values2 = values2.map((n, i) => i < 3 ? parseInt(n, 10) : n) : type.includes("hsl") && (values2[1] = `${values2[1]}%`, values2[2] = `${values2[2]}%`), type.includes("color") ? (values2.length === 4 && (values2 = [...values2.slice(0, 3), `/${values2[3]}`]), values2 = `${colorSpace} ${values2.join(" ")}`) : values2 = `${values2.join(", ")}`, `${type}(${values2})`;
   }
   function hslToRgb(color2) {
     color2 = decomposeColor(color2);
@@ -15095,7 +15128,7 @@ Error generating stack: ` + x.message + `
     return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05);
   }
   function alpha(color2, value) {
-    return color2 = decomposeColor(color2), value = clampWrapper(value), (color2.type === "rgb" || color2.type === "hsl") && (color2.type += "a"), color2.type === "color" ? color2.values[3] = `/${value}` : color2.values[3] = value, recomposeColor(color2);
+    return color2 = decomposeColor(color2), value = clampWrapper(value), (color2.type === "rgb" || color2.type === "hsl") && (color2.type += "a"), color2.values[3] = value, recomposeColor(color2);
   }
   function private_safeAlpha(color2, value, warning) {
     try {
@@ -15163,9 +15196,6 @@ Error generating stack: ` + x.message + `
     return React9.useContext(ThemeContext_default);
   }
 
-  // node_modules/@mui/private-theming/ThemeProvider/nested.mjs
-  var hasSymbol = typeof Symbol == "function" && Symbol.for, nested_default = hasSymbol ? /* @__PURE__ */ Symbol.for("mui.nested") : "__THEME_NESTED__";
-
   // node_modules/@mui/private-theming/ThemeProvider/ThemeProvider.mjs
   var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
   function mergeOuterLocalTheme(outerTheme, localTheme) {
@@ -15178,12 +15208,9 @@ Error generating stack: ` + x.message + `
     let {
       children,
       theme: localTheme
-    } = props, outerTheme = useTheme3(), theme = React10.useMemo(() => {
-      let output = outerTheme === null ? {
-        ...localTheme
-      } : mergeOuterLocalTheme(outerTheme, localTheme);
-      return output != null && (output[nested_default] = outerTheme !== null), output;
-    }, [localTheme, outerTheme]);
+    } = props, outerTheme = useTheme3(), theme = React10.useMemo(() => outerTheme === null ? {
+      ...localTheme
+    } : mergeOuterLocalTheme(outerTheme, localTheme), [localTheme, outerTheme]);
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ThemeContext_default.Provider, {
       value: theme,
       children
@@ -15265,7 +15292,7 @@ Error generating stack: ` + x.message + `
   // node_modules/@mui/system/ThemeProvider/useLayerOrder.mjs
   var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
   function useLayerOrder(theme) {
-    let upperTheme = useThemeWithoutDefault_default(), id = useId() || "", {
+    let upperTheme = useThemeWithoutDefault_default(), id = useId() || "", nonce = internal_useNonce(), {
       modularCssLayers
     } = theme, layerOrder = "mui.global, mui.components, mui.theme, mui.custom, mui.sx";
     return !modularCssLayers || upperTheme !== null ? layerOrder = "" : typeof modularCssLayers == "string" ? layerOrder = modularCssLayers.replace(/mui(?!\.)/g, layerOrder) : layerOrder = `@layer ${layerOrder};`, useEnhancedEffect_default(() => {
@@ -15277,10 +15304,10 @@ Error generating stack: ` + x.message + `
         if (firstChild && firstChild.hasAttribute?.("data-mui-layer-order") && firstChild.getAttribute("data-mui-layer-order") === id)
           return;
         let styleElement = document.createElement("style");
-        styleElement.setAttribute("data-mui-layer-order", id), styleElement.textContent = layerOrder, head.prepend(styleElement);
+        styleElement.setAttribute("data-mui-layer-order", id), nonce && styleElement.setAttribute("nonce", nonce), styleElement.textContent = layerOrder, head.prepend(styleElement);
       } else
         head.querySelector(`style[data-mui-layer-order="${id}"]`)?.remove();
-    }, [layerOrder, id]), layerOrder ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(GlobalStyles_default, {
+    }, [layerOrder, id, nonce]), layerOrder ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(GlobalStyles_default, {
       styles: layerOrder
     }) : null;
   }
@@ -15626,7 +15653,7 @@ try {
         defaultMode: initialMode = "system",
         forceThemeRerender = !1,
         noSsr
-      } = props, hasMounted = React17.useRef(!1), upperTheme = useTheme3(), ctx = React17.useContext(ColorSchemeContext), nested = !!ctx && !disableNestedContext, initialTheme = React17.useMemo(() => themeProp || (typeof defaultTheme2 == "function" ? defaultTheme2() : defaultTheme2), [themeProp]), scopedTheme = initialTheme[themeId], restThemeProp = scopedTheme || initialTheme, {
+      } = props, hasMounted = React17.useRef(!1), nonce = internal_useNonce(), upperTheme = useTheme3(), ctx = React17.useContext(ColorSchemeContext), nested = !!ctx && !disableNestedContext, initialTheme = React17.useMemo(() => themeProp || (typeof defaultTheme2 == "function" ? defaultTheme2() : defaultTheme2), [themeProp]), scopedTheme = initialTheme[themeId], restThemeProp = scopedTheme || initialTheme, {
         colorSchemes = defaultColorSchemes,
         components = defaultComponents,
         cssVarPrefix
@@ -15691,14 +15718,14 @@ try {
         let timer;
         if (disableTransitionOnChange && hasMounted.current && documentNode) {
           let css2 = documentNode.createElement("style");
-          css2.appendChild(documentNode.createTextNode(DISABLE_CSS_TRANSITION)), documentNode.head.appendChild(css2), window.getComputedStyle(documentNode.body), timer = setTimeout(() => {
+          nonce && css2.setAttribute("nonce", nonce), css2.appendChild(documentNode.createTextNode(DISABLE_CSS_TRANSITION)), documentNode.head.appendChild(css2), window.getComputedStyle(documentNode.body), timer = setTimeout(() => {
             documentNode.head.removeChild(css2);
           }, 1);
         }
         return () => {
           clearTimeout(timer);
         };
-      }, [colorScheme, disableTransitionOnChange, documentNode]), React17.useEffect(() => (hasMounted.current = !0, () => {
+      }, [colorScheme, disableTransitionOnChange, documentNode, nonce]), React17.useEffect(() => (hasMounted.current = !0, () => {
         hasMounted.current = !1;
       }), []);
       let contextValue = React17.useMemo(() => ({
@@ -16588,17 +16615,7 @@ try {
   }
 
   // node_modules/@mui/material/styles/focusVisible.mjs
-  var focusVisibleOffsetVar = "--_focusVisible-offset", focusVisibleBehaviorVar = "--_focusVisible-behavior", focusVisibleShadowVar = "--_focusVisible-shadow", offsetValue = `var(${focusVisibleOffsetVar}, 1)`, behaviorValue = `var(${focusVisibleBehaviorVar}, )`, outsetFocusRing = {
-    [focusVisibleOffsetVar]: 1,
-    [focusVisibleBehaviorVar]: "initial"
-    // reverts the var to guaranteed-invalid so `var(--_focusVisible-behavior, )` falls back to empty — there is no explicit `outset` keyword.
-  };
-  function applyInsetFocusVisible(offset) {
-    return {
-      [focusVisibleOffsetVar]: -offset,
-      [focusVisibleBehaviorVar]: "inset"
-    };
-  }
+  var focusVisibleShadowVar = "--_focusVisible-shadow", defaultOutlineOffset = 2;
   function mergeFocusVisibleInput(optionsFocusVisible, args) {
     return args.reduce((acc, arg2) => arg2 && "focusVisible" in arg2 ? deepmerge(acc, {
       focusVisible: arg2.focusVisible
@@ -16606,28 +16623,74 @@ try {
       focusVisible: optionsFocusVisible
     }).focusVisible;
   }
-  function isResolvedFocusVisible(input) {
-    return input != null && typeof input == "object" && typeof input.outlineOffset == "string" && input.outlineOffset.includes(focusVisibleOffsetVar);
+  var resolvedRings = /* @__PURE__ */ new WeakSet();
+  function isOutlineColorFromResolvedRing(optionsFocusVisible, args) {
+    let inputs = [optionsFocusVisible, ...args.filter((arg2) => arg2 && "focusVisible" in arg2).map((arg2) => arg2.focusVisible)];
+    for (let index = inputs.length - 1; index >= 0; index -= 1) {
+      let input = inputs[index];
+      if (input == null || typeof input != "object")
+        return !1;
+      if (input.outlineColor !== void 0)
+        return resolvedRings.has(input);
+    }
+    return !1;
   }
   function resolveFocusVisible(input, outlineColor2) {
-    return wireFocusVisibleVars({
+    let ring = {
       outlineStyle: "solid",
       outlineColor: outlineColor2,
       outlineWidth: 2,
-      outlineOffset: 2,
+      outlineOffset: defaultOutlineOffset,
       // invisible shadow for parent component with solid background (AppBar, Snackbar, Alert) can control the ring color.
       boxShadow: `var(${focusVisibleShadowVar}, 0 0)`,
       ...input === !0 ? null : input
-    });
+    };
+    return delete ring.insetOverrides, resolvedRings.add(ring), ring;
   }
-  function wireFocusVisibleVars(resolved) {
-    let offset = resolved.outlineOffset ?? 0;
-    if (typeof offset != "string" || !offset.includes(focusVisibleOffsetVar)) {
-      let offsetPx = typeof offset == "number" ? `${offset}px` : offset;
-      resolved.outlineOffset = `calc(${offsetValue} * ${offsetPx})`;
+  function attachFocusVisible(theme, input, outlineColor2) {
+    if (input == null || input === !1) {
+      delete theme.unstable_focusVisibleInsetOverrides;
+      return;
     }
-    let standaloneBoxShadows = /* @__PURE__ */ new Set(["none", "initial", "inherit", "unset", "revert", "revert-layer"]);
-    return typeof resolved.boxShadow == "string" && !standaloneBoxShadows.has(resolved.boxShadow.trim().toLowerCase()) && !/\binset\b/.test(resolved.boxShadow) && !resolved.boxShadow.includes(focusVisibleBehaviorVar) && (resolved.boxShadow = `${behaviorValue} ${resolved.boxShadow}`), resolved;
+    let {
+      insetOverrides
+    } = input === !0 ? {} : input;
+    theme.focusVisible = resolveFocusVisible(input, outlineColor2), insetOverrides && (theme.unstable_focusVisibleInsetOverrides = deepmerge(theme.unstable_focusVisibleInsetOverrides ?? {}, insetOverrides));
+  }
+  var outlineWidthKeywords = /* @__PURE__ */ new Set(["thin", "medium", "thick", "inherit", "initial", "unset", "revert", "revert-layer"]), standaloneBoxShadows = /* @__PURE__ */ new Set(["none", "initial", "inherit", "unset", "revert", "revert-layer"]);
+  function toInsetBoxShadow(boxShadow) {
+    return standaloneBoxShadows.has(boxShadow.trim().toLowerCase()) || /\binset\b/.test(boxShadow) ? boxShadow : `inset ${boxShadow}`;
+  }
+  function getInsetOutlineOffset(outlineWidth, outlineOffset = defaultOutlineOffset) {
+    return typeof outlineWidth == "number" ? -outlineWidth : typeof outlineWidth == "string" && !outlineWidthKeywords.has(outlineWidth.trim().toLowerCase()) ? `calc(-1 * ${outlineWidth})` : typeof outlineOffset == "number" ? -outlineOffset : `calc(-1 * ${outlineOffset})`;
+  }
+  function getDefaultInsetRing({
+    outlineOffset,
+    outlineWidth,
+    boxShadow
+  }) {
+    return {
+      outlineOffset: getInsetOutlineOffset(outlineWidth, outlineOffset),
+      ...typeof boxShadow == "string" && {
+        boxShadow: toInsetBoxShadow(boxShadow)
+      }
+    };
+  }
+  function applyFocusVisible(position2) {
+    let ring = this.focusVisible;
+    if (!ring)
+      return {};
+    if (position2 === "outset")
+      return ring;
+    let insetOverrides = this.unstable_focusVisibleInsetOverrides;
+    return {
+      ...ring,
+      ...getDefaultInsetRing({
+        ...ring,
+        outlineWidth: insetOverrides?.outlineWidth ?? ring.outlineWidth
+      }),
+      ...insetOverrides
+    };
   }
 
   // node_modules/@mui/system/cssVars/prepareTypographyVars.mjs
@@ -16933,7 +16996,7 @@ export default theme;`;
         ...zIndex_default
       }
     });
-    return muiTheme = deepmerge(muiTheme, other), muiTheme = args.reduce((acc, argument) => deepmerge(acc, argument), muiTheme), delete muiTheme.transitions.reducedMotion, muiTheme.focusVisible != null && muiTheme.focusVisible !== !1 && (muiTheme.focusVisible = resolveFocusVisible(muiTheme.focusVisible, muiTheme.palette.primary.main)), muiTheme.unstable_sxConfig = {
+    return muiTheme = deepmerge(muiTheme, other), muiTheme = args.reduce((acc, argument) => deepmerge(acc, argument), muiTheme), delete muiTheme.transitions.reducedMotion, attachFocusVisible(muiTheme, muiTheme.focusVisible, muiTheme.palette.primary.main), muiTheme.unstable_sxConfig = {
       ...defaultSxConfig_default,
       ...other?.unstable_sxConfig
     }, muiTheme.unstable_sx = function(props) {
@@ -16941,7 +17004,7 @@ export default theme;`;
         sx: props,
         theme: this
       });
-    }, muiTheme.toRuntimeSource = stringifyTheme, attachColorManipulators(muiTheme), muiTheme;
+    }, muiTheme.toRuntimeSource = stringifyTheme, muiTheme.applyFocusVisible = applyFocusVisible, attachColorManipulators(muiTheme), muiTheme;
   }
   var createThemeNoVars_default = createThemeNoVars;
 
@@ -16996,10 +17059,9 @@ export default theme;`;
 
   // node_modules/@mui/material/styles/shouldSkipGeneratingVar.mjs
   function shouldSkipGeneratingVar(keys) {
-    return keys[0] === "motion" || // Keep `focusVisible` inline: its values reference the per-component private vars
-    // (`--_focusVisible-offset`/`-behavior`). Hoisted to a `:root` var they resolve where those
-    // vars are unset, silently breaking the inner-ring inset.
-    keys[0] === "focusVisible" || !!keys[0].match(/(cssVarPrefix|colorSchemeSelector|modularCssLayers|rootSelector|typography|mixins|breakpoints|direction|transitions)/) || !!keys[0].match(/sxConfig$/) || // ends with sxConfig
+    return keys[0] === "motion" || // Keep `focusVisible` inline: its box-shadow references `--_focusVisible-shadow`, which colored
+    // surfaces set on their subtree. Hoisted to a `:root` var it resolves where that var is unset.
+    keys[0] === "focusVisible" || keys[0] === "unstable_focusVisibleInsetOverrides" || !!keys[0].match(/(cssVarPrefix|colorSchemeSelector|modularCssLayers|rootSelector|typography|mixins|breakpoints|direction|transitions)/) || !!keys[0].match(/sxConfig$/) || // ends with sxConfig
     keys[0] === "palette" && !!keys[1]?.match(/(mode|contrastThreshold|tonalOffset)/);
   }
 
@@ -17059,6 +17121,11 @@ export default theme;`;
   function setColorChannel(obj, key) {
     `${key}Channel` in obj || (obj[`${key}Channel`] = private_safeColorChannel(toRgb2(obj[key]), `MUI: Can't create \`palette.${key}Channel\` because \`palette.${key}\` is not one of these formats: #nnn, #nnnnnn, rgb(), rgba(), hsl(), hsla(), color().
 To suppress this warning, you need to explicitly provide the \`palette.${key}Channel\` as a string (in rgb format, for example "12 12 12") or undefined if you want to remove the channel token.`));
+  }
+  function removeReplacedChannels(obj, input) {
+    Object.keys(input).forEach((key) => {
+      `${key}Channel` in input || delete obj[`${key}Channel`];
+    });
   }
   function getSpacingVal(spacingInput) {
     return typeof spacingInput == "number" ? `${spacingInput}px` : typeof spacingInput == "string" || typeof spacingInput == "function" || Array.isArray(spacingInput) ? spacingInput : "8px";
@@ -17133,7 +17200,17 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     nativeColor && (colorSpace = "oklch");
     let muiTheme = attachColorScheme(colorSpace, colorSchemes, defaultScheme, input, defaultColorScheme);
     builtInLight && !colorSchemes.light && attachColorScheme(colorSpace, colorSchemes, builtInLight, void 0, "light"), builtInDark && !colorSchemes.dark && attachColorScheme(colorSpace, colorSchemes, builtInDark, void 0, "dark");
-    let theme = {
+    let otherArgs = args.map((argument) => {
+      if (!argument?.palette)
+        return argument;
+      let {
+        palette: palette2,
+        ...other
+      } = argument, schemePalette = deepmerge(colorSchemes[defaultColorScheme].palette, palette2);
+      return removeReplacedChannels(schemePalette, palette2), Object.keys(palette2).forEach((color2) => {
+        palette2[color2] && typeof palette2[color2] == "object" && removeReplacedChannels(schemePalette[color2], palette2[color2]);
+      }), colorSchemes[defaultColorScheme].palette = schemePalette, other;
+    }), theme = {
       defaultColorScheme,
       ...muiTheme,
       cssVarPrefix,
@@ -17161,22 +17238,20 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         return method(color2, coefficient);
       }
       if (assignNode(palette2, ["Alert", "AppBar", "Avatar", "Button", "Chip", "FilledInput", "Input", "LinearProgress", "Skeleton", "Slider", "SnackbarContent", "SpeedDialAction", "StepConnector", "StepContent", "Switch", "TableCell", "Tooltip"]), palette2.mode === "light") {
-        setColor(palette2.Alert, "errorColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-light") : palette2.error.light, 0.6)), setColor(palette2.Alert, "infoColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-light") : palette2.info.light, 0.6)), setColor(palette2.Alert, "successColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-light") : palette2.success.light, 0.6)), setColor(palette2.Alert, "warningColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.light, 0.6)), setColor(palette2.Alert, "errorFilledBg", setCssVarColor("palette-error-main")), setColor(palette2.Alert, "infoFilledBg", setCssVarColor("palette-info-main")), setColor(palette2.Alert, "successFilledBg", setCssVarColor("palette-success-main")), setColor(palette2.Alert, "warningFilledBg", setCssVarColor("palette-warning-main")), setColor(palette2.Alert, "errorFilledColor", silent(() => palette2.getContrastText(palette2.error.main))), setColor(palette2.Alert, "infoFilledColor", silent(() => palette2.getContrastText(palette2.info.main))), setColor(palette2.Alert, "successFilledColor", silent(() => palette2.getContrastText(palette2.success.main))), setColor(palette2.Alert, "warningFilledColor", silent(() => palette2.getContrastText(palette2.warning.main))), setColor(palette2.Alert, "errorStandardBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-light") : palette2.error.light, 0.9)), setColor(palette2.Alert, "infoStandardBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-light") : palette2.info.light, 0.9)), setColor(palette2.Alert, "successStandardBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-light") : palette2.success.light, 0.9)), setColor(palette2.Alert, "warningStandardBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.light, 0.9)), setColor(palette2.Alert, "errorIconColor", setCssVarColor("palette-error-main")), setColor(palette2.Alert, "infoIconColor", setCssVarColor("palette-info-main")), setColor(palette2.Alert, "successIconColor", setCssVarColor("palette-success-main")), setColor(palette2.Alert, "warningIconColor", setCssVarColor("palette-warning-main")), setColor(palette2.AppBar, "defaultBg", setCssVarColor("palette-grey-100")), setColor(palette2.Avatar, "defaultBg", setCssVarColor("palette-grey-400")), setColor(palette2.Button, "inheritContainedBg", setCssVarColor("palette-grey-300")), setColor(palette2.Button, "inheritContainedHoverBg", setCssVarColor("palette-grey-A100")), setColor(palette2.Chip, "defaultBorder", setCssVarColor("palette-grey-400")), setColor(palette2.Chip, "defaultAvatarColor", setCssVarColor("palette-grey-700")), setColor(palette2.Chip, "defaultIconColor", setCssVarColor("palette-grey-700")), setColor(palette2.FilledInput, "bg", "rgba(0, 0, 0, 0.06)"), setColor(palette2.FilledInput, "hoverBg", "rgba(0, 0, 0, 0.09)"), setColor(palette2.FilledInput, "disabledBg", "rgba(0, 0, 0, 0.12)"), setColor(palette2.Input, "autofillWebkitBoxShadow", "none"), setColor(palette2.LinearProgress, "primaryBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.62)), setColor(palette2.LinearProgress, "secondaryBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.62)), setColor(palette2.LinearProgress, "errorBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.62)), setColor(palette2.LinearProgress, "infoBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.62)), setColor(palette2.LinearProgress, "successBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.62)), setColor(palette2.LinearProgress, "warningBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.main, 0.62)), setColor(palette2.Skeleton, "bg", colorSpace ? colorMix(private_safeAlpha, nativeColor ? getCssVar("palette-text-primary") : palette2.text.primary, 0.11) : `rgba(${setCssVarColor("palette-text-primaryChannel")} / 0.11)`), setColor(palette2.Slider, "primaryTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.62)), setColor(palette2.Slider, "secondaryTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.62)), setColor(palette2.Slider, "errorTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.62)), setColor(palette2.Slider, "infoTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.62)), setColor(palette2.Slider, "successTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.62)), setColor(palette2.Slider, "warningTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-main") : palette2.warning.main, 0.62));
+        setColor(palette2.Alert, "errorColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-light") : palette2.error.light, 0.6)), setColor(palette2.Alert, "infoColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-light") : palette2.info.light, 0.6)), setColor(palette2.Alert, "successColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-light") : palette2.success.light, 0.6)), setColor(palette2.Alert, "warningColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.light, 0.6)), setColor(palette2.Alert, "errorFilledBg", setCssVarColor("palette-error-main")), setColor(palette2.Alert, "infoFilledBg", setCssVarColor("palette-info-main")), setColor(palette2.Alert, "successFilledBg", setCssVarColor("palette-success-main")), setColor(palette2.Alert, "warningFilledBg", setCssVarColor("palette-warning-main")), setColor(palette2.Alert, "errorFilledColor", silent(() => palette2.getContrastText(palette2.error.main))), setColor(palette2.Alert, "infoFilledColor", silent(() => palette2.getContrastText(palette2.info.main))), setColor(palette2.Alert, "successFilledColor", silent(() => palette2.getContrastText(palette2.success.main))), setColor(palette2.Alert, "warningFilledColor", silent(() => palette2.getContrastText(palette2.warning.main))), setColor(palette2.Alert, "errorStandardBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-light") : palette2.error.light, 0.9)), setColor(palette2.Alert, "infoStandardBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-light") : palette2.info.light, 0.9)), setColor(palette2.Alert, "successStandardBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-light") : palette2.success.light, 0.9)), setColor(palette2.Alert, "warningStandardBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.light, 0.9)), setColor(palette2.Alert, "errorIconColor", setCssVarColor("palette-error-main")), setColor(palette2.Alert, "infoIconColor", setCssVarColor("palette-info-main")), setColor(palette2.Alert, "successIconColor", setCssVarColor("palette-success-main")), setColor(palette2.Alert, "warningIconColor", setCssVarColor("palette-warning-main")), setColor(palette2.AppBar, "defaultBg", setCssVarColor("palette-grey-100")), setColor(palette2.Avatar, "defaultBg", setCssVarColor("palette-grey-400")), setColor(palette2.Button, "inheritContainedBg", setCssVarColor("palette-grey-300")), setColor(palette2.Button, "inheritContainedHoverBg", setCssVarColor("palette-grey-A100")), setColor(palette2.Chip, "defaultBorder", setCssVarColor("palette-grey-400")), setColor(palette2.Chip, "defaultAvatarColor", setCssVarColor("palette-common-black")), setColor(palette2.Chip, "defaultIconColor", setCssVarColor("palette-grey-700")), setColor(palette2.FilledInput, "bg", "rgba(0, 0, 0, 0.06)"), setColor(palette2.FilledInput, "hoverBg", "rgba(0, 0, 0, 0.09)"), setColor(palette2.FilledInput, "disabledBg", "rgba(0, 0, 0, 0.12)"), setColor(palette2.Input, "autofillWebkitBoxShadow", "none"), setColor(palette2.LinearProgress, "primaryBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.62)), setColor(palette2.LinearProgress, "secondaryBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.62)), setColor(palette2.LinearProgress, "errorBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.62)), setColor(palette2.LinearProgress, "infoBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.62)), setColor(palette2.LinearProgress, "successBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.62)), setColor(palette2.LinearProgress, "warningBg", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.main, 0.62)), setColor(palette2.Skeleton, "bg", colorSpace ? colorMix(private_safeAlpha, nativeColor ? getCssVar("palette-text-primary") : palette2.text.primary, 0.11) : `rgba(${setCssVarColor("palette-text-primaryChannel")} / 0.11)`), setColor(palette2.Slider, "primaryTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.62)), setColor(palette2.Slider, "secondaryTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.62)), setColor(palette2.Slider, "errorTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.62)), setColor(palette2.Slider, "infoTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.62)), setColor(palette2.Slider, "successTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.62)), setColor(palette2.Slider, "warningTrack", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-main") : palette2.warning.main, 0.62));
         let snackbarContentBackground = colorSpace ? colorMix(private_safeDarken, nativeColor ? getCssVar("palette-background-default") : palette2.background.default, 0.6825) : private_safeEmphasize(palette2.background.default, 0.8);
-        setColor(palette2.SnackbarContent, "bg", snackbarContentBackground), setColor(palette2.SnackbarContent, "color", silent(() => colorSpace ? dark.text.primary : palette2.getContrastText(snackbarContentBackground))), setColor(palette2.SpeedDialAction, "fabHoverBg", private_safeEmphasize(palette2.background.paper, 0.15)), setColor(palette2.StepConnector, "border", setCssVarColor("palette-grey-400")), setColor(palette2.StepContent, "border", setCssVarColor("palette-grey-400")), setColor(palette2.Switch, "defaultColor", setCssVarColor("palette-common-white")), setColor(palette2.Switch, "defaultDisabledColor", setCssVarColor("palette-grey-100")), setColor(palette2.Switch, "primaryDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.62)), setColor(palette2.Switch, "secondaryDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.62)), setColor(palette2.Switch, "errorDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.62)), setColor(palette2.Switch, "infoDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.62)), setColor(palette2.Switch, "successDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.62)), setColor(palette2.Switch, "warningDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-main") : palette2.warning.main, 0.62)), setColor(palette2.TableCell, "border", colorMix(private_safeLighten, private_safeAlpha(nativeColor ? getCssVar("palette-divider") : palette2.divider, 1), 0.88)), setColor(palette2.Tooltip, "bg", colorMix(private_safeAlpha, nativeColor ? getCssVar("palette-grey-700") : palette2.grey[700], 0.92));
+        setColor(palette2.SnackbarContent, "bg", snackbarContentBackground), setColor(palette2.SnackbarContent, "color", silent(() => colorSpace ? dark.text.primary : palette2.getContrastText(snackbarContentBackground))), setColor(palette2.SpeedDialAction, "fabHoverBg", private_safeEmphasize(palette2.background.paper, 0.15)), setColor(palette2.StepConnector, "border", setCssVarColor("palette-grey-400")), setColor(palette2.StepContent, "border", setCssVarColor("palette-grey-400")), setColor(palette2.Switch, "defaultColor", setCssVarColor("palette-common-white")), setColor(palette2.Switch, "defaultDisabledColor", setCssVarColor("palette-grey-100")), setColor(palette2.Switch, "primaryDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.62)), setColor(palette2.Switch, "secondaryDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.62)), setColor(palette2.Switch, "errorDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.62)), setColor(palette2.Switch, "infoDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.62)), setColor(palette2.Switch, "successDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.62)), setColor(palette2.Switch, "warningDisabledColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-main") : palette2.warning.main, 0.62)), setColor(palette2.TableCell, "border", colorMix(private_safeLighten, nativeColor ? `oklch(from ${getCssVar("palette-divider")} l c h / 1)` : private_safeAlpha(palette2.divider, 1), 0.88)), setColor(palette2.Tooltip, "bg", colorMix(private_safeAlpha, nativeColor ? getCssVar("palette-grey-700") : palette2.grey[700], 0.92));
       }
       if (palette2.mode === "dark") {
-        setColor(palette2.Alert, "errorColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-light") : palette2.error.light, 0.6)), setColor(palette2.Alert, "infoColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-light") : palette2.info.light, 0.6)), setColor(palette2.Alert, "successColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-light") : palette2.success.light, 0.6)), setColor(palette2.Alert, "warningColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.light, 0.6)), setColor(palette2.Alert, "errorFilledBg", setCssVarColor("palette-error-dark")), setColor(palette2.Alert, "infoFilledBg", setCssVarColor("palette-info-dark")), setColor(palette2.Alert, "successFilledBg", setCssVarColor("palette-success-dark")), setColor(palette2.Alert, "warningFilledBg", setCssVarColor("palette-warning-dark")), setColor(palette2.Alert, "errorFilledColor", silent(() => palette2.getContrastText(palette2.error.dark))), setColor(palette2.Alert, "infoFilledColor", silent(() => palette2.getContrastText(palette2.info.dark))), setColor(palette2.Alert, "successFilledColor", silent(() => palette2.getContrastText(palette2.success.dark))), setColor(palette2.Alert, "warningFilledColor", silent(() => palette2.getContrastText(palette2.warning.dark))), setColor(palette2.Alert, "errorStandardBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-light") : palette2.error.light, 0.9)), setColor(palette2.Alert, "infoStandardBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-light") : palette2.info.light, 0.9)), setColor(palette2.Alert, "successStandardBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-light") : palette2.success.light, 0.9)), setColor(palette2.Alert, "warningStandardBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.light, 0.9)), setColor(palette2.Alert, "errorIconColor", setCssVarColor("palette-error-main")), setColor(palette2.Alert, "infoIconColor", setCssVarColor("palette-info-main")), setColor(palette2.Alert, "successIconColor", setCssVarColor("palette-success-main")), setColor(palette2.Alert, "warningIconColor", setCssVarColor("palette-warning-main")), setColor(palette2.AppBar, "defaultBg", setCssVarColor("palette-grey-900")), setColor(palette2.AppBar, "darkBg", setCssVarColor("palette-background-paper")), setColor(palette2.AppBar, "darkColor", setCssVarColor("palette-text-primary")), setColor(palette2.Avatar, "defaultBg", setCssVarColor("palette-grey-600")), setColor(palette2.Button, "inheritContainedBg", setCssVarColor("palette-grey-800")), setColor(palette2.Button, "inheritContainedHoverBg", setCssVarColor("palette-grey-700")), setColor(palette2.Chip, "defaultBorder", setCssVarColor("palette-grey-700")), setColor(palette2.Chip, "defaultAvatarColor", setCssVarColor("palette-grey-300")), setColor(palette2.Chip, "defaultIconColor", setCssVarColor("palette-grey-300")), setColor(palette2.FilledInput, "bg", "rgba(255, 255, 255, 0.09)"), setColor(palette2.FilledInput, "hoverBg", "rgba(255, 255, 255, 0.13)"), setColor(palette2.FilledInput, "disabledBg", "rgba(255, 255, 255, 0.12)"), setColor(palette2.Input, "autofillWebkitBoxShadow", "0 0 0 100px #266798 inset"), setColor(palette2.LinearProgress, "primaryBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.5)), setColor(palette2.LinearProgress, "secondaryBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.5)), setColor(palette2.LinearProgress, "errorBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.5)), setColor(palette2.LinearProgress, "infoBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.5)), setColor(palette2.LinearProgress, "successBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.5)), setColor(palette2.LinearProgress, "warningBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-main") : palette2.warning.main, 0.5)), setColor(palette2.Skeleton, "bg", colorSpace ? colorMix(private_safeAlpha, nativeColor ? getCssVar("palette-text-primary") : palette2.text.primary, 0.13) : `rgba(${setCssVarColor("palette-text-primaryChannel")} / 0.13)`), setColor(palette2.Slider, "primaryTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.5)), setColor(palette2.Slider, "secondaryTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.5)), setColor(palette2.Slider, "errorTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.5)), setColor(palette2.Slider, "infoTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.5)), setColor(palette2.Slider, "successTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.5)), setColor(palette2.Slider, "warningTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.main, 0.5));
+        setColor(palette2.Alert, "errorColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-error-light") : palette2.error.light, 0.6)), setColor(palette2.Alert, "infoColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-info-light") : palette2.info.light, 0.6)), setColor(palette2.Alert, "successColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-success-light") : palette2.success.light, 0.6)), setColor(palette2.Alert, "warningColor", colorMix(private_safeLighten, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.light, 0.6)), setColor(palette2.Alert, "errorFilledBg", setCssVarColor("palette-error-dark")), setColor(palette2.Alert, "infoFilledBg", setCssVarColor("palette-info-dark")), setColor(palette2.Alert, "successFilledBg", setCssVarColor("palette-success-dark")), setColor(palette2.Alert, "warningFilledBg", setCssVarColor("palette-warning-dark")), setColor(palette2.Alert, "errorFilledColor", silent(() => palette2.getContrastText(palette2.error.dark))), setColor(palette2.Alert, "infoFilledColor", silent(() => palette2.getContrastText(palette2.info.dark))), setColor(palette2.Alert, "successFilledColor", silent(() => palette2.getContrastText(palette2.success.dark))), setColor(palette2.Alert, "warningFilledColor", silent(() => palette2.getContrastText(palette2.warning.dark))), setColor(palette2.Alert, "errorStandardBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-light") : palette2.error.light, 0.9)), setColor(palette2.Alert, "infoStandardBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-light") : palette2.info.light, 0.9)), setColor(palette2.Alert, "successStandardBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-light") : palette2.success.light, 0.9)), setColor(palette2.Alert, "warningStandardBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.light, 0.9)), setColor(palette2.Alert, "errorIconColor", setCssVarColor("palette-error-main")), setColor(palette2.Alert, "infoIconColor", setCssVarColor("palette-info-main")), setColor(palette2.Alert, "successIconColor", setCssVarColor("palette-success-main")), setColor(palette2.Alert, "warningIconColor", setCssVarColor("palette-warning-main")), setColor(palette2.AppBar, "defaultBg", setCssVarColor("palette-grey-900")), setColor(palette2.AppBar, "darkBg", setCssVarColor("palette-background-paper")), setColor(palette2.AppBar, "darkColor", setCssVarColor("palette-text-primary")), setColor(palette2.Avatar, "defaultBg", setCssVarColor("palette-grey-600")), setColor(palette2.Button, "inheritContainedBg", setCssVarColor("palette-grey-800")), setColor(palette2.Button, "inheritContainedHoverBg", setCssVarColor("palette-grey-700")), setColor(palette2.Chip, "defaultBorder", setCssVarColor("palette-grey-700")), setColor(palette2.Chip, "defaultAvatarColor", setCssVarColor("palette-common-white")), setColor(palette2.Chip, "defaultIconColor", setCssVarColor("palette-grey-300")), setColor(palette2.FilledInput, "bg", "rgba(255, 255, 255, 0.09)"), setColor(palette2.FilledInput, "hoverBg", "rgba(255, 255, 255, 0.13)"), setColor(palette2.FilledInput, "disabledBg", "rgba(255, 255, 255, 0.12)"), setColor(palette2.Input, "autofillWebkitBoxShadow", "0 0 0 100px #266798 inset"), setColor(palette2.LinearProgress, "primaryBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.5)), setColor(palette2.LinearProgress, "secondaryBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.5)), setColor(palette2.LinearProgress, "errorBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.5)), setColor(palette2.LinearProgress, "infoBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.5)), setColor(palette2.LinearProgress, "successBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.5)), setColor(palette2.LinearProgress, "warningBg", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-main") : palette2.warning.main, 0.5)), setColor(palette2.Skeleton, "bg", colorSpace ? colorMix(private_safeAlpha, nativeColor ? getCssVar("palette-text-primary") : palette2.text.primary, 0.13) : `rgba(${setCssVarColor("palette-text-primaryChannel")} / 0.13)`), setColor(palette2.Slider, "primaryTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.5)), setColor(palette2.Slider, "secondaryTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.5)), setColor(palette2.Slider, "errorTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.5)), setColor(palette2.Slider, "infoTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.5)), setColor(palette2.Slider, "successTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.5)), setColor(palette2.Slider, "warningTrack", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.main, 0.5));
         let snackbarContentBackground = colorSpace ? colorMix(private_safeLighten, nativeColor ? getCssVar("palette-background-default") : palette2.background.default, 0.985) : private_safeEmphasize(palette2.background.default, 0.98);
-        setColor(palette2.SnackbarContent, "bg", snackbarContentBackground), setColor(palette2.SnackbarContent, "color", silent(() => colorSpace ? light.text.primary : palette2.getContrastText(snackbarContentBackground))), setColor(palette2.SpeedDialAction, "fabHoverBg", private_safeEmphasize(palette2.background.paper, 0.15)), setColor(palette2.StepConnector, "border", setCssVarColor("palette-grey-600")), setColor(palette2.StepContent, "border", setCssVarColor("palette-grey-600")), setColor(palette2.Switch, "defaultColor", setCssVarColor("palette-grey-300")), setColor(palette2.Switch, "defaultDisabledColor", setCssVarColor("palette-grey-600")), setColor(palette2.Switch, "primaryDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.55)), setColor(palette2.Switch, "secondaryDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.55)), setColor(palette2.Switch, "errorDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.55)), setColor(palette2.Switch, "infoDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.55)), setColor(palette2.Switch, "successDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.55)), setColor(palette2.Switch, "warningDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.main, 0.55)), setColor(palette2.TableCell, "border", colorMix(private_safeDarken, private_safeAlpha(nativeColor ? getCssVar("palette-divider") : palette2.divider, 1), 0.68)), setColor(palette2.Tooltip, "bg", colorMix(private_safeAlpha, nativeColor ? getCssVar("palette-grey-700") : palette2.grey[700], 0.92));
+        setColor(palette2.SnackbarContent, "bg", snackbarContentBackground), setColor(palette2.SnackbarContent, "color", silent(() => colorSpace ? light.text.primary : palette2.getContrastText(snackbarContentBackground))), setColor(palette2.SpeedDialAction, "fabHoverBg", private_safeEmphasize(palette2.background.paper, 0.15)), setColor(palette2.StepConnector, "border", setCssVarColor("palette-grey-600")), setColor(palette2.StepContent, "border", setCssVarColor("palette-grey-600")), setColor(palette2.Switch, "defaultColor", setCssVarColor("palette-grey-300")), setColor(palette2.Switch, "defaultDisabledColor", setCssVarColor("palette-grey-600")), setColor(palette2.Switch, "primaryDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-primary-main") : palette2.primary.main, 0.55)), setColor(palette2.Switch, "secondaryDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-secondary-main") : palette2.secondary.main, 0.55)), setColor(palette2.Switch, "errorDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-error-main") : palette2.error.main, 0.55)), setColor(palette2.Switch, "infoDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-info-main") : palette2.info.main, 0.55)), setColor(palette2.Switch, "successDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-success-main") : palette2.success.main, 0.55)), setColor(palette2.Switch, "warningDisabledColor", colorMix(private_safeDarken, nativeColor ? getCssVar("palette-warning-light") : palette2.warning.main, 0.55)), setColor(palette2.TableCell, "border", colorMix(private_safeDarken, nativeColor ? `oklch(from ${getCssVar("palette-divider")} l c h / 1)` : private_safeAlpha(palette2.divider, 1), 0.68)), setColor(palette2.Tooltip, "bg", colorMix(private_safeAlpha, nativeColor ? getCssVar("palette-grey-700") : palette2.grey[700], 0.92));
       }
       nativeColor || (setColorChannel(palette2.background, "default"), setColorChannel(palette2.background, "paper"), setColorChannel(palette2.common, "background"), setColorChannel(palette2.common, "onBackground"), setColorChannel(palette2, "divider")), Object.keys(palette2).forEach((color2) => {
         let colors = palette2[color2];
         color2 !== "tonalOffset" && !nativeColor && colors && typeof colors == "object" && (colors.main && setColor(palette2[color2], "mainChannel", private_safeColorChannel(toRgb2(colors.main))), colors.light && setColor(palette2[color2], "lightChannel", private_safeColorChannel(toRgb2(colors.light))), colors.dark && setColor(palette2[color2], "darkChannel", private_safeColorChannel(toRgb2(colors.dark))), colors.contrastText && setColor(palette2[color2], "contrastTextChannel", private_safeColorChannel(toRgb2(colors.contrastText))), color2 === "text" && (setColorChannel(palette2[color2], "primary"), setColorChannel(palette2[color2], "secondary")), color2 === "action" && (colors.active && setColorChannel(palette2[color2], "active"), colors.selected && setColorChannel(palette2[color2], "selected")));
       });
-    }), theme = args.reduce((acc, argument) => deepmerge(acc, argument), theme);
-    let focusVisibleInput = mergeFocusVisibleInput(options2.focusVisible, args);
-    focusVisibleInput != null && focusVisibleInput !== !1 && (theme.focusVisible = resolveFocusVisible(focusVisibleInput, getCssVar("palette-primary-main")));
+    }), theme = otherArgs.reduce((acc, argument) => deepmerge(acc, argument), theme), attachFocusVisible(theme, mergeFocusVisibleInput(options2.focusVisible, args), getCssVar("palette-primary-main"));
     let parserConfig = {
       prefix: cssVarPrefix,
       disableCssColorScheme,
@@ -17251,7 +17326,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         palette: theme.palette
       }, attachColorScheme2(theme, "light", colorSchemesInput.light)), theme.focusVisible != null && theme.focusVisible !== !1) {
         let focusVisibleInput = theme.focusVisible, rawFocusVisible = mergeFocusVisibleInput(options2.focusVisible, args), authoredColor = rawFocusVisible && typeof rawFocusVisible == "object" ? rawFocusVisible.outlineColor : void 0;
-        if (!authoredColor || isResolvedFocusVisible(rawFocusVisible) && authoredColor === theme.palette.primary.main) {
+        if (!authoredColor || isOutlineColorFromResolvedRing(options2.focusVisible, args) && authoredColor === theme.palette.primary.main) {
           let {
             outlineColor: outlineColor2,
             ...rest
@@ -17540,7 +17615,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             externalOnClick?.(event);
           },
           onKeyDown: (event) => {
-            if (focusableWhenDisabled && focusableWhenDisabledProps.onKeyDown(event), !disabled && (onBeforeKeyDown?.(event), externalOnKeyDown?.(event), !(event.target !== event.currentTarget || hasNativeKeyboardActivation()))) {
+            if (focusableWhenDisabled && focusableWhenDisabledProps.onKeyDown(event), !disabled && (onBeforeKeyDown?.(event), externalOnKeyDown?.(event), !(event.defaultMuiPrevented || event.target !== event.currentTarget || hasNativeKeyboardActivation()))) {
               if (event.key === " ") {
                 event.preventDefault();
                 return;
@@ -17549,7 +17624,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             }
           },
           onKeyUp: (event) => {
-            disabled || (onBeforeKeyUp?.(event), externalOnKeyUp?.(event), event.target === event.currentTarget && !hasNativeKeyboardActivation() && event.key === " " && !event.defaultPrevented && event.currentTarget.click());
+            disabled || (onBeforeKeyUp?.(event), externalOnKeyUp?.(event), !event.defaultMuiPrevented && event.target === event.currentTarget && !hasNativeKeyboardActivation() && event.key === " " && !event.defaultPrevented && event.currentTarget.click());
           }
         };
       }, [buttonProps, disabled, focusableWhenDisabled, focusableWhenDisabledProps, hasNativeKeyboardActivation, onBeforeKeyDown, onBeforeKeyUp, stopEventPropagation]),
@@ -18123,7 +18198,6 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         internalDisabledThemeFocusVisible: !1
       },
       style: theme.focusVisible && {
-        ...outsetFocusRing,
         [`&.${buttonBaseClasses_default.focusVisible}`]: theme.focusVisible
       }
     }]
@@ -19225,7 +19299,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     if (parent.contains(child))
       return !0;
     let rootNode = child.getRootNode?.();
-    if (rootNode && rootNode instanceof ShadowRoot) {
+    if (rootNode && rootNode instanceof (child.ownerDocument?.defaultView?.ShadowRoot ?? ShadowRoot)) {
       let next2 = child;
       for (; next2; ) {
         if (parent === next2)
@@ -19283,15 +19357,20 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       getTabbable = defaultGetTabbable,
       isEnabled = defaultIsEnabled,
       open: open2
-    } = props, ignoreNextEnforceFocus = React36.useRef(!1), sentinelStart = React36.useRef(null), sentinelEnd = React36.useRef(null), nodeToRestore = React36.useRef(null), reactFocusEventTarget = React36.useRef(null), activated = React36.useRef(!1), rootRef = React36.useRef(null), handleRef = useForkRef(getReactElementRef(children), rootRef), lastKeydown = React36.useRef(null);
+    } = props, ignoreNextEnforceFocus = React36.useRef(!1), sentinelStart = React36.useRef(null), sentinelEnd = React36.useRef(null), nodeToRestore = React36.useRef(null), nodeBeforeRestore = React36.useRef(null), reactFocusEventTarget = React36.useRef(null), activated = React36.useRef(!1), rootRef = React36.useRef(null), handleRef = useForkRef(getReactElementRef(children), rootRef), lastKeydown = React36.useRef(null);
     React36.useEffect(() => {
-      !open2 || !rootRef.current || (activated.current = !disableAutoFocus);
+      !open2 || !rootRef.current || (activated.current = !disableAutoFocus || contains_default(rootRef.current, getActiveElement_default(ownerDocument(rootRef.current))));
     }, [disableAutoFocus, open2]), React36.useEffect(() => {
-      if (ignoreNextEnforceFocus.current = !1, !open2 || !rootRef.current)
+      ignoreNextEnforceFocus.current = !1;
+      let previousNode = nodeBeforeRestore.current;
+      if (nodeBeforeRestore.current = null, !open2 || !rootRef.current)
         return;
-      let doc = ownerDocument(rootRef.current), activeElement2 = getActiveElement_default(doc), focusTarget = getFocusTarget(rootRef.current) ?? rootRef.current;
-      return contains_default(rootRef.current, activeElement2) || (focusTarget.hasAttribute("tabIndex") || focusTarget.setAttribute("tabIndex", "-1"), activated.current && focusTarget.focus()), () => {
-        !disableRestoreFocus && nodeToRestore.current && (ignoreNextEnforceFocus.current = !0, nodeToRestore.current.focus(), nodeToRestore.current = null);
+      let root = rootRef.current, doc = ownerDocument(root), activeElement2 = getActiveElement_default(doc), focusTarget = getFocusTarget(root) ?? root;
+      return contains_default(root, activeElement2) || (focusTarget.hasAttribute("tabIndex") || focusTarget.setAttribute("tabIndex", "-1"), previousNode && contains_default(root, previousNode) && previousNode.focus(), activated.current && !contains_default(root, getActiveElement_default(doc)) && focusTarget.focus()), () => {
+        if (!disableRestoreFocus && nodeToRestore.current) {
+          let focusedNode = getActiveElement_default(doc);
+          contains_default(root, focusedNode) && (nodeBeforeRestore.current = focusedNode), ignoreNextEnforceFocus.current = !0, nodeToRestore.current.focus(), nodeToRestore.current = null;
+        }
       };
     }, [open2]), React36.useEffect(() => {
       if (!open2 || !rootRef.current)
@@ -19574,7 +19653,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   }
 
   // node_modules/react-transition-group/esm/TransitionGroupContext.js
-  var import_react6 = __toESM(require_react()), TransitionGroupContext_default = import_react6.default.createContext(null);
+  var import_react7 = __toESM(require_react()), TransitionGroupContext_default = import_react7.default.createContext(null);
 
   // node_modules/@mui/material/internal/Transition.mjs
   var import_jsx_runtime18 = __toESM(require_jsx_runtime(), 1);
@@ -20359,7 +20438,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   })(memoTheme_default(({
     theme
   }) => ({
-    margin: 32,
+    "--_dialogMargin": "32px",
+    margin: "var(--_dialogMargin)",
     position: "relative",
     overflowY: "auto",
     // We disable the focus ring for mouse, touch and keyboard users.
@@ -20375,7 +20455,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       style: {
         display: "flex",
         flexDirection: "column",
-        maxHeight: "calc(100% - 64px)"
+        maxHeight: "calc(100% - 2*var(--_dialogMargin))"
       }
     }, {
       props: {
@@ -20391,7 +20471,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         ownerState
       }) => !ownerState.maxWidth,
       style: {
-        maxWidth: "calc(100% - 64px)"
+        maxWidth: "calc(100% - 2*var(--_dialogMargin))"
       }
     }, {
       props: {
@@ -20432,7 +20512,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         ownerState
       }) => ownerState.fullWidth,
       style: {
-        width: "calc(100% - 64px)"
+        width: "calc(100% - 2*var(--_dialogMargin))"
       }
     }, {
       props: ({
@@ -20679,10 +20759,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     overflowY: "auto",
     padding: "20px 24px",
     ...theme.focusVisible && {
-      "&:focus-visible": {
-        ...applyInsetFocusVisible(1),
-        ...theme.focusVisible
-      }
+      "&:focus-visible": theme.applyFocusVisible("inset")
     },
     variants: [{
       props: ({
@@ -20985,7 +21062,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   }
 
   // src/containers/WizardContext.tsx
-  var import_react7 = __toESM(require_react(), 1);
+  var import_react8 = __toESM(require_react(), 1);
 
   // locales/en.json
   var en_default = {
@@ -27258,7 +27335,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       onBrowse: noopPath
     };
   }
-  var WizardContext = (0, import_react7.createContext)(null);
+  var WizardContext = (0, import_react8.createContext)(null);
   function WizardProvider({
     value,
     children
@@ -27266,7 +27343,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(WizardContext, { value, children });
   }
   function useWizard() {
-    let value = (0, import_react7.useContext)(WizardContext);
+    let value = (0, import_react8.useContext)(WizardContext);
     if (value === null)
       throw new Error("useWizard must be used within WizardProvider");
     return value;
@@ -27905,8 +27982,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     };
   }
   function useLocaleTick() {
-    let [, setLocale] = (0, import_react8.useState)(getLocale);
-    (0, import_react8.useEffect)(() => onLocaleChange(setLocale), []);
+    let [, setLocale] = (0, import_react9.useState)(getLocale);
+    (0, import_react9.useEffect)(() => onLocaleChange(setLocale), []);
   }
   function bodyText(model2, summary2) {
     switch (model2.step) {
@@ -27931,7 +28008,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   }
   function WizardScreen() {
     useLocaleTick();
-    let colorway = document.documentElement.dataset.colorway || "serato-like", theme = (0, import_react8.useMemo)(() => createAppTheme(colorway), [colorway]), wizard = useWizard(), {
+    let colorway = document.documentElement.dataset.colorway || "serato-like", theme = (0, import_react9.useMemo)(() => createAppTheme(colorway), [colorway]), wizard = useWizard(), {
       model: model2,
       busy: busy2,
       folderOpen: folderOpen2,
@@ -27942,8 +28019,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       nextHint,
       statusNote: statusNote2,
       focusToken: focusToken2
-    } = wizard, titleRef = (0, import_react8.useRef)(null), [announcement, setAnnouncement] = (0, import_react8.useState)("");
-    (0, import_react8.useEffect)(() => {
+    } = wizard, titleRef = (0, import_react9.useRef)(null), [announcement, setAnnouncement] = (0, import_react9.useState)("");
+    (0, import_react9.useEffect)(() => {
       focusToken2 !== 0 && (setAnnouncement(stepAnnouncement(model2)), titleRef.current?.focus());
     }, [focusToken2]);
     let position2 = stepPosition(model2), body = bodyText(model2, summary2), hintText = nextHint, showHint = model2.step === "library" && model2.context.library !== "found" && hintText.length > 0, status = statusFor(model2, statusNote2), action = primaryAction(model2), saving = model2.step === "snapshot" && model2.context.snapshot === "saving", saved = model2.step === "snapshot" && model2.context.snapshot === "saved", primaryLabel = saving ? t("wizard.savingCopy") : action === "none" ? "" : t(LABELS[action]), segments = Array.from({ length: position2.count }, (_, offset) => {
@@ -28413,9 +28490,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   function paint(moveFocus) {
     moveFocus && (focusToken += 1), (0, import_react_dom.flushSync)(() => {
       wizardRoot().render(
-        (0, import_react9.createElement)(WizardProvider, {
+        (0, import_react10.createElement)(WizardProvider, {
           value: readValue(),
-          children: (0, import_react9.createElement)(WizardScreen)
+          children: (0, import_react10.createElement)(WizardScreen)
         })
       );
     });
