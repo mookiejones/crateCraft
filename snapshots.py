@@ -3812,6 +3812,26 @@ def _is_crate_filename(name: str) -> bool:
     return folded.endswith(".crate") or folded.endswith(".scrate")
 
 
+def iter_crate_files(root: Path) -> list[Path]:
+    """Return crate files under ``root`` that a snapshot would copy.
+
+    The walk is the same one a backup uses. ``Export Backups`` and
+    ``Lexicon`` are not entered. Shortcuts are skipped. The list is read
+    now and is not cached. Nothing is written.
+
+    Args:
+        root: A ``_Serato_`` directory. A missing folder returns an empty list.
+
+    Returns:
+        ``.crate`` and ``.scrate`` files, in walk order.
+    """
+    found: list[Path] = []
+    for _rel, path in _iter_serato_files(root):
+        if _is_crate_filename(path.name):
+            found.append(path)
+    return found
+
+
 def unknown_crate_files(master: Path, serato_root: Path) -> list[Path]:
     """Return crate files Serato 4/5 would delete on the next launch.
 
