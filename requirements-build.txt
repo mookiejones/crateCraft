@@ -1,8 +1,8 @@
 pywebview==6.2.1
 pythonnet==3.2.1; sys_platform == "win32"
 clr-loader==0.3.1; sys_platform == "win32"
-sentry-sdk==2.75.0
-posthog==8.0.2
+sentry-sdk==3.0.1
+posthog==8.3.0
 miniaudio==1.73
 cffi==2.1.1
 pycparser==3.12

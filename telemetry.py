@@ -649,7 +649,9 @@ def _init_sentry(dsn: str) -> None:
     Raises:
         ImportError: If ``sentry_sdk`` is not installed.
 
-    Local variables, request bodies, argv, and log breadcrumbs are off.
+    User info, local variables, source context, and request bodies are off
+    through ``data_collection`` (sentry-sdk 3 dropped ``send_default_pii``).
+    ``max_request_body_size`` is ``never``. Argv and log breadcrumbs are off.
     Framework auto-enabling is off so an installed library such as Bottle
     cannot attach a request hook. ``server_name`` is the constant
     ``local`` because the default is the machine hostname. The before-send
@@ -667,9 +669,31 @@ def _init_sentry(dsn: str) -> None:
         release=app_config.APP_VERSION,
         environment="local",
         server_name="local",
-        send_default_pii=False,
-        include_local_variables=False,
-        include_source_context=False,
+        data_collection={
+            "user_info": False,
+            "http_bodies": [],
+            "graphql": {"document": False, "variables": False},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "mcp": {"inputs": False, "outputs": False},
+            "database_query_data": False,
+            "queues": False,
+            "stack_frame_variables": False,
+            "frame_context_lines": 0,
+            "http_headers": {
+                "request": {
+                    "mode": "denylist",
+                    "terms": ["forwarded", "-ip", "remote-", "via", "-user"],
+                },
+            },
+            "cookies": {
+                "mode": "denylist",
+                "terms": ["forwarded", "-ip", "remote-", "via", "-user"],
+            },
+            "url_query_params": {
+                "mode": "denylist",
+                "terms": ["forwarded", "-ip", "remote-", "via", "-user"],
+            },
+        },
         max_request_body_size="never",
         traces_sample_rate=0,
         spotlight=False,
