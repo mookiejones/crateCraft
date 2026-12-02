@@ -73,7 +73,7 @@ One row is one saved relationship.
 
 Notes such as `blend out of` and `acapella over` are ordinary text. The file does not store Serato asset ids, crate ids, or suggestion scores.
 
-The note `version` means the two tracks are acapella, instrumental, or original versions of one recording by the same artist. `POST /api/version-family` with `action` `preview` lists those families and does not write. `action` `apply` with `confirm` true stores mutual links with that note in this file and, when Serato is quit, a normal crate named `Versions of` plus the shared title. A second apply that finds the crate and the links already in place does not write. The note is not a Serato tag. Audio tags are not rewritten.
+The note `version` means the two tracks are acapella, instrumental, or original versions of one recording by the same artist. `POST /api/version-family` with `action` `preview` lists those families and does not write. `action` `apply` with `confirm` true stores mutual links with that note in this file and, when Serato is quit, a normal crate named `Versions of` plus the shared title. A second apply that finds the crate and the links already in place does not write. The note is not a Serato tag. Audio tags are not rewritten. `POST /api/played-tonight` treats a link whose note is exactly `version` as one recording, so a played-tonight mark spreads across those tracks. A different note does not.
 
 ## Resolving a track
 

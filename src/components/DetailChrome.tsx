@@ -34,6 +34,7 @@ import {
 import { useTrackList } from "../containers/TrackListContext";
 import type { Track } from "../lib/api-types";
 import { PlayButton } from "./PlayButton";
+import { PlayedTonightControls } from "./PlayedTonightControls";
 
 const BUTTON_SX = { textTransform: "none" as const, minWidth: 0 };
 
@@ -120,6 +121,7 @@ export function DetailHead({
       </div>
       <div className="detail-head-actions">
         <PlayButton variant="detail" trackId={trackId} name={playName} />
+        <PlayedTonightControls trackId={trackId} variant="detail" />
         <DetailActionsMenu />
       </div>
     </header>

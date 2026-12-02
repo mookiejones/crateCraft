@@ -79,6 +79,7 @@ QUEUEABLE = frozenset(
         "/api/folder-sync",
         "/api/history-stats",
         "/api/tonight",
+        "/api/played-tonight",
         "/api/local-mirror",
         "/api/tag-clusters",
         "/api/lost-tags",
@@ -141,6 +142,8 @@ def should_queue(path: str, payload: Mapping[str, object], *, is_preview: bool =
     if path == "/api/crate" and payload.get("action") == "expanded":
         return False
     if path == "/api/music-mirror" and payload.get("action") == "copy":
+        return False
+    if path == "/api/played-tonight" and payload.get("action") not in ("create", "undo"):
         return False
     if path == "/api/lan-stage" and payload.get("action") not in ("accept", "undo"):
         return False
@@ -533,6 +536,10 @@ def _replay(path: str, payload: Mapping[str, object]) -> dict[str, object]:
         return history_stats.action(request)
     if path == "/api/tonight":
         return tonight_crates.action(request)
+    if path == "/api/played-tonight":
+        import played_tonight
+
+        return played_tonight.action(request)
     if path == "/api/local-mirror":
         return local_mirrors.action(request)
     if path == "/api/tag-clusters":
@@ -655,6 +662,20 @@ def _reverse_for(item: Mapping[str, Any], outcome: Mapping[str, object]) -> dict
             "payload": {
                 "id": payload.get("id"),
                 "fields": before.get("fields") or {},
+                "space": space,
+            },
+        }
+    if path == "/api/played-tonight" and payload.get("action") == "create":
+        result = outcome.get("result")
+        snapshot_id = result.get("snapshot_id") if isinstance(result, dict) else None
+        if not isinstance(snapshot_id, str) or not snapshot_id:
+            return None
+        return {
+            "path": "/api/played-tonight",
+            "payload": {
+                "action": "undo",
+                "confirm": True,
+                "snapshot_id": snapshot_id,
                 "space": space,
             },
         }
