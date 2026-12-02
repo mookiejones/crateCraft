@@ -9,6 +9,7 @@
  */
 
 import { failureOf, postJSON, readJSONOr } from "../api";
+import { refreshPlayedTonight } from "../played-tonight";
 import type {
   CopyRow,
   Crate,
@@ -2733,6 +2734,7 @@ export async function loadLibrary() {
   }
   applyStatus(library.serato);
   renderList();
+  void refreshPlayedTonight(state.space);
 }
 
 /**

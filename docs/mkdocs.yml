@@ -71,6 +71,7 @@ nav:
       - Playback: guide/playback.md
       - Track details: guide/tags.md
       - History: guide/history.md
+      - Played tonight: guide/played-tonight.md
       - Compare crates: guide/crate-compare.md
       - Missing files: guide/missing.md
       - Library health: guide/library-health.md

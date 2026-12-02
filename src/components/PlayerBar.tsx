@@ -14,6 +14,7 @@ import { usePlayer } from "../containers/PlayerContext";
 import { formatPlayerTime, setPlayerWaveformCompact } from "../lib/player/player";
 import { playerStrings } from "../lib/player/player-strings";
 import { PlayButton } from "./PlayButton";
+import { PlayedTonightControls } from "./PlayedTonightControls";
 import { PlayerCuePads } from "./PlayerCuePads";
 
 /** Same cut as `playerDeckIsCompact` / `DRAWER_MINI_CUTOFF`. */
@@ -85,6 +86,7 @@ export function PlayerBar(): JSX.Element {
       <div className="player-controls player-deck-compact">
         {playControl}
         {title}
+        <PlayedTonightControls trackId={player.trackId} variant="bar" />
         {waveSlot}
         {time}
         {status}
@@ -99,6 +101,7 @@ export function PlayerBar(): JSX.Element {
         <PlayerCuePads key={player.trackId ?? "none"} />
         {playControl}
         {title}
+        <PlayedTonightControls trackId={player.trackId} variant="bar" />
         {time}
       </div>
       {status}

@@ -2930,14 +2930,14 @@ Error generating stack: ` + x.message + `
         return value;
       }
       var AbortControllerLocal = typeof AbortController < "u" ? AbortController : function() {
-        var listeners22 = [], signal = this.signal = {
+        var listeners23 = [], signal = this.signal = {
           aborted: !1,
           addEventListener: function(type, listener) {
-            listeners22.push(listener);
+            listeners23.push(listener);
           }
         };
         this.abort = function() {
-          signal.aborted = !0, listeners22.forEach(function(listener) {
+          signal.aborted = !0, listeners23.forEach(function(listener) {
             return listener();
           });
         };
@@ -2992,28 +2992,28 @@ Error generating stack: ` + x.message + `
       function pingEngtangledActionScope() {
         if (--currentEntangledPendingCount === 0 && (entangledTransitionTypes = null, currentEntangledListeners !== null)) {
           currentEntangledActionThenable !== null && (currentEntangledActionThenable.status = "fulfilled");
-          var listeners22 = currentEntangledListeners;
+          var listeners23 = currentEntangledListeners;
           currentEntangledListeners = null, currentEntangledLane = 0, currentEntangledActionThenable = null;
-          for (var i = 0; i < listeners22.length; i++) (0, listeners22[i])();
+          for (var i = 0; i < listeners23.length; i++) (0, listeners23[i])();
         }
       }
       function chainThenableValue(thenable, result) {
-        var listeners22 = [], thenableWithOverride = {
+        var listeners23 = [], thenableWithOverride = {
           status: "pending",
           value: null,
           reason: null,
           then: function(resolve) {
-            listeners22.push(resolve);
+            listeners23.push(resolve);
           }
         };
         return thenable.then(
           function() {
             thenableWithOverride.status = "fulfilled", thenableWithOverride.value = result;
-            for (var i = 0; i < listeners22.length; i++) (0, listeners22[i])(result);
+            for (var i = 0; i < listeners23.length; i++) (0, listeners23[i])(result);
           },
           function(error2) {
-            for (thenableWithOverride.status = "rejected", thenableWithOverride.reason = error2, error2 = 0; error2 < listeners22.length; error2++)
-              (0, listeners22[error2])(void 0);
+            for (thenableWithOverride.status = "rejected", thenableWithOverride.reason = error2, error2 = 0; error2 < listeners23.length; error2++)
+              (0, listeners23[error2])(void 0);
           }
         ), thenableWithOverride;
       }
@@ -9408,13 +9408,13 @@ Error generating stack: ` + x.message + `
         };
       }
       function accumulateTwoPhaseListeners(targetFiber, reactName) {
-        for (var captureName = reactName + "Capture", listeners22 = []; targetFiber !== null; ) {
+        for (var captureName = reactName + "Capture", listeners23 = []; targetFiber !== null; ) {
           var _instance2 = targetFiber, stateNode = _instance2.stateNode;
-          if (_instance2 = _instance2.tag, _instance2 !== 5 && _instance2 !== 26 && _instance2 !== 27 || stateNode === null || (_instance2 = getListener(targetFiber, captureName), _instance2 != null && listeners22.unshift(
+          if (_instance2 = _instance2.tag, _instance2 !== 5 && _instance2 !== 26 && _instance2 !== 27 || stateNode === null || (_instance2 = getListener(targetFiber, captureName), _instance2 != null && listeners23.unshift(
             createDispatchListener(targetFiber, _instance2, stateNode)
-          ), _instance2 = getListener(targetFiber, reactName), _instance2 != null && listeners22.push(
+          ), _instance2 = getListener(targetFiber, reactName), _instance2 != null && listeners23.push(
             createDispatchListener(targetFiber, _instance2, stateNode)
-          )), targetFiber.tag === 3) return listeners22;
+          )), targetFiber.tag === 3) return listeners23;
           targetFiber = targetFiber.return;
         }
         return [];
@@ -9427,16 +9427,16 @@ Error generating stack: ` + x.message + `
         return inst || null;
       }
       function accumulateEnterLeaveListenersForEvent(dispatchQueue, event, target, common2, inCapturePhase) {
-        for (var registrationName = event._reactName, listeners22 = []; target !== null && target !== common2; ) {
+        for (var registrationName = event._reactName, listeners23 = []; target !== null && target !== common2; ) {
           var _instance3 = target, alternate = _instance3.alternate, stateNode = _instance3.stateNode;
           if (_instance3 = _instance3.tag, alternate !== null && alternate === common2) break;
-          _instance3 !== 5 && _instance3 !== 26 && _instance3 !== 27 || stateNode === null || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), stateNode != null && listeners22.unshift(
+          _instance3 !== 5 && _instance3 !== 26 && _instance3 !== 27 || stateNode === null || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), stateNode != null && listeners23.unshift(
             createDispatchListener(target, stateNode, alternate)
-          )) : inCapturePhase || (stateNode = getListener(target, registrationName), stateNode != null && listeners22.push(
+          )) : inCapturePhase || (stateNode = getListener(target, registrationName), stateNode != null && listeners23.push(
             createDispatchListener(target, stateNode, alternate)
           ))), target = target.return;
         }
-        listeners22.length !== 0 && dispatchQueue.push({ event, listeners: listeners22 });
+        listeners23.length !== 0 && dispatchQueue.push({ event, listeners: listeners23 });
       }
       var NORMALIZE_NEWLINES_REGEX = /\r\n?/g, NORMALIZE_NULL_AND_REPLACEMENT_REGEX = /\u0000|\uFFFD/g;
       function normalizeMarkupForTextOrAttribute(markup) {
@@ -10468,8 +10468,8 @@ Error generating stack: ` + x.message + `
         var signal = null, cleanup = null;
         if (!(optionsOrUseCapture != null && typeof optionsOrUseCapture != "boolean" && (signal = optionsOrUseCapture.signal || null, signal !== null && signal.aborted))) {
           this._eventListeners === null && (this._eventListeners = []);
-          var listeners22 = this._eventListeners;
-          if (indexOfEventListener(listeners22, type, listener, optionsOrUseCapture) === -1) {
+          var listeners23 = this._eventListeners;
+          if (indexOfEventListener(listeners23, type, listener, optionsOrUseCapture) === -1) {
             var fragmentInstance = this, attachedListener = listener;
             optionsOrUseCapture != null && typeof optionsOrUseCapture != "boolean" && optionsOrUseCapture.once === !0 && (attachedListener = function(event) {
               fragmentInstance.removeEventListener(
@@ -10482,7 +10482,7 @@ Error generating stack: ` + x.message + `
               type,
               listener,
               optionsOrUseCapture
-            ), signal.addEventListener("abort", cleanup, { once: !0 }), cleanup = signal.removeEventListener.bind(signal, "abort", cleanup)), signal = getAttachOptions(optionsOrUseCapture), listeners22.push({
+            ), signal.addEventListener("abort", cleanup, { once: !0 }), cleanup = signal.removeEventListener.bind(signal, "abort", cleanup)), signal = getAttachOptions(optionsOrUseCapture), listeners23.push({
               type,
               listener,
               optionsOrUseCapture,
@@ -10497,7 +10497,7 @@ Error generating stack: ` + x.message + `
               signal
             );
           }
-          this._eventListeners = listeners22;
+          this._eventListeners = listeners23;
         }
       };
       function addEventListenerToChild(child, type, listener, optionsOrUseCapture) {
@@ -10508,14 +10508,14 @@ Error generating stack: ` + x.message + `
         ), !1;
       }
       FragmentInstance.prototype.removeEventListener = function(type, listener, optionsOrUseCapture) {
-        var listeners22 = this._eventListeners;
-        if (listeners22 !== null && (listener = indexOfEventListener(
-          listeners22,
+        var listeners23 = this._eventListeners;
+        if (listeners23 !== null && (listener = indexOfEventListener(
+          listeners23,
           type,
           listener,
           optionsOrUseCapture
         ), listener !== -1)) {
-          var _listeners$index = listeners22[listener];
+          var _listeners$index = listeners23[listener];
           optionsOrUseCapture = _listeners$index.attachedListener;
           var cleanup = _listeners$index.cleanup;
           _listeners$index = getAttachOptions(_listeners$index.optionsOrUseCapture), traverseVisibleInstancesAndTextInstances(
@@ -10525,7 +10525,7 @@ Error generating stack: ` + x.message + `
             type,
             optionsOrUseCapture,
             _listeners$index
-          ), listeners22.splice(listener, 1), cleanup !== null && cleanup();
+          ), listeners23.splice(listener, 1), cleanup !== null && cleanup();
         }
       };
       function removeEventListenerFromChild(child, type, listener, optionsOrUseCapture) {
@@ -12703,6 +12703,9 @@ Error generating stack: ` + x.message + `
         "error.tree_unknown": "That crate tree is not available.",
         "error.undo_needs_confirm": "Confirm undo before it is saved.",
         "error.upload_too_large": "That upload is too large.",
+        "error.played_tonight_not_saved": "The played tonight list could not be saved.",
+        "error.played_tonight_undo_missing": "That undo does not match the Played tonight crate.",
+        "error.played_tonight_undo_stale": "The library changed after the Played tonight crate was saved.",
         "error.version_needs_confirm": "Confirm the version crate before it is saved.",
         "error.write_preimage_mismatch": "The pre-write snapshot does not match its hash.",
         "error.write_rollback_failed": "The write did not match, and putting the library back failed.",
@@ -13529,6 +13532,19 @@ Error generating stack: ` + x.message + `
         "player.volume": "Volume",
         "player.waveformReading": "Reading the waveform…",
         "player.waveformUnavailable": "Waveform unavailable for this format",
+        "playedTonight.clear": "Clear played tonight",
+        "playedTonight.cleared": "Cleared the played tonight mark.",
+        "playedTonight.confirmSave": "Save a Played tonight crate with {count} tracks? Quit Serato first. Undo puts the library back.",
+        "playedTonight.confirmUndo": "Put the library back to before the Played tonight crate?",
+        "playedTonight.empty": "Nothing is marked as played tonight.",
+        "playedTonight.mark": "Played tonight",
+        "playedTonight.markAction": "Mark played tonight",
+        "playedTonight.marked": "Marked as played tonight, including linked versions.",
+        "playedTonight.queued": "Saved to the queue. It writes when Serato is quit.",
+        "playedTonight.save": "Save played tonight crate",
+        "playedTonight.saved": "Played tonight crate saved.",
+        "playedTonight.undo": "Undo played tonight crate",
+        "playedTonight.undone": "Played tonight crate undone.",
         "player.zoomIn": "Zoom in",
         "player.zoomOut": "Zoom out",
         "portable.check": "Check drive",
@@ -14425,6 +14441,11 @@ Error generating stack: ` + x.message + `
         "tooltip.overview": "Overview of the whole track. Click or drag to seek. Left arrow goes back 5 seconds. Right arrow goes forward 5 seconds.",
         "tooltip.playColumn": "Play or pause this row.",
         "tooltip.playRow": "Start {name}. Space plays or pauses.",
+        "tooltip.playedTonightButton": "Mark this track and every linked version as played tonight. The mark stays in crateCraft until you save a crate.",
+        "tooltip.playedTonightClear": "Remove this track and its linked versions from the crateCraft mark. A play Serato recorded tonight stays visible.",
+        "tooltip.playedTonightMark": "This track or a linked version was marked or played since local midnight. Serato's play count stays as it was.",
+        "tooltip.playedTonightSave": "Write a Played tonight crate under the generated folder. Quit Serato first. Nothing is written until you confirm.",
+        "tooltip.playedTonightUndo": "Restore the library snapshot taken before the Played tonight crate. Serato must be quit.",
         "tooltip.portableCheck": "Check {name}. Read its crates and list what to fix before the gig. Nothing is written.",
         "tooltip.portableClose": "Close the portable drive report.",
         "tooltip.portableDrive": "Choose a connected drive that has a _Serato_ folder. An unplugged drive is named below and is not treated as a missing file.",
@@ -15870,6 +15891,9 @@ Error generating stack: ` + x.message + `
         "error.tree_unknown": "Ese árbol de cajas no está disponible.",
         "error.undo_needs_confirm": "Confirma la acción de deshacer antes de guardarla.",
         "error.upload_too_large": "Ese archivo es demasiado grande.",
+        "error.played_tonight_not_saved": "No se pudo guardar la lista de sonó esta noche.",
+        "error.played_tonight_undo_missing": "Ese deshacer no corresponde a la caja Sonó esta noche.",
+        "error.played_tonight_undo_stale": "La biblioteca cambió después de guardar la caja Sonó esta noche.",
         "error.version_needs_confirm": "Confirma la caja de versiones antes de guardarla.",
         "error.write_preimage_mismatch": "La copia previa al cambio no coincide con su hash.",
         "error.write_rollback_failed": "El cambio no coincidía, y no se pudo devolver la biblioteca.",
@@ -16696,6 +16720,19 @@ Error generating stack: ` + x.message + `
         "player.volume": "Volumen",
         "player.waveformReading": "Leyendo la forma de onda…",
         "player.waveformUnavailable": "Forma de onda no disponible para este formato",
+        "playedTonight.clear": "Quitar la marca de esta noche",
+        "playedTonight.cleared": "Se quitó la marca de esta noche.",
+        "playedTonight.confirmSave": "¿Guardar una caja Sonó esta noche con {count} pistas? Cierra Serato antes. Deshacer devuelve la biblioteca.",
+        "playedTonight.confirmUndo": "¿Devolver la biblioteca a como estaba antes de la caja Sonó esta noche?",
+        "playedTonight.empty": "No hay nada marcado como sonado esta noche.",
+        "playedTonight.mark": "Sonó esta noche",
+        "playedTonight.markAction": "Marcar sonó esta noche",
+        "playedTonight.marked": "Marcada como sonada esta noche, incluidas las versiones enlazadas.",
+        "playedTonight.queued": "Quedó en la cola. Se escribe cuando cierres Serato.",
+        "playedTonight.save": "Guardar caja Sonó esta noche",
+        "playedTonight.saved": "Se guardó la caja Sonó esta noche.",
+        "playedTonight.undo": "Deshacer caja Sonó esta noche",
+        "playedTonight.undone": "Se deshizo la caja Sonó esta noche.",
         "player.zoomIn": "Acercar",
         "player.zoomOut": "Alejar",
         "portable.check": "Comprobar unidad",
@@ -17592,6 +17629,11 @@ Error generating stack: ` + x.message + `
         "tooltip.overview": "Vista de toda la pista. Haz clic o arrastra para buscar. Izquierda retrocede 5 segundos. Derecha avanza 5 segundos.",
         "tooltip.playColumn": "Reproduce o pausa esta fila.",
         "tooltip.playRow": "Empieza {name}. Espacio reproduce o pausa.",
+        "tooltip.playedTonightButton": "Marca esta pista y cada versión enlazada como sonada esta noche. La marca se queda en crateCraft hasta que guardes una caja.",
+        "tooltip.playedTonightClear": "Quita esta pista y sus versiones enlazadas de la marca de crateCraft. Una reproducción que Serato ya registró esta noche sigue visible.",
+        "tooltip.playedTonightMark": "Esta pista o una versión enlazada se marcó o sonó desde la medianoche local. El contador de reproducciones de Serato se queda como estaba.",
+        "tooltip.playedTonightSave": "Escribe una caja Sonó esta noche dentro de la carpeta generada. Cierra Serato antes. No se escribe nada hasta que confirmes.",
+        "tooltip.playedTonightUndo": "Restaura la copia de la biblioteca tomada antes de la caja Sonó esta noche. Serato tiene que estar cerrado.",
         "tooltip.portableCheck": "Comprueba {name}. Lee sus cajas y lista lo que hay que corregir antes del bolo. No se escribe nada.",
         "tooltip.portableClose": "Cierra el informe de la unidad portátil.",
         "tooltip.portableDrive": "Elige una unidad conectada que tenga una carpeta _Serato_. Una unidad desconectada se nombra debajo y no se trata como un archivo no encontrado.",
@@ -19787,6 +19829,11 @@ Error generating stack: ` + x.message + `
         sortLength: spec("tooltip.sortLength"),
         sortDeck: spec("tooltip.sortDeck"),
         sortPlayed: spec("tooltip.sortPlayed"),
+        playedTonightMark: spec("tooltip.playedTonightMark"),
+        playedTonightButton: spec("tooltip.playedTonightButton"),
+        playedTonightClear: spec("tooltip.playedTonightClear"),
+        playedTonightSave: spec("tooltip.playedTonightSave"),
+        playedTonightUndo: spec("tooltip.playedTonightUndo"),
         sortStart: spec("tooltip.sortStart"),
         sortOrder: spec("tooltip.sortOrder"),
         sortCrateName: spec("tooltip.sortCrateName"),
@@ -20965,6 +21012,132 @@ Error generating stack: ` + x.message + `
       init_notice_store();
       DETAIL_SECTION_IDS = ["related", "markers", "crates", "copies", "fields"], KNOWN = new Set(DETAIL_SECTION_IDS), openMap = {}, listeners4 = /* @__PURE__ */ new Set();
       DETAIL_JUMP_LOCK_MS = 700;
+    }
+  });
+
+  // src/lib/played-tonight.ts
+  function emit4() {
+    for (let listener of listeners5) listener();
+  }
+  function setsEqual(left3, right3) {
+    return left3.size !== right3.length ? !1 : right3.every((id) => left3.has(id));
+  }
+  function applyReport(body2) {
+    if (!Array.isArray(body2.ids) || !Array.isArray(body2.overlay)) return;
+    let canUndo = typeof body2.snapshot_id == "string" && body2.snapshot_id !== "";
+    setsEqual(snapshot2.ids, body2.ids) && setsEqual(snapshot2.overlay, body2.overlay) && snapshot2.canUndo === canUndo || (snapshot2 = {
+      ids: new Set(body2.ids),
+      overlay: new Set(body2.overlay),
+      canUndo,
+      count: body2.ids.length
+    }, emit4());
+  }
+  function getPlayedTonight() {
+    return snapshot2;
+  }
+  function subscribePlayedTonight(listener) {
+    return listeners5.add(listener), () => {
+      listeners5.delete(listener);
+    };
+  }
+  function usePlayedTonight() {
+    return (0, import_react3.useSyncExternalStore)(subscribePlayedTonight, getPlayedTonight, getPlayedTonight);
+  }
+  async function refreshPlayedTonight(space) {
+    try {
+      let response = await fetch(`/api/played-tonight?space=${encodeURIComponent(space)}`), body2 = await response.json();
+      if (!response.ok) return;
+      applyReport(body2);
+    } catch {
+    }
+  }
+  function noticeFor(body2, saved) {
+    if (isQueuedWrite(body2)) {
+      setNotice(t("playedTonight.queued"));
+      return;
+    }
+    setNotice(saved);
+  }
+  async function markPlayedTonight(trackId3, space) {
+    let body2 = await postJSON("/api/played-tonight", {
+      action: "mark",
+      space,
+      id: trackId3
+    });
+    applyReport(body2), setNotice(t("playedTonight.marked")), await refreshPlayedTonight(space);
+  }
+  async function clearPlayedTonight(trackId3, space) {
+    let body2 = await postJSON("/api/played-tonight", {
+      action: "clear",
+      space,
+      id: trackId3
+    });
+    applyReport(body2), setNotice(t("playedTonight.cleared")), await refreshPlayedTonight(space);
+  }
+  async function savePlayedTonightCrate(space) {
+    let preview = await postJSON("/api/played-tonight", {
+      action: "create",
+      space
+    }), count = typeof preview.count == "number" ? preview.count : 0;
+    if (count < 1) {
+      setNotice(t("playedTonight.empty"));
+      return;
+    }
+    if (!await openConfirm({
+      title: t("playedTonight.save"),
+      message: t("playedTonight.confirmSave", { count }),
+      confirmLabel: t("playedTonight.save"),
+      confirmTip: "tooltip.playedTonightSave"
+    })) return;
+    let made = await postJSON("/api/played-tonight", {
+      action: "create",
+      confirm: !0,
+      space
+    });
+    applyReport(made), noticeFor(made, made.written ? t("playedTonight.saved") : t("playedTonight.empty")), await refreshPlayedTonight(space);
+  }
+  async function undoPlayedTonightCrate(space) {
+    let snapshotId4 = (await postJSON("/api/played-tonight", {
+      action: "undo",
+      space
+    })).snapshot_id;
+    if (typeof snapshotId4 != "string" || snapshotId4 === "") {
+      setNotice(t("playedTonight.empty"));
+      return;
+    }
+    if (!await openConfirm({
+      title: t("playedTonight.undo"),
+      message: t("playedTonight.confirmUndo"),
+      confirmLabel: t("playedTonight.undo"),
+      confirmTip: "tooltip.playedTonightUndo"
+    })) return;
+    let undone = await postJSON("/api/played-tonight", {
+      action: "undo",
+      confirm: !0,
+      snapshot_id: snapshotId4,
+      space
+    });
+    noticeFor(undone, t("playedTonight.undone")), await refreshPlayedTonight(space);
+  }
+  function playedTonightSpace() {
+    return state.space;
+  }
+  var import_react3, EMPTY_IDS, EMPTY, snapshot2, listeners5, init_played_tonight = __esm({
+    "src/lib/played-tonight.ts"() {
+      "use strict";
+      import_react3 = __toESM(require_react(), 1);
+      init_api();
+      init_queue_notice();
+      init_i18n();
+      init_state();
+      init_notice_store();
+      init_shared_dialog();
+      EMPTY_IDS = /* @__PURE__ */ new Set(), EMPTY = {
+        ids: EMPTY_IDS,
+        overlay: EMPTY_IDS,
+        canUndo: !1,
+        count: 0
+      }, snapshot2 = EMPTY, listeners5 = /* @__PURE__ */ new Set();
     }
   });
 
@@ -22238,9 +22411,9 @@ Error generating stack: ` + x.message + `
   });
 
   // node_modules/@emotion/react/dist/emotion-element-f0de968e.browser.esm.js
-  var React2, import_react3, isDevelopment3, EmotionCacheContext, CacheProvider, __unsafe_useEmotionCache, withEmotionCache, ThemeContext, hasOwn, typePropName, createEmotionProps, Insertion, Emotion, Emotion$1, init_emotion_element_f0de968e_browser_esm = __esm({
+  var React2, import_react4, isDevelopment3, EmotionCacheContext, CacheProvider, __unsafe_useEmotionCache, withEmotionCache, ThemeContext, hasOwn, typePropName, createEmotionProps, Insertion, Emotion, Emotion$1, init_emotion_element_f0de968e_browser_esm = __esm({
     "node_modules/@emotion/react/dist/emotion-element-f0de968e.browser.esm.js"() {
-      React2 = __toESM(require_react()), import_react3 = __toESM(require_react());
+      React2 = __toESM(require_react()), import_react4 = __toESM(require_react());
       init_emotion_cache_browser_esm();
       init_extends();
       init_emotion_weak_memoize_esm();
@@ -22258,10 +22431,10 @@ Error generating stack: ` + x.message + `
           key: "css"
         }) : null
       ), CacheProvider = EmotionCacheContext.Provider, __unsafe_useEmotionCache = function() {
-        return (0, import_react3.useContext)(EmotionCacheContext);
+        return (0, import_react4.useContext)(EmotionCacheContext);
       }, withEmotionCache = function(func) {
-        return /* @__PURE__ */ (0, import_react3.forwardRef)(function(props, ref) {
-          var cache = (0, import_react3.useContext)(EmotionCacheContext);
+        return /* @__PURE__ */ (0, import_react4.forwardRef)(function(props, ref) {
+          var cache = (0, import_react4.useContext)(EmotionCacheContext);
           return func(props, cache, ref);
         });
       }, ThemeContext = /* @__PURE__ */ React2.createContext({}), hasOwn = {}.hasOwnProperty, typePropName = "__EMOTION_TYPE_PLEASE_DO_NOT_USE__", createEmotionProps = function(type, props) {
@@ -22457,14 +22630,14 @@ Error generating stack: ` + x.message + `
   });
 
   // node_modules/@emotion/styled/dist/emotion-styled.browser.esm.js
-  var import_react5, tags, styled, init_emotion_styled_browser_esm = __esm({
+  var import_react6, tags, styled, init_emotion_styled_browser_esm = __esm({
     "node_modules/@emotion/styled/dist/emotion-styled.browser.esm.js"() {
       init_emotion_styled_base_browser_esm();
       init_extends();
       init_emotion_serialize_esm();
       init_emotion_use_insertion_effect_with_fallbacks_browser_esm();
       init_emotion_utils_browser_esm();
-      import_react5 = __toESM(require_react());
+      import_react6 = __toESM(require_react());
       init_emotion_is_prop_valid_esm();
       tags = [
         "a",
@@ -29741,7 +29914,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       } : resolvedButtonProps;
     }, [disabled, focusableWhenDisabled, focusableWhenDisabledProps, hasFormAction, nativeButton, tabIndex, type]);
     return {
-      getButtonProps: React36.useCallback((externalProps = EMPTY) => {
+      getButtonProps: React36.useCallback((externalProps = EMPTY2) => {
         let {
           onClick: externalOnClick,
           onKeyDown: externalOnKeyDown,
@@ -29775,12 +29948,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       rootRef
     };
   }
-  var React36, EMPTY, init_useButtonBase = __esm({
+  var React36, EMPTY2, init_useButtonBase = __esm({
     "node_modules/@mui/material/ButtonBase/useButtonBase.mjs"() {
       "use client";
       React36 = __toESM(require_react(), 1);
       init_useFocusableWhenDisabled();
-      EMPTY = {};
+      EMPTY2 = {};
     }
   });
 
@@ -29868,12 +30041,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // node_modules/@mui/utils/useOnMount/useOnMount.mjs
   function useOnMount(fn2) {
-    React39.useEffect(fn2, EMPTY2);
+    React39.useEffect(fn2, EMPTY3);
   }
-  var React39, EMPTY2, init_useOnMount = __esm({
+  var React39, EMPTY3, init_useOnMount = __esm({
     "node_modules/@mui/utils/useOnMount/useOnMount.mjs"() {
       "use client";
-      React39 = __toESM(require_react(), 1), EMPTY2 = [];
+      React39 = __toESM(require_react(), 1), EMPTY3 = [];
     }
   });
 
@@ -33147,8 +33320,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     let containerRef = React56.useRef(null), itemMapRef = React56.useRef(/* @__PURE__ */ new Map()), [mapTick, setMapTick] = React56.useState(0), orderedItems = React56.useMemo(() => getOrderedItems(itemMapRef.current), [mapTick]), resolvedActiveItemId = resolveActiveItemId(activeItemIdCandidate, orderedItems, itemFilter, getDefaultActiveItemId), activeItemIdRef = React56.useRef(resolvedActiveItemId);
     activeItemIdRef.current = resolvedActiveItemId;
     let getActiveItem = React56.useCallback(() => {
-      let snapshot4 = getOrderedItems(itemMapRef.current), resolvedItemId = resolveActiveItemId(activeItemIdRef.current, snapshot4, itemFilter, getDefaultActiveItemId);
-      return getItemById(snapshot4, resolvedItemId);
+      let snapshot5 = getOrderedItems(itemMapRef.current), resolvedItemId = resolveActiveItemId(activeItemIdRef.current, snapshot5, itemFilter, getDefaultActiveItemId);
+      return getItemById(snapshot5, resolvedItemId);
     }, [getDefaultActiveItemId, itemFilter]), getItemMap = React56.useCallback(() => itemMapRef.current, []), registerItem = useEventCallback_default((item) => {
       let previousItem = itemMapRef.current.get(item.id);
       fastObjectShallowCompare(previousItem ?? null, item) || (itemMapRef.current.set(item.id, item), setMapTick((value) => value + 1));
@@ -33157,23 +33330,23 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }), setActiveItemId = useEventCallback_default((itemId) => {
       setActiveItemIdState(itemId);
     }), isItemActive = React56.useCallback((itemId) => activeItemIdRef.current === itemId, []), focusItem = React56.useCallback((currentIndex, direction, wrap3, isItemFocusableOverride) => {
-      let snapshot4 = getNavigableItemsSnapshot(itemMapRef.current), nextItem = getNextActiveItem(snapshot4, currentIndex, direction, wrap3, isItemFocusableOverride ?? itemFilter);
+      let snapshot5 = getNavigableItemsSnapshot(itemMapRef.current), nextItem = getNextActiveItem(snapshot5, currentIndex, direction, wrap3, isItemFocusableOverride ?? itemFilter);
       return nextItem ? (nextItem.element?.focus(), setActiveItemIdState(nextItem.id), nextItem) : null;
     }, [itemFilter]), getContainerProps = React56.useCallback((ref, onFocusProp, onKeyDownProp) => ({
       onFocus: (event) => {
         onFocusProp?.(event);
-        let snapshot4 = getNavigableItemsSnapshot(itemMapRef.current), focusedIndex = findItemIndexByElement(snapshot4, event.target);
-        focusedIndex !== -1 && setActiveItemIdState(snapshot4[focusedIndex].id);
+        let snapshot5 = getNavigableItemsSnapshot(itemMapRef.current), focusedIndex = findItemIndexByElement(snapshot5, event.target);
+        focusedIndex !== -1 && setActiveItemIdState(snapshot5[focusedIndex].id);
       },
       onKeyDown: (event) => {
         if (onKeyDownProp?.(event), event.defaultPrevented || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey || !SUPPORTED_KEYS.includes(event.key))
           return;
         let previousItemKey = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp", nextItemKey = orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
         orientation === "horizontal" && isRtl && (previousItemKey = "ArrowRight", nextItemKey = "ArrowLeft");
-        let snapshot4 = getNavigableItemsSnapshot(itemMapRef.current), currentFocus = activeElement(ownerDocument(containerRef.current)), isFocusOnContainer = currentFocus === containerRef.current, currentIndex = getCurrentActiveItemIndex(snapshot4, currentFocus, activeItemIdRef.current), direction = "next";
+        let snapshot5 = getNavigableItemsSnapshot(itemMapRef.current), currentFocus = activeElement(ownerDocument(containerRef.current)), isFocusOnContainer = currentFocus === containerRef.current, currentIndex = getCurrentActiveItemIndex(snapshot5, currentFocus, activeItemIdRef.current), direction = "next";
         switch (event.key) {
           case previousItemKey:
-            direction = "previous", event.preventDefault(), isFocusOnContainer && (currentIndex = snapshot4.length);
+            direction = "previous", event.preventDefault(), isFocusOnContainer && (currentIndex = snapshot5.length);
             break;
           case nextItemKey:
             event.preventDefault(), isFocusOnContainer && (currentIndex = -1);
@@ -33182,7 +33355,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             event.preventDefault(), currentIndex = -1;
             break;
           case "End":
-            event.preventDefault(), direction = "previous", currentIndex = snapshot4.length;
+            event.preventDefault(), direction = "previous", currentIndex = snapshot5.length;
             break;
           default:
             return;
@@ -33193,7 +33366,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         containerRef.current = elementNode;
       })
     }), [focusItem, isRtl, orientation, wrap2]), focusNext = React56.useCallback((isItemFocusableOverride) => {
-      let snapshot4 = getNavigableItemsSnapshot(itemMapRef.current), currentFocus = activeElement(ownerDocument(containerRef.current)), currentIndex = currentFocus === containerRef.current ? -1 : getCurrentActiveItemIndex(snapshot4, currentFocus, activeItemIdRef.current);
+      let snapshot5 = getNavigableItemsSnapshot(itemMapRef.current), currentFocus = activeElement(ownerDocument(containerRef.current)), currentIndex = currentFocus === containerRef.current ? -1 : getCurrentActiveItemIndex(snapshot5, currentFocus, activeItemIdRef.current);
       return focusItem(currentIndex, "next", !0, isItemFocusableOverride)?.id ?? null;
     }, [focusItem]);
     return React56.useMemo(() => ({
@@ -33821,9 +33994,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   });
 
   // node_modules/react-transition-group/esm/TransitionGroupContext.js
-  var import_react9, TransitionGroupContext_default, init_TransitionGroupContext = __esm({
+  var import_react10, TransitionGroupContext_default, init_TransitionGroupContext = __esm({
     "node_modules/react-transition-group/esm/TransitionGroupContext.js"() {
-      import_react9 = __toESM(require_react()), TransitionGroupContext_default = import_react9.default.createContext(null);
+      import_react10 = __toESM(require_react()), TransitionGroupContext_default = import_react10.default.createContext(null);
     }
   });
 
@@ -38221,15 +38394,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime58.jsx)(SettingsContext, { value, children });
   }
   function useSettings() {
-    let value = (0, import_react10.useContext)(SettingsContext);
+    let value = (0, import_react11.useContext)(SettingsContext);
     if (value === null)
       throw new Error("useSettings must be used within SettingsProvider");
     return value;
   }
-  var import_react10, import_jsx_runtime58, SettingsContext, init_SettingsContext = __esm({
+  var import_react11, import_jsx_runtime58, SettingsContext, init_SettingsContext = __esm({
     "src/containers/SettingsContext.tsx"() {
       "use strict";
-      import_react10 = __toESM(require_react(), 1), import_jsx_runtime58 = __toESM(require_jsx_runtime(), 1), SettingsContext = (0, import_react10.createContext)(null);
+      import_react11 = __toESM(require_react(), 1), import_jsx_runtime58 = __toESM(require_jsx_runtime(), 1), SettingsContext = (0, import_react11.createContext)(null);
     }
   });
 
@@ -39112,8 +39285,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return query ? `${catalogActionLabel(row.id)} ${chords.map(chordLabel).join(" ")}`.toLowerCase().includes(query) : !0;
   }
   function ShortcutTable() {
-    let settings = useSettings(), overrides = settings.shortcuts, [filter, setFilter] = (0, import_react11.useState)(""), [capturingId, setCapturingId] = (0, import_react11.useState)(null), [status4, setStatus] = (0, import_react11.useState)(""), query = filter.trim().toLowerCase(), capturingIdRef = (0, import_react11.useRef)(capturingId), overridesRef = (0, import_react11.useRef)(overrides), saveRef = (0, import_react11.useRef)(settings.saveShortcuts);
-    capturingIdRef.current = capturingId, overridesRef.current = overrides, saveRef.current = settings.saveShortcuts, (0, import_react11.useLayoutEffect)(() => {
+    let settings = useSettings(), overrides = settings.shortcuts, [filter, setFilter] = (0, import_react12.useState)(""), [capturingId, setCapturingId] = (0, import_react12.useState)(null), [status4, setStatus] = (0, import_react12.useState)(""), query = filter.trim().toLowerCase(), capturingIdRef = (0, import_react12.useRef)(capturingId), overridesRef = (0, import_react12.useRef)(overrides), saveRef = (0, import_react12.useRef)(settings.saveShortcuts);
+    capturingIdRef.current = capturingId, overridesRef.current = overrides, saveRef.current = settings.saveShortcuts, (0, import_react12.useLayoutEffect)(() => {
       let onKey2 = (event) => {
         let id = capturingIdRef.current;
         if (!id || event.isComposing || HOLD_KEYS.has(event.key)) return;
@@ -39134,7 +39307,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         window.removeEventListener("keydown", onKey2, !0), document.removeEventListener("keydown", onKey2, !0);
       };
     }, []);
-    let groups = (0, import_react11.useMemo)(() => GROUP_ORDER.map((group) => {
+    let groups = (0, import_react12.useMemo)(() => GROUP_ORDER.map((group) => {
       let rows = CATALOG.filter((row) => row.group !== group ? !1 : matchesFilter(row, query, chordsFor(row, overrides)));
       return { group, rows };
     }).filter((item) => item.rows.length > 0), [overrides, query]);
@@ -39233,10 +39406,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(Typography_default, { id: "shortcuts-status", className: "dialog-status", component: "p", role: "status", "aria-live": "polite", children: status4 })
     ] });
   }
-  var import_react11, import_jsx_runtime65, HOLD_KEYS, init_ShortcutTable = __esm({
+  var import_react12, import_jsx_runtime65, HOLD_KEYS, init_ShortcutTable = __esm({
     "src/components/ShortcutTable.tsx"() {
       "use strict";
-      import_react11 = __toESM(require_react(), 1);
+      import_react12 = __toESM(require_react(), 1);
       init_Box4();
       init_Button2();
       init_Table2();
@@ -39651,18 +39824,18 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return "serato-like";
   }
   function getSettingsState() {
-    return snapshot2;
+    return snapshot3;
   }
   function subscribeSettings(listener) {
-    return listeners5.add(listener), () => {
-      listeners5.delete(listener);
+    return listeners6.add(listener), () => {
+      listeners6.delete(listener);
     };
   }
   function notifySettings() {
-    for (let listener of listeners5) listener();
+    for (let listener of listeners6) listener();
   }
   function patchSettings(patch) {
-    snapshot2 = { ...snapshot2, ...patch }, notifySettings();
+    snapshot3 = { ...snapshot3, ...patch }, notifySettings();
   }
   function settingsIslandMounted() {
     return islandRoot !== null;
@@ -39670,7 +39843,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   function mountSettings(host) {
     islandRoot?.unmount(), islandRoot = null;
     let root = host === void 0 ? document.getElementById("settings-dialog") : host;
-    root && (islandRoot = mountIsland(root, (0, import_react12.createElement)(SettingsPanel)));
+    root && (islandRoot = mountIsland(root, (0, import_react13.createElement)(SettingsPanel)));
   }
   function systemLanguages() {
     return Array.isArray(navigator.languages) && navigator.languages.length ? [...navigator.languages] : [navigator.language || "en"];
@@ -39708,7 +39881,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   function applyAppearance(payload) {
     let hasColorway = "colorway" in payload, hasFollow = "icon_follows_theme" in payload, hasHref = "icon_href" in payload;
     if (!hasColorway && !hasFollow && !hasHref) return;
-    let current4 = snapshot2, colorway = resolveColorway(hasColorway ? payload.colorway : selectValue2("colorway-select") || current4.colorway), follow = hasFollow ? payload.icon_follows_theme !== !1 : settingsIslandMounted() ? current4.iconFollowsTheme : checkboxChecked("icon-follows-theme");
+    let current4 = snapshot3, colorway = resolveColorway(hasColorway ? payload.colorway : selectValue2("colorway-select") || current4.colorway), follow = hasFollow ? payload.icon_follows_theme !== !1 : settingsIslandMounted() ? current4.iconFollowsTheme : checkboxChecked("icon-follows-theme");
     if (appearanceSync = !0, patchSettings({ colorway, iconFollowsTheme: follow }), !settingsIslandMounted()) {
       if (hasColorway) {
         let select = document.getElementById("colorway-select");
@@ -39777,13 +39950,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       protectKey: flags.key === !0,
       protectCues: flags.cues === !0
     };
-    snapshot2.protectBpm === next3.protectBpm && snapshot2.protectKey === next3.protectKey && snapshot2.protectCues === next3.protectCues || patchSettings(next3);
+    snapshot3.protectBpm === next3.protectBpm && snapshot3.protectKey === next3.protectKey && snapshot3.protectCues === next3.protectCues || patchSettings(next3);
   }
   async function saveProtected(field2, on) {
     let patch = {
-      protectBpm: field2 === "bpm" ? on : snapshot2.protectBpm,
-      protectKey: field2 === "key" ? on : snapshot2.protectKey,
-      protectCues: field2 === "cues" ? on : snapshot2.protectCues
+      protectBpm: field2 === "bpm" ? on : snapshot3.protectBpm,
+      protectKey: field2 === "key" ? on : snapshot3.protectKey,
+      protectCues: field2 === "cues" ? on : snapshot3.protectCues
     };
     patchSettings(patch);
     try {
@@ -39838,7 +40011,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     patchSettings({ untrustedVolumes: text2 });
   }
   async function saveUntrustedVolumes(next3) {
-    let text2 = next3 ?? snapshot2.untrustedVolumes, names = parseUntrustedNames(text2);
+    let text2 = next3 ?? snapshot3.untrustedVolumes, names = parseUntrustedNames(text2);
     patchSettings({ untrustedVolumes: names.join(", "), iconStatus: "" });
     try {
       let payload = await postJSON("/api/settings", { untrusted_volumes: names });
@@ -39982,10 +40155,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       patchSettings({ settingsStatus: status4 }), setText("settings-status", status4);
     }
   }
-  var import_react12, COLORWAYS, LEGACY_COLORWAYS, DEFAULT_SNAPSHOT, snapshot2, listeners5, islandRoot, appearanceSync, rerunSetupHandler, copyVersionHandler, saveUpdateEnabledHandler, saveUpdatePrereleasesHandler, init_settings = __esm({
+  var import_react13, COLORWAYS, LEGACY_COLORWAYS, DEFAULT_SNAPSHOT, snapshot3, listeners6, islandRoot, appearanceSync, rerunSetupHandler, copyVersionHandler, saveUpdateEnabledHandler, saveUpdatePrereleasesHandler, init_settings = __esm({
     "src/lib/ui/settings.ts"() {
       "use strict";
-      import_react12 = __toESM(require_react(), 1);
+      import_react13 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_SettingsPanel();
@@ -40022,25 +40195,25 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         updateBusy: !1,
         updateStatus: "",
         shortcuts: {}
-      }, snapshot2 = { ...DEFAULT_SNAPSHOT }, listeners5 = /* @__PURE__ */ new Set(), islandRoot = null, appearanceSync = !1, rerunSetupHandler = null, copyVersionHandler = null, saveUpdateEnabledHandler = null, saveUpdatePrereleasesHandler = null;
+      }, snapshot3 = { ...DEFAULT_SNAPSHOT }, listeners6 = /* @__PURE__ */ new Set(), islandRoot = null, appearanceSync = !1, rerunSetupHandler = null, copyVersionHandler = null, saveUpdateEnabledHandler = null, saveUpdatePrereleasesHandler = null;
     }
   });
 
   // src/app/mui-theme-root.tsx
   function MuiThemeRoot({ children }) {
-    let [colorway, setColorway] = (0, import_react13.useState)(() => getSettingsState().colorway);
-    (0, import_react13.useEffect)(() => subscribeSettings(() => {
+    let [colorway, setColorway] = (0, import_react14.useState)(() => getSettingsState().colorway);
+    (0, import_react14.useEffect)(() => subscribeSettings(() => {
       (0, import_react_dom.flushSync)(() => {
         setColorway(getSettingsState().colorway);
       });
     }), []);
-    let theme = (0, import_react13.useMemo)(() => createAppTheme(colorway), [colorway]);
+    let theme = (0, import_react14.useMemo)(() => createAppTheme(colorway), [colorway]);
     return /* @__PURE__ */ (0, import_jsx_runtime67.jsx)(ThemeProvider4, { theme, children });
   }
-  var import_react13, import_react_dom, import_jsx_runtime67, init_mui_theme_root = __esm({
+  var import_react14, import_react_dom, import_jsx_runtime67, init_mui_theme_root = __esm({
     "src/app/mui-theme-root.tsx"() {
       "use strict";
-      import_react13 = __toESM(require_react(), 1), import_react_dom = __toESM(require_react_dom(), 1);
+      import_react14 = __toESM(require_react(), 1), import_react_dom = __toESM(require_react_dom(), 1);
       init_styles();
       init_mui_theme();
       init_settings();
@@ -40056,15 +40229,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime68.jsx)(CrateContext, { value, children });
   }
   function useCrates() {
-    let value = (0, import_react14.useContext)(CrateContext);
+    let value = (0, import_react15.useContext)(CrateContext);
     if (value === null)
       throw new Error("useCrates must be used within CrateProvider");
     return value;
   }
-  var import_react14, import_jsx_runtime68, CrateContext, init_CrateContext = __esm({
+  var import_react15, import_jsx_runtime68, CrateContext, init_CrateContext = __esm({
     "src/containers/CrateContext.tsx"() {
       "use strict";
-      import_react14 = __toESM(require_react(), 1), import_jsx_runtime68 = __toESM(require_jsx_runtime(), 1), CrateContext = (0, import_react14.createContext)(null);
+      import_react15 = __toESM(require_react(), 1), import_jsx_runtime68 = __toESM(require_jsx_runtime(), 1), CrateContext = (0, import_react15.createContext)(null);
     }
   });
 
@@ -40076,15 +40249,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(FilesContext, { value, children });
   }
   function useFiles() {
-    let value = (0, import_react15.useContext)(FilesContext);
+    let value = (0, import_react16.useContext)(FilesContext);
     if (value === null)
       throw new Error("useFiles must be used within FilesProvider");
     return value;
   }
-  var import_react15, import_jsx_runtime69, FilesContext, init_FilesContext = __esm({
+  var import_react16, import_jsx_runtime69, FilesContext, init_FilesContext = __esm({
     "src/containers/FilesContext.tsx"() {
       "use strict";
-      import_react15 = __toESM(require_react(), 1), import_jsx_runtime69 = __toESM(require_jsx_runtime(), 1), FilesContext = (0, import_react15.createContext)(null);
+      import_react16 = __toESM(require_react(), 1), import_jsx_runtime69 = __toESM(require_jsx_runtime(), 1), FilesContext = (0, import_react16.createContext)(null);
     }
   });
 
@@ -40096,15 +40269,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime70.jsx)(GigContext, { value, children });
   }
   function useGig() {
-    let value = (0, import_react16.useContext)(GigContext);
+    let value = (0, import_react17.useContext)(GigContext);
     if (value === null)
       throw new Error("useGig must be used within GigStateProvider");
     return value;
   }
-  var import_react16, import_jsx_runtime70, GigContext, init_GigContext = __esm({
+  var import_react17, import_jsx_runtime70, GigContext, init_GigContext = __esm({
     "src/containers/GigContext.tsx"() {
       "use strict";
-      import_react16 = __toESM(require_react(), 1), import_jsx_runtime70 = __toESM(require_jsx_runtime(), 1), GigContext = (0, import_react16.createContext)(null);
+      import_react17 = __toESM(require_react(), 1), import_jsx_runtime70 = __toESM(require_jsx_runtime(), 1), GigContext = (0, import_react17.createContext)(null);
     }
   });
 
@@ -40116,21 +40289,21 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime71.jsx)(HealthContext, { value, children });
   }
   function useHealth() {
-    let value = (0, import_react17.useContext)(HealthContext);
+    let value = (0, import_react18.useContext)(HealthContext);
     if (value === null)
       throw new Error("useHealth must be used within HealthProvider");
     return value;
   }
-  var import_react17, import_jsx_runtime71, HealthContext, init_HealthContext = __esm({
+  var import_react18, import_jsx_runtime71, HealthContext, init_HealthContext = __esm({
     "src/containers/HealthContext.tsx"() {
       "use strict";
-      import_react17 = __toESM(require_react(), 1), import_jsx_runtime71 = __toESM(require_jsx_runtime(), 1), HealthContext = (0, import_react17.createContext)(null);
+      import_react18 = __toESM(require_react(), 1), import_jsx_runtime71 = __toESM(require_jsx_runtime(), 1), HealthContext = (0, import_react18.createContext)(null);
     }
   });
 
   // src/lib/batch/batch-store.ts
-  function emit4() {
-    for (let listener of listeners6) listener();
+  function emit5() {
+    for (let listener of listeners7) listener();
   }
   function isRecord2(value) {
     return typeof value == "object" && value !== null && !Array.isArray(value);
@@ -40167,8 +40340,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return current3;
   }
   function subscribeBatch(listener) {
-    return listeners6.add(listener), () => {
-      listeners6.delete(listener);
+    return listeners7.add(listener), () => {
+      listeners7.delete(listener);
     };
   }
   async function refreshBatch() {
@@ -40179,11 +40352,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       let error2 = new Error(serverMessage(payload, t("batch.empty")));
       throw error2.status = response.status, error2.payload = payload, error2;
     }
-    return current3 = normalizeBatch(payload), emit4(), current3;
+    return current3 = normalizeBatch(payload), emit5(), current3;
   }
   async function postBatch(body2) {
     let payload = await postJSON("/api/batch", body2);
-    return current3 = normalizeBatch(payload), emit4(), current3;
+    return current3 = normalizeBatch(payload), emit5(), current3;
   }
   async function queueCrate(id) {
     try {
@@ -40199,7 +40372,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       setNotice(failureOf(caught).message, "error");
     }
   }
-  var EMPTY_BATCH, current3, listeners6, init_batch_store = __esm({
+  var EMPTY_BATCH, current3, listeners7, init_batch_store = __esm({
     "src/lib/batch/batch-store.ts"() {
       "use strict";
       init_api();
@@ -40210,7 +40383,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         destination: null,
         preview: null,
         can_undo: !1
-      }, current3 = EMPTY_BATCH, listeners6 = /* @__PURE__ */ new Set();
+      }, current3 = EMPTY_BATCH, listeners7 = /* @__PURE__ */ new Set();
     }
   });
 
@@ -40222,17 +40395,17 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime72.jsx)(BatchContext, { value, children });
   }
   function useBatch() {
-    let value = (0, import_react18.useContext)(BatchContext);
+    let value = (0, import_react19.useContext)(BatchContext);
     if (value === null)
       throw new Error("useBatch must be used within BatchProvider");
     return value;
   }
-  var import_react18, import_jsx_runtime72, BatchContext, init_BatchContext = __esm({
+  var import_react19, import_jsx_runtime72, BatchContext, init_BatchContext = __esm({
     "src/containers/BatchContext.tsx"() {
       "use strict";
-      import_react18 = __toESM(require_react(), 1);
+      import_react19 = __toESM(require_react(), 1);
       init_batch_store();
-      import_jsx_runtime72 = __toESM(require_jsx_runtime(), 1), BatchContext = (0, import_react18.createContext)(null);
+      import_jsx_runtime72 = __toESM(require_jsx_runtime(), 1), BatchContext = (0, import_react19.createContext)(null);
     }
   });
 
@@ -40244,15 +40417,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime73.jsx)(JobContext, { value, children });
   }
   function useJobs() {
-    let value = (0, import_react19.useContext)(JobContext);
+    let value = (0, import_react20.useContext)(JobContext);
     if (value === null)
       throw new Error("useJobs must be used within JobProvider");
     return value;
   }
-  var import_react19, import_jsx_runtime73, JobContext, init_JobContext = __esm({
+  var import_react20, import_jsx_runtime73, JobContext, init_JobContext = __esm({
     "src/containers/JobContext.tsx"() {
       "use strict";
-      import_react19 = __toESM(require_react(), 1), import_jsx_runtime73 = __toESM(require_jsx_runtime(), 1), JobContext = (0, import_react19.createContext)(null);
+      import_react20 = __toESM(require_react(), 1), import_jsx_runtime73 = __toESM(require_jsx_runtime(), 1), JobContext = (0, import_react20.createContext)(null);
     }
   });
 
@@ -40264,26 +40437,26 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime74.jsx)(NoticeContext, { value, children });
   }
   function useNotice() {
-    let value = (0, import_react20.useContext)(NoticeContext);
+    let value = (0, import_react21.useContext)(NoticeContext);
     if (value === null)
       throw new Error("useNotice must be used within NoticeProvider");
     return value;
   }
-  var import_react20, import_jsx_runtime74, NoticeContext, init_NoticeContext = __esm({
+  var import_react21, import_jsx_runtime74, NoticeContext, init_NoticeContext = __esm({
     "src/containers/NoticeContext.tsx"() {
       "use strict";
-      import_react20 = __toESM(require_react(), 1), import_jsx_runtime74 = __toESM(require_jsx_runtime(), 1), NoticeContext = (0, import_react20.createContext)(null);
+      import_react21 = __toESM(require_react(), 1), import_jsx_runtime74 = __toESM(require_jsx_runtime(), 1), NoticeContext = (0, import_react21.createContext)(null);
     }
   });
 
   // src/containers/HistoryContext.tsx
   function subscribeHistory(listener) {
-    return listeners7.add(listener), () => {
-      listeners7.delete(listener);
+    return listeners8.add(listener), () => {
+      listeners8.delete(listener);
     };
   }
   function notifyHistory() {
-    for (let listener of listeners7) listener();
+    for (let listener of listeners8) listener();
   }
   function HistoryProvider({
     value,
@@ -40292,15 +40465,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime75.jsx)(HistoryContext, { value, children });
   }
   function useHistory() {
-    let value = (0, import_react21.useContext)(HistoryContext);
+    let value = (0, import_react22.useContext)(HistoryContext);
     if (value === null)
       throw new Error("useHistory must be used within HistoryProvider");
     return value;
   }
-  var import_react21, import_jsx_runtime75, historyActions, listeners7, HistoryContext, init_HistoryContext = __esm({
+  var import_react22, import_jsx_runtime75, historyActions, listeners8, HistoryContext, init_HistoryContext = __esm({
     "src/containers/HistoryContext.tsx"() {
       "use strict";
-      import_react21 = __toESM(require_react(), 1), import_jsx_runtime75 = __toESM(require_jsx_runtime(), 1), historyActions = {
+      import_react22 = __toESM(require_react(), 1), import_jsx_runtime75 = __toESM(require_jsx_runtime(), 1), historyActions = {
         loadHistory: async () => {
         },
         openSession: async (_id) => {
@@ -40309,8 +40482,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         },
         openInLibrary: async (_assetId) => {
         }
-      }, listeners7 = /* @__PURE__ */ new Set();
-      HistoryContext = (0, import_react21.createContext)(null);
+      }, listeners8 = /* @__PURE__ */ new Set();
+      HistoryContext = (0, import_react22.createContext)(null);
     }
   });
 
@@ -40322,15 +40495,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime76.jsx)(StatsContext, { value, children });
   }
   function useStats() {
-    let value = (0, import_react22.useContext)(StatsContext);
+    let value = (0, import_react23.useContext)(StatsContext);
     if (value === null)
       throw new Error("useStats must be used within StatsProvider");
     return value;
   }
-  var import_react22, import_jsx_runtime76, StatsContext, init_StatsContext = __esm({
+  var import_react23, import_jsx_runtime76, StatsContext, init_StatsContext = __esm({
     "src/containers/StatsContext.tsx"() {
       "use strict";
-      import_react22 = __toESM(require_react(), 1), import_jsx_runtime76 = __toESM(require_jsx_runtime(), 1), StatsContext = (0, import_react22.createContext)(null);
+      import_react23 = __toESM(require_react(), 1), import_jsx_runtime76 = __toESM(require_jsx_runtime(), 1), StatsContext = (0, import_react23.createContext)(null);
     }
   });
 
@@ -40342,15 +40515,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime77.jsx)(PlayerContext, { value, children });
   }
   function usePlayer() {
-    let value = (0, import_react23.useContext)(PlayerContext);
+    let value = (0, import_react24.useContext)(PlayerContext);
     if (value === null)
       throw new Error("usePlayer must be used within PlayerProvider");
     return value;
   }
-  var import_react23, import_jsx_runtime77, PlayerContext, init_PlayerContext = __esm({
+  var import_react24, import_jsx_runtime77, PlayerContext, init_PlayerContext = __esm({
     "src/containers/PlayerContext.tsx"() {
       "use strict";
-      import_react23 = __toESM(require_react(), 1), import_jsx_runtime77 = __toESM(require_jsx_runtime(), 1), PlayerContext = (0, import_react23.createContext)(null);
+      import_react24 = __toESM(require_react(), 1), import_jsx_runtime77 = __toESM(require_jsx_runtime(), 1), PlayerContext = (0, import_react24.createContext)(null);
     }
   });
 
@@ -40429,8 +40602,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       if (!(spacing2 > 0)) continue;
       let first = Math.max(0, Math.ceil((startSeconds - marker.positionSeconds) / spacing2 - 1e-9)), lastExclusive = Math.ceil((endSeconds - marker.positionSeconds) / spacing2 - 1e-9);
       if (lastExclusive <= first) continue;
-      let emit15 = Math.min(lastExclusive, first + MAX_TICKS);
-      pushRange(ticks, marker.positionSeconds, spacing2, beatIndex, emit15, startSeconds, endSeconds, first);
+      let emit16 = Math.min(lastExclusive, first + MAX_TICKS);
+      pushRange(ticks, marker.positionSeconds, spacing2, beatIndex, emit16, startSeconds, endSeconds, first);
     }
     return ticks;
   }
@@ -40707,7 +40880,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // src/containers/WaveformContext.tsx
   function WaveformProvider({ children }) {
-    let [ui, setUi] = (0, import_react24.useState)(defaultUi), value = (0, import_react24.useMemo)(() => {
+    let [ui, setUi] = (0, import_react25.useState)(defaultUi), value = (0, import_react25.useMemo)(() => {
       let blocked = ui.phase === "reading" || ui.phase === "unavailable";
       return {
         ...ui,
@@ -40729,24 +40902,24 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime78.jsx)(WaveformClockContext, { value: clock, children });
   }
   function useWaveform() {
-    let value = (0, import_react24.useContext)(WaveformContext);
+    let value = (0, import_react25.useContext)(WaveformContext);
     if (value === null)
       throw new Error("useWaveform must be used within WaveformProvider");
     return value;
   }
   function useWaveformClockOverride() {
-    return (0, import_react24.useContext)(WaveformClockContext);
+    return (0, import_react25.useContext)(WaveformClockContext);
   }
-  var import_react24, import_react_dom2, import_jsx_runtime78, defaultUi, WaveformContext, WaveformClockContext, init_WaveformContext = __esm({
+  var import_react25, import_react_dom2, import_jsx_runtime78, defaultUi, WaveformContext, WaveformClockContext, init_WaveformContext = __esm({
     "src/containers/WaveformContext.tsx"() {
       "use strict";
-      import_react24 = __toESM(require_react(), 1), import_react_dom2 = __toESM(require_react_dom(), 1);
+      import_react25 = __toESM(require_react(), 1), import_react_dom2 = __toESM(require_react_dom(), 1);
       init_waveform();
       import_jsx_runtime78 = __toESM(require_jsx_runtime(), 1), defaultUi = {
         pps: 80,
         phase: "idle",
         overviewSource: ""
-      }, WaveformContext = (0, import_react24.createContext)(null), WaveformClockContext = (0, import_react24.createContext)(null);
+      }, WaveformContext = (0, import_react25.createContext)(null), WaveformClockContext = (0, import_react25.createContext)(null);
     }
   });
 
@@ -40785,8 +40958,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   });
 
   // src/lib/jobs/job-store.ts
-  function emit5() {
-    for (let listener of listeners8) listener();
+  function emit6() {
+    for (let listener of listeners9) listener();
   }
   function upsert(job) {
     let next3 = jobs.filter((row) => row.id !== job.id);
@@ -40805,29 +40978,29 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return details;
   }
   function subscribeJobs(listener) {
-    return listeners8.add(listener), () => {
-      listeners8.delete(listener);
+    return listeners9.add(listener), () => {
+      listeners9.delete(listener);
     };
   }
   function dismissToast() {
-    toast !== null && (toast = null, emit5());
+    toast !== null && (toast = null, emit6());
   }
   function openDetails(job) {
-    details = job, emit5();
+    details = job, emit6();
   }
   function closeDetails() {
-    details !== null && (details = null, emit5());
+    details !== null && (details = null, emit6());
   }
   async function startJob(payload) {
     let reply = await postJSON("/api/jobs", payload);
     if (isQueuedWrite(reply)) return reply;
     if (!isJob(reply))
       throw new Error(t("error.invalid_request"));
-    return upsert(reply), emit5(), isTerminal(reply.state) ? (toast = reply, emit5(), reply) : await waitForJob(reply.id);
+    return upsert(reply), emit6(), isTerminal(reply.state) ? (toast = reply, emit6(), reply) : await waitForJob(reply.id);
   }
   async function cancelJob(jobId) {
     let reply = await postJSON("/api/jobs", { action: "cancel", id: jobId });
-    isJob(reply) && (upsert(reply), emit5());
+    isJob(reply) && (upsert(reply), emit6());
   }
   async function undoJob(jobId) {
     return await postJSON("/api/jobs", { action: "undo", id: jobId });
@@ -40836,8 +41009,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     for (; ; ) {
       let job = await fetchJob(jobId);
       if (upsert(job), isTerminal(job.state))
-        return toast = job, emit5(), job;
-      emit5(), await delay(POLL_MS);
+        return toast = job, emit6(), job;
+      emit6(), await delay(POLL_MS);
     }
   }
   async function fetchJob(jobId) {
@@ -40856,30 +41029,30 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       polls.set(String(timer4), timer4);
     });
   }
-  var POLL_MS, KEEP, jobs, toast, details, listeners8, polls, init_job_store = __esm({
+  var POLL_MS, KEEP, jobs, toast, details, listeners9, polls, init_job_store = __esm({
     "src/lib/jobs/job-store.ts"() {
       "use strict";
       init_api();
       init_queue_notice();
       init_i18n();
       init_job_view();
-      POLL_MS = 200, KEEP = 20, jobs = [], toast = null, details = null, listeners8 = /* @__PURE__ */ new Set(), polls = /* @__PURE__ */ new Map();
+      POLL_MS = 200, KEEP = 20, jobs = [], toast = null, details = null, listeners9 = /* @__PURE__ */ new Set(), polls = /* @__PURE__ */ new Map();
     }
   });
 
   // src/lib/files/files-store.ts
   function subscribeFiles(listener) {
-    return listeners9.add(listener), () => {
-      listeners9.delete(listener);
+    return listeners10.add(listener), () => {
+      listeners10.delete(listener);
     };
   }
   function emitFiles() {
-    for (let listener of listeners9) listener();
+    for (let listener of listeners10) listener();
   }
-  var listeners9, init_files_store = __esm({
+  var listeners10, init_files_store = __esm({
     "src/lib/files/files-store.ts"() {
       "use strict";
-      listeners9 = /* @__PURE__ */ new Set();
+      listeners10 = /* @__PURE__ */ new Set();
     }
   });
 
@@ -42027,7 +42200,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // src/pages/GigDetailsGroup.tsx
   function GigDetailsGroup({ label, lines }) {
-    let [expanded2, setExpanded] = (0, import_react25.useState)(!1), [open, setOpen] = (0, import_react25.useState)(!0), shown = expanded2 || lines.length <= LIST_CAP ? lines : lines.slice(0, LIST_CAP);
+    let [expanded2, setExpanded] = (0, import_react26.useState)(!1), [open, setOpen] = (0, import_react26.useState)(!0), shown = expanded2 || lines.length <= LIST_CAP ? lines : lines.slice(0, LIST_CAP);
     return /* @__PURE__ */ (0, import_jsx_runtime84.jsxs)(
       Accordion_default,
       {
@@ -42071,10 +42244,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       }
     );
   }
-  var import_react25, import_react_dom3, import_jsx_runtime84, LIST_CAP, init_GigDetailsGroup = __esm({
+  var import_react26, import_react_dom3, import_jsx_runtime84, LIST_CAP, init_GigDetailsGroup = __esm({
     "src/pages/GigDetailsGroup.tsx"() {
       "use strict";
-      import_react25 = __toESM(require_react(), 1), import_react_dom3 = __toESM(require_react_dom(), 1);
+      import_react26 = __toESM(require_react(), 1), import_react_dom3 = __toESM(require_react_dom(), 1);
       init_Accordion2();
       init_AccordionDetails2();
       init_AccordionSummary2();
@@ -42117,9 +42290,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   });
 
   // src/lib/gig/cloud.ts
-  function emit6() {
-    let snapshot4 = getCloudSnapshot();
-    for (let listener of listeners10) listener(snapshot4);
+  function emit7() {
+    let snapshot5 = getCloudSnapshot();
+    for (let listener of listeners11) listener(snapshot5);
   }
   function beginBusy() {
     let button = el("cloud-refresh");
@@ -42139,15 +42312,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return { report: latest, scope: cloudScopeLabel() };
   }
   function subscribeCloud(listener) {
-    return listeners10.add(listener), () => {
-      listeners10.delete(listener);
+    return listeners11.add(listener), () => {
+      listeners11.delete(listener);
     };
   }
   function wireCloud() {
     let panel = el("cloud-panel");
     panel.dataset.cloudWired !== "true" && (panel.dataset.cloudWired = "true", el("cloud-refresh").addEventListener("click", () => {
       loadCloud();
-    }), islandRoot2 = mountIsland(el("cloud-report"), (0, import_react26.createElement)(CloudFilesReport)));
+    }), islandRoot2 = mountIsland(el("cloud-report"), (0, import_react27.createElement)(CloudFilesReport)));
   }
   async function loadCloud() {
     let token7 = ++state.cloudToken;
@@ -42164,7 +42337,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         failStatus(serverMessage(payload, t("cloud.unreadable"))), settle = "retry";
         return;
       }
-      latest = payload, el("cloud-status").textContent = "", updateScope(), emit6(), settle = "report";
+      latest = payload, el("cloud-status").textContent = "", updateScope(), emit7(), settle = "report";
     } catch {
       if (token7 !== state.cloudToken) return;
       failStatus(t("cloud.unreachable")), settle = "retry";
@@ -42178,12 +42351,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     failStatus(message), endBusy(), el("cloud-refresh").focus();
   }
   function repaintCloud() {
-    updateScope(), emit6();
+    updateScope(), emit7();
   }
-  var import_react26, listeners10, latest, islandRoot2, init_cloud = __esm({
+  var import_react27, listeners11, latest, islandRoot2, init_cloud = __esm({
     "src/lib/gig/cloud.ts"() {
       "use strict";
-      import_react26 = __toESM(require_react(), 1);
+      import_react27 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_CloudFilesReport();
@@ -42191,7 +42364,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       init_cloud_files_view();
       init_i18n();
       init_state();
-      listeners10 = /* @__PURE__ */ new Set(), latest = null, islandRoot2 = null;
+      listeners11 = /* @__PURE__ */ new Set(), latest = null, islandRoot2 = null;
     }
   });
 
@@ -48309,7 +48482,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   function defaultGetAriaLabel(type) {
     return `Go to ${type} page`;
   }
-  var React117, import_jsx_runtime110, import_react27, _TablePaginationInput, formatNumber2, TablePaginationRoot, TablePaginationToolbar, TablePaginationSpacer, TablePaginationSelectLabel, TablePaginationSelect, TablePaginationInputBase, TablePaginationMenuItem, TablePaginationDisplayedRows, useUtilityClasses52, TablePagination, TablePagination_default, init_TablePagination = __esm({
+  var React117, import_jsx_runtime110, import_react28, _TablePaginationInput, formatNumber2, TablePaginationRoot, TablePaginationToolbar, TablePaginationSpacer, TablePaginationSelectLabel, TablePaginationSelect, TablePaginationInputBase, TablePaginationMenuItem, TablePaginationDisplayedRows, useUtilityClasses52, TablePagination, TablePagination_default, init_TablePagination = __esm({
     "node_modules/@mui/material/TablePagination/TablePagination.mjs"() {
       "use client";
       React117 = __toESM(require_react(), 1);
@@ -48329,7 +48502,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       init_tablePaginationClasses();
       init_useSlot();
       init_buildFormatNumber();
-      import_jsx_runtime110 = __toESM(require_jsx_runtime(), 1), import_react27 = __toESM(require_react(), 1), formatNumber2 = buildFormatNumber_default("en-US"), TablePaginationRoot = styled_default2(TableCell_default, {
+      import_jsx_runtime110 = __toESM(require_jsx_runtime(), 1), import_react28 = __toESM(require_react(), 1), formatNumber2 = buildFormatNumber_default("en-US"), TablePaginationRoot = styled_default2(TableCell_default, {
         name: "MuiTablePagination",
         slot: "Root"
       })(memoTheme_default(({
@@ -48542,7 +48715,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               },
               disabled,
               ...selectSlotProps,
-              children: rowsPerPageOptions.map((rowsPerPageOption) => /* @__PURE__ */ (0, import_react27.createElement)(MenuItemSlot, {
+              children: rowsPerPageOptions.map((rowsPerPageOption) => /* @__PURE__ */ (0, import_react28.createElement)(MenuItemSlot, {
                 ...menuItemSlotProps,
                 key: rowsPerPageOption.label ? rowsPerPageOption.label : rowsPerPageOption,
                 value: rowsPerPageOption.value ? rowsPerPageOption.value : rowsPerPageOption
@@ -50757,11 +50930,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         }
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo
-      EMPTY3
+      EMPTY4
     );
-    return useEnhancedEffect_default(() => (updateState(), apiRef.current.store.subscribe(updateState)), EMPTY3), state2;
+    return useEnhancedEffect_default(() => (updateState(), apiRef.current.store.subscribe(updateState)), EMPTY4), state2;
   }
-  var React135, defaultCompare, objectShallowCompare, arrayShallowCompare, argsEqual, createRefs, EMPTY3, init_useGridSelector = __esm({
+  var React135, defaultCompare, objectShallowCompare, arrayShallowCompare, argsEqual, createRefs, EMPTY4, init_useGridSelector = __esm({
     "node_modules/@mui/x-data-grid/hooks/utils/useGridSelector.mjs"() {
       "use client";
       React135 = __toESM(require_react(), 1);
@@ -50777,7 +50950,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         selector: null,
         args: void 0,
         storeState: null
-      }), EMPTY3 = [];
+      }), EMPTY4 = [];
     }
   });
 
@@ -53228,9 +53401,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       function is3(x, y) {
         return x === y && (x !== 0 || 1 / x === 1 / y) || x !== x && y !== y;
       }
-      var objectIs = typeof Object.is == "function" ? Object.is : is3, useState92 = React331.useState, useEffect99 = React331.useEffect, useLayoutEffect22 = React331.useLayoutEffect, useDebugValue4 = React331.useDebugValue;
+      var objectIs = typeof Object.is == "function" ? Object.is : is3, useState93 = React331.useState, useEffect99 = React331.useEffect, useLayoutEffect22 = React331.useLayoutEffect, useDebugValue4 = React331.useDebugValue;
       function useSyncExternalStore$2(subscribe3, getSnapshot) {
-        var value = getSnapshot(), _useState = useState92({ inst: { value, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
+        var value = getSnapshot(), _useState = useState93({ inst: { value, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
         return useLayoutEffect22(
           function() {
             inst.value = value, inst.getSnapshot = getSnapshot, checkIfSnapshotChanged(inst) && forceUpdate({ inst });
@@ -53279,7 +53452,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       function is3(x, y) {
         return x === y && (x !== 0 || 1 / x === 1 / y) || x !== x && y !== y;
       }
-      var objectIs = typeof Object.is == "function" ? Object.is : is3, useSyncExternalStore8 = shim.useSyncExternalStore, useRef130 = React331.useRef, useEffect99 = React331.useEffect, useMemo77 = React331.useMemo, useDebugValue4 = React331.useDebugValue;
+      var objectIs = typeof Object.is == "function" ? Object.is : is3, useSyncExternalStore9 = shim.useSyncExternalStore, useRef130 = React331.useRef, useEffect99 = React331.useEffect, useMemo77 = React331.useMemo, useDebugValue4 = React331.useDebugValue;
       exports.useSyncExternalStoreWithSelector = function(subscribe3, getSnapshot, getServerSnapshot, selector, isEqual) {
         var instRef = useRef130(null);
         if (instRef.current === null) {
@@ -53313,7 +53486,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           },
           [getSnapshot, getServerSnapshot, selector, isEqual]
         );
-        var value = useSyncExternalStore8(subscribe3, instRef[0], instRef[1]);
+        var value = useSyncExternalStore9(subscribe3, instRef[0], instRef[1]);
         return useEffect99(
           function() {
             inst.hasValue = !0, inst.value = value;
@@ -59187,7 +59360,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
     }, other, slotProps?.root, rootProps.slotProps?.baseSelect, {
       children: valueOptions.map((valueOption) => {
         let value = getOptionValue(valueOption);
-        return /* @__PURE__ */ (0, import_react28.createElement)(rootProps.slots.baseSelectOption, _extends({}, rootProps.slotProps?.baseSelectOption || {}, {
+        return /* @__PURE__ */ (0, import_react29.createElement)(rootProps.slots.baseSelectOption, _extends({}, rootProps.slotProps?.baseSelectOption || {}, {
           native: isSelectNative,
           key: value,
           value
@@ -59195,7 +59368,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
       })
     }));
   }
-  var React170, import_react28, import_jsx_runtime137, _excluded42, renderEditSingleSelectCell, init_GridEditSingleSelectCell = __esm({
+  var React170, import_react29, import_jsx_runtime137, _excluded42, renderEditSingleSelectCell, init_GridEditSingleSelectCell = __esm({
     "node_modules/@mui/x-data-grid/components/cell/GridEditSingleSelectCell.mjs"() {
       "use client";
       init_extends();
@@ -59207,7 +59380,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
       init_gridEditRowModel();
       init_filterPanelUtils();
       init_useGridApiContext();
-      import_react28 = __toESM(require_react(), 1), import_jsx_runtime137 = __toESM(require_jsx_runtime(), 1), _excluded42 = ["id", "value", "formattedValue", "api", "field", "row", "rowNode", "colDef", "cellMode", "isEditable", "tabIndex", "className", "hasFocus", "isValidating", "isProcessingProps", "error", "onValueChange", "initialOpen", "slotProps"];
+      import_react29 = __toESM(require_react(), 1), import_jsx_runtime137 = __toESM(require_jsx_runtime(), 1), _excluded42 = ["id", "value", "formattedValue", "api", "field", "row", "rowNode", "colDef", "cellMode", "isEditable", "tabIndex", "className", "hasFocus", "isValidating", "isProcessingProps", "error", "onValueChange", "initialOpen", "slotProps"];
       renderEditSingleSelectCell = (params) => /* @__PURE__ */ (0, import_jsx_runtime137.jsx)(GridEditSingleSelectCell, _extends({}, params));
     }
   });
@@ -59263,7 +59436,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
       })), headerFilterMenu, clearButton]
     });
   }
-  var React171, import_react29, import_jsx_runtime138, _excluded43, renderSingleSelectOptions, init_GridFilterInputSingleSelect = __esm({
+  var React171, import_react30, import_jsx_runtime138, _excluded43, renderSingleSelectOptions, init_GridFilterInputSingleSelect = __esm({
     "node_modules/@mui/x-data-grid/components/panel/filterPanel/GridFilterInputSingleSelect.mjs"() {
       init_objectWithoutPropertiesLoose();
       init_extends();
@@ -59271,7 +59444,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
       init_useId2();
       init_useGridRootProps();
       init_filterPanelUtils();
-      import_react29 = __toESM(require_react(), 1), import_jsx_runtime138 = __toESM(require_jsx_runtime(), 1), _excluded43 = ["item", "applyValue", "type", "apiRef", "focusElementRef", "tabIndex", "isFilterActive", "clearButton", "headerFilterMenu", "slotProps", "disableDebounce"], renderSingleSelectOptions = ({
+      import_react30 = __toESM(require_react(), 1), import_jsx_runtime138 = __toESM(require_jsx_runtime(), 1), _excluded43 = ["item", "applyValue", "type", "apiRef", "focusElementRef", "tabIndex", "isFilterActive", "clearButton", "headerFilterMenu", "slotProps", "disableDebounce"], renderSingleSelectOptions = ({
         column: column2,
         OptionComponent,
         getOptionLabel,
@@ -59286,7 +59459,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
         });
         return (declaresBlankOption ? valueOptions : ["", ...valueOptions]).map((option, index) => {
           let isBlankOption = !declaresBlankOption && index === 0, value = isBlankOption ? "" : getOptionValue(option), label = isBlankOption ? blankOptionLabel : getOptionLabel(option);
-          return label === "" && (label = " "), /* @__PURE__ */ (0, import_react29.createElement)(OptionComponent, _extends({}, baseSelectOptionProps, {
+          return label === "" && (label = " "), /* @__PURE__ */ (0, import_react30.createElement)(OptionComponent, _extends({}, baseSelectOptionProps, {
             native: isSelectNative,
             key: value,
             value
@@ -60925,8 +61098,8 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
         virtualizer
       } = apiRef.current;
       enabled &&= HAS_LAYOUT;
-      let snapshot4 = virtualizer.store.getSnapshot();
-      snapshot4.virtualization.enabled === enabled && snapshot4.virtualization.enabledForRows === enabled && snapshot4.virtualization.enabledForColumns === enabled || virtualizer.store.set("virtualization", _extends({}, virtualizer.store.state.virtualization, {
+      let snapshot5 = virtualizer.store.getSnapshot();
+      snapshot5.virtualization.enabled === enabled && snapshot5.virtualization.enabledForRows === enabled && snapshot5.virtualization.enabledForColumns === enabled || virtualizer.store.set("virtualization", _extends({}, virtualizer.store.state.virtualization, {
         enabled,
         enabledForColumns: enabled,
         enabledForRows: enabled && !autoHeight
@@ -64716,14 +64889,14 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
       native: isBaseSelectNative,
       disabled
     }, rootProps.slotProps?.baseSelect, {
-      children: columns.map((col) => /* @__PURE__ */ (0, import_react30.createElement)(rootProps.slots.baseSelectOption, _extends({}, baseSelectOptionProps, {
+      children: columns.map((col) => /* @__PURE__ */ (0, import_react31.createElement)(rootProps.slots.baseSelectOption, _extends({}, baseSelectOptionProps, {
         native: isBaseSelectNative,
         key: col.field,
         value: col.field
       }), getGridFilterFormColumnLabel(col)))
     }));
   }
-  var React231, import_react30, import_jsx_runtime191, _excluded67, FilterFormColumnInput, getGridFilterFormColumnLabel, init_GridFilterFormColumnInput = __esm({
+  var React231, import_react31, import_jsx_runtime191, _excluded67, FilterFormColumnInput, getGridFilterFormColumnLabel, init_GridFilterFormColumnInput = __esm({
     "node_modules/@mui/x-data-grid/components/panel/filterPanel/GridFilterFormColumnInput.mjs"() {
       "use client";
       init_extends();
@@ -64733,7 +64906,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
       init_styles();
       init_useGridApiContext();
       init_useGridRootProps();
-      import_react30 = __toESM(require_react(), 1), import_jsx_runtime191 = __toESM(require_jsx_runtime(), 1), _excluded67 = ["item", "columns", "value", "onChange", "disabled", "className"], FilterFormColumnInput = styled_default2("div", {
+      import_react31 = __toESM(require_react(), 1), import_jsx_runtime191 = __toESM(require_jsx_runtime(), 1), _excluded67 = ["item", "columns", "value", "onChange", "disabled", "className"], FilterFormColumnInput = styled_default2("div", {
         name: "MuiDataGrid",
         slot: "FilterFormColumnInput"
       })({
@@ -64743,7 +64916,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
   });
 
   // node_modules/@mui/x-data-grid/components/panel/filterPanel/GridFilterFormBase.mjs
-  var React232, import_jsx_runtime192, import_react31, _excluded68, _excluded213, useUtilityClasses93, GridFilterFormRoot, FilterFormDeleteIcon, FilterFormLogicOperatorInput, FilterFormOperatorInput, FilterFormValueInput, getLogicOperatorLocaleKey, collator2, GridFilterFormBase, init_GridFilterFormBase = __esm({
+  var React232, import_jsx_runtime192, import_react32, _excluded68, _excluded213, useUtilityClasses93, GridFilterFormRoot, FilterFormDeleteIcon, FilterFormLogicOperatorInput, FilterFormOperatorInput, FilterFormValueInput, getLogicOperatorLocaleKey, collator2, GridFilterFormBase, init_GridFilterFormBase = __esm({
     "node_modules/@mui/x-data-grid/components/panel/filterPanel/GridFilterFormBase.mjs"() {
       "use client";
       init_extends();
@@ -64769,7 +64942,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
       init_filterPanelUtils();
       init_GridFilterFormColumnInput();
       init_pivoting();
-      import_jsx_runtime192 = __toESM(require_jsx_runtime(), 1), import_react31 = __toESM(require_react(), 1), _excluded68 = ["item", "hasMultipleFilters", "deleteFilter", "applyFilterChanges", "showMultiFilterOperators", "disableMultiFilterOperator", "applyMultiFilterOperatorChanges", "focusElementRef", "logicOperators", "columnsSort", "filterColumns", "deleteIconProps", "logicOperatorInputProps", "operatorInputProps", "columnInputProps", "valueInputProps", "disableDebounce", "readOnly", "filterModel", "children"], _excluded213 = ["InputComponentProps"], useUtilityClasses93 = (ownerState) => {
+      import_jsx_runtime192 = __toESM(require_jsx_runtime(), 1), import_react32 = __toESM(require_react(), 1), _excluded68 = ["item", "hasMultipleFilters", "deleteFilter", "applyFilterChanges", "showMultiFilterOperators", "disableMultiFilterOperator", "applyMultiFilterOperatorChanges", "focusElementRef", "logicOperators", "columnsSort", "filterColumns", "deleteIconProps", "logicOperatorInputProps", "operatorInputProps", "columnInputProps", "valueInputProps", "disableDebounce", "readOnly", "filterModel", "children"], _excluded213 = ["InputComponentProps"], useUtilityClasses93 = (ownerState) => {
         let {
           classes: classes2
         } = ownerState;
@@ -64970,7 +65143,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
             disabled: isLogicOperatorDisabled,
             native: isBaseSelectNative
           }, rootProps.slotProps?.baseSelect, {
-            children: logicOperators.map((logicOperator) => /* @__PURE__ */ (0, import_react31.createElement)(rootProps.slots.baseSelectOption, _extends({}, baseSelectOptionProps, {
+            children: logicOperators.map((logicOperator) => /* @__PURE__ */ (0, import_react32.createElement)(rootProps.slots.baseSelectOption, _extends({}, baseSelectOptionProps, {
               native: isBaseSelectNative,
               key: logicOperator.toString(),
               value: logicOperator.toString()
@@ -64996,7 +65169,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
             native: isBaseSelectNative,
             disabled: readOnly
           }, rootProps.slotProps?.baseSelect, {
-            children: currentColumn?.filterOperators?.map((operator) => /* @__PURE__ */ (0, import_react31.createElement)(rootProps.slots.baseSelectOption, _extends({}, baseSelectOptionProps, {
+            children: currentColumn?.filterOperators?.map((operator) => /* @__PURE__ */ (0, import_react32.createElement)(rootProps.slots.baseSelectOption, _extends({}, baseSelectOptionProps, {
               native: isBaseSelectNative,
               key: operator.value,
               value: operator.value
@@ -88697,6 +88870,105 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   });
 
+  // src/components/PlayedTonightControls.tsx
+  function PlayedTonightMark({
+    trackId: trackId3,
+    entry: entry2 = !1
+  }) {
+    let night = usePlayedTonight();
+    return entry2 || !night.ids.has(trackId3) ? null : /* @__PURE__ */ (0, import_jsx_runtime240.jsx)(
+      "span",
+      {
+        className: "played-tonight-mark",
+        tabIndex: 0,
+        "aria-label": t("playedTonight.mark"),
+        ref: tooltipRef(tips.playedTonightMark),
+        children: /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "played-tonight-word", "aria-hidden": "true", children: t("playedTonight.mark") })
+      }
+    );
+  }
+  function PlayedTonightControls({
+    trackId: trackId3,
+    variant
+  }) {
+    let night = usePlayedTonight(), [busy10, setBusy2] = (0, import_react33.useState)(!1);
+    if (trackId3 === null) return null;
+    let inOverlay = night.overlay.has(trackId3), label = inOverlay ? t("playedTonight.clear") : t("playedTonight.markAction"), tip = inOverlay ? tips.playedTonightClear : tips.playedTonightButton;
+    async function run(task) {
+      if (!busy10) {
+        setBusy2(!0);
+        try {
+          await task();
+        } catch (error2) {
+          let message = error2 instanceof Error ? error2.message : t("error.internal");
+          setNotice(message, "error");
+        } finally {
+          setBusy2(!1);
+        }
+      }
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime240.jsxs)("span", { className: "played-tonight-controls", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime240.jsx)(PlayedTonightMark, { trackId: trackId3 }),
+      /* @__PURE__ */ (0, import_jsx_runtime240.jsx)(
+        "button",
+        {
+          type: "button",
+          className: "played-tonight-button",
+          "aria-label": label,
+          ref: tooltipRef(tip),
+          disabled: busy10,
+          onClick: () => {
+            let space = playedTonightSpace();
+            run(
+              () => inOverlay ? clearPlayedTonight(trackId3, space) : markPlayedTonight(trackId3, space)
+            );
+          },
+          children: label
+        }
+      ),
+      variant === "detail" ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)(
+        "button",
+        {
+          type: "button",
+          className: "played-tonight-button",
+          "aria-label": t("playedTonight.save"),
+          ref: tooltipRef(tips.playedTonightSave),
+          disabled: busy10,
+          onClick: () => {
+            run(() => savePlayedTonightCrate(playedTonightSpace()));
+          },
+          children: t("playedTonight.save")
+        }
+      ) : null,
+      variant === "detail" && night.canUndo ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)(
+        "button",
+        {
+          type: "button",
+          className: "played-tonight-button",
+          "aria-label": t("playedTonight.undo"),
+          ref: tooltipRef(tips.playedTonightUndo),
+          disabled: busy10,
+          onClick: () => {
+            run(() => undoPlayedTonightCrate(playedTonightSpace()));
+          },
+          children: t("playedTonight.undo")
+        }
+      ) : null
+    ] });
+  }
+  var import_react33, import_jsx_runtime240, init_PlayedTonightControls = __esm({
+    "src/components/PlayedTonightControls.tsx"() {
+      "use strict";
+      import_react33 = __toESM(require_react(), 1);
+      init_i18n();
+      init_played_tonight();
+      init_notice_store();
+      init_tooltip();
+      init_tooltip_strings();
+      import_jsx_runtime240 = __toESM(require_jsx_runtime(), 1);
+    }
+  });
+
   // src/lib/tracks/unplayable-reason.ts
   function isUnplayableReason(value) {
     return typeof value == "string" && UNPLAYABLE_REASONS.includes(value);
@@ -88786,26 +89058,27 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/lib/ui/track-list-columns.tsx
   function Cell({ text: text2, numeric = !1 }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: numeric ? "cell num" : "cell", children: text2 });
+    return /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: numeric ? "cell num" : "cell", children: text2 });
   }
   function TrackTitleCell({ track }) {
     let hex = colorHex(track.color), mark = preppedView(track), reason = isUnplayableReason(track.unplayable_reason) ? track.unplayable_reason : null;
-    return /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "cell", children: /* @__PURE__ */ (0, import_jsx_runtime240.jsxs)("span", { className: "title-line", children: [
-      hex ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
-      track.emoji ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { children: track.emoji }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "title", children: track.name || t("track.untitled") }),
-      mark ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: "cell", children: /* @__PURE__ */ (0, import_jsx_runtime241.jsxs)("span", { className: "title-line", children: [
+      hex ? /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
+      track.emoji ? /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { children: track.emoji }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: "title", children: track.name || t("track.untitled") }),
+      mark ? /* @__PURE__ */ (0, import_jsx_runtime241.jsx)(
         "span",
         {
           className: `prepped-mark prepped-mark-${mark.state}`,
           tabIndex: 0,
           "aria-label": mark.sentence,
           ref: tooltipRef(mark.tip),
-          children: /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "prepped-word", "aria-hidden": "true", children: mark.visible })
+          children: /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: "prepped-word", "aria-hidden": "true", children: mark.visible })
         }
       ) : null,
-      reason ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "unplayable-word", tabIndex: 0, ref: tooltipRef(unplayableTip(reason)), children: unplayableLabel(reason) }) : track.offline ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "offline-word", children: t("track.offlineBadge") }) : track.missing ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "missing-word", children: t("track.missingBadge") }) : null,
-      track.stems ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "missing-word", children: t("track.stemsBadge") }) : null
+      reason ? /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: "unplayable-word", tabIndex: 0, ref: tooltipRef(unplayableTip(reason)), children: unplayableLabel(reason) }) : track.offline ? /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: "offline-word", children: t("track.offlineBadge") }) : track.missing ? /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: "missing-word", children: t("track.missingBadge") }) : null,
+      track.stems ? /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: "missing-word", children: t("track.stemsBadge") }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime241.jsx)(PlayedTonightMark, { trackId: track.id, entry: track.entry === !0 })
     ] }) });
   }
   function playCell(params, handlers) {
@@ -88814,7 +89087,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     function onPlayClick(event) {
       event.stopPropagation(), handlers.selectTrack(params.row.id), handlers.onFocusList();
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime240.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime241.jsx)(
       PlayButton,
       {
         variant: "row",
@@ -88869,7 +89142,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       headerAlign: "left",
       sortable: !0,
       filterable: !1,
-      renderCell: (params) => field2 === "name" ? /* @__PURE__ */ (0, import_jsx_runtime240.jsx)(TrackTitleCell, { track: params.row }) : /* @__PURE__ */ (0, import_jsx_runtime240.jsx)(Cell, { text: textOf(params.row, field2), numeric })
+      renderCell: (params) => field2 === "name" ? /* @__PURE__ */ (0, import_jsx_runtime241.jsx)(TrackTitleCell, { track: params.row }) : /* @__PURE__ */ (0, import_jsx_runtime241.jsx)(Cell, { text: textOf(params.row, field2), numeric })
     };
     return grow ? (column2.flex = 1, column2) : (column2.width = field2 === "played" ? HISTORY_PLAYED_WIDTH : 88, column2);
   }
@@ -88889,22 +89162,23 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       disableColumnMenu: !0,
       align: "center",
       headerAlign: "center",
-      renderHeader: () => /* @__PURE__ */ (0, import_jsx_runtime240.jsx)("span", { className: "visually-hidden", children: playLabel }),
+      renderHeader: () => /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("span", { className: "visually-hidden", children: playLabel }),
       renderCell: (params) => playCell(params, handlers)
     }, ...(history2 ? HISTORY_COLUMN_FIELDS : TRACK_COLUMN_FIELDS).map(dataColumn)];
   }
-  var import_jsx_runtime240, HISTORY_PLAYED_WIDTH, TRACK_COLUMN_FIELDS, HISTORY_COLUMN_FIELDS, COLUMN_LABEL, NUMERIC, init_track_list_columns = __esm({
+  var import_jsx_runtime241, HISTORY_PLAYED_WIDTH, TRACK_COLUMN_FIELDS, HISTORY_COLUMN_FIELDS, COLUMN_LABEL, NUMERIC, init_track_list_columns = __esm({
     "src/lib/ui/track-list-columns.tsx"() {
       "use strict";
       init_format();
       init_i18n();
       init_player_strings();
       init_PlayButton();
+      init_PlayedTonightControls();
       init_unplayable_reason();
       init_prepped_mark();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime240 = __toESM(require_jsx_runtime(), 1), HISTORY_PLAYED_WIDTH = 136, TRACK_COLUMN_FIELDS = [
+      import_jsx_runtime241 = __toESM(require_jsx_runtime(), 1), HISTORY_PLAYED_WIDTH = 136, TRACK_COLUMN_FIELDS = [
         "name",
         "artist",
         "bpm",
@@ -89051,14 +89325,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return cue.label.trim() || t("markers.cue", { number });
   }
   function PlayerCuePads() {
-    let { cues: cues2, currentTime: currentTime2, seek: seek2 } = usePlayer(), [lastClicked, setLastClicked] = (0, import_react32.useState)(null), slots = slotsFromPlayerCues(cues2), lit = activePadIndex(currentTime2, slots, lastClicked);
-    return /* @__PURE__ */ (0, import_jsx_runtime241.jsx)("div", { className: "player-cue-pads", children: slots.map((cue, slot) => {
+    let { cues: cues2, currentTime: currentTime2, seek: seek2 } = usePlayer(), [lastClicked, setLastClicked] = (0, import_react34.useState)(null), slots = slotsFromPlayerCues(cues2), lit = activePadIndex(currentTime2, slots, lastClicked);
+    return /* @__PURE__ */ (0, import_jsx_runtime242.jsx)("div", { className: "player-cue-pads", children: slots.map((cue, slot) => {
       let number = slot + 1, color2 = slotColor(slot, cue?.color), style4 = color2 ? { background: color2 } : void 0, className = [
         "player-cue-pad",
         cue ? null : "player-cue-pad-empty",
         lit === slot ? "player-cue-pad-lit" : null
       ].filter(Boolean).join(" ");
-      return cue ? /* @__PURE__ */ (0, import_jsx_runtime241.jsx)(
+      return cue ? /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(
         "button",
         {
           type: "button",
@@ -89073,7 +89347,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: number
         },
         slot
-      ) : /* @__PURE__ */ (0, import_jsx_runtime241.jsx)(
+      ) : /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(
         "span",
         {
           className,
@@ -89086,16 +89360,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       );
     }) });
   }
-  var import_react32, import_jsx_runtime241, init_PlayerCuePads = __esm({
+  var import_react34, import_jsx_runtime242, init_PlayerCuePads = __esm({
     "src/components/PlayerCuePads.tsx"() {
       "use strict";
-      import_react32 = __toESM(require_react(), 1);
+      import_react34 = __toESM(require_react(), 1);
       init_PlayerContext();
       init_i18n();
       init_cue_view();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime241 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime242 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -89112,67 +89386,70 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     wave instanceof HTMLElement && wave.parentElement !== slot && slot.append(wave);
   }
   function PlayerBar() {
-    let player2 = usePlayer(), [innerWidth, setInnerWidth] = (0, import_react33.useState)(() => window.innerWidth), compact = innerWidth <= PLAYER_DECK_COMPACT_MAX, loaded = player2.trackId !== null, shownTitle = loaded ? player2.title || playerStrings.untitled : playerStrings.nothingPlaying, named2 = loaded ? player2.title || playerStrings.untitled : "";
-    (0, import_react33.useEffect)(() => {
+    let player2 = usePlayer(), [innerWidth, setInnerWidth] = (0, import_react35.useState)(() => window.innerWidth), compact = innerWidth <= PLAYER_DECK_COMPACT_MAX, loaded = player2.trackId !== null, shownTitle = loaded ? player2.title || playerStrings.untitled : playerStrings.nothingPlaying, named2 = loaded ? player2.title || playerStrings.untitled : "";
+    (0, import_react35.useEffect)(() => {
       let onResize = () => {
         setInnerWidth(window.innerWidth);
       };
       return window.addEventListener("resize", onResize), () => window.removeEventListener("resize", onResize);
-    }, []), (0, import_react33.useLayoutEffect)(() => {
+    }, []), (0, import_react35.useLayoutEffect)(() => {
       setPlayerWaveformCompact(compact);
     }, [compact]);
-    let playControl = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(PlayButton, { variant: "bar", name: named2 }), title2 = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(Typography_default, { className: "player-title", component: "p", noWrap: !0, title: shownTitle, children: shownTitle }), time = /* @__PURE__ */ (0, import_jsx_runtime242.jsxs)("span", { className: "player-time", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime242.jsx)("span", { className: "visually-hidden", children: playerStrings.elapsed }),
-      /* @__PURE__ */ (0, import_jsx_runtime242.jsx)("span", { children: formatPlayerTime(player2.currentTime) })
-    ] }), status4 = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(Typography_default, { className: "player-status", component: "p", role: "status", hidden: player2.error === "", title: player2.error, children: player2.error }), waveSlot = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)("div", { ref: attachWaveSlot, className: "player-wave-slot" }, WAVE_SLOT_KEY);
-    return compact ? /* @__PURE__ */ (0, import_jsx_runtime242.jsxs)("div", { className: "player-controls player-deck-compact", children: [
+    let playControl = /* @__PURE__ */ (0, import_jsx_runtime243.jsx)(PlayButton, { variant: "bar", name: named2 }), title2 = /* @__PURE__ */ (0, import_jsx_runtime243.jsx)(Typography_default, { className: "player-title", component: "p", noWrap: !0, title: shownTitle, children: shownTitle }), time = /* @__PURE__ */ (0, import_jsx_runtime243.jsxs)("span", { className: "player-time", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime243.jsx)("span", { className: "visually-hidden", children: playerStrings.elapsed }),
+      /* @__PURE__ */ (0, import_jsx_runtime243.jsx)("span", { children: formatPlayerTime(player2.currentTime) })
+    ] }), status4 = /* @__PURE__ */ (0, import_jsx_runtime243.jsx)(Typography_default, { className: "player-status", component: "p", role: "status", hidden: player2.error === "", title: player2.error, children: player2.error }), waveSlot = /* @__PURE__ */ (0, import_jsx_runtime243.jsx)("div", { ref: attachWaveSlot, className: "player-wave-slot" }, WAVE_SLOT_KEY);
+    return compact ? /* @__PURE__ */ (0, import_jsx_runtime243.jsxs)("div", { className: "player-controls player-deck-compact", children: [
       playControl,
       title2,
+      /* @__PURE__ */ (0, import_jsx_runtime243.jsx)(PlayedTonightControls, { trackId: player2.trackId, variant: "bar" }),
       waveSlot,
       time,
       status4
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime242.jsxs)("div", { className: "player-controls player-deck", children: [
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime243.jsxs)("div", { className: "player-controls player-deck", children: [
       waveSlot,
-      /* @__PURE__ */ (0, import_jsx_runtime242.jsxs)("div", { className: "player-deck-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(PlayerCuePads, {}, player2.trackId ?? "none"),
+      /* @__PURE__ */ (0, import_jsx_runtime243.jsxs)("div", { className: "player-deck-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime243.jsx)(PlayerCuePads, {}, player2.trackId ?? "none"),
         playControl,
         title2,
+        /* @__PURE__ */ (0, import_jsx_runtime243.jsx)(PlayedTonightControls, { trackId: player2.trackId, variant: "bar" }),
         time
       ] }),
       status4
     ] });
   }
-  var import_react33, import_jsx_runtime242, PLAYER_DECK_COMPACT_MAX, WAVE_SLOT_KEY, init_PlayerBar = __esm({
+  var import_react35, import_jsx_runtime243, PLAYER_DECK_COMPACT_MAX, WAVE_SLOT_KEY, init_PlayerBar = __esm({
     "src/components/PlayerBar.tsx"() {
       "use strict";
-      import_react33 = __toESM(require_react(), 1);
+      import_react35 = __toESM(require_react(), 1);
       init_Typography2();
       init_PlayerContext();
       init_player();
       init_player_strings();
       init_PlayButton();
+      init_PlayedTonightControls();
       init_PlayerCuePads();
-      import_jsx_runtime242 = __toESM(require_jsx_runtime(), 1), PLAYER_DECK_COMPACT_MAX = 980, WAVE_SLOT_KEY = "player-wave-slot";
+      import_jsx_runtime243 = __toESM(require_jsx_runtime(), 1), PLAYER_DECK_COMPACT_MAX = 980, WAVE_SLOT_KEY = "player-wave-slot";
     }
   });
 
   // node_modules/@mui/icons-material/Add.mjs
-  var import_jsx_runtime243, Add_default, init_Add = __esm({
+  var import_jsx_runtime244, Add_default, init_Add = __esm({
     "node_modules/@mui/icons-material/Add.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime243 = __toESM(require_jsx_runtime(), 1), Add_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime243.jsx)("path", {
+      import_jsx_runtime244 = __toESM(require_jsx_runtime(), 1), Add_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime244.jsx)("path", {
         d: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"
       }), "Add");
     }
   });
 
   // node_modules/@mui/icons-material/Remove.mjs
-  var import_jsx_runtime244, Remove_default, init_Remove = __esm({
+  var import_jsx_runtime245, Remove_default, init_Remove = __esm({
     "node_modules/@mui/icons-material/Remove.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime244 = __toESM(require_jsx_runtime(), 1), Remove_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime244.jsx)("path", {
+      import_jsx_runtime245 = __toESM(require_jsx_runtime(), 1), Remove_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime245.jsx)("path", {
         d: "M19 13H5v-2h14z"
       }), "Remove");
     }
@@ -89201,8 +89478,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     host,
     compact = !1
   }) {
-    let player2 = usePlayer(), wave = useWaveform(), override = useWaveformClockOverride(), clock = override ?? clockFromPlayer(player2), detailRef = (0, import_react34.useRef)(null), overviewCanvasRef = (0, import_react34.useRef)(null), overviewHitRef = (0, import_react34.useRef)(null);
-    return engine.setClock(clock), engine.setPublish(wave.publish), (0, import_react34.useLayoutEffect)(() => {
+    let player2 = usePlayer(), wave = useWaveform(), override = useWaveformClockOverride(), clock = override ?? clockFromPlayer(player2), detailRef = (0, import_react36.useRef)(null), overviewCanvasRef = (0, import_react36.useRef)(null), overviewHitRef = (0, import_react36.useRef)(null);
+    return engine.setClock(clock), engine.setPublish(wave.publish), (0, import_react36.useLayoutEffect)(() => {
       let detail2 = detailRef.current, overviewCanvas = overviewCanvasRef.current, overviewHit = overviewHitRef.current;
       if (!(!detail2 || !overviewCanvas || !overviewHit))
         return engine.attach({
@@ -89213,13 +89490,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }), () => {
           engine.detach();
         };
-    }, [engine, host]), (0, import_react34.useEffect)(() => {
+    }, [engine, host]), (0, import_react36.useEffect)(() => {
       override || engine.setTrack(player2.trackId);
-    }, [engine, override, player2.trackId]), /* @__PURE__ */ (0, import_jsx_runtime245.jsxs)(import_jsx_runtime245.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime245.jsxs)("div", { className: "player-wave-main", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime245.jsx)(WaveformDetail, { canvasRef: detailRef, phase: wave.phase, compact }),
-        /* @__PURE__ */ (0, import_jsx_runtime245.jsx)("p", { className: "waveform-note", hidden: wave.phase !== "unavailable", children: t("player.waveformUnavailable") }),
-        /* @__PURE__ */ (0, import_jsx_runtime245.jsx)(
+    }, [engine, override, player2.trackId]), /* @__PURE__ */ (0, import_jsx_runtime246.jsxs)(import_jsx_runtime246.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime246.jsxs)("div", { className: "player-wave-main", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime246.jsx)(WaveformDetail, { canvasRef: detailRef, phase: wave.phase, compact }),
+        /* @__PURE__ */ (0, import_jsx_runtime246.jsx)("p", { className: "waveform-note", hidden: wave.phase !== "unavailable", children: t("player.waveformUnavailable") }),
+        /* @__PURE__ */ (0, import_jsx_runtime246.jsx)(
           WaveformOverview,
           {
             canvasRef: overviewCanvasRef,
@@ -89230,7 +89507,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      compact ? null : /* @__PURE__ */ (0, import_jsx_runtime245.jsx)(
+      compact ? null : /* @__PURE__ */ (0, import_jsx_runtime246.jsx)(
         WaveformZoom,
         {
           canZoomIn: wave.canZoomIn,
@@ -89247,9 +89524,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     phase: phase2,
     compact = !1
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime245.jsxs)("div", { className: "waveform-detail-wrap", hidden: compact || phase2 === "unavailable", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime245.jsx)("canvas", { className: "waveform-detail", ref: canvasRef, "aria-hidden": "true" }),
-      /* @__PURE__ */ (0, import_jsx_runtime245.jsx)("p", { className: "waveform-reading", hidden: phase2 !== "reading", children: playerStrings.waveformReading })
+    return /* @__PURE__ */ (0, import_jsx_runtime246.jsxs)("div", { className: "waveform-detail-wrap", hidden: compact || phase2 === "unavailable", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime246.jsx)("canvas", { className: "waveform-detail", ref: canvasRef, "aria-hidden": "true" }),
+      /* @__PURE__ */ (0, import_jsx_runtime246.jsx)("p", { className: "waveform-reading", hidden: phase2 !== "reading", children: playerStrings.waveformReading })
     ] });
   }
   function WaveformOverview({
@@ -89259,7 +89536,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     source: source2,
     pps
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime245.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime246.jsx)(
       "div",
       {
         ref: (element) => {
@@ -89273,7 +89550,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         "aria-orientation": "horizontal",
         "data-pps": String(pps),
         "data-waveform-overview": source2 || void 0,
-        children: /* @__PURE__ */ (0, import_jsx_runtime245.jsx)("canvas", { ref: canvasRef, "aria-hidden": "true" })
+        children: /* @__PURE__ */ (0, import_jsx_runtime246.jsx)("canvas", { ref: canvasRef, "aria-hidden": "true" })
       }
     );
   }
@@ -89284,8 +89561,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onZoomIn,
     onZoomOut
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime245.jsxs)("div", { className: "waveform-zoom", "data-pps": String(pps), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime245.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime246.jsxs)("div", { className: "waveform-zoom", "data-pps": String(pps), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime246.jsx)(
         IconButton_default,
         {
           type: "button",
@@ -89296,10 +89573,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           disabled: !canZoomIn,
           "aria-label": playerStrings.zoomIn,
           onClick: onZoomIn,
-          children: /* @__PURE__ */ (0, import_jsx_runtime245.jsx)(Add_default, {})
+          children: /* @__PURE__ */ (0, import_jsx_runtime246.jsx)(Add_default, {})
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime245.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime246.jsx)(
         IconButton_default,
         {
           type: "button",
@@ -89310,15 +89587,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           disabled: !canZoomOut,
           "aria-label": playerStrings.zoomOut,
           onClick: onZoomOut,
-          children: /* @__PURE__ */ (0, import_jsx_runtime245.jsx)(Remove_default, {})
+          children: /* @__PURE__ */ (0, import_jsx_runtime246.jsx)(Remove_default, {})
         }
       )
     ] });
   }
-  var import_react34, import_jsx_runtime245, init_WaveformPanel = __esm({
+  var import_react36, import_jsx_runtime246, init_WaveformPanel = __esm({
     "src/components/WaveformPanel.tsx"() {
       "use strict";
-      import_react34 = __toESM(require_react(), 1);
+      import_react36 = __toESM(require_react(), 1);
       init_IconButton2();
       init_Add();
       init_Remove();
@@ -89328,7 +89605,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_player_strings();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime245 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime246 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -89336,7 +89613,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function mountWaveform(host, hooks2, compact = !1) {
     let engine = new WaveformEngine(compact);
     host.classList.add("player-wave"), host.classList.toggle("player-wave-compact", compact), host.hidden = !0, hooks2 && engine.setClock(hooks2);
-    let panel = (0, import_react35.createElement)(WaveformPanel, { engine, host, compact }), tree = hooks2 ? (0, import_react35.createElement)(WaveformClockProvider, { clock: hooks2, children: panel }) : panel, root = mountIsland(host, tree);
+    let panel = (0, import_react37.createElement)(WaveformPanel, { engine, host, compact }), tree = hooks2 ? (0, import_react37.createElement)(WaveformClockProvider, { clock: hooks2, children: panel }) : panel, root = mountIsland(host, tree);
     return engine.bindRoot(root), engine;
   }
   function waveformUrl(id, overview) {
@@ -89349,10 +89626,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let dpr = typeof window < "u" && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1, width2 = Math.max(1, Math.round(cssWidth * dpr)), height2 = Math.max(1, Math.round(cssHeight * dpr));
     return (canvas.width !== width2 || canvas.height !== height2) && (canvas.width = width2, canvas.height = height2), { width: width2, height: height2, dpr };
   }
-  var import_react35, emptyMarkers, idleClock, WaveformEngine, init_waveform_view = __esm({
+  var import_react37, emptyMarkers, idleClock, WaveformEngine, init_waveform_view = __esm({
     "src/lib/player/waveform-view.ts"() {
       "use strict";
-      import_react35 = __toESM(require_react(), 1);
+      import_react37 = __toESM(require_react(), 1);
       init_mount();
       init_WaveformPanel();
       init_WaveformContext();
@@ -89755,7 +90032,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         let row = state.byId.get(nextId);
         title = row?.name || row?.title || playerStrings.untitled, artist = row?.artist ?? "", trackId = nextId, currentTime = 0, duration2 = 0, element.src = trackUrl(nextId), element.currentTime = 0, waveform?.setTrack(nextId), loadCues(nextId);
       }
-      error = "", playing = !0, emit7();
+      error = "", playing = !0, emit8();
       let pending2 = element.play();
       pending2 && typeof pending2.then == "function" && pending2.catch(() => {
         trackId === nextId && noteFailure(nextId);
@@ -89768,7 +90045,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     trackId === nextId && playing ? pause() : play(nextId);
   }
   function pause() {
-    trackId !== null && (playing = !1, ensureMedia().pause(), emit7());
+    trackId !== null && (playing = !1, ensureMedia().pause(), emit8());
   }
   function togglePlayPause() {
     if (trackId === null) {
@@ -89787,7 +90064,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function seek(seconds) {
     if (!Number.isFinite(seconds) || trackId === null) return;
     let element = ensureMedia(), next3 = seconds < 0 ? 0 : seconds, limit = element.duration;
-    Number.isFinite(limit) && limit > 0 && next3 > limit && (next3 = limit), element.currentTime = next3, currentTime = next3, emit7();
+    Number.isFinite(limit) && limit > 0 && next3 > limit && (next3 = limit), element.currentTime = next3, currentTime = next3, emit8();
   }
   function seekBy(deltaSeconds) {
     Number.isFinite(deltaSeconds) && seek(currentTime + deltaSeconds);
@@ -89823,22 +90100,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return canMove(delta);
   }
   function setVolume(next3) {
-    Number.isFinite(next3) && (volume = Math.min(1, Math.max(0, next3)), media && (media.volume = volume), emit7());
+    Number.isFinite(next3) && (volume = Math.min(1, Math.max(0, next3)), media && (media.volume = volume), emit8());
   }
   function subscribe(listener) {
-    return listeners11.add(listener), () => {
-      listeners11.delete(listener);
+    return listeners12.add(listener), () => {
+      listeners12.delete(listener);
     };
   }
   function mountPlayer(host) {
-    barRoot?.unmount(), barRoot = null, waveform?.destroy(), waveform = null, waveHost = null, resetPlayback(), emit7();
+    barRoot?.unmount(), barRoot = null, waveform?.destroy(), waveform = null, waveHost = null, resetPlayback(), emit8();
     let root = host === void 0 ? document.getElementById("player-bar") : host;
     if (!root) return;
     root.classList.add("player-bar"), root.setAttribute("role", "region"), root.setAttribute("aria-label", playerStrings.region);
     let element = ensureMedia();
     root.replaceChildren(), element instanceof Node && root.append(element);
     let controls = document.createElement("div");
-    root.append(controls), barRoot = mountIsland(controls, (0, import_react36.createElement)(PlayerBar));
+    root.append(controls), barRoot = mountIsland(controls, (0, import_react38.createElement)(PlayerBar));
     let compact = controls.querySelector(".player-deck-compact") !== null;
     waveHost = document.createElement("div"), waveform = mountWaveform(waveHost, void 0, compact);
     let slot = controls.querySelector(".player-wave-slot");
@@ -89851,7 +90128,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function repaintPlayer() {
     let root = document.getElementById("player-bar");
-    root && root.setAttribute("aria-label", playerStrings.region), waveform?.relabel(), emit7();
+    root && root.setAttribute("aria-label", playerStrings.region), waveform?.relabel(), emit8();
   }
   function resetPlayback() {
     cueToken += 1, trackId = null, title = "", artist = "", playing = !1, currentTime = 0, duration2 = 0, error = "", cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] };
@@ -89863,15 +90140,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function wire(element) {
     wired.has(element) || (wired.add(element), element.addEventListener("play", () => {
-      playing = !0, emit7();
+      playing = !0, emit8();
     }), element.addEventListener("pause", () => {
-      ignoreMediaPause || (playing = !1, emit7());
+      ignoreMediaPause || (playing = !1, emit8());
     }), element.addEventListener("ended", () => {
-      currentTime = Number.isFinite(element.currentTime) ? element.currentTime : currentTime, moveBy(1) || (playing = !1, emit7());
+      currentTime = Number.isFinite(element.currentTime) ? element.currentTime : currentTime, moveBy(1) || (playing = !1, emit8());
     }), element.addEventListener("timeupdate", () => {
-      currentTime = element.currentTime, Number.isFinite(element.duration) && (duration2 = element.duration), emit7();
+      currentTime = element.currentTime, Number.isFinite(element.duration) && (duration2 = element.duration), emit8();
     }), element.addEventListener("durationchange", () => {
-      duration2 = Number.isFinite(element.duration) ? element.duration : 0, emit7();
+      duration2 = Number.isFinite(element.duration) ? element.duration : 0, emit8();
     }), element.addEventListener("error", () => {
       trackId !== null && noteFailure(trackId);
     }));
@@ -89907,10 +90184,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let token7 = ++cueToken;
     cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), readCues(id).then(
       (found) => {
-        token7 !== cueToken || trackId !== id || (cues = found.cues, waveMarks = found, waveform?.setMarkers(id, found), emit7());
+        token7 !== cueToken || trackId !== id || (cues = found.cues, waveMarks = found, waveform?.setMarkers(id, found), emit8());
       },
       () => {
-        token7 !== cueToken || trackId !== id || (cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), emit7());
+        token7 !== cueToken || trackId !== id || (cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), emit8());
       }
     );
   }
@@ -89930,7 +90207,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function noteFailure(forId) {
     playing = !1, classifyStatus(forId).then((message) => {
-      trackId === forId && (playing = !1, error = message, emit7());
+      trackId === forId && (playing = !1, error = message, emit8());
     });
   }
   async function classifyStatus(forId) {
@@ -89942,9 +90219,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       return playerStrings.cannotPlay;
     }
   }
-  function emit7() {
-    let snapshot4 = getPlayerState();
-    for (let listener of [...listeners11]) listener(snapshot4);
+  function emit8() {
+    let snapshot5 = getPlayerState();
+    for (let listener of [...listeners12]) listener(snapshot5);
     waveform?.sync();
   }
   function canMove(delta) {
@@ -89953,18 +90230,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let index = anchorIndex(rows);
     return index < 0 ? !0 : !!rows[index + delta];
   }
-  var import_react36, SEEK_STEP_SECONDS, SEEK_STEP_LARGE_SECONDS, listeners11, wired, media, trackId, title, artist, playing, currentTime, duration2, volume, error, ignoreMediaPause, cueToken, cues, barRoot, waveform, waveHost, waveMarks, playerControls, init_player = __esm({
+  var import_react38, SEEK_STEP_SECONDS, SEEK_STEP_LARGE_SECONDS, listeners12, wired, media, trackId, title, artist, playing, currentTime, duration2, volume, error, ignoreMediaPause, cueToken, cues, barRoot, waveform, waveHost, waveMarks, playerControls, init_player = __esm({
     "src/lib/player/player.ts"() {
       "use strict";
       init_cue_view();
-      import_react36 = __toESM(require_react(), 1);
+      import_react38 = __toESM(require_react(), 1);
       init_mount();
       init_PlayerBar();
       init_player_strings();
       init_state();
       init_waveform();
       init_waveform_view();
-      SEEK_STEP_SECONDS = 5, SEEK_STEP_LARGE_SECONDS = 30, listeners11 = /* @__PURE__ */ new Set(), wired = /* @__PURE__ */ new WeakSet(), media = null, trackId = null, title = "", artist = "", playing = !1, currentTime = 0, duration2 = 0, volume = 1, error = "", ignoreMediaPause = !1, cueToken = 0, cues = [], barRoot = null, waveform = null, waveHost = null, waveMarks = { cues: [], loops: [], beatgrid: [] };
+      SEEK_STEP_SECONDS = 5, SEEK_STEP_LARGE_SECONDS = 30, listeners12 = /* @__PURE__ */ new Set(), wired = /* @__PURE__ */ new WeakSet(), media = null, trackId = null, title = "", artist = "", playing = !1, currentTime = 0, duration2 = 0, volume = 1, error = "", ignoreMediaPause = !1, cueToken = 0, cues = [], barRoot = null, waveform = null, waveHost = null, waveMarks = { cues: [], loops: [], beatgrid: [] };
       playerControls = {
         togglePlayPause,
         seekBy,
@@ -90013,17 +90290,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     detail = next3, emitTrackList();
   }
   function emitTrackList() {
-    for (let listener of listeners12) listener();
+    for (let listener of listeners13) listener();
   }
   function selectAllVisibleTracks() {
     document.dispatchEvent(new Event(SELECT_ALL_EVENT));
   }
   function subscribeTrackList(listener) {
-    return listeners12.add(listener), () => {
-      listeners12.delete(listener);
+    return listeners13.add(listener), () => {
+      listeners13.delete(listener);
     };
   }
-  var listeners12, detail, actions2, SELECT_ALL_EVENT, init_track_list_store = __esm({
+  var listeners13, detail, actions2, SELECT_ALL_EVENT, init_track_list_store = __esm({
     "src/lib/ui/track-list-store.ts"() {
       "use strict";
       init_format();
@@ -90031,7 +90308,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_player();
       init_state();
       init_bridge();
-      listeners12 = /* @__PURE__ */ new Set(), detail = { kind: "none" }, actions2 = {
+      listeners13 = /* @__PURE__ */ new Set(), detail = { kind: "none" }, actions2 = {
         selectTrack(id) {
           bridge.selectTrack(id);
         },
@@ -90069,18 +90346,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     value,
     children
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime246.jsx)(TrackListContext, { value, children });
+    return /* @__PURE__ */ (0, import_jsx_runtime247.jsx)(TrackListContext, { value, children });
   }
   function useTrackList() {
-    let value = (0, import_react37.useContext)(TrackListContext);
+    let value = (0, import_react39.useContext)(TrackListContext);
     if (value === null)
       throw new Error("useTrackList must be used within TrackListProvider");
     return value;
   }
-  var import_react37, import_jsx_runtime246, TrackListContext, init_TrackListContext = __esm({
+  var import_react39, import_jsx_runtime247, TrackListContext, init_TrackListContext = __esm({
     "src/containers/TrackListContext.tsx"() {
       "use strict";
-      import_react37 = __toESM(require_react(), 1), import_jsx_runtime246 = __toESM(require_jsx_runtime(), 1), TrackListContext = (0, import_react37.createContext)(null);
+      import_react39 = __toESM(require_react(), 1), import_jsx_runtime247 = __toESM(require_jsx_runtime(), 1), TrackListContext = (0, import_react39.createContext)(null);
     }
   });
 
@@ -90128,12 +90405,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return EDIT_FIELDS.includes(value) ? value : "genre";
   }
   function FieldEditorBar({ selectedIds }) {
-    let list = useTrackList(), [field2, setField] = (0, import_react38.useState)("genre"), [value, setValue] = (0, import_react38.useState)(""), [plan, setPlan] = (0, import_react38.useState)(null), [previewed, setPreviewed] = (0, import_react38.useState)(null), [busy10, setBusy2] = (0, import_react38.useState)(!1), [status4, setStatus] = (0, import_react38.useState)(""), [writeFiles, setWriteFiles] = (0, import_react38.useState)(!1), idsKey = selectedIds.join(",");
-    (0, import_react38.useEffect)(() => {
+    let list = useTrackList(), [field2, setField] = (0, import_react40.useState)("genre"), [value, setValue] = (0, import_react40.useState)(""), [plan, setPlan] = (0, import_react40.useState)(null), [previewed, setPreviewed] = (0, import_react40.useState)(null), [busy10, setBusy2] = (0, import_react40.useState)(!1), [status4, setStatus] = (0, import_react40.useState)(""), [writeFiles, setWriteFiles] = (0, import_react40.useState)(!1), idsKey = selectedIds.join(",");
+    (0, import_react40.useEffect)(() => {
       let count = idsKey === "" ? 0 : idsKey.split(",").filter(Boolean).length;
       setPlan(null), setPreviewed(null), setBusy2(!1), setStatus(fieldEditShows(count) ? fieldEditSelectedText(count) : "");
     }, [idsKey]);
-    let current4 = (0, import_react38.useMemo)(
+    let current4 = (0, import_react40.useMemo)(
       () => ({ ids: [...selectedIds], field: field2, value, files: writeFiles }),
       [selectedIds, field2, value, writeFiles]
     ), applyReady = fieldEditApplyReady(plan, previewed, current4, list.writable, busy10);
@@ -90173,11 +90450,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime247.jsxs)("div", { id: "field-edit", className: "field-edit", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime247.jsx)("p", { id: "field-edit-count", children: fieldEditSelectedText(selectedIds.length) }),
-      /* @__PURE__ */ (0, import_jsx_runtime247.jsxs)("label", { className: "field-edit-field", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime248.jsxs)("div", { id: "field-edit", className: "field-edit", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime248.jsx)("p", { id: "field-edit-count", children: fieldEditSelectedText(selectedIds.length) }),
+      /* @__PURE__ */ (0, import_jsx_runtime248.jsxs)("label", { className: "field-edit-field", children: [
         t("tags.field"),
-        /* @__PURE__ */ (0, import_jsx_runtime247.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime248.jsx)(
           "select",
           {
             id: "field-edit-field",
@@ -90185,13 +90462,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             disabled: busy10,
             ref: tooltipRef2(tips.fieldEditField),
             onChange: (event) => setField(asEditField(event.currentTarget.value)),
-            children: EDIT_FIELDS.map((name) => /* @__PURE__ */ (0, import_jsx_runtime247.jsx)("option", { value: name, children: fieldEditLabel(name) }, name))
+            children: EDIT_FIELDS.map((name) => /* @__PURE__ */ (0, import_jsx_runtime248.jsx)("option", { value: name, children: fieldEditLabel(name) }, name))
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime247.jsxs)("label", { className: "field-edit-value", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime248.jsxs)("label", { className: "field-edit-value", children: [
         t("fieldEdit.value"),
-        /* @__PURE__ */ (0, import_jsx_runtime247.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime248.jsx)(
           "input",
           {
             id: "field-edit-value",
@@ -90204,8 +90481,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime247.jsxs)("label", { className: "field-edit-write-files", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime247.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime248.jsxs)("label", { className: "field-edit-write-files", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime248.jsx)(
           "input",
           {
             id: "field-edit-write-files",
@@ -90218,7 +90495,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         ),
         t("fieldEdit.writeFiles")
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime247.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime248.jsx)(
         Button_default,
         {
           id: "field-edit-preview",
@@ -90234,7 +90511,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("tags.preview")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime247.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime248.jsx)(
         Button_default,
         {
           id: "field-edit-apply",
@@ -90250,13 +90527,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("tags.apply")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime247.jsx)("p", { id: "field-edit-status", className: "field-edit-status", "aria-live": "polite", children: status4 })
+      /* @__PURE__ */ (0, import_jsx_runtime248.jsx)("p", { id: "field-edit-status", className: "field-edit-status", "aria-live": "polite", children: status4 })
     ] });
   }
-  var import_react38, import_jsx_runtime247, BUTTON_SX, init_FieldEditorBar = __esm({
+  var import_react40, import_jsx_runtime248, BUTTON_SX, init_FieldEditorBar = __esm({
     "src/components/FieldEditorBar.tsx"() {
       "use strict";
-      import_react38 = __toESM(require_react(), 1);
+      import_react40 = __toESM(require_react(), 1);
       init_Button2();
       init_api();
       init_field_edit();
@@ -90265,14 +90542,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_strings();
       init_TrackListContext();
       init_tooltip_ref();
-      import_jsx_runtime247 = __toESM(require_jsx_runtime(), 1), BUTTON_SX = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime248 = __toESM(require_jsx_runtime(), 1), BUTTON_SX = { textTransform: "none", minHeight: 44 };
     }
   });
 
   // src/components/TrackListWindow.tsx
   function EmptyList() {
     let empty = useTrackList().duplicatesPending ? t("list.readingDuplicates") : t("list.noMatches");
-    return /* @__PURE__ */ (0, import_jsx_runtime248.jsx)("p", { className: "empty-list", children: empty });
+    return /* @__PURE__ */ (0, import_jsx_runtime249.jsx)("p", { className: "empty-list", children: empty });
   }
   function gridLocaleText(locale) {
     return (locale.startsWith("es") ? esES : enUS).components.MuiDataGrid.defaultProps.localeText;
@@ -90339,22 +90616,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function TrackListWindow({ pane, onFocusList }) {
     ensureGridDom();
-    let list = useTrackList(), hostRef = (0, import_react39.useRef)(null), [height2, setHeight] = (0, import_react39.useState)(() => 600), view2 = pane === "b" ? list.viewB : list.view, history2 = list.mode === "history", cratesMode = list.mode === "crates", [selectedIds, setSelectedIds] = (0, import_react39.useState)(
+    let list = useTrackList(), hostRef = (0, import_react41.useRef)(null), [height2, setHeight] = (0, import_react41.useState)(() => 600), view2 = pane === "b" ? list.viewB : list.view, history2 = list.mode === "history", cratesMode = list.mode === "crates", [selectedIds, setSelectedIds] = (0, import_react41.useState)(
       () => list.selectedId == null ? [] : [list.selectedId]
-    ), columns = (0, import_react39.useMemo)(
+    ), columns = (0, import_react41.useMemo)(
       () => trackListColumns(history2, {
         selectTrack: list.selectTrack,
         onFocusList
       }),
       [history2, list.selectTrack, list.locale, onFocusList]
-    ), sortModel = (0, import_react39.useMemo)(() => list.sort ? [{ field: list.sort, sort: list.sortDir < 0 ? "desc" : "asc" }] : [], [list.sort, list.sortDir]), rowSelectionModel = (0, import_react39.useMemo)(() => cratesMode ? { type: "include", ids: new Set(selectedIds) } : {
+    ), sortModel = (0, import_react41.useMemo)(() => list.sort ? [{ field: list.sort, sort: list.sortDir < 0 ? "desc" : "asc" }] : [], [list.sort, list.sortDir]), rowSelectionModel = (0, import_react41.useMemo)(() => cratesMode ? { type: "include", ids: new Set(selectedIds) } : {
       type: "include",
       ids: list.selectedId == null ? /* @__PURE__ */ new Set() : /* @__PURE__ */ new Set([list.selectedId])
-    }, [cratesMode, list.selectedId, selectedIds]), localeText = (0, import_react39.useMemo)(() => gridLocaleText(list.locale), [list.locale]), [page, setPage] = (0, import_react39.useState)(0), maxPage = Math.max(0, Math.ceil(view2.length / GRID_PAGE_SIZE) - 1), paginationModel = (0, import_react39.useMemo)(
+    }, [cratesMode, list.selectedId, selectedIds]), localeText = (0, import_react41.useMemo)(() => gridLocaleText(list.locale), [list.locale]), [page, setPage] = (0, import_react41.useState)(0), maxPage = Math.max(0, Math.ceil(view2.length / GRID_PAGE_SIZE) - 1), paginationModel = (0, import_react41.useMemo)(
       () => ({ page: Math.min(page, maxPage), pageSize: GRID_PAGE_SIZE }),
       [page, maxPage]
     ), hideFooter = view2.length <= GRID_PAGE_SIZE;
-    (0, import_react39.useEffect)(() => {
+    (0, import_react41.useEffect)(() => {
       if (cratesMode) {
         if (list.selectedId == null) {
           setSelectedIds([]);
@@ -90362,27 +90639,27 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
         setSelectedIds((prev2) => prev2.includes(list.selectedId) ? prev2 : [list.selectedId]);
       }
-    }, [cratesMode, list.selectedId]), (0, import_react39.useEffect)(() => {
+    }, [cratesMode, list.selectedId]), (0, import_react41.useEffect)(() => {
       function onSelectAll() {
         cratesMode && setSelectedIds(view2.filter((row) => !row.entry).map((row) => row.id));
       }
       return document.addEventListener(SELECT_ALL_EVENT, onSelectAll), () => document.removeEventListener(SELECT_ALL_EVENT, onSelectAll);
-    }, [cratesMode, view2]), (0, import_react39.useLayoutEffect)(() => {
+    }, [cratesMode, view2]), (0, import_react41.useLayoutEffect)(() => {
       setPage(0);
-    }, [history2, list.mode, list.sort, list.sortDir, view2.length]), (0, import_react39.useLayoutEffect)(() => {
+    }, [history2, list.mode, list.sort, list.sortDir, view2.length]), (0, import_react41.useLayoutEffect)(() => {
       let parent = hostRef.current?.parentElement ?? null, measure = () => {
         setHeight(paneHeight(parent));
       };
       if (measure(), typeof ResizeObserver != "function" || !parent) return;
       let observer = new ResizeObserver(measure);
       return observer.observe(parent), () => observer.disconnect();
-    }, []), (0, import_react39.useLayoutEffect)(() => {
+    }, []), (0, import_react41.useLayoutEffect)(() => {
       let node2 = hostRef.current;
       if (!node2) return;
       attachGridTooltips(node2);
       let observer = new MutationObserver(() => attachGridTooltips(node2));
       return observer.observe(node2, { subtree: !0, childList: !0 }), () => observer.disconnect();
-    }, [columns, view2, list.locale, height2]), (0, import_react39.useEffect)(() => {
+    }, [columns, view2, list.locale, height2]), (0, import_react41.useEffect)(() => {
       let node2 = hostRef.current;
       node2 && attachGridTooltips(node2);
     }, [columns, view2, list.locale, height2]);
@@ -90420,9 +90697,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       setPage(model.page);
     }
     let gridHeight = cratesMode && fieldEditShows(selectedIds.length) ? Math.max(120, height2 - 56) : height2;
-    return /* @__PURE__ */ (0, import_jsx_runtime248.jsxs)("div", { ref: hostRef, className: "track-grid", style: { height: height2, width: "100%" }, children: [
-      cratesMode ? /* @__PURE__ */ (0, import_jsx_runtime248.jsx)(FieldEditorBar, { selectedIds }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime248.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime249.jsxs)("div", { ref: hostRef, className: "track-grid", style: { height: height2, width: "100%" }, children: [
+      cratesMode ? /* @__PURE__ */ (0, import_jsx_runtime249.jsx)(FieldEditorBar, { selectedIds }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime249.jsx)(
         DataGrid2,
         {
           rows: [...view2],
@@ -90467,10 +90744,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       )
     ] });
   }
-  var import_react39, import_jsx_runtime248, GRID_PAGE_SIZE, init_TrackListWindow = __esm({
+  var import_react41, import_jsx_runtime249, GRID_PAGE_SIZE, init_TrackListWindow = __esm({
     "src/components/TrackListWindow.tsx"() {
       "use strict";
-      import_react39 = __toESM(require_react(), 1);
+      import_react41 = __toESM(require_react(), 1);
       init_x_data_grid();
       init_locales();
       init_field_edit_view();
@@ -90483,7 +90760,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_track_list_store();
       init_TrackListContext();
       init_FieldEditorBar();
-      import_jsx_runtime248 = __toESM(require_jsx_runtime(), 1), GRID_PAGE_SIZE = 100;
+      import_jsx_runtime249 = __toESM(require_jsx_runtime(), 1), GRID_PAGE_SIZE = 100;
     }
   });
 
@@ -90497,19 +90774,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     getRowId
   }) {
     ensureGridDom();
-    let hostRef = (0, import_react40.useRef)(null), locale = getLocale(), localeText = (0, import_react40.useMemo)(() => gridLocaleText2(locale), [locale]), [page, setPage] = (0, import_react40.useState)(0), maxPage = Math.max(0, Math.ceil(rows.length / GRID_PAGE_SIZE) - 1), paginationModel = (0, import_react40.useMemo)(
+    let hostRef = (0, import_react42.useRef)(null), locale = getLocale(), localeText = (0, import_react42.useMemo)(() => gridLocaleText2(locale), [locale]), [page, setPage] = (0, import_react42.useState)(0), maxPage = Math.max(0, Math.ceil(rows.length / GRID_PAGE_SIZE) - 1), paginationModel = (0, import_react42.useMemo)(
       () => ({ page: Math.min(page, maxPage), pageSize: GRID_PAGE_SIZE }),
       [page, maxPage]
     ), hideFooter = rows.length <= GRID_PAGE_SIZE, height2 = Math.max(180, Math.min(36 * (rows.length + 2) + (hideFooter ? 0 : 52), 400));
-    return (0, import_react40.useLayoutEffect)(() => {
+    return (0, import_react42.useLayoutEffect)(() => {
       setPage(0);
-    }, [rows.length]), (0, import_react40.useLayoutEffect)(() => {
+    }, [rows.length]), (0, import_react42.useLayoutEffect)(() => {
       let node2 = hostRef.current;
       if (!node2) return;
       attachGridTooltips(node2);
       let observer = new MutationObserver(() => attachGridTooltips(node2));
       return observer.observe(node2, { subtree: !0, childList: !0 }), () => observer.disconnect();
-    }, [columns, rows, locale, height2]), /* @__PURE__ */ (0, import_jsx_runtime249.jsx)("div", { ref: hostRef, className: "report-grid", style: { height: height2, width: "100%" }, children: /* @__PURE__ */ (0, import_jsx_runtime249.jsx)(
+    }, [columns, rows, locale, height2]), /* @__PURE__ */ (0, import_jsx_runtime250.jsx)("div", { ref: hostRef, className: "report-grid", style: { height: height2, width: "100%" }, children: /* @__PURE__ */ (0, import_jsx_runtime250.jsx)(
       DataGrid2,
       {
         rows: [...rows],
@@ -90544,17 +90821,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       locale
     ) });
   }
-  var import_react40, import_jsx_runtime249, init_ReportGrid = __esm({
+  var import_react42, import_jsx_runtime250, init_ReportGrid = __esm({
     "src/components/ReportGrid.tsx"() {
       "use strict";
-      import_react40 = __toESM(require_react(), 1);
+      import_react42 = __toESM(require_react(), 1);
       init_x_data_grid();
       init_locales();
       init_i18n();
       init_state();
       init_grid_dom_stubs();
       init_TrackListWindow();
-      import_jsx_runtime249 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime250 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -90623,31 +90900,31 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let { drift } = useGig(), payload = drift.report, rows = payload ? driftViewRows(payload.flags || []) : [], columns = driftColumns();
     if (!payload) return null;
     let flags = payload.flags || [];
-    return /* @__PURE__ */ (0, import_jsx_runtime250.jsxs)(import_jsx_runtime250.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime250.jsx)("p", { className: "gig-note", children: flags.length ? t("drift.summary", { checked: payload.checked, count: flags.length }) : t("drift.summaryClear", { checked: payload.checked }) }),
-      payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime250.jsx)("p", { className: "gig-note", children: t("drift.notFound", { count: payload.not_found }) }) : null,
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime250.jsx)("p", { className: "gig-note", children: t("drift.unreadableFiles", { count: payload.unreadable }) }) : null,
-      payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime250.jsx)("p", { className: "gig-note", children: t("drift.unchecked", { count: payload.unchecked }) }) : null,
-      payload.too_quiet ? /* @__PURE__ */ (0, import_jsx_runtime250.jsx)("p", { className: "gig-note", children: t("drift.tooQuiet", { count: payload.too_quiet }) }) : null,
-      payload.mapped ? /* @__PURE__ */ (0, import_jsx_runtime250.jsx)("p", { className: "gig-note", children: t("drift.mapped", { count: payload.mapped }) }) : null,
-      flags.length ? /* @__PURE__ */ (0, import_jsx_runtime250.jsx)(ReportGrid, { rows, columns, getRowId: (row) => row.id }) : /* @__PURE__ */ (0, import_jsx_runtime250.jsx)("p", { className: "gig-note", children: t("drift.empty") })
+    return /* @__PURE__ */ (0, import_jsx_runtime251.jsxs)(import_jsx_runtime251.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: flags.length ? t("drift.summary", { checked: payload.checked, count: flags.length }) : t("drift.summaryClear", { checked: payload.checked }) }),
+      payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("drift.notFound", { count: payload.not_found }) }) : null,
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("drift.unreadableFiles", { count: payload.unreadable }) }) : null,
+      payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("drift.unchecked", { count: payload.unchecked }) }) : null,
+      payload.too_quiet ? /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("drift.tooQuiet", { count: payload.too_quiet }) }) : null,
+      payload.mapped ? /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("drift.mapped", { count: payload.mapped }) }) : null,
+      flags.length ? /* @__PURE__ */ (0, import_jsx_runtime251.jsx)(ReportGrid, { rows, columns, getRowId: (row) => row.id }) : /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("drift.empty") })
     ] });
   }
-  var import_jsx_runtime250, init_DriftReport = __esm({
+  var import_jsx_runtime251, init_DriftReport = __esm({
     "src/pages/DriftReport.tsx"() {
       "use strict";
       init_i18n();
       init_GigContext();
       init_ReportGrid();
       init_drift_view();
-      import_jsx_runtime250 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime251 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/lib/gig/drift.ts
-  function emit8() {
-    let snapshot4 = getDriftSnapshot();
-    for (let listener of listeners13) listener(snapshot4);
+  function emit9() {
+    let snapshot5 = getDriftSnapshot();
+    for (let listener of listeners14) listener(snapshot5);
   }
   function beginBusy2() {
     let button = el("drift-refresh");
@@ -90667,22 +90944,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return { report: latest2, scope: driftScopeLabel() };
   }
   function subscribeDrift(listener) {
-    return listeners13.add(listener), () => {
-      listeners13.delete(listener);
+    return listeners14.add(listener), () => {
+      listeners14.delete(listener);
     };
   }
   function wireDrift() {
     let panel = el("drift-panel");
     panel.dataset.driftWired !== "true" && (panel.dataset.driftWired = "true", el("drift-refresh").addEventListener("click", () => {
       loadDrift();
-    }), islandRoot3 = mountIsland(el("drift-report"), (0, import_react41.createElement)(DriftReport)));
+    }), islandRoot3 = mountIsland(el("drift-report"), (0, import_react43.createElement)(DriftReport)));
   }
   async function loadDrift() {
     let token7 = ++state.driftToken;
     beginBusy2();
     let settle = "none";
     if (state.activeCrate === "all") {
-      failStatus2(t("error.tempo_needs_crate")), endBusy2(), updateScope2(), emit8(), el("drift-refresh").focus();
+      failStatus2(t("error.tempo_needs_crate")), endBusy2(), updateScope2(), emit9(), el("drift-refresh").focus();
       return;
     }
     let crate = String(state.activeCrate);
@@ -90697,7 +90974,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         failStatus2(serverMessage(payload, t("drift.unreadable"))), settle = "retry";
         return;
       }
-      latest2 = payload, el("drift-status").textContent = "", updateScope2(), emit8(), settle = "report";
+      latest2 = payload, el("drift-status").textContent = "", updateScope2(), emit9(), settle = "report";
     } catch {
       if (token7 !== state.driftToken) return;
       failStatus2(t("drift.unreachable")), settle = "retry";
@@ -90711,12 +90988,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     failStatus2(message), endBusy2(), el("drift-refresh").focus();
   }
   function repaintDrift() {
-    updateScope2(), emit8();
+    updateScope2(), emit9();
   }
-  var import_react41, listeners13, latest2, islandRoot3, init_drift = __esm({
+  var import_react43, listeners14, latest2, islandRoot3, init_drift = __esm({
     "src/lib/gig/drift.ts"() {
       "use strict";
-      import_react41 = __toESM(require_react(), 1);
+      import_react43 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_DriftReport();
@@ -90724,7 +91001,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_drift_view();
       init_i18n();
       init_state();
-      listeners13 = /* @__PURE__ */ new Set(), latest2 = null, islandRoot3 = null;
+      listeners14 = /* @__PURE__ */ new Set(), latest2 = null, islandRoot3 = null;
     }
   });
 
@@ -90819,7 +91096,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/pages/OctaveReport.tsx
   function OctaveFixButton({ row }) {
     let { octave } = useGig(), label = row.fix === "x2" ? t("octave.fix.x2") : t("octave.fix.div2"), aria = row.fix === "x2" ? t("octave.fixLabel.x2", { name: row.name }) : t("octave.fixLabel.div2", { name: row.name });
-    return /* @__PURE__ */ (0, import_jsx_runtime251.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime252.jsx)(
       Button_default,
       {
         size: "small",
@@ -90869,7 +91146,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         sortable: !1,
         filterable: !1,
         disableColumnMenu: !0,
-        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime251.jsx)(OctaveFixButton, { row: params.row })
+        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime252.jsx)(OctaveFixButton, { row: params.row })
       }
     ];
   }
@@ -90877,20 +91154,20 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let { octave } = useGig(), payload = octave.report;
     if (!payload) return null;
     let flags = payload.flags || [], rows = octaveViewRows(flags);
-    return /* @__PURE__ */ (0, import_jsx_runtime251.jsxs)(import_jsx_runtime251.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("octave.beatgrid") }),
-      typeof payload.anchor == "number" ? /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("octave.anchor", { bpm: formatStoredBpm(payload.anchor) }) }) : null,
-      payload.skipped > 0 ? /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("octave.skipped", { count: payload.skipped }) }) : null,
-      payload.ready ? flags.length ? /* @__PURE__ */ (0, import_jsx_runtime251.jsxs)(import_jsx_runtime251.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("octave.summary", { count: flags.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime251.jsx)(ReportGrid, { rows, columns: octaveColumns(), getRowId: (row) => row.id })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime251.jsxs)(import_jsx_runtime251.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("octave.summaryClear") }),
-        /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("octave.empty") })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("p", { className: "gig-note", children: t("octave.notReady") })
+    return /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)(import_jsx_runtime252.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("octave.beatgrid") }),
+      typeof payload.anchor == "number" ? /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("octave.anchor", { bpm: formatStoredBpm(payload.anchor) }) }) : null,
+      payload.skipped > 0 ? /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("octave.skipped", { count: payload.skipped }) }) : null,
+      payload.ready ? flags.length ? /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)(import_jsx_runtime252.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("octave.summary", { count: flags.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime252.jsx)(ReportGrid, { rows, columns: octaveColumns(), getRowId: (row) => row.id })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)(import_jsx_runtime252.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("octave.summaryClear") }),
+        /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("octave.empty") })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("octave.notReady") })
     ] });
   }
-  var import_jsx_runtime251, init_OctaveReport = __esm({
+  var import_jsx_runtime252, init_OctaveReport = __esm({
     "src/pages/OctaveReport.tsx"() {
       "use strict";
       init_Button2();
@@ -90901,17 +91178,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime251 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime252 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/lib/gig/octave.ts
-  function emit9() {
-    let snapshot4 = getOctaveSnapshot();
-    for (let listener of listeners14) listener(snapshot4);
+  function emit10() {
+    let snapshot5 = getOctaveSnapshot();
+    for (let listener of listeners15) listener(snapshot5);
   }
   function setOctaveBusy(value) {
-    busy = value, emit9();
+    busy = value, emit10();
   }
   function beginBusy3() {
     let button = el("octave-refresh");
@@ -90931,22 +91208,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return { report: latest3, scope: octaveScopeLabel(), busy };
   }
   function subscribeOctave(listener) {
-    return listeners14.add(listener), () => {
-      listeners14.delete(listener);
+    return listeners15.add(listener), () => {
+      listeners15.delete(listener);
     };
   }
   function wireOctave() {
     let panel = el("octave-panel");
     panel.dataset.octaveWired !== "true" && (panel.dataset.octaveWired = "true", onOctaveReload(() => loadOctave()), onOctaveBusy(setOctaveBusy), el("octave-refresh").addEventListener("click", () => {
       loadOctave();
-    }), islandRoot4 = mountIsland(el("octave-report"), (0, import_react42.createElement)(OctaveReport)));
+    }), islandRoot4 = mountIsland(el("octave-report"), (0, import_react44.createElement)(OctaveReport)));
   }
   async function loadOctave() {
     let token7 = ++state.octaveToken;
     beginBusy3();
     let settle = "none";
     if (state.activeCrate === "all") {
-      failStatus3(t("error.bpm_needs_crate")), endBusy3(), updateScope3(), emit9(), el("octave-refresh").focus();
+      failStatus3(t("error.bpm_needs_crate")), endBusy3(), updateScope3(), emit10(), el("octave-refresh").focus();
       return;
     }
     let crate = String(state.activeCrate);
@@ -90961,7 +91238,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         failStatus3(serverMessage(payload, t("octave.unreadable"))), settle = "retry";
         return;
       }
-      latest3 = payload, el("octave-status").textContent = "", updateScope3(), emit9(), settle = "report";
+      latest3 = payload, el("octave-status").textContent = "", updateScope3(), emit10(), settle = "report";
     } catch {
       if (token7 !== state.octaveToken) return;
       failStatus3(t("octave.unreachable")), settle = "retry";
@@ -90975,12 +91252,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     failStatus3(message), endBusy3(), el("octave-refresh").focus();
   }
   function repaintOctave() {
-    updateScope3(), emit9();
+    updateScope3(), emit10();
   }
-  var import_react42, listeners14, latest3, busy, islandRoot4, init_octave = __esm({
+  var import_react44, listeners15, latest3, busy, islandRoot4, init_octave = __esm({
     "src/lib/gig/octave.ts"() {
       "use strict";
-      import_react42 = __toESM(require_react(), 1);
+      import_react44 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_OctaveReport();
@@ -90989,7 +91266,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_state();
       init_octave_apply();
       init_octave_view();
-      listeners14 = /* @__PURE__ */ new Set(), latest3 = null, busy = !1, islandRoot4 = null;
+      listeners15 = /* @__PURE__ */ new Set(), latest3 = null, busy = !1, islandRoot4 = null;
     }
   });
 
@@ -91133,15 +91410,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/pages/PlayerCompatReport.tsx
   function VerdictMark({ verdict, label, rowId }) {
     let hatch = `players-hatch-${rowId}`;
-    return /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)("span", { className: "verdict", "data-verdict": verdict, children: [
-      verdict === "wont_play" ? /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("pattern", { id: hatch, width: "4", height: "4", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)", children: /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("line", { x1: "0", y1: "0", x2: "0", y2: "4", stroke: "currentColor", strokeWidth: "1.5" }) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("path", { d: "M8 1.2 14.5 14.2H1.5Z", fill: `url(#${hatch})`, stroke: "currentColor", strokeWidth: "1.4" })
+    return /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)("span", { className: "verdict", "data-verdict": verdict, children: [
+      verdict === "wont_play" ? /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("pattern", { id: hatch, width: "4", height: "4", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)", children: /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("line", { x1: "0", y1: "0", x2: "0", y2: "4", stroke: "currentColor", strokeWidth: "1.5" }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("path", { d: "M8 1.2 14.5 14.2H1.5Z", fill: `url(#${hatch})`, stroke: "currentColor", strokeWidth: "1.4" })
       ] }) : null,
-      verdict === "check_first" ? /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("path", { d: "M8 1.5 14.5 8 8 14.5 1.5 8Z", fill: "none", stroke: "currentColor", strokeWidth: "1.6" }) }) : null,
-      verdict === "will_play" ? /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6" }) }) : null,
-      verdict === "unknown" ? /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeDasharray: "2 2" }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("span", { children: label })
+      verdict === "check_first" ? /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("path", { d: "M8 1.5 14.5 8 8 14.5 1.5 8Z", fill: "none", stroke: "currentColor", strokeWidth: "1.6" }) }) : null,
+      verdict === "will_play" ? /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6" }) }) : null,
+      verdict === "unknown" ? /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeDasharray: "2 2" }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("span", { children: label })
     ] });
   }
   function playerColumns() {
@@ -91153,7 +91430,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         headerName: t("players.column.result"),
         flex: 0.7,
         minWidth: 130,
-        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime252.jsx)(VerdictMark, { verdict: params.row.verdict, label: params.row.result, rowId: params.row.id })
+        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(VerdictMark, { verdict: params.row.verdict, label: params.row.result, rowId: params.row.id })
       },
       { field: "reason", headerName: t("players.column.reason"), flex: 1.6, minWidth: 220 },
       { field: "fix", headerName: t("players.column.fix"), flex: 1.2, minWidth: 180 }
@@ -91162,44 +91439,44 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function PlayerCompatReport() {
     let { players } = useGig(), payload = players.report;
     if (!payload)
-      return /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)(import_jsx_runtime252.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)("p", { className: "gig-note verdict", "data-verdict": "unknown", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeDasharray: "2 2" }) }),
+      return /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)(import_jsx_runtime253.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)("p", { className: "gig-note verdict", "data-verdict": "unknown", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeDasharray: "2 2" }) }),
           t("players.notChecked")
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("players.notCheckedDetail") })
+        /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "gig-note", children: t("players.notCheckedDetail") })
       ] });
     let rows = playersViewRows(payload, players.show), counts = payload.counts, docs = payload.documents.map((item) => item.code).join(", ");
-    return /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)(import_jsx_runtime252.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("players.caveat") }),
-      /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("players.manual", { docs }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("players.filesystems", { listed: payload.filesystems.join(", ") }) }),
-      payload.filesystems_not_supported.length ? /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("players.filesystemsAbsent", { absent: payload.filesystems_not_supported.join(", ") }) }) : null,
-      payload.notes.map((code) => /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: noteText(code) }, code)),
-      /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("players.summary", {
+    return /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)(import_jsx_runtime253.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "gig-note", children: t("players.caveat") }),
+      /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "gig-note", children: t("players.manual", { docs }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "gig-note", children: t("players.filesystems", { listed: payload.filesystems.join(", ") }) }),
+      payload.filesystems_not_supported.length ? /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "gig-note", children: t("players.filesystemsAbsent", { absent: payload.filesystems_not_supported.join(", ") }) }) : null,
+      payload.notes.map((code) => /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "gig-note", children: noteText(code) }, code)),
+      /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "gig-note", children: t("players.summary", {
         wont: counts.wont_play,
         check: counts.check_first,
         ok: counts.will_play,
         unknown: counts.unknown
       }) }),
-      rows.length ? /* @__PURE__ */ (0, import_jsx_runtime252.jsx)(ReportGrid, { rows, columns: playerColumns(), getRowId: (row) => row.id }) : /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "gig-note", children: t("players.emptyFilter") })
+      rows.length ? /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(ReportGrid, { rows, columns: playerColumns(), getRowId: (row) => row.id }) : /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "gig-note", children: t("players.emptyFilter") })
     ] });
   }
-  var import_jsx_runtime252, init_PlayerCompatReport = __esm({
+  var import_jsx_runtime253, init_PlayerCompatReport = __esm({
     "src/pages/PlayerCompatReport.tsx"() {
       "use strict";
       init_GigContext();
       init_ReportGrid();
       init_players_view();
       init_i18n();
-      import_jsx_runtime252 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime253 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/lib/gig/players.ts
-  function emit10() {
-    let snapshot4 = getPlayersSnapshot();
-    for (let listener of listeners15) listener(snapshot4);
+  function emit11() {
+    let snapshot5 = getPlayersSnapshot();
+    for (let listener of listeners16) listener(snapshot5);
   }
   function beginBusy4() {
     let button = el("players-refresh");
@@ -91219,8 +91496,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return { report: latest4, scope: playersScopeLabel(), show: show2 };
   }
   function subscribePlayers(listener) {
-    return listeners15.add(listener), () => {
-      listeners15.delete(listener);
+    return listeners16.add(listener), () => {
+      listeners16.delete(listener);
     };
   }
   function wirePlayers() {
@@ -91230,8 +91507,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), el("players-target").addEventListener("change", () => {
       loadPlayers();
     }), el("players-show").addEventListener("change", () => {
-      show2 = el("players-show").value || "problems", emit10();
-    }), islandRoot5 = mountIsland(el("players-report"), (0, import_react43.createElement)(PlayerCompatReport)));
+      show2 = el("players-show").value || "problems", emit11();
+    }), islandRoot5 = mountIsland(el("players-report"), (0, import_react45.createElement)(PlayerCompatReport)));
   }
   async function loadPlayers() {
     let token7 = ++state.playersToken;
@@ -91251,7 +91528,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         failStatus4(serverMessage(payload, t("players.unreadable"))), settle = "retry";
         return;
       }
-      latest4 = payload, el("players-status").textContent = "", updateScope4(), emit10(), settle = "report";
+      latest4 = payload, el("players-status").textContent = "", updateScope4(), emit11(), settle = "report";
     } catch {
       if (token7 !== state.playersToken) return;
       failStatus4(t("players.unreachable")), settle = "retry";
@@ -91265,12 +91542,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     failStatus4(message), endBusy4(), el("players-refresh").focus();
   }
   function repaintPlayers() {
-    updateScope4(), emit10();
+    updateScope4(), emit11();
   }
-  var import_react43, listeners15, latest4, show2, islandRoot5, init_players = __esm({
+  var import_react45, listeners16, latest4, show2, islandRoot5, init_players = __esm({
     "src/lib/gig/players.ts"() {
       "use strict";
-      import_react43 = __toESM(require_react(), 1);
+      import_react45 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_PlayerCompatReport();
@@ -91278,7 +91555,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_state();
       init_players_view();
-      listeners15 = /* @__PURE__ */ new Set(), latest4 = null, show2 = "problems", islandRoot5 = null;
+      listeners16 = /* @__PURE__ */ new Set(), latest4 = null, show2 = "problems", islandRoot5 = null;
     }
   });
 
@@ -91330,7 +91607,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         headerName: t("portable.column.problem"),
         flex: 1,
         minWidth: 140,
-        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("span", { className: "portable-kind", children: params.value })
+        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime254.jsx)("span", { className: "portable-kind", children: params.value })
       },
       {
         field: "crate",
@@ -91349,22 +91626,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         headerName: t("portable.column.fix"),
         flex: 1.4,
         minWidth: 160,
-        renderCell: (params) => params.value ? /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("span", { className: "portable-fix", children: String(params.value) }) : null
+        renderCell: (params) => params.value ? /* @__PURE__ */ (0, import_jsx_runtime254.jsx)("span", { className: "portable-fix", children: String(params.value) }) : null
       }
     ];
   }
   function PortableReport() {
     let { portable } = useGig(), report = portable.report, rows = report ? portableViewRows(report) : [], columns = portableColumns();
-    return rows.length ? /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(ReportGrid, { rows, columns, getRowId: (row) => row.id }) : null;
+    return rows.length ? /* @__PURE__ */ (0, import_jsx_runtime254.jsx)(ReportGrid, { rows, columns, getRowId: (row) => row.id }) : null;
   }
-  var import_jsx_runtime253, init_PortableReport = __esm({
+  var import_jsx_runtime254, init_PortableReport = __esm({
     "src/pages/PortableReport.tsx"() {
       "use strict";
       init_GigContext();
       init_ReportGrid();
       init_i18n();
       init_portable_view();
-      import_jsx_runtime253 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime254 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -91509,8 +91786,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickBackupPanel.tsx
   function StickBackupPanel() {
-    let live = (0, import_react44.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react44.useState)(""), [report, setReport] = (0, import_react44.useState)(null), [error2, setError] = (0, import_react44.useState)(""), [busy10, setBusy2] = (0, import_react44.useState)(!1), tokenRef = (0, import_react44.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy10;
-    (0, import_react44.useEffect)(() => {
+    let live = (0, import_react46.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react46.useState)(""), [report, setReport] = (0, import_react46.useState)(null), [error2, setError] = (0, import_react46.useState)(""), [busy10, setBusy2] = (0, import_react46.useState)(!1), tokenRef = (0, import_react46.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy10;
+    (0, import_react46.useEffect)(() => {
       if (!source2) {
         setReport(null);
         return;
@@ -91539,10 +91816,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         token7 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime254.jsxs)("section", { id: "stick-backup", className: "operations", "aria-labelledby": "stick-backup-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime254.jsx)("h2", { id: "stick-backup-heading", className: "operations-heading", children: t("stickBackup.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime254.jsx)("p", { className: "notice", children: t("stickBackup.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime254.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime255.jsxs)("section", { id: "stick-backup", className: "operations", "aria-labelledby": "stick-backup-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("h2", { id: "stick-backup-heading", className: "operations-heading", children: t("stickBackup.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("p", { className: "notice", children: t("stickBackup.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)(
         TextField_default,
         {
           id: "stick-backup-dest",
@@ -91556,8 +91833,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           onChange: (event) => setDest(event.target.value)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime254.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime254.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime255.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime255.jsx)(
           Button_default,
           {
             id: "stick-backup-preview",
@@ -91573,7 +91850,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickBackup.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime254.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime255.jsx)(
           Button_default,
           {
             id: "stick-backup-copy",
@@ -91590,13 +91867,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime254.jsx)("p", { id: "stick-backup-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || stickBackupStatusText(report) || t("stickBackup.never") })
+      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("p", { id: "stick-backup-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || stickBackupStatusText(report) || t("stickBackup.never") })
     ] });
   }
-  var import_react44, import_jsx_runtime254, BUTTON_SX2, init_StickBackupPanel = __esm({
+  var import_react46, import_jsx_runtime255, BUTTON_SX2, init_StickBackupPanel = __esm({
     "src/components/StickBackupPanel.tsx"() {
       "use strict";
-      import_react44 = __toESM(require_react(), 1);
+      import_react46 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_TextField2();
@@ -91607,7 +91884,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_portable();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime254 = __toESM(require_jsx_runtime(), 1), BUTTON_SX2 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime255 = __toESM(require_jsx_runtime(), 1), BUTTON_SX2 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -91676,7 +91953,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickMastersPanel.tsx
   function StickMastersPanel() {
-    let live = (0, import_react45.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react45.useState)("wav"), [report, setReport] = (0, import_react45.useState)(null), [error2, setError] = (0, import_react45.useState)(""), [busy10, setBusy2] = (0, import_react45.useState)(!1);
+    let live = (0, import_react47.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react47.useState)("wav"), [report, setReport] = (0, import_react47.useState)(null), [error2, setError] = (0, import_react47.useState)(""), [busy10, setBusy2] = (0, import_react47.useState)(!1);
     async function review() {
       setBusy2(!0), setError("");
       try {
@@ -91709,8 +91986,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     async function undo() {
-      let snapshot4 = report?.snapshot_id;
-      if (!snapshot4) {
+      let snapshot5 = report?.snapshot_id;
+      if (!snapshot5) {
         setError(t("error.stick_masters_undo_missing"));
         return;
       }
@@ -91720,7 +91997,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           action: "undo",
           stick,
           confirm: !0,
-          snapshot_id: snapshot4
+          snapshot_id: snapshot5
         });
         setReport(next3), next3.written && setNotice(t("stickMasters.undone"));
       } catch (caught) {
@@ -91731,11 +92008,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     let detail2 = error2 || stickMastersStatus(report), tracks = report?.tracks ?? [], skipped = report?.skipped ?? [];
-    return /* @__PURE__ */ (0, import_jsx_runtime255.jsxs)("section", { id: "stick-masters", className: "operations", "aria-labelledby": "stick-masters-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("h2", { id: "stick-masters-heading", className: "operations-heading", children: t("stickMasters.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("p", { className: "notice", children: t("stickMasters.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime255.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime255.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)("section", { id: "stick-masters", className: "operations", "aria-labelledby": "stick-masters-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("h2", { id: "stick-masters-heading", className: "operations-heading", children: t("stickMasters.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "notice", children: t("stickMasters.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(
           Button_default,
           {
             id: "stick-masters-wav",
@@ -91751,7 +92028,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickMasters.wav")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime255.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(
           Button_default,
           {
             id: "stick-masters-aiff",
@@ -91767,7 +92044,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickMasters.aiff")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime255.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(
           Button_default,
           {
             id: "stick-masters-review",
@@ -91783,7 +92060,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickMasters.review")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime255.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(
           Button_default,
           {
             id: "stick-masters-write",
@@ -91799,7 +92076,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickMasters.write")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime255.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(
           Button_default,
           {
             id: "stick-masters-undo",
@@ -91816,15 +92093,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("p", { id: "stick-masters-status", className: "notice", role: "status", "aria-live": "polite", children: detail2 }),
-      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("ul", { id: "stick-masters-list", children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("li", { children: stickMastersRow(track.name || track.file || "", track.rel || "") }, `${track.rel ?? ""}-${track.id ?? track.file ?? ""}`)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("ul", { id: "stick-masters-skipped", children: skipped.map((row) => /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("li", { children: stickMastersSkip(row.file || row.name || "", row.reason || "", format) }, `${row.file ?? ""}-${row.reason ?? ""}`)) })
+      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { id: "stick-masters-status", className: "notice", role: "status", "aria-live": "polite", children: detail2 }),
+      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("ul", { id: "stick-masters-list", children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("li", { children: stickMastersRow(track.name || track.file || "", track.rel || "") }, `${track.rel ?? ""}-${track.id ?? track.file ?? ""}`)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("ul", { id: "stick-masters-skipped", children: skipped.map((row) => /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("li", { children: stickMastersSkip(row.file || row.name || "", row.reason || "", format) }, `${row.file ?? ""}-${row.reason ?? ""}`)) })
     ] });
   }
-  var import_react45, import_jsx_runtime255, BUTTON_SX3, init_StickMastersPanel = __esm({
+  var import_react47, import_jsx_runtime256, BUTTON_SX3, init_StickMastersPanel = __esm({
     "src/components/StickMastersPanel.tsx"() {
       "use strict";
-      import_react45 = __toESM(require_react(), 1);
+      import_react47 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_api();
@@ -91837,7 +92114,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_notice_store();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime255 = __toESM(require_jsx_runtime(), 1), BUTTON_SX3 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime256 = __toESM(require_jsx_runtime(), 1), BUTTON_SX3 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -91860,7 +92137,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     surface,
     report: reportOverride
   }) {
-    let live = (0, import_react46.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), report = reportOverride !== void 0 ? reportOverride : live.stickReport ?? null, status4 = reportOverride !== void 0 ? "" : live.stickStatus ?? "", listed = listedStickCues(report), suffix = surface === "files" ? "-files" : "", titleId = `stick-title${suffix}`, statusId = `stick-status${suffix}`, listId = `stick-list${suffix}`, detail2 = status4;
+    let live = (0, import_react48.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), report = reportOverride !== void 0 ? reportOverride : live.stickReport ?? null, status4 = reportOverride !== void 0 ? "" : live.stickStatus ?? "", listed = listedStickCues(report), suffix = surface === "files" ? "-files" : "", titleId = `stick-title${suffix}`, statusId = `stick-status${suffix}`, listId = `stick-list${suffix}`, detail2 = status4;
     !detail2 && report && (detail2 = libraryNote(report), !detail2 && report.status === "ready" && listed.length === 0 && (detail2 = t("stick.empty")));
     async function review() {
       let drive = portableSnapshot().stickDrive ?? "";
@@ -91883,10 +92160,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setStickCueState(portableSnapshot().stickReport ?? null, message), setNotice(message, "error");
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)("section", { className: "operations", "aria-labelledby": titleId, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("h3", { id: titleId, className: "operations-heading", children: t("stick.title") }),
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)("section", { className: "operations", "aria-labelledby": titleId, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("h3", { id: titleId, className: "operations-heading", children: t("stick.title") }),
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(
           Button_default,
           {
             id: surface === "files" ? "stick-review-files" : "stick-review",
@@ -91901,7 +92178,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stick.review")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(
           Button_default,
           {
             id: surface === "files" ? "stick-import-files" : "stick-import",
@@ -91917,22 +92194,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { id: statusId, className: "notice", role: "status", "aria-live": "polite", children: detail2 }),
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("ul", { id: listId, children: listed.map((cue) => /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("li", { children: cueText(cue) }, `${cue.file}-${cue.index}`)) })
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { id: statusId, className: "notice", role: "status", "aria-live": "polite", children: detail2 }),
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("ul", { id: listId, children: listed.map((cue) => /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("li", { children: cueText(cue) }, `${cue.file}-${cue.index}`)) })
     ] });
   }
   function PortableFindings() {
-    return /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)(import_jsx_runtime256.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(PortableReport, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(StickMastersPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(StickBackupPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(StickCuePanel, { surface: "gig" })
+    return /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)(import_jsx_runtime257.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(PortableReport, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(StickMastersPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(StickBackupPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(StickCuePanel, { surface: "gig" })
     ] });
   }
-  var import_react46, import_jsx_runtime256, BUTTON_SX4, init_StickCuePanel = __esm({
+  var import_react48, import_jsx_runtime257, BUTTON_SX4, init_StickCuePanel = __esm({
     "src/components/StickCuePanel.tsx"() {
       "use strict";
-      import_react46 = __toESM(require_react(), 1);
+      import_react48 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_PortableReport();
@@ -91946,7 +92223,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_StickMastersPanel();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime256 = __toESM(require_jsx_runtime(), 1), BUTTON_SX4 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime257 = __toESM(require_jsx_runtime(), 1), BUTTON_SX4 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -91980,7 +92257,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/lib/gig/portable.ts
   function emitPortable() {
-    snapshot3 = {
+    snapshot4 = {
       report: latest5,
       status: statusText,
       stickReport,
@@ -91990,16 +92267,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       smartOverwrite: showOverwrite,
       smartBusy: busy2
     };
-    for (let listener of listeners16) listener(snapshot3);
+    for (let listener of listeners17) listener(snapshot4);
     emitFiles();
   }
   function subscribePortable(listener) {
-    return listeners16.add(listener), () => {
-      listeners16.delete(listener);
+    return listeners17.add(listener), () => {
+      listeners17.delete(listener);
     };
   }
   function portableSnapshot() {
-    return snapshot3;
+    return snapshot4;
   }
   function setStickDrive(drive) {
     stickDrive = portableDriveRoot(drive), emitPortable();
@@ -92116,7 +92393,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirmPortableRestore();
     }), el("portable-smart-overwrite").addEventListener("click", () => {
       overwritePortableSmart();
-    }), islandRoot6 = mountIsland(el("portable-view-findings"), (0, import_react47.createElement)(PortableFindings)));
+    }), islandRoot6 = mountIsland(el("portable-view-findings"), (0, import_react49.createElement)(PortableFindings)));
   }
   function renderPortableReport(report) {
     latest5 = report;
@@ -92249,10 +92526,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let body2 = {};
     return typeof value.error == "string" && (body2.error = value.error), typeof value.code == "string" && (body2.code = value.code), body2.error === void 0 && body2.code === void 0 ? null : body2;
   }
-  var import_react47, FINDING_CAP, islandRoot6, token2, latest5, stickReport, stickStatus, stickDrive, lastRoots, opener, hasConnected, statusText, lastDrive, busy2, showConfirm, showOverwrite, listeners16, snapshot3, init_portable = __esm({
+  var import_react49, FINDING_CAP, islandRoot6, token2, latest5, stickReport, stickStatus, stickDrive, lastRoots, opener, hasConnected, statusText, lastDrive, busy2, showConfirm, showOverwrite, listeners17, snapshot4, init_portable = __esm({
     "src/lib/gig/portable.ts"() {
       "use strict";
-      import_react47 = __toESM(require_react(), 1);
+      import_react49 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_StickCuePanel();
@@ -92264,7 +92541,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_strings();
       init_portable_smart();
       init_portable_view();
-      FINDING_CAP = 100, islandRoot6 = null, token2 = 0, latest5 = null, stickReport = null, stickStatus = "", stickDrive = "", lastRoots = [], opener = null, hasConnected = !1, statusText = "", lastDrive = "", busy2 = !1, showConfirm = !1, showOverwrite = !1, listeners16 = /* @__PURE__ */ new Set(), snapshot3 = {
+      FINDING_CAP = 100, islandRoot6 = null, token2 = 0, latest5 = null, stickReport = null, stickStatus = "", stickDrive = "", lastRoots = [], opener = null, hasConnected = !1, statusText = "", lastDrive = "", busy2 = !1, showConfirm = !1, showOverwrite = !1, listeners17 = /* @__PURE__ */ new Set(), snapshot4 = {
         report: null,
         status: "",
         stickReport: null,
@@ -92305,7 +92582,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/pages/StickHealthPanel.tsx
   function CoverageLine({ item }) {
     let mark = coverageMark(item), state2 = mark === "unchecked" ? t("stick.coverage.unchecked") : t("stick.coverage.checked"), extra = mark === "pass" ? t("stick.coverage.pass") : t("stick.coverage.notPass");
-    return /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)("li", { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime258.jsxs)("li", { children: [
       t(coverageNameKey(item.id)),
       ": ",
       state2,
@@ -92319,9 +92596,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       free: sizeLabel(report.free_bytes),
       total: sizeLabel(report.total_bytes)
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)(import_jsx_runtime257.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: dying ? "stick-dying" : "gig-note", role: dying ? "alert" : void 0, children: t(verdictKey(report.status)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)("p", { className: "gig-note", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime258.jsxs)(import_jsx_runtime258.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("p", { className: dying ? "stick-dying" : "gig-note", role: dying ? "alert" : void 0, children: t(verdictKey(report.status)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime258.jsxs)("p", { className: "gig-note", children: [
         t("stick.partition"),
         ": ",
         t(partitionLabelKey(report.partition_map)),
@@ -92332,35 +92609,35 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         ". ",
         free
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t("stick.sample", { count: report.sample_count, seconds: report.seconds }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t(formatBlockedKey(report.format_blocked)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t("stick.onelibrary") }),
-      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("h3", { className: "gig-note", children: t("stick.coverageHeading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("ul", { children: report.coverage.map((item) => /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(CoverageLine, { item }, item.id)) })
+      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("p", { className: "gig-note", children: t("stick.sample", { count: report.sample_count, seconds: report.seconds }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("p", { className: "gig-note", children: t(formatBlockedKey(report.format_blocked)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("p", { className: "gig-note", children: t("stick.onelibrary") }),
+      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("h3", { className: "gig-note", children: t("stick.coverageHeading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("ul", { children: report.coverage.map((item) => /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(CoverageLine, { item }, item.id)) })
     ] });
   }
-  var import_jsx_runtime257, init_StickHealthPanel = __esm({
+  var import_jsx_runtime258, init_StickHealthPanel = __esm({
     "src/pages/StickHealthPanel.tsx"() {
       "use strict";
       init_GigContext();
       init_stick_health_view();
       init_format();
       init_i18n();
-      import_jsx_runtime257 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime258 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/lib/gig/stick-health.ts
-  function emit11() {
-    let snapshot4 = getStickSnapshot();
-    for (let listener of listeners17) listener(snapshot4);
+  function emit12() {
+    let snapshot5 = getStickSnapshot();
+    for (let listener of listeners18) listener(snapshot5);
   }
   function getStickSnapshot() {
     return { report: latest6, drives: drives.slice(), status: statusText2, busy: busy3 };
   }
   function subscribeStick(listener) {
-    return listeners17.add(listener), () => {
-      listeners17.delete(listener);
+    return listeners18.add(listener), () => {
+      listeners18.delete(listener);
     };
   }
   function paintDrives() {
@@ -92375,23 +92652,23 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function beginBusy6() {
     busy3 = !0;
     let button = el("stick-run");
-    button.disabled = !0, button.setAttribute("aria-busy", "true"), el("stick-panel").setAttribute("aria-busy", "true"), el("stick-status").textContent = t("stick.checking"), emit11();
+    button.disabled = !0, button.setAttribute("aria-busy", "true"), el("stick-panel").setAttribute("aria-busy", "true"), el("stick-status").textContent = t("stick.checking"), emit12();
   }
   function endBusy6() {
     busy3 = !1;
     let button = el("stick-run");
-    button.disabled = drives.length === 0, button.setAttribute("aria-busy", "false"), el("stick-panel").setAttribute("aria-busy", "false"), emit11();
+    button.disabled = drives.length === 0, button.setAttribute("aria-busy", "false"), el("stick-panel").setAttribute("aria-busy", "false"), emit12();
   }
   function wireStick() {
     let panel = el("stick-panel");
     panel.dataset.stickWired !== "true" && (panel.dataset.stickWired = "true", el("stick-run").addEventListener("click", () => {
       let path = el("stick-drive").value;
       if (!path) {
-        statusText2 = t("stick.noDrives"), el("stick-status").textContent = statusText2, emit11();
+        statusText2 = t("stick.noDrives"), el("stick-status").textContent = statusText2, emit12();
         return;
       }
       runStickCheck(path);
-    }), islandRoot7 = mountIsland(el("stick-report"), (0, import_react48.createElement)(StickHealthPanel)));
+    }), islandRoot7 = mountIsland(el("stick-report"), (0, import_react50.createElement)(StickHealthPanel)));
   }
   async function loadStickView() {
     wireStick();
@@ -92435,38 +92712,38 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let message = error2 instanceof Error && error2.message ? error2.message : t("stick.unreadable");
     statusText2 = message;
     let status4 = document.getElementById("stick-status");
-    status4 && (status4.textContent = message), busy3 = !1, emit11();
+    status4 && (status4.textContent = message), busy3 = !1, emit12();
   }
   function repaintStick() {
-    emit11();
+    emit12();
   }
-  var import_react48, listeners17, latest6, drives, statusText2, busy3, islandRoot7, init_stick_health = __esm({
+  var import_react50, listeners18, latest6, drives, statusText2, busy3, islandRoot7, init_stick_health = __esm({
     "src/lib/gig/stick-health.ts"() {
       "use strict";
-      import_react48 = __toESM(require_react(), 1);
+      import_react50 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_StickHealthPanel();
       init_dom();
       init_i18n();
       init_state();
-      listeners17 = /* @__PURE__ */ new Set(), latest6 = null, drives = [], statusText2 = "", busy3 = !1, islandRoot7 = null;
+      listeners18 = /* @__PURE__ */ new Set(), latest6 = null, drives = [], statusText2 = "", busy3 = !1, islandRoot7 = null;
     }
   });
 
   // src/lib/health/health-events.ts
   function subscribeHealth(listener) {
-    return listeners18.add(listener), () => {
-      listeners18.delete(listener);
+    return listeners19.add(listener), () => {
+      listeners19.delete(listener);
     };
   }
   function emitHealth() {
-    for (let listener of [...listeners18]) listener();
+    for (let listener of [...listeners19]) listener();
   }
-  var listeners18, init_health_events = __esm({
+  var listeners19, init_health_events = __esm({
     "src/lib/health/health-events.ts"() {
       "use strict";
-      listeners18 = /* @__PURE__ */ new Set();
+      listeners19 = /* @__PURE__ */ new Set();
     }
   });
 
@@ -92524,7 +92801,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/Dialog/Dialog.mjs
-  var React316, import_jsx_runtime258, DialogBackdrop, useUtilityClasses105, DialogRoot, DialogContainer, DialogPaper, Dialog, Dialog_default, init_Dialog = __esm({
+  var React316, import_jsx_runtime259, DialogBackdrop, useUtilityClasses105, DialogRoot, DialogContainer, DialogPaper, Dialog, Dialog_default, init_Dialog = __esm({
     "node_modules/@mui/material/Dialog/Dialog.mjs"() {
       "use client";
       React316 = __toESM(require_react(), 1);
@@ -92543,7 +92820,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DefaultPropsProvider4();
       init_useSlot();
       init_focusable();
-      import_jsx_runtime258 = __toESM(require_jsx_runtime(), 1), DialogBackdrop = styled_default2(Backdrop_default, {
+      import_jsx_runtime259 = __toESM(require_jsx_runtime(), 1), DialogBackdrop = styled_default2(Backdrop_default, {
         name: "MuiDialog",
         slot: "Backdrop"
       })({
@@ -92807,7 +93084,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             role: "presentation"
           }
         });
-        return /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(RootSlot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(RootSlot, {
           closeAfterTransition: !0,
           slots: {
             backdrop: BackdropSlot
@@ -92823,15 +93100,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           onClick: handleBackdropClick,
           ...rootSlotProps,
           ...other,
-          children: /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(TransitionSlot, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(TransitionSlot, {
             ...transitionSlotProps,
-            children: /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(ContainerSlot, {
+            children: /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(ContainerSlot, {
               onMouseDown: handleMouseDown,
               ...containerSlotProps,
-              children: /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(PaperSlot, {
+              children: /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(PaperSlot, {
                 as: PaperComponent,
                 ...paperSlotProps,
-                children: /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(DialogContext_default.Provider, {
+                children: /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(DialogContext_default.Provider, {
                   value: dialogContextValue,
                   children
                 })
@@ -92864,7 +93141,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/DialogContent/DialogContent.mjs
-  var React317, import_jsx_runtime259, useUtilityClasses106, DialogContentRoot, DialogContent, DialogContent_default, init_DialogContent = __esm({
+  var React317, import_jsx_runtime260, useUtilityClasses106, DialogContentRoot, DialogContent, DialogContent_default, init_DialogContent = __esm({
     "node_modules/@mui/material/DialogContent/DialogContent.mjs"() {
       "use client";
       React317 = __toESM(require_react(), 1);
@@ -92875,7 +93152,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DefaultPropsProvider4();
       init_dialogContentClasses();
       init_dialogTitleClasses();
-      import_jsx_runtime259 = __toESM(require_jsx_runtime(), 1), useUtilityClasses106 = (ownerState) => {
+      import_jsx_runtime260 = __toESM(require_jsx_runtime(), 1), useUtilityClasses106 = (ownerState) => {
         let {
           classes: classes2,
           dividers
@@ -92934,7 +93211,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           ...props,
           dividers
         }, classes2 = useUtilityClasses106(ownerState);
-        return /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(DialogContentRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(DialogContentRoot, {
           className: clsx_default(classes2.root, className),
           ownerState,
           ref,
@@ -92964,10 +93241,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     contentRef,
     onRoot
   }) {
-    let open = isSharedDialogOpen(id), rootRef = (0, import_react49.useRef)(null);
-    return (0, import_react49.useLayoutEffect)(() => {
+    let open = isSharedDialogOpen(id), rootRef = (0, import_react51.useRef)(null);
+    return (0, import_react51.useLayoutEffect)(() => {
       rootRef.current?.setAttribute("data-open", open ? "true" : "false");
-    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
+    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
       Dialog_default,
       {
         open,
@@ -92984,18 +93261,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onClose: (_event, reason) => {
           reason !== "backdropClick" && setSharedDialogOpen(id, !1);
         },
-        children: /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(DialogContent_default, { ref: contentRef, sx: { p: 0 }, children })
+        children: /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(DialogContent_default, { ref: contentRef, sx: { p: 0 }, children })
       }
     );
   }
-  var import_react49, import_jsx_runtime260, init_CenteredDialog = __esm({
+  var import_react51, import_jsx_runtime261, init_CenteredDialog = __esm({
     "src/components/CenteredDialog.tsx"() {
       "use strict";
-      import_react49 = __toESM(require_react(), 1);
+      import_react51 = __toESM(require_react(), 1);
       init_Dialog2();
       init_DialogContent2();
       init_shared_dialog();
-      import_jsx_runtime260 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime261 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -93012,7 +93289,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/DialogActions/DialogActions.mjs
-  var React318, import_jsx_runtime261, useUtilityClasses107, DialogActionsRoot, DialogActions, DialogActions_default, init_DialogActions = __esm({
+  var React318, import_jsx_runtime262, useUtilityClasses107, DialogActionsRoot, DialogActions, DialogActions_default, init_DialogActions = __esm({
     "node_modules/@mui/material/DialogActions/DialogActions.mjs"() {
       "use client";
       React318 = __toESM(require_react(), 1);
@@ -93021,7 +93298,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_zero_styled();
       init_DefaultPropsProvider4();
       init_dialogActionsClasses();
-      import_jsx_runtime261 = __toESM(require_jsx_runtime(), 1), useUtilityClasses107 = (ownerState) => {
+      import_jsx_runtime262 = __toESM(require_jsx_runtime(), 1), useUtilityClasses107 = (ownerState) => {
         let {
           classes: classes2,
           disableSpacing
@@ -93066,7 +93343,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           ...props,
           disableSpacing
         }, classes2 = useUtilityClasses107(ownerState);
-        return /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(DialogActionsRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(DialogActionsRoot, {
           className: clsx_default(classes2.root, className),
           ownerState,
           ref,
@@ -93097,7 +93374,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/DialogContentText/DialogContentText.mjs
-  var React319, import_jsx_runtime262, useUtilityClasses108, DialogContentTextRoot, DialogContentText, DialogContentText_default, init_DialogContentText = __esm({
+  var React319, import_jsx_runtime263, useUtilityClasses108, DialogContentTextRoot, DialogContentText, DialogContentText_default, init_DialogContentText = __esm({
     "node_modules/@mui/material/DialogContentText/DialogContentText.mjs"() {
       "use client";
       React319 = __toESM(require_react(), 1);
@@ -93108,7 +93385,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DefaultPropsProvider4();
       init_Typography2();
       init_dialogContentTextClasses();
-      import_jsx_runtime262 = __toESM(require_jsx_runtime(), 1), useUtilityClasses108 = (ownerState) => {
+      import_jsx_runtime263 = __toESM(require_jsx_runtime(), 1), useUtilityClasses108 = (ownerState) => {
         let {
           classes: classes2
         } = ownerState, composedClasses = composeClasses({
@@ -93132,7 +93409,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className,
           ...ownerState
         } = props, classes2 = useUtilityClasses108(ownerState);
-        return /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(DialogContentTextRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime263.jsx)(DialogContentTextRoot, {
           component: "p",
           variant: "body1",
           color: "textSecondary",
@@ -93155,7 +93432,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/DialogTitle/DialogTitle.mjs
-  var React320, import_jsx_runtime263, useUtilityClasses109, DialogTitleRoot, DialogTitle, DialogTitle_default, init_DialogTitle = __esm({
+  var React320, import_jsx_runtime264, useUtilityClasses109, DialogTitleRoot, DialogTitle, DialogTitle_default, init_DialogTitle = __esm({
     "node_modules/@mui/material/DialogTitle/DialogTitle.mjs"() {
       "use client";
       React320 = __toESM(require_react(), 1);
@@ -93166,7 +93443,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DefaultPropsProvider4();
       init_dialogTitleClasses();
       init_DialogContext();
-      import_jsx_runtime263 = __toESM(require_jsx_runtime(), 1), useUtilityClasses109 = (ownerState) => {
+      import_jsx_runtime264 = __toESM(require_jsx_runtime(), 1), useUtilityClasses109 = (ownerState) => {
         let {
           classes: classes2
         } = ownerState;
@@ -93190,7 +93467,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         } = props, ownerState = props, classes2 = useUtilityClasses109(ownerState), {
           titleId = idProp
         } = React320.useContext(DialogContext_default);
-        return /* @__PURE__ */ (0, import_jsx_runtime263.jsx)(DialogTitleRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(DialogTitleRoot, {
           component: "h2",
           className: clsx_default(classes2.root, className),
           ownerState,
@@ -93214,17 +93491,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/components/ConfirmDialog.tsx
   function ConfirmDialog() {
     let prompt = getConfirm(), open = isSharedDialogOpen("confirm-dialog");
-    return /* @__PURE__ */ (0, import_jsx_runtime264.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime265.jsxs)(
       CenteredDialog,
       {
         id: "confirm-dialog",
         labelledBy: "confirm-title",
         describedBy: "confirm-message",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(DialogTitle_default, { id: "confirm-title", children: prompt.title }),
-          /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(DialogContentText_default, { id: "confirm-message", sx: { px: 3, pb: 1 }, children: prompt.message }),
-          /* @__PURE__ */ (0, import_jsx_runtime264.jsxs)(DialogActions_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(DialogTitle_default, { id: "confirm-title", children: prompt.title }),
+          /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(DialogContentText_default, { id: "confirm-message", sx: { px: 3, pb: 1 }, children: prompt.message }),
+          /* @__PURE__ */ (0, import_jsx_runtime265.jsxs)(DialogActions_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
               Button_default,
               {
                 id: "confirm-cancel",
@@ -93237,7 +93514,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: prompt.cancelLabel || t("common.cancel")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
               Button_default,
               {
                 id: "confirm-confirm",
@@ -93257,7 +93534,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     );
   }
-  var import_jsx_runtime264, init_ConfirmDialog = __esm({
+  var import_jsx_runtime265, init_ConfirmDialog = __esm({
     "src/components/ConfirmDialog.tsx"() {
       "use strict";
       init_Button2();
@@ -93269,16 +93546,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_ref();
       init_tooltip_strings();
       init_CenteredDialog();
-      import_jsx_runtime264 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime265 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/components/CratePromptDialog.tsx
   function CratePromptDialog() {
     let prompt = getCratePrompt(), open = isSharedDialogOpen("crate-prompt-dialog"), ready = !!prompt.value.trim(), pathMode = !!prompt.fieldLabel;
-    return /* @__PURE__ */ (0, import_jsx_runtime265.jsxs)(CenteredDialog, { id: "crate-prompt-dialog", labelledBy: "crate-prompt-title", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(DialogTitle_default, { id: "crate-prompt-title", children: prompt.title }),
-      /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime266.jsxs)(CenteredDialog, { id: "crate-prompt-dialog", labelledBy: "crate-prompt-title", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(DialogTitle_default, { id: "crate-prompt-title", children: prompt.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(
         TextField_default,
         {
           id: "crate-prompt-input",
@@ -93295,10 +93572,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         }
       ),
-      prompt.showOverwrite ? /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
+      prompt.showOverwrite ? /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(
         FormControlLabel_default,
         {
-          control: /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
+          control: /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(
             Checkbox_default,
             {
               id: "overwrite-same-name",
@@ -93310,10 +93587,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           label: t("crates.overwriteSameName")
         }
       ) : null,
-      prompt.showOverwrite ? /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
+      prompt.showOverwrite ? /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(
         FormControlLabel_default,
         {
-          control: /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
+          control: /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(
             Checkbox_default,
             {
               id: "stick-confirm",
@@ -93325,8 +93602,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           label: t("crates.stickConfirm")
         }
       ) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime265.jsxs)(DialogActions_default, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime266.jsxs)(DialogActions_default, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(
           Button_default,
           {
             id: "crate-prompt-cancel",
@@ -93337,7 +93614,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("common.cancel")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(
           Button_default,
           {
             id: "crate-prompt-confirm",
@@ -93353,7 +93630,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ] })
     ] });
   }
-  var import_jsx_runtime265, init_CratePromptDialog = __esm({
+  var import_jsx_runtime266, init_CratePromptDialog = __esm({
     "src/components/CratePromptDialog.tsx"() {
       "use strict";
       init_Button2();
@@ -93367,7 +93644,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_ref();
       init_tooltip_strings();
       init_CenteredDialog();
-      import_jsx_runtime265 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime266 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -93414,9 +93691,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     labelledBy,
     describedBy
   }) {
-    return (0, import_react50.useLayoutEffect)(() => {
+    return (0, import_react52.useLayoutEffect)(() => {
       adoptNative(id), placeBucket(id, null);
-    }, [id]), /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(
+    }, [id]), /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
       CenteredDialog,
       {
         id,
@@ -93436,26 +93713,26 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     );
   }
   function SharedDialogs() {
-    let [, setEpoch] = (0, import_react50.useState)(0);
-    return (0, import_react50.useEffect)(() => subscribeSharedDialogs(() => {
+    let [, setEpoch] = (0, import_react52.useState)(0);
+    return (0, import_react52.useEffect)(() => subscribeSharedDialogs(() => {
       (0, import_react_dom4.flushSync)(() => {
         setEpoch((value) => value + 1);
       });
-    }), []), /* @__PURE__ */ (0, import_jsx_runtime266.jsxs)(import_jsx_runtime266.Fragment, { children: [
-      ADOPTED.map((dialog) => /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(AdoptedDialog, { ...dialog }, dialog.id)),
-      /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(CratePromptDialog, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(ConfirmDialog, {})
+    }), []), /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(import_jsx_runtime267.Fragment, { children: [
+      ADOPTED.map((dialog) => /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(AdoptedDialog, { ...dialog }, dialog.id)),
+      /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(CratePromptDialog, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(ConfirmDialog, {})
     ] });
   }
-  var import_react50, import_react_dom4, import_jsx_runtime266, ADOPTED, buckets, init_SharedDialogs = __esm({
+  var import_react52, import_react_dom4, import_jsx_runtime267, ADOPTED, buckets, init_SharedDialogs = __esm({
     "src/pages/SharedDialogs.tsx"() {
       "use strict";
-      import_react50 = __toESM(require_react(), 1), import_react_dom4 = __toESM(require_react_dom(), 1);
+      import_react52 = __toESM(require_react(), 1), import_react_dom4 = __toESM(require_react_dom(), 1);
       init_CenteredDialog();
       init_ConfirmDialog();
       init_CratePromptDialog();
       init_shared_dialog();
-      import_jsx_runtime266 = __toESM(require_jsx_runtime(), 1), ADOPTED = [
+      import_jsx_runtime267 = __toESM(require_jsx_runtime(), 1), ADOPTED = [
         { id: "consent-dialog", labelledBy: "consent-title", describedBy: "consent-body" },
         { id: "merge-dialog", labelledBy: "merge-title", describedBy: "merge-intro" },
         { id: "album-art-dialog", labelledBy: "album-art-title", describedBy: "album-art-intro" },
@@ -93481,12 +93758,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let host = document.getElementById("shared-dialogs");
     if (!(host instanceof HTMLElement)) return;
     let nativeLeft = !!document.querySelector("dialog#rekordbox-dialog");
-    islandRoot8 && islandHost === host && host.isConnected && !nativeLeft || (safeUnmount(islandRoot8), islandRoot8 = mountIsland(host, (0, import_react51.createElement)(SharedDialogs)), islandHost = host);
+    islandRoot8 && islandHost === host && host.isConnected && !nativeLeft || (safeUnmount(islandRoot8), islandRoot8 = mountIsland(host, (0, import_react53.createElement)(SharedDialogs)), islandHost = host);
   }
-  var import_react51, islandRoot8, islandHost, init_shared_dialog_mount = __esm({
+  var import_react53, islandRoot8, islandHost, init_shared_dialog_mount = __esm({
     "src/lib/ui/shared-dialog-mount.tsx"() {
       "use strict";
-      import_react51 = __toESM(require_react(), 1);
+      import_react53 = __toESM(require_react(), 1);
       init_mount();
       init_SharedDialogs();
       init_shared_dialog();
@@ -93687,7 +93964,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/pages/HealthPanel.tsx
   function useSectionOpen(start2) {
-    let [open, setOpen] = (0, import_react52.useState)(start2);
+    let [open, setOpen] = (0, import_react54.useState)(start2);
     return {
       expanded: open,
       onChange: (_event, next3) => {
@@ -93708,7 +93985,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onNavigate
   }) {
     let count = section?.count ?? 0, tracks = section?.tracks ?? [], accordion = useSectionOpen(count > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -93716,9 +93993,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label, count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(AccordionDetails_default, { children: [
-            action === "missing" ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label, count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(AccordionDetails_default, { children: [
+            action === "missing" ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
               Button_default,
               {
                 type: "button",
@@ -93731,8 +94008,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.openMissing")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)("li", { className: findArt ? "health-art-row" : "", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)("li", { className: findArt ? "health-art-row" : "", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
                 Button_default,
                 {
                   type: "button",
@@ -93746,7 +94023,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                   children: trackLine(track)
                 }
               ),
-              findArt ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+              findArt ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
                 Button_default,
                 {
                   type: "button",
@@ -93763,7 +94040,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 }
               ) : null
             ] }, track.id)) }),
-            count > tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - tracks.length }) }) : null
+            count > tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - tracks.length }) }) : null
           ] })
         ]
       }
@@ -93774,7 +94051,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onNavigate
   }) {
     let count = section?.count ?? 0, dismissed2 = section?.dismissed ?? 0, tracks = section?.tracks ?? [], accordion = useSectionOpen(count > 0 || dismissed2 > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -93782,12 +94059,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.quality"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("ul", { children: tracks.map((track) => {
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.quality"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("ul", { children: tracks.map((track) => {
               let line2 = qualityLine(track.quality);
-              return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)("li", { className: "health-art-row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)("li", { className: "health-art-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
                   Button_default,
                   {
                     type: "button",
@@ -93801,8 +94078,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     children: trackLine(track)
                   }
                 ),
-                line2 ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("span", { className: "gig-note", children: line2 }) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+                line2 ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("span", { className: "gig-note", children: line2 }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
                   Button_default,
                   {
                     type: "button",
@@ -93820,7 +94097,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 )
               ] }, track.id);
             }) }),
-            dismissed2 > 0 ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+            dismissed2 > 0 ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
               Button_default,
               {
                 type: "button",
@@ -93835,7 +94112,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.showDismissed")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.qualityNote") })
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.qualityNote") })
           ] })
         ]
       }
@@ -93845,7 +94122,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section,
     onReload
   }) {
-    let count = section?.count ?? 0, tracks = section?.tracks ?? [], accordion = useSectionOpen(count > 0), [note, setNote] = (0, import_react52.useState)(""), [busy10, setBusy2] = (0, import_react52.useState)(!1), [canApply2, setCanApply] = (0, import_react52.useState)(!1);
+    let count = section?.count ?? 0, tracks = section?.tracks ?? [], accordion = useSectionOpen(count > 0), [note, setNote] = (0, import_react54.useState)(""), [busy10, setBusy2] = (0, import_react54.useState)(!1), [canApply2, setCanApply] = (0, import_react54.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -93868,7 +94145,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -93876,9 +94153,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.suspiciousCues"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.suspiciousCues"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
               Button_default,
               {
                 type: "button",
@@ -93894,7 +94171,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.reviewCues")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
               Button_default,
               {
                 type: "button",
@@ -93910,10 +94187,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.applyCues")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.cuesNote") }),
-            note ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: note }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("li", { children: trackLine(track) }, track.id)) }),
-            count > tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - tracks.length }) }) : null
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.cuesNote") }),
+            note ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: note }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("li", { children: trackLine(track) }, track.id)) }),
+            count > tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - tracks.length }) }) : null
           ] })
         ]
       }
@@ -93921,7 +94198,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function Bitrate({ onNavigate }) {
     let accordion = useSectionOpen(!0);
-    return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -93929,9 +94206,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("health.bitrate") }),
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("health.bitrate") }),
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
               Button_default,
               {
                 type: "button",
@@ -93944,7 +94221,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.openBitrate")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.bitrateNote") })
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.bitrateNote") })
           ] })
         ]
       }
@@ -93955,7 +94232,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onNavigate
   }) {
     let count = section?.count ?? 0, files = section?.files ?? [], accordion = useSectionOpen(count > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -93963,9 +94240,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.unused"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.unused"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
               Button_default,
               {
                 type: "button",
@@ -93978,8 +94255,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.openFiles")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("ul", { children: files.map((row) => /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("li", { children: t("health.fileRow", { file: row.file }) }, row.path || row.file)) }),
-            count > files.length ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - files.length }) }) : null
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("ul", { children: files.map((row) => /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("li", { children: t("health.fileRow", { file: row.file }) }, row.path || row.file)) }),
+            count > files.length ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - files.length }) }) : null
           ] })
         ]
       }
@@ -93989,7 +94266,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section,
     onReload
   }) {
-    let count = section?.count ?? 0, groups = section?.groups ?? [], accordion = useSectionOpen(count > 0), [note, setNote] = (0, import_react52.useState)(""), [busy10, setBusy2] = (0, import_react52.useState)(!1), [canApply2, setCanApply] = (0, import_react52.useState)(!1);
+    let count = section?.count ?? 0, groups = section?.groups ?? [], accordion = useSectionOpen(count > 0), [note, setNote] = (0, import_react54.useState)(""), [busy10, setBusy2] = (0, import_react54.useState)(!1), [canApply2, setCanApply] = (0, import_react54.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -94014,7 +94291,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -94022,9 +94299,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthPathForms), children: t("gig.groupCount", { label: t("health.pathForms"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthPathForms), children: t("gig.groupCount", { label: t("health.pathForms"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
               Button_default,
               {
                 type: "button",
@@ -94040,7 +94317,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.pathFormsReview")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
               Button_default,
               {
                 type: "button",
@@ -94056,10 +94333,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.pathFormsConfirm")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.pathFormsNote") }),
-            note ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: note }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("ul", { children: groups.flatMap(
-              (group) => group.paths.filter((entry2) => !entry2.keep).map((entry2) => /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("li", { children: t("health.pathFormRow", { path: entry2.path }) }, `${group.keep_id}-${entry2.id}`))
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.pathFormsNote") }),
+            note ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: note }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("ul", { children: groups.flatMap(
+              (group) => group.paths.filter((entry2) => !entry2.keep).map((entry2) => /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("li", { children: t("health.pathFormRow", { path: entry2.path }) }, `${group.keep_id}-${entry2.id}`))
             ) })
           ] })
         ]
@@ -94071,7 +94348,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onNavigate
   }) {
     let count = section?.count ?? 0, groups = section?.groups ?? [], accordion = useSectionOpen(count > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -94079,9 +94356,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.duplicates"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.duplicates"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
               Button_default,
               {
                 type: "button",
@@ -94094,11 +94371,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.openDuplicates")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("ul", { children: groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("li", { children: t("health.duplicateRow", {
+            /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("ul", { children: groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("li", { children: t("health.duplicateRow", {
               title: [group.artist, group.name].filter(Boolean).join(" — ") || group.name,
               count: group.ids.length
             }) }, group.ids.join(","))) }),
-            count > groups.length ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - groups.length }) }) : null
+            count > groups.length ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - groups.length }) }) : null
           ] })
         ]
       }
@@ -94106,11 +94383,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function HealthPanel() {
     let health = useHealth(), payload = health.healthReport, listed = 0;
-    return payload && (listed += payload.missing.count, listed += payload.no_bpm.count, listed += payload.no_key.count, listed += payload.no_beatgrid.count, listed += payload.no_artwork.count, listed += payload.suspicious_cues.count, listed += payload.empty_genre.count, listed += payload.no_crate.count, listed += payload.unused.count, listed += payload.duplicates.count, listed += payload.path_forms?.count ?? 0, listed += payload.quality.count, listed += payload.quality.dismissed), /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(import_jsx_runtime267.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("h2", { id: "health-heading", className: "visually-hidden", children: t("health.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)("div", { className: "browser-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { id: "health-scope", className: "files-path", children: health.healthScope }),
-        /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+    return payload && (listed += payload.missing.count, listed += payload.no_bpm.count, listed += payload.no_key.count, listed += payload.no_beatgrid.count, listed += payload.no_artwork.count, listed += payload.suspicious_cues.count, listed += payload.empty_genre.count, listed += payload.no_crate.count, listed += payload.unused.count, listed += payload.duplicates.count, listed += payload.path_forms?.count ?? 0, listed += payload.quality.count, listed += payload.quality.dismissed), /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(import_jsx_runtime268.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("h2", { id: "health-heading", className: "visually-hidden", children: t("health.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)("div", { className: "browser-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { id: "health-scope", className: "files-path", children: health.healthScope }),
+        /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
           Button_default,
           {
             id: "health-refresh",
@@ -94128,12 +94405,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { id: "health-hint", className: "gig-note", children: t("health.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { id: "health-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.healthStatus }),
-      /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("div", { id: "health-report", className: "gig-report", tabIndex: -1, children: payload ? /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(import_jsx_runtime267.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.summary", { count: payload.checked }) }),
-        SECTIONS.map((spec2) => /* @__PURE__ */ (0, import_jsx_runtime267.jsxs)(import_react52.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { id: "health-hint", className: "gig-note", children: t("health.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { id: "health-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.healthStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("div", { id: "health-report", className: "gig-report", tabIndex: -1, children: payload ? /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(import_jsx_runtime268.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.summary", { count: payload.checked }) }),
+        SECTIONS.map((spec2) => /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(import_react54.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
             Section,
             {
               label: t(spec2.label),
@@ -94143,21 +94420,21 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               onNavigate: health.navigate
             }
           ),
-          spec2.key === "no_artwork" ? /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(SuspiciousCues, { section: payload.suspicious_cues, onReload: health.loadHealth }) : null
+          spec2.key === "no_artwork" ? /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(SuspiciousCues, { section: payload.suspicious_cues, onReload: health.loadHealth }) : null
         ] }, spec2.key)),
-        /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(Unused, { section: payload.unused, onNavigate: health.navigate }),
-        /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(PathForms, { section: payload.path_forms, onReload: health.loadHealth }),
-        /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(Duplicates, { section: payload.duplicates, onNavigate: health.navigate }),
-        /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(Quality, { section: payload.quality, onNavigate: health.navigate }),
-        /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(Bitrate, { onNavigate: health.navigate }),
-        listed ? null : /* @__PURE__ */ (0, import_jsx_runtime267.jsx)("p", { className: "gig-note", children: t("health.clear") })
+        /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(Unused, { section: payload.unused, onNavigate: health.navigate }),
+        /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(PathForms, { section: payload.path_forms, onReload: health.loadHealth }),
+        /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(Duplicates, { section: payload.duplicates, onNavigate: health.navigate }),
+        /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(Quality, { section: payload.quality, onNavigate: health.navigate }),
+        /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(Bitrate, { onNavigate: health.navigate }),
+        listed ? null : /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("p", { className: "gig-note", children: t("health.clear") })
       ] }) : null })
     ] });
   }
-  var import_react52, import_jsx_runtime267, BUTTON_SX5, ACCORDION_SX, SECTIONS, init_HealthPanel = __esm({
+  var import_react54, import_jsx_runtime268, BUTTON_SX5, ACCORDION_SX, SECTIONS, init_HealthPanel = __esm({
     "src/pages/HealthPanel.tsx"() {
       "use strict";
-      import_react52 = __toESM(require_react(), 1);
+      import_react54 = __toESM(require_react(), 1);
       init_Accordion2();
       init_AccordionDetails2();
       init_AccordionSummary2();
@@ -94172,7 +94449,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime267 = __toESM(require_jsx_runtime(), 1), BUTTON_SX5 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX = {
+      import_jsx_runtime268 = __toESM(require_jsx_runtime(), 1), BUTTON_SX5 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX = {
         disableGutters: !0,
         square: !0,
         elevation: 0,
@@ -94193,8 +94470,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/pages/HealthListChrome.tsx
   function HealthListChrome() {
     let health = useHealth();
-    return /* @__PURE__ */ (0, import_jsx_runtime268.jsxs)(import_jsx_runtime268.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("div", { id: "duplicate-actions", className: "crate-actions", hidden: !health.mergeVisible, children: /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(import_jsx_runtime269.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("div", { id: "duplicate-actions", className: "crate-actions", hidden: !health.mergeVisible, children: /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
         Button_default,
         {
           id: "merge-duplicates",
@@ -94207,7 +94484,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("merge.title")
         }
       ) }),
-      /* @__PURE__ */ (0, import_jsx_runtime268.jsx)("div", { id: "relink-actions", className: "crate-actions", hidden: !health.relinkVisible, children: /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("div", { id: "relink-actions", className: "crate-actions", hidden: !health.relinkVisible, children: /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
         Button_default,
         {
           id: "open-relink",
@@ -94222,7 +94499,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ) })
     ] });
   }
-  var import_jsx_runtime268, BUTTON_SX6, init_HealthListChrome = __esm({
+  var import_jsx_runtime269, BUTTON_SX6, init_HealthListChrome = __esm({
     "src/pages/HealthListChrome.tsx"() {
       "use strict";
       init_Button2();
@@ -94230,7 +94507,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_HealthContext();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime268 = __toESM(require_jsx_runtime(), 1), BUTTON_SX6 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime269 = __toESM(require_jsx_runtime(), 1), BUTTON_SX6 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -94249,13 +94526,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function wireHealth(navigate) {
     go = navigate;
     let panel = el("health-panel");
-    panelRoot && panelHost !== panel && (panelRoot.unmount(), panelRoot = void 0), panelHost = panel, panelRoot = mountIsland(panel, (0, import_react53.createElement)(HealthPanel), panelRoot), mountHealthListChrome(), albumArtWired || (albumArtWired = !0, wireAlbumArt(() => {
+    panelRoot && panelHost !== panel && (panelRoot.unmount(), panelRoot = void 0), panelHost = panel, panelRoot = mountIsland(panel, (0, import_react55.createElement)(HealthPanel), panelRoot), mountHealthListChrome(), albumArtWired || (albumArtWired = !0, wireAlbumArt(() => {
       loadHealth();
     }));
   }
   function mountHealthListChrome() {
     let host = document.getElementById("health-list-chrome");
-    host instanceof HTMLElement && (listRoot && listHost !== host && (listRoot.unmount(), listRoot = void 0), listHost = host, listRoot = mountIsland(host, (0, import_react53.createElement)(HealthListChrome), listRoot), emitHealth());
+    host instanceof HTMLElement && (listRoot && listHost !== host && (listRoot.unmount(), listRoot = void 0), listHost = host, listRoot = mountIsland(host, (0, import_react55.createElement)(HealthListChrome), listRoot), emitHealth());
   }
   async function loadHealth() {
     let token7 = ++state.healthToken;
@@ -94297,10 +94574,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function failStatus6(message) {
     status = message, emitHealth();
   }
-  var import_react53, latest8, status, busy5, go, panelRoot, panelHost, listRoot, listHost, albumArtWired, init_health = __esm({
+  var import_react55, latest8, status, busy5, go, panelRoot, panelHost, listRoot, listHost, albumArtWired, init_health = __esm({
     "src/lib/health/health.ts"() {
       "use strict";
-      import_react53 = __toESM(require_react(), 1);
+      import_react55 = __toESM(require_react(), 1);
       init_album_art();
       init_api();
       init_mount();
@@ -94317,7 +94594,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/pages/StatsPanel.tsx
   function useSectionOpen2(start2) {
-    let [open, setOpen] = (0, import_react54.useState)(start2);
+    let [open, setOpen] = (0, import_react56.useState)(start2);
     return {
       expanded: open,
       onChange: (_event, next3) => {
@@ -94326,20 +94603,20 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function noteLine(text2) {
-    return /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("p", { className: "gig-note", children: text2 });
+    return /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("p", { className: "gig-note", children: text2 });
   }
   function StatsTable({
     headers,
     rows
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)("table", { className: "stats-table", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("tr", { children: headers.map((key) => /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("th", { scope: "col", children: t(key) }, key)) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("tbody", { children: rows.map((cells, index) => /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("tr", { children: cells.map((cell, cellIndex) => /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("td", { children: cell }, `${index}:${cellIndex}`)) }, cells.join("\0") + String(index))) })
+    return /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)("table", { className: "stats-table", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("tr", { children: headers.map((key) => /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("th", { scope: "col", children: t(key) }, key)) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("tbody", { children: rows.map((cells, index) => /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("tr", { children: cells.map((cell, cellIndex) => /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("td", { children: cell }, `${index}:${cellIndex}`)) }, cells.join("\0") + String(index))) })
     ] });
   }
   function TrackGroup({ rows }) {
     let accordion = useSectionOpen2(rows.length > 0), shown = rows.slice(0, LIST_CAP2);
-    return /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(
       Accordion_default,
       {
         className: "gig-group",
@@ -94347,9 +94624,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX2,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.tracks"), count: rows.length }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(AccordionDetails_default, { children: rows.length ? /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(import_jsx_runtime269.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.tracks"), count: rows.length }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(AccordionDetails_default, { children: rows.length ? /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(import_jsx_runtime270.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
               StatsTable,
               {
                 headers: ["column.title", "column.artist", "column.plays", "column.lastPlayed"],
@@ -94369,7 +94646,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function ArtistGroup({ rows }) {
     let accordion = useSectionOpen2(rows.length > 0), shown = rows.slice(0, LIST_CAP2);
-    return /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(
       Accordion_default,
       {
         className: "gig-group",
@@ -94377,9 +94654,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX2,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.artists"), count: rows.length }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(AccordionDetails_default, { children: rows.length ? /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(import_jsx_runtime269.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.artists"), count: rows.length }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(AccordionDetails_default, { children: rows.length ? /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(import_jsx_runtime270.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
               StatsTable,
               {
                 headers: ["column.artist", "column.plays", "stats.artistTracks", "column.lastPlayed"],
@@ -94403,7 +94680,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     idleDays
   }) {
     let stats = useStats(), accordion = useSectionOpen2(count > 0), shown = rows.slice(0, LIST_CAP2), extra = count > rows.length ? count - rows.length : rows.length > LIST_CAP2 ? rows.length - LIST_CAP2 : 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(
       Accordion_default,
       {
         className: "gig-group",
@@ -94411,10 +94688,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX2,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.idle"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(AccordionDetails_default, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.idle"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(AccordionDetails_default, { children: [
             noteLine(t("stats.idleHint", { days: idleDays })),
-            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
               Button_default,
               {
                 type: "button",
@@ -94430,10 +94707,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("stats.idleCrate")
               }
             ),
-            count ? /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(import_jsx_runtime269.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("ul", { children: shown.map((row, index) => {
+            count ? /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(import_jsx_runtime270.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("ul", { children: shown.map((row, index) => {
                 let last2 = row.last_played == null ? t("stats.never") : clockLabel(row.last_played) || "—";
-                return /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("li", { children: t("stats.idleRow", {
+                return /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("li", { children: t("stats.idleRow", {
                   title: [row.artist, row.name].filter(Boolean).join(" — ") || row.name || "—",
                   last: last2
                 }) }, `${row.id ?? row.asset_id ?? index}:${row.name ?? ""}`);
@@ -94449,17 +94726,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let { report } = useStats();
     if (!report) return null;
     let plays = report.plays ?? 0, sessions = report.sessions ?? 0, idleDays = report.idle_days ?? 365, idleCount = report.not_played_count ?? 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(import_jsx_runtime269.Fragment, { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(import_jsx_runtime270.Fragment, { children: [
       noteLine(plays ? t("stats.summary", { plays, sessions }) : t("stats.empty")),
-      /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(TrackGroup, { rows: report.top_tracks ?? [] }),
-      /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(ArtistGroup, { rows: report.top_artists ?? [] }),
-      /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(IdleGroup, { rows: report.not_played ?? [], count: idleCount, idleDays })
+      /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(TrackGroup, { rows: report.top_tracks ?? [] }),
+      /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(ArtistGroup, { rows: report.top_artists ?? [] }),
+      /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(IdleGroup, { rows: report.not_played ?? [], count: idleCount, idleDays })
     ] });
   }
-  var import_react54, import_jsx_runtime269, LIST_CAP2, BUTTON_SX7, ACCORDION_SX2, init_StatsPanel = __esm({
+  var import_react56, import_jsx_runtime270, LIST_CAP2, BUTTON_SX7, ACCORDION_SX2, init_StatsPanel = __esm({
     "src/pages/StatsPanel.tsx"() {
       "use strict";
-      import_react54 = __toESM(require_react(), 1);
+      import_react56 = __toESM(require_react(), 1);
       init_Accordion2();
       init_AccordionDetails2();
       init_AccordionSummary2();
@@ -94470,7 +94747,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime269 = __toESM(require_jsx_runtime(), 1), LIST_CAP2 = 100, BUTTON_SX7 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX2 = {
+      import_jsx_runtime270 = __toESM(require_jsx_runtime(), 1), LIST_CAP2 = 100, BUTTON_SX7 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX2 = {
         disableGutters: !0,
         square: !0,
         elevation: 0,
@@ -94523,8 +94800,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // src/lib/history/history-stats.ts
-  function emit12() {
-    for (let listener of [...listeners19]) listener();
+  function emit13() {
+    for (let listener of [...listeners20]) listener();
   }
   function getStatsSnapshot() {
     return {
@@ -94534,8 +94811,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function subscribeStats(listener) {
-    return listeners19.add(listener), () => {
-      listeners19.delete(listener);
+    return listeners20.add(listener), () => {
+      listeners20.delete(listener);
     };
   }
   function wireHistoryStats() {
@@ -94554,7 +94831,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), el("stats-csv").addEventListener("click", () => {
       let link = document.createElement("a");
       link.href = csvHref(currentQuery()), link.download = "play-stats.csv", link.click();
-    }), syncPeriodFields()), reportHost = report, panelRoot2 = mountIsland(report, (0, import_react55.createElement)(StatsPanel), panelRoot2);
+    }), syncPeriodFields()), reportHost = report, panelRoot2 = mountIsland(report, (0, import_react57.createElement)(StatsPanel), panelRoot2);
   }
   async function loadHistoryStats() {
     let token7 = ++state.statsToken;
@@ -94569,7 +94846,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         failStatus7(serverMessage(payload, t("stats.unreadable"))), settle = "retry";
         return;
       }
-      latest9 = payload, el("stats-status").textContent = "", el("stats-scope").textContent = t("gig.wholeSpace"), emit12(), settle = "report";
+      latest9 = payload, el("stats-status").textContent = "", el("stats-scope").textContent = t("gig.wholeSpace"), emit13(), settle = "report";
     } catch {
       if (token7 !== state.statsToken) return;
       failStatus7(t("stats.unreachable")), settle = "retry";
@@ -94583,7 +94860,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     failStatus7(message), endBusy8(), el("stats-refresh").focus();
   }
   function repaintHistoryStats() {
-    el("stats-scope").textContent = t("gig.wholeSpace"), syncPeriodFields(), emit12();
+    el("stats-scope").textContent = t("gig.wholeSpace"), syncPeriodFields(), emit13();
   }
   function currentPeriod() {
     let value = el("stats-period").value;
@@ -94616,7 +94893,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   async function makeIdleCrate() {
     if (crateBusy) return;
     let idleDays = idleDaysFromInput(el("stats-idle-days").value), name = t("stats.idleCrateName", { days: idleDays });
-    crateBusy = !0, emit12();
+    crateBusy = !0, emit13();
     try {
       let preview = await postJSON("/api/history-stats", {
         action: "preview",
@@ -94659,13 +94936,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
       el("stats-status").textContent = failureOf(error2).message;
     } finally {
-      crateBusy = !1, emit12();
+      crateBusy = !1, emit13();
     }
   }
-  var import_react55, listeners19, latest9, crateBusy, panelRoot2, reportHost, init_history_stats = __esm({
+  var import_react57, listeners20, latest9, crateBusy, panelRoot2, reportHost, init_history_stats = __esm({
     "src/lib/history/history-stats.ts"() {
       "use strict";
-      import_react55 = __toESM(require_react(), 1);
+      import_react57 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -94676,7 +94953,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_state();
       init_shared_dialog();
       init_history_stats_view();
-      listeners19 = /* @__PURE__ */ new Set(), latest9 = null, crateBusy = !1, reportHost = null;
+      listeners20 = /* @__PURE__ */ new Set(), latest9 = null, crateBusy = !1, reportHost = null;
     }
   });
 
@@ -94691,22 +94968,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onSelectId
   }) {
     ensureGridDom();
-    let hostRef = (0, import_react56.useRef)(null), locale = getLocale(), localeText = (0, import_react56.useMemo)(() => gridLocaleText3(locale), [locale]), [page, setPage] = (0, import_react56.useState)(0), maxPage = Math.max(0, Math.ceil(rows.length / GRID_PAGE_SIZE) - 1), paginationModel = (0, import_react56.useMemo)(
+    let hostRef = (0, import_react58.useRef)(null), locale = getLocale(), localeText = (0, import_react58.useMemo)(() => gridLocaleText3(locale), [locale]), [page, setPage] = (0, import_react58.useState)(0), maxPage = Math.max(0, Math.ceil(rows.length / GRID_PAGE_SIZE) - 1), paginationModel = (0, import_react58.useMemo)(
       () => ({ page: Math.min(page, maxPage), pageSize: GRID_PAGE_SIZE }),
       [page, maxPage]
-    ), hideFooter = rows.length <= GRID_PAGE_SIZE, rowSelectionModel = (0, import_react56.useMemo)(() => ({
+    ), hideFooter = rows.length <= GRID_PAGE_SIZE, rowSelectionModel = (0, import_react58.useMemo)(() => ({
       type: "include",
       ids: selectedId == null ? /* @__PURE__ */ new Set() : /* @__PURE__ */ new Set([selectedId])
     }), [selectedId]);
-    (0, import_react56.useLayoutEffect)(() => {
+    (0, import_react58.useLayoutEffect)(() => {
       setPage(0);
-    }, [rows.length]), (0, import_react56.useLayoutEffect)(() => {
+    }, [rows.length]), (0, import_react58.useLayoutEffect)(() => {
       let node2 = hostRef.current;
       if (!node2) return;
       attachGridTooltips(node2);
       let observer = new MutationObserver(() => attachGridTooltips(node2));
       return observer.observe(node2, { subtree: !0, childList: !0 }), () => observer.disconnect();
-    }, [columns, rows, locale, paginationModel]), (0, import_react56.useEffect)(() => {
+    }, [columns, rows, locale, paginationModel]), (0, import_react58.useEffect)(() => {
       let node2 = hostRef.current;
       node2 && attachGridTooltips(node2);
     }, [columns, rows, locale, paginationModel]);
@@ -94718,7 +94995,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let id = [...next3.ids][0];
       id == null || id === selectedId || onSelectId(id);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime270.jsx)("div", { ref: hostRef, className: "health-grid", style: { width: "100%" }, children: /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("div", { ref: hostRef, className: "health-grid", style: { width: "100%" }, children: /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
       DataGrid2,
       {
         rows,
@@ -94754,17 +95031,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     ) });
   }
-  var import_react56, import_jsx_runtime270, init_HealthDataGrid = __esm({
+  var import_react58, import_jsx_runtime271, init_HealthDataGrid = __esm({
     "src/components/HealthDataGrid.tsx"() {
       "use strict";
-      import_react56 = __toESM(require_react(), 1);
+      import_react58 = __toESM(require_react(), 1);
       init_x_data_grid();
       init_locales();
       init_i18n();
       init_state();
       init_grid_dom_stubs();
       init_TrackListWindow();
-      import_jsx_runtime270 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime271 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -94799,10 +95076,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/pages/ScanPanel.tsx
   function ScanPanel() {
-    let health = useHealth(), payload = health.scanReport, problems = payload?.problems ?? [], rows = (0, import_react57.useMemo)(
+    let health = useHealth(), payload = health.scanReport, problems = payload?.problems ?? [], rows = (0, import_react59.useMemo)(
       () => problems.map((item) => ({ ...item, id: item.id })),
       [problems]
-    ), columns = (0, import_react57.useMemo)(() => [
+    ), columns = (0, import_react59.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -94824,11 +95101,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         valueGetter: (_value, row) => scanProblemDetail(row)
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime271.jsxs)(import_jsx_runtime271.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("h2", { id: "scan-heading", className: "visually-hidden", children: t("scan.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime271.jsxs)("div", { className: "browser-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("p", { id: "scan-scope", className: "files-path", children: health.scanScope }),
-        /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(import_jsx_runtime272.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("h2", { id: "scan-heading", className: "visually-hidden", children: t("scan.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("div", { className: "browser-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { id: "scan-scope", className: "files-path", children: health.scanScope }),
+        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
           Button_default,
           {
             id: "scan-quick",
@@ -94845,7 +95122,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("scan.checkQuick")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
           Button_default,
           {
             id: "scan-full",
@@ -94863,20 +95140,20 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("p", { id: "scan-hint", className: "gig-note", children: t("scan.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("p", { id: "scan-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.scanStatus }),
-      /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("div", { id: "scan-report", className: "gig-report", tabIndex: -1, children: payload ? /* @__PURE__ */ (0, import_jsx_runtime271.jsxs)(import_jsx_runtime271.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("p", { className: "gig-note", children: problems.length ? t("scan.summary", { checked: payload.checked, count: problems.length }) : t("scan.summaryClear", { checked: payload.checked }) }),
-        payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("p", { className: "gig-note", children: t("scan.notFound", { count: payload.not_found }) }) : null,
-        payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("p", { className: "gig-note", children: t("scan.unchecked", { count: payload.unchecked }) }) : null,
-        problems.length ? /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime271.jsx)("p", { className: "gig-note", children: t("scan.empty") })
+      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { id: "scan-hint", className: "gig-note", children: t("scan.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { id: "scan-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.scanStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("div", { id: "scan-report", className: "gig-report", tabIndex: -1, children: payload ? /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(import_jsx_runtime272.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: problems.length ? t("scan.summary", { checked: payload.checked, count: problems.length }) : t("scan.summaryClear", { checked: payload.checked }) }),
+        payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("scan.notFound", { count: payload.not_found }) }) : null,
+        payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("scan.unchecked", { count: payload.unchecked }) }) : null,
+        problems.length ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("scan.empty") })
       ] }) : null })
     ] });
   }
-  var import_react57, import_jsx_runtime271, BUTTON_SX8, init_ScanPanel = __esm({
+  var import_react59, import_jsx_runtime272, BUTTON_SX8, init_ScanPanel = __esm({
     "src/pages/ScanPanel.tsx"() {
       "use strict";
-      import_react57 = __toESM(require_react(), 1);
+      import_react59 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_HealthContext();
@@ -94884,7 +95161,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime271 = __toESM(require_jsx_runtime(), 1), BUTTON_SX8 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime272 = __toESM(require_jsx_runtime(), 1), BUTTON_SX8 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -94904,7 +95181,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function wireScan() {
     let panel = el("scan-panel");
-    panelRoot3 && panelHost2 !== panel && (panelRoot3.unmount(), panelRoot3 = void 0), panelHost2 = panel, panelRoot3 = mountIsland(panel, (0, import_react58.createElement)(ScanPanel), panelRoot3);
+    panelRoot3 && panelHost2 !== panel && (panelRoot3.unmount(), panelRoot3 = void 0), panelHost2 = panel, panelRoot3 = mountIsland(panel, (0, import_react60.createElement)(ScanPanel), panelRoot3);
   }
   async function loadScan(depth) {
     let chosen = resolveDepth(depth), token7 = ++state.scanToken;
@@ -94955,10 +95232,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function failStatus8(message) {
     status2 = message, emitHealth();
   }
-  var import_react58, latest10, status2, busy6, lastDepth, expanded, panelRoot3, panelHost2, init_scan = __esm({
+  var import_react60, latest10, status2, busy6, lastDepth, expanded, panelRoot3, panelHost2, init_scan = __esm({
     "src/lib/health/scan.ts"() {
       "use strict";
-      import_react58 = __toESM(require_react(), 1);
+      import_react60 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_ScanPanel();
@@ -95073,8 +95350,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     paused,
     revision
   }) {
-    let space = state.space, [report, setReport] = (0, import_react59.useState)(null), [status4, setStatus] = (0, import_react59.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react59.useState)(""), [drop, setDrop] = (0, import_react59.useState)(""), [genre, setGenre] = (0, import_react59.useState)(""), [parent, setParent] = (0, import_react59.useState)(""), [field2, setField] = (0, import_react59.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react59.useState)(!1), [plan, setPlan] = (0, import_react59.useState)(null), [busy10, setBusy2] = (0, import_react59.useState)(!1);
-    (0, import_react59.useEffect)(() => {
+    let space = state.space, [report, setReport] = (0, import_react61.useState)(null), [status4, setStatus] = (0, import_react61.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react61.useState)(""), [drop, setDrop] = (0, import_react61.useState)(""), [genre, setGenre] = (0, import_react61.useState)(""), [parent, setParent] = (0, import_react61.useState)(""), [field2, setField] = (0, import_react61.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react61.useState)(!1), [plan, setPlan] = (0, import_react61.useState)(null), [busy10, setBusy2] = (0, import_react61.useState)(!1);
+    (0, import_react61.useEffect)(() => {
       let controller = new AbortController(), alive = !0;
       return (async () => {
         try {
@@ -95166,13 +95443,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy10, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("h3", { id: "genre-families-heading", children: t("families.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("families.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { id: "genre-families-status", className: "gig-status", role: "status", "aria-live": "polite", children: status4 }),
-      report && report.families.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("families.empty") }) : null,
-      report && report.families.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("div", { className: "genre-family-list", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy10, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("h3", { id: "genre-families-heading", children: t("families.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("families.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { id: "genre-families-status", className: "gig-status", role: "status", "aria-live": "polite", children: status4 }),
+      report && report.families.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("families.empty") }) : null,
+      report && report.families.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("div", { className: "genre-family-list", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
           "div",
           {
             className: "genre-family",
@@ -95184,10 +95461,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             onDrop: (event) => {
               onDrop(event, null);
             },
-            children: /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("span", { ref: tooltipRef2(tips.familiesRoot), children: t("families.root") })
+            children: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("span", { ref: tooltipRef2(tips.familiesRoot), children: t("families.root") })
           }
         ),
-        report.families.map((family) => /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+        report.families.map((family) => /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
           "div",
           {
             className: "genre-family",
@@ -95200,7 +95477,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               onDrop(event, family.name);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
                 "button",
                 {
                   type: "button",
@@ -95213,9 +95490,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                   children: family.name
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("span", { children: t("families.tracks", { count: family.tracks }) }),
-              family.children.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("ul", { children: family.children.map((child) => /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("li", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("span", { children: t("families.tracks", { count: family.tracks }) }),
+              family.children.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("ul", { children: family.children.map((child) => /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("li", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
                   "button",
                   {
                     type: "button",
@@ -95228,17 +95505,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     children: child.name
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("span", { children: t("families.tracks", { count: child.tracks }) })
+                /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("span", { children: t("families.tracks", { count: child.tracks }) })
               ] }, child.name)) }) : null
             ]
           },
           family.name
         ))
       ] }) : null,
-      names.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("div", { className: "tags-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("label", { htmlFor: "genre-family-genre", children: [
+      names.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("div", { className: "tags-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("label", { htmlFor: "genre-family-genre", children: [
           t("families.genre"),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
             "select",
             {
               id: "genre-family-genre",
@@ -95248,13 +95525,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               onChange: (event) => {
                 setGenre(event.target.value), setParent("");
               },
-              children: names.map((name) => /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("option", { value: name, children: name }, name))
+              children: names.map((name) => /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("option", { value: name, children: name }, name))
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("label", { htmlFor: "genre-family-parent", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("label", { htmlFor: "genre-family-parent", children: [
           t("families.moveTo"),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
             "select",
             {
               id: "genre-family-parent",
@@ -95263,13 +95540,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               ref: tooltipRef2(tips.familiesMoveTo),
               onChange: (event) => setParent(event.target.value),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("option", { value: "", children: t("families.root") }),
-                targets.map((name) => /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("option", { value: name, children: name }, name))
+                /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("option", { value: "", children: t("families.root") }),
+                targets.map((name) => /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("option", { value: name, children: name }, name))
               ]
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
           Button_default,
           {
             id: "genre-family-move",
@@ -95286,9 +95563,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("families.move")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("label", { htmlFor: "genre-family-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("label", { htmlFor: "genre-family-field", children: [
           t("families.field"),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
             "select",
             {
               id: "genre-family-field",
@@ -95300,14 +95577,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 (next3 === "grouping" || next3 === "comments") && (setField(next3), setPlan(null));
               },
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("option", { value: "grouping", children: t("families.field.grouping") }),
-                /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("option", { value: "comments", children: t("families.field.comments") })
+                /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("option", { value: "grouping", children: t("families.field.grouping") }),
+                /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("option", { value: "comments", children: t("families.field.comments") })
               ]
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("label", { className: "tags-write-files", htmlFor: "genre-family-overwrite", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("label", { className: "tags-write-files", htmlFor: "genre-family-overwrite", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
             "input",
             {
               id: "genre-family-overwrite",
@@ -95322,7 +95599,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           ),
           t("families.overwrite")
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
           Button_default,
           {
             id: "genre-family-preview",
@@ -95339,7 +95616,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("families.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
           Button_default,
           {
             id: "genre-family-apply",
@@ -95357,16 +95634,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }) : null,
-      plan && (plan.changes.length > 0 || plan.blocked.length > 0) ? /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("ul", { id: "genre-families-plan", children: [
-        plan.changes.map((change) => /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("li", { children: t("families.changeRow", { id: change.id, to: change.to }) }, `change-${String(change.id)}`)),
-        plan.blocked.map((change) => /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("li", { children: t("families.blockedRow", { id: change.id, from: change.from }) }, `blocked-${String(change.id)}`))
+      plan && (plan.changes.length > 0 || plan.blocked.length > 0) ? /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("ul", { id: "genre-families-plan", children: [
+        plan.changes.map((change) => /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("li", { children: t("families.changeRow", { id: change.id, to: change.to }) }, `change-${String(change.id)}`)),
+        plan.blocked.map((change) => /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("li", { children: t("families.blockedRow", { id: change.id, from: change.from }) }, `blocked-${String(change.id)}`))
       ] }) : null
     ] });
   }
-  var import_react59, import_jsx_runtime272, BUTTON_SX9, init_GenreFamilies = __esm({
+  var import_react61, import_jsx_runtime273, BUTTON_SX9, init_GenreFamilies = __esm({
     "src/components/GenreFamilies.tsx"() {
       "use strict";
-      import_react59 = __toESM(require_react(), 1);
+      import_react61 = __toESM(require_react(), 1);
       init_Button2();
       init_api();
       init_genre_families();
@@ -95374,7 +95651,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_state();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime272 = __toESM(require_jsx_runtime(), 1), BUTTON_SX9 = {
+      import_jsx_runtime273 = __toESM(require_jsx_runtime(), 1), BUTTON_SX9 = {
         textTransform: "none",
         minHeight: 44,
         color: "var(--color-text)",
@@ -95398,15 +95675,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }) {
     if (!isActive(job) || job == null) return null;
     let line2 = progressText(job), determinate = job.total > 0, value = determinate ? Math.min(100, job.done / job.total * 100) : 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)(
       Box_default,
       {
         id: "job-progress",
         "aria-live": "polite",
         sx: { display: "grid", gap: 1, mt: 1, width: "100%" },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { id: "job-progress-text", children: line2 }),
-          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { id: "job-progress-text", children: line2 }),
+          /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
             LinearProgress_default,
             {
               variant: determinate ? "determinate" : "indeterminate",
@@ -95414,7 +95691,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               "aria-label": line2
             }
           ),
-          job.cancelable && onCancel ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
+          job.cancelable && onCancel ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
             Button_default,
             {
               type: "button",
@@ -95430,7 +95707,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     );
   }
-  var import_jsx_runtime273, init_JobProgress = __esm({
+  var import_jsx_runtime274, init_JobProgress = __esm({
     "src/components/JobProgress.tsx"() {
       "use strict";
       init_Box4();
@@ -95440,7 +95717,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_job_view();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime273 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime274 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -95508,17 +95785,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/pages/TagsPanel.tsx
   function DiffLines({ plan }) {
     let lines = previewLines(plan.changes).slice(0, LIST_CAP3);
-    return lines.length ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("ul", { children: lines.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("li", { children: line2 }, line2)) }) : null;
+    return lines.length ? /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("ul", { children: lines.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("li", { children: line2 }, line2)) }) : null;
   }
   function MappingCard({
     plan,
     canApply: canApply2,
     onApply
   }) {
-    return plan.changes.length ? /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("div", { className: "tags-mappings", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { className: "gig-note", children: mappingPreviewSummary(plan) }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(DiffLines, { plan }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("div", { className: "tags-actions", children: /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+    return plan.changes.length ? /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("div", { className: "tags-mappings", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("p", { className: "gig-note", children: mappingPreviewSummary(plan) }),
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(DiffLines, { plan }),
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("div", { className: "tags-actions", children: /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
         Button_default,
         {
           type: "button",
@@ -95539,10 +95816,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     canApply: canApply2,
     onApply
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)(import_jsx_runtime274.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { className: "gig-note", children: titlesSummary(plan.changes.length) }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(DiffLines, { plan }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("div", { className: "tags-actions", children: /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(import_jsx_runtime275.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("p", { className: "gig-note", children: titlesSummary(plan.changes.length) }),
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(DiffLines, { plan }),
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("div", { className: "tags-actions", children: /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
         Button_default,
         {
           type: "button",
@@ -95569,9 +95846,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onSelect
   }) {
     let jobs2 = useJobs(), running = jobs2.running?.kind === "tag_spelling" ? jobs2.running : null, showPlan = plan && plan.value === chosen;
-    return /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("div", { className: "tags-cluster-chrome", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("ul", { className: "tags-spellings", children: group.spellings.map((spelling) => /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("label", { className: "tags-spelling", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("div", { className: "tags-cluster-chrome", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("ul", { className: "tags-spellings", children: group.spellings.map((spelling) => /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("label", { className: "tags-spelling", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
           "input",
           {
             ref: tooltipRef2(tips.tagsSpelling),
@@ -95583,11 +95860,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             onChange: (event) => onSelect(event.currentTarget.value)
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("span", { children: spellingLabel(spelling.value, spelling.count, spelling.value === group.suggested) })
+        /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("span", { children: spellingLabel(spelling.value, spelling.count, spelling.value === group.suggested) })
       ] }) }, spelling.value)) }),
-      showPlan ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(DiffLines, { plan }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("div", { className: "tags-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+      showPlan ? /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(DiffLines, { plan }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("div", { className: "tags-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
           Button_default,
           {
             type: "button",
@@ -95602,7 +95879,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("tags.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
           Button_default,
           {
             type: "button",
@@ -95613,13 +95890,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             "data-tags-action": "apply",
             "data-key": group.key,
             disabled: !canApply2 || !!(plan && plan.value === chosen && !plan.changes.length),
-            startIcon: busy10 ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
+            startIcon: busy10 ? /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
             onClick: onApply,
             children: t("tags.apply")
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
         JobProgress,
         {
           job: running,
@@ -95631,7 +95908,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     ] });
   }
   function TagsPanel() {
-    let health = useHealth(), field2 = health.tagsField, groups = health.tagsClusters?.groups ?? [], [selectedKey, setSelectedKey] = (0, import_react60.useState)(""), selected3 = groups.find((row) => row.key === selectedKey) ?? groups[0];
+    let health = useHealth(), field2 = health.tagsField, groups = health.tagsClusters?.groups ?? [], [selectedKey, setSelectedKey] = (0, import_react62.useState)(""), selected3 = groups.find((row) => row.key === selectedKey) ?? groups[0];
     function onField(next3) {
       health.tagsField !== next3 && (health.setTagsField(next3), health.loadTags());
     }
@@ -95639,10 +95916,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let plan = health.tagsPlans.get(key), group = groups.find((row) => row.key === key), value = health.tagsSelected.get(key) ?? group?.suggested ?? "";
       return !!(plan && plan.value === value && plan.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== key);
     }
-    let canApplyTitles = !!(health.titlePlan?.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== TITLE_KEY), canApplyMappings = !!(health.mappingPlan?.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== MAPPING_KEY), rows = (0, import_react60.useMemo)(
+    let canApplyTitles = !!(health.titlePlan?.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== TITLE_KEY), canApplyMappings = !!(health.mappingPlan?.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== MAPPING_KEY), rows = (0, import_react62.useMemo)(
       () => groups.map((group) => ({ ...group, id: group.key })),
       [groups]
-    ), columns = (0, import_react60.useMemo)(() => [
+    ), columns = (0, import_react62.useMemo)(() => [
       {
         field: "suggested",
         headerName: t("tags.column.suggested"),
@@ -95663,12 +95940,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         valueGetter: (_value, row) => row.spellings.length
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)(import_jsx_runtime274.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("h2", { id: "tags-heading", className: "visually-hidden", children: t("tags.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("div", { className: "browser-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { id: "tags-scope", className: "files-path", children: t("gig.wholeSpace") }),
-        /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("div", { id: "tags-fields", role: "group", "aria-label": t("tags.field"), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(import_jsx_runtime275.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("h2", { id: "tags-heading", className: "visually-hidden", children: t("tags.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("div", { className: "browser-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("p", { id: "tags-scope", className: "files-path", children: t("gig.wholeSpace") }),
+        /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("div", { id: "tags-fields", role: "group", "aria-label": t("tags.field"), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
             Button_default,
             {
               id: "tags-genre",
@@ -95684,7 +95961,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               children: t("tags.genre")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
             Button_default,
             {
               id: "tags-artist",
@@ -95700,7 +95977,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               children: t("tags.artist")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
             Button_default,
             {
               id: "tags-titles",
@@ -95717,7 +95994,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
           Button_default,
           {
             id: "tags-refresh",
@@ -95734,8 +96011,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("gig.checkAgain")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("label", { className: "tags-write-files", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("label", { className: "tags-write-files", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
             "input",
             {
               id: "tags-write-files",
@@ -95748,10 +96025,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           t("tags.writeFiles")
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { id: "tags-hint", className: "gig-note", children: field2 === "titles" ? t("tags.introTitles") : t("tags.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { id: "tags-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.tagsStatus }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("div", { id: "tags-report", className: "gig-report", tabIndex: -1, children: [
-        field2 === "genre" ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("p", { id: "tags-hint", className: "gig-note", children: field2 === "titles" ? t("tags.introTitles") : t("tags.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("p", { id: "tags-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.tagsStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("div", { id: "tags-report", className: "gig-report", tabIndex: -1, children: [
+        field2 === "genre" ? /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
           GenreFamilies,
           {
             writable: health.tagsWritable,
@@ -95759,12 +96036,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             revision: health.tagsClusters
           }
         ) : null,
-        field2 === "titles" && health.titlePlan ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(TitlesReport, { plan: health.titlePlan, canApply: canApplyTitles, onApply: () => {
+        field2 === "titles" && health.titlePlan ? /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(TitlesReport, { plan: health.titlePlan, canApply: canApplyTitles, onApply: () => {
           health.applyTitles();
         } }) : null,
-        field2 !== "titles" && health.tagsClusters ? /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)(import_jsx_runtime274.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { className: "gig-note", children: tagsSummary(field2, health.tagsClusters.values ?? 0, groups.length) }),
-          health.mappingPlan ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+        field2 !== "titles" && health.tagsClusters ? /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(import_jsx_runtime275.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("p", { className: "gig-note", children: tagsSummary(field2, health.tagsClusters.values ?? 0, groups.length) }),
+          health.mappingPlan ? /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
             MappingCard,
             {
               plan: health.mappingPlan,
@@ -95774,7 +96051,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               }
             }
           ) : null,
-          selected3 ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+          selected3 ? /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
             ClusterActions,
             {
               group: selected3,
@@ -95791,7 +96068,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               onSelect: (value) => health.selectSpelling(selected3.key, value)
             }
           ) : null,
-          selected3 ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+          selected3 ? /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
             HealthDataGrid,
             {
               rows,
@@ -95804,10 +96081,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ] })
     ] });
   }
-  var import_react60, import_jsx_runtime274, LIST_CAP3, TITLE_KEY, MAPPING_KEY, BUTTON_SX10, init_TagsPanel = __esm({
+  var import_react62, import_jsx_runtime275, LIST_CAP3, TITLE_KEY, MAPPING_KEY, BUTTON_SX10, init_TagsPanel = __esm({
     "src/pages/TagsPanel.tsx"() {
       "use strict";
-      import_react60 = __toESM(require_react(), 1);
+      import_react62 = __toESM(require_react(), 1);
       init_Button2();
       init_CircularProgress2();
       init_GenreFamilies();
@@ -95819,7 +96096,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tags_view();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime274 = __toESM(require_jsx_runtime(), 1), LIST_CAP3 = 100, TITLE_KEY = "clean", MAPPING_KEY = "saved", BUTTON_SX10 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime275 = __toESM(require_jsx_runtime(), 1), LIST_CAP3 = 100, TITLE_KEY = "clean", MAPPING_KEY = "saved", BUTTON_SX10 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -95851,7 +96128,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function wireTags() {
     field = "genre";
     let panel = el("tags-panel");
-    panelRoot4 && panelHost3 !== panel && (panelRoot4.unmount(), panelRoot4 = void 0), panelHost3 = panel, panelRoot4 = mountIsland(panel, (0, import_react61.createElement)(TagsPanel), panelRoot4);
+    panelRoot4 && panelHost3 !== panel && (panelRoot4.unmount(), panelRoot4 = void 0), panelHost3 = panel, panelRoot4 = mountIsland(panel, (0, import_react63.createElement)(TagsPanel), panelRoot4);
   }
   async function loadTags() {
     let token7 = ++state.tagsToken;
@@ -96025,10 +96302,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function cssEscape(value) {
     return typeof CSS < "u" && typeof CSS.escape == "function" ? CSS.escape(value) : value.replace(/[^a-zA-Z0-9_-]/g, "\\$&");
   }
-  var import_react61, TITLE_KEY2, MAPPING_KEY2, latest11, titlePlan, mappingPlan, plans, selectedByKey, openKeys, field, status3, panelBusy, actionKey, panelRoot4, panelHost3, init_tags = __esm({
+  var import_react63, TITLE_KEY2, MAPPING_KEY2, latest11, titlePlan, mappingPlan, plans, selectedByKey, openKeys, field, status3, panelBusy, actionKey, panelRoot4, panelHost3, init_tags = __esm({
     "src/lib/health/tags.ts"() {
       "use strict";
-      import_react61 = __toESM(require_react(), 1);
+      import_react63 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_job_store();
@@ -96052,18 +96329,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     value,
     children
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(SnapshotsContext, { value, children });
+    return /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(SnapshotsContext, { value, children });
   }
   function useSnapshots() {
-    let value = (0, import_react62.useContext)(SnapshotsContext);
+    let value = (0, import_react64.useContext)(SnapshotsContext);
     if (value === null)
       throw new Error("useSnapshots must be used within SnapshotsProvider");
     return value;
   }
-  var import_react62, import_jsx_runtime275, SnapshotsContext, init_SnapshotsContext = __esm({
+  var import_react64, import_jsx_runtime276, SnapshotsContext, init_SnapshotsContext = __esm({
     "src/containers/SnapshotsContext.tsx"() {
       "use strict";
-      import_react62 = __toESM(require_react(), 1), import_jsx_runtime275 = __toESM(require_jsx_runtime(), 1), SnapshotsContext = (0, import_react62.createContext)(null);
+      import_react64 = __toESM(require_react(), 1), import_jsx_runtime276 = __toESM(require_jsx_runtime(), 1), SnapshotsContext = (0, import_react64.createContext)(null);
     }
   });
 
@@ -96130,15 +96407,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     value,
     children
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(WizardContext, { value, children });
+    return /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(WizardContext, { value, children });
   }
-  var import_react63, import_jsx_runtime276, WizardContext, init_WizardContext = __esm({
+  var import_react65, import_jsx_runtime277, WizardContext, init_WizardContext = __esm({
     "src/containers/WizardContext.tsx"() {
       "use strict";
-      import_react63 = __toESM(require_react(), 1);
+      import_react65 = __toESM(require_react(), 1);
       init_wizard();
-      import_jsx_runtime276 = __toESM(require_jsx_runtime(), 1);
-      WizardContext = (0, import_react63.createContext)(null);
+      import_jsx_runtime277 = __toESM(require_jsx_runtime(), 1);
+      WizardContext = (0, import_react65.createContext)(null);
     }
   });
 
@@ -96252,53 +96529,53 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/pages/RestoreDialog.tsx
   function CueSide({ cue, slot }) {
     let color2 = slotColor(slot, cue?.color);
-    return /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)("span", { className: cue ? "cue-diff-side" : "cue-diff-side marker-empty", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("span", { className: "swatch", style: color2 ? { background: color2 } : void 0 }),
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("span", { children: cueSummary(cue, t("markers.cueEmpty")) })
+    return /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("span", { className: cue ? "cue-diff-side" : "cue-diff-side marker-empty", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("span", { className: "swatch", style: color2 ? { background: color2 } : void 0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("span", { children: cueSummary(cue, t("markers.cueEmpty")) })
     ] });
   }
   function CueDiffRow({ diff }) {
     let empty = t("markers.cueEmpty"), beforeText = cueSummary(diff.before, empty), afterText = cueSummary(diff.after, empty);
-    return /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(
       "p",
       {
         className: "cue-diff",
         "aria-label": `${t("markers.cue", { number: diff.slot + 1 })}: ${t("plan.cueDiff", { before: beforeText, after: afterText })}`,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("span", { className: "marker-slot", children: String(diff.slot + 1) }),
-          /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(CueSide, { cue: diff.before, slot: diff.slot }),
-          /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
-          /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(CueSide, { cue: diff.after, slot: diff.slot })
+          /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("span", { className: "marker-slot", children: String(diff.slot + 1) }),
+          /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(CueSide, { cue: diff.before, slot: diff.slot }),
+          /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
+          /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(CueSide, { cue: diff.after, slot: diff.slot })
         ]
       }
     );
   }
   function PlanLine({ label, rows }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: planLineText(label, rows) });
+    return /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: planLineText(label, rows) });
   }
   function ChangedCrates({ rows }) {
     let items = rows || [], label = t("plan.cratesChanged");
-    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(import_jsx_runtime277.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: planLineText(label, items) }),
-      items.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: crateContentsText(row) }, `${row.path ?? row.name ?? ""}:${index}`))
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: t("plan.none", { label }) });
+    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(import_jsx_runtime278.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: planLineText(label, items) }),
+      items.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: crateContentsText(row) }, `${row.path ?? row.name ?? ""}:${index}`))
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: t("plan.none", { label }) });
   }
   function CueDiffs({ label, rows }) {
     let items = rows || [];
-    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(import_jsx_runtime277.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: t("plan.files", { label, count: items.length }) }),
-      items.slice(0, 12).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: fileName(item.path || "") }),
-        cueDiffRows(item.before, item.after).map((diff) => /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(CueDiffRow, { diff }, `${diff.slot}:${diff.before?.start_ms ?? ""}:${diff.after?.start_ms ?? ""}`))
+    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(import_jsx_runtime278.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: t("plan.files", { label, count: items.length }) }),
+      items.slice(0, 12).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: fileName(item.path || "") }),
+        cueDiffRows(item.before, item.after).map((diff) => /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(CueDiffRow, { diff }, `${diff.slot}:${diff.before?.start_ms ?? ""}:${diff.after?.start_ms ?? ""}`))
       ] }, `${item.path ?? ""}:${index}`))
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: t("plan.none", { label }) });
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: t("plan.none", { label }) });
   }
   function FrameDiffs({ label, rows }) {
     let items = rows || [];
-    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(import_jsx_runtime277.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: t("plan.files", { label, count: items.length }) }),
-      items.slice(0, 12).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: fileName(item.path || "") }, `${item.path ?? ""}:${index}`))
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: t("plan.none", { label }) });
+    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(import_jsx_runtime278.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: t("plan.files", { label, count: items.length }) }),
+      items.slice(0, 12).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: fileName(item.path || "") }, `${item.path ?? ""}:${index}`))
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: t("plan.none", { label }) });
   }
   function RestoreDialog() {
     let snapshots = useSnapshots(), jobs2 = useJobs(), restoreJob = jobs2.running?.kind === "snapshot_restore" ? jobs2.running : null, plan = snapshots.plan, blocked = plan?.restore_blocked ? codedText(
@@ -96306,7 +96583,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       plan.restore_blocked_code,
       messageParams(plan.restore_blocked_params)
     ) : "", reading = snapshots.planOpen && !plan, confirmDisabled = snapshots.confirming || reading || !!plan?.restore_blocked, blockText = reading ? t("snapshots.readingPlan") : blocked || (plan != null && plan.dry_run ? t("plan.nothingChanged") : ""), touched = (snapshots.snapshots.find((row) => row.id === snapshots.snapshotPlanId)?.touched ?? []).filter((name) => name.length > 0), touchedLine = touched.length ? t("snapshots.whatChanged", { files: touched.join(", ") }) : "";
-    return /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(
       Dialog_default,
       {
         open: snapshots.planOpen,
@@ -96320,31 +96597,31 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         fullWidth: !0,
         slotProps: { paper: { id: "snapshot-dialog" } },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(DialogTitle_default, { id: "snapshot-title", component: "h2", children: t("snapshots.restoreTitle") }),
-          /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(DialogContentText_default, { id: "snapshot-intro", children: t("snapshots.restoreIntro") }),
-            touchedLine ? /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { id: "snapshot-touched", children: touchedLine }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("div", { id: "snapshot-plan", "aria-live": "polite", children: plan ? /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(import_jsx_runtime277.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.cratesAdded"), rows: plan.crates?.added }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.cratesRemoved"), rows: plan.crates?.removed }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(ChangedCrates, { rows: plan.crates?.changed }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.cratesUnavailable"), rows: plan.crates?.unavailable }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.cratesRegistered"), rows: plan.crates_registered }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.cratesSkipped"), rows: plan.crates_skipped }),
-              plan.registration_warning ? /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { children: codedText(plan.registration_warning, plan.registration_warning_code) }) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.tracksAdded"), rows: plan.tracks?.added }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.tracksRemoved"), rows: plan.tracks?.removed }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.tracksUnavailable"), rows: plan.tracks?.unavailable }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(CueDiffs, { label: t("plan.cueChanges"), rows: plan.cues }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(FrameDiffs, { label: t("plan.gridChanges"), rows: plan.grids }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.deletedCrates"), rows: plan.deleted?.crates }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.deletedTracks"), rows: plan.deleted?.tracks }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.deletedCues"), rows: plan.deleted?.cues }),
-              /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids })
+          /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(DialogTitle_default, { id: "snapshot-title", component: "h2", children: t("snapshots.restoreTitle") }),
+          /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(DialogContent_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(DialogContentText_default, { id: "snapshot-intro", children: t("snapshots.restoreIntro") }),
+            touchedLine ? /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { id: "snapshot-touched", children: touchedLine }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("div", { id: "snapshot-plan", "aria-live": "polite", children: plan ? /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(import_jsx_runtime278.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.cratesAdded"), rows: plan.crates?.added }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.cratesRemoved"), rows: plan.crates?.removed }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(ChangedCrates, { rows: plan.crates?.changed }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.cratesUnavailable"), rows: plan.crates?.unavailable }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.cratesRegistered"), rows: plan.crates_registered }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.cratesSkipped"), rows: plan.crates_skipped }),
+              plan.registration_warning ? /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { children: codedText(plan.registration_warning, plan.registration_warning_code) }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.tracksAdded"), rows: plan.tracks?.added }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.tracksRemoved"), rows: plan.tracks?.removed }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.tracksUnavailable"), rows: plan.tracks?.unavailable }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(CueDiffs, { label: t("plan.cueChanges"), rows: plan.cues }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(FrameDiffs, { label: t("plan.gridChanges"), rows: plan.grids }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.deletedCrates"), rows: plan.deleted?.crates }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.deletedTracks"), rows: plan.deleted?.tracks }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.deletedCues"), rows: plan.deleted?.cues }),
+              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids })
             ] }) : null }),
-            /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { id: "snapshot-block", className: "dialog-note", role: "status", children: blockText }),
-            /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { id: "snapshot-status", className: "dialog-status", role: "status", "aria-live": "polite", children: snapshots.planStatus }),
-            /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { id: "snapshot-block", className: "dialog-note", role: "status", children: blockText }),
+            /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { id: "snapshot-status", className: "dialog-status", role: "status", "aria-live": "polite", children: snapshots.planStatus }),
+            /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
               JobProgress,
               {
                 job: restoreJob,
@@ -96354,8 +96631,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
               Button_default,
               {
                 id: "snapshot-cancel",
@@ -96365,7 +96642,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("common.cancel")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
               Button_default,
               {
                 id: "snapshot-confirm",
@@ -96373,7 +96650,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 variant: "contained",
                 ref: tooltipRef2(tips.snapshotConfirm),
                 disabled: confirmDisabled,
-                startIcon: snapshots.confirming ? /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
+                startIcon: snapshots.confirming ? /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
                 onClick: () => {
                   snapshots.confirmSnapshotRestore().catch((error2) => snapshots.setSnapshotDialogStatus(failureOf(error2).message));
                 },
@@ -96385,7 +96662,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     );
   }
-  var import_jsx_runtime277, init_RestoreDialog = __esm({
+  var import_jsx_runtime278, init_RestoreDialog = __esm({
     "src/pages/RestoreDialog.tsx"() {
       "use strict";
       init_Button2();
@@ -96404,7 +96681,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_restore_view();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime277 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime278 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -96441,7 +96718,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/ListItemSecondaryAction/ListItemSecondaryAction.mjs
-  var React321, import_jsx_runtime278, useUtilityClasses110, ListItemSecondaryActionRoot, ListItemSecondaryAction, ListItemSecondaryAction_default, init_ListItemSecondaryAction = __esm({
+  var React321, import_jsx_runtime279, useUtilityClasses110, ListItemSecondaryActionRoot, ListItemSecondaryAction, ListItemSecondaryAction_default, init_ListItemSecondaryAction = __esm({
     "node_modules/@mui/material/ListItemSecondaryAction/ListItemSecondaryAction.mjs"() {
       "use client";
       React321 = __toESM(require_react(), 1);
@@ -96451,7 +96728,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DefaultPropsProvider4();
       init_ListContext();
       init_listItemSecondaryActionClasses();
-      import_jsx_runtime278 = __toESM(require_jsx_runtime(), 1), useUtilityClasses110 = (ownerState) => {
+      import_jsx_runtime279 = __toESM(require_jsx_runtime(), 1), useUtilityClasses110 = (ownerState) => {
         let {
           disableGutters,
           classes: classes2
@@ -96493,7 +96770,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           ...props,
           disableGutters: context.disableGutters
         }, classes2 = useUtilityClasses110(ownerState);
-        return /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(ListItemSecondaryActionRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(ListItemSecondaryActionRoot, {
           as: component,
           className: clsx_default(classes2.root, className),
           ownerState,
@@ -96515,7 +96792,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/ListItem/ListItem.mjs
-  var React322, import_jsx_runtime279, overridesResolver3, useUtilityClasses111, ListItemRoot, StyledListItemSecondaryAction, ListItem, ListItem_default, init_ListItem = __esm({
+  var React322, import_jsx_runtime280, overridesResolver3, useUtilityClasses111, ListItemRoot, StyledListItemSecondaryAction, ListItem, ListItem_default, init_ListItem = __esm({
     "node_modules/@mui/material/ListItem/ListItem.mjs"() {
       "use client";
       React322 = __toESM(require_react(), 1);
@@ -96530,7 +96807,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_ListItemButton();
       init_ListItemSecondaryAction2();
       init_utils2();
-      import_jsx_runtime279 = __toESM(require_jsx_runtime(), 1), overridesResolver3 = (props, styles5) => {
+      import_jsx_runtime280 = __toESM(require_jsx_runtime(), 1), overridesResolver3 = (props, styles5) => {
         let {
           ownerState
         } = props;
@@ -96690,11 +96967,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           ownerState,
           className: classes2.secondaryAction
         });
-        return /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(ListContext_default.Provider, {
+        return /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(ListContext_default.Provider, {
           value: childContext,
-          children: /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(RootSlot, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)(RootSlot, {
             ...rootSlotProps,
-            children: [childrenProp, secondaryAction && /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(SecondaryActionSlot, {
+            children: [childrenProp, secondaryAction && /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(SecondaryActionSlot, {
               ...secondaryActionSlotProps,
               children: secondaryAction
             })]
@@ -96714,8 +96991,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/lib/snapshots/snapshot-columns.tsx
   function restoreCell(params, handlers) {
-    return /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)(import_jsx_runtime280.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)(import_jsx_runtime281.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
         Button_default,
         {
           type: "button",
@@ -96727,7 +97004,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("snapshots.reviewRestore")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
         Button_default,
         {
           type: "button",
@@ -96777,7 +97054,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     ];
   }
-  var import_jsx_runtime280, init_snapshot_columns = __esm({
+  var import_jsx_runtime281, init_snapshot_columns = __esm({
     "src/lib/snapshots/snapshot-columns.tsx"() {
       "use strict";
       init_Button2();
@@ -96785,7 +97062,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_ref();
       init_tooltip_strings();
       init_restore_view();
-      import_jsx_runtime280 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime281 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -96873,7 +97150,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/LanStagePanel.tsx
   function LanStagePanel() {
-    let [host, setHost] = (0, import_react64.useState)(""), [port, setPort] = (0, import_react64.useState)("8766"), [code, setCode] = (0, import_react64.useState)(""), [selected3, setSelected] = (0, import_react64.useState)([]), [previewIds, setPreviewIds] = (0, import_react64.useState)([]), [fingerprint, setFingerprint] = (0, import_react64.useState)(""), [report, setReport] = (0, import_react64.useState)(null), [status4, setStatus] = (0, import_react64.useState)(null), [inboxId, setInboxId] = (0, import_react64.useState)(""), [acceptReady, setAcceptReady] = (0, import_react64.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react64.useState)(!1), [error2, setError] = (0, import_react64.useState)(""), [busy10, setBusy2] = (0, import_react64.useState)(!1), tokenRef = (0, import_react64.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host.trim() !== "" && Number.isInteger(portNumber), snapshotId4 = report?.snapshot_id || status4?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
+    let [host, setHost] = (0, import_react66.useState)(""), [port, setPort] = (0, import_react66.useState)("8766"), [code, setCode] = (0, import_react66.useState)(""), [selected3, setSelected] = (0, import_react66.useState)([]), [previewIds, setPreviewIds] = (0, import_react66.useState)([]), [fingerprint, setFingerprint] = (0, import_react66.useState)(""), [report, setReport] = (0, import_react66.useState)(null), [status4, setStatus] = (0, import_react66.useState)(null), [inboxId, setInboxId] = (0, import_react66.useState)(""), [acceptReady, setAcceptReady] = (0, import_react66.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react66.useState)(!1), [error2, setError] = (0, import_react66.useState)(""), [busy10, setBusy2] = (0, import_react66.useState)(!1), tokenRef = (0, import_react66.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host.trim() !== "" && Number.isInteger(portNumber), snapshotId4 = report?.snapshot_id || status4?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
     function toggleCrate4(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id)), setFingerprint(""), setPreviewIds([]);
     }
@@ -96906,12 +97183,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     let line2 = error2 || addedText(report) || stageStatusText(report), problems = [...report?.skipped ?? [], ...report?.failed ?? [], ...report?.unmatched ?? []];
-    return /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("section", { id: "lan-stage", className: "operations", "aria-labelledby": "lan-stage-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("h2", { id: "lan-stage-heading", className: "operations-heading", children: t("lanStage.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { className: "notice", children: t("lanStage.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { className: "notice", children: t("lanStage.never") }),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)("section", { id: "lan-stage", className: "operations", "aria-labelledby": "lan-stage-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("h2", { id: "lan-stage-heading", className: "operations-heading", children: t("lanStage.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("p", { className: "notice", children: t("lanStage.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("p", { className: "notice", children: t("lanStage.never") }),
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-listen",
@@ -96929,7 +97206,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("lanStage.listen")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-stop",
@@ -96947,7 +97224,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("lanStage.stop")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-refresh",
@@ -96964,8 +97241,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { id: "lan-stage-listen-status", className: "notice", role: "status", children: listeningText(status4) }),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("p", { id: "lan-stage-listen-status", className: "notice", role: "status", children: listeningText(status4) }),
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)(
         TextField_default,
         {
           id: "lan-stage-inbox",
@@ -96982,8 +97259,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           },
           sx: { mt: 1 },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(MenuItem_default, { value: "", children: t("lanStage.inboxEmpty") }),
-            (status4?.inbox ?? []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(MenuItem_default, { value: item.id ?? "", children: t("lanStage.inbox", {
+            /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(MenuItem_default, { value: "", children: t("lanStage.inboxEmpty") }),
+            (status4?.inbox ?? []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(MenuItem_default, { value: item.id ?? "", children: t("lanStage.inbox", {
               label: item.label || item.id || "",
               files: item.file_count ?? 0,
               size: byteText(item.byte_count ?? 0)
@@ -96991,8 +97268,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-accept",
@@ -97010,7 +97287,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("lanStage.accept")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-accept-confirm",
@@ -97028,7 +97305,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("lanStage.confirmAccept")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-undo",
@@ -97046,7 +97323,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("lanStage.undo")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-discard",
@@ -97062,7 +97339,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("lanStage.discard")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-discard-confirm",
@@ -97081,7 +97358,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
         TextField_default,
         {
           id: "lan-stage-host",
@@ -97096,7 +97373,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           sx: { mt: 1 }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
         TextField_default,
         {
           id: "lan-stage-port",
@@ -97111,7 +97388,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           sx: { mt: 1 }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
         TextField_default,
         {
           id: "lan-stage-code",
@@ -97126,12 +97403,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           sx: { mt: 1 }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("div", { id: "lan-stage-crates", role: "group", "aria-label": t("lanStage.crates"), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { className: "field-label", children: t("lanStage.crates") }),
-        crates.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { className: "notice", children: t("lanStage.noCrates") }) : /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("ul", { className: "history-rescue-session-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)("div", { id: "lan-stage-crates", role: "group", "aria-label": t("lanStage.crates"), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("p", { className: "field-label", children: t("lanStage.crates") }),
+        crates.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("p", { className: "notice", children: t("lanStage.noCrates") }) : /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("ul", { className: "history-rescue-session-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           FormControlLabel_default,
           {
-            control: /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+            control: /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
               Checkbox_default,
               {
                 size: "small",
@@ -97151,8 +97428,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         ) }, crate.id)) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-preview",
@@ -97170,7 +97447,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("lanStage.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
           Button_default,
           {
             id: "lan-stage-send",
@@ -97195,18 +97472,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { id: "lan-stage-status", className: "notice", role: "status", "aria-live": "polite", children: line2 }),
-      problems.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("ul", { id: "lan-stage-problems", children: problems.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("li", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("p", { id: "lan-stage-status", className: "notice", role: "status", "aria-live": "polite", children: line2 }),
+      problems.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("ul", { id: "lan-stage-problems", children: problems.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)("li", { children: [
         (item.name || item.file || "") + (item.artist ? ` — ${item.artist}` : ""),
         ": ",
         reasonText2(item.reason_code)
       ] }, `${item.file ?? "file"}-${index}`)) }) : null
     ] });
   }
-  var import_react64, import_jsx_runtime281, BUTTON_SX11, init_LanStagePanel = __esm({
+  var import_react66, import_jsx_runtime282, BUTTON_SX11, init_LanStagePanel = __esm({
     "src/components/LanStagePanel.tsx"() {
       "use strict";
-      import_react64 = __toESM(require_react(), 1);
+      import_react66 = __toESM(require_react(), 1);
       init_Button2();
       init_Checkbox2();
       init_FormControlLabel2();
@@ -97222,7 +97499,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_notice_store();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime281 = __toESM(require_jsx_runtime(), 1), BUTTON_SX11 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime282 = __toESM(require_jsx_runtime(), 1), BUTTON_SX11 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -97276,7 +97553,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/MusicMirrorPanel.tsx
   function MusicMirrorPanel() {
-    let [dest, setDest] = (0, import_react65.useState)(""), [report, setReport] = (0, import_react65.useState)(null), [error2, setError] = (0, import_react65.useState)(""), [busy10, setBusy2] = (0, import_react65.useState)(!1), tokenRef = (0, import_react65.useRef)(0), ready = hasMirrorDest(dest) && !busy10;
+    let [dest, setDest] = (0, import_react67.useState)(""), [report, setReport] = (0, import_react67.useState)(null), [error2, setError] = (0, import_react67.useState)(""), [busy10, setBusy2] = (0, import_react67.useState)(!1), tokenRef = (0, import_react67.useRef)(0), ready = hasMirrorDest(dest) && !busy10;
     async function run(action, confirm) {
       let token7 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -97295,10 +97572,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         token7 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)("section", { id: "music-mirror", className: "operations", "aria-labelledby": "music-mirror-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("h2", { id: "music-mirror-heading", className: "operations-heading", children: t("musicMirror.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("p", { className: "notice", children: t("musicMirror.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)("section", { id: "music-mirror", className: "operations", "aria-labelledby": "music-mirror-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("h2", { id: "music-mirror-heading", className: "operations-heading", children: t("musicMirror.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { className: "notice", children: t("musicMirror.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
         TextField_default,
         {
           id: "music-mirror-dest",
@@ -97312,8 +97589,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           onChange: (event) => setDest(event.target.value)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime282.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
           Button_default,
           {
             id: "music-mirror-preview",
@@ -97329,7 +97606,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("musicMirror.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
           Button_default,
           {
             id: "music-mirror-copy",
@@ -97345,7 +97622,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("musicMirror.copy")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
           Button_default,
           {
             id: "music-mirror-restore",
@@ -97361,7 +97638,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("musicMirror.restore")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
           Button_default,
           {
             id: "music-mirror-crate",
@@ -97377,7 +97654,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("musicMirror.crate")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
           Button_default,
           {
             id: "music-mirror-relink",
@@ -97394,13 +97671,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)("p", { id: "music-mirror-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || mirrorStatusText(report) })
+      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "music-mirror-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || mirrorStatusText(report) })
     ] });
   }
-  var import_react65, import_jsx_runtime282, BUTTON_SX12, init_MusicMirrorPanel = __esm({
+  var import_react67, import_jsx_runtime283, BUTTON_SX12, init_MusicMirrorPanel = __esm({
     "src/components/MusicMirrorPanel.tsx"() {
       "use strict";
-      import_react65 = __toESM(require_react(), 1);
+      import_react67 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_TextField2();
@@ -97412,7 +97689,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_music_mirror_view();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime282 = __toESM(require_jsx_runtime(), 1), BUTTON_SX12 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime283 = __toESM(require_jsx_runtime(), 1), BUTTON_SX12 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -97422,8 +97699,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function TrashActions({ item }) {
     let snapshots = useSnapshots(), cancelOff = item.label === "cancelled", purgeOff = item.label !== "due";
-    return /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)("div", { className: "trash-actions", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("span", { ref: tooltipRef2(tips.trashRestore), children: /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)("div", { className: "trash-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("span", { ref: tooltipRef2(tips.trashRestore), children: /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
         Button_default,
         {
           id: `trash-restore-${item.id}`,
@@ -97435,7 +97712,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("snapshots.trashRestore")
         }
       ) }),
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("span", { ref: tooltipRef2(tips.trashCancel), children: /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("span", { ref: tooltipRef2(tips.trashCancel), children: /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
         Button_default,
         {
           id: `trash-cancel-${item.id}`,
@@ -97448,7 +97725,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("snapshots.trashCancel")
         }
       ) }),
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("span", { ref: tooltipRef2(tips.trashPurge), children: /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("span", { ref: tooltipRef2(tips.trashPurge), children: /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
         Button_default,
         {
           id: `trash-purge-${item.id}`,
@@ -97465,16 +97742,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function TrashHeldList() {
     let snapshots = useSnapshots();
-    return /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)("section", { id: "trash-held", "aria-labelledby": "trash-held-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("h2", { id: "trash-held-heading", children: t("snapshots.trashHeading") }),
-      snapshots.trash.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { className: "empty-list", children: t("snapshots.trashEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("ul", { children: snapshots.trash.map((item) => /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("span", { children: item.name }),
-        /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("span", { children: heldNote(item) }),
-        /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(TrashActions, { item })
+    return /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)("section", { id: "trash-held", "aria-labelledby": "trash-held-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("h2", { id: "trash-held-heading", children: t("snapshots.trashHeading") }),
+      snapshots.trash.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { className: "empty-list", children: t("snapshots.trashEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("ul", { children: snapshots.trash.map((item) => /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("span", { children: item.name }),
+        /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("span", { children: heldNote(item) }),
+        /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(TrashActions, { item })
       ] }, item.id)) })
     ] });
   }
-  var import_jsx_runtime283, init_TrashHeldList = __esm({
+  var import_jsx_runtime284, init_TrashHeldList = __esm({
     "src/components/TrashHeldList.tsx"() {
       "use strict";
       init_Button2();
@@ -97482,7 +97759,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime283 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime284 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -97534,7 +97811,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/GigLockPanel.tsx
   function GigLockPanel() {
-    let [listing2, setListing] = (0, import_react66.useState)(null), [error2, setError] = (0, import_react66.useState)(""), [busy10, setBusy2] = (0, import_react66.useState)(!1), tokenRef = (0, import_react66.useRef)(0);
+    let [listing2, setListing] = (0, import_react68.useState)(null), [error2, setError] = (0, import_react68.useState)(""), [busy10, setBusy2] = (0, import_react68.useState)(!1), tokenRef = (0, import_react68.useRef)(0);
     async function load() {
       let token7 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -97563,15 +97840,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         token7 === tokenRef.current && setBusy2(!1);
       }
     }
-    (0, import_react66.useEffect)(() => {
+    (0, import_react68.useEffect)(() => {
       load();
     }, []);
     let pending2 = listing2?.pending ?? [], undo = listing2?.undo ?? [], locked = listing2?.locked === !0, hasPending = pending2.length > 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)("section", { id: "gig-lock-queue", className: "operations", "aria-labelledby": "gig-lock-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("h2", { id: "gig-lock-heading", className: "operations-heading", children: t("gigLock.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { className: "notice", children: t("gigLock.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime285.jsxs)("section", { id: "gig-lock-queue", className: "operations", "aria-labelledby": "gig-lock-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime285.jsx)("h2", { id: "gig-lock-heading", className: "operations-heading", children: t("gigLock.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime285.jsx)("p", { className: "notice", children: t("gigLock.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime285.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(
           Button_default,
           {
             id: "gig-lock-preview",
@@ -97587,7 +97864,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("gigLock.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(
           Button_default,
           {
             id: "gig-lock-apply",
@@ -97603,7 +97880,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("gigLock.apply")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(
           Button_default,
           {
             id: "gig-lock-drop",
@@ -97620,13 +97897,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("ul", { className: "operations-list", children: pending2.map((item) => /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)("li", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime285.jsx)("ul", { className: "operations-list", children: pending2.map((item) => /* @__PURE__ */ (0, import_jsx_runtime285.jsxs)("li", { children: [
         item.label,
         item.conflict && item.layer ? ` ${t("gigLock.conflict", { layer: item.layer })}` : ""
       ] }, String(item.id))) }),
-      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("ul", { className: "operations-list", children: undo.map((item) => /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)("li", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime285.jsx)("ul", { className: "operations-list", children: undo.map((item) => /* @__PURE__ */ (0, import_jsx_runtime285.jsxs)("li", { children: [
         item.label,
-        /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(
           Button_default,
           {
             type: "button",
@@ -97642,13 +97919,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }, String(item.id))) }),
-      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { id: "gig-lock-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || queueStatusText(listing2) })
+      /* @__PURE__ */ (0, import_jsx_runtime285.jsx)("p", { id: "gig-lock-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || queueStatusText(listing2) })
     ] });
   }
-  var import_react66, import_jsx_runtime284, BUTTON_SX13, init_GigLockPanel = __esm({
+  var import_react68, import_jsx_runtime285, BUTTON_SX13, init_GigLockPanel = __esm({
     "src/components/GigLockPanel.tsx"() {
       "use strict";
-      import_react66 = __toESM(require_react(), 1);
+      import_react68 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_api();
@@ -97657,7 +97934,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_write_queue_view();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime284 = __toESM(require_jsx_runtime(), 1), BUTTON_SX13 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime285 = __toESM(require_jsx_runtime(), 1), BUTTON_SX13 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -97665,8 +97942,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function BatchPanel() {
     let batch = useBatch();
     useCrates();
-    let [error2, setError] = (0, import_react67.useState)(""), [busy10, setBusy2] = (0, import_react67.useState)(!1), listing2 = batch.listing, queued = listing2.queue.length > 0, canDest = canQueueActiveCrate();
-    (0, import_react67.useEffect)(() => {
+    let [error2, setError] = (0, import_react69.useState)(""), [busy10, setBusy2] = (0, import_react69.useState)(!1), listing2 = batch.listing, queued = listing2.queue.length > 0, canDest = canQueueActiveCrate();
+    (0, import_react69.useEffect)(() => {
       refreshBatch().catch(() => {
       });
     }, []);
@@ -97681,12 +97958,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     let destination = listing2.destination ? t("batch.destination", { name: listing2.destination.name || String(listing2.destination.id) }) : t("batch.noDestination"), preview = listing2.preview, status4 = error2 || (preview ? `${t("batch.first", { name: preview.first.name || String(preview.first.id) })} ${t("batch.wouldAdd", { count: preview.would_add })}` : queued ? listing2.queue.map((item) => item.name || String(item.id)).join(", ") : t("batch.empty"));
-    return /* @__PURE__ */ (0, import_jsx_runtime285.jsxs)("section", { id: "batch-queue", className: "operations", "aria-labelledby": "batch-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime285.jsx)("h2", { id: "batch-heading", className: "operations-heading", children: t("batch.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime285.jsx)("p", { className: "notice", children: t("batch.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime285.jsx)("p", { id: "batch-destination-label", className: "notice", children: destination }),
-      /* @__PURE__ */ (0, import_jsx_runtime285.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime286.jsxs)("section", { id: "batch-queue", className: "operations", "aria-labelledby": "batch-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("h2", { id: "batch-heading", className: "operations-heading", children: t("batch.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { className: "notice", children: t("batch.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { id: "batch-destination-label", className: "notice", children: destination }),
+      /* @__PURE__ */ (0, import_jsx_runtime286.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
           Button_default,
           {
             id: "batch-destination",
@@ -97703,7 +97980,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("batch.useCrate")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
           Button_default,
           {
             id: "batch-preview",
@@ -97719,7 +97996,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("batch.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
           Button_default,
           {
             id: "batch-apply",
@@ -97735,7 +98012,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("batch.apply")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
           Button_default,
           {
             id: "batch-cancel",
@@ -97751,7 +98028,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("batch.cancel")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
           Button_default,
           {
             id: "batch-undo",
@@ -97768,13 +98045,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime285.jsx)("p", { id: "batch-status", className: "notice", role: "status", "aria-live": "polite", children: status4 })
+      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { id: "batch-status", className: "notice", role: "status", "aria-live": "polite", children: status4 })
     ] });
   }
-  var import_react67, import_jsx_runtime285, BUTTON_SX14, init_BatchPanel = __esm({
+  var import_react69, import_jsx_runtime286, BUTTON_SX14, init_BatchPanel = __esm({
     "src/components/BatchPanel.tsx"() {
       "use strict";
-      import_react67 = __toESM(require_react(), 1);
+      import_react69 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_BatchContext();
@@ -97785,7 +98062,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime285 = __toESM(require_jsx_runtime(), 1), BUTTON_SX14 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime286 = __toESM(require_jsx_runtime(), 1), BUTTON_SX14 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -97800,11 +98077,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return snapshots.snapshotLoading ? t("snapshots.reading") : snapshots.snapshotError ? snapshots.snapshotError : snapshots.statusOverride ? snapshots.statusOverride : snapshots.snapshotMessage ? t(snapshots.snapshotMessage) : "";
   }
   function EmptySnapshots() {
-    return /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { className: "empty-list", children: t("snapshots.empty") });
+    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { className: "empty-list", children: t("snapshots.empty") });
   }
   function SnapshotsPanel() {
     ensureGridDom();
-    let snapshots = useSnapshots(), locale = getLocale(), writeBlock = snapshots.writeBlock ? codedText(snapshots.writeBlock, snapshots.writeBlockCode, snapshots.writeBlockParams) : "", undoId = snapshots.snapshotUndo?.restore_id, failed = snapshots.operations[snapshots.operations.length - 1]?.result === "rollback_failed", openSnapshotPlan2 = snapshots.openSnapshotPlan, pruneSnapshot2 = snapshots.pruneSnapshot, failSnapshots2 = snapshots.failSnapshots, setSnapshotDialogStatus2 = snapshots.setSnapshotDialogStatus, columns = (0, import_react68.useMemo)(
+    let snapshots = useSnapshots(), locale = getLocale(), writeBlock = snapshots.writeBlock ? codedText(snapshots.writeBlock, snapshots.writeBlockCode, snapshots.writeBlockParams) : "", undoId = snapshots.snapshotUndo?.restore_id, failed = snapshots.operations[snapshots.operations.length - 1]?.result === "rollback_failed", openSnapshotPlan2 = snapshots.openSnapshotPlan, pruneSnapshot2 = snapshots.pruneSnapshot, failSnapshots2 = snapshots.failSnapshots, setSnapshotDialogStatus2 = snapshots.setSnapshotDialogStatus, columns = (0, import_react70.useMemo)(
       () => snapshotColumns({
         onRestore: (snapshotId4) => {
           openSnapshotPlan2(snapshotId4).catch((error2) => setSnapshotDialogStatus2(failureOf(error2).message));
@@ -97814,20 +98091,20 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
       }),
       [locale, openSnapshotPlan2, pruneSnapshot2, failSnapshots2, setSnapshotDialogStatus2]
-    ), localeText = (0, import_react68.useMemo)(() => gridLocaleText4(locale), [locale]), operations = (0, import_react68.useMemo)(
+    ), localeText = (0, import_react70.useMemo)(() => gridLocaleText4(locale), [locale]), operations = (0, import_react70.useMemo)(
       () => [...snapshots.operations].reverse(),
       [snapshots.operations]
-    ), listRef = (0, import_react68.useRef)(null);
-    return (0, import_react68.useLayoutEffect)(() => {
+    ), listRef = (0, import_react70.useRef)(null);
+    return (0, import_react70.useLayoutEffect)(() => {
       let node2 = listRef.current;
       if (!node2) return;
       attachGridTooltips(node2);
       let observer = new MutationObserver(() => attachGridTooltips(node2));
       return observer.observe(node2, { subtree: !0, childList: !0 }), () => observer.disconnect();
-    }, [columns, snapshots.snapshots, locale]), /* @__PURE__ */ (0, import_jsx_runtime286.jsxs)(import_jsx_runtime286.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsxs)("div", { className: "browser-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { id: "snapshots-heading", className: "files-path", children: t("view.snapshots") }),
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+    }, [columns, snapshots.snapshots, locale]), /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)(import_jsx_runtime287.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)("div", { className: "browser-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { id: "snapshots-heading", className: "files-path", children: t("view.snapshots") }),
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
           Button_default,
           {
             id: "snapshots-refresh",
@@ -97839,7 +98116,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("common.refresh")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
           Button_default,
           {
             id: "snapshots-take",
@@ -97853,7 +98130,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: snapshots.taking ? t("snapshots.saving") : t("snapshots.take")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
           Button_default,
           {
             id: "snapshots-drives",
@@ -97868,11 +98145,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { id: "snapshots-drives-note", className: "notice", role: "status", children: driveNote(snapshots.backingDrives, snapshots.driveNoteError, snapshots.driveBackup) }),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { id: "snapshots-block", className: "notice", role: "status", hidden: !writeBlock, children: writeBlock }),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsxs)("div", { id: "snapshots-undo", className: "snapshot-undo", hidden: !undoId, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { id: "snapshots-undo-text", children: snapshots.snapshotUndo?.source === "Lexicon" ? t("snapshots.outsideChangeLexicon") : t("snapshots.outsideChange") }),
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { id: "snapshots-drives-note", className: "notice", role: "status", children: driveNote(snapshots.backingDrives, snapshots.driveNoteError, snapshots.driveBackup) }),
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { id: "snapshots-block", className: "notice", role: "status", hidden: !writeBlock, children: writeBlock }),
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)("div", { id: "snapshots-undo", className: "snapshot-undo", hidden: !undoId, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { id: "snapshots-undo-text", children: snapshots.snapshotUndo?.source === "Lexicon" ? t("snapshots.outsideChangeLexicon") : t("snapshots.outsideChange") }),
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
           Button_default,
           {
             id: "snapshots-undo-button",
@@ -97885,8 +98162,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { id: "snapshots-status", className: "notice", role: "status", "aria-live": "polite", children: listStatus(snapshots) }),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { id: "snapshots-status", className: "notice", role: "status", "aria-live": "polite", children: listStatus(snapshots) }),
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
         "div",
         {
           id: "snapshots-list",
@@ -97898,7 +98175,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             listRef.current = element, tooltipRef2(tips.snapshotsList)(element);
           },
           style: { flex: "none", height: 320, width: "100%", minWidth: 640 },
-          children: snapshots.snapshotError ? /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+          children: snapshots.snapshotError ? /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
             Button_default,
             {
               type: "button",
@@ -97908,7 +98185,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               },
               children: t("common.tryAgain")
             }
-          ) : /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+          ) : /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
             DataGrid2,
             {
               rows: [...snapshots.snapshots],
@@ -97939,15 +98216,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           )
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(TrashHeldList, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(MusicMirrorPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(LanStagePanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(GigLockPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(BatchPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsxs)("section", { id: "operations", className: "operations", "aria-labelledby": "operations-heading", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsxs)("div", { className: "browser-bar", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("h2", { id: "operations-heading", className: "operations-heading", children: t("operations.heading") }),
-          /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(TrashHeldList, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(MusicMirrorPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(LanStagePanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(GigLockPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(BatchPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)("section", { id: "operations", className: "operations", "aria-labelledby": "operations-heading", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)("div", { className: "browser-bar", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("h2", { id: "operations-heading", className: "operations-heading", children: t("operations.heading") }),
+          /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
             Button_default,
             {
               id: "operations-refresh",
@@ -97961,9 +98238,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { id: "operations-alert", className: "operations-alert", role: "alert", hidden: !failed, children: failed ? t("operations.rollbackFailed") : "" }),
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)("p", { id: "operations-status", className: "notice", role: "status", "aria-live": "polite", children: snapshots.operationsLoading && snapshots.operations.length === 0 ? t("operations.reading") : snapshots.operationsError }),
-        /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { id: "operations-alert", className: "operations-alert", role: "alert", hidden: !failed, children: failed ? t("operations.rollbackFailed") : "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { id: "operations-status", className: "notice", role: "status", "aria-live": "polite", children: snapshots.operationsLoading && snapshots.operations.length === 0 ? t("operations.reading") : snapshots.operationsError }),
+        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
           List_default,
           {
             id: "operations-list",
@@ -97973,7 +98250,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             tabIndex: 0,
             ref: tooltipRef2(tips.operationsList),
             dense: !0,
-            children: snapshots.operationsError ? /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(ListItem_default, { children: /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+            children: snapshots.operationsError ? /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(ListItem_default, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
               Button_default,
               {
                 type: "button",
@@ -97984,13 +98261,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 },
                 children: t("common.tryAgain")
               }
-            ) }) : snapshots.operationsLoading && snapshots.operations.length === 0 ? null : snapshots.operations.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(ListItem_default, { children: /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(ListItemText_default, { primary: t("operations.empty") }) }) : operations.map((item, index) => {
+            ) }) : snapshots.operationsLoading && snapshots.operations.length === 0 ? null : snapshots.operations.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(ListItem_default, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(ListItemText_default, { primary: t("operations.empty") }) }) : operations.map((item, index) => {
               let copy2 = operationCardText(item);
-              return /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
                 ListItem_default,
                 {
                   className: "operation-card snapshot-card",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(ListItemText_default, { primary: copy2.title, secondary: copy2.detail || void 0 })
+                  children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(ListItemText_default, { primary: copy2.title, secondary: copy2.detail || void 0 })
                 },
                 `${item.time ?? ""}:${item.action ?? ""}:${item.target ?? ""}:${index}`
               );
@@ -98000,10 +98277,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ] })
     ] });
   }
-  var import_react68, import_jsx_runtime286, init_SnapshotsPanel = __esm({
+  var import_react70, import_jsx_runtime287, init_SnapshotsPanel = __esm({
     "src/pages/SnapshotsPanel.tsx"() {
       "use strict";
-      import_react68 = __toESM(require_react(), 1);
+      import_react70 = __toESM(require_react(), 1);
       init_Button2();
       init_List2();
       init_ListItem2();
@@ -98025,7 +98302,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_TrashHeldList();
       init_GigLockPanel();
       init_BatchPanel();
-      import_jsx_runtime286 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime287 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -98168,12 +98445,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function subscribe2(listener) {
-    return listeners20.add(listener), () => {
-      listeners20.delete(listener);
+    return listeners21.add(listener), () => {
+      listeners21.delete(listener);
     };
   }
-  function emit13() {
-    for (let listener of [...listeners20]) listener();
+  function emit14() {
+    for (let listener of [...listeners21]) listener();
   }
   function bindHost(host, node2) {
     if (!host) return;
@@ -98181,7 +98458,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     hosts.set(host, mountIsland(host, node2, existing));
   }
   function mountSnapshots() {
-    bindHost(document.getElementById("snapshots-panel"), (0, import_react69.createElement)(SnapshotsPanel)), bindHost(document.getElementById("snapshot-dialog-host"), (0, import_react69.createElement)(RestoreDialog));
+    bindHost(document.getElementById("snapshots-panel"), (0, import_react71.createElement)(SnapshotsPanel)), bindHost(document.getElementById("snapshot-dialog-host"), (0, import_react71.createElement)(RestoreDialog));
   }
   function ensureMounted() {
     mountSnapshots();
@@ -98191,7 +98468,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     foot && (foot.textContent = state.snapshotLoading ? t("snapshots.reading") : t("snapshots.count", { count: state.snapshots.length }));
   }
   function paint() {
-    ensureMounted(), updateCrateFoot(), emit13();
+    ensureMounted(), updateCrateFoot(), emit14();
   }
   async function loadSnapshots() {
     state.snapshotLoading = !0, state.snapshotError = "", statusOverride = "";
@@ -98332,10 +98609,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirming = !1, paint();
     }
   }
-  var import_react69, reloadLibrary, hosts, listeners20, lastPlan, planOpen, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, init_restore = __esm({
+  var import_react71, reloadLibrary, hosts, listeners21, lastPlan, planOpen, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, init_restore = __esm({
     "src/lib/snapshots/restore.ts"() {
       "use strict";
-      import_react69 = __toESM(require_react(), 1);
+      import_react71 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_job_store();
@@ -98350,7 +98627,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_session_flush();
       reloadLibrary = async () => {
       };
-      hosts = /* @__PURE__ */ new WeakMap(), listeners20 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "";
+      hosts = /* @__PURE__ */ new WeakMap(), listeners21 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "";
     }
   });
 
@@ -98486,14 +98763,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function PlayerProvider2({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readPlayerValue);
-    (0, import_react70.useEffect)(() => subscribe(() => {
+    let [value, setValue] = (0, import_react72.useState)(readPlayerValue);
+    (0, import_react72.useEffect)(() => subscribe(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readPlayerValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(PlayerProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(PlayerProvider, { value: current4, children });
   }
   function readHistoryValue() {
     return {
@@ -98508,14 +98785,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function HistoryProvider2({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readHistoryValue);
-    (0, import_react70.useEffect)(() => subscribeHistory(() => {
+    let [value, setValue] = (0, import_react72.useState)(readHistoryValue);
+    (0, import_react72.useEffect)(() => subscribeHistory(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readHistoryValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(HistoryProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(HistoryProvider, { value: current4, children });
   }
   function readStatsValue() {
     return {
@@ -98524,18 +98801,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function StatsRoot({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readStatsValue);
-    (0, import_react70.useLayoutEffect)(() => subscribeStats(() => {
+    let [value, setValue] = (0, import_react72.useState)(readStatsValue);
+    (0, import_react72.useLayoutEffect)(() => subscribeStats(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readStatsValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(StatsProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(StatsProvider, { value: current4, children });
   }
   function GigProvider({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readGigValue);
-    (0, import_react70.useEffect)(() => {
+    let [value, setValue] = (0, import_react72.useState)(readGigValue);
+    (0, import_react72.useEffect)(() => {
       let refresh = () => {
         (0, import_react_dom5.flushSync)(() => {
           setValue(readGigValue());
@@ -98545,12 +98822,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         stopGig(), stopCloud(), stopDrift(), stopOctave(), stopPlayers(), stopPortable(), stopStick();
       };
     }, []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(GigStateProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(GigStateProvider, { value: current4, children });
   }
   function FilesProvider2({ children }) {
-    let hostRef = (0, import_react70.useRef)(null), [value, setValue] = (0, import_react70.useState)(readFilesValue);
-    (0, import_react70.useEffect)(() => {
+    let hostRef = (0, import_react72.useRef)(null), [value, setValue] = (0, import_react72.useState)(readFilesValue);
+    (0, import_react72.useEffect)(() => {
       let refresh = () => {
         hostRef.current?.isConnected && (0, import_react_dom5.flushSync)(() => {
           setValue(readFilesValue());
@@ -98560,25 +98837,25 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         unsub(), document.removeEventListener(LOCALE_EVENT, refresh);
       };
     }, []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)(FilesProvider, { value: current4, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("span", { ref: hostRef, hidden: !0 }),
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)(FilesProvider, { value: current4, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("span", { ref: hostRef, hidden: !0 }),
       children
     ] });
   }
   function CrateProvider2({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readCrateValue);
-    (0, import_react70.useEffect)(() => subscribeCrates(() => {
+    let [value, setValue] = (0, import_react72.useState)(readCrateValue);
+    (0, import_react72.useEffect)(() => subscribeCrates(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readCrateValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(CrateProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(CrateProvider, { value: current4, children });
   }
   function SettingsProvider2({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readSettingsValue);
-    (0, import_react70.useEffect)(() => {
+    let [value, setValue] = (0, import_react72.useState)(readSettingsValue);
+    (0, import_react72.useEffect)(() => {
       let refresh = () => {
         (0, import_react_dom5.flushSync)(() => {
           setValue(readSettingsValue());
@@ -98588,8 +98865,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         stopStore(), stopLocale();
       };
     }, []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(SettingsProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(SettingsProvider, { value: current4, children });
   }
   function readTrackListValue() {
     return {
@@ -98598,14 +98875,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function TrackListRoot({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readTrackListValue);
-    (0, import_react70.useLayoutEffect)(() => subscribeTrackList(() => {
+    let [value, setValue] = (0, import_react72.useState)(readTrackListValue);
+    (0, import_react72.useLayoutEffect)(() => subscribeTrackList(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readTrackListValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(TrackListProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(TrackListProvider, { value: current4, children });
   }
   function readSnapshotsValue() {
     return {
@@ -98626,18 +98903,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function SnapshotsProvider2({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readSnapshotsValue);
-    (0, import_react70.useEffect)(() => subscribe2(() => {
+    let [value, setValue] = (0, import_react72.useState)(readSnapshotsValue);
+    (0, import_react72.useEffect)(() => subscribe2(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readSnapshotsValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(SnapshotsProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(SnapshotsProvider, { value: current4, children });
   }
   function WizardProvider2({ children }) {
-    let value = (0, import_react70.useMemo)(() => idleWizardValue(), []);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(WizardProvider, { value, children });
+    let value = (0, import_react72.useMemo)(() => idleWizardValue(), []);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(WizardProvider, { value, children });
   }
   function readHealthValue() {
     return {
@@ -98659,27 +98936,27 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function HealthProvider2({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readHealthValue);
-    (0, import_react70.useLayoutEffect)(() => subscribeHealth(() => {
+    let [value, setValue] = (0, import_react72.useState)(readHealthValue);
+    (0, import_react72.useLayoutEffect)(() => subscribeHealth(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readHealthValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(HealthProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(HealthProvider, { value: current4, children });
   }
   function readNoticeValue() {
     return { notice: getNotice(), dismiss: dismissNotice };
   }
   function NoticeProvider2({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readNoticeValue);
-    (0, import_react70.useLayoutEffect)(() => subscribeNotice(() => {
+    let [value, setValue] = (0, import_react72.useState)(readNoticeValue);
+    (0, import_react72.useLayoutEffect)(() => subscribeNotice(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readNoticeValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(NoticeProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(NoticeProvider, { value: current4, children });
   }
   function readBatchValue() {
     return {
@@ -98690,14 +98967,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function BatchProvider2({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readBatchValue);
-    (0, import_react70.useLayoutEffect)(() => subscribeBatch(() => {
+    let [value, setValue] = (0, import_react72.useState)(readBatchValue);
+    (0, import_react72.useLayoutEffect)(() => subscribeBatch(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readBatchValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(BatchProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(BatchProvider, { value: current4, children });
   }
   function readJobValue() {
     return {
@@ -98714,22 +98991,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function JobProvider2({ children }) {
-    let [value, setValue] = (0, import_react70.useState)(readJobValue);
-    (0, import_react70.useLayoutEffect)(() => subscribeJobs(() => {
+    let [value, setValue] = (0, import_react72.useState)(readJobValue);
+    (0, import_react72.useLayoutEffect)(() => subscribeJobs(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readJobValue());
       });
     }), []);
-    let current4 = (0, import_react70.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(JobProvider, { value: current4, children });
+    let current4 = (0, import_react72.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(JobProvider, { value: current4, children });
   }
   function AppProviders({ children }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(MuiThemeRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(NoticeProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(BatchProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(JobProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(PlayerProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(CrateProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(WaveformProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(GigProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(FilesProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(HistoryProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(StatsRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(SettingsProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(TrackListRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(SnapshotsProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(WizardProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(HealthProvider2, { children }) }) }) }) }) }) }) }) }) }) }) }) }) }) }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(MuiThemeRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(NoticeProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(BatchProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(JobProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(PlayerProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(CrateProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(WaveformProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(GigProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(FilesProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(HistoryProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(StatsRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(SettingsProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(TrackListRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(SnapshotsProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(WizardProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(HealthProvider2, { children }) }) }) }) }) }) }) }) }) }) }) }) }) }) }) });
   }
-  var import_react70, import_react_dom5, import_jsx_runtime287, init_providers = __esm({
+  var import_react72, import_react_dom5, import_jsx_runtime288, init_providers = __esm({
     "src/app/providers.tsx"() {
       "use strict";
-      import_react70 = __toESM(require_react(), 1), import_react_dom5 = __toESM(require_react_dom(), 1);
+      import_react72 = __toESM(require_react(), 1), import_react_dom5 = __toESM(require_react_dom(), 1);
       init_api();
       init_mui_theme_root();
       init_CrateContext();
@@ -98771,7 +99048,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_settings();
       init_state();
       init_track_list_store();
-      import_jsx_runtime287 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime288 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -98779,15 +99056,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function mountIsland(host, node2, existing) {
     let root = existing ?? (0, import_client.createRoot)(host);
     return (0, import_react_dom6.flushSync)(() => {
-      root.render(/* @__PURE__ */ (0, import_jsx_runtime288.jsx)(AppProviders, { children: node2 }));
+      root.render(/* @__PURE__ */ (0, import_jsx_runtime289.jsx)(AppProviders, { children: node2 }));
     }), root;
   }
-  var import_react_dom6, import_client, import_jsx_runtime288, init_mount = __esm({
+  var import_react_dom6, import_client, import_jsx_runtime289, init_mount = __esm({
     "src/app/mount.tsx"() {
       "use strict";
       import_react_dom6 = __toESM(require_react_dom(), 1), import_client = __toESM(require_client(), 1);
       init_providers();
-      import_jsx_runtime288 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime289 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -98927,8 +99204,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function GigActions({ primary, stepIndex: stepIndex2 }) {
     let gig = useGig();
-    return /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)("div", { className: "gig-actions", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)("div", { className: "gig-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
         "button",
         {
           type: "button",
@@ -98939,7 +99216,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("common.back")
         }
       ),
-      primary ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+      primary ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
         "button",
         {
           type: "button",
@@ -98950,7 +99227,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: primary
         }
       ) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
         "button",
         {
           type: "button",
@@ -98964,9 +99241,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function GigUpdate({ payload }) {
     let view2 = updateSafetyView(payload.update_safety);
-    return view2 ? /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)("section", { className: "gig-update", "aria-labelledby": "gig-update-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { id: "gig-update-heading", className: "gig-kicker", children: t("gig.updateSafety") }),
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+    return view2 ? /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)("section", { className: "gig-update", "aria-labelledby": "gig-update-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { id: "gig-update-heading", className: "gig-kicker", children: t("gig.updateSafety") }),
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
         "p",
         {
           className: view2.verdict === "not_cleared" ? "gig-update-line not-cleared" : "gig-update-line",
@@ -98974,11 +99251,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: view2.line
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "gig-note", children: view2.combo }),
-      view2.reasons.length ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("ul", { children: view2.reasons.map((reason, index) => /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("li", { children: reason }, `${index}:${reason}`)) }) : null,
-      view2.warnings.map((warning, index) => /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "gig-update-fresh", role: "status", children: warning }, `${index}:${warning}`)),
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)("p", { className: "gig-update-links", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: view2.combo }),
+      view2.reasons.length ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("ul", { children: view2.reasons.map((reason, index) => /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("li", { children: reason }, `${index}:${reason}`)) }) : null,
+      view2.warnings.map((warning, index) => /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-update-fresh", role: "status", children: warning }, `${index}:${warning}`)),
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)("p", { className: "gig-update-links", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
           "a",
           {
             href: SERATO_DOWNLOADS,
@@ -98988,7 +99265,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("gig.updateDownloads")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
           "a",
           {
             href: MACOS_27_ARTICLE,
@@ -98998,7 +99275,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("gig.updateSupport")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
           "a",
           {
             href: LEXICON_UPDATES,
@@ -99016,12 +99293,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       label,
       key === "tags_edited" ? tagEditLines(changes) : changes?.[key] || []
     ]).filter(([, lines]) => lines.length > 0), snapshotId4 = payload.snapshot_id?.trim() ?? "", canRevert = !!snapshotId4 && groups.length > 0, revertBlocked = state.seratoRunning || !!state.writeBlock;
-    return /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)(import_jsx_runtime289.Fragment, { children: [
-      note ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "gig-note", children: note }) : null,
-      !changes && !note ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "gig-note", children: t("gig.noSnapshot") }) : null,
-      groups.map(([label, lines]) => /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(GigDetailsGroup, { label: t(label), lines }, label)),
-      changes && groups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "gig-note", children: t(GIG_STEPS[GIG_STEP_COUNT - 1].empty) }) : null,
-      canRevert ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)(import_jsx_runtime290.Fragment, { children: [
+      note ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: note }) : null,
+      !changes && !note ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("gig.noSnapshot") }) : null,
+      groups.map(([label, lines]) => /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(GigDetailsGroup, { label: t(label), lines }, label)),
+      changes && groups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t(GIG_STEPS[GIG_STEP_COUNT - 1].empty) }) : null,
+      canRevert ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
         "button",
         {
           type: "button",
@@ -99043,41 +99320,41 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       count: freeze.track_count,
       categories: freeze.categories.join(", ")
     }) : "";
-    return /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)(import_jsx_runtime289.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)(import_jsx_runtime290.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)(
         "p",
         {
           className: "gig-score",
           "aria-label": t("gig.scoreLabel", { score: payload.score, verdict: verdictWord }),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("span", { className: "gig-score-value", children: t("gig.score", { score: payload.score }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("span", { className: payload.ready ? "gig-verdict" : "gig-verdict not-ready", children: t(payload.ready ? "gig.verdictReady" : "gig.verdictNotReady") })
+            /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("span", { className: "gig-score-value", children: t("gig.score", { score: payload.score }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("span", { className: payload.ready ? "gig-verdict" : "gig-verdict not-ready", children: t(payload.ready ? "gig.verdictReady" : "gig.verdictNotReady") })
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(GigUpdate, { payload }),
-      payload.session_flush?.crates_pending_flush ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { id: "gig-session-flush", className: "gig-note", role: "status", children: t("sessionFlush.mayMiss") }) : null,
-      freezeText ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { id: "gig-deck-freeze", className: "gig-note", role: "status", children: freezeText }) : null,
-      done ? /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)(import_jsx_runtime289.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t("gig.done") }),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("div", { id: "gig-ready-art", className: "gig-art-slot", "data-slot": "gig-ready", "aria-hidden": "true" }),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "gig-done", children: t(payload.ready ? "gig.doneReady" : "gig.doneNotReady", {
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(GigUpdate, { payload }),
+      payload.session_flush?.crates_pending_flush ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { id: "gig-session-flush", className: "gig-note", role: "status", children: t("sessionFlush.mayMiss") }) : null,
+      freezeText ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { id: "gig-deck-freeze", className: "gig-note", role: "status", children: freezeText }) : null,
+      done ? /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)(import_jsx_runtime290.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t("gig.done") }),
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("div", { id: "gig-ready-art", className: "gig-art-slot", "data-slot": "gig-ready", "aria-hidden": "true" }),
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-done", children: t(payload.ready ? "gig.doneReady" : "gig.doneNotReady", {
           score: payload.score,
           crate,
           time
         }) }),
-        holding.length ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(GigDetailsGroup, { label: t("gig.holding"), lines: holding }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(GigActions, { primary: null, stepIndex: gig.stepIndex })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)(import_jsx_runtime289.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "gig-kicker", children: t("gig.stepOf", { index: gig.stepIndex + 1, total: GIG_STEP_COUNT }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t(step.title) }),
-        step?.title === "gig.cloud" ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "gig-note", children: t("gig.cloudGuidance") }) : null,
-        gig.stepIndex === GIG_STEP_COUNT - 1 ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(GigSince, { payload }) : lines.length ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(GigDetailsGroup, { label: t(step.title), lines }) : /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "gig-note", children: t(step.empty) }),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(GigActions, { primary: t(step.action), stepIndex: gig.stepIndex })
+        holding.length ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(GigDetailsGroup, { label: t("gig.holding"), lines: holding }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(GigActions, { primary: null, stepIndex: gig.stepIndex })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)(import_jsx_runtime290.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-kicker", children: t("gig.stepOf", { index: gig.stepIndex + 1, total: GIG_STEP_COUNT }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t(step.title) }),
+        step?.title === "gig.cloud" ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("gig.cloudGuidance") }) : null,
+        gig.stepIndex === GIG_STEP_COUNT - 1 ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(GigSince, { payload }) : lines.length ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(GigDetailsGroup, { label: t(step.title), lines }) : /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t(step.empty) }),
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(GigActions, { primary: t(step.action), stepIndex: gig.stepIndex })
       ] })
     ] });
   }
-  var import_jsx_runtime289, init_GigReport = __esm({
+  var import_jsx_runtime290, init_GigReport = __esm({
     "src/pages/GigReport.tsx"() {
       "use strict";
       init_i18n();
@@ -99089,7 +99366,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip();
       init_tooltip_strings();
       init_GigDetailsGroup();
-      import_jsx_runtime289 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime290 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -99220,9 +99497,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // src/lib/gig/gig.ts
-  function emit14() {
-    let snapshot4 = getGigSnapshot();
-    for (let listener of listeners21) listener(snapshot4);
+  function emit15() {
+    let snapshot5 = getGigSnapshot();
+    for (let listener of listeners22) listener(snapshot5);
   }
   function focusHeading() {
     let headingNode = document.getElementById("gig-step-heading");
@@ -99246,15 +99523,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return { report: latest12, stepIndex, checkedAt };
   }
   function subscribeGig(listener) {
-    return listeners21.add(listener), () => {
-      listeners21.delete(listener);
+    return listeners22.add(listener), () => {
+      listeners22.delete(listener);
     };
   }
   function nextGigStep() {
-    latest12 && (stepIndex = Math.min(stepIndex + 1, GIG_STEP_COUNT), emit14(), focusHeading());
+    latest12 && (stepIndex = Math.min(stepIndex + 1, GIG_STEP_COUNT), emit15(), focusHeading());
   }
   function backGigStep() {
-    latest12 && (stepIndex = Math.max(0, stepIndex - 1), emit14(), focusHeading());
+    latest12 && (stepIndex = Math.max(0, stepIndex - 1), emit15(), focusHeading());
   }
   function exitGigCheck() {
     exitGig();
@@ -99270,7 +99547,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       buildTonightCrates();
     }), el("tonight-undo").addEventListener("click", () => {
       undoTonightCrates();
-    }), mountIsland(el("gig-report"), (0, import_react71.createElement)(GigReport)));
+    }), mountIsland(el("gig-report"), (0, import_react73.createElement)(GigReport)));
   }
   async function loadGigCheck(keepStep = !1) {
     if (state.seratoRunning && await confirmFreshCrates() === "cancel")
@@ -99289,7 +99566,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         failStatus10(serverMessage(payload, t("gig.unreadable"))), settle = "retry";
         return;
       }
-      checkedAt = /* @__PURE__ */ new Date(), latest12 = payload, el("gig-status").textContent = "", updateScope5(payload), emit14(), settle = "heading";
+      checkedAt = /* @__PURE__ */ new Date(), latest12 = payload, el("gig-status").textContent = "", updateScope5(payload), emit15(), settle = "heading";
     } catch {
       if (token7 !== state.gigToken) return;
       failStatus10(t("gig.unreachable")), settle = "retry";
@@ -99303,12 +99580,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     failStatus10(message), endBusy11(), el("gig-refresh").focus();
   }
   function repaintGig() {
-    latest12 && (updateScope5(latest12), emit14());
+    latest12 && (updateScope5(latest12), emit15());
   }
-  var import_react71, listeners21, stepIndex, latest12, checkedAt, exitGig, init_gig = __esm({
+  var import_react73, listeners22, stepIndex, latest12, checkedAt, exitGig, init_gig = __esm({
     "src/lib/gig/gig.ts"() {
       "use strict";
-      import_react71 = __toESM(require_react(), 1);
+      import_react73 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_GigReport();
@@ -99318,7 +99595,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_session_flush();
       init_state();
       init_tonight();
-      listeners21 = /* @__PURE__ */ new Set(), stepIndex = 0, latest12 = null, checkedAt = null, exitGig = () => {
+      listeners22 = /* @__PURE__ */ new Set(), stepIndex = 0, latest12 = null, checkedAt = null, exitGig = () => {
       };
     }
   });
@@ -99602,9 +99879,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     cratePlan: cratePlan3,
     writable
   }) {
-    return cratePlan3 ? cratePlan3.written && cratePlan3.saved ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("bitrate.written", { count: cratePlan3.added, name: cratePlan3.name }) }) : cratePlan3.added ? /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)(import_jsx_runtime290.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("bitrate.preview", { count: cratePlan3.added, name: cratePlan3.name }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
+    return cratePlan3 ? cratePlan3.written && cratePlan3.saved ? /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("bitrate.written", { count: cratePlan3.added, name: cratePlan3.name }) }) : cratePlan3.added ? /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)(import_jsx_runtime291.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("bitrate.preview", { count: cratePlan3.added, name: cratePlan3.name }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
         Button_default,
         {
           type: "button",
@@ -99617,17 +99894,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("bitrate.confirmCrate")
         }
       )
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("bitrate.previewEmpty") }) : null;
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("bitrate.previewEmpty") }) : null;
   }
   function BitrateReport({
     payload,
     cratePlan: cratePlan3,
     writable
   }) {
-    let suspects = payload.suspects || [], rows = (0, import_react72.useMemo)(
+    let suspects = payload.suspects || [], rows = (0, import_react74.useMemo)(
       () => suspects.map((item) => ({ ...item, id: item.id })),
       [suspects]
-    ), columns = (0, import_react72.useMemo)(() => [
+    ), columns = (0, import_react74.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -99656,27 +99933,27 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         valueGetter: (_value, row) => bitrateDetail(row)
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)(import_jsx_runtime290.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: suspects.length ? t("bitrate.summary", { checked: payload.checked, count: suspects.length }) : t("bitrate.summaryClear", { checked: payload.checked }) }),
-      payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("bitrate.notFound", { count: payload.not_found }) }) : null,
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("bitrate.unreadableFiles", { count: payload.unreadable }) }) : null,
-      payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("bitrate.unchecked", { count: payload.unchecked }) }) : null,
-      payload.too_quiet ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("bitrate.tooQuiet", { count: payload.too_quiet }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(PlanNote, { cratePlan: cratePlan3, writable }),
-      suspects.length ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "gig-note", children: t("bitrate.empty") })
+    return /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)(import_jsx_runtime291.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: suspects.length ? t("bitrate.summary", { checked: payload.checked, count: suspects.length }) : t("bitrate.summaryClear", { checked: payload.checked }) }),
+      payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("bitrate.notFound", { count: payload.not_found }) }) : null,
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("bitrate.unreadableFiles", { count: payload.unreadable }) }) : null,
+      payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("bitrate.unchecked", { count: payload.unchecked }) }) : null,
+      payload.too_quiet ? /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("bitrate.tooQuiet", { count: payload.too_quiet }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(PlanNote, { cratePlan: cratePlan3, writable }),
+      suspects.length ? /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("bitrate.empty") })
     ] });
   }
-  var import_react72, import_jsx_runtime290, BUTTON_SX15, init_BitrateReport = __esm({
+  var import_react74, import_jsx_runtime291, BUTTON_SX15, init_BitrateReport = __esm({
     "src/pages/BitrateReport.tsx"() {
       "use strict";
-      import_react72 = __toESM(require_react(), 1);
+      import_react74 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_bitrate_view();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime290 = __toESM(require_jsx_runtime(), 1), BUTTON_SX15 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime291 = __toESM(require_jsx_runtime(), 1), BUTTON_SX15 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -99730,7 +100007,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("bitrate-report");
     reportRoot && reportHost2 !== report && (reportRoot.unmount(), reportRoot = void 0), reportHost2 = report, reportRoot = mountIsland(
       report,
-      (0, import_react73.createElement)(BitrateReport, {
+      (0, import_react75.createElement)(BitrateReport, {
         payload,
         cratePlan,
         writable: state.writable
@@ -99811,10 +100088,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function scopeLabel() {
     return state.activeCrate === "all" ? t("gig.wholeSpace") : state.crates.find((row) => row.id === state.activeCrate)?.name || t("gig.wholeSpace");
   }
-  var import_react73, latest13, cratePlan, reportRoot, reportHost2, init_bitrate = __esm({
+  var import_react75, latest13, cratePlan, reportRoot, reportHost2, init_bitrate = __esm({
     "src/lib/health/bitrate.ts"() {
       "use strict";
-      import_react73 = __toESM(require_react(), 1);
+      import_react75 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -99836,10 +100113,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return pairLabel(proposed.name ?? "", proposed.artist ?? "");
   }
   function LostTagsPanel({ payload }) {
-    let fixes = payload.fixes || [], rows = (0, import_react74.useMemo)(
+    let fixes = payload.fixes || [], rows = (0, import_react76.useMemo)(
       () => fixes.map((item) => ({ ...item, id: item.asset_id })),
       [fixes]
-    ), columns = (0, import_react74.useMemo)(() => [
+    ), columns = (0, import_react76.useMemo)(() => [
       {
         field: "path",
         headerName: t("lost.column.path"),
@@ -99861,19 +100138,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         valueGetter: (_value, row) => proposedLabel(row.proposed)
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)(import_jsx_runtime291.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: fixes.length ? t("lost.summary", { checked: payload.checked, count: fixes.length }) : t("lost.summaryClear", { checked: payload.checked }) }),
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("lost.unreadableFiles", { count: payload.unreadable }) }) : null,
-      fixes.length ? /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "gig-note", children: t("lost.empty") })
+    return /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)(import_jsx_runtime292.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { className: "gig-note", children: fixes.length ? t("lost.summary", { checked: payload.checked, count: fixes.length }) : t("lost.summaryClear", { checked: payload.checked }) }),
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { className: "gig-note", children: t("lost.unreadableFiles", { count: payload.unreadable }) }) : null,
+      fixes.length ? /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { className: "gig-note", children: t("lost.empty") })
     ] });
   }
-  var import_react74, import_jsx_runtime291, init_LostTagsPanel = __esm({
+  var import_react76, import_jsx_runtime292, init_LostTagsPanel = __esm({
     "src/pages/LostTagsPanel.tsx"() {
       "use strict";
-      import_react74 = __toESM(require_react(), 1);
+      import_react76 = __toESM(require_react(), 1);
       init_HealthDataGrid();
       init_i18n();
-      import_jsx_runtime291 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime292 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -99919,7 +100196,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("lost-report");
     reportRoot2 && reportHost3 !== report && (reportRoot2.unmount(), reportRoot2 = void 0), reportHost3 = report, reportRoot2 = mountIsland(
       report,
-      (0, import_react75.createElement)(LostTagsPanel, { payload }),
+      (0, import_react77.createElement)(LostTagsPanel, { payload }),
       reportRoot2
     );
   }
@@ -99978,10 +100255,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function failStatus12(message) {
     el("lost-status").textContent = message;
   }
-  var import_react75, latest14, reportRoot2, reportHost3, init_lost_tags = __esm({
+  var import_react77, latest14, reportRoot2, reportHost3, init_lost_tags = __esm({
     "src/lib/health/lost-tags.ts"() {
       "use strict";
-      import_react75 = __toESM(require_react(), 1);
+      import_react77 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -100008,16 +100285,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onToggle: onToggle2
   }) {
     let changes = preview.changes || [], staleCount = preview.stale?.length ?? 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)(import_jsx_runtime292.Fragment, { children: [
-      staleCount ? /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { className: "gig-note", children: t("sheet.stale", { count: staleCount }) }) : null,
-      changes.length ? /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("ul", { className: "gig-note", children: changes.map((change) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)(import_jsx_runtime293.Fragment, { children: [
+      staleCount ? /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { className: "gig-note", children: t("sheet.stale", { count: staleCount }) }) : null,
+      changes.length ? /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("ul", { className: "gig-note", children: changes.map((change) => {
         let key = cellKey(change), label = t("sheet.cell", {
           column: columnLabel(change.column),
           before: change.before || "—",
           after: change.after || "—"
         });
-        return /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)("label", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
+        return /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)("label", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
             "input",
             {
               type: "checkbox",
@@ -100028,18 +100305,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               onChange: (event) => onToggle2(key, event.target.checked)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("span", { children: label })
+          /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("span", { children: label })
         ] }) }, key);
-      }) }) : /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { className: "gig-note", children: t("sheet.empty") })
+      }) }) : /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { className: "gig-note", children: t("sheet.empty") })
     ] });
   }
-  var import_jsx_runtime292, COLUMN_KEY, init_SheetTagsPanel = __esm({
+  var import_jsx_runtime293, COLUMN_KEY, init_SheetTagsPanel = __esm({
     "src/pages/SheetTagsPanel.tsx"() {
       "use strict";
       init_i18n();
       init_tooltip_strings();
       init_tooltip();
-      import_jsx_runtime292 = __toESM(require_jsx_runtime(), 1), COLUMN_KEY = {
+      import_jsx_runtime293 = __toESM(require_jsx_runtime(), 1), COLUMN_KEY = {
         artist: "sheet.col.artist",
         title: "sheet.col.title",
         album: "sheet.col.album",
@@ -100191,7 +100468,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("sheet-report");
     reportRoot3 && reportHost4 !== report && (reportRoot3.unmount(), reportRoot3 = void 0), reportHost4 = report, reportRoot3 = mountIsland(
       report,
-      (0, import_react76.createElement)(SheetTagsPanel, {
+      (0, import_react78.createElement)(SheetTagsPanel, {
         preview: payload,
         acceptedKeys: [...accepted],
         onToggle
@@ -100226,10 +100503,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function failStatus13(message) {
     el("sheet-status").textContent = message;
   }
-  var import_react76, latest15, source, accepted, reportRoot3, reportHost4, token5, init_sheet_tags = __esm({
+  var import_react78, latest15, source, accepted, reportRoot3, reportHost4, token5, init_sheet_tags = __esm({
     "src/lib/health/sheet-tags.ts"() {
       "use strict";
-      import_react76 = __toESM(require_react(), 1);
+      import_react78 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -100247,10 +100524,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return source2 === "tag" ? t("energy.source.tag") : t("energy.source.audio");
   }
   function EnergyPanel({ payload }) {
-    let fixes = payload.fixes || [], rows = (0, import_react77.useMemo)(
+    let fixes = payload.fixes || [], rows = (0, import_react79.useMemo)(
       () => fixes.map((item) => ({ ...item, id: item.asset_id })),
       [fixes]
-    ), columns = (0, import_react77.useMemo)(() => [
+    ), columns = (0, import_react79.useMemo)(() => [
       {
         field: "path",
         headerName: t("energy.column.path"),
@@ -100277,19 +100554,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         minWidth: 120
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)(import_jsx_runtime293.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { className: "gig-note", children: fixes.length ? t("energy.summary", { checked: payload.checked, count: fixes.length }) : t("energy.summaryClear", { checked: payload.checked }) }),
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { className: "gig-note", children: t("energy.unreadableFiles", { count: payload.unreadable }) }) : null,
-      fixes.length ? /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { className: "gig-note", children: t("energy.empty") })
+    return /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)(import_jsx_runtime294.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "gig-note", children: fixes.length ? t("energy.summary", { checked: payload.checked, count: fixes.length }) : t("energy.summaryClear", { checked: payload.checked }) }),
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "gig-note", children: t("energy.unreadableFiles", { count: payload.unreadable }) }) : null,
+      fixes.length ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "gig-note", children: t("energy.empty") })
     ] });
   }
-  var import_react77, import_jsx_runtime293, init_EnergyPanel = __esm({
+  var import_react79, import_jsx_runtime294, init_EnergyPanel = __esm({
     "src/pages/EnergyPanel.tsx"() {
       "use strict";
-      import_react77 = __toESM(require_react(), 1);
+      import_react79 = __toESM(require_react(), 1);
       init_HealthDataGrid();
       init_i18n();
-      import_jsx_runtime293 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime294 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -100340,7 +100617,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("energy-report");
     reportRoot4 && reportHost5 !== report && (reportRoot4.unmount(), reportRoot4 = void 0), reportHost5 = report, reportRoot4 = mountIsland(
       report,
-      (0, import_react78.createElement)(EnergyPanel, { payload }),
+      (0, import_react80.createElement)(EnergyPanel, { payload }),
       reportRoot4
     );
   }
@@ -100403,10 +100680,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function scopeLabel2() {
     return state.activeCrate === "all" ? t("crates.allTracks") : state.crates.find((row) => row.id === state.activeCrate)?.name || t("crates.selectedCrate");
   }
-  var import_react78, latest16, reportRoot4, reportHost5, init_energy = __esm({
+  var import_react80, latest16, reportRoot4, reportHost5, init_energy = __esm({
     "src/lib/health/energy.ts"() {
       "use strict";
-      import_react78 = __toESM(require_react(), 1);
+      import_react80 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -100429,10 +100706,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     writable,
     confirmReady
   }) {
-    let tracks = payload.tracks || [], rows = (0, import_react79.useMemo)(
+    let tracks = payload.tracks || [], rows = (0, import_react81.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.id })),
       [tracks]
-    ), columns = (0, import_react79.useMemo)(() => [
+    ), columns = (0, import_react81.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -100454,12 +100731,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         valueGetter: (_value, row) => row.cleared.length ? row.cleared.join(", ") : "—"
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)(import_jsx_runtime294.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "gig-note", children: tracks.length ? t("reanalyze.summary", { count: tracks.length }) : t("reanalyze.summaryClear") }),
-      /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "gig-note", children: t("reanalyze.markersNote") }),
-      payload.locked?.length ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "gig-note", children: t("reanalyze.lockedNote", { count: payload.locked.length }) }) : null,
-      confirmReady ? /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)("p", { className: "gig-note", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)(import_jsx_runtime295.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: tracks.length ? t("reanalyze.summary", { count: tracks.length }) : t("reanalyze.summaryClear") }),
+      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("reanalyze.markersNote") }),
+      payload.locked?.length ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("reanalyze.lockedNote", { count: payload.locked.length }) }) : null,
+      confirmReady ? /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)("p", { className: "gig-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
           Button_default,
           {
             type: "button",
@@ -100475,19 +100752,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         " ",
         t("reanalyze.confirmHint")
       ] }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "gig-note", children: t("reanalyze.empty") })
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("reanalyze.empty") })
     ] });
   }
-  var import_react79, import_jsx_runtime294, BUTTON_SX16, init_ReanalyzePanel = __esm({
+  var import_react81, import_jsx_runtime295, BUTTON_SX16, init_ReanalyzePanel = __esm({
     "src/pages/ReanalyzePanel.tsx"() {
       "use strict";
-      import_react79 = __toESM(require_react(), 1);
+      import_react81 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime294 = __toESM(require_jsx_runtime(), 1), BUTTON_SX16 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime295 = __toESM(require_jsx_runtime(), 1), BUTTON_SX16 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -100548,7 +100825,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("reanalyze-report");
     reportRoot5 && reportHost6 !== report && (reportRoot5.unmount(), reportRoot5 = void 0), reportHost6 = report, reportRoot5 = mountIsland(
       report,
-      (0, import_react80.createElement)(ReanalyzePanel, {
+      (0, import_react82.createElement)(ReanalyzePanel, {
         payload,
         writable: state.writable,
         confirmReady: !!(payload.preview && payload.count && state.writable)
@@ -100646,10 +100923,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function scopeLabel3() {
     return state.activeCrate === "all" ? t("crates.allTracks") : state.crates.find((row) => row.id === state.activeCrate)?.name || t("crates.allTracks");
   }
-  var import_react80, latest17, reportRoot5, reportHost6, init_reanalyze = __esm({
+  var import_react82, latest17, reportRoot5, reportHost6, init_reanalyze = __esm({
     "src/lib/health/reanalyze.ts"() {
       "use strict";
-      import_react80 = __toESM(require_react(), 1);
+      import_react82 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -100676,10 +100953,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     reanalyzePlan: reanalyzePlan2,
     writable
   }) {
-    let changed = payload.changed || [], rows = (0, import_react81.useMemo)(
+    let changed = payload.changed || [], rows = (0, import_react83.useMemo)(
       () => changed.map((item) => ({ ...item, id: item.id })),
       [changed]
-    ), columns = (0, import_react81.useMemo)(() => [
+    ), columns = (0, import_react83.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -100701,27 +100978,27 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         valueGetter: (_value, row) => row.reasons.map(reasonLabel).join(", ")
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)(import_jsx_runtime295.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: changed.length ? t("audio.summary", { checked: payload.checked, count: changed.length }) : t("audio.summaryClear", { checked: payload.checked }) }),
-      payload.offline ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("audio.offline", { count: payload.offline }) }) : null,
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("audio.unreadableFiles", { count: payload.unreadable }) }) : null,
-      changed.length ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("audio.warning") }) : null,
-      reanalyzePlan2 ? /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)("p", { className: "gig-note", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)(import_jsx_runtime296.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: changed.length ? t("audio.summary", { checked: payload.checked, count: changed.length }) : t("audio.summaryClear", { checked: payload.checked }) }),
+      payload.offline ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("audio.offline", { count: payload.offline }) }) : null,
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("audio.unreadableFiles", { count: payload.unreadable }) }) : null,
+      changed.length ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("audio.warning") }) : null,
+      reanalyzePlan2 ? /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)("p", { className: "gig-note", children: [
         t("audio.reanalyzePreview", { count: reanalyzePlan2.count }),
         " ",
         t("audio.reanalyzeNote")
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(PlanNote2, { cratePlan: cratePlan3, writable }),
-      changed.length ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("audio.empty") })
+      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(PlanNote2, { cratePlan: cratePlan3, writable }),
+      changed.length ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("audio.empty") })
     ] });
   }
   function PlanNote2({
     cratePlan: cratePlan3,
     writable
   }) {
-    return cratePlan3 ? cratePlan3.written && cratePlan3.saved ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("audio.written", { count: cratePlan3.added ?? 0, name: cratePlan3.name ?? "" }) }) : cratePlan3.added ? /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)(import_jsx_runtime295.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("audio.preview", { count: cratePlan3.added, name: cratePlan3.name ?? "" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
+    return cratePlan3 ? cratePlan3.written && cratePlan3.saved ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("audio.written", { count: cratePlan3.added ?? 0, name: cratePlan3.name ?? "" }) }) : cratePlan3.added ? /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)(import_jsx_runtime296.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("audio.preview", { count: cratePlan3.added, name: cratePlan3.name ?? "" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
         Button_default,
         {
           type: "button",
@@ -100734,18 +101011,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("audio.confirmCrate")
         }
       )
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "gig-note", children: t("audio.previewEmpty") }) : null;
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("audio.previewEmpty") }) : null;
   }
-  var import_react81, import_jsx_runtime295, BUTTON_SX17, init_AudioChangedPanel = __esm({
+  var import_react83, import_jsx_runtime296, BUTTON_SX17, init_AudioChangedPanel = __esm({
     "src/pages/AudioChangedPanel.tsx"() {
       "use strict";
-      import_react81 = __toESM(require_react(), 1);
+      import_react83 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime295 = __toESM(require_jsx_runtime(), 1), BUTTON_SX17 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime296 = __toESM(require_jsx_runtime(), 1), BUTTON_SX17 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -100796,7 +101073,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("audio-report");
     reportRoot6 && reportHost7 !== report && (reportRoot6.unmount(), reportRoot6 = void 0), reportHost7 = report, reportRoot6 = mountIsland(
       report,
-      (0, import_react82.createElement)(AudioChangedPanel, {
+      (0, import_react84.createElement)(AudioChangedPanel, {
         payload,
         cratePlan: cratePlan2,
         reanalyzePlan,
@@ -100900,10 +101177,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function failStatus16(message) {
     el("audio-status").textContent = message;
   }
-  var import_react82, latest18, cratePlan2, reanalyzePlan, reportRoot6, reportHost7, BUTTONS, init_audio_changed = __esm({
+  var import_react84, latest18, cratePlan2, reanalyzePlan, reportRoot6, reportHost7, BUTTONS, init_audio_changed = __esm({
     "src/lib/health/audio-changed.ts"() {
       "use strict";
-      import_react82 = __toESM(require_react(), 1);
+      import_react84 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -100927,10 +101204,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     confirmReset: confirmReset2,
     writable
   }) {
-    let tracks = payload.tracks || [], rows = (0, import_react83.useMemo)(
+    let tracks = payload.tracks || [], rows = (0, import_react85.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.id })),
       [tracks]
-    ), columns = (0, import_react83.useMemo)(() => [
+    ), columns = (0, import_react85.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -100951,18 +101228,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         minWidth: 120
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)(import_jsx_runtime296.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: tracks.length ? t("gain.summary", { checked: payload.checked, count: tracks.length }) : t("gain.summaryClear", { checked: payload.checked }) }),
-      payload.offline ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("gain.offline", { count: payload.offline }) }) : null,
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("gain.unreadable", { count: payload.unreadable }) }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("gain.note") }) : null,
-      confirmCrate2 ? /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)(import_jsx_runtime296.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("gain.previewCrate", {
+    return /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)(import_jsx_runtime297.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: tracks.length ? t("gain.summary", { checked: payload.checked, count: tracks.length }) : t("gain.summaryClear", { checked: payload.checked }) }),
+      payload.offline ? /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: t("gain.offline", { count: payload.offline }) }) : null,
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: t("gain.unreadable", { count: payload.unreadable }) }) : null,
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: t("gain.note") }) : null,
+      confirmCrate2 ? /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)(import_jsx_runtime297.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: t("gain.previewCrate", {
           count: tracks.length,
           folder: payload.folder,
           name: payload.name
         }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
           Button_default,
           {
             type: "button",
@@ -100976,9 +101253,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }) : null,
-      confirmReset2 ? /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)(import_jsx_runtime296.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("gain.previewReset", { count: tracks.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+      confirmReset2 ? /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)(import_jsx_runtime297.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: t("gain.previewReset", { count: tracks.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
           Button_default,
           {
             type: "button",
@@ -100992,19 +101269,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "gig-note", children: t("gain.empty") })
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: t("gain.empty") })
     ] });
   }
-  var import_react83, import_jsx_runtime296, BUTTON_SX18, init_GainChangedPanel = __esm({
+  var import_react85, import_jsx_runtime297, BUTTON_SX18, init_GainChangedPanel = __esm({
     "src/pages/GainChangedPanel.tsx"() {
       "use strict";
-      import_react83 = __toESM(require_react(), 1);
+      import_react85 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime296 = __toESM(require_jsx_runtime(), 1), BUTTON_SX18 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime297 = __toESM(require_jsx_runtime(), 1), BUTTON_SX18 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -101057,7 +101334,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("gain-report");
     reportRoot7 && reportHost8 !== report && (reportRoot7.unmount(), reportRoot7 = void 0), reportHost8 = report, reportRoot7 = mountIsland(
       report,
-      (0, import_react84.createElement)(GainChangedPanel, {
+      (0, import_react86.createElement)(GainChangedPanel, {
         payload,
         confirmCrate,
         confirmReset,
@@ -101163,10 +101440,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let undo = el("gain-undo");
     undo.disabled = !state.writable || !snapshotId, undo.setAttribute("aria-busy", "false"), el("gain-panel").setAttribute("aria-busy", "false");
   }
-  var import_react84, latest19, confirmCrate, confirmReset, snapshotId, reportRoot7, reportHost8, BUTTONS2, init_gain_changed = __esm({
+  var import_react86, latest19, confirmCrate, confirmReset, snapshotId, reportRoot7, reportHost8, BUTTONS2, init_gain_changed = __esm({
     "src/lib/health/gain-changed.ts"() {
       "use strict";
-      import_react84 = __toESM(require_react(), 1);
+      import_react86 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -101196,10 +101473,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onToggle: onToggle2
   }) {
     let crates = payload.crates || [], chosen = crates.filter((crate) => crate.restorable && selected3.has(crate.id));
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)(import_jsx_runtime297.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: crates.length ? t("broken.summary", { checked: payload.checked, count: crates.length }) : t("broken.summaryClear") }),
-      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
-        crate.restorable ? /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsxs)(import_jsx_runtime298.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("p", { className: "gig-note", children: crates.length ? t("broken.summary", { checked: payload.checked, count: crates.length }) : t("broken.summaryClear") }),
+      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime298.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
+        crate.restorable ? /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(
           "input",
           {
             type: "checkbox",
@@ -101210,17 +101487,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             onChange: () => onToggle2(crate.id)
           }
         ) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("strong", { children: crate.path }),
+        /* @__PURE__ */ (0, import_jsx_runtime298.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("strong", { children: crate.path }),
           " — ",
           reasonLabel2(crate),
           " — ",
           sourceLabel2(crate)
         ] })
-      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: t("broken.empty") }),
-      confirm && chosen.length ? /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)(import_jsx_runtime297.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "gig-note", children: t("broken.preview", { count: chosen.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
+      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("p", { className: "gig-note", children: t("broken.empty") }),
+      confirm && chosen.length ? /* @__PURE__ */ (0, import_jsx_runtime298.jsxs)(import_jsx_runtime298.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("p", { className: "gig-note", children: t("broken.preview", { count: chosen.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(
           Button_default,
           {
             type: "button",
@@ -101236,14 +101513,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ] }) : null
     ] });
   }
-  var import_jsx_runtime297, BUTTON_SX19, SOURCES, init_BrokenSmartPanel = __esm({
+  var import_jsx_runtime298, BUTTON_SX19, SOURCES, init_BrokenSmartPanel = __esm({
     "src/pages/BrokenSmartPanel.tsx"() {
       "use strict";
       init_Button2();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime297 = __toESM(require_jsx_runtime(), 1), BUTTON_SX19 = { textTransform: "none", minHeight: 44 }, SOURCES = {
+      import_jsx_runtime298 = __toESM(require_jsx_runtime(), 1), BUTTON_SX19 = { textTransform: "none", minHeight: 44 }, SOURCES = {
         snapshot: "broken.source.snapshot",
         backup: "broken.source.backup",
         sandbox: "broken.source.sandbox",
@@ -101307,7 +101584,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("broken-report");
     reportRoot8 && reportHost9 !== report && (reportRoot8.unmount(), reportRoot8 = void 0), reportHost9 = report, reportRoot8 = mountIsland(
       report,
-      (0, import_react85.createElement)(BrokenSmartPanel, {
+      (0, import_react87.createElement)(BrokenSmartPanel, {
         payload: latest20,
         selected,
         confirm: confirming2,
@@ -101437,10 +101714,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function failStatus17(message) {
     el("broken-status").textContent = message;
   }
-  var import_react85, latest20, selected, confirming2, snapshotId2, reportRoot8, reportHost9, init_broken_smart = __esm({
+  var import_react87, latest20, selected, confirming2, snapshotId2, reportRoot8, reportHost9, init_broken_smart = __esm({
     "src/lib/health/broken-smart.ts"() {
       "use strict";
-      import_react85 = __toESM(require_react(), 1);
+      import_react87 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -101468,11 +101745,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onToggle: onToggle2
   }) {
     let crates = payload.crates || [], chosen = crates.filter((crate) => pending2 === null || !crate.toggleable || !selected3.has(crate.id) ? !1 : crate.live_updates !== pending2);
-    return /* @__PURE__ */ (0, import_jsx_runtime298.jsxs)(import_jsx_runtime298.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("p", { className: "gig-note", children: crates.length ? t("live.summary", { checked: payload.checked, count: payload.heavy }) : t("live.empty") }),
-      crates.length ? /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("p", { className: "gig-note", children: t("live.threshold", { rules: payload.heavy_rules, matches: payload.heavy_matches }) }) : null,
-      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime298.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
-        crate.toggleable ? /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)(import_jsx_runtime299.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: crates.length ? t("live.summary", { checked: payload.checked, count: payload.heavy }) : t("live.empty") }),
+      crates.length ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("live.threshold", { rules: payload.heavy_rules, matches: payload.heavy_matches }) }) : null,
+      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
+        crate.toggleable ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)(
           "input",
           {
             type: "checkbox",
@@ -101483,8 +101760,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             onChange: () => onToggle2(crate.id)
           }
         ) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime298.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("strong", { children: crate.path }),
+        /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("strong", { children: crate.path }),
           " — ",
           flagLabel(crate),
           " — ",
@@ -101494,10 +101771,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           crate.heavy ? ` — ${t("live.heavy")}` : "",
           crate.toggleable ? "" : ` — ${t("live.unknownNote")}`
         ] })
-      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("p", { className: "gig-note", children: t("live.empty") }),
-      pending2 !== null && chosen.length ? /* @__PURE__ */ (0, import_jsx_runtime298.jsxs)(import_jsx_runtime298.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("p", { className: "gig-note", children: pending2 ? t("live.previewOn", { count: chosen.length }) : t("live.previewOff", { count: chosen.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(
+      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("live.empty") }),
+      pending2 !== null && chosen.length ? /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)(import_jsx_runtime299.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: pending2 ? t("live.previewOn", { count: chosen.length }) : t("live.previewOff", { count: chosen.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime299.jsx)(
           Button_default,
           {
             type: "button",
@@ -101513,14 +101790,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ] }) : null
     ] });
   }
-  var import_jsx_runtime298, BUTTON_SX20, init_LiveUpdatePanel = __esm({
+  var import_jsx_runtime299, BUTTON_SX20, init_LiveUpdatePanel = __esm({
     "src/pages/LiveUpdatePanel.tsx"() {
       "use strict";
       init_Button2();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime298 = __toESM(require_jsx_runtime(), 1), BUTTON_SX20 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime299 = __toESM(require_jsx_runtime(), 1), BUTTON_SX20 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -101585,7 +101862,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("live-report");
     reportRoot9 && reportHost10 !== report && (reportRoot9.unmount(), reportRoot9 = void 0), reportHost10 = report, reportRoot9 = mountIsland(
       report,
-      (0, import_react86.createElement)(LiveUpdatePanel, {
+      (0, import_react88.createElement)(LiveUpdatePanel, {
         payload: latest21,
         selected: selected2,
         pending,
@@ -101715,10 +101992,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function failStatus18(message) {
     el("live-status").textContent = message;
   }
-  var import_react86, latest21, selected2, pending, snapshotId3, reportRoot9, reportHost10, init_live_update = __esm({
+  var import_react88, latest21, selected2, pending, snapshotId3, reportRoot9, reportHost10, init_live_update = __esm({
     "src/lib/health/live-update.ts"() {
       "use strict";
-      import_react86 = __toESM(require_react(), 1);
+      import_react88 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -101760,10 +102037,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     confirmRepair: confirmRepair3,
     writable
   }) {
-    let tracks = payload.tracks || [], repairs = highSwaps(payload).length, rows = (0, import_react87.useMemo)(
+    let tracks = payload.tracks || [], repairs = highSwaps(payload).length, rows = (0, import_react89.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.asset_id })),
       [tracks]
-    ), columns = (0, import_react87.useMemo)(() => [
+    ), columns = (0, import_react89.useMemo)(() => [
       {
         field: "track",
         headerName: t("streams.column.track"),
@@ -101799,13 +102076,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         valueGetter: (_value, row) => confidenceLabel(row)
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)(import_jsx_runtime299.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: tracks.length ? t("streams.summary", { checked: tracks.length, count: repairs }) : t("streams.summaryClear", { checked: tracks.length }) }),
-      payload.truncated ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("streams.truncated") }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("streams.cuesKept") }) : null,
-      confirmRepair3 ? /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)(import_jsx_runtime299.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("streams.preview", { count: repairs }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime299.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)(import_jsx_runtime300.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: tracks.length ? t("streams.summary", { checked: tracks.length, count: repairs }) : t("streams.summaryClear", { checked: tracks.length }) }),
+      payload.truncated ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("streams.truncated") }) : null,
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("streams.cuesKept") }) : null,
+      confirmRepair3 ? /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)(import_jsx_runtime300.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("streams.preview", { count: repairs }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(
           Button_default,
           {
             type: "button",
@@ -101819,19 +102096,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("streams.empty") })
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("streams.empty") })
     ] });
   }
-  var import_react87, import_jsx_runtime299, BUTTON_SX21, init_StreamingSwapPanel = __esm({
+  var import_react89, import_jsx_runtime300, BUTTON_SX21, init_StreamingSwapPanel = __esm({
     "src/pages/StreamingSwapPanel.tsx"() {
       "use strict";
-      import_react87 = __toESM(require_react(), 1);
+      import_react89 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime299 = __toESM(require_jsx_runtime(), 1), BUTTON_SX21 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime300 = __toESM(require_jsx_runtime(), 1), BUTTON_SX21 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -101903,7 +102180,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("streams-report");
     reportRoot10 && reportHost11 !== report && (reportRoot10.unmount(), reportRoot10 = void 0), reportHost11 = report, reportRoot10 = mountIsland(
       report,
-      (0, import_react88.createElement)(StreamingSwapPanel, {
+      (0, import_react90.createElement)(StreamingSwapPanel, {
         payload,
         confirmRepair: confirmRepair2,
         writable: state.writable
@@ -101942,10 +102219,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       token7 === state.streamsToken && endBusy21();
     }
   }
-  var import_react88, latest22, confirmRepair2, reportRoot10, reportHost11, BUTTONS3, init_streaming_swap = __esm({
+  var import_react90, latest22, confirmRepair2, reportRoot10, reportHost11, BUTTONS3, init_streaming_swap = __esm({
     "src/lib/health/streaming-swap.ts"() {
       "use strict";
-      import_react88 = __toESM(require_react(), 1);
+      import_react90 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -101960,7 +102237,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/pages/CrateComparePanel.tsx
   function useSectionOpen3(start2) {
-    let [open, setOpen] = (0, import_react89.useState)(start2);
+    let [open, setOpen] = (0, import_react91.useState)(start2);
     return {
       expanded: open,
       onChange: (_event, next3) => {
@@ -101975,7 +102252,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     writable,
     busy: busy10
   }) {
-    let accordion = useSectionOpen3(tracks.length > 0), columns = (0, import_react89.useMemo)(() => [
+    let accordion = useSectionOpen3(tracks.length > 0), columns = (0, import_react91.useMemo)(() => [
       {
         field: "name",
         headerName: t("column.title"),
@@ -101989,7 +102266,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         minWidth: 140
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(
       Accordion_default,
       {
         className: "gig-group",
@@ -101997,9 +102274,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX3,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label, count: tracks.length }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label, count: tracks.length }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
               Button_default,
               {
                 type: "button",
@@ -102012,7 +102289,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("compare.save")
               }
             ),
-            tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(HealthDataGrid, { rows: tracks, columns }) : /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("compare.empty") })
+            tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(HealthDataGrid, { rows: tracks, columns }) : /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: t("compare.empty") })
           ] })
         ]
       }
@@ -102024,9 +102301,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     busy: busy10
   }) {
     let both = payload.both || [], onlyA = payload.only_a || [], onlyB = payload.only_b || [], smart = payload.a.smart || payload.b.smart;
-    return /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)(import_jsx_runtime300.Fragment, { children: [
-      smart ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("compare.smart") }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(import_jsx_runtime301.Fragment, { children: [
+      smart ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: t("compare.smart") }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
         SetGroup,
         {
           setKey: "both",
@@ -102036,7 +102313,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           busy: busy10
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
         SetGroup,
         {
           setKey: "only_a",
@@ -102046,7 +102323,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           busy: busy10
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
         SetGroup,
         {
           setKey: "only_b",
@@ -102058,10 +102335,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       )
     ] });
   }
-  var import_react89, import_jsx_runtime300, BUTTON_SX22, ACCORDION_SX3, init_CrateComparePanel = __esm({
+  var import_react91, import_jsx_runtime301, BUTTON_SX22, ACCORDION_SX3, init_CrateComparePanel = __esm({
     "src/pages/CrateComparePanel.tsx"() {
       "use strict";
-      import_react89 = __toESM(require_react(), 1);
+      import_react91 = __toESM(require_react(), 1);
       init_Accordion2();
       init_AccordionDetails2();
       init_AccordionSummary2();
@@ -102071,7 +102348,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime300 = __toESM(require_jsx_runtime(), 1), BUTTON_SX22 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX3 = {
+      import_jsx_runtime301 = __toESM(require_jsx_runtime(), 1), BUTTON_SX22 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX3 = {
         disableGutters: !0,
         square: !0,
         elevation: 0,
@@ -102129,7 +102406,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let report = el("compare-report");
     reportRoot11 && reportHost12 !== report && (reportRoot11.unmount(), reportRoot11 = void 0), reportHost12 = report, reportRoot11 = mountIsland(
       report,
-      (0, import_react90.createElement)(CrateComparePanel, {
+      (0, import_react92.createElement)(CrateComparePanel, {
         payload,
         writable: state.writable,
         busy: busy9
@@ -102203,10 +102480,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function failStatus19(message) {
     el("compare-status").textContent = message;
   }
-  var import_react90, latest23, busy9, reportRoot11, reportHost12, init_crate_compare = __esm({
+  var import_react92, latest23, busy9, reportRoot11, reportHost12, init_crate_compare = __esm({
     "src/lib/crates/crate-compare.ts"() {
       "use strict";
-      import_react90 = __toESM(require_react(), 1);
+      import_react92 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -102227,7 +102504,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function FilesDialog() {
     let files = useFiles(), action = files.dialogAction, preview = files.dialogPreview, ready = !!(preview?.ok && files.writable && preview.needs_confirm), reviewHidden = action === "delete" || action === "move" || action === "move_folder" || action === "rename_from_tags", status4 = files.writable ? files.dialogStatus : document.getElementById("status")?.textContent ?? files.dialogStatus, confirmLabel = action === "delete" ? t("files.moveToTrash") : t("common.confirm"), confirmTip = action === "delete" ? tips.filesMoveTrash : tips.filesConfirm;
-    return /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(
       Dialog_default,
       {
         open: files.dialogOpen,
@@ -102242,18 +102519,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         maxWidth: "sm",
         sx: { "& .MuiDialog-paper": { maxWidth: "42rem" } },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(DialogTitle_default, { id: "files-dialog-title", component: "h2", children: t("files.reviewTitle") }),
-          /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(DialogContentText_default, { id: "files-summary", component: "p", children: preview?.summary || "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(DialogContentText_default, { className: "dialog-note", component: "p", children: t("files.nothingUntilConfirm") }),
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(DialogTitle_default, { id: "files-dialog-title", component: "h2", children: t("files.reviewTitle") }),
+          /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(DialogContent_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(DialogContentText_default, { id: "files-summary", component: "p", children: preview?.summary || "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(DialogContentText_default, { className: "dialog-note", component: "p", children: t("files.nothingUntilConfirm") }),
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
               Box_default,
               {
                 id: "files-name-label",
                 className: "files-field",
                 hidden: action !== "rename",
                 sx: action !== "rename" ? { display: "none" } : void 0,
-                children: /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
                   TextField_default,
                   {
                     id: "files-name",
@@ -102267,14 +102544,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
               Box_default,
               {
                 id: "files-replace-label",
                 className: "files-field",
                 hidden: action !== "replace",
                 sx: action !== "replace" ? { display: "none" } : void 0,
-                children: /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
                   TextField_default,
                   {
                     id: "files-replacement",
@@ -102289,19 +102566,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)("ul", { id: "files-changes", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)("ul", { id: "files-changes", children: [
               (preview?.changes || []).map((change, index) => {
                 let crates = Array.isArray(change.crates) && change.crates.length ? ` ${t("files.changeCrates", { crates: change.crates.join(", ") })}` : "", effect4 = change.effect === "trash" ? t("files.trash") : change.to;
-                return /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("li", { children: `${change.from} → ${effect4}${crates}` }, `change-${index}`);
+                return /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("li", { children: `${change.from} → ${effect4}${crates}` }, `change-${index}`);
               }),
-              (preview?.skipped || []).map((skip2, index) => /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("li", { children: skip2 }, `skip-${index}`)),
-              preview?.more ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("li", { children: t("files.andMore", { count: Number(preview.more) }) }, "more") : null
+              (preview?.skipped || []).map((skip2, index) => /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("li", { children: skip2 }, `skip-${index}`)),
+              preview?.more ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("li", { children: t("files.andMore", { count: Number(preview.more) }) }, "more") : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { id: "files-warning", className: "dialog-note", children: preview?.warning || "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { id: "files-dialog-status", className: "dialog-status", role: "status", "aria-live": "polite", children: status4 })
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { id: "files-warning", className: "dialog-note", children: preview?.warning || "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { id: "files-dialog-status", className: "dialog-status", role: "status", "aria-live": "polite", children: status4 })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
               Button_default,
               {
                 id: "files-cancel",
@@ -102311,7 +102588,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("common.cancel")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
               Button_default,
               {
                 id: "files-review",
@@ -102325,7 +102602,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("files.review")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
               Button_default,
               {
                 id: "files-confirm",
@@ -102346,7 +102623,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     );
   }
-  var import_jsx_runtime301, init_FilesDialog = __esm({
+  var import_jsx_runtime302, init_FilesDialog = __esm({
     "src/pages/FilesDialog.tsx"() {
       "use strict";
       init_Box4();
@@ -102361,16 +102638,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime301 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime302 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // node_modules/@mui/material/internal/svg-icons/MoreHoriz.mjs
-  var import_jsx_runtime302, MoreHoriz_default, init_MoreHoriz = __esm({
+  var import_jsx_runtime303, MoreHoriz_default, init_MoreHoriz = __esm({
     "node_modules/@mui/material/internal/svg-icons/MoreHoriz.mjs"() {
       "use client";
       init_createSvgIcon2();
-      import_jsx_runtime302 = __toESM(require_jsx_runtime(), 1), MoreHoriz_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime302.jsx)("path", {
+      import_jsx_runtime303 = __toESM(require_jsx_runtime(), 1), MoreHoriz_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime303.jsx)("path", {
         d: "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
       }), "MoreHoriz");
     }
@@ -102386,12 +102663,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       nativeButton,
       ...buttonBaseProps
     } = otherProps, ownerState = props;
-    return /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("li", {
-      children: /* @__PURE__ */ (0, import_jsx_runtime303.jsx)(BreadcrumbCollapsedButton, {
+    return /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("li", {
+      children: /* @__PURE__ */ (0, import_jsx_runtime304.jsx)(BreadcrumbCollapsedButton, {
         focusRipple: !0,
         ...buttonBaseProps,
         ownerState,
-        children: /* @__PURE__ */ (0, import_jsx_runtime303.jsx)(BreadcrumbCollapsedIcon, {
+        children: /* @__PURE__ */ (0, import_jsx_runtime304.jsx)(BreadcrumbCollapsedIcon, {
           as: slots.CollapsedIcon,
           ownerState,
           ...slotProps.collapsedIcon
@@ -102399,7 +102676,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       })
     });
   }
-  var import_jsx_runtime303, BreadcrumbCollapsedButton, BreadcrumbCollapsedIcon, BreadcrumbCollapsed_default, init_BreadcrumbCollapsed = __esm({
+  var import_jsx_runtime304, BreadcrumbCollapsedButton, BreadcrumbCollapsedIcon, BreadcrumbCollapsed_default, init_BreadcrumbCollapsed = __esm({
     "node_modules/@mui/material/Breadcrumbs/BreadcrumbCollapsed.mjs"() {
       "use client";
       init_colorManipulator2();
@@ -102407,7 +102684,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_memoTheme2();
       init_MoreHoriz();
       init_ButtonBase2();
-      import_jsx_runtime303 = __toESM(require_jsx_runtime(), 1), BreadcrumbCollapsedButton = styled_default2(ButtonBase_default, {
+      import_jsx_runtime304 = __toESM(require_jsx_runtime(), 1), BreadcrumbCollapsedButton = styled_default2(ButtonBase_default, {
         name: "MuiBreadcrumbCollapsed"
       })(memoTheme_default(({
         theme
@@ -102445,14 +102722,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // node_modules/@mui/material/Breadcrumbs/Breadcrumbs.mjs
   function insertSeparators(items, className, separator, ownerState) {
-    return items.reduce((acc, current4, index) => (acc.push(current4), index < items.length - 1 && acc.push(/* @__PURE__ */ (0, import_jsx_runtime304.jsx)(BreadcrumbsSeparator, {
+    return items.reduce((acc, current4, index) => (acc.push(current4), index < items.length - 1 && acc.push(/* @__PURE__ */ (0, import_jsx_runtime305.jsx)(BreadcrumbsSeparator, {
       "aria-hidden": !0,
       className,
       ownerState,
       children: separator
     }, `separator-${index}`)), acc), []);
   }
-  var React323, import_jsx_runtime304, useUtilityClasses112, BreadcrumbsRoot, BreadcrumbsOl, BreadcrumbsSeparator, Breadcrumbs, Breadcrumbs_default, init_Breadcrumbs = __esm({
+  var React323, import_jsx_runtime305, useUtilityClasses112, BreadcrumbsRoot, BreadcrumbsOl, BreadcrumbsSeparator, Breadcrumbs, Breadcrumbs_default, init_Breadcrumbs = __esm({
     "node_modules/@mui/material/Breadcrumbs/Breadcrumbs.mjs"() {
       "use client";
       React323 = __toESM(require_react(), 1);
@@ -102464,7 +102741,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_Typography2();
       init_BreadcrumbCollapsed();
       init_breadcrumbsClasses();
-      import_jsx_runtime304 = __toESM(require_jsx_runtime(), 1), useUtilityClasses112 = (ownerState) => {
+      import_jsx_runtime305 = __toESM(require_jsx_runtime(), 1), useUtilityClasses112 = (ownerState) => {
         let {
           classes: classes2
         } = ownerState;
@@ -102534,7 +102811,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             let focusable = listRef.current.querySelector("a[href],button,[tabindex]");
             focusable && focusable.focus();
           };
-          return itemsBeforeCollapse + itemsAfterCollapse >= allItems2.length ? allItems2 : [...allItems2.slice(0, itemsBeforeCollapse), /* @__PURE__ */ (0, import_jsx_runtime304.jsx)(BreadcrumbCollapsed_default, {
+          return itemsBeforeCollapse + itemsAfterCollapse >= allItems2.length ? allItems2 : [...allItems2.slice(0, itemsBeforeCollapse), /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(BreadcrumbCollapsed_default, {
             "aria-label": expandText,
             slots: {
               CollapsedIcon: slots.CollapsedIcon
@@ -102544,18 +102821,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             },
             onClick: handleClickExpand
           }, "ellipsis"), ...allItems2.slice(allItems2.length - itemsAfterCollapse, allItems2.length)];
-        }, allItems = React323.Children.toArray(children).filter((child) => /* @__PURE__ */ React323.isValidElement(child)).map((child, index) => /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("li", {
+        }, allItems = React323.Children.toArray(children).filter((child) => /* @__PURE__ */ React323.isValidElement(child)).map((child, index) => /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("li", {
           className: classes2.li,
           children: child
         }, `child-${index}`));
-        return /* @__PURE__ */ (0, import_jsx_runtime304.jsx)(BreadcrumbsRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(BreadcrumbsRoot, {
           ref,
           component,
           color: "textSecondary",
           className: clsx_default(classes2.root, className),
           ownerState,
           ...other,
-          children: /* @__PURE__ */ (0, import_jsx_runtime304.jsx)(BreadcrumbsOl, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(BreadcrumbsOl, {
             className: classes2.ol,
             ref: listRef,
             ownerState,
@@ -102581,7 +102858,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function FileIcon({ kind: kind2 }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
       "svg",
       {
         viewBox: "0 0 24 24",
@@ -102589,13 +102866,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         height: "20",
         "aria-hidden": "true",
         className: `files-icon ${kind2 === "drive" ? "files-icon-drive" : "files-icon-folder"}`,
-        children: /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinejoin: "round", d: kind2 === "drive" ? "M5 8.5h14v8H5z M8 14.5h.01 M12 14.5h4" : "M4 8.5h6l2 2h8v7.5H4z" })
+        children: /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinejoin: "round", d: kind2 === "drive" ? "M5 8.5h14v8H5z M8 14.5h.01 M12 14.5h4" : "M4 8.5h6l2 2h8v7.5H4z" })
       }
     );
   }
   function FilesToolbar() {
     let files = useFiles(), crumbs = files.breadcrumb.length ? files.breadcrumb : files.atRoots || !files.path ? [{ name: t("files.roots"), path: "" }] : [{ name: files.path, path: files.path }];
-    return /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(
       Toolbar_default,
       {
         className: "browser-bar",
@@ -102604,7 +102881,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         "aria-label": t("files.toolbar"),
         sx: { minHeight: 0, flexWrap: "wrap", gap: 1 },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
             Button_default,
             {
               id: "files-up",
@@ -102615,7 +102892,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               children: t("common.up")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
             Breadcrumbs_default,
             {
               id: "files-path",
@@ -102627,7 +102904,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 minWidth: 0,
                 "& .MuiBreadcrumbs-ol": { flexWrap: "nowrap" }
               },
-              children: crumbs.map((crumb, index) => !(index === crumbs.length - 1) && crumb.path ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+              children: crumbs.map((crumb, index) => !(index === crumbs.length - 1) && crumb.path ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
                 Button_default,
                 {
                   type: "button",
@@ -102637,7 +102914,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                   children: crumb.name
                 },
                 `${crumb.path}:${crumb.name}:${index}`
-              ) : /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+              ) : /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
                 Typography_default,
                 {
                   className: "files-crumb",
@@ -102649,7 +102926,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               ))
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
             TextField_default,
             {
               id: "files-search",
@@ -102665,8 +102942,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               onInput: (event) => files.onSearchInput(event.target.value)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(Button_default, { id: "files-refresh", type: "button", ref: tooltipRef9(tips.filesRefresh), onClick: () => files.refresh(), children: t("common.refresh") }),
-          /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(Button_default, { id: "files-refresh", type: "button", ref: tooltipRef9(tips.filesRefresh), onClick: () => files.refresh(), children: t("common.refresh") }),
+          /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
             Button_default,
             {
               id: "files-elsewhere",
@@ -102683,8 +102960,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function FilesActions() {
     let files = useFiles(), selected3 = files.selectedEntries, locked = files.locked;
-    return /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)(Box_default, { className: "files-actions", "aria-label": t("files.actionsLabel"), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(Box_default, { className: "files-actions", "aria-label": t("files.actionsLabel"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         Button_default,
         {
           id: "files-rename",
@@ -102695,7 +102972,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("crates.rename")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         Button_default,
         {
           id: "files-rename-from-tags",
@@ -102707,7 +102984,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("files.renameFromTags")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         Button_default,
         {
           id: "files-move",
@@ -102718,7 +102995,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("files.moveToFolder")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         Button_default,
         {
           id: "files-move-folder",
@@ -102729,7 +103006,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("files.moveFolder")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         Button_default,
         {
           id: "files-replace",
@@ -102740,7 +103017,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("files.replaceFile")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         Button_default,
         {
           id: "files-delete",
@@ -102751,7 +103028,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("common.delete")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         Button_default,
         {
           id: "files-move-here",
@@ -102764,7 +103041,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("files.moveHere")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         Button_default,
         {
           id: "files-pick-cancel",
@@ -102785,8 +103062,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       entry2.missing ? "is-missing" : "",
       active2 ? "is-active" : ""
     ].filter(Boolean).join(" ");
-    return openKind ? /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)("div", { className, role: "listitem", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)(
+    return openKind ? /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)("div", { className, role: "listitem", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(
         "button",
         {
           type: "button",
@@ -102801,19 +103078,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             entry2.missing ? files.markActive(index) : files.openRow(entry2, index);
           },
           children: [
-            entry2.kind === "drive" || entry2.kind === "folder" ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(FileIcon, { kind: entry2.kind === "drive" ? "drive" : "folder" }) : null,
-            entry2.detail && (entry2.kind === "folder" || entry2.kind === "drive") ? /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)("span", { className: "files-root-copy", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("span", { className: "files-root-label", children: entry2.name }),
-              /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("span", { className: "files-root-detail", children: entry2.detail })
-            ] }) : /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)(import_jsx_runtime305.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("span", { children: entry2.name }),
-              entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null
+            entry2.kind === "drive" || entry2.kind === "folder" ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(FileIcon, { kind: entry2.kind === "drive" ? "drive" : "folder" }) : null,
+            entry2.detail && (entry2.kind === "folder" || entry2.kind === "drive") ? /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)("span", { className: "files-root-copy", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { className: "files-root-label", children: entry2.name }),
+              /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { className: "files-root-detail", children: entry2.detail })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(import_jsx_runtime306.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { children: entry2.name }),
+              entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null
             ] }),
-            entry2.missing ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("span", { className: "files-badge", children: t("files.driveMissing") }) : null
+            entry2.missing ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { className: "files-badge", children: t("files.driveMissing") }) : null
           ]
         }
       ),
-      entry2.removable && entry2.serato ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+      entry2.removable && entry2.serato ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         "button",
         {
           type: "button",
@@ -102827,7 +103104,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("portable.check")
         }
       ) : null
-    ] }) : entry2.kind !== "file" ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+    ] }) : entry2.kind !== "file" ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
       "button",
       {
         type: "button",
@@ -102839,8 +103116,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         "aria-label": t("files.shortcut", { name: entry2.name }),
         children: t("files.shortcut", { name: entry2.name })
       }
-    ) }) : /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)("label", { className: "files-file", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+    ) }) : /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)("label", { className: "files-file", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         "input",
         {
           ref: tooltipRef9(selectFile(entry2.name, entry2.path)),
@@ -102853,9 +103130,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           onChange: (event) => files.toggleFile(entry2, index, event.currentTarget.checked)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("span", { className: "files-name", children: entry2.name }),
-      entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null,
-      entry2.in_library ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("span", { className: "files-badge", children: t("files.inLibrary") }) : null
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { className: "files-name", children: entry2.name }),
+      entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null,
+      entry2.in_library ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { className: "files-badge", children: t("files.inLibrary") }) : null
     ] }) });
   }
   function visibleWindow(rowCount, scrollTop, viewHeight, rowHeight) {
@@ -102863,8 +103140,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return { start: start2, end: end2 };
   }
   function FilesList() {
-    let files = useFiles(), listRef = (0, import_react91.useRef)(null), [scrollTop, setScrollTop] = (0, import_react91.useState)(0), [viewHeight, setViewHeight] = (0, import_react91.useState)(600);
-    (0, import_react91.useLayoutEffect)(() => {
+    let files = useFiles(), listRef = (0, import_react93.useRef)(null), [scrollTop, setScrollTop] = (0, import_react93.useState)(0), [viewHeight, setViewHeight] = (0, import_react93.useState)(600);
+    (0, import_react93.useLayoutEffect)(() => {
       let list = listRef.current;
       if (!list) return;
       setViewHeight(list.clientHeight || 600), setScrollTop(list.scrollTop);
@@ -102880,14 +103157,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let ariaLabel = files.searching ? t("files.searchResults") : files.atRoots ? t("files.roots") : t("files.contents"), emptyLoading = files.loading && !rows.length, emptyError = !!files.error && !rows.length, emptyRoots = files.atRoots && !files.roots.length, emptyFolder = !rows.length, body2, tabIndex = 0;
     if (emptyLoading) {
       let reading = files.searching ? t("files.searching") : files.atRoots ? t("files.readingRootsNote") : t("files.readingFolderNote");
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { className: "files-empty", children: reading });
+      body2 = /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "files-empty", children: reading });
     } else if (emptyError)
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { className: "files-empty", children: files.error });
+      body2 = /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "files-empty", children: files.error });
     else if (emptyRoots)
-      tabIndex = -1, body2 = /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)("div", { className: "files-empty-state", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("h2", { children: t("files.noRoots") }),
-        /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { children: t("files.noRootsBody") }),
-        /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+      tabIndex = -1, body2 = /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)("div", { className: "files-empty-state", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("h2", { children: t("files.noRoots") }),
+        /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { children: t("files.noRootsBody") }),
+        /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
           Button_default,
           {
             id: "files-run-setup",
@@ -102902,15 +103179,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ] });
     else if (emptyFolder) {
       let empty = files.searching ? t("files.noMatches", { query: files.query }) : t("files.empty");
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { className: "files-empty", children: empty });
+      body2 = /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "files-empty", children: empty });
     } else {
       tabIndex = -1;
       let windowRows = [];
       for (let index = start2; index < end2; index += 1) {
         let entry2 = rows[index];
-        entry2 && windowRows.push(/* @__PURE__ */ (0, import_jsx_runtime305.jsx)(FileRow, { entry: entry2, index }, `${entry2.path}:${index}`));
+        entry2 && windowRows.push(/* @__PURE__ */ (0, import_jsx_runtime306.jsx)(FileRow, { entry: entry2, index }, `${entry2.path}:${index}`));
       }
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("div", { className: "files-spacer", style: { height: `${rows.length * rowHeight}px` }, children: /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("div", { className: "files-window", style: { transform: `translateY(${start2 * rowHeight}px)` }, children: windowRows }) });
+      body2 = /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("div", { className: "files-spacer", style: { height: `${rows.length * rowHeight}px` }, children: /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("div", { className: "files-window", style: { transform: `translateY(${start2 * rowHeight}px)` }, children: windowRows }) });
     }
     function onScroll2(event) {
       let node2 = event.currentTarget;
@@ -102921,10 +103198,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     function onKey2(event) {
       files.onListKey(event.nativeEvent);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)(import_jsx_runtime305.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { id: "files-pick", className: "files-pick", hidden: !files.pick, children: t("files.chooseDestination") }),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { id: "files-status", className: "notice", role: "status", "aria-live": "polite", children: notes.join(" ") }),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(import_jsx_runtime306.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "files-pick", className: "files-pick", hidden: !files.pick, children: t("files.chooseDestination") }),
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "files-status", className: "notice", role: "status", "aria-live": "polite", children: notes.join(" ") }),
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
         "div",
         {
           id: "files-list",
@@ -102943,16 +103220,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     ] });
   }
   function FilesPanel() {
-    return /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)(import_jsx_runtime305.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(FilesToolbar, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(FilesList, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(FilesActions, {})
+    return /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(import_jsx_runtime306.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(FilesToolbar, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(FilesList, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(FilesActions, {})
     ] });
   }
-  var import_react91, import_react_dom7, import_jsx_runtime305, FILE_OVERSCAN, init_FilesPanel = __esm({
+  var import_react93, import_react_dom7, import_jsx_runtime306, FILE_OVERSCAN, init_FilesPanel = __esm({
     "src/pages/FilesPanel.tsx"() {
       "use strict";
-      import_react91 = __toESM(require_react(), 1), import_react_dom7 = __toESM(require_react_dom(), 1);
+      import_react93 = __toESM(require_react(), 1), import_react_dom7 = __toESM(require_react_dom(), 1);
       init_Box4();
       init_Breadcrumbs2();
       init_Button2();
@@ -102965,7 +103242,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_portable();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime305 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime306 = __toESM(require_jsx_runtime(), 1);
       FILE_OVERSCAN = 8;
     }
   });
@@ -102975,27 +103252,27 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let files = useFiles(), report = files.portableReport, busy10 = files.portableSmartBusy, verdict = "";
     report && (report.missing_drive ? verdict = t("portable.missing") : report.ready ? verdict = t("portable.ready") : verdict = t("portable.notReady"));
     let shown = report ? report.findings.slice(0, FINDING_CAP) : [], hidden = report ? report.findings.length - shown.length : 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(import_jsx_runtime306.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("h2", { id: "portable-title", children: t("portable.title") }),
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "portable-note", className: "dialog-note", children: t("portable.readOnly") }),
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "portable-dialog-smart-note", className: "dialog-note", children: t("portable.smartNote") }),
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "portable-verdict", children: verdict }),
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "portable-summary", children: report?.summary ?? "" }),
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)("ul", { id: "portable-findings", children: [
-        shown.map((finding, index) => /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)("li", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { className: "portable-kind", children: portableKindLabel(finding.kind) }),
-          finding.fix ? /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(import_jsx_runtime306.Fragment, { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)(import_jsx_runtime307.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("h2", { id: "portable-title", children: t("portable.title") }),
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { id: "portable-note", className: "dialog-note", children: t("portable.readOnly") }),
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { id: "portable-dialog-smart-note", className: "dialog-note", children: t("portable.smartNote") }),
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { id: "portable-verdict", children: verdict }),
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { id: "portable-summary", children: report?.summary ?? "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)("ul", { id: "portable-findings", children: [
+        shown.map((finding, index) => /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)("li", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("span", { className: "portable-kind", children: portableKindLabel(finding.kind) }),
+          finding.fix ? /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)(import_jsx_runtime307.Fragment, { children: [
             " ",
-            /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("span", { className: "portable-fix", children: finding.fix })
+            /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("span", { className: "portable-fix", children: finding.fix })
           ] }) : null
         ] }, `finding-${index}`)),
-        (report?.errors ?? []).map((error2, index) => /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("li", { children: error2.crate ? `${error2.crate}: ${error2.message}` : error2.message }, `error-${index}`)),
-        hidden > 0 ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("li", { children: t("files.andMore", { count: hidden }) }) : null
+        (report?.errors ?? []).map((error2, index) => /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("li", { children: error2.crate ? `${error2.crate}: ${error2.message}` : error2.message }, `error-${index}`)),
+        hidden > 0 ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("li", { children: t("files.andMore", { count: hidden }) }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "portable-status", className: "dialog-status", role: "status", "aria-live": "polite", children: files.portableStatus }),
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(StickCuePanel, { surface: "files" }),
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)("div", { className: "dialog-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { id: "portable-status", className: "dialog-status", role: "status", "aria-live": "polite", children: files.portableStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(StickCuePanel, { surface: "files" }),
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)("div", { className: "dialog-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
           "button",
           {
             id: "portable-dialog-smart-copy",
@@ -103010,7 +103287,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("portable.smartCopy")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
           "button",
           {
             id: "portable-dialog-smart-restore",
@@ -103025,7 +103302,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("portable.smartRestore")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
           "button",
           {
             id: "portable-dialog-smart-confirm",
@@ -103041,7 +103318,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("portable.smartConfirm")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
           "button",
           {
             id: "portable-dialog-smart-overwrite",
@@ -103057,7 +103334,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("portable.smartOverwrite")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
           "button",
           {
             id: "portable-close",
@@ -103072,7 +103349,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ] })
     ] });
   }
-  var import_jsx_runtime306, init_PortableDialog = __esm({
+  var import_jsx_runtime307, init_PortableDialog = __esm({
     "src/components/PortableDialog.tsx"() {
       "use strict";
       init_FilesContext();
@@ -103081,7 +103358,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_portable();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime306 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime307 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -103099,12 +103376,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function mountFilesIslands() {
     let panel = el("files-panel"), dialog = el("files-dialog"), portable = el("portable-dialog");
-    panelRoot5 = mountIsland(panel, (0, import_react92.createElement)(FilesPanel), rootFor(panel, panelRoot5, panelHost4)), dialogRoot = mountIsland(dialog, (0, import_react92.createElement)(FilesDialog), rootFor(dialog, dialogRoot, dialogHost)), portableRoot = mountIsland(portable, (0, import_react92.createElement)(PortableDialog), rootFor(portable, portableRoot, portableHost)), panelHost4 = panel, dialogHost = dialog, portableHost = portable;
+    panelRoot5 = mountIsland(panel, (0, import_react94.createElement)(FilesPanel), rootFor(panel, panelRoot5, panelHost4)), dialogRoot = mountIsland(dialog, (0, import_react94.createElement)(FilesDialog), rootFor(dialog, dialogRoot, dialogHost)), portableRoot = mountIsland(portable, (0, import_react94.createElement)(PortableDialog), rootFor(portable, portableRoot, portableHost)), panelHost4 = panel, dialogHost = dialog, portableHost = portable;
   }
-  var import_react92, panelRoot5, dialogRoot, portableRoot, panelHost4, dialogHost, portableHost, init_files_mount = __esm({
+  var import_react94, panelRoot5, dialogRoot, portableRoot, panelHost4, dialogHost, portableHost, init_files_mount = __esm({
     "src/lib/files/files-mount.tsx"() {
       "use strict";
-      import_react92 = __toESM(require_react(), 1);
+      import_react94 = __toESM(require_react(), 1);
       init_mount();
       init_FilesDialog();
       init_FilesPanel();
@@ -103210,10 +103487,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     ink = "rail",
     items
   }) {
-    let [anchor, setAnchor] = (0, import_react93.useState)(null), [colorway, setColorway] = (0, import_react93.useState)(() => getSettingsState().colorway), moreRef = (0, import_react93.useRef)(null), skipRestore = (0, import_react93.useRef)(!1), open = !!anchor, label = moreLabel ?? t("crates.moreActions"), bindTooltip = tooltipRef2(moreTip);
-    (0, import_react93.useLayoutEffect)(() => subscribeSettings(() => {
+    let [anchor, setAnchor] = (0, import_react95.useState)(null), [colorway, setColorway] = (0, import_react95.useState)(() => getSettingsState().colorway), moreRef = (0, import_react95.useRef)(null), skipRestore = (0, import_react95.useRef)(!1), open = !!anchor, label = moreLabel ?? t("crates.moreActions"), bindTooltip = tooltipRef2(moreTip);
+    (0, import_react95.useLayoutEffect)(() => subscribeSettings(() => {
       setColorway(getSettingsState().colorway);
-    }), []), (0, import_react93.useLayoutEffect)(() => {
+    }), []), (0, import_react95.useLayoutEffect)(() => {
       let node2 = moreRef.current;
       node2 && paintMoreInk(node2, ink);
     }, [colorway, ink]);
@@ -103224,8 +103501,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let node2 = moreRef.current;
       node2 && node2.isConnected && node2.focus();
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)("span", { className: "crate-overflow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)("span", { className: "crate-overflow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
         Button_default,
         {
           id: buttonId,
@@ -103244,7 +103521,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("crates.more")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
         Menu_default,
         {
           id: menuId,
@@ -103266,7 +103543,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               dense: !0
             }
           },
-          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
+          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
             MenuItem_default,
             {
               id: item.id,
@@ -103290,10 +103567,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       )
     ] });
   }
-  var import_react93, import_jsx_runtime307, BUTTON_SX23, init_CrateOverflowMenu = __esm({
+  var import_react95, import_jsx_runtime308, BUTTON_SX23, init_CrateOverflowMenu = __esm({
     "src/components/CrateOverflowMenu.tsx"() {
       "use strict";
-      import_react93 = __toESM(require_react(), 1);
+      import_react95 = __toESM(require_react(), 1);
       init_Button2();
       init_Menu2();
       init_MenuItem2();
@@ -103301,7 +103578,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_settings();
       init_tooltip_strings();
-      import_jsx_runtime307 = __toESM(require_jsx_runtime(), 1), BUTTON_SX23 = { textTransform: "none", minWidth: 0 };
+      import_jsx_runtime308 = __toESM(require_jsx_runtime(), 1), BUTTON_SX23 = { textTransform: "none", minWidth: 0 };
     }
   });
 
@@ -103348,8 +103625,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/pages/CrateActions.tsx
   function LocalMirrorDialog({ open, onClose }) {
-    let [reply, setReply] = (0, import_react94.useState)(null), [error2, setError] = (0, import_react94.useState)(""), [loading, setLoading] = (0, import_react94.useState)(!1), [busy10, setBusy2] = (0, import_react94.useState)(!1);
-    (0, import_react94.useEffect)(() => {
+    let [reply, setReply] = (0, import_react96.useState)(null), [error2, setError] = (0, import_react96.useState)(""), [loading, setLoading] = (0, import_react96.useState)(!1), [busy10, setBusy2] = (0, import_react96.useState)(!1);
+    (0, import_react96.useEffect)(() => {
       if (!open) return;
       let crate = state.activeCrate;
       if (typeof crate != "number") {
@@ -103398,7 +103675,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     let blocked = localMirrorBlocked(reply), summary = loading ? t("localMirror.counting") : error2 || (reply ? localMirrorSummary(reply) : "");
-    return /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(
       Dialog_default,
       {
         open,
@@ -103409,10 +103686,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         fullWidth: !0,
         maxWidth: "sm",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(DialogTitle_default, { id: "local-mirror-title", children: t("localMirror.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(DialogContent_default, { children: /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(DialogContentText_default, { id: "local-mirror-summary", "aria-live": "polite", children: summary }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)(DialogActions_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(DialogTitle_default, { id: "local-mirror-title", children: t("localMirror.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(DialogContent_default, { children: /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(DialogContentText_default, { id: "local-mirror-summary", "aria-live": "polite", children: summary }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(DialogActions_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
               Button_default,
               {
                 id: "local-mirror-cancel",
@@ -103422,7 +103699,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("common.cancel")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
               Button_default,
               {
                 id: "local-mirror-create",
@@ -103442,9 +103719,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     );
   }
   function CrateActions() {
-    let crates = useCrates(), [mirrorOpen, setMirrorOpen] = (0, import_react94.useState)(!1), closeMirror = (0, import_react94.useCallback)(() => setMirrorOpen(!1), []), copiesLabel = copiesChipText(crates.copies);
-    return /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)(import_jsx_runtime308.Fragment, { children: [
-      copiesLabel ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
+    let crates = useCrates(), [mirrorOpen, setMirrorOpen] = (0, import_react96.useState)(!1), closeMirror = (0, import_react96.useCallback)(() => setMirrorOpen(!1), []), copiesLabel = copiesChipText(crates.copies);
+    return /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
+      copiesLabel ? /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
         Chip_default,
         {
           id: "library-copies",
@@ -103452,8 +103729,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           label: copiesLabel,
           ref: tooltipRef2(tips.libraryCopies)
         }
-      ) : /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("span", { id: "library-copies", hidden: !0 }),
-      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
+      ) : /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("span", { id: "library-copies", hidden: !0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
         Button_default,
         {
           id: "crate-new",
@@ -103467,7 +103744,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("crates.new")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
         Button_default,
         {
           id: "crate-rename",
@@ -103481,7 +103758,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("crates.rename")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
         Button_default,
         {
           id: "crate-delete",
@@ -103495,7 +103772,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("common.delete")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
         CrateOverflowMenu,
         {
           buttonId: "crate-actions-more",
@@ -103570,13 +103847,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(LocalMirrorDialog, { open: mirrorOpen, onClose: closeMirror })
+      /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(LocalMirrorDialog, { open: mirrorOpen, onClose: closeMirror })
     ] });
   }
-  var import_react94, import_jsx_runtime308, BUTTON_SX24, init_CrateActions = __esm({
+  var import_react96, import_jsx_runtime309, BUTTON_SX24, init_CrateActions = __esm({
     "src/pages/CrateActions.tsx"() {
       "use strict";
-      import_react94 = __toESM(require_react(), 1);
+      import_react96 = __toESM(require_react(), 1);
       init_Button2();
       init_Chip2();
       init_Dialog2();
@@ -103597,14 +103874,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_state();
       init_notice_store();
       init_tooltip_strings();
-      import_jsx_runtime308 = __toESM(require_jsx_runtime(), 1), BUTTON_SX24 = { textTransform: "none", minWidth: 0 };
+      import_jsx_runtime309 = __toESM(require_jsx_runtime(), 1), BUTTON_SX24 = { textTransform: "none", minWidth: 0 };
     }
   });
 
   // src/pages/CrateBrowserActions.tsx
   function CrateBrowserActions() {
     let crates = useCrates();
-    return /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
       CrateOverflowMenu,
       {
         buttonId: "crate-browser-more",
@@ -103647,14 +103924,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     );
   }
-  var import_jsx_runtime309, init_CrateBrowserActions = __esm({
+  var import_jsx_runtime310, init_CrateBrowserActions = __esm({
     "src/pages/CrateBrowserActions.tsx"() {
       "use strict";
       init_CrateOverflowMenu();
       init_CrateContext();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime309 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime310 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -103670,9 +103947,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function Twist({ row, toggle }) {
     if (!row.childCount)
-      return /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("span", { className: "twist-gap", "aria-hidden": "true" });
+      return /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("span", { className: "twist-gap", "aria-hidden": "true" });
     let spec2 = row.expanded ? collapseCrate(row.name) : expandCrate(row.name);
-    return /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
       "button",
       {
         type: "button",
@@ -103692,14 +103969,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     toggle
   }) {
     let hex = colorHex(row.color), tip = row.id === "all" ? tips.allTracks : row.offline ? tips.crateNotConnected : openCrate(row.name);
-    return /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(
       "div",
       {
         className: row.holds ? "crate-row holds-selection" : "crate-row",
         style: { paddingLeft: `${row.depth * 14}px` },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(Twist, { row, toggle }),
-          /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(Twist, { row, toggle }),
+          /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(
             "button",
             {
               type: "button",
@@ -103715,13 +103992,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               "aria-expanded": row.childCount ? row.expanded : void 0,
               onClick: (event) => select(row.id, event.nativeEvent),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)("span", { className: "name", children: [
-                  hex ? /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)("span", { className: "name", children: [
+                  hex ? /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
                   row.name
                 ] }),
-                row.offline ? /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("span", { className: "offline-label", children: t("crates.notConnected") }) : null,
-                row.smart ? /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("span", { className: "smart", children: t("crates.smartBadge") }) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("span", { className: "meta", children: formatNumber(row.count) })
+                row.offline ? /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("span", { className: "offline-label", children: t("crates.notConnected") }) : null,
+                row.smart ? /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("span", { className: "smart", children: t("crates.smartBadge") }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("span", { className: "meta", children: formatNumber(row.count) })
               ]
             }
           )
@@ -103731,7 +104008,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function CrateTree() {
     let crates = useCrates(), focusId = focusedCrateId(), tabbable = crates.rows.find((row) => String(row.id) === focusId) ?? crates.rows[0];
-    return /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(import_jsx_runtime310.Fragment, { children: crates.rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(import_jsx_runtime311.Fragment, { children: crates.rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
       CrateRow,
       {
         row,
@@ -103742,7 +104019,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       String(row.id)
     )) });
   }
-  var import_jsx_runtime310, init_CrateTree = __esm({
+  var import_jsx_runtime311, init_CrateTree = __esm({
     "src/pages/CrateTree.tsx"() {
       "use strict";
       init_CrateContext();
@@ -103750,7 +104027,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime310 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime311 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -103761,9 +104038,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function Field({ label, value }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)("div", { className: "field", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("div", { className: "label", children: label }),
-      /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("div", { className: "value", children: value })
+    return /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)("div", { className: "field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("div", { className: "label", children: label }),
+      /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("div", { className: "value", children: value })
     ] });
   }
   function HistoryDetail() {
@@ -103775,12 +104052,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       [t("history.started"), clockLabel(entry2.start_time) || "—"],
       [t("history.file"), entry2.file || "—"]
     ];
-    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)("div", { className: "detail-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("h2", { children: entry2.name || t("track.untitled") }),
-      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "artist", children: entry2.artist }) : null,
-      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(Field, { label, value }, label)),
-      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
+    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)("div", { className: "detail-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("h2", { children: entry2.name || t("track.untitled") }),
+      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "artist", children: entry2.artist }) : null,
+      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(Field, { label, value }, label)),
+      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(import_jsx_runtime312.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
           "button",
           {
             type: "button",
@@ -103792,7 +104069,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("history.openInLibrary")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
           "button",
           {
             type: "button",
@@ -103807,7 +104084,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ] }) : null
     ] });
   }
-  var import_jsx_runtime311, init_HistoryDetail = __esm({
+  var import_jsx_runtime312, init_HistoryDetail = __esm({
     "src/pages/HistoryDetail.tsx"() {
       "use strict";
       init_HistoryContext();
@@ -103816,7 +104093,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime311 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime312 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -103828,9 +104105,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function HistorySessions() {
     let history2 = useHistory();
-    return /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(import_jsx_runtime312.Fragment, { children: history2.sessions.map((session) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(import_jsx_runtime313.Fragment, { children: history2.sessions.map((session) => {
       let name = session.name || t("history.session");
-      return /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(
+      return /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(
         "button",
         {
           type: "button",
@@ -103842,22 +104119,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             history2.openSession(session.id);
           },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("span", { className: "name", children: name }),
-            /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("span", { className: "meta", children: String(session.played || 0) })
+            /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("span", { className: "name", children: name }),
+            /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("span", { className: "meta", children: String(session.played || 0) })
           ]
         },
         session.id
       );
     }) });
   }
-  var import_jsx_runtime312, init_HistorySessions = __esm({
+  var import_jsx_runtime313, init_HistorySessions = __esm({
     "src/pages/HistorySessions.tsx"() {
       "use strict";
       init_HistoryContext();
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime312 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime313 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -103960,7 +104237,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/HistoryRescuePanel.tsx
   function HistoryRescuePanel() {
-    let [source2, setSource] = (0, import_react95.useState)(""), [selected3, setSelected] = (0, import_react95.useState)([]), [sources, setSources] = (0, import_react95.useState)([]), [report, setReport] = (0, import_react95.useState)(null), [error2, setError] = (0, import_react95.useState)(""), [busy10, setBusy2] = (0, import_react95.useState)(!1), tokenRef = (0, import_react95.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy10, readyWrite = ids.length > 0 && !busy10;
+    let [source2, setSource] = (0, import_react97.useState)(""), [selected3, setSelected] = (0, import_react97.useState)([]), [sources, setSources] = (0, import_react97.useState)([]), [report, setReport] = (0, import_react97.useState)(null), [error2, setError] = (0, import_react97.useState)(""), [busy10, setBusy2] = (0, import_react97.useState)(!1), tokenRef = (0, import_react97.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy10, readyWrite = ids.length > 0 && !busy10;
     function toggleSession(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id));
     }
@@ -103982,18 +104259,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         token7 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(
       "section",
       {
         id: "history-rescue",
         className: "operations",
         "aria-labelledby": "history-rescue-heading",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("h2", { id: "history-rescue-heading", className: "operations-heading", children: t("historyRescue.heading") }),
-          /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "notice", children: t("historyRescue.intro") }),
-          /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)("label", { className: "field", htmlFor: "history-rescue-source", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("span", { className: "field-label", children: t("historyRescue.source") }),
-            /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("h2", { id: "history-rescue-heading", className: "operations-heading", children: t("historyRescue.heading") }),
+          /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "notice", children: t("historyRescue.intro") }),
+          /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)("label", { className: "field", htmlFor: "history-rescue-source", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("span", { className: "field-label", children: t("historyRescue.source") }),
+            /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(
               "select",
               {
                 id: "history-rescue-source",
@@ -104001,13 +104278,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 ref: tooltipRef2(tips.historyRescueSource),
                 onChange: (event) => setSource(event.target.value),
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("option", { value: "", children: t("historyRescue.source") }),
-                  sources.filter((item) => item.id && item.id !== "live").map((item) => /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("option", { value: String(item.id), children: item.status === "not_checked" ? `${item.label || item.id} (${t("historyRescue.notChecked")})` : item.label || item.id }, String(item.id)))
+                  /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("option", { value: "", children: t("historyRescue.source") }),
+                  sources.filter((item) => item.id && item.id !== "live").map((item) => /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("option", { value: String(item.id), children: item.status === "not_checked" ? `${item.label || item.id} (${t("historyRescue.notChecked")})` : item.label || item.id }, String(item.id)))
                 ]
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(
             "div",
             {
               id: "history-rescue-sessions",
@@ -104016,11 +104293,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               "aria-label": t("historyRescue.sessions"),
               ref: tooltipRef2(tips.historyRescueSessions),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "field-label", children: t("historyRescue.sessions") }),
-                rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "notice", children: t("historyRescue.sessionsEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("ul", { className: "history-rescue-session-list", children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "field-label", children: t("historyRescue.sessions") }),
+                rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "notice", children: t("historyRescue.sessionsEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("ul", { className: "history-rescue-session-list", children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
                   FormControlLabel_default,
                   {
-                    control: /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
+                    control: /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
                       Checkbox_default,
                       {
                         size: "small",
@@ -104049,8 +104326,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
               Button_default,
               {
                 id: "history-rescue-scan",
@@ -104066,7 +104343,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("historyRescue.scan")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
               Button_default,
               {
                 id: "history-rescue-compare",
@@ -104082,7 +104359,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("historyRescue.compare")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
               Button_default,
               {
                 id: "history-rescue-crates",
@@ -104098,7 +104375,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("historyRescue.crates")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
               Button_default,
               {
                 id: "history-rescue-restore",
@@ -104115,15 +104392,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { id: "history-rescue-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || historyRescueStatusText(report) })
+          /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { id: "history-rescue-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || historyRescueStatusText(report) })
         ]
       }
     );
   }
-  var import_react95, import_jsx_runtime313, BUTTON_SX25, init_HistoryRescuePanel = __esm({
+  var import_react97, import_jsx_runtime314, BUTTON_SX25, init_HistoryRescuePanel = __esm({
     "src/components/HistoryRescuePanel.tsx"() {
       "use strict";
-      import_react95 = __toESM(require_react(), 1);
+      import_react97 = __toESM(require_react(), 1);
       init_Button2();
       init_Checkbox2();
       init_FormControlLabel2();
@@ -104136,36 +104413,36 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_notice_store();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime313 = __toESM(require_jsx_runtime(), 1), BUTTON_SX25 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime314 = __toESM(require_jsx_runtime(), 1), BUTTON_SX25 = { textTransform: "none", minHeight: 44 };
     }
   });
 
   // src/components/BeatgridBlock.tsx
   function BeatgridMarker({ mark }) {
     let bpmNumber = Number(mark.bpm), name = "";
-    return mark.bpm != null && mark.bpm !== "" && Number.isFinite(bpmNumber) ? name = t("markers.bpm", { bpm: formatNumber(bpmNumber, { maximumFractionDigits: 20 }) }) : mark.beats != null && (name = t("markers.beats", { count: Number(mark.beats) })), /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)("div", { className: "marker", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("span", {}),
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("span", {}),
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("span", { children: beatSeconds(mark.position) }),
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("span", { children: name })
+    return mark.bpm != null && mark.bpm !== "" && Number.isFinite(bpmNumber) ? name = t("markers.bpm", { bpm: formatNumber(bpmNumber, { maximumFractionDigits: 20 }) }) : mark.beats != null && (name = t("markers.beats", { count: Number(mark.beats) })), /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)("div", { className: "marker", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("span", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("span", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("span", { children: beatSeconds(mark.position) }),
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("span", { children: name })
     ] });
   }
   function BeatgridBlock({ track }) {
     if (!beatgridViewOnly(track.markers_unavailable)) return null;
     let suspect = beatgridIsSuspect(track.beatgrid_warning_code), key = beatgridWarningKey(track.beatgrid_warning_code), reason = key === "markers.gridUnknown" ? typeof track.beatgrid_warning == "string" && track.beatgrid_warning ? track.beatgrid_warning : t("markers.gridUnknown") : t(key ?? "markers.gridUnknown"), empty = !suspect && !(track.beatgrid && track.beatgrid.length > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(import_jsx_runtime314.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("h4", { children: t("markers.gridHeading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "detail-kicker", children: t("markers.gridViewOnly") }),
-      suspect ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "detail-kicker warn", role: "status", children: t("markers.gridSuspect", { reason }) }) : empty ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "detail-kicker", children: t("markers.gridNone") }) : null,
-      (track.beatgrid || []).map((mark, index) => /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(BeatgridMarker, { mark }, `${beatSeconds(mark.position)}-${index}`))
+    return /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(import_jsx_runtime315.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("h4", { children: t("markers.gridHeading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "detail-kicker", children: t("markers.gridViewOnly") }),
+      suspect ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "detail-kicker warn", role: "status", children: t("markers.gridSuspect", { reason }) }) : empty ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "detail-kicker", children: t("markers.gridNone") }) : null,
+      (track.beatgrid || []).map((mark, index) => /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(BeatgridMarker, { mark }, `${beatSeconds(mark.position)}-${index}`))
     ] });
   }
-  var import_jsx_runtime314, init_BeatgridBlock = __esm({
+  var import_jsx_runtime315, init_BeatgridBlock = __esm({
     "src/components/BeatgridBlock.tsx"() {
       "use strict";
       init_beatgrid_view();
       init_i18n();
-      import_jsx_runtime314 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime315 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -104268,7 +104545,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     function onKeyDown2(event) {
       jumpable && (event.key !== "Enter" && event.key !== " " || (event.preventDefault(), jumpCue(slot)));
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(
       "div",
       {
         className: cue ? "marker" : "marker marker-empty",
@@ -104277,38 +104554,38 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onClick: jumpable ? onJump : void 0,
         onKeyDown: jumpable ? onKeyDown2 : void 0,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("span", { className: "marker-slot", children: slot >= 0 ? String(slot + 1) : "" }),
-          /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("span", { className: "swatch", style: swatchStyle }),
-          /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("span", { children: cue ? formatCueTime(cue.start_ms) : "—" }),
-          /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("span", { children: cue ? named2 || t("markers.cue", { number: slot >= 0 ? slot + 1 : 0 }) : t("markers.cueEmpty") })
+          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { className: "marker-slot", children: slot >= 0 ? String(slot + 1) : "" }),
+          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { className: "swatch", style: swatchStyle }),
+          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { children: cue ? formatCueTime(cue.start_ms) : "—" }),
+          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { children: cue ? named2 || t("markers.cue", { number: slot >= 0 ? slot + 1 : 0 }) : t("markers.cueEmpty") })
         ]
       }
     );
   }
   function CuePads({ cues: cues2 }) {
     let slots = cueSlots(cues2), extra = extraCues(cues2);
-    return /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(import_jsx_runtime315.Fragment, { children: [
-      slots.map((cue, slot) => /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(CueSlot, { slot, cue }, slot)),
+    return /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(import_jsx_runtime316.Fragment, { children: [
+      slots.map((cue, slot) => /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(CueSlot, { slot, cue }, slot)),
       extra.map((cue, index) => {
         let cueIndex = Number(cue.index), slot = Number.isInteger(cueIndex) ? cueIndex : -1;
-        return /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
+        return /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
       })
     ] });
   }
-  var import_jsx_runtime315, init_CuePads = __esm({
+  var import_jsx_runtime316, init_CuePads = __esm({
     "src/components/CuePads.tsx"() {
       "use strict";
       init_player();
       init_cue_view();
       init_i18n();
-      import_jsx_runtime315 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime316 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/components/CueEditor.tsx
   function CueEditor({ track, writable }) {
-    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react96.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react96.useState)(() => padsFromCues(track.cues)), [pending2, setPending] = (0, import_react96.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react96.useState)(null), [palette2, setPalette] = (0, import_react96.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react96.useState)(null), [editable, setEditable] = (0, import_react96.useState)(!1), [reasonText3, setReasonText] = (0, import_react96.useState)(null), [busy10, setBusy2] = (0, import_react96.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react96.useState)(null), [status4, setStatus] = (0, import_react96.useState)(""), [undoId, setUndoId] = (0, import_react96.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending2), diffs = pendingDiffs(baseline, pending2), canEdit = writable && editable && !busy10;
-    (0, import_react96.useEffect)(() => {
+    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react98.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react98.useState)(() => padsFromCues(track.cues)), [pending2, setPending] = (0, import_react98.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react98.useState)(null), [palette2, setPalette] = (0, import_react98.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react98.useState)(null), [editable, setEditable] = (0, import_react98.useState)(!1), [reasonText3, setReasonText] = (0, import_react98.useState)(null), [busy10, setBusy2] = (0, import_react98.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react98.useState)(null), [status4, setStatus] = (0, import_react98.useState)(""), [undoId, setUndoId] = (0, import_react98.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending2), diffs = pendingDiffs(baseline, pending2), canEdit = writable && editable && !busy10;
+    (0, import_react98.useEffect)(() => {
       let cancelled = !1;
       return setBaseline(padsFromCues(track.cues)), setPending(padsFromCues(track.cues)), setSwapFrom(null), setStatus(""), previewCueEdit(track.id, space).then((plan) => {
         if (cancelled) return;
@@ -104376,11 +104653,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let cues2 = track.cues || [], note = t("markers.cueEdit.help");
     track.markers_unavailable ? note = t("markers.unavailable") : !track.markers_found && cues2.length === 0 ? note = t("markers.none") : !editable && reasonText3 ? note = reasonText3 : editable ? note = t("markers.cueEdit.help") : note = t("markers.readOnly");
     let showPads = !track.markers_unavailable && (cues2.length > 0 || canEdit);
-    return /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(import_jsx_runtime316.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { className: "detail-kicker", children: note }),
-      showPads && !canEdit ? /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(CuePads, { cues: cues2 }) : null,
-      showPads && canEdit ? /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("div", { className: "cue-editor", "data-editable": "true", children: [
-        pending2.map((pad, slot) => /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)(import_jsx_runtime317.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("p", { className: "detail-kicker", children: note }),
+      showPads && !canEdit ? /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(CuePads, { cues: cues2 }) : null,
+      showPads && canEdit ? /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)("div", { className: "cue-editor", "data-editable": "true", children: [
+        pending2.map((pad, slot) => /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
           CueEditRow,
           {
             slot,
@@ -104400,18 +104677,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         )),
         extraCues(cues2).map((cue, index) => {
           let cueIndex = Number(cue.index), slot = Number.isInteger(cueIndex) ? cueIndex : -1;
-          return /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
+          return /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
         }),
-        dirty ? /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("div", { className: "cue-editor-pending", role: "region", "aria-label": t("markers.cueEdit.pending"), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { className: "detail-kicker", children: t("markers.cueEdit.pending") }),
-          diffs.map((diff) => /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("p", { className: "cue-diff", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { className: "marker-slot", children: diff.slot + 1 }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { children: padSummary(diff.before, t("markers.cueEmpty")) }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { children: padSummary(diff.after, t("markers.cueEmpty")) })
+        dirty ? /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)("div", { className: "cue-editor-pending", role: "region", "aria-label": t("markers.cueEdit.pending"), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("p", { className: "detail-kicker", children: t("markers.cueEdit.pending") }),
+          diffs.map((diff) => /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)("p", { className: "cue-diff", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("span", { className: "marker-slot", children: diff.slot + 1 }),
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("span", { children: padSummary(diff.before, t("markers.cueEmpty")) }),
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("span", { children: padSummary(diff.after, t("markers.cueEmpty")) })
           ] }, diff.slot)),
-          /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("div", { className: "cue-editor-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)("div", { className: "cue-editor-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               "button",
               {
                 type: "button",
@@ -104424,7 +104701,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("markers.cueEdit.apply")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               "button",
               {
                 type: "button",
@@ -104437,7 +104714,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             )
           ] })
         ] }) : null,
-        undoId ? /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("div", { className: "cue-editor-actions", children: /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+        undoId ? /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("div", { className: "cue-editor-actions", children: /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
           "button",
           {
             type: "button",
@@ -104450,7 +104727,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("markers.cueEdit.undo")
           }
         ) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { id: liveRegionId, className: "visually-hidden", role: "status", "aria-live": "polite", children: status4 })
+        /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("p", { id: liveRegionId, className: "visually-hidden", role: "status", "aria-live": "polite", children: status4 })
       ] }) : null
     ] });
   }
@@ -104470,14 +104747,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     function onKeyDown2(event) {
       pad && (event.key !== "Enter" && event.key !== " " || (event.preventDefault(), onJump()));
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)(
       "div",
       {
         className: pad ? "marker cue-edit-row" : "marker marker-empty cue-edit-row",
         "data-slot": String(number),
         "data-swap": swapArmed ? "true" : void 0,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
             "span",
             {
               className: "marker-slot",
@@ -104488,11 +104765,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               children: number
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { className: "swatch", style: swatchStyle }),
-          pad ? /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(import_jsx_runtime316.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("label", { className: "cue-edit-time", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.time") }),
-              /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("span", { className: "swatch", style: swatchStyle }),
+          pad ? /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)(import_jsx_runtime317.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)("label", { className: "cue-edit-time", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.time") }),
+              /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
                 "input",
                 {
                   ref: tooltipRef2(disabled ? locked : cueEditTimeTip),
@@ -104512,9 +104789,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 `time-${slot}-${pad.start_ms}`
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("label", { className: "cue-edit-name", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.name") }),
-              /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)("label", { className: "cue-edit-name", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.name") }),
+              /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
                 "input",
                 {
                   ref: tooltipRef2(disabled ? locked : cueEditNameTip),
@@ -104525,21 +104802,21 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("label", { className: "cue-edit-color", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.color") }),
-              /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)("label", { className: "cue-edit-color", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.color") }),
+              /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
                 "select",
                 {
                   ref: tooltipRef2(disabled ? locked : cueEditColorTip),
                   value: pad.color || palette2[slot] || DEFAULT_PALETTE[slot],
                   disabled,
                   onChange: (event) => onChange({ ...pad, color: event.currentTarget.value }),
-                  children: palette2.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("option", { value: hex, children: hex }, hex))
+                  children: palette2.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("option", { value: hex, children: hex }, hex))
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("div", { className: "cue-edit-nudge", children: [
-              [-1, -10, 1, 10].map((delta) => /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)("div", { className: "cue-edit-nudge", children: [
+              [-1, -10, 1, 10].map((delta) => /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
                 "button",
                 {
                   type: "button",
@@ -104551,8 +104828,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 },
                 delta
               )),
-              beatMs ? /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(import_jsx_runtime316.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+              beatMs ? /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)(import_jsx_runtime317.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
                   "button",
                   {
                     type: "button",
@@ -104563,7 +104840,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     children: t("markers.cueEdit.beatBack")
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
                   "button",
                   {
                     type: "button",
@@ -104576,7 +104853,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 )
               ] }) : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               "button",
               {
                 type: "button",
@@ -104587,7 +104864,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("markers.cueEdit.delete")
               }
             )
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
             "button",
             {
               type: "button",
@@ -104598,7 +104875,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               children: t("markers.cueEdit.setAtPlayhead")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
             "button",
             {
               type: "button",
@@ -104623,10 +104900,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let minutes = Number(match2[1]), seconds = Number(match2[2]), frac = match2[3] ? Number(match2[3].padEnd(3, "0")) : 0;
     return seconds >= 60 ? null : minutes * 6e4 + seconds * 1e3 + frac;
   }
-  var import_react96, import_jsx_runtime316, DEFAULT_PALETTE, lastUndoSnapshot, init_CueEditor = __esm({
+  var import_react98, import_jsx_runtime317, DEFAULT_PALETTE, lastUndoSnapshot, init_CueEditor = __esm({
     "src/components/CueEditor.tsx"() {
       "use strict";
-      import_react96 = __toESM(require_react(), 1);
+      import_react98 = __toESM(require_react(), 1);
       init_cue_edit();
       init_PlayerContext();
       init_TrackListContext();
@@ -104637,7 +104914,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_strings();
       init_tooltip_ref();
       init_CuePads();
-      import_jsx_runtime316 = __toESM(require_jsx_runtime(), 1), DEFAULT_PALETTE = [
+      import_jsx_runtime317 = __toESM(require_jsx_runtime(), 1), DEFAULT_PALETTE = [
         "#C02626",
         "#F8821A",
         "#173BA2",
@@ -104651,55 +104928,55 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/icons-material/ContentCopy.mjs
-  var import_jsx_runtime317, ContentCopy_default, init_ContentCopy = __esm({
+  var import_jsx_runtime318, ContentCopy_default, init_ContentCopy = __esm({
     "node_modules/@mui/icons-material/ContentCopy.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime317 = __toESM(require_jsx_runtime(), 1), ContentCopy_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime317.jsx)("path", {
+      import_jsx_runtime318 = __toESM(require_jsx_runtime(), 1), ContentCopy_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime318.jsx)("path", {
         d: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2m0 16H8V7h11z"
       }), "ContentCopy");
     }
   });
 
   // node_modules/@mui/icons-material/GraphicEq.mjs
-  var import_jsx_runtime318, GraphicEq_default, init_GraphicEq = __esm({
+  var import_jsx_runtime319, GraphicEq_default, init_GraphicEq = __esm({
     "node_modules/@mui/icons-material/GraphicEq.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime318 = __toESM(require_jsx_runtime(), 1), GraphicEq_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime318.jsx)("path", {
+      import_jsx_runtime319 = __toESM(require_jsx_runtime(), 1), GraphicEq_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime319.jsx)("path", {
         d: "M7 18h2V6H7zm4 4h2V2h-2zm-8-8h2v-4H3zm12 4h2V6h-2zm4-8v4h2v-4z"
       }), "GraphicEq");
     }
   });
 
   // node_modules/@mui/icons-material/LibraryMusic.mjs
-  var import_jsx_runtime319, LibraryMusic_default, init_LibraryMusic = __esm({
+  var import_jsx_runtime320, LibraryMusic_default, init_LibraryMusic = __esm({
     "node_modules/@mui/icons-material/LibraryMusic.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime319 = __toESM(require_jsx_runtime(), 1), LibraryMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime319.jsx)("path", {
+      import_jsx_runtime320 = __toESM(require_jsx_runtime(), 1), LibraryMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime320.jsx)("path", {
         d: "M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m-2 5h-3v5.5c0 1.38-1.12 2.5-2.5 2.5S10 13.88 10 12.5s1.12-2.5 2.5-2.5c.57 0 1.08.19 1.5.51V5h4zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4z"
       }), "LibraryMusic");
     }
   });
 
   // node_modules/@mui/icons-material/QueueMusic.mjs
-  var import_jsx_runtime320, QueueMusic_default, init_QueueMusic = __esm({
+  var import_jsx_runtime321, QueueMusic_default, init_QueueMusic = __esm({
     "node_modules/@mui/icons-material/QueueMusic.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime320 = __toESM(require_jsx_runtime(), 1), QueueMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime320.jsx)("path", {
+      import_jsx_runtime321 = __toESM(require_jsx_runtime(), 1), QueueMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime321.jsx)("path", {
         d: "M15 6H3v2h12zm0 4H3v2h12zM3 16h8v-2H3zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6z"
       }), "QueueMusic");
     }
   });
 
   // node_modules/@mui/icons-material/Sell.mjs
-  var import_jsx_runtime321, Sell_default, init_Sell = __esm({
+  var import_jsx_runtime322, Sell_default, init_Sell = __esm({
     "node_modules/@mui/icons-material/Sell.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime321 = __toESM(require_jsx_runtime(), 1), Sell_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime321.jsx)("path", {
+      import_jsx_runtime322 = __toESM(require_jsx_runtime(), 1), Sell_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime322.jsx)("path", {
         d: "m21.41 11.41-8.83-8.83c-.37-.37-.88-.58-1.41-.58H4c-1.1 0-2 .9-2 2v7.17c0 .53.21 1.04.59 1.41l8.83 8.83c.78.78 2.05.78 2.83 0l7.17-7.17c.78-.78.78-2.04-.01-2.83M6.5 8C5.67 8 5 7.33 5 6.5S5.67 5 6.5 5 8 5.67 8 6.5 7.33 8 6.5 8"
       }), "Sell");
     }
@@ -104720,8 +104997,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     trackId: trackId3,
     playName
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("header", { className: "detail-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("header", { className: "detail-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
         "span",
         {
           className: color2 ? "detail-swatch" : "detail-swatch detail-swatch-empty",
@@ -104729,23 +105006,24 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           "aria-hidden": "true"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("div", { className: "detail-head-copy", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("h2", { children: title2 }),
-        artist2 ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { className: "artist", children: artist2 }) : null,
-        album ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { className: "detail-album", children: album }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { className: "detail-meta", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("div", { className: "detail-head-copy", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("h2", { children: title2 }),
+        artist2 ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "artist", children: artist2 }) : null,
+        album ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "detail-album", children: album }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "detail-meta", children: [
           ["column.bpm", bpm],
           ["column.key", musicalKey],
           ["column.time", length2]
-        ].map(([key, value], index) => /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("span", { className: "detail-meta-fact", children: [
-          index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { "aria-hidden": "true", children: " · " }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "visually-hidden", children: `${t(key)} ` }),
-          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { children: value })
+        ].map(([key, value], index) => /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("span", { className: "detail-meta-fact", children: [
+          index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { "aria-hidden": "true", children: " · " }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { className: "visually-hidden", children: `${t(key)} ` }),
+          /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { children: value })
         ] }, key)) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("div", { className: "detail-head-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(PlayButton, { variant: "detail", trackId: trackId3, name: playName }),
-        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(DetailActionsMenu, {})
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("div", { className: "detail-head-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(PlayButton, { variant: "detail", trackId: trackId3, name: playName }),
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(PlayedTonightControls, { trackId: trackId3, variant: "detail" }),
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DetailActionsMenu, {})
       ] })
     ] });
   }
@@ -104754,9 +105032,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     active: active2,
     onJump
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("nav", { className: "detail-nav", "aria-label": t("detail.sections"), children: chips.map((chip) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("nav", { className: "detail-nav", "aria-label": t("detail.sections"), children: chips.map((chip) => {
       let name = chip.count == null ? chip.label : t("detail.counted", { label: chip.label, count: chip.count });
-      return /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
         "button",
         {
           type: "button",
@@ -104778,16 +105056,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     children
   }) {
     let open = useDetailSectionOpen(id), Icon = SECTION_ICON[id], headingId = `detail-section-heading-${id}`, bodyId = `detail-section-body-${id}`, label = count == null ? title2 : t("detail.counted", { label: title2, count });
-    return empty ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+    return empty ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
       "section",
       {
         className: "detail-card detail-card-empty",
         "data-detail-section": id,
         id: `detail-section-${id}`,
         "aria-labelledby": headingId,
-        children: /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("h3", { id: headingId, className: "detail-empty-line", children: empty })
+        children: /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("h3", { id: headingId, className: "detail-empty-line", children: empty })
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(
+    ) : /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(
       "section",
       {
         className: "detail-card",
@@ -104795,10 +105073,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         id: `detail-section-${id}`,
         "aria-labelledby": headingId,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("div", { className: "detail-card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(Icon, { className: "detail-card-icon", "aria-hidden": "true" }),
-            /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("h3", { id: headingId, children: label }),
-            /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("div", { className: "detail-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(Icon, { className: "detail-card-icon", "aria-hidden": "true" }),
+            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("h3", { id: headingId, children: label }),
+            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
               "button",
               {
                 type: "button",
@@ -104812,7 +105090,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("div", { id: bodyId, hidden: !open, children })
+          /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("div", { id: bodyId, hidden: !open, children })
         ]
       }
     );
@@ -104821,7 +105099,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     event.preventDefault();
   }
   function DetailActionsMenu() {
-    let list = useTrackList(), detail2 = list.detail.kind === "track" ? list.detail.track : null, [anchor, setAnchor] = (0, import_react97.useState)(null), buttonRef = (0, import_react97.useRef)(null), skipRestore = (0, import_react97.useRef)(!1), open = !!anchor, bindTooltip = tooltipRef(tips.detailActions);
+    let list = useTrackList(), detail2 = list.detail.kind === "track" ? list.detail.track : null, [anchor, setAnchor] = (0, import_react99.useState)(null), buttonRef = (0, import_react99.useRef)(null), skipRestore = (0, import_react99.useRef)(!1), open = !!anchor, bindTooltip = tooltipRef(tips.detailActions);
     if (!detail2) return null;
     let writable = !!(detail2.serato?.writable && list.writable), manager2 = detail2.serato?.file_manager || list.serato?.file_manager || "Finder", items = [
       {
@@ -104899,8 +105177,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let node2 = buttonRef.current;
       node2 && node2.isConnected && node2.focus();
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("span", { className: "detail-actions", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("span", { className: "detail-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
         Button_default,
         {
           id: "detail-actions",
@@ -104920,7 +105198,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("detail.actions")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
         Menu_default,
         {
           id: "detail-actions-menu",
@@ -104941,7 +105219,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               dense: !0
             }
           },
-          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
             MenuItem_default,
             {
               id: item.id,
@@ -104964,10 +105242,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function detailTitle(track) {
     return track.title || track.name || "" || t("track.untitled");
   }
-  var import_react97, import_jsx_runtime322, BUTTON_SX26, SECTION_ICON, init_DetailChrome = __esm({
+  var import_react99, import_jsx_runtime323, BUTTON_SX26, SECTION_ICON, init_DetailChrome = __esm({
     "src/components/DetailChrome.tsx"() {
       "use strict";
-      import_react97 = __toESM(require_react(), 1);
+      import_react99 = __toESM(require_react(), 1);
       init_ContentCopy();
       init_GraphicEq();
       init_LibraryMusic();
@@ -104985,7 +105263,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_strings();
       init_TrackListContext();
       init_PlayButton();
-      import_jsx_runtime322 = __toESM(require_jsx_runtime(), 1), BUTTON_SX26 = { textTransform: "none", minWidth: 0 }, SECTION_ICON = {
+      init_PlayedTonightControls();
+      import_jsx_runtime323 = __toESM(require_jsx_runtime(), 1), BUTTON_SX26 = { textTransform: "none", minWidth: 0 }, SECTION_ICON = {
         related: QueueMusic_default,
         markers: GraphicEq_default,
         crates: LibraryMusic_default,
@@ -105013,8 +105292,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     embedded = !1,
     onSavedCount
   }) {
-    let list = useTrackList(), path = relatedPath(track), [busy10, setBusy2] = (0, import_react98.useState)(!!path), [loadError, setLoadError] = (0, import_react98.useState)(""), [payload, setPayload] = (0, import_react98.useState)(null), [query, setQuery] = (0, import_react98.useState)(""), [chosen, setChosen] = (0, import_react98.useState)(null), [note, setNote] = (0, import_react98.useState)(""), [rating, setRating] = (0, import_react98.useState)(""), [mutual, setMutual] = (0, import_react98.useState)(!0), [versionOf, setVersionOf] = (0, import_react98.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react98.useState)(null), [versionBusy, setVersionBusy] = (0, import_react98.useState)(!1), [saving2, setSaving] = (0, import_react98.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react98.useState)(!1);
-    (0, import_react98.useEffect)(() => {
+    let list = useTrackList(), path = relatedPath(track), [busy10, setBusy2] = (0, import_react100.useState)(!!path), [loadError, setLoadError] = (0, import_react100.useState)(""), [payload, setPayload] = (0, import_react100.useState)(null), [query, setQuery] = (0, import_react100.useState)(""), [chosen, setChosen] = (0, import_react100.useState)(null), [note, setNote] = (0, import_react100.useState)(""), [rating, setRating] = (0, import_react100.useState)(""), [mutual, setMutual] = (0, import_react100.useState)(!0), [versionOf, setVersionOf] = (0, import_react100.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react100.useState)(null), [versionBusy, setVersionBusy] = (0, import_react100.useState)(!1), [saving2, setSaving] = (0, import_react100.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react100.useState)(!1);
+    (0, import_react100.useEffect)(() => {
       if (!path) {
         setBusy2(!1), setPayload(null), setLoadError("");
         return;
@@ -105035,7 +105314,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       })(), () => {
         cancelled = !0;
       };
-    }, [path, list.space, list.activeCrate, crateOnly, track.id]), (0, import_react98.useEffect)(() => {
+    }, [path, list.space, list.activeCrate, crateOnly, track.id]), (0, import_react100.useEffect)(() => {
       if (!onSavedCount) return;
       if (!path) {
         onSavedCount(0);
@@ -105047,10 +105326,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
       let savedNow = Array.isArray(payload?.saved) ? payload.saved.length : 0;
       onSavedCount(savedNow);
-    }, [onSavedCount, path, busy10, payload]), (0, import_react98.useEffect)(() => {
+    }, [onSavedCount, path, busy10, payload]), (0, import_react100.useEffect)(() => {
       setVersionGroups(null), setVersionOf(!1);
     }, [track.id]);
-    let hits2 = (0, import_react98.useMemo)(() => {
+    let hits2 = (0, import_react100.useMemo)(() => {
       let parsed = parseQuery(query);
       return !parsed.terms.length && !parsed.filters.length ? null : list.tracks.filter((item) => item.id !== track.id && matchesQuery(item, parsed)).slice(0, 8);
     }, [query, list.tracks, track.id]);
@@ -105120,7 +105399,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     function onSearch(event) {
       setQuery(event.currentTarget.value), setChosen(null);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(
       embedded ? "div" : "section",
       {
         className: "group",
@@ -105128,13 +105407,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         "aria-busy": busy10,
         "aria-labelledby": embedded ? void 0 : headingId,
         children: [
-          embedded ? null : /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("h3", { id: headingId, children: t("related.heading") }),
-          /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "detail-kicker", role: "status", children: status4 }),
-          payload && saved.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("ul", { className: "related-list", children: saved.map((link) => {
+          embedded ? null : /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("h3", { id: headingId, children: t("related.heading") }),
+          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-kicker", role: "status", children: status4 }),
+          payload && saved.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("ul", { className: "related-list", children: saved.map((link) => {
             let other = link.track || {}, label = other.title || t("track.untitled"), bits = [];
-            return other.artist && bits.push(other.artist), other.key && bits.push(other.key), other.bpm != null && other.bpm !== "" && bits.push(t("markers.bpm", { bpm: String(other.bpm) })), bits.push(link.mutual ? t("related.twoWay") : t("related.oneWay")), link.rating != null && bits.push(t("related.ratingOutOf", { rating: String(link.rating) })), other.in_library || bits.push(t("related.notInLibrary")), /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("li", { className: "related-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("div", { children: [
-                other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            return other.artist && bits.push(other.artist), other.key && bits.push(other.key), other.bpm != null && other.bpm !== "" && bits.push(t("markers.bpm", { bpm: String(other.bpm) })), bits.push(link.mutual ? t("related.twoWay") : t("related.oneWay")), link.rating != null && bits.push(t("related.ratingOutOf", { rating: String(link.rating) })), other.in_library || bits.push(t("related.notInLibrary")), /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("li", { className: "related-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { children: [
+                other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                   "button",
                   {
                     type: "button",
@@ -105143,11 +105422,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     onClick: () => list.selectTrack(other.asset_id),
                     children: label
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { children: label }),
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "related-meta", children: bits.join(" · ") }),
-                link.note === "version" ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "related-note", "data-version-label": "", children: t("related.version") }) : link.note ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "related-note", children: link.note }) : null
+                ) : /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: label }),
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "related-meta", children: bits.join(" · ") }),
+                link.note === "version" ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "related-note", "data-version-label": "", children: t("related.version") }) : link.note ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "related-note", children: link.note }) : null
               ] }),
-              link.note === "version" && other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+              link.note === "version" && other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                 "button",
                 {
                   type: "button",
@@ -105158,7 +105437,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                   children: t("related.prelisten")
                 }
               ) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                 "button",
                 {
                   type: "button",
@@ -105173,10 +105452,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               )
             ] }, String(link.id));
           }) }),
-          payload && /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("div", { className: "related-search", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("label", { children: [
+          payload && /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "related-search", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { children: [
               t("related.find"),
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                 "input",
                 {
                   ref: tooltipRef(tips.findRelated),
@@ -105188,9 +105467,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("ul", { className: "related-results", children: hits2 === null ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("li", { className: "related-meta", children: t("related.typeHint") }) : hits2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("li", { className: "related-meta", children: t("list.noMatches") }) : hits2.map((hit) => {
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("ul", { className: "related-results", children: hits2 === null ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("li", { className: "related-meta", children: t("related.typeHint") }) : hits2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("li", { className: "related-meta", children: t("list.noMatches") }) : hits2.map((hit) => {
               let name = relatedLabel(hit);
-              return /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                 "button",
                 {
                   type: "button",
@@ -105203,11 +105482,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 }
               ) }, hit.id);
             }) }),
-            chosen && /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("div", { className: "related-form", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "related-meta", children: relatedLabel(chosen) }),
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("label", { children: [
+            chosen && /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "related-form", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "related-meta", children: relatedLabel(chosen) }),
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { children: [
                 t("related.note"),
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                   "input",
                   {
                     ref: tooltipRef(tips.linkNote),
@@ -105220,23 +105499,23 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                   }
                 )
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("label", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { children: [
                 t("related.linkRating"),
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(
                   "select",
                   {
                     ref: tooltipRef(tips.linkRating),
                     value: rating,
                     onChange: (event) => setRating(event.currentTarget.value),
                     children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("option", { value: "", children: t("rating.none") }),
-                      ["1", "2", "3", "4", "5"].map((value) => /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("option", { value, children: value }, value))
+                      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("option", { value: "", children: t("rating.none") }),
+                      ["1", "2", "3", "4", "5"].map((value) => /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("option", { value, children: value }, value))
                     ]
                   }
                 )
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("label", { className: "check", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { className: "check", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                   "input",
                   {
                     ref: tooltipRef(tips.linkMutual),
@@ -105247,8 +105526,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 ),
                 t("related.twoWayLink")
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("label", { className: "check", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { className: "check", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                   "input",
                   {
                     "data-version-link": "",
@@ -105260,7 +105539,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 ),
                 t("related.versionLink")
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                 "button",
                 {
                   type: "button",
@@ -105282,9 +105561,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               )
             ] })
           ] }),
-          payload && /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(import_jsx_runtime323.Fragment, { children: [
-            list.mode === "crates" && typeof list.activeCrate == "number" ? /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("label", { className: "check", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+          payload && /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(import_jsx_runtime324.Fragment, { children: [
+            list.mode === "crates" && typeof list.activeCrate == "number" ? /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { className: "check", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                 "input",
                 {
                   "data-related-crate-only": "",
@@ -105296,13 +105575,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               ),
               t("related.crateOnly")
             ] }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "detail-kicker", children: suggested.length ? t("related.suggested") : t("related.noSuggestions") }),
-            suggested.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("ul", { className: "related-list", children: suggested.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("li", { className: "related-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("div", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { children: relatedLabel(item) }),
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "related-meta", children: Array.isArray(item.reasons) ? item.reasons.join(" · ") : "" })
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-kicker", children: suggested.length ? t("related.suggested") : t("related.noSuggestions") }),
+            suggested.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("ul", { className: "related-list", children: suggested.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("li", { className: "related-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: relatedLabel(item) }),
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "related-meta", children: Array.isArray(item.reasons) ? item.reasons.join(" · ") : "" })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                 "button",
                 {
                   type: "button",
@@ -105324,7 +105603,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 }
               )
             ] }, `${item.asset_id ?? index}`)) }),
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               "button",
               {
                 type: "button",
@@ -105338,12 +105617,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("related.findVersions")
               }
             ),
-            versionGroups && versionGroups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "detail-kicker", children: t("related.noVersions") }) : null,
-            versionGroups && versionGroups.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("ul", { className: "related-list", children: versionGroups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "related-meta", children: t("related.versionCrate", { title: group.title }) }),
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("ul", { children: group.tracks.filter((item) => item.id !== track.id).map((item) => /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("li", { className: "related-row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { children: item.artist ? `${item.title} · ${item.artist}` : item.title }),
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            versionGroups && versionGroups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-kicker", children: t("related.noVersions") }) : null,
+            versionGroups && versionGroups.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("ul", { className: "related-list", children: versionGroups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("li", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "related-meta", children: t("related.versionCrate", { title: group.title }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("ul", { children: group.tracks.filter((item) => item.id !== track.id).map((item) => /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("li", { className: "related-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: item.artist ? `${item.title} · ${item.artist}` : item.title }),
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
                   "button",
                   {
                     type: "button",
@@ -105356,7 +105635,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 )
               ] }, item.id)) })
             ] }, group.crate_name)) }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               "button",
               {
                 type: "button",
@@ -105370,8 +105649,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("related.saveVersions")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "detail-kicker", children: t("related.versionNote") }),
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-kicker", children: t("related.versionNote") }),
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               "button",
               {
                 type: "button",
@@ -105385,16 +105664,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("related.updateCrate")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { className: "detail-kicker", children: writable ? t("related.crateNote", { name: crateName }) : t("related.quitSerato") })
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-kicker", children: writable ? t("related.crateNote", { name: crateName }) : t("related.quitSerato") })
           ] })
         ]
       }
     );
   }
-  var import_react98, import_jsx_runtime323, init_RelatedTracks = __esm({
+  var import_react100, import_jsx_runtime324, init_RelatedTracks = __esm({
     "src/components/RelatedTracks.tsx"() {
       "use strict";
-      import_react98 = __toESM(require_react(), 1);
+      import_react100 = __toESM(require_react(), 1);
       init_api();
       init_bridge();
       init_TrackListContext();
@@ -105404,7 +105683,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip();
       init_shared_dialog();
       init_tooltip_strings();
-      import_jsx_runtime323 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime324 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -105431,32 +105710,32 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return bpm !== "" && Number.isNaN(fields.bpm) ? { error: t("detail.bpmNumber") } : fields;
   }
   function MarkerSection({ track, writable }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(import_jsx_runtime324.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(CueEditor, { track, writable }),
-      (track.loops || []).map((loop, index) => /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(LoopRow, { loop }, `loop-${index}`)),
-      (track.flips || []).map((flip2, index) => /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "marker", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: flip2.enabled ? t("common.on") : t("common.off") }),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: flip2.name || t("markers.flip", { number: flip2.index + 1 }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(import_jsx_runtime325.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(CueEditor, { track, writable }),
+      (track.loops || []).map((loop, index) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(LoopRow, { loop }, `loop-${index}`)),
+      (track.flips || []).map((flip2, index) => /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("div", { className: "marker", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: flip2.enabled ? t("common.on") : t("common.off") }),
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: flip2.name || t("markers.flip", { number: flip2.index + 1 }) })
       ] }, `flip-${index}`)),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(BeatgridBlock, { track })
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(BeatgridBlock, { track })
     ] });
   }
   function LoopRow({ loop }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "marker", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", {}),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { className: "swatch", style: loop.color ? { background: loop.color } : void 0 }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: `${formatCueTime(loop.start_ms)}–${formatCueTime(loop.end_ms)}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: loop.name || t(loop.locked ? "markers.loopLocked" : "markers.loop", { number: loop.index + 1 }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("div", { className: "marker", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { className: "swatch", style: loop.color ? { background: loop.color } : void 0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: `${formatCueTime(loop.start_ms)}–${formatCueTime(loop.end_ms)}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: loop.name || t(loop.locked ? "markers.loopLocked" : "markers.loop", { number: loop.index + 1 }) })
     ] });
   }
   function CopySection({ fromId, copies, writable }) {
     let list = useTrackList();
-    return /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(import_jsx_runtime324.Fragment, { children: copies.map((copy2) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(import_jsx_runtime325.Fragment, { children: copies.map((copy2) => {
       let name = copy2.file || t("track.numbered", { id: String(copy2.id) }), file = copy2.file || `Track ${copy2.id}`;
-      return /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "copy-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("div", { className: "copy-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           "button",
           {
             type: "button",
@@ -105466,10 +105745,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: name
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: copy2.bitrate == null ? "" : String(copy2.bitrate) }),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: copy2.play_count == null ? "" : String(copy2.play_count) }),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: copy2.missing ? "missing" : copy2.crates || "" }),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: copy2.bitrate == null ? "" : String(copy2.bitrate) }),
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: copy2.play_count == null ? "" : String(copy2.play_count) }),
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: copy2.missing ? "missing" : copy2.crates || "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           "button",
           {
             type: "button",
@@ -105489,10 +105768,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function MembershipSection({ track, writable }) {
     let list = useTrackList(), chosen = new Set(track.crate_ids || []), crates = [...list.crates].filter((crate) => !crate.smart).sort((a, b) => a.name.localeCompare(b.name)), smart = list.crates.filter((crate) => crate.smart && chosen.has(crate.id));
-    return /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(import_jsx_runtime324.Fragment, { children: [
-      smart.length ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-kicker", children: t("crates.smartList", { names: smart.map((crate) => crate.name).join(", ") }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("div", { className: "member-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { className: "member", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(import_jsx_runtime325.Fragment, { children: [
+      smart.length ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { className: "detail-kicker", children: t("crates.smartList", { names: smart.map((crate) => crate.name).join(", ") }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("div", { className: "member-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("label", { className: "member", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           "input",
           {
             ref: tooltipRef(membershipTip(crate.name)),
@@ -105507,29 +105786,29 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             }
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: crate.name })
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: crate.name })
       ] }, crate.id)) })
     ] });
   }
   function FieldGroups({ track }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(import_jsx_runtime324.Fragment, { children: (track.groups || []).map((group) => /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(FieldGroupBlock, { group }, group.name ?? "")) });
+    return /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(import_jsx_runtime325.Fragment, { children: (track.groups || []).map((group) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(FieldGroupBlock, { group }, group.name ?? "")) });
   }
   function FieldGroupBlock({ group }) {
-    let open = group.name !== "Search copies", [shown, setShown] = (0, import_react99.useState)(open), rows = group.fields.map((field2, index) => /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "field", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "label", children: [
+    let open = group.name !== "Search copies", [shown, setShown] = (0, import_react101.useState)(open), rows = group.fields.map((field2, index) => /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("div", { className: "field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("div", { className: "label", children: [
         field2.label ?? "",
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { className: "column", children: field2.column ?? "" })
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { className: "column", children: field2.column ?? "" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("div", { className: "value", children: field2.column === "color" && field2.display.startsWith("#") ? /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("span", { className: "color-value", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { className: "swatch", style: { background: field2.display } }),
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("div", { className: "value", children: field2.column === "color" && field2.display.startsWith("#") ? /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("span", { className: "color-value", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { className: "swatch", style: { background: field2.display } }),
         field2.display
       ] }) : field2.display })
     ] }, `${field2.column ?? field2.label ?? index}`));
-    return open ? /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("section", { className: "group", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("h3", { children: group.name ?? "" }),
+    return open ? /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("section", { className: "group", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("h3", { children: group.name ?? "" }),
       rows
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(import_jsx_runtime324.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(import_jsx_runtime325.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
         "button",
         {
           type: "button",
@@ -105539,8 +105818,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: shown ? t("detail.hideSearchCopies") : t("detail.searchCopies", { count: group.fields.length })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("section", { className: "group", hidden: !shown, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("h3", { children: group.name ?? "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("section", { className: "group", hidden: !shown, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("h3", { children: group.name ?? "" }),
         rows
       ] })
     ] });
@@ -105565,10 +105844,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
       list.saveTrack(track.id, fields);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("form", { className: "editor", onSubmit, children: [
-      EDITOR_FIELDS.map(([name, label, wide]) => /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { className: wide ? "wide" : void 0, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("form", { className: "editor", onSubmit, children: [
+      EDITOR_FIELDS.map(([name, label, wide]) => /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("label", { className: wide ? "wide" : void 0, children: [
         t(label),
-        name === "comments" ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+        name === "comments" ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           "textarea",
           {
             ref: tooltipRef(editField(t(label))),
@@ -105576,7 +105855,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             defaultValue: String(edit[name] ?? ""),
             disabled: !writable
           }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+        ) : /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           "input",
           {
             ref: tooltipRef(editField(t(label))),
@@ -105587,34 +105866,34 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }, name)),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("label", { children: [
         t("field.color"),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           "select",
           {
             ref: tooltipRef(tips.trackColor),
             name: "color",
             defaultValue: String(currentColor),
             disabled: !writable,
-            children: palette2.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("option", { value: String(value), children: label }, value))
+            children: palette2.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("option", { value: String(value), children: label }, value))
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("label", { children: [
         t("field.rating"),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           "select",
           {
             ref: tooltipRef(tips.trackRating),
             name: "rating",
             defaultValue: ratingValue,
             disabled: !writable,
-            children: ratings.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("option", { value, children: label }, value || "none"))
+            children: ratings.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("option", { value, children: label }, value || "none"))
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { className: "check", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("label", { className: "check", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           "input",
           {
             ref: tooltipRef(tips.beatgridLock),
@@ -105626,7 +105905,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         ),
         t("field.beatgridLocked")
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
         "button",
         {
           type: "submit",
@@ -105642,9 +105921,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return value ? String(value) : "—";
   }
   function TrackBody({ track }) {
-    let list = useTrackList(), writable = !!(track.serato?.writable && list.writable), playTitle = track.title || track.name || playerStrings.untitled, bodyRef = (0, import_react99.useRef)(null), jumpLock = (0, import_react99.useRef)(null), jumpTimer = (0, import_react99.useRef)(0), [active2, setActive] = (0, import_react99.useState)("related"), path = track.resolved_path || track.edit?.portable_id || "", pathKey = `${track.id}:${path}`, [countKey, setCountKey] = (0, import_react99.useState)(pathKey), [relatedCount, setRelatedCount] = (0, import_react99.useState)(path ? null : 0);
+    let list = useTrackList(), writable = !!(track.serato?.writable && list.writable), playTitle = track.title || track.name || playerStrings.untitled, bodyRef = (0, import_react101.useRef)(null), jumpLock = (0, import_react101.useRef)(null), jumpTimer = (0, import_react101.useRef)(0), [active2, setActive] = (0, import_react101.useState)("related"), path = track.resolved_path || track.edit?.portable_id || "", pathKey = `${track.id}:${path}`, [countKey, setCountKey] = (0, import_react101.useState)(pathKey), [relatedCount, setRelatedCount] = (0, import_react101.useState)(path ? null : 0);
     countKey !== pathKey && (setCountKey(pathKey), setRelatedCount(path ? null : 0));
-    let reportSaved = (0, import_react99.useCallback)((count) => {
+    let reportSaved = (0, import_react101.useCallback)((count) => {
       setRelatedCount(count);
     }, []), mixes = t("detail.nav.related"), cuesLabel = t("detail.nav.markers"), cratesLabel = t("crates.heading"), copiesLabel = t("detail.nav.copies"), tagsLabel = t("detail.nav.fields"), chips = [
       { id: "related", label: mixes, count: relatedCount },
@@ -105660,7 +105939,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let scope = bodyRef.current;
       scope && scrollDetailSection(id, scope);
     }
-    return (0, import_react99.useEffect)(() => {
+    return (0, import_react101.useEffect)(() => {
       let scope = bodyRef.current;
       if (!scope || typeof IntersectionObserver > "u") return;
       jumpLock.current = null, window.clearTimeout(jumpTimer.current), setActive("related");
@@ -105684,9 +105963,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       return () => {
         observer.disconnect(), window.clearTimeout(jumpTimer.current);
       };
-    }, [track.id]), /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "detail-body", ref: bodyRef, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "detail-sticky", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+    }, [track.id]), /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("div", { className: "detail-body", ref: bodyRef, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("div", { className: "detail-sticky", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           DetailHead,
           {
             title: detailTitle(track),
@@ -105700,49 +105979,49 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             playName: playTitle
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DetailSectionNav, { chips, active: active2, onJump: jump })
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DetailSectionNav, { chips, active: active2, onJump: jump })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "lock-note", children: track.serato?.message || list.serato?.message || "" }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(TrackEditor, { track, writable }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DetailSection, { id: "related", title: mixes, count: relatedCount, children: /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(RelatedTracks, { track, writable, embedded: !0, onSavedCount: reportSaved }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { className: "lock-note", children: track.serato?.message || list.serato?.message || "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(TrackEditor, { track, writable }),
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DetailSection, { id: "related", title: mixes, count: relatedCount, children: /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(RelatedTracks, { track, writable, embedded: !0, onSavedCount: reportSaved }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
         DetailSection,
         {
           id: "markers",
           title: t("detail.markersTitle"),
           count: markerCount(track),
           empty: markersAreEmpty(track) ? t("detail.emptyMarkers") : void 0,
-          children: /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(MarkerSection, { track, writable })
+          children: /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(MarkerSection, { track, writable })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
         DetailSection,
         {
           id: "crates",
           title: cratesLabel,
           count: crateMembershipCount(track),
           empty: libraryHasCrates ? void 0 : t("detail.emptyCrates"),
-          children: /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(MembershipSection, { track, writable })
+          children: /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(MembershipSection, { track, writable })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
         DetailSection,
         {
           id: "copies",
           title: t("copies.heading"),
           count: copyCount(track),
           empty: copyCount(track) === 0 ? t("detail.emptyCopies") : void 0,
-          children: /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(CopySection, { fromId: track.id, copies: track.copies || [], writable })
+          children: /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(CopySection, { fromId: track.id, copies: track.copies || [], writable })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
         DetailSection,
         {
           id: "fields",
           title: t("detail.fieldsTitle"),
           count: fieldGroupCount(track),
           empty: groups.length === 0 ? t("detail.emptyFields") : void 0,
-          children: /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(FieldGroups, { track })
+          children: /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(FieldGroups, { track })
         }
       )
     ] });
@@ -105754,14 +106033,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       [t("history.started"), clockLabel(entry2.start_time) || "—"],
       [t("history.file"), entry2.file || "—"]
     ];
-    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "detail-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("h2", { children: entry2.name || t("track.untitled") }),
-      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "artist", children: entry2.artist }) : null,
-      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("div", { className: "field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("div", { className: "label", children: label }),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("div", { className: "value", children: value })
+    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("div", { className: "detail-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("h2", { children: entry2.name || t("track.untitled") }),
+      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { className: "artist", children: entry2.artist }) : null,
+      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("div", { className: "field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("div", { className: "label", children: label }),
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("div", { className: "value", children: value })
       ] }, label)),
-      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
         "button",
         {
           type: "button",
@@ -105775,12 +106054,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function TrackDetailPane() {
     let list = useTrackList(), { detail: detail2 } = list;
-    return detail2.kind === "none" ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-empty", children: t("detail.empty") }) : detail2.kind === "empty" ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-empty", children: detail2.message }) : detail2.kind === "reading" ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-empty", children: t("detail.reading") }) : detail2.kind === "error" ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { className: "detail-error", children: detail2.message }) : detail2.kind === "entry" ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(HistoryBody, { entry: detail2.entry }) : /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(TrackBody, { track: detail2.track });
+    return detail2.kind === "none" ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { className: "detail-empty", children: t("detail.empty") }) : detail2.kind === "empty" ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { className: "detail-empty", children: detail2.message }) : detail2.kind === "reading" ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { className: "detail-empty", children: t("detail.reading") }) : detail2.kind === "error" ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { className: "detail-error", children: detail2.message }) : detail2.kind === "entry" ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(HistoryBody, { entry: detail2.entry }) : /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(TrackBody, { track: detail2.track });
   }
-  var import_react99, import_jsx_runtime324, EDITOR_FIELDS, init_TrackDetail = __esm({
+  var import_react101, import_jsx_runtime325, EDITOR_FIELDS, init_TrackDetail = __esm({
     "src/components/TrackDetail.tsx"() {
       "use strict";
-      import_react99 = __toESM(require_react(), 1);
+      import_react101 = __toESM(require_react(), 1);
       init_bridge();
       init_TrackListContext();
       init_cue_view();
@@ -105795,7 +106074,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_CueEditor();
       init_DetailChrome();
       init_RelatedTracks();
-      import_jsx_runtime324 = __toESM(require_jsx_runtime(), 1), EDITOR_FIELDS = [
+      import_jsx_runtime325 = __toESM(require_jsx_runtime(), 1), EDITOR_FIELDS = [
         ["name", "column.title", !0],
         ["artist", "column.artist", !1],
         ["album", "field.album", !1],
@@ -105817,7 +106096,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function mountPane(list, pane) {
     let root = mountIsland(
       list,
-      (0, import_react100.createElement)(TrackListWindow, {
+      (0, import_react102.createElement)(TrackListWindow, {
         pane,
         onFocusList: () => {
           list.focus({ preventScroll: !0 });
@@ -105885,12 +106164,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function wireVirtualScroll() {
     wireListKeys(el("list")), wireListKeys(el("list-b"));
   }
-  var import_react100, paneRoots, init_virtual_scroll = __esm({
+  var import_react102, paneRoots, init_virtual_scroll = __esm({
     "src/lib/ui/virtual-scroll.ts"() {
       "use strict";
       init_bridge();
       init_dom();
-      import_react100 = __toESM(require_react(), 1);
+      import_react102 = __toESM(require_react(), 1);
       init_mount();
       init_TrackListWindow();
       init_player();
@@ -106157,7 +106436,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     clearDetailIslands();
   }
   function paintDetailIsland() {
-    clearDetailIslands(), detailRoot = mountIsland(el("detail"), (0, import_react101.createElement)(TrackDetailPane));
+    clearDetailIslands(), detailRoot = mountIsland(el("detail"), (0, import_react103.createElement)(TrackDetailPane));
   }
   function remountIsland(host, node2, slot) {
     return slot.root && slot.host !== host && (slot.root.unmount(), slot.root = null), slot.host = host, slot.root = mountIsland(host, node2, slot.root ?? void 0), slot.root;
@@ -106168,21 +106447,21 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function mountCrates() {
     let list = document.getElementById("crate-list"), listMount = mountCrateIsland(
       list instanceof HTMLElement ? list : null,
-      (0, import_react101.createElement)(CrateTree),
+      (0, import_react103.createElement)(CrateTree),
       crateListRoot,
       crateListHost
     );
     crateListRoot = listMount.root, crateListHost = listMount.host;
     let actions3 = document.getElementById("crate-actions"), actionsMount = mountCrateIsland(
       actions3 instanceof HTMLElement ? actions3 : null,
-      (0, import_react101.createElement)(CrateActions),
+      (0, import_react103.createElement)(CrateActions),
       crateActionsRoot,
       crateActionsHost
     );
     crateActionsRoot = actionsMount.root, crateActionsHost = actionsMount.host;
     let browser = document.getElementById("crate-browser-actions"), browserMount = mountCrateIsland(
       browser instanceof HTMLElement ? browser : null,
-      (0, import_react101.createElement)(CrateBrowserActions),
+      (0, import_react103.createElement)(CrateBrowserActions),
       crateBrowserRoot,
       crateBrowserHost
     );
@@ -106483,7 +106762,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function selectEntry(id) {
     if (state.selectedId = id, paintRows(), notifyHistory(), !state.entries.some((item) => item.id === id)) return;
     let host = el("detail");
-    detailRoot?.unmount(), detailRoot = null, detailPlayRoot?.unmount(), detailPlayRoot = null, historyDetailRoot = remountIsland(host, (0, import_react101.createElement)(HistoryDetail), {
+    detailRoot?.unmount(), detailRoot = null, detailPlayRoot?.unmount(), detailPlayRoot = null, historyDetailRoot = remountIsland(host, (0, import_react103.createElement)(HistoryDetail), {
       host: historyDetailHost,
       root: historyDetailRoot
     }), historyDetailHost = host;
@@ -106777,14 +107056,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function renderSessions() {
     notifyHistory();
     let host = el("session-list");
-    sessionRoot = remountIsland(host, (0, import_react101.createElement)(HistorySessions), {
+    sessionRoot = remountIsland(host, (0, import_react103.createElement)(HistorySessions), {
       host: sessionHost,
       root: sessionRoot
     }), sessionHost = host, renderHistoryRescue();
   }
   function renderHistoryRescue() {
     let node2 = document.getElementById("history-rescue-host");
-    node2 instanceof HTMLElement && (historyRescueRoot = remountIsland(node2, (0, import_react101.createElement)(HistoryRescuePanel), {
+    node2 instanceof HTMLElement && (historyRescueRoot = remountIsland(node2, (0, import_react103.createElement)(HistoryRescuePanel), {
       host: historyRescueHost,
       root: historyRescueRoot
     }), historyRescueHost = node2);
@@ -106829,7 +107108,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let response = await fetch(`/api/library?space=${encodeURIComponent(state.space)}`), library = await readJSONOr(response, {});
     if (!response.ok) throw new Error(serverMessage(library, t("library.readFailed", { status: String(response.status) })));
     let selected3 = state.selectedId, active2 = state.activeCrate;
-    state.tracks = library.tracks, state.byId = new Map(library.tracks.map((track) => [track.id, track])), state.crates = library.crates, state.rootId = library.root_id, state.crateTracks = new Map(library.crates.map((crate) => [crate.id, new Set(crate.tracks)])), state.presets = library.presets ?? {}, state.copies = library.copies ?? null, state.expanded = new Set(library.crates.filter((crate) => crate.expanded).map((crate) => crate.id)), state.activeCrate = active2 === "all" || library.crates.some((crate) => crate.id === active2) ? active2 : "all", state.selectedId = selected3, state.duplicateSpace !== state.space && (state.duplicateIds = null, state.duplicateGroups = []), applyStatus2(library.serato), renderList();
+    state.tracks = library.tracks, state.byId = new Map(library.tracks.map((track) => [track.id, track])), state.crates = library.crates, state.rootId = library.root_id, state.crateTracks = new Map(library.crates.map((crate) => [crate.id, new Set(crate.tracks)])), state.presets = library.presets ?? {}, state.copies = library.copies ?? null, state.expanded = new Set(library.crates.filter((crate) => crate.expanded).map((crate) => crate.id)), state.activeCrate = active2 === "all" || library.crates.some((crate) => crate.id === active2) ? active2 : "all", state.selectedId = selected3, state.duplicateSpace !== state.space && (state.duplicateIds = null, state.duplicateGroups = []), applyStatus2(library.serato), renderList(), refreshPlayedTonight(state.space);
   }
   function setMode(mode) {
     if (rememberMode(mode), state.mode = mode, el("list").scrollTop = 0, mode === "history" ? (state.sort = "start", state.sortDir = -1, state.historySessions.length || loadHistory().catch((error2) => setNotice3(failureOf(error2).message, "error"))) : (state.sort === "start" || state.sort === "deck" || state.sort === "played") && (state.sort = "name", state.sortDir = 1), mode === "duplicates" && state.duplicateSpace !== state.space && loadDuplicates().catch((error2) => setNotice3(failureOf(error2).message, "error")), mode === "files") {
@@ -106928,10 +107207,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       event.key === "ArrowDown" ? (event.preventDefault(), focusCrateItem(items[Math.min(items.length - 1, index + 1)])) : event.key === "ArrowUp" ? (event.preventDefault(), focusCrateItem(items[Math.max(0, index - 1)])) : event.key === "Home" ? (event.preventDefault(), focusCrateItem(items[0])) : event.key === "End" ? (event.preventDefault(), focusCrateItem(items[items.length - 1])) : event.key === "ArrowRight" ? (event.preventDefault(), !state.crateQuery && item.getAttribute("aria-expanded") === "false" ? toggleCrate3(id) : item.getAttribute("aria-expanded") === "true" && focusCrateItem(items[index + 1])) : event.key === "ArrowLeft" ? (event.preventDefault(), !state.crateQuery && item.getAttribute("aria-expanded") === "true" ? toggleCrate3(id) : item.dataset.parent && focusCrateItem(items.find((button) => button.dataset.id === item.dataset.parent))) : (event.key === "Enter" || event.key === " ") && (event.preventDefault(), selectCrate(id));
     });
   }
-  var import_react101, applyingHash, detailRoot, detailPlayRoot, crateListRoot, crateListHost, crateActionsRoot, crateActionsHost, crateBrowserRoot, crateBrowserHost, historyDetailRoot, historyDetailHost, sessionRoot, sessionHost, historyRescueRoot, historyRescueHost, GENERATION_LABELS, GENERATION_REASONS, FOLDER_ACCESS_WARN, FOLDER_ACCESS_COPY, init_views = __esm({
+  var import_react103, applyingHash, detailRoot, detailPlayRoot, crateListRoot, crateListHost, crateActionsRoot, crateActionsHost, crateBrowserRoot, crateBrowserHost, historyDetailRoot, historyDetailHost, sessionRoot, sessionHost, historyRescueRoot, historyRescueHost, GENERATION_LABELS, GENERATION_REASONS, FOLDER_ACCESS_WARN, FOLDER_ACCESS_COPY, init_views = __esm({
     "src/lib/ui/views.ts"() {
       "use strict";
       init_api();
+      init_played_tonight();
       init_bridge();
       init_dom();
       init_notice_store();
@@ -106972,7 +107252,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_restore();
       init_search_filters();
       init_state();
-      import_react101 = __toESM(require_react(), 1);
+      import_react103 = __toESM(require_react(), 1);
       init_mount();
       init_CrateActions();
       init_CrateBrowserActions();
@@ -107074,7 +107354,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // src/lib/ui/dialogs.ts
-  var import_react102 = __toESM(require_react(), 1), import_react_dom8 = __toESM(require_react_dom(), 1), import_client2 = __toESM(require_client(), 1);
+  var import_react104 = __toESM(require_react(), 1), import_react_dom8 = __toESM(require_react_dom(), 1), import_client2 = __toESM(require_client(), 1);
   init_api();
 
   // src/components/RekordboxSmartRules.tsx
@@ -107327,7 +107607,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     smartRoot ??= (0, import_client2.createRoot)(host);
     let rows = smartRows;
     (0, import_react_dom8.flushSync)(() => {
-      smartRoot?.render((0, import_react102.createElement)(RekordboxSmartRules, {
+      smartRoot?.render((0, import_react104.createElement)(RekordboxSmartRules, {
         crates: rows,
         onFreeze: (id, frozen) => {
           frozenChoice = nextFrozenChoice(frozenChoice, smartRows, id, frozen), smartRows = smartRows.map((row) => row.id === id ? { ...row, frozen } : row), paintRekordboxSmart(), requestRekordboxReport();
@@ -109462,11 +109742,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_player();
 
   // src/lib/ui/app-shell.ts
-  var import_react105 = __toESM(require_react(), 1);
+  var import_react107 = __toESM(require_react(), 1);
   init_mount();
 
   // src/pages/AppShell.tsx
-  var import_react104 = __toESM(require_react(), 1);
+  var import_react106 = __toESM(require_react(), 1);
 
   // node_modules/@mui/material/AppBar/AppBar.mjs
   var React324 = __toESM(require_react(), 1);
@@ -109489,7 +109769,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   var appBarClasses = generateUtilityClasses("MuiAppBar", ["root", "positionFixed", "positionAbsolute", "positionSticky", "positionStatic", "positionRelative", "colorDefault", "colorPrimary", "colorSecondary", "colorInherit", "colorTransparent", "colorError", "colorInfo", "colorSuccess", "colorWarning"]);
 
   // node_modules/@mui/material/AppBar/AppBar.mjs
-  var import_jsx_runtime325 = __toESM(require_jsx_runtime(), 1), useUtilityClasses113 = (ownerState) => {
+  var import_jsx_runtime326 = __toESM(require_jsx_runtime(), 1), useUtilityClasses113 = (ownerState) => {
     let {
       color: color2,
       position: position3,
@@ -109642,7 +109922,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       position: position3,
       enableColorOnDark
     }, classes2 = useUtilityClasses113(ownerState);
-    return /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(AppBarRoot, {
+    return /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(AppBarRoot, {
       square: !0,
       component: "header",
       ownerState,
@@ -109673,7 +109953,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_useReducedMotion();
   init_utils2();
   init_utils3();
-  var import_jsx_runtime326 = __toESM(require_jsx_runtime(), 1), hiddenStyles3 = {
+  var import_jsx_runtime327 = __toESM(require_jsx_runtime(), 1), hiddenStyles3 = {
     visibility: "hidden"
   }, DEFAULT_TRANSLATE_OPTIONS = {};
   function isGestureTranslate(transform) {
@@ -109782,7 +110062,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       };
     }, [direction, inProp, containerProp]), React325.useEffect(() => {
       !inProp && !preserveInlineTransformRef.current && updatePosition();
-    }, [inProp, updatePosition]), /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(Transition_default, {
+    }, [inProp, updatePosition]), /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(Transition_default, {
       nodeRef: childrenRef,
       onEnter: handleEnter,
       onEntered: handleEntered,
@@ -109838,7 +110118,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_useSlot();
   init_focusable();
   init_utils3();
-  var import_jsx_runtime327 = __toESM(require_jsx_runtime(), 1), overridesResolver4 = (props, styles5) => {
+  var import_jsx_runtime328 = __toESM(require_jsx_runtime(), 1), overridesResolver4 = (props, styles5) => {
     let {
       ownerState
     } = props;
@@ -110074,23 +110354,23 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           container: resolveSlideContainer
         }
       }
-    }), drawer = /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(PaperSlot, {
+    }), drawer = /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(PaperSlot, {
       ...paperSlotProps,
       children
     });
     if (variant === "permanent")
-      return /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(DockedSlot, {
+      return /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(DockedSlot, {
         ...dockedSlotProps,
         children: drawer
       });
-    let slidingDrawer = /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(TransitionSlot, {
+    let slidingDrawer = /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(TransitionSlot, {
       ...transitionSlotProps,
       children: drawer
     });
-    return variant === "persistent" ? /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(DockedSlot, {
+    return variant === "persistent" ? /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(DockedSlot, {
       ...dockedSlotProps,
       children: slidingDrawer
-    }) : /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(RootSlot, {
+    }) : /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(RootSlot, {
       ...rootSlotProps,
       children: slidingDrawer
     });
@@ -110102,13 +110382,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // node_modules/@mui/icons-material/ChevronLeft.mjs
   init_createSvgIcon3();
-  var import_jsx_runtime328 = __toESM(require_jsx_runtime(), 1), ChevronLeft_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime328.jsx)("path", {
+  var import_jsx_runtime329 = __toESM(require_jsx_runtime(), 1), ChevronLeft_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime329.jsx)("path", {
     d: "M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"
   }), "ChevronLeft");
 
   // node_modules/@mui/icons-material/Menu.mjs
   init_createSvgIcon3();
-  var import_jsx_runtime329 = __toESM(require_jsx_runtime(), 1), Menu_default2 = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime329.jsx)("path", {
+  var import_jsx_runtime330 = __toESM(require_jsx_runtime(), 1), Menu_default2 = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime330.jsx)("path", {
     d: "M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"
   }), "Menu");
 
@@ -110121,22 +110401,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // node_modules/@mui/icons-material/PendingActions.mjs
   init_createSvgIcon3();
-  var import_jsx_runtime330 = __toESM(require_jsx_runtime(), 1), PendingActions_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime330.jsx)("path", {
+  var import_jsx_runtime331 = __toESM(require_jsx_runtime(), 1), PendingActions_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime331.jsx)("path", {
     d: "M17 12c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5m1.65 7.35L16.5 17.2V14h1v2.79l1.85 1.85zM18 3h-3.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H6c-1.1 0-2 .9-2 2v15c0 1.1.9 2 2 2h6.11c-.59-.57-1.07-1.25-1.42-2H6V5h2v3h8V5h2v5.08c.71.1 1.38.31 2 .6V5c0-1.1-.9-2-2-2m-6 2c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1"
   }), "PendingActions");
 
   // src/components/ActivityTray.tsx
-  var import_react103 = __toESM(require_react(), 1);
+  var import_react105 = __toESM(require_react(), 1);
   init_i18n();
   init_job_view();
   init_JobContext();
   init_tooltip_strings();
   init_tooltip_ref();
-  var import_jsx_runtime331 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime332 = __toESM(require_jsx_runtime(), 1);
   function ActivityTray() {
-    let jobs2 = useJobs(), [anchor, setAnchor] = (0, import_react103.useState)(null), running = jobs2.running, recent = jobs2.jobs.filter((job) => isTerminal(job.state)).slice(0, 8), open = !!anchor;
-    return /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)(import_jsx_runtime331.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(
+    let jobs2 = useJobs(), [anchor, setAnchor] = (0, import_react105.useState)(null), running = jobs2.running, recent = jobs2.jobs.filter((job) => isTerminal(job.state)).slice(0, 8), open = !!anchor;
+    return /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(import_jsx_runtime332.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
         IconButton_default,
         {
           id: "jobs-tray",
@@ -110148,19 +110428,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           "aria-controls": open ? "jobs-tray-menu" : void 0,
           ref: tooltipRef2(tips.jobsTray),
           onClick: (event) => setAnchor(event.currentTarget),
-          children: /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(
+          children: /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
             Badge_default,
             {
               color: "primary",
               variant: "dot",
               invisible: !isActive(running),
               overlap: "circular",
-              children: /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(PendingActions_default, {})
+              children: /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(PendingActions_default, {})
             }
           )
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(
         Menu_default,
         {
           id: "jobs-tray-menu",
@@ -110169,8 +110449,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           onClose: () => setAnchor(null),
           slotProps: { list: { "aria-label": t("jobs.tray") } },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.running") }),
-            running ? /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.running") }),
+            running ? /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
               MenuItem_default,
               {
                 onClick: () => {
@@ -110178,9 +110458,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 },
                 children: running.label
               }
-            ) : /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }),
-            /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.recent") }),
-            recent.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }) : recent.map((job) => /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(
+            ) : /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.recent") }),
+            recent.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }) : recent.map((job) => /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
               MenuItem_default,
               {
                 onClick: () => {
@@ -110222,31 +110502,31 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // node_modules/@mui/material/internal/svg-icons/SuccessOutlined.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime332 = __toESM(require_jsx_runtime(), 1), SuccessOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime332.jsx)("path", {
+  var import_jsx_runtime333 = __toESM(require_jsx_runtime(), 1), SuccessOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime333.jsx)("path", {
     d: "M20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4C12.76,4 13.5,4.11 14.2, 4.31L15.77,2.74C14.61,2.26 13.34,2 12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0, 0 22,12M7.91,10.08L6.5,11.5L11,16L21,6L19.59,4.58L11,13.17L7.91,10.08Z"
   }), "SuccessOutlined");
 
   // node_modules/@mui/material/internal/svg-icons/ReportProblemOutlined.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime333 = __toESM(require_jsx_runtime(), 1), ReportProblemOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime333.jsx)("path", {
+  var import_jsx_runtime334 = __toESM(require_jsx_runtime(), 1), ReportProblemOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime334.jsx)("path", {
     d: "M12 5.99L19.53 19H4.47L12 5.99M12 2L1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v4h2v-4z"
   }), "ReportProblemOutlined");
 
   // node_modules/@mui/material/internal/svg-icons/ErrorOutline.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime334 = __toESM(require_jsx_runtime(), 1), ErrorOutline_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime334.jsx)("path", {
+  var import_jsx_runtime335 = __toESM(require_jsx_runtime(), 1), ErrorOutline_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime335.jsx)("path", {
     d: "M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
   }), "ErrorOutline");
 
   // node_modules/@mui/material/internal/svg-icons/InfoOutlined.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime335 = __toESM(require_jsx_runtime(), 1), InfoOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime335.jsx)("path", {
+  var import_jsx_runtime336 = __toESM(require_jsx_runtime(), 1), InfoOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime336.jsx)("path", {
     d: "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20, 12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10, 10 0 0,0 12,2M11,17H13V11H11V17Z"
   }), "InfoOutlined");
 
   // node_modules/@mui/material/Alert/Alert.mjs
   init_Close();
-  var import_jsx_runtime336 = __toESM(require_jsx_runtime(), 1), useUtilityClasses115 = (ownerState) => {
+  var import_jsx_runtime337 = __toESM(require_jsx_runtime(), 1), useUtilityClasses115 = (ownerState) => {
     let {
       variant,
       color: color2,
@@ -110349,16 +110629,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     marginLeft: "auto",
     marginRight: -8
   }), defaultIconMapping = {
-    success: /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(SuccessOutlined_default, {
+    success: /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(SuccessOutlined_default, {
       fontSize: "inherit"
     }),
-    warning: /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(ReportProblemOutlined_default, {
+    warning: /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(ReportProblemOutlined_default, {
       fontSize: "inherit"
     }),
-    error: /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(ErrorOutline_default, {
+    error: /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(ErrorOutline_default, {
       fontSize: "inherit"
     }),
-    info: /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(InfoOutlined_default, {
+    info: /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(InfoOutlined_default, {
       fontSize: "inherit"
     })
   }, Alert = /* @__PURE__ */ React327.forwardRef(function(inProps, ref) {
@@ -110427,27 +110707,27 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       externalForwardedProps,
       ownerState
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime336.jsxs)(RootSlot, {
+    return /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(RootSlot, {
       ...rootSlotProps,
-      children: [icon !== !1 ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(IconSlot, {
+      children: [icon !== !1 ? /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(IconSlot, {
         ...iconSlotProps,
         children: icon || iconMapping[severity] || defaultIconMapping[severity]
-      }) : null, /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(MessageSlot, {
+      }) : null, /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(MessageSlot, {
         ...messageSlotProps,
         children
-      }), action != null ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(ActionSlot, {
+      }), action != null ? /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(ActionSlot, {
         ...actionSlotProps,
         children: action
-      }) : null, action == null && onClose ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(ActionSlot, {
+      }) : null, action == null && onClose ? /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(ActionSlot, {
         ...actionSlotProps,
-        children: /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(CloseButtonSlot, {
+        children: /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(CloseButtonSlot, {
           size: "small",
           "aria-label": closeText,
           title: closeText,
           color: "inherit",
           onClick: onClose,
           ...closeButtonProps,
-          children: /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(CloseIconSlot, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(CloseIconSlot, {
             fontSize: "small",
             ...closeIconProps
           })
@@ -110571,7 +110851,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   var snackbarContentClasses = generateUtilityClasses("MuiSnackbarContent", ["root", "message", "action"]);
 
   // node_modules/@mui/material/SnackbarContent/SnackbarContent.mjs
-  var import_jsx_runtime337 = __toESM(require_jsx_runtime(), 1), useUtilityClasses116 = (ownerState) => {
+  var import_jsx_runtime338 = __toESM(require_jsx_runtime(), 1), useUtilityClasses116 = (ownerState) => {
     let {
       classes: classes2
     } = ownerState;
@@ -110627,18 +110907,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       role = "alert",
       ...other
     } = props, ownerState = props, classes2 = useUtilityClasses116(ownerState);
-    return /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(SnackbarContentRoot, {
+    return /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(SnackbarContentRoot, {
       role,
       elevation: 6,
       className: clsx_default(classes2.root, className),
       ownerState,
       ref,
       ...other,
-      children: [/* @__PURE__ */ (0, import_jsx_runtime337.jsx)(SnackbarContentMessage, {
+      children: [/* @__PURE__ */ (0, import_jsx_runtime338.jsx)(SnackbarContentMessage, {
         className: classes2.message,
         ownerState,
         children: message
-      }), action ? /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(SnackbarContentAction, {
+      }), action ? /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(SnackbarContentAction, {
         className: classes2.action,
         ownerState,
         children: action
@@ -110656,7 +110936,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // node_modules/@mui/material/Snackbar/Snackbar.mjs
   init_useSlot();
-  var import_jsx_runtime338 = __toESM(require_jsx_runtime(), 1), useUtilityClasses117 = (ownerState) => {
+  var import_jsx_runtime339 = __toESM(require_jsx_runtime(), 1), useUtilityClasses117 = (ownerState) => {
     let {
       classes: classes2,
       anchorOrigin
@@ -110835,16 +111115,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       },
       ownerState
     });
-    return !open && exited ? null : /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(ClickAwaySlot, {
+    return !open && exited ? null : /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(ClickAwaySlot, {
       ...clickAwayListenerProps,
       ...slots.clickAwayListener && {
         ownerState: clickAwayOwnerStateProp
       },
-      children: /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(Root, {
+      children: /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(Root, {
         ...rootProps,
-        children: /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(TransitionSlot, {
+        children: /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(TransitionSlot, {
           ...transitionProps,
-          children: children || /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(ContentSlot, {
+          children: children || /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(ContentSlot, {
             ...contentSlotProps
           })
         })
@@ -110861,7 +111141,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_JobContext();
   init_tooltip_strings();
   init_tooltip_ref();
-  var import_jsx_runtime339 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime340 = __toESM(require_jsx_runtime(), 1);
   function JobToast() {
     let jobs2 = useJobs(), toast2 = jobs2.toast, details2 = jobs2.details;
     async function onUndo() {
@@ -110872,8 +111152,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           setNotice(failureOf(error2).message, "error");
         }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(import_jsx_runtime339.Fragment, { children: [
-      toast2 ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime340.jsxs)(import_jsx_runtime340.Fragment, { children: [
+      toast2 ? /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(
         Snackbar_default,
         {
           open: !0,
@@ -110882,7 +111162,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             reason !== "clickaway" && jobs2.dismissToast();
           },
           anchorOrigin: { vertical: "bottom", horizontal: "center" },
-          children: /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
+          children: /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(
             Alert_default,
             {
               id: "job-toast",
@@ -110893,8 +111173,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               slotProps: {
                 closeButton: { "aria-label": t("common.close") }
               },
-              action: /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(import_jsx_runtime339.Fragment, { children: [
-                toast2.snapshot_id ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
+              action: /* @__PURE__ */ (0, import_jsx_runtime340.jsxs)(import_jsx_runtime340.Fragment, { children: [
+                toast2.snapshot_id ? /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(
                   Button_default,
                   {
                     color: "inherit",
@@ -110907,7 +111187,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     children: t("jobs.undo")
                   }
                 ) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(
                   Button_default,
                   {
                     color: "inherit",
@@ -110924,19 +111204,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           )
         }
       ) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime340.jsxs)(
         Dialog_default,
         {
           open: details2 !== null,
           onClose: jobs2.closeDetails,
           "aria-labelledby": "job-details-title",
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(DialogTitle_default, { id: "job-details-title", children: details2?.label ?? "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(DialogContent_default, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("ul", { id: "job-details-errors", "aria-live": "assertive", children: (details2?.errors ?? []).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("li", { children: line2 }, `${index}:${line2}`)) }),
-              details2 && details2.errors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("p", { children: toastText(details2) }) : null
+            /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(DialogTitle_default, { id: "job-details-title", children: details2?.label ?? "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime340.jsxs)(DialogContent_default, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime340.jsx)("ul", { id: "job-details-errors", "aria-live": "assertive", children: (details2?.errors ?? []).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime340.jsx)("li", { children: line2 }, `${index}:${line2}`)) }),
+              details2 && details2.errors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime340.jsx)("p", { children: toastText(details2) }) : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(DialogActions_default, { children: /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(Button_default, { type: "button", onClick: jobs2.closeDetails, children: t("jobs.closeDetails") }) })
+            /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(DialogActions_default, { children: /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(Button_default, { type: "button", onClick: jobs2.closeDetails, children: t("jobs.closeDetails") }) })
           ]
         }
       )
@@ -110947,11 +111227,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_Box4();
   init_NoticeContext();
   init_i18n();
-  var import_jsx_runtime340 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime341 = __toESM(require_jsx_runtime(), 1);
   function NoticeBanner() {
     let { notice, dismiss: dismiss2 } = useNotice();
     if (!notice) return null;
-    let assertive = notice.severity === "error" || notice.severity === "warning", alert = /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(
+    let assertive = notice.severity === "error" || notice.severity === "warning", alert = /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
       Alert_default,
       {
         id: "app-notice",
@@ -110964,7 +111244,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         children: notice.text
       }
     );
-    return notice.severity === "error" ? /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(
+    return notice.severity === "error" ? /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
       Snackbar_default,
       {
         open: !0,
@@ -110973,7 +111253,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         anchorOrigin: { vertical: "bottom", horizontal: "center" },
         children: alert
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime340.jsx)(Box_default, { sx: { px: 2, py: 1, flexShrink: 0 }, children: alert });
+    ) : /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(Box_default, { sx: { px: 2, py: 1, flexShrink: 0 }, children: alert });
   }
 
   // src/pages/AppShell.tsx
@@ -110983,7 +111263,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_nav();
   init_tooltip();
   init_tooltip_strings();
-  var import_jsx_runtime341 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime342 = __toESM(require_jsx_runtime(), 1);
   function drawerExpanded(saved, innerWidth) {
     return innerWidth > DRAWER_MINI_CUTOFF && (saved ?? !0);
   }
@@ -111001,14 +111281,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     !slot || !node2 || node2.parentElement !== slot && slot.append(node2);
   }
   function AppShell() {
-    let [savedOpen, setSavedOpen] = (0, import_react104.useState)(null), [innerWidth, setInnerWidth] = (0, import_react104.useState)(() => window.innerWidth), [hasTrack, setHasTrack] = (0, import_react104.useState)(() => getPlayerState().trackId !== null), open = drawerExpanded(savedOpen, innerWidth), deckOpen = hasTrack && !playerDeckIsCompact(innerWidth), postedOpen = (0, import_react104.useRef)(!1), [, setLocaleTick] = (0, import_react104.useState)(0), headingSlot = (0, import_react104.useRef)(null), generationSlot = (0, import_react104.useRef)(null), actionsSlot = (0, import_react104.useRef)(null), playerSlot = (0, import_react104.useRef)(null), lockSlot = (0, import_react104.useRef)(null), navSlot = (0, import_react104.useRef)(null), bodySlot = (0, import_react104.useRef)(null);
-    (0, import_react104.useEffect)(() => onLocaleChange(() => {
+    let [savedOpen, setSavedOpen] = (0, import_react106.useState)(null), [innerWidth, setInnerWidth] = (0, import_react106.useState)(() => window.innerWidth), [hasTrack, setHasTrack] = (0, import_react106.useState)(() => getPlayerState().trackId !== null), open = drawerExpanded(savedOpen, innerWidth), deckOpen = hasTrack && !playerDeckIsCompact(innerWidth), postedOpen = (0, import_react106.useRef)(!1), [, setLocaleTick] = (0, import_react106.useState)(0), headingSlot = (0, import_react106.useRef)(null), generationSlot = (0, import_react106.useRef)(null), actionsSlot = (0, import_react106.useRef)(null), playerSlot = (0, import_react106.useRef)(null), lockSlot = (0, import_react106.useRef)(null), navSlot = (0, import_react106.useRef)(null), bodySlot = (0, import_react106.useRef)(null);
+    (0, import_react106.useEffect)(() => onLocaleChange(() => {
       setLocaleTick((n) => n + 1);
-    }), []), (0, import_react104.useEffect)(() => subscribeDrawerOpen((saved) => {
+    }), []), (0, import_react106.useEffect)(() => subscribeDrawerOpen((saved) => {
       postedOpen.current || setSavedOpen(saved);
-    }), []), (0, import_react104.useEffect)(() => subscribe((snapshot4) => {
-      setHasTrack(snapshot4.trackId !== null);
-    }), []), (0, import_react104.useEffect)(() => {
+    }), []), (0, import_react106.useEffect)(() => subscribe((snapshot5) => {
+      setHasTrack(snapshot5.trackId !== null);
+    }), []), (0, import_react106.useEffect)(() => {
       let onResize = () => {
         setInnerWidth(window.innerWidth);
       };
@@ -111018,9 +111298,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let next3 = !open;
       postedOpen.current = !0, setSavedOpen(next3), saveDrawerOpen(next3);
     }
-    return (0, import_react104.useLayoutEffect)(() => {
+    return (0, import_react106.useLayoutEffect)(() => {
       adoptNode(headingSlot.current, document.querySelector(".brand h1")), adopt(generationSlot.current, "library-generation"), adopt(generationSlot.current, "library-generation-note"), adopt(actionsSlot.current, "open-help"), adopt(actionsSlot.current, "open-settings"), adopt(playerSlot.current, "player-bar"), adopt(lockSlot.current, "status"), adopt(lockSlot.current, "status-refresh"), adopt(lockSlot.current, "folder-access"), adopt(lockSlot.current, "folder-access-allow"), adopt(navSlot.current, "views"), adopt(bodySlot.current, "app-body"), paintNav(state.mode);
-    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime341.jsxs)(
+    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime342.jsxs)(
       Box_default,
       {
         sx: {
@@ -111030,7 +111310,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           minHeight: 0
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(AppBar_default, { position: "static", color: "default", elevation: 0, children: /* @__PURE__ */ (0, import_jsx_runtime341.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(AppBar_default, { position: "static", color: "default", elevation: 0, children: /* @__PURE__ */ (0, import_jsx_runtime342.jsxs)(
             Toolbar_default,
             {
               sx: (theme) => ({
@@ -111043,7 +111323,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 }
               }),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(
                   IconButton_default,
                   {
                     id: "drawer-toggle",
@@ -111056,10 +111336,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     onClick: toggleDrawer,
                     ref: tooltipRef13(tips.drawerToggle),
                     sx: deckOpen ? { alignSelf: "flex-start" } : void 0,
-                    children: open ? /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(ChevronLeft_default, {}) : /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(Menu_default2, {})
+                    children: open ? /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(ChevronLeft_default, {}) : /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(Menu_default2, {})
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(
                   Box_default,
                   {
                     ref: headingSlot,
@@ -111077,7 +111357,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     }
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(
                   Box_default,
                   {
                     ref: generationSlot,
@@ -111085,7 +111365,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     sx: deckOpen ? { alignSelf: "flex-start" } : void 0
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(
                   Box_default,
                   {
                     ref: playerSlot,
@@ -111100,7 +111380,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     }
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(
                   Box_default,
                   {
                     ref: actionsSlot,
@@ -111112,17 +111392,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                       ml: "auto",
                       alignSelf: deckOpen ? "flex-start" : void 0
                     },
-                    children: /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(ActivityTray, {})
+                    children: /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(ActivityTray, {})
                   }
                 )
               ]
             }
           ) }),
-          /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(Box_default, { ref: lockSlot, className: "app-bar-lock", sx: { flexShrink: 0 } }),
-          /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(NoticeBanner, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(JobToast, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime341.jsxs)(Box_default, { sx: { display: "flex", flex: 1, minHeight: 0, minWidth: 0 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(Box_default, { ref: lockSlot, className: "app-bar-lock", sx: { flexShrink: 0 } }),
+          /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(NoticeBanner, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(JobToast, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime342.jsxs)(Box_default, { sx: { display: "flex", flex: 1, minHeight: 0, minWidth: 0 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(
               Drawer_default,
               {
                 id: "app-drawer",
@@ -111161,7 +111441,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     flexDirection: "column"
                   }
                 },
-                children: /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(
                   Box_default,
                   {
                     sx: {
@@ -111170,7 +111450,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                       height: "100%",
                       minHeight: 0
                     },
-                    children: /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(
                       Box_default,
                       {
                         ref: navSlot,
@@ -111184,7 +111464,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime341.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime342.jsx)(
               Box_default,
               {
                 ref: bodySlot,
@@ -111202,7 +111482,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function mountAppShell(host) {
     islandRoot9?.unmount(), islandRoot9 = null;
     let root = host === void 0 ? document.getElementById("app-shell") : host;
-    root && (islandRoot9 = mountIsland(root, (0, import_react105.createElement)(AppShell)));
+    root && (islandRoot9 = mountIsland(root, (0, import_react107.createElement)(AppShell)));
   }
 
   // src/app.ts

@@ -2,7 +2,7 @@
  * MUI X Data Grid column defs for crate and history lists.
  *
  * Play is its own first column. Title is the name plus swatch, emoji,
- * a prepped mark, a named unplayable reason, and missing or offline badges.
+ * a prepped mark, a played tonight mark, a named unplayable reason, and missing or offline badges.
  * Sort keys match the keys `buildView` already uses.
  */
 
@@ -13,6 +13,7 @@ import { clockLabel, colorHex, dateLabel, lengthLabel, trackEnergy } from "../fo
 import { formatNumber, t, type MessageKey } from "../i18n";
 import { playerStrings } from "../player/player-strings";
 import { PlayButton } from "../../components/PlayButton";
+import { PlayedTonightMark } from "../../components/PlayedTonightControls";
 import { isUnplayableReason, unplayableLabel, unplayableTip } from "../tracks/unplayable-reason";
 import { preppedView } from "./prepped-mark";
 import { tooltipRef } from "./tooltip";
@@ -96,7 +97,7 @@ function Cell({ text, numeric = false }: { text: string; numeric?: boolean }) {
 }
 
 /**
- * Title cell: name, color swatch, emoji, prepped mark, and unplayable word.
+ * Title cell: name, color swatch, emoji, prepped mark, played tonight, and unplayable word.
  *
  * Play lives in its own column. The mark is omitted when the row has no
  * `prepped` field, which is how history rows stay unmarked. A live
@@ -135,6 +136,7 @@ export function TrackTitleCell({ track }: { track: Track }) {
           <span className="missing-word">{t("track.missingBadge")}</span>
         ) : null}
         {track.stems ? <span className="missing-word">{t("track.stemsBadge")}</span> : null}
+        <PlayedTonightMark trackId={track.id} entry={track.entry === true} />
       </span>
     </span>
   );

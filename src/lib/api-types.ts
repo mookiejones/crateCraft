@@ -628,6 +628,37 @@ export interface VersionFamilyPlan {
   error?: string;
 }
 
+export interface PlayedTonightTrack {
+  id: number;
+  title: string;
+  artist: string;
+  reasons: string[];
+}
+
+/** Session overlay plus an optional Played tonight crate. `written` is the library. */
+export interface PlayedTonightReport {
+  day?: string;
+  preview?: boolean;
+  written?: boolean;
+  changed?: boolean;
+  overlay_written?: boolean;
+  undone?: boolean;
+  queued?: boolean;
+  tracks?: PlayedTonightTrack[];
+  ids?: number[];
+  overlay?: number[];
+  from_history?: number[];
+  count?: number;
+  folder?: string;
+  crate?: string;
+  existing?: boolean;
+  snapshot_id?: string | null;
+  would_add?: number[];
+  id?: number;
+  error?: string;
+  code?: string;
+}
+
 export interface RekordboxSettings {
   hot_loops?: boolean;
   memory_cues?: boolean;
