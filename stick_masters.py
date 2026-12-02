@@ -483,6 +483,8 @@ def _require_stick(stick: Path) -> Path:
     text = str(stick).strip()
     if not text or text == "." or "\x00" in text:
         raise LibraryError(CHOOSE_STICK, 400)
+    # abspath first, then a prefix check, before any directory read.
+    # CodeQL only treats the path as safe in that order.
     absolute = os.path.abspath(text)
     key = drive_roles.volume_key(absolute)
     root = os.path.abspath(key)
