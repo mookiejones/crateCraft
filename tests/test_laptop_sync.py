@@ -52,6 +52,7 @@ class CodeTests(unittest.TestCase):
             laptop_sync.SERATO: "drive_serato_running",
             laptop_sync.FINGERPRINT: "stage_fingerprint",
             laptop_sync.NO_LIBRARY: "no_library",
+            laptop_sync.LOCATION_WARNING: "laptop_location",
         }
         for sentence, code in pairs.items():
             self.assertEqual(error_codes.ERROR_CODES[sentence], code)
@@ -424,6 +425,84 @@ class SyncTests(unittest.TestCase):
                     stored = conn.execute("SELECT portable_id FROM asset WHERE id = 1").fetchone()[0]
                 self.assertEqual(stored, "/Users/alice/Music/a.mp3")
                 self.assertFalse((home / "Music" / "a.mp3").exists())
+            finally:
+                key.stop()
+                load.stop()
+
+    def test_same_account_parks_a_foreign_file_and_undo_puts_it_back(self) -> None:
+        with TempLibrary() as temp, tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            drive = root / "drive"
+            drive.mkdir()
+            audio = root / "a.mp3"
+            _audio(audio, b"from-drive")
+            _point(temp, 1, "/Users/alice/Music/a.mp3")
+            home = root / "alice"
+            local = home / "Music" / "a.mp3"
+            _audio(local, b"already-here")
+            key, load = self._bind(drive, "backup")
+            try:
+                with mock.patch("laptop_sync.home_dir", return_value=Path("/Users/alice")), mock.patch(
+                    "laptop_sync.resolve_source", return_value=audio
+                ):
+                    preview = laptop_sync.run(str(drive), "to-drive")
+                    laptop_sync.run(
+                        str(drive),
+                        "to-drive",
+                        confirm=True,
+                        fingerprint=str(preview["fingerprint"]),
+                    )
+                state_path = Path(self._config.name) / laptop_sync.LOCAL_NAME
+                state = json.loads(state_path.read_text(encoding="utf-8"))
+                state["machine_id"] = "d" * 32
+                state_path.write_text(json.dumps(state), encoding="utf-8")
+                with mock.patch("laptop_sync.home_dir", return_value=home):
+                    plan = laptop_sync.run(str(drive), "to-mac")
+                    self.assertEqual(plan["rewrite_count"], 0)
+                    self.assertGreaterEqual(plan["changed_count"], 1)
+                    result = laptop_sync.run(
+                        str(drive),
+                        "to-mac",
+                        confirm=True,
+                        fingerprint=str(plan["fingerprint"]),
+                    )
+                    self.assertTrue(result["written"])
+                    self.assertTrue(result["snapshot_id"])
+                    self.assertEqual(local.read_bytes(), b"from-drive")
+                    parked = [path for path in Path(self._trash.name).rglob("*") if path.is_file()]
+                    self.assertTrue(any(path.read_bytes() == b"already-here" for path in parked))
+                    laptop_sync.undo(str(result["snapshot_id"]), confirm=True)
+                self.assertEqual(local.read_bytes(), b"already-here")
+            finally:
+                key.stop()
+                load.stop()
+
+    def test_a_failed_copy_is_listed_and_not_marked_written(self) -> None:
+        with TempLibrary() as temp, tempfile.TemporaryDirectory() as raw:
+            drive = Path(raw) / "drive"
+            drive.mkdir()
+            audio = Path(raw) / "a.mp3"
+            _audio(audio, b"track-one")
+            _point(temp, 1, "/Users/alice/Music/a.mp3")
+            key, load = self._bind(drive, "backup")
+            try:
+                with mock.patch("laptop_sync.home_dir", return_value=Path("/Users/alice")), mock.patch(
+                    "laptop_sync.resolve_source", return_value=audio
+                ):
+                    preview = laptop_sync.run(str(drive), "to-drive")
+                    with mock.patch("laptop_sync._publish", side_effect=OSError("disk")):
+                        result = laptop_sync.run(
+                            str(drive),
+                            "to-drive",
+                            confirm=True,
+                            fingerprint=str(preview["fingerprint"]),
+                        )
+                self.assertFalse(result["preview"])
+                self.assertFalse(result["written"])
+                self.assertGreaterEqual(result["failed_count"], 1)
+                self.assertEqual(result["failed"][0]["reason"], "mismatch")
+                self.assertEqual(result["failed"][0]["file"], "a.mp3")
+                self.assertFalse((drive / laptop_sync.SHUTTLE_DIR / "library" / "master.sqlite").exists())
             finally:
                 key.stop()
                 load.stop()

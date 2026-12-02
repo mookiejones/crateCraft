@@ -78,6 +78,7 @@ CHOOSE_DRIVE = "Choose a backup drive."
 ACTION = "That action is not valid."
 NO_LIBRARY = "No Serato library was found on this computer."
 LOCATION_WARNING = "Saved in the main library. The location database was not updated."
+LOCATION_CODE = "laptop_location"
 DEST_SERATO = "A backup laptop copy cannot go into the Serato folder."
 
 _DEVICE = (
@@ -370,10 +371,14 @@ def undo(snapshot_id: str, *, confirm: bool) -> dict[str, object]:
     except LibraryError:
         raise
     created = _take_created(snapshot_id)
+    parked = _take_parked(snapshot_id)
+    restored_paths = _restore_parked(parked)
     referenced = _referenced_paths(library.LIBRARY_SPACE)
     trashed = 0
     failed: list[dict[str, str]] = []
     for raw in created:
+        if raw in restored_paths:
+            continue
         path = Path(raw)
         if not _trash_allowed(path, created, referenced, home_dir()):
             continue
@@ -639,7 +644,11 @@ def _commit_drive(root: Path, report: dict[str, object], *, verify: bool) -> Non
         try:
             _publish(Path(str(item["source"])), Path(str(item["dest"])), verify=verify)
         except (LibraryError, OSError):
-            failed.append({"rel": str(item["rel"]), "reason": "mismatch"})
+            failed.append({
+                "rel": str(item["rel"]),
+                "file": Path(str(item["rel"])).name,
+                "reason": "mismatch",
+            })
             continue
         published.append(item)
     if failed:
@@ -679,7 +688,10 @@ def _commit_drive(root: Path, report: dict[str, object], *, verify: bool) -> Non
         source_account=str(report["source_account"]),
         files=files,
     )
-    report["failed"] = [{"rel": str(item["rel"]), "reason": "unreadable"} for item in trash_failed]
+    report["failed"] = [
+        {"rel": str(item["rel"]), "file": Path(str(item["rel"])).name, "reason": "unreadable"}
+        for item in trash_failed
+    ]
     report["failed_count"] = len(trash_failed)
     report["written"] = True
 
@@ -687,29 +699,39 @@ def _commit_drive(root: Path, report: dict[str, object], *, verify: bool) -> Non
 def _commit_mac(report: dict[str, object], *, verify: bool) -> None:
     """Copy onto this Mac, then rewrite ``/Users/<name>`` pointers.
 
+    A destination file this app did not copy is moved to the Trash before
+    it is replaced, so Undo can put those bytes back. A snapshot is taken
+    even when the account names match and no pointer changes.
+
     Args:
         report: Plan from :func:`_plan_to_mac`. Updated in place.
         verify: True reads each published file back.
     """
-    home = home_dir()
     created: list[Path] = []
     published: list[Path] = []
+    parked: list[dict[str, str]] = []
     try:
+        rewrites = _rows(report, "rewrites")
+        snapshot_id = ""
+        warning = ""
+        if report.get("library_present") is True and not rewrites:
+            snapshot_id = _hold_snapshot()
         for item in [*_rows(report, "new"), *_rows(report, "changed")]:
             dest = Path(str(item["dest"]))
             existed = dest.is_file() and not dest.is_symlink()
+            if existed and not _copied_by_us(dest):
+                parked.append(_park(dest))
+                existed = False
             _publish(Path(str(item["source"])), dest, verify=verify)
             published.append(dest)
             if not existed:
                 created.append(dest)
-        snapshot_id = ""
-        warning = ""
-        rewrites = _rows(report, "rewrites")
         if rewrites and report.get("library_present") is True:
             outcome = _rewrite_pointers(rewrites)
             snapshot_id = str(outcome.get("snapshot_id") or "")
             warning = str(outcome.get("warning") or "")
-            _remember_undo(snapshot_id, created)
+        if snapshot_id:
+            _remember_undo(snapshot_id, created, parked)
         for path in published:
             _remember_copied(path)
         trash_failed = _perform_trash(_rows(report, "trash"))
@@ -718,12 +740,36 @@ def _commit_mac(report: dict[str, object], *, verify: bool) -> None:
                 _forget_copied(Path(str(path["path"])))
         report["snapshot_id"] = snapshot_id
         report["warning"] = warning
-        report["failed"] = [{"rel": str(item["rel"]), "reason": "unreadable"} for item in trash_failed]
+        report["warning_code"] = LOCATION_CODE if warning else ""
+        report["failed"] = [
+            {"rel": str(item["rel"]), "file": Path(str(item["rel"])).name, "reason": "unreadable"}
+            for item in trash_failed
+        ]
         report["failed_count"] = len(trash_failed)
         report["written"] = True
     except (LibraryError, OSError):
+        _restore_parked(parked)
         _cleanup_created(created)
         raise
+
+
+def _hold_snapshot() -> str:
+    """Save a preimage when this copy does not rewrite a pointer.
+
+    Returns:
+        The ``safe_write`` snapshot id. Undo uses that same id.
+
+    Raises:
+        LibraryError: When Serato or the version gate refuses the snapshot.
+            No file has been replaced yet.
+    """
+    import safe_write
+
+    def apply(_conn: sqlite3.Connection, session: safe_write.Session) -> dict[str, object]:
+        return {"snapshot_id": session.snapshot_id, "written": True}
+
+    result = safe_write.run("laptop_sync", "backup laptop", apply)
+    return str(result.get("snapshot_id") or "")
 
 
 def _rewrite_pointers(rewrites: Sequence[Mapping[str, object]]) -> dict[str, object]:
@@ -1434,9 +1480,80 @@ def _forget_copied(path: Path) -> None:
     _save_local(state)
 
 
-def _remember_undo(snapshot_id: str, created: Sequence[Path]) -> None:
+def _copied_by_us(path: Path) -> bool:
+    """Return whether this app already copied ``path`` onto this Mac."""
+    allowed = set(_copied_paths())
+    names = {str(path), path.as_posix()}
+    try:
+        names.add(str(path.resolve(strict=False)))
+    except OSError:
+        return False
+    return bool(names & allowed)
+
+
+def _park(dest: Path) -> dict[str, str]:
+    """Move a file this app did not copy into the Trash before it is replaced.
+
+    Args:
+        dest: Existing regular file.
+
+    Returns:
+        ``path`` and ``trash``. Undo moves ``trash`` back to ``path``.
+
+    Raises:
+        LibraryError: When the file cannot be moved. It is still at ``dest``.
+    """
+    import files
+
+    record = files.trash_file(dest)
+    trash = record.get("dst")
+    if not isinstance(trash, str) or not trash:
+        raise LibraryError(LIBRARY_COPY, 500)
+    return {"path": str(dest), "trash": trash}
+
+
+def _restore_parked(rows: Sequence[Mapping[str, object]]) -> set[str]:
+    """Put parked files back. Our replacement at that path goes to the Trash.
+
+    Args:
+        rows: ``path`` and ``trash`` from :func:`_park`.
+
+    Returns:
+        Paths whose original bytes were put back.
+    """
+    restored: set[str] = set()
+    for row in rows:
+        raw = row.get("path")
+        trash = row.get("trash")
+        if not isinstance(raw, str) or not isinstance(trash, str):
+            continue
+        src = Path(raw)
+        saved = Path(trash)
+        if saved.is_symlink() or not saved.is_file():
+            continue
+        if src.is_file() and not src.is_symlink():
+            try:
+                _trash(src)
+            except LibraryError:
+                continue
+        src.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(saved, src)
+        restored.add(str(src))
+        _forget_copied(src)
+    return restored
+
+
+def _remember_undo(
+    snapshot_id: str,
+    created: Sequence[Path],
+    parked: Sequence[Mapping[str, str]],
+) -> None:
     state = _load_local()
-    state["undo"] = {"snapshot_id": snapshot_id, "created": [str(path) for path in created]}
+    state["undo"] = {
+        "snapshot_id": snapshot_id,
+        "created": [str(path) for path in created],
+        "parked": [dict(item) for item in parked],
+    }
     _save_local(state)
 
 
@@ -1448,6 +1565,24 @@ def _take_created(snapshot_id: str) -> list[str]:
     if not isinstance(created, list):
         return []
     return [item for item in created if isinstance(item, str)]
+
+
+def _take_parked(snapshot_id: str) -> list[dict[str, str]]:
+    undo_row = _load_local().get("undo")
+    if not isinstance(undo_row, dict) or undo_row.get("snapshot_id") != snapshot_id:
+        return []
+    parked = undo_row.get("parked")
+    if not isinstance(parked, list):
+        return []
+    rows: list[dict[str, str]] = []
+    for item in parked:
+        if not isinstance(item, dict):
+            continue
+        path = item.get("path")
+        trash = item.get("trash")
+        if isinstance(path, str) and isinstance(trash, str):
+            rows.append({"path": path, "trash": trash})
+    return rows
 
 
 def _load_local() -> dict[str, object]:

@@ -14,7 +14,7 @@ import { t } from "../lib/i18n";
 import { fetchLaptopSync, postLaptopSync } from "../lib/snapshots/laptop-sync";
 import {
   hasSyncDrive,
-  syncReasonText,
+  syncFileLine,
   syncStatusText,
   type LaptopSyncDirection,
 } from "../lib/snapshots/laptop-sync-view";
@@ -100,10 +100,16 @@ export function LaptopSyncPanel() {
     }
   }
 
-  const skipped = (report?.skipped ?? []).slice(0, 8).map((row) => t("laptopSync.skipped", {
-    file: row.file || row.rel || "",
-    reason: syncReasonText(String(row.reason || "unknown")),
-  }));
+  const skipped = (report?.skipped ?? []).slice(0, 8).map((row) => syncFileLine(
+    row.file || row.rel || "",
+    String(row.reason || "unknown"),
+    false,
+  ));
+  const failed = (report?.preview === false ? (report.failed ?? []) : []).slice(0, 8).map((row) => syncFileLine(
+    row.file || row.rel || "",
+    String(row.reason || "unknown"),
+    true,
+  ));
 
   return (
     <section id="laptop-sync" className="operations" aria-labelledby="laptop-sync-heading">
@@ -219,8 +225,13 @@ export function LaptopSyncPanel() {
       <p id="laptop-sync-status" className="notice" role="status" aria-live="polite">
         {error || syncStatusText(report)}
       </p>
+      {failed.length > 0 ? (
+        <ul id="laptop-sync-failed">
+          {failed.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      ) : null}
       {skipped.length > 0 ? (
-        <ul>
+        <ul id="laptop-sync-skipped">
           {skipped.map((line) => <li key={line}>{line}</li>)}
         </ul>
       ) : null}

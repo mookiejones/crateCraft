@@ -1308,6 +1308,7 @@ export interface LaptopSyncReport {
   fingerprint?: string;
   snapshot_id?: string;
   warning?: string;
+  warning_code?: string;
   serato_running?: boolean;
   rewrites?: LaptopSyncRow[];
   skipped?: LaptopSyncRow[];

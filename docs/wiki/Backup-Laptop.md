@@ -22,7 +22,7 @@ flowchart TD
 
 **Preview to drive** counts new files, changed files, and files that would go to the Trash. It also shows free space on the drive and on this Mac. **Copy to drive** writes only after that preview, and only while Serato is quit. The copy is `crateCraft-shuttle` on the drive. It is not inside `_Serato_`.
 
-On the other Mac, **Preview to this Mac** lists `/Users` names that would change. **Copy to this Mac** rewrites those pointers and copies the files. **Undo on this Mac** puts the pointers back. **Verify copies** reads each file back.
+On the other Mac, **Preview to this Mac** lists `/Users` names that would change. **Copy to this Mac** rewrites those pointers and copies the files. A file already on this Mac that crateCraft did not copy is moved to the Trash first, so **Undo on this Mac** can put it back. Undo is saved even when the two account names are the same. **Verify copies** reads each file back.
 
 An archive drive is refused. A drive with no role is refused. Only files crateCraft itself copied can go to the Trash. A file a library row still names stays. A file that fails or is skipped is listed.
 

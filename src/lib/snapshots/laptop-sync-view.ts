@@ -25,6 +25,14 @@ export function hasSyncDrive(drive: string): boolean {
  */
 export function syncStatusText(report: LaptopSyncReport | null): string {
   if (!report) return "";
+  if (report.preview === false) {
+    const line = t(report.written ? "laptopSync.written" : "laptopSync.notWritten", {
+      failed: Number(report.failed_count) || 0,
+      skipped: Number(report.skipped_count) || 0,
+    });
+    const warning = syncWarningText(report);
+    return warning ? `${line} ${warning}` : line;
+  }
   const line = t("laptopSync.status", {
     new: Number(report.new_count) || 0,
     changed: Number(report.changed_count) || 0,
@@ -37,6 +45,35 @@ export function syncStatusText(report: LaptopSyncReport | null): string {
     return `${line} ${t("laptopSync.noSpace")}`;
   }
   return line;
+}
+
+/**
+ * Translated location-database warning, or an empty string.
+ *
+ * @param report Shuttle report.
+ * @returns The locale sentence when the copy saved a warning code.
+ */
+export function syncWarningText(report: LaptopSyncReport | null): string {
+  const code = report?.warning_code;
+  if (!code) return "";
+  const key = `error.${code}`;
+  if (hasKey(key)) return t(key as MessageKey);
+  return "";
+}
+
+/**
+ * One listed file and its reason.
+ *
+ * @param file Display name.
+ * @param reason Server reason code.
+ * @param failed True for a failed copy, false for a skip.
+ * @returns A localized line.
+ */
+export function syncFileLine(file: string, reason: string, failed: boolean): string {
+  return t(failed ? "laptopSync.failed" : "laptopSync.skipped", {
+    file,
+    reason: syncReasonText(reason),
+  });
 }
 
 /**

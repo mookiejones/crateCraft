@@ -22,6 +22,6 @@ The copy lands in `crateCraft-shuttle` on that drive, not inside `_Serato_`. A f
 4. Read the `/Users` names that would change, the free space, and the Trash count. Nothing is written.
 5. Click **Copy to this Mac**.
 
-Only a `/Users/<name>` prefix is rewritten, and only when the two account names differ. Other paths stay as they are and are listed when they are not copied. Pointers in the library are updated while Serato is quit. **Undo on this Mac** puts those pointers back. Files this copy added are moved to the Trash only when no library row still names them.
+Only a `/Users/<name>` prefix is rewritten, and only when the two account names differ. Other paths stay as they are and are listed when they are not copied. Pointers in the library are updated while Serato is quit. A file already on this Mac that crateCraft did not copy is moved to the Trash before it is replaced. **Undo on this Mac** puts the pointers and that file back, including when the account names are the same.
 
 On either computer, Trash is limited to files crateCraft itself copied onto that drive or that Mac. A file you put there yourself stays. A file a crate or library row still points at stays.

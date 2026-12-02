@@ -235,6 +235,7 @@ ERROR_CODES: dict[str, str] = {
     "That shuttle record could not be read. Nothing was written.": "laptop_bad_shuttle",
     "That shuttle is not a one-way backup. Nothing was written.": "laptop_not_one_way",
     "The library copy could not be read. Nothing was replaced.": "laptop_library_copy",
+    "Saved in the main library. The location database was not updated.": "laptop_location",
     "There is no backup-laptop snapshot to undo.": "laptop_undo_missing",
     "That action is not valid.": "action_invalid",
     "Those folders overlap. Nothing was written.": "laptop_overlap",

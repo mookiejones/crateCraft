@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { AppProviders } from "../app/providers";
 import { LaptopSyncPanel } from "../components/LaptopSyncPanel";
 import { t } from "../lib/i18n";
-import { hasSyncDrive, syncReasonText, syncStatusText } from "../lib/snapshots/laptop-sync-view";
+import { hasSyncDrive, syncFileLine, syncReasonText, syncStatusText } from "../lib/snapshots/laptop-sync-view";
 import { drainReactScheduler, installPage } from "./test-page";
 
 describe("laptop-sync-view", () => {
@@ -31,6 +31,25 @@ describe("laptop-sync-view", () => {
     expect(line).toContain("2");
     expect(syncReasonText("shortcut")).toBe(t("laptopSync.reason.shortcut"));
     expect(syncReasonText("nope")).toBe(t("laptopSync.reason.unknown"));
+    const failed = syncStatusText({
+      preview: false,
+      written: false,
+      failed_count: 1,
+      skipped_count: 2,
+      warning_code: "laptop_location",
+    });
+    expect(failed).toContain(t("laptopSync.notWritten", { failed: 1, skipped: 2 }));
+    expect(failed).toContain(t("error.laptop_location"));
+    expect(syncStatusText({
+      preview: false,
+      written: true,
+      failed_count: 0,
+      skipped_count: 1,
+    })).toBe(t("laptopSync.written", { failed: 0, skipped: 1 }));
+    expect(syncFileLine("a.mp3", "mismatch", true)).toBe(t("laptopSync.failed", {
+      file: "a.mp3",
+      reason: t("laptopSync.reason.mismatch"),
+    }));
   });
 });
 

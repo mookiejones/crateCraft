@@ -12618,6 +12618,7 @@ Error generating stack: ` + x.message + `
         "error.laptop_bad_shuttle": "That shuttle record could not be read. Nothing was written.",
         "error.laptop_not_one_way": "That shuttle is not a one-way backup. Nothing was written.",
         "error.laptop_library_copy": "The library copy could not be read. Nothing was replaced.",
+        "error.laptop_location": "Saved in the main library. The location database was not updated.",
         "error.laptop_undo_missing": "There is no backup-laptop snapshot to undo.",
         "error.action_invalid": "That action is not valid.",
         "error.laptop_overlap": "Those folders overlap. Nothing was written.",
@@ -13160,6 +13161,9 @@ Error generating stack: ` + x.message + `
         "laptopSync.reason.unsafe_name": "That file name is not safe to copy.",
         "laptopSync.reason.mismatch": "The copy did not match.",
         "laptopSync.reason.unknown": "That file was skipped.",
+        "laptopSync.written": "Copied. {failed} failed. {skipped} skipped.",
+        "laptopSync.notWritten": "Nothing was kept. {failed} failed. {skipped} skipped.",
+        "laptopSync.failed": "{file}: {reason}",
         "library.loading": "Loading the library",
         "library.readFailed": "Could not read the library ({status})",
         "library.unavailable": "Library unavailable",
@@ -15797,6 +15801,7 @@ Error generating stack: ` + x.message + `
         "error.laptop_bad_shuttle": "No se pudo leer el registro de esa copia. No se escribió nada.",
         "error.laptop_not_one_way": "Esa copia no es un respaldo de un solo sentido. No se escribió nada.",
         "error.laptop_library_copy": "No se pudo leer la copia de la biblioteca. No se reemplazó nada.",
+        "error.laptop_location": "Se guardó en la biblioteca principal. La base de datos de ubicación no se actualizó.",
         "error.laptop_undo_missing": "No hay una instantánea de portátil de respaldo para deshacer.",
         "error.action_invalid": "Esa acción no es válida.",
         "error.laptop_overlap": "Esas carpetas se solapan. No se escribió nada.",
@@ -16339,6 +16344,9 @@ Error generating stack: ` + x.message + `
         "laptopSync.reason.unsafe_name": "Ese nombre de archivo no es seguro para copiar.",
         "laptopSync.reason.mismatch": "La copia no coincidió.",
         "laptopSync.reason.unknown": "Ese archivo se omitió.",
+        "laptopSync.written": "Copiado. {failed} fallidos. {skipped} omitidos.",
+        "laptopSync.notWritten": "No se conservó nada. {failed} fallidos. {skipped} omitidos.",
+        "laptopSync.failed": "{file}: {reason}",
         "library.loading": "Cargando la biblioteca",
         "library.readFailed": "No se pudo leer la biblioteca ({status})",
         "library.unavailable": "Biblioteca no disponible",
@@ -97064,6 +97072,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function syncStatusText(report) {
     if (!report) return "";
+    if (report.preview === !1) {
+      let line3 = t(report.written ? "laptopSync.written" : "laptopSync.notWritten", {
+        failed: Number(report.failed_count) || 0,
+        skipped: Number(report.skipped_count) || 0
+      }), warning = syncWarningText(report);
+      return warning ? `${line3} ${warning}` : line3;
+    }
     let line2 = t("laptopSync.status", {
       new: Number(report.new_count) || 0,
       changed: Number(report.changed_count) || 0,
@@ -97073,6 +97088,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       mac: Number(report.mac_free_bytes) || 0
     });
     return report.drive_ok === !1 || report.mac_ok === !1 ? `${line2} ${t("laptopSync.noSpace")}` : line2;
+  }
+  function syncWarningText(report) {
+    let code = report?.warning_code;
+    if (!code) return "";
+    let key = `error.${code}`;
+    return hasKey(key) ? t(key) : "";
+  }
+  function syncFileLine(file, reason, failed) {
+    return t(failed ? "laptopSync.failed" : "laptopSync.skipped", {
+      file,
+      reason: syncReasonText(reason)
+    });
   }
   function syncReasonText(reason) {
     let key = `laptopSync.reason.${reason}`;
@@ -97143,10 +97170,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         token7 === tokenRef.current && setBusy2(!1);
       }
     }
-    let skipped = (report?.skipped ?? []).slice(0, 8).map((row) => t("laptopSync.skipped", {
-      file: row.file || row.rel || "",
-      reason: syncReasonText(String(row.reason || "unknown"))
-    }));
+    let skipped = (report?.skipped ?? []).slice(0, 8).map((row) => syncFileLine(
+      row.file || row.rel || "",
+      String(row.reason || "unknown"),
+      !1
+    )), failed = (report?.preview === !1 ? report.failed ?? [] : []).slice(0, 8).map((row) => syncFileLine(
+      row.file || row.rel || "",
+      String(row.reason || "unknown"),
+      !0
+    ));
     return /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("section", { id: "laptop-sync", className: "operations", "aria-labelledby": "laptop-sync-heading", children: [
       /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("h2", { id: "laptop-sync-heading", className: "operations-heading", children: t("laptopSync.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { className: "notice", children: t("laptopSync.intro") }),
@@ -97274,7 +97306,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         )
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { id: "laptop-sync-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || syncStatusText(report) }),
-      skipped.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("ul", { children: skipped.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("li", { children: line2 }, line2)) }) : null
+      failed.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("ul", { id: "laptop-sync-failed", children: failed.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("li", { children: line2 }, line2)) }) : null,
+      skipped.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("ul", { id: "laptop-sync-skipped", children: skipped.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("li", { children: line2 }, line2)) }) : null
     ] });
   }
   var import_react64, import_jsx_runtime281, BUTTON_SX11, init_LaptopSyncPanel = __esm({
