@@ -19,6 +19,7 @@
 [Organizing files](Organizing-Files)
 [Related tracks](Related-Tracks)
 [Re-analyze](Re-analyze)
+[Spreadsheet tags](Spreadsheet-Tags)
 [Audio changed](Audio-Changed)
 [Gain changed](Gain-Changed)
 [Broken smart crates](Broken-Smart-Crates)
