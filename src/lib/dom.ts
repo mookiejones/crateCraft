@@ -177,6 +177,18 @@ export interface ElementIds {
   "players-status": HTMLParagraphElement;
   "players-report": HTMLDivElement;
   "players-refresh": HTMLButtonElement;
+  "prep-panel": HTMLElement;
+  "prep-scope": HTMLParagraphElement;
+  "prep-drive": HTMLSelectElement;
+  "prep-role": HTMLSelectElement;
+  "prep-remember": HTMLButtonElement;
+  "prep-source": HTMLSelectElement;
+  "prep-dest": HTMLSelectElement;
+  "prep-sync": HTMLButtonElement;
+  "prep-go": HTMLButtonElement;
+  "prep-note": HTMLParagraphElement;
+  "prep-status": HTMLParagraphElement;
+  "prep-report": HTMLDivElement;
   "stats-panel": HTMLElement;
   "stats-scope": HTMLParagraphElement;
   "stats-period": HTMLSelectElement;

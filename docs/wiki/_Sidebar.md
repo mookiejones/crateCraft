@@ -29,6 +29,7 @@
 [Cloud-only](Cloud-Only)
 [Stick check](Stick-Check)
 [Won't play](Wont-Play)
+[Prep for gig](Prep-for-Gig)
 
 **The app**
 

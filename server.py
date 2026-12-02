@@ -36,6 +36,7 @@ import crate_compare
 import crate_trees
 import folder_sync
 import drive_check
+import drive_roles
 import file_scan
 import error_codes
 import energy_level
@@ -2018,6 +2019,9 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/settings":
                 self.send_json(telemetry.public_settings())
                 return
+            if parsed.path == "/api/drive-roles":
+                self.send_json(drive_roles.listing())
+                return
             if parsed.path == "/api/write-queue":
                 self.send_json(write_queue.listing())
                 return
@@ -2518,6 +2522,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/settings":
             self._post_settings(payload)
+            return
+        if parsed.path == "/api/drive-roles":
+            try:
+                self.send_json(drive_roles.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
             return
         if parsed.path == "/api/library-health":
             try:
