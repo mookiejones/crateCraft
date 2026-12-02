@@ -63,6 +63,7 @@ nav:
       - Install: guide/install.md
       - Safety and backups: guide/safety.md
       - Backup Mac: guide/backup-mac.md
+      - Backup laptop: guide/backup-laptop.md
       - Is my library safe?: is-my-library-safe.md
       - Panic: panic.md
   - Your library:
