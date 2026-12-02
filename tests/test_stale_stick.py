@@ -235,10 +235,38 @@ class StaleStickTests(unittest.TestCase):
         self.assertFalse((Path(self._config.name) / "stick-checks.json").exists())
         self.assertEqual(_listing(self.stick), [])
         library.MASTER = str(self.fixture.db)
-        for drive in ("", "Music", "/Volumes/cratecraft-stale-missing"):
+        for drive in (
+            "",
+            "Music",
+            "stick\x00",
+            "\x00",
+            "/Volumes/cratecraft-stale-missing",
+        ):
             with self.assertRaises(library.LibraryError) as refused:
                 stale_stick.check(drive, "Serato Library", filesystem="apfs")
             self.assertEqual(refused.exception.status, 400)
+            if drive:
+                self.assertEqual(
+                    refused.exception.message, "That drive is not connected."
+                )
+
+    def test_symlink_on_the_stick_is_not_the_file(self) -> None:
+        outside = Path(self._config.name) / "outside.mp3"
+        outside.write_text("no", encoding="utf-8")
+        (self.stick / "same-a.mp3").symlink_to(outside)
+        export = self.stick / "PIONEER" / "rekordbox" / "export.pdb"
+        export.parent.mkdir(parents=True)
+        real = Path(self._config.name) / "real.pdb"
+        real.write_bytes(b"pdb")
+        export.symlink_to(real)
+        _touch(self.audio / "same-a.mp3", 10)
+        _set_track(self.fixture.db, 1, str(self.audio / "same-a.mp3"), "same-a.mp3", 10)
+        _add_crate(self.fixture.db, 10, "Friday", (1,), via="container_id")
+        result = stale_stick.check(str(self.stick), "Serato Library", filesystem="apfs")
+        self.assertEqual(result["coverage"]["export_pdb"], "not_checked")
+        self.assertFalse(result["passed"]["export_pdb"])
+        self.assertEqual(result["missing_count"], 1)
+        self.assertEqual(result["crates"][0]["missing"][0]["code"], loss_codes.NOT_ON_STICK)
         with self.assertRaises(library.LibraryError) as space:
             stale_stick.check(str(self.stick), "Not a space", filesystem="apfs")
         self.assertEqual(space.exception.status, 400)

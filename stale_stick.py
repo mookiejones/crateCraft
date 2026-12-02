@@ -61,7 +61,7 @@ def check(drive: str, space: str, *, filesystem: str | None = None) -> dict[str,
         raise library.LibraryError("That space is not available here.")
     names = _stick_names(root)
     export_mtime = _export_mtime(root)
-    fs = filesystem if filesystem is not None else drive_check.detect_filesystem(root)
+    fs = filesystem if filesystem is not None else drive_check.detect_filesystem(Path(root))
     crates = _crates(space, names, export_mtime, fs)
     coverage, passed = _coverage(root)
     missing_count = sum(len(crate["missing"]) for crate in crates)
@@ -86,14 +86,15 @@ def check(drive: str, space: str, *, filesystem: str | None = None) -> dict[str,
     }
 
 
-def _drive_root(drive: str) -> Path:
+def _drive_root(drive: str) -> str:
     """Return the stick directory, or refuse a path that is not a drive.
 
     Args:
         drive: Caller-supplied path.
 
     Returns:
-        The directory.
+        The normalized directory. ``..`` is collapsed before the prefix
+        check, and the result must stay on one filesystem root.
 
     Raises:
         library.LibraryError: The path is blank, relative, or not a directory.
@@ -101,23 +102,83 @@ def _drive_root(drive: str) -> Path:
     text = drive.strip()
     if not text:
         raise library.LibraryError("Choose a stick to compare.")
-    path = Path(text)
-    if not path.is_absolute():
+    if "\x00" in text or not os.path.isabs(text):
+        raise library.LibraryError("That drive is not connected.")
+    normalized = _anchored(text)
+    if normalized is None:
+        raise library.LibraryError("That drive is not connected.")
+    # realpath collapses ".." before the prefix check.
+    if not normalized.startswith(_filesystem_prefix(normalized)):
         raise library.LibraryError("That drive is not connected.")
     try:
-        present = path.is_dir()
+        present = os.path.isdir(normalized)
     except OSError as exc:
         raise library.LibraryError("That drive is not connected.") from exc
     if not present:
         raise library.LibraryError("That drive is not connected.")
-    return path
+    return normalized
 
 
-def _stick_names(root: Path) -> set[str]:
+def _anchored(path: str) -> str | None:
+    """Normalize one path and keep it only under a filesystem root.
+
+    Args:
+        path: Absolute path. A null byte is already refused.
+
+    Returns:
+        The normalized path, or None when it cannot be used. ``realpath``
+        collapses ``..`` before the prefix check.
+    """
+    try:
+        normalized = os.path.normpath(os.path.realpath(path))
+    except (OSError, ValueError):
+        return None
+    prefix = _filesystem_prefix(normalized)
+    if not prefix or not normalized.startswith(prefix):
+        return None
+    return normalized
+
+
+def _filesystem_prefix(path: str) -> str:
+    """Return the filesystem root a normalized path must stay under.
+
+    Args:
+        path: A normalized absolute path.
+
+    Returns:
+        ``/`` on Unix, or the drive prefix on Windows.
+    """
+    if os.name == "nt":
+        return os.path.splitdrive(path)[0] + "\\"
+    return os.path.abspath(os.sep)
+
+
+def _under(root: str, candidate: str) -> str | None:
+    """Return ``candidate`` when it stays inside ``root``.
+
+    Args:
+        root: Normalized stick directory.
+        candidate: A path found under that directory.
+
+    Returns:
+        The normalized candidate, or None when it leaves the stick.
+        ``normpath`` collapses ``..`` before the prefix check. The
+        separator stops a sibling whose name only starts with the root.
+    """
+    try:
+        full = os.path.normpath(candidate)
+    except (OSError, ValueError):
+        return None
+    if full == root or full.startswith(root + os.sep):
+        return full
+    return None
+
+
+def _stick_names(root: str) -> set[str]:
     """Return the case-folded file names on the stick.
 
     Args:
-        root: Stick directory.
+        root: Normalized stick directory.
 
     Returns:
         File names only. Directory names are not tracks. Symlinks are not
@@ -126,22 +187,25 @@ def _stick_names(root: Path) -> set[str]:
     Raises:
         library.LibraryError: The stick root itself cannot be listed.
     """
+    base = _anchored(root)
+    if base is None or not base.startswith(_filesystem_prefix(base)):
+        raise library.LibraryError("That stick could not be read.")
     try:
-        next(root.iterdir(), None)
+        os.listdir(base)
     except OSError as exc:
         raise library.LibraryError("That stick could not be read.") from exc
     found: set[str] = set()
-    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+    for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
         kept: list[str] = []
         for dirname in dirnames:
-            child = Path(dirpath) / dirname
-            if child.is_symlink():
+            child = _under(base, os.path.join(dirpath, dirname))
+            if child is None or not child.startswith(base + os.sep) or os.path.islink(child):
                 continue
             kept.append(dirname)
         dirnames[:] = kept
         for filename in filenames:
-            file = Path(dirpath) / filename
-            if file.is_symlink():
+            file = _under(base, os.path.join(dirpath, filename))
+            if file is None or not file.startswith(base + os.sep) or os.path.islink(file):
                 continue
             found.add(filename.casefold())
     return found
@@ -405,11 +469,11 @@ def _track_label(asset: dict[str, object], file_name: str) -> str:
     return title or file_name
 
 
-def _coverage(root: Path) -> tuple[dict[str, str], dict[str, bool]]:
+def _coverage(root: str) -> tuple[dict[str, str], dict[str, bool]]:
     """Look for export.pdb, OneLibrary, and ``_Serato_``.
 
     Args:
-        root: Stick directory.
+        root: Normalized stick directory.
 
     Returns:
         Coverage words and a passed map. Absent is ``not_checked`` and
@@ -421,9 +485,9 @@ def _coverage(root: Path) -> tuple[dict[str, str], dict[str, bool]]:
     library_item = _file_item(root, ("PIONEER", "rekordbox", "exportLibrary.db"))
     if library_item[0] == _NOT_CHECKED:
         folder = _child(root, ("OneLibrary",))
-        if folder is not None and folder.is_dir() and not folder.is_symlink():
-            library_item = _dir_item(folder)
-    serato = _dir_item(_child(root, ("_Serato_",)))
+        if folder is not None and _under(root, folder) is not None:
+            library_item = _dir_item(root, folder)
+    serato = _dir_item(root, _child(root, ("_Serato_",)))
     items = {
         "export_pdb": export,
         "onelibrary": library_item,
@@ -437,11 +501,11 @@ def _coverage(root: Path) -> tuple[dict[str, str], dict[str, bool]]:
     return coverage, passed
 
 
-def _file_item(root: Path, parts: tuple[str, ...]) -> tuple[str, bool]:
+def _file_item(root: str, parts: tuple[str, ...]) -> tuple[str, bool]:
     """Classify one file artifact.
 
     Args:
-        root: Stick directory.
+        root: Normalized stick directory.
         parts: Case-insensitive path under the stick.
 
     Returns:
@@ -449,21 +513,22 @@ def _file_item(root: Path, parts: tuple[str, ...]) -> tuple[str, bool]:
         ``checked`` and not passed when it cannot be read.
         ``checked`` and passed when a byte can be read.
     """
-    found = _child(root, parts)
-    if found is None or not found.is_file() or found.is_symlink():
+    found = _kept(root, _child(root, parts))
+    if found is None or os.path.islink(found) or not os.path.isfile(found):
         return _NOT_CHECKED, False
     try:
-        with found.open("rb") as handle:
+        with open(found, "rb") as handle:
             handle.read(1)
     except OSError:
         return _CHECKED, False
     return _CHECKED, True
 
 
-def _dir_item(found: Path | None) -> tuple[str, bool]:
+def _dir_item(root: str, found: str | None) -> tuple[str, bool]:
     """Classify one directory artifact.
 
     Args:
+        root: Normalized stick directory.
         found: Directory, or None when the lookup missed.
 
     Returns:
@@ -471,43 +536,71 @@ def _dir_item(found: Path | None) -> tuple[str, bool]:
         ``checked`` and not passed when it cannot be listed.
         ``checked`` and passed when it can be listed.
     """
-    if found is None or not found.is_dir() or found.is_symlink():
+    found = _kept(root, found)
+    if found is None or os.path.islink(found) or not os.path.isdir(found):
         return _NOT_CHECKED, False
     try:
-        next(found.iterdir(), None)
+        os.listdir(found)
     except OSError:
         return _CHECKED, False
     return _CHECKED, True
 
 
-def _child(root: Path, parts: tuple[str, ...]) -> Path | None:
+def _kept(root: str, found: str | None) -> str | None:
+    """Return ``found`` when it is still inside the stick.
+
+    Args:
+        root: Normalized stick directory.
+        found: A path from a child lookup.
+
+    Returns:
+        The path, or None when it is missing or leaves the stick.
+        ``normpath`` collapses ``..`` before the prefix check.
+    """
+    if found is None:
+        return None
+    full = _under(root, found)
+    if full is None or not (full == root or full.startswith(root + os.sep)):
+        return None
+    return full
+
+
+def _child(root: str, parts: tuple[str, ...]) -> str | None:
     """Find a case-insensitive path under the stick.
 
     Args:
-        root: Stick directory.
-        parts: Path components.
+        root: Normalized stick directory.
+        parts: Path components. Each part is one name, not a user path.
 
     Returns:
         The match, or None when a component is missing or cannot be listed.
     """
-    current = root
+    current = _anchored(root)
+    if current is None or not current.startswith(_filesystem_prefix(current)):
+        return None
     for part in parts:
+        if not part or part in {".", ".."} or "/" in part or "\\" in part or "\x00" in part:
+            return None
         try:
-            children = list(current.iterdir())
+            names = os.listdir(current)
         except OSError:
             return None
-        match = next((child for child in children if child.name.casefold() == part.casefold()), None)
-        if match is None or match.is_symlink():
+        match = next((name for name in names if name.casefold() == part.casefold()), None)
+        if match is None:
             return None
-        current = match
+        found = os.path.normpath(os.path.join(current, match))
+        # normpath collapses ".." before the prefix check.
+        if not found.startswith(current + os.sep) or os.path.islink(found):
+            return None
+        current = found
     return current
 
 
-def _export_mtime(root: Path) -> float | None:
+def _export_mtime(root: str) -> float | None:
     """Return the newest mtime among the export artifacts.
 
     Args:
-        root: Stick directory.
+        root: Normalized stick directory.
 
     Returns:
         Seconds, or None when none of the artifacts exist. Candidates are
@@ -521,11 +614,11 @@ def _export_mtime(root: Path) -> float | None:
         ("_Serato_",),
         ("_Serato_", "database V2"),
     ):
-        found = _child(root, parts)
-        if found is None:
+        found = _kept(root, _child(root, parts))
+        if found is None or os.path.islink(found):
             continue
         try:
-            times.append(found.stat().st_mtime)
+            times.append(os.stat(found).st_mtime)
         except OSError:
             continue
     if not times:
