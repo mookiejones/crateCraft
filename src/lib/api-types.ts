@@ -1279,6 +1279,36 @@ export interface StickBackupRow {
   dest?: string;
 }
 
+export interface StickMasterTrack {
+  id?: number | null;
+  name?: string;
+  artist?: string;
+  file?: string;
+  rel?: string;
+  cues?: number;
+  grid?: number;
+  cached?: boolean;
+  crate?: string;
+}
+
+/** GET and POST /api/stick-masters. Masters are not rewritten. */
+export interface StickMastersReport {
+  stick?: string;
+  format?: string;
+  preview?: boolean;
+  written?: boolean;
+  masters_unchanged?: boolean;
+  fingerprint?: string;
+  count?: number;
+  tracks?: StickMasterTrack[];
+  skip_count?: number;
+  snapshot_id?: string;
+  library_snapshot_id?: string;
+  crate?: string;
+  error?: string;
+  code?: string;
+}
+
 export interface StickBackupReport {
   source?: string;
   dest?: string;

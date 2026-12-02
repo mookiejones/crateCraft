@@ -77,6 +77,7 @@ nav:
       - Ready: guide/gig-check.md
       - Cloud-only: guide/cloud-only.md
       - Stick check: guide/stick-check.md
+      - Lossless masters: guide/lossless-masters.md
       - Tempo drift: guide/tempo-drift.md
       - BPM check: guide/bpm-check.md
       - Won't play: guide/wont-play.md

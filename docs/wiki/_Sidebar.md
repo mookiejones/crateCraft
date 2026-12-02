@@ -28,6 +28,7 @@
 [BPM check](BPM-Check)
 [Cloud-only](Cloud-Only)
 [Stick check](Stick-Check)
+[Lossless masters](Lossless-Masters)
 [Won't play](Wont-Play)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)

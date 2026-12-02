@@ -79,6 +79,7 @@ import cue_edit
 import stick_backup
 import stick_cues
 import stick_health
+import stick_masters
 import stale_stick
 import suspicious_cues
 import tag_cleanup
@@ -2135,6 +2136,14 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self.send_json(stick_backup.preview(source, dest))
                 return
+            if parsed.path == "/api/stick-masters":
+                stick = query_text(query, "stick", "") or ""
+                fmt = query_text(query, "format", "wav") or "wav"
+                space = require_space(query_text(query, "space"))
+                crate_id = crate_query(query_text(query, "crate", "all") or "all")
+                masters = stick_masters.library_masters(space, crate_id)
+                self.send_json(stick_masters.preview(Path(stick), masters, fmt))
+                return
             if parsed.path == "/api/history-rescue":
                 source = query_text(query, "source", "") or ""
                 if source.strip():
@@ -2631,6 +2640,7 @@ class Handler(BaseHTTPRequestHandler):
                     mirroring = parsed.path == "/api/music-mirror"
                     staging = parsed.path == "/api/lan-stage"
                     sticking_backup = parsed.path == "/api/stick-backup"
+                    mastering = parsed.path == "/api/stick-masters"
                     rescuing = parsed.path == "/api/history-rescue"
                     versioning = parsed.path == "/api/version-family"
                     preview = (
@@ -2773,6 +2783,7 @@ class Handler(BaseHTTPRequestHandler):
                                 or payload.get("confirm") is not True
                             )
                         )
+                        or mastering
                         or (
                             rescuing
                             and (
@@ -2983,6 +2994,8 @@ class Handler(BaseHTTPRequestHandler):
                             telemetry.capture(telemetry.EVENT_CRATE_CREATED)
                     elif sticking_backup:
                         result = stick_backup.action(dict(payload))
+                    elif mastering:
+                        result = stick_masters.action(dict(payload))
                     elif rescuing:
                         request = dict(payload)
                         if "space" in request or request.get("action") == "crates":
