@@ -31,6 +31,7 @@
 [Won't play](Wont-Play)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
+[Gig checklist](Gig-Checklist)
 
 **The app**
 

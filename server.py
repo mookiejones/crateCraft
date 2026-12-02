@@ -43,6 +43,7 @@ import energy_level
 import files
 import folder_access
 import genre_families
+import gig_checklist
 import gig_check
 import help_report
 import history_stats
@@ -2017,6 +2018,14 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/stick-health":
                 self._get_stick_health(query)
                 return
+            if parsed.path == "/api/gig-checklist":
+                self.send_json(
+                    gig_checklist.report(
+                        query_text(query, "stick", "") or "",
+                        query_text(query, "second", "") or "",
+                    )
+                )
+                return
             if parsed.path == "/api/settings":
                 self.send_json(telemetry.public_settings())
                 return
@@ -2535,6 +2544,12 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/drive-roles":
             try:
                 self.send_json(drive_roles.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/gig-checklist":
+            try:
+                self.send_json(gig_checklist.update(payload))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return

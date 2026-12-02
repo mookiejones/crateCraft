@@ -41,6 +41,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   players: "view.players",
   prep: "view.prep",
   stale: "view.stale",
+  checklist: "view.checklist",
 };
 
 /** Views whose crate list filters the report on the sheet. */
