@@ -20,7 +20,7 @@ When the beatgrid on a copy has moved, or the cue points do not match, the page 
 
 **Undo stick copies** puts that write back. It needs Serato DJ and rekordbox to be quit.
 
-MP3 and AAC files are left out. They are not turned into WAV.
+MP3 and AAC files are left out. They are not turned into WAV. A file this copy cannot read, such as a 24-bit AIFF when WAV is chosen, is named and left out. Write does not leave an empty folder for it. Choosing AIFF copies that AIFF as it is.
 
 **Won't play** still only reads headers. It does not build these copies.
 

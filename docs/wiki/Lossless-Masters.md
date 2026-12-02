@@ -11,4 +11,4 @@ flowchart LR
   check --> stick["Publish on the stick"]
 ```
 
-An archive drive is refused and left as it was. Serato DJ and rekordbox must be quit. A beatgrid that moved, or cue points that do not match, puts the stick files back. **Won't play** stays a read-only scan.
+An archive drive is refused and left as it was. Serato DJ and rekordbox must be quit. A beatgrid that moved, cue points that do not match, or a copy that does not read back, puts the stick files back. A file this copy cannot read, such as a 24-bit AIFF when WAV is chosen, is named in Review and left out. **Won't play** stays a read-only scan.

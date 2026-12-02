@@ -600,6 +600,8 @@ def _classify(
     for master in masters:
         source = master.source
         reason = _skip_reason(source)
+        if reason is None and not _same_container(source, fmt):
+            reason = _transcode_reason(source)
         if reason is not None:
             skipped.append(_skip_row(master, reason))
             continue
@@ -628,6 +630,80 @@ def _classify(
             "source_hash": _hash_file(source),
         })
     return rows, skipped
+
+
+def _transcode_reason(source: Path) -> str | None:
+    """Return ``unsupported`` when this file cannot become a 16-bit copy.
+
+    WAV at 16 or 24 bits and AIFF at 16 bits are read from their sample
+    chunks. Anything else has to open in miniaudio. A same-container copy
+    does not call this: those bytes are copied as they are.
+
+    Args:
+        source: A lossless file that is not a shortcut.
+
+    Returns:
+        ``unsupported``, or None when a transcode can be written.
+    """
+    try:
+        magic, offset = _container_magic(source)
+        if magic.startswith(b"RIFF"):
+            return None if _wav_bits(source, offset) in {16, 24} else "unsupported"
+        if magic.startswith(b"FORM"):
+            return None if _aiff_bits(source) == 16 else "unsupported"
+        miniaudio.get_file_info(str(source))
+    except (OSError, ValueError, miniaudio.DecodeError):
+        return "unsupported"
+    return None
+
+
+def _container_magic(source: Path) -> tuple[bytes, int]:
+    """Return the audio magic and the byte offset after a leading ID3 tag."""
+    with source.open("rb") as handle:
+        magic = handle.read(12)
+    if not magic.startswith(b"ID3"):
+        return magic, 0
+    with source.open("rb") as handle:
+        header = handle.read(10)
+        offset = 10 + (tags._synchsafe(header[6:10]) if len(header) == 10 else 0)
+        handle.seek(offset)
+        return handle.read(12), offset
+
+
+def _wav_bits(path: Path, offset: int) -> int:
+    """Return the WAV sample width, or 0 when the fmt chunk is missing."""
+    with path.open("rb") as handle:
+        handle.seek(offset)
+        if handle.read(4) != b"RIFF":
+            return 0
+        handle.read(4)
+        if handle.read(4) != b"WAVE":
+            return 0
+        while True:
+            header = handle.read(8)
+            if len(header) < 8:
+                return 0
+            kind = header[:4]
+            size = int.from_bytes(header[4:8], "little")
+            if kind == b"fmt " and size >= 16:
+                body = handle.read(16)
+                return int.from_bytes(body[14:16], "little")
+            handle.seek(size + (size % 2), os.SEEK_CUR)
+
+
+def _aiff_bits(path: Path) -> int:
+    """Return the AIFF sample width, or 0 when COMM is missing."""
+    data = path.read_bytes()
+    if not data.startswith(b"FORM"):
+        return 0
+    pos = 12
+    while pos + 8 <= len(data):
+        kind = data[pos:pos + 4]
+        size = int.from_bytes(data[pos + 4:pos + 8], "big")
+        if kind == b"COMM" and size >= 8 and pos + 16 <= len(data):
+            return int.from_bytes(data[pos + 14:pos + 16], "big")
+        pos += 8 + size + (size % 2)
+    return 0
 
 
 def _skip_reason(source: Path) -> str | None:
@@ -806,16 +882,21 @@ def _stage_and_publish(journal: _Journal, root: Path, rows: Sequence[Mapping[str
             dest = _contained(root, Path(str(row["rel"])))
             os.replace(partial, dest)
             _fsync(dest)
+            # Record the file before the read-back. rollback only restores
+            # paths in published, so a mismatch after replace still puts
+            # the previous stick bytes back.
+            journal.published.append({"rel": str(row["rel"]), "hash": digest})
             if _hash_file(dest) != digest:
                 raise LibraryError(VERIFY, 409)
-            journal.published.append({"rel": str(row["rel"]), "hash": digest})
             _remember_cache(_source_for_hash(str(row["source_hash"]), row), fmt, dest)
+        crate_digest = _hash_file(crate_partial)
+        if crate_digest is None:
+            raise LibraryError(VERIFY, 409)
         os.replace(crate_partial, crate_dest)
         _fsync(crate_dest)
-        journal.published.append({
-            "rel": crate_rel.as_posix(),
-            "hash": _hash_file(crate_dest) or "",
-        })
+        journal.published.append({"rel": crate_rel.as_posix(), "hash": crate_digest})
+        if _hash_file(crate_dest) != crate_digest:
+            raise LibraryError(VERIFY, 409)
     finally:
         crate_partial.unlink(missing_ok=True)
 
@@ -921,15 +1002,7 @@ def _decode_pcm(source: Path) -> tuple[int, int, bytes]:
     tag does not hide the audio. FLAC goes through miniaudio at the
     file's own rate and channel count, without a resample.
     """
-    with source.open("rb") as handle:
-        magic = handle.read(12)
-    offset = 0
-    if magic.startswith(b"ID3"):
-        with source.open("rb") as handle:
-            header = handle.read(10)
-            offset = 10 + tags._synchsafe(header[6:10])
-            handle.seek(offset)
-            magic = handle.read(12)
+    magic, offset = _container_magic(source)
     if magic.startswith(b"RIFF"):
         return _wav_pcm(source, offset)
     if magic.startswith(b"FORM"):
@@ -1424,6 +1497,12 @@ class _Journal:
                 continue
             if dest.is_file() and not dest.is_symlink():
                 dest.unlink()
+        # Partials first. An empty folder check that runs while a .partial
+        # is still inside leaves Music/lossless behind.
+        for item in self.preimages:
+            rel = str(item["rel"])
+            partial = self.root / (rel + ".partial")
+            partial.unlink(missing_ok=True)
         for rel in sorted(self.created_dirs, key=lambda value: value.count("/"), reverse=True):
             folder = self.root / rel
             try:
@@ -1431,11 +1510,6 @@ class _Journal:
                     folder.rmdir()
             except OSError:
                 continue
-        # Partials left by a failed publish.
-        for item in self.preimages:
-            rel = str(item["rel"])
-            partial = self.root / (rel + ".partial")
-            partial.unlink(missing_ok=True)
 
     def mark_undone(self) -> None:
         self.published = []

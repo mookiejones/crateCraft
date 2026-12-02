@@ -15,6 +15,7 @@ import { activeCrateId } from "../lib/crates/crate-store";
 import { fetchStickMasters, postStickMasters } from "../lib/gig/stick-masters";
 import {
   stickMastersRow,
+  stickMastersSkip,
   stickMastersStatus,
   type StickMasterFormat,
 } from "../lib/gig/stick-masters-view";
@@ -105,6 +106,7 @@ export function StickMastersPanel() {
 
   const detail = error || stickMastersStatus(report);
   const tracks = report?.tracks ?? [];
+  const skipped = report?.skipped ?? [];
 
   return (
     <section id="stick-masters" className="operations" aria-labelledby="stick-masters-heading">
@@ -189,6 +191,13 @@ export function StickMastersPanel() {
         {tracks.map((track) => (
           <li key={`${track.rel ?? ""}-${track.id ?? track.file ?? ""}`}>
             {stickMastersRow(track.name || track.file || "", track.rel || "")}
+          </li>
+        ))}
+      </ul>
+      <ul id="stick-masters-skipped">
+        {skipped.map((row) => (
+          <li key={`${row.file ?? ""}-${row.reason ?? ""}`}>
+            {stickMastersSkip(row.file || row.name || "", row.reason || "", format)}
           </li>
         ))}
       </ul>

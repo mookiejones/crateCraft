@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import struct
 import tempfile
 import unittest
 import wave
@@ -37,6 +38,15 @@ def _wav(path: Path, frames: int = 64) -> None:
         handle.setsampwidth(2)
         handle.setframerate(44100)
         handle.writeframes(b"\x00\x00" * frames)
+
+
+def _aiff24(path: Path) -> None:
+    """Write a tiny 24-bit AIFF. The stick copy path cannot decode this."""
+    frames = 8
+    comm = struct.pack(">hIh", 1, frames, 24) + stick_masters._ieee80(44100)
+    ssnd = struct.pack(">II", 0, 0) + (b"\x00\x01\x02" * frames)
+    payload = b"AIFF" + stick_masters._aiff_chunk(b"COMM", comm) + stick_masters._aiff_chunk(b"SSND", ssnd)
+    path.write_bytes(b"FORM" + len(payload).to_bytes(4, "big") + payload)
 
 
 def _attach(path: Path, *, color: str | None, cues: bool) -> None:
@@ -250,6 +260,47 @@ class StickCopyTests(unittest.TestCase):
         self.assertFalse((stick / "Music").exists())
         self.assertEqual(source.read_bytes(), before)
 
+    def test_a_24_bit_aiff_is_left_out_of_a_wav_plan(self) -> None:
+        """Review names a file Write cannot make, and Write creates no folder.
+
+        A 24-bit AIFF cannot become a WAV. A 16-bit WAV in the same plan
+        is still written. Choosing AIFF copies the 24-bit file as it is.
+        """
+        stick, masters = self._world()
+        deep = masters / "wide.aiff"
+        _aiff24(deep)
+        plain = masters / "tone.wav"
+        _wav(plain)
+        before_deep = deep.read_bytes()
+        before_plain = plain.read_bytes()
+        wide = stick_masters.Master(deep, "Wide", "DJ", None, "Friday", 8)
+        tone = stick_masters.Master(plain, "Tone", "DJ", None, "Friday", 3)
+        plan = stick_masters.preview(stick, [tone, wide], "wav")
+        self.assertEqual(plan["count"], 1)
+        self.assertEqual(plan["skip_count"], 1)
+        self.assertEqual(plan["skipped"][0]["reason"], "unsupported")
+        self.assertEqual(plan["skipped"][0]["file"], "wide.aiff")
+        self.assertFalse((stick / "Music").exists())
+        only = stick_masters.preview(stick, [wide], "wav")
+        self.assertEqual(only["count"], 0)
+        self.assertEqual(only["skipped"][0]["reason"], "unsupported")
+        report = self._run(stick, [wide], "wav")
+        self.assertFalse(report["written"])
+        self.assertFalse((stick / "Music").exists())
+        self.assertEqual(list(stick.iterdir()), [stick / "keep.txt"])
+        written = self._run(stick, [tone, wide], "wav")
+        self.assertTrue(written["written"])
+        self.assertEqual(written["skip_count"], 1)
+        self.assertTrue((stick / "Music" / "lossless" / "tone-3.wav").is_file())
+        self.assertFalse(list(stick.rglob("*.aiff")))
+        self.assertEqual(deep.read_bytes(), before_deep)
+        self.assertEqual(plain.read_bytes(), before_plain)
+        copied = self._run(stick, [wide], "aiff")
+        self.assertTrue(copied["written"])
+        dest = stick / "Music" / "lossless" / "wide-8.aiff"
+        self.assertEqual(dest.read_bytes(), before_deep)
+        self.assertEqual(deep.read_bytes(), before_deep)
+
     def test_archive_serato_and_rekordbox_write_nothing(self) -> None:
         """Each gate runs before a stick file is created."""
         stick, masters = self._world("archive")
@@ -304,6 +355,44 @@ class StickCopyTests(unittest.TestCase):
         self.assertFalse((stick / "_Serato_").exists())
         self.assertFalse(list(stick.rglob("*.partial")))
         self.assertEqual(_hash(source), _hash(FIXTURE))
+
+    def test_a_bad_read_back_after_publish_restores_the_stick(self) -> None:
+        """A hash mismatch after the file is published puts the stick back.
+
+        The path is recorded before the check. A replaced file returns to
+        its previous bytes. A new file is removed, and so are the folders
+        this write created.
+        """
+        for existed in (True, False):
+            with self.subTest(existed=existed):
+                stick, masters = self._world()
+                source = masters / "tone.wav"
+                _wav(source)
+                before = source.read_bytes()
+                dest = stick / "Music" / "lossless" / "tone-9.wav"
+                if existed:
+                    dest.parent.mkdir(parents=True)
+                    dest.write_bytes(b"previous-copy")
+                master = stick_masters.Master(source, "Tone", "DJ", None, "Friday", 9)
+                real = stick_masters._hash_file
+
+                def fake(path: Path) -> str | None:
+                    if path.name == "tone-9.wav":
+                        return "0" * 64
+                    return real(path)
+
+                with mock.patch("stick_masters._hash_file", side_effect=fake):
+                    with self.assertRaises(library.LibraryError) as caught:
+                        self._run(stick, [master], "wav")
+                self.assertEqual(str(caught.exception), stick_masters.VERIFY)
+                self.assertEqual(source.read_bytes(), before)
+                self.assertFalse(list(stick.rglob("*.partial")))
+                if existed:
+                    self.assertEqual(dest.read_bytes(), b"previous-copy")
+                else:
+                    self.assertFalse(dest.exists())
+                    self.assertFalse((stick / "Music").exists())
+                    self.assertEqual(list(stick.iterdir()), [stick / "keep.txt"])
 
     def test_undo_restores_the_previous_stick_file(self) -> None:
         """Undo puts the preimage back and does not open the master for writing."""
@@ -369,6 +458,36 @@ class StickCopyTests(unittest.TestCase):
         self.assertEqual(str(caught.exception), stick_masters.CUES)
         self.assertFalse((stick / "Music" / "lossless").exists())
         del differ
+
+    def test_a_later_failure_removes_the_folders_it_created(self) -> None:
+        """A second file that fails does not leave Music/lossless behind.
+
+        The first copy is still a .partial when the second check fails.
+        Those partials are removed before the empty folders.
+        """
+        stick, masters = self._world()
+        first = masters / "a.wav"
+        second = masters / "b.wav"
+        _wav(first)
+        _wav(second)
+        rows = [
+            stick_masters.Master(first, "A", "DJ", None, "Friday", 1),
+            stick_masters.Master(second, "B", "DJ", None, "Friday", 2),
+        ]
+        real = stick_masters._verify_partial
+
+        def verify(source: Path, partial: Path, fmt: str, color: object) -> str | None:
+            if source.name == "b.wav":
+                return stick_masters.CUES
+            return real(source, partial, fmt, color)
+
+        with mock.patch("stick_masters._verify_partial", side_effect=verify):
+            with self.assertRaises(library.LibraryError) as caught:
+                self._run(stick, rows, "wav")
+        self.assertEqual(str(caught.exception), stick_masters.CUES)
+        self.assertFalse((stick / "Music").exists())
+        self.assertFalse(list(stick.rglob("*.partial")))
+        self.assertEqual(list(stick.iterdir()), [stick / "keep.txt"])
 
 
 class LibraryListTests(unittest.TestCase):

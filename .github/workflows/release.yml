@@ -33,11 +33,6 @@ jobs:
     name: build (${{ matrix.artifact }})
     if: github.event_name == 'pull_request'
     runs-on: ${{ matrix.runner }}
-    # The arm64 image uses macos-latest, the same runner as the CI macOS
-    # jobs. Wait for that group instead of sitting in the runner queue.
-    concurrency:
-      group: ${{ matrix.runner == 'macos-latest' && format('macos-hosted-{0}', github.ref) || format('release-{0}-{1}', github.ref, matrix.artifact) }}
-      cancel-in-progress: false
     timeout-minutes: 45
     permissions:
       contents: read

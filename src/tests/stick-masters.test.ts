@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { t } from "../lib/i18n";
-import { stickMastersRow, stickMastersStatus } from "../lib/gig/stick-masters-view";
+import { stickMastersRow, stickMastersSkip, stickMastersStatus } from "../lib/gig/stick-masters-view";
 import type { StickMastersReport } from "../lib/api-types";
 
 describe("stick masters labels", () => {
@@ -25,5 +25,14 @@ describe("stick masters labels", () => {
       t("stickMasters.status", { count: 2, skip: 1 }),
     );
     expect(stickMastersStatus({ count: 2, written: true })).toBe(t("stickMasters.wrote", { count: 2 }));
+  });
+
+  it("names a file the chosen format cannot copy", () => {
+    expect(stickMastersSkip("wide.aiff", "unsupported", "wav")).toBe(
+      t("stickMasters.skipUnsupported", { file: "wide.aiff", format: t("stickMasters.wav") }),
+    );
+    expect(stickMastersSkip("song.mp3", "not_lossless", "aiff")).toBe(
+      t("stickMasters.skipLossy", { file: "song.mp3", format: t("stickMasters.aiff") }),
+    );
   });
 });
