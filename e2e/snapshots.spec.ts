@@ -38,6 +38,12 @@ test("the snapshots list renders from context", async ({ page }) => {
   await expect(page.locator('#snapshots-list [data-action="prune"]')).toHaveText("Prune");
   await expect(page.locator("#snapshots-take")).toHaveAttribute("data-tooltip", /.+/);
   await expect(page.locator("#music-mirror-heading")).toHaveText("Music files");
+  await expect(page.locator("#laptop-sync-heading")).toHaveText("Backup laptop");
+  await expect(page.locator("#laptop-sync-preview-drive")).toBeDisabled();
+  await expect(page.locator("#laptop-sync-preview-drive")).toHaveAttribute("data-tooltip", /free space/);
+  await expect(page.locator("#laptop-sync-copy-drive")).toBeDisabled();
+  await page.locator("#laptop-sync").scrollIntoViewIfNeeded();
+  await page.locator("#laptop-sync").screenshot({ path: "e2e/output/backup-laptop.png" });
   await expect(page.locator("#lan-stage-heading")).toHaveText("Backup Mac");
   await expect(page.locator("#lan-stage-listen")).toHaveAttribute("data-tooltip", /staged copy/);
   await expect(page.locator("#lan-stage-preview")).toBeDisabled();

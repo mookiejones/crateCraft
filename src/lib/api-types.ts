@@ -1303,6 +1303,51 @@ export interface MusicMirrorReport {
   code?: string;
 }
 
+export interface LaptopSyncRow {
+  rel?: string;
+  file?: string;
+  reason?: string;
+  from?: string;
+  to?: string;
+  path?: string;
+}
+
+export interface LaptopSyncReport {
+  direction?: string;
+  drive?: string;
+  role?: string;
+  preview?: boolean;
+  written?: boolean;
+  auto_mirror?: boolean;
+  one_way?: boolean;
+  source_account?: string;
+  dest_account?: string;
+  new_count?: number;
+  changed_count?: number;
+  trash_count?: number;
+  kept_count?: number;
+  skipped_count?: number;
+  rewrite_count?: number;
+  failed_count?: number;
+  drive_free_bytes?: number;
+  mac_free_bytes?: number;
+  needed_bytes?: number;
+  drive_ok?: boolean;
+  mac_ok?: boolean;
+  verify?: boolean;
+  awake?: boolean;
+  fingerprint?: string;
+  snapshot_id?: string;
+  warning?: string;
+  warning_code?: string;
+  serato_running?: boolean;
+  rewrites?: LaptopSyncRow[];
+  skipped?: LaptopSyncRow[];
+  failed?: LaptopSyncRow[];
+  error?: string;
+  code?: string;
+}
+
 export interface StickBackupRow {
   file?: string;
   rel?: string;
