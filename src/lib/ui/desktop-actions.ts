@@ -48,6 +48,7 @@ const VIEWS: Record<string, string> = {
   "view-bitrate": "bitrate",
   "view-tags": "tags",
   "view-lost": "lost",
+  "view-sheet": "sheet",
   "view-energy": "energy",
   "view-reanalyze": "reanalyze",
   "view-audio": "audio",

@@ -23,6 +23,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   bitrate: "view.bitrate",
   tags: "view.tags",
   lost: "view.lost",
+  sheet: "view.sheet",
   energy: "view.energy",
   reanalyze: "view.reanalyze",
   audio: "view.audio",
@@ -52,6 +53,7 @@ export const CRATE_SCOPED_MODES: readonly ViewMode[] = [
   "bitrate",
   "energy",
   "reanalyze",
+  "sheet",
 ];
 
 /**

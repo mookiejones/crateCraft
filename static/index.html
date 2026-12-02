@@ -67,6 +67,7 @@
           <button type="button" id="bitrate-tab" data-view="bitrate" role="tab" hidden aria-controls="bitrate-panel" data-i18n="view.bitrate">Suspect quality</button>
           <button type="button" id="tags-tab" data-view="tags" role="tab" hidden aria-controls="tags-panel" data-i18n="view.tags">Tag spellings</button>
           <button type="button" id="lost-tab" data-view="lost" role="tab" hidden aria-controls="lost-panel" data-i18n="view.lost">Lost tags</button>
+          <button type="button" id="sheet-tab" data-view="sheet" role="tab" hidden aria-controls="sheet-panel" data-i18n="view.sheet">Spreadsheet tags</button>
           <button type="button" id="energy-tab" data-view="energy" role="tab" hidden aria-controls="energy-panel" data-i18n="view.energy">Energy</button>
           <button type="button" id="reanalyze-tab" data-view="reanalyze" role="tab" hidden aria-controls="reanalyze-panel" data-i18n="view.reanalyze">Re-analyze</button>
           <button type="button" id="audio-tab" data-view="audio" role="tab" hidden aria-controls="audio-panel" data-i18n="view.audio">Audio changed</button>
@@ -490,6 +491,23 @@
         <p id="lost-hint" class="gig-note" data-i18n="lost.intro">Fill a blank title or artist from the file. Writes the library, not the audio. Quit Serato first.</p>
         <p id="lost-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="lost-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="sheet-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="sheet-heading" aria-busy="false">
+        <h2 id="sheet-heading" class="visually-hidden" data-i18n="sheet.heading">Spreadsheet tags</h2>
+        <div class="browser-bar">
+          <p id="sheet-tags-scope" class="files-path" data-i18n="crates.allTracks">All tracks</p>
+          <button id="sheet-csv" type="button" data-i18n="sheet.exportCsv">Export CSV</button>
+          <button id="sheet-xlsx" type="button" data-i18n="sheet.exportXlsx">Export XLSX</button>
+          <label>
+            <span class="visually-hidden" data-i18n="sheet.importLabel">Import a spreadsheet</span>
+            <input id="sheet-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          </label>
+          <button id="sheet-apply" type="button" data-i18n="sheet.apply">Apply</button>
+        </div>
+        <p id="sheet-hint" class="gig-note" data-i18n="sheet.intro">Export this crate or the whole library. Import the sheet, accept each changed cell, then Apply. A file that changed since export is skipped. Writes the library, not the audio. Quit Serato first.</p>
+        <p id="sheet-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="sheet-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="energy-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="energy-heading" aria-busy="false">

@@ -50,6 +50,7 @@ describe("rail groups", () => {
       "bitrate",
       "tags",
       "lost",
+      "sheet",
       "energy",
       "reanalyze",
       "audio",

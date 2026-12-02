@@ -53,6 +53,7 @@ import broken_smart
 import live_update
 import streaming_swap
 import lost_tags
+import sheet_tags
 import library
 import library_health
 import history_rescue
@@ -2261,6 +2262,35 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 self.send_json(lost_tags.plan(Path(library.MASTER), space))
                 return
+            if parsed.path in {"/api/sheet-tags.csv", "/api/sheet-tags.xlsx"}:
+                space = require_space(query_text(query, "space"))
+                crate_id = crate_query(query_text(query, "crate", "all") or "all")
+                if parsed.path == "/api/sheet-tags.csv":
+                    body = sheet_tags.csv_bytes(space, crate_id)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/csv; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.send_header(
+                        "Content-Disposition", "attachment; filename=tag-export.csv"
+                    )
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                body = sheet_tags.xlsx_bytes(space, crate_id)
+                self.send_response(200)
+                self.send_header(
+                    "Content-Type",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header(
+                    "Content-Disposition", "attachment; filename=tag-export.xlsx"
+                )
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if parsed.path == "/api/broken-smart":
                 space = require_space(query_text(query, "space"))
                 self.send_json(broken_smart.scan(Path(library.MASTER), space))
@@ -2559,6 +2589,7 @@ class Handler(BaseHTTPRequestHandler):
                     clustering = parsed.path == "/api/tag-clusters"
                     families = parsed.path == "/api/genre-families"
                     losting = parsed.path == "/api/lost-tags"
+                    sheeting = parsed.path == "/api/sheet-tags"
                     breaking = parsed.path == "/api/broken-smart"
                     living = parsed.path == "/api/live-update"
                     energizing = parsed.path == "/api/energy"
@@ -2635,6 +2666,7 @@ class Handler(BaseHTTPRequestHandler):
                             and payload.get("confirm") is not True
                         )
                         or (losting and payload.get("action") == "preview")
+                        or (sheeting and payload.get("action") == "preview")
                         or (
                             breaking
                             and (
@@ -2821,6 +2853,10 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = lost_tags.action(request)
+                    elif sheeting:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = sheet_tags.action(request)
                     elif breaking:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
