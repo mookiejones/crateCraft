@@ -422,7 +422,9 @@ def _path(value: str) -> str:
         An absolute normalized path, or empty when it cannot be used.
         A trailing slash is dropped. Windows letter case is folded.
         The path is not opened and a link is not followed. It is only
-        compared with a path already saved beside settings.
+        compared with a path already saved beside settings. The stick
+        check also stores the spelling that was asked for, so a Windows
+        resolve does not hide a finished check.
     """
     text = value.strip()
     if not text or "\x00" in text or len(text) > PATH_LIMIT or not os.path.isabs(text):
