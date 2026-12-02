@@ -189,6 +189,11 @@ export interface ElementIds {
   "prep-note": HTMLParagraphElement;
   "prep-status": HTMLParagraphElement;
   "prep-report": HTMLDivElement;
+  "stale-panel": HTMLElement;
+  "stale-drive": HTMLInputElement;
+  "stale-run": HTMLButtonElement;
+  "stale-status": HTMLParagraphElement;
+  "stale-report": HTMLDivElement;
   "stats-panel": HTMLElement;
   "stats-scope": HTMLParagraphElement;
   "stats-period": HTMLSelectElement;

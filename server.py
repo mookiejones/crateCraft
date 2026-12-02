@@ -79,6 +79,7 @@ import cue_edit
 import stick_backup
 import stick_cues
 import stick_health
+import stale_stick
 import suspicious_cues
 import tag_cleanup
 import tempo_drift
@@ -2387,6 +2388,11 @@ class Handler(BaseHTTPRequestHandler):
                     raise library.LibraryError("That request is not valid.")
                 self.send_json(local_mirrors.preview(Path(library.MASTER), space, crate_id))
                 return
+            if parsed.path == "/api/stale-stick":
+                space = require_space(query_text(query, "space"))
+                drive = query_text(query, "drive", "") or ""
+                self.send_json(stale_stick.check(drive, space))
+                return
             if parsed.path == "/api/export.rekordbox.xml":
                 space = require_space(query_text(query, "space"))
                 raw_crate = query_text(query, "crate", "all") or "all"
@@ -2402,6 +2408,7 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 smart_crates: list[dict[str, object]] = []
                 flush = session_flush.read_now()
+                loss: list[str] = []
                 xml_text, report = rekordbox.export_rekordbox(
                     space,
                     crate_id,
@@ -2410,6 +2417,7 @@ class Handler(BaseHTTPRequestHandler):
                     key_notation=key_notation,
                     frozen=frozen,
                     summary=smart_crates,
+                    codes_out=loss,
                 )
                 if (query_text(query, "report", "") or "") == "1":
                     self.send_json(
@@ -2419,6 +2427,7 @@ class Handler(BaseHTTPRequestHandler):
                             "filename": "rekordbox.xml",
                             "smart_crates": smart_crates,
                             "session_flush": flush,
+                            "loss_codes": loss,
                         }
                     )
                     return

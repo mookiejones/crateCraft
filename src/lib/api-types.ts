@@ -292,6 +292,30 @@ export interface LibraryCopies {
   destinations: LibraryCopyDestination[];
 }
 
+/** GET /api/stale-stick. The saved file omits crates and passed. */
+export interface StaleStickMissing {
+  track?: string;
+  path?: string;
+  code?: string;
+}
+
+export interface StaleStickCrate {
+  name?: string;
+  missing?: StaleStickMissing[];
+}
+
+export interface StaleStickReport {
+  id?: string;
+  checked_at?: string;
+  stick?: string;
+  target?: string;
+  missing_count?: number;
+  coverage?: Record<string, string>;
+  passed?: Record<string, boolean>;
+  crates?: StaleStickCrate[];
+  error?: string;
+}
+
 export interface LibraryPayload {
   tracks: Track[];
   crates: Crate[];
@@ -674,6 +698,7 @@ export interface LogsPayload {
 export interface RekordboxReport {
   xml?: string;
   report?: string[];
+  loss_codes?: string[];
   error?: string;
 }
 

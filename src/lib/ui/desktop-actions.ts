@@ -65,6 +65,7 @@ const VIEWS: Record<string, string> = {
   "view-cloud": "cloud",
   "view-players": "players",
   "view-prep": "prep",
+  "view-stale": "stale",
 };
 
 /**

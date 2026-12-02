@@ -186,6 +186,7 @@ def build_menu(dispatch: Dispatch, language: str | None) -> list[object]:
                         item("view.octave", "view-octave"),
                         item("view.players", "view-players"),
                         item("view.prep", "view-prep"),
+                        item("view.stale", "view-stale"),
                     ],
                 ),
                 MenuSeparator(),
