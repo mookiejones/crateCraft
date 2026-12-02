@@ -41,7 +41,6 @@ import tags
 import volumes
 from library import LibraryError
 
-FORMATS = frozenset({"wav", "aiff"})
 ACTIONS = frozenset({"preview", "apply", "undo", "clear-cache"})
 DRIFT_SECONDS = 0.001
 ROW_CAP = 200
@@ -482,10 +481,16 @@ def _require_stick(stick: Path) -> Path:
             created.
     """
     text = str(stick).strip()
-    if not text or text == ".":
+    if not text or text == "." or "\x00" in text:
         raise LibraryError(CHOOSE_STICK, 400)
-    key = drive_roles.volume_key(text)
-    candidate = Path(text)
+    absolute = os.path.abspath(text)
+    key = drive_roles.volume_key(absolute)
+    root = os.path.abspath(key)
+    if not absolute.startswith(root):
+        raise LibraryError(drive_roles.NOT_A_DRIVE, 400)
+    if absolute != root and not absolute.startswith(root + os.sep):
+        raise LibraryError(drive_roles.NOT_A_DRIVE, 400)
+    candidate = Path(absolute)
     try:
         if candidate.is_symlink():
             raise LibraryError(STICK_SHORTCUT, 400)
@@ -500,15 +505,7 @@ def _require_stick(stick: Path) -> Path:
             raise LibraryError(SERATO_LINK, 400)
     except OSError as exc:
         raise LibraryError(SERATO_LINK, 400) from exc
-    resolved = candidate.resolve()
-    if drive_roles.volume_key(str(resolved)) != key and Path(key).resolve() != resolved:
-        # The saved key is the drive root. A folder inside that drive is
-        # still that drive. A resolved path that leaves the drive is not.
-        try:
-            resolved.relative_to(Path(key))
-        except ValueError:
-            raise LibraryError(drive_roles.NOT_A_DRIVE, 400) from None
-    return resolved
+    return candidate
 
 
 def _require_format(fmt: str) -> str:
@@ -518,15 +515,18 @@ def _require_format(fmt: str) -> str:
         fmt: Caller spelling.
 
     Returns:
-        The lowercase format.
+        The literal ``wav`` or ``aiff``. The caller's string is not used
+        as a path suffix.
 
     Raises:
         LibraryError: When the format is something else.
     """
     chosen = fmt.strip().lower()
-    if chosen not in FORMATS:
-        raise LibraryError(BAD_FORMAT, 400)
-    return chosen
+    if chosen == "wav":
+        return "wav"
+    if chosen == "aiff":
+        return "aiff"
+    raise LibraryError(BAD_FORMAT, 400)
 
 
 def _require_apps(serato_running: RunningFn | None, rekordbox_open: RunningFn | None) -> None:
@@ -682,15 +682,27 @@ def _crate_filename(name: str) -> str:
 
 
 def _contained(root: Path, rel: Path) -> Path:
-    """Join a relative path that cannot leave the stick."""
+    """Join a relative path that stays on the stick after normalization.
+
+    Args:
+        root: Stick root already checked by :func:`_require_stick`.
+        rel: Parts under that root. ``..`` is refused.
+
+    Returns:
+        The absolute file path.
+
+    Raises:
+        LibraryError: When the joined path would leave the stick.
+    """
     if rel.is_absolute() or any(part in {"", ".", ".."} for part in rel.parts):
         raise LibraryError(VERIFY, 400)
-    dest = root.joinpath(*rel.parts)
-    try:
-        dest.resolve().relative_to(root.resolve())
-    except (OSError, ValueError) as exc:
-        raise LibraryError(VERIFY, 400) from exc
-    return dest
+    base = os.path.abspath(str(root))
+    joined = os.path.abspath(os.path.join(base, *rel.parts))
+    if not joined.startswith(base):
+        raise LibraryError(VERIFY, 400)
+    if not joined.startswith(base + os.sep):
+        raise LibraryError(VERIFY, 400)
+    return Path(joined)
 
 
 def _fingerprint(root: Path, fmt: str, rows: Sequence[Mapping[str, object]]) -> str:
@@ -1273,9 +1285,32 @@ def _cache_key(source: Path, fmt: str) -> str:
     return hashlib.sha256(f"{digest}|{fmt}|v1".encode("utf-8")).hexdigest()
 
 
-def _cache_hit(source: Path, fmt: str) -> Path | None:
+def _cache_path(source: Path, fmt: str) -> Path | None:
+    """Return a cache file that stays inside the cache directory.
+
+    Args:
+        source: Master file. Only its hash is used in the name.
+        fmt: ``wav`` or ``aiff``.
+
+    Returns:
+        The cache path, or None when the name would leave the cache.
+    """
     key = _cache_key(source, fmt)
-    path = cache_dir() / f"{key}.{fmt}"
+    if fmt not in {"wav", "aiff"} or not key.isalnum():
+        return None
+    folder = os.path.abspath(str(cache_dir()))
+    joined = os.path.abspath(os.path.join(folder, f"{key}.{fmt}"))
+    if not joined.startswith(folder):
+        return None
+    if not joined.startswith(folder + os.sep):
+        return None
+    return Path(joined)
+
+
+def _cache_hit(source: Path, fmt: str) -> Path | None:
+    path = _cache_path(source, fmt)
+    if path is None:
+        return None
     try:
         if path.is_file() and not path.is_symlink():
             return path
@@ -1289,8 +1324,12 @@ def _remember_cache(source: Path, fmt: str, published: Path) -> None:
     try:
         folder = cache_dir()
         folder.mkdir(parents=True, exist_ok=True)
-        dest = folder / f"{_cache_key(source, fmt)}.{fmt}"
-        if dest.resolve() == source.resolve() or dest.resolve() == published.resolve():
+        dest = _cache_path(source, fmt)
+        if dest is None:
+            return
+        if os.path.abspath(dest) == os.path.abspath(source):
+            return
+        if os.path.abspath(dest) == os.path.abspath(published):
             return
         partial = dest.with_name(dest.name + ".partial")
         shutil.copyfile(published, partial)
