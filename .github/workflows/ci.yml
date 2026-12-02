@@ -64,6 +64,10 @@ jobs:
 
   frontend:
     name: frontend (${{ matrix.os }})
+    # Wait for the test matrix so the macOS jobs do not sit in the
+    # runner queue together. A queued macOS job was cancelled before it
+    # started while the other macOS job still held the runner.
+    needs: test
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
