@@ -242,6 +242,16 @@ export interface ElementIds {
   "lost-status": HTMLParagraphElement;
   "lost-report": HTMLDivElement;
   "lost-heading": HTMLHeadingElement;
+  "sheet-panel": HTMLElement;
+  "sheet-tags-scope": HTMLParagraphElement;
+  "sheet-hint": HTMLParagraphElement;
+  "sheet-csv": HTMLButtonElement;
+  "sheet-xlsx": HTMLButtonElement;
+  "sheet-file": HTMLInputElement;
+  "sheet-apply": HTMLButtonElement;
+  "sheet-status": HTMLParagraphElement;
+  "sheet-report": HTMLDivElement;
+  "sheet-heading": HTMLHeadingElement;
   "energy-panel": HTMLElement;
   "energy-scope": HTMLParagraphElement;
   "energy-hint": HTMLParagraphElement;

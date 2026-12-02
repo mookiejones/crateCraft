@@ -40,6 +40,7 @@ import { loadScan, showScanFailure } from "../health/scan";
 import { loadBitrate, showBitrateFailure } from "../health/bitrate";
 import { loadTags, showTagsFailure } from "../health/tags";
 import { loadLostTags, showLostTagsFailure } from "../health/lost-tags";
+import { loadSheetTags, showSheetTagsFailure } from "../health/sheet-tags";
 import { loadEnergy, showEnergyFailure } from "../health/energy";
 import { loadReanalyze, showReanalyzeFailure } from "../health/reanalyze";
 import { loadAudioChanged, showAudioChangedFailure } from "../health/audio-changed";
@@ -562,6 +563,7 @@ export function renderShell() {
   const bitrateMode = state.mode === "bitrate";
   const tagsMode = state.mode === "tags";
   const lostMode = state.mode === "lost";
+  const sheetMode = state.mode === "sheet";
   const energyMode = state.mode === "energy";
   const reanalyzeMode = state.mode === "reanalyze";
   const audioMode = state.mode === "audio";
@@ -570,7 +572,7 @@ export function renderShell() {
   const liveMode = state.mode === "live";
   const streamsMode = state.mode === "streams";
   const historyMode = state.mode === "history";
-  const showCrates = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode;
+  const showCrates = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
   el("crate-tools").hidden = !showCrates;
   el("crate-actions").hidden = !cratesMode;
   el("crate-list").hidden = !showCrates;
@@ -591,7 +593,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || prepMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || prepMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -613,6 +615,7 @@ export function renderShell() {
   el("bitrate-panel").hidden = !bitrateMode;
   el("tags-panel").hidden = !tagsMode;
   el("lost-panel").hidden = !lostMode;
+  el("sheet-panel").hidden = !sheetMode;
   el("energy-panel").hidden = !energyMode;
   el("reanalyze-panel").hidden = !reanalyzeMode;
   el("audio-panel").hidden = !audioMode;
@@ -681,6 +684,10 @@ export function renderShell() {
   }
   if (lostMode) {
     el("mode-note").textContent = t("mode.lost");
+    document.querySelector(".rules")?.remove();
+  }
+  if (sheetMode) {
+    el("mode-note").textContent = t("mode.sheet");
     document.querySelector(".rules")?.remove();
   }
   if (energyMode) {
@@ -836,6 +843,11 @@ export function renderList() {
     return;
   }
   if (state.mode === "energy") {
+    renderCrates();
+    paintDualChrome();
+    return;
+  }
+  if (state.mode === "sheet") {
     renderCrates();
     paintDualChrome();
     return;
@@ -2764,6 +2776,7 @@ export function setMode(mode: string) {
   if (mode === "bitrate") loadBitrate().catch(showBitrateFailure);
   if (mode === "tags") loadTags().catch(showTagsFailure);
   if (mode === "lost") loadLostTags().catch(showLostTagsFailure);
+  if (mode === "sheet") loadSheetTags().catch(showSheetTagsFailure);
   if (mode === "energy") loadEnergy().catch(showEnergyFailure);
   if (mode === "reanalyze") loadReanalyze().catch(showReanalyzeFailure);
   if (mode === "audio") loadAudioChanged().catch(showAudioChangedFailure);
@@ -2973,6 +2986,7 @@ export function wireLibrary(): void {
     if (state.mode === "bitrate") jobs.push(loadBitrate().catch(showBitrateFailure));
     if (state.mode === "tags") jobs.push(loadTags().catch(showTagsFailure));
     if (state.mode === "lost") jobs.push(loadLostTags().catch(showLostTagsFailure));
+    if (state.mode === "sheet") jobs.push(loadSheetTags().catch(showSheetTagsFailure));
     if (state.mode === "energy") jobs.push(loadEnergy().catch(showEnergyFailure));
     if (state.mode === "reanalyze") jobs.push(loadReanalyze().catch(showReanalyzeFailure));
     if (state.mode === "audio") jobs.push(loadAudioChanged().catch(showAudioChangedFailure));
@@ -3024,6 +3038,7 @@ export function wireLibrary(): void {
       if (state.mode === "bitrate") return loadBitrate().catch(showBitrateFailure);
       if (state.mode === "tags") return loadTags().catch(showTagsFailure);
       if (state.mode === "lost") return loadLostTags().catch(showLostTagsFailure);
+      if (state.mode === "sheet") return loadSheetTags().catch(showSheetTagsFailure);
       if (state.mode === "energy") return loadEnergy().catch(showEnergyFailure);
       if (state.mode === "reanalyze") return loadReanalyze().catch(showReanalyzeFailure);
       if (state.mode === "audio") return loadAudioChanged().catch(showAudioChangedFailure);

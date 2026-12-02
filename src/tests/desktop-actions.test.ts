@@ -83,6 +83,8 @@ describe("desktop menu actions", () => {
     expect(state.mode).toBe("tags");
     runDesktopAction("view-lost");
     expect(state.mode).toBe("lost");
+    runDesktopAction("view-sheet");
+    expect(state.mode).toBe("sheet");
     runDesktopAction("view-energy");
     expect(state.mode).toBe("energy");
     runDesktopAction("view-reanalyze");

@@ -20,6 +20,7 @@ import { repaintScan } from "../health/scan";
 import { repaintBitrate } from "../health/bitrate";
 import { repaintTags } from "../health/tags";
 import { repaintLostTags } from "../health/lost-tags";
+import { repaintSheetTags } from "../health/sheet-tags";
 import { repaintEnergy } from "../health/energy";
 import { repaintReanalyze } from "../health/reanalyze";
 import { repaintAudioChanged } from "../health/audio-changed";
@@ -67,6 +68,7 @@ export function repaintAll(): void {
   if (state.mode === "bitrate") repaintBitrate();
   if (state.mode === "tags") repaintTags();
   if (state.mode === "lost") repaintLostTags();
+  if (state.mode === "sheet") repaintSheetTags();
   if (state.mode === "energy") repaintEnergy();
   if (state.mode === "reanalyze") repaintReanalyze();
   if (state.mode === "audio") repaintAudioChanged();

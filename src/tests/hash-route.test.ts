@@ -86,6 +86,7 @@ describe("parseHash", () => {
       "bitrate",
       "tags",
       "lost",
+      "sheet",
       "energy",
       "reanalyze",
       "audio",
