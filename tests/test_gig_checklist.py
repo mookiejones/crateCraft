@@ -408,7 +408,7 @@ class ChecklistTests(unittest.TestCase):
         self.assertEqual(body["ready"], 0)
         self.assertEqual(_item(body, "export")["status"], "open")
 
-    def test_a_symlink_to_the_stick_matches_the_saved_path(self) -> None:
+    def test_a_saved_link_path_matches_that_spelling_and_is_not_followed(self) -> None:
         link = Path(self._config.name) / "link"
         try:
             link.symlink_to(self.stick, target_is_directory=True)
@@ -427,8 +427,10 @@ class ChecklistTests(unittest.TestCase):
                 ]
             },
         )
-        row = _item(gig_checklist.report(str(self.stick)), "export")
-        self.assertEqual(row["status"], "done")
+        same = _item(gig_checklist.report(str(link)), "export")
+        self.assertEqual(same["status"], "done")
+        other = _item(gig_checklist.report(str(self.stick)), "export")
+        self.assertEqual(other["status"], "open")
 
     def test_source_does_not_rerun_checks_or_call_the_network(self) -> None:
         text = Path(gig_checklist.__file__).read_text(encoding="utf-8")
@@ -442,6 +444,8 @@ class ChecklistTests(unittest.TestCase):
         self.assertNotIn("diskutil", text)
         self.assertNotIn("spectral", text)
         self.assertNotIn("numpy", text)
+        self.assertNotIn("realpath", text)
+        self.assertNotIn("lexists", text)
         for sentence in (gig_checklist.AUTO, gig_checklist.UNKNOWN, gig_checklist.NOTE, gig_checklist.SAVE):
             self.assertIn(sentence, error_codes.ERROR_CODES)
 

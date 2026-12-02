@@ -421,17 +421,17 @@ def _path(value: str) -> str:
     Returns:
         An absolute normalized path, or empty when it cannot be used.
         A trailing slash is dropped. Windows letter case is folded.
+        The path is not opened and a link is not followed. It is only
+        compared with a path already saved beside settings.
     """
     text = value.strip()
     if not text or "\x00" in text or len(text) > PATH_LIMIT or not os.path.isabs(text):
         return ""
     try:
         normalized = os.path.normpath(text)
-        if os.path.lexists(normalized):
-            normalized = os.path.realpath(normalized)
-        else:
-            normalized = os.path.normpath(os.path.abspath(normalized))
-    except (OSError, ValueError):
+    except (TypeError, ValueError):
+        return ""
+    if not os.path.isabs(normalized):
         return ""
     return os.path.normcase(normalized)
 
