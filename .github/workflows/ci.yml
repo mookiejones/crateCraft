@@ -15,6 +15,13 @@ concurrency:
 jobs:
   test:
     name: tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    # One hosted macOS runner. Share it with the macOS frontend job and the
+    # arm64 disk-image build. Other runners keep their own group so they
+    # still run together. cancel-in-progress is false so a waiting macOS
+    # job stays pending instead of being dropped from the runner queue.
+    concurrency:
+      group: ${{ matrix.os == 'macos-latest' && format('macos-hosted-{0}', github.ref) || format('tests-{0}-{1}-{2}', github.ref, matrix.os, matrix.python) }}
+      cancel-in-progress: false
     runs-on: ${{ matrix.os }}
     # A Windows run can take about 20 minutes. 40 still stops a hung suite.
     timeout-minutes: 40
@@ -68,6 +75,9 @@ jobs:
     # runner queue together. A queued macOS job was cancelled before it
     # started while the other macOS job still held the runner.
     needs: test
+    concurrency:
+      group: ${{ matrix.os == 'macos-latest' && format('macos-hosted-{0}', github.ref) || format('frontend-{0}-{1}', github.ref, matrix.os) }}
+      cancel-in-progress: false
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
