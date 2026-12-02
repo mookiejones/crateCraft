@@ -203,6 +203,36 @@ class StickCopyTests(unittest.TestCase):
         self.assertIsNone(stick_masters._read_facts(source).color)
         self.assertEqual(source.read_bytes(), before)
 
+    def test_a_symlink_stick_and_a_path_escape_are_refused(self) -> None:
+        """A shortcut stick and a path that leaves the stick are not written."""
+        stick, masters = self._world()
+        source = masters / "one-grid.flac"
+        shutil.copyfile(FIXTURE, source)
+        before = _hash(source)
+        link = masters.parent / "link-stick"
+        link.symlink_to(stick, target_is_directory=True)
+        real = volumes.volume_of
+
+        def volume_of(path: str) -> volumes.Volume | None:
+            text = str(path)
+            if text == str(link) or text.startswith(str(link) + os.sep):
+                return volumes.Volume("LINK", str(link), "posix")
+            if text == str(stick) or text.startswith(str(stick) + os.sep):
+                return volumes.Volume("GIG", str(stick), "posix")
+            return real(path)
+
+        with mock.patch("volumes.volume_of", side_effect=volume_of):
+            drive_roles.set_role(str(link), "gig", "GIG")
+            with self.assertRaises(library.LibraryError) as caught:
+                stick_masters.preview(link, [], "wav")
+        self.assertIn("shortcut", str(caught.exception).lower())
+        self.assertEqual(list(stick.iterdir()), [stick / "keep.txt"])
+        self.assertEqual(_hash(source), before)
+        with self.assertRaises(library.LibraryError):
+            stick_masters._contained(stick, Path("..") / "outside.wav")
+        outside = stick.parent / "outside.wav"
+        self.assertFalse(outside.exists())
+
     def test_mp3_is_not_transcoded(self) -> None:
         """A lossy file is listed and left alone."""
         stick, masters = self._world()
