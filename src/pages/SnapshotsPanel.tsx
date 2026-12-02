@@ -23,6 +23,7 @@ import { snapshotColumns } from "../lib/snapshots/snapshot-columns";
 import { ensureGridDom } from "../lib/ui/grid-dom-stubs";
 import { tips } from "../lib/ui/tooltip-strings";
 import { LanStagePanel } from "../components/LanStagePanel";
+import { LaptopSyncPanel } from "../components/LaptopSyncPanel";
 import { MusicMirrorPanel } from "../components/MusicMirrorPanel";
 import { TrashHeldList } from "../components/TrashHeldList";
 import { GigLockPanel } from "../components/GigLockPanel";
@@ -212,6 +213,7 @@ export function SnapshotsPanel() {
       </div>
       <TrashHeldList />
       <MusicMirrorPanel />
+      <LaptopSyncPanel />
       <LanStagePanel />
       <GigLockPanel />
       <BatchPanel />
