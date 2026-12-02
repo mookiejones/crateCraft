@@ -27,6 +27,7 @@ import batch_run
 import crate_trees
 import folder_sync
 import version_family
+import played_tonight
 import legacy_library
 import lan_stage
 import music_mirror
@@ -61,6 +62,9 @@ ERROR_CODES: dict[str, str] = {
     "The request body is not an object.": "body_not_object",
     "That upload is too large.": "upload_too_large",
     version_family.CONFIRM: "version_needs_confirm",
+    played_tonight.UNDO_MISSING: "played_tonight_undo_missing",
+    played_tonight.UNDO_STALE: "played_tonight_undo_stale",
+    played_tonight.OVERLAY_FAILED: "played_tonight_not_saved",
     "That action is not available.": "action_unavailable",
     "No Serato library was found on this computer.": "no_library",
     "No older Serato library was found.": "no_legacy_library",

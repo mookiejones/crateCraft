@@ -82,6 +82,8 @@ Save stores two-way links. The row says **Version**. It also makes a Serato crat
 
 Tick **Version of this track** before **Save link** to store the same note on a link you pick yourself.
 
+**Mark played tonight** on a track also marks these versions. The mark stays in crateCraft until you save a `Played tonight` crate. [Played tonight](played-tonight.md).
+
 ## While a track is playing
 
 The live view is a different app, [serato-listener](https://github.com/mookiejones/serato-listener). crateCraft is where you save links and read suggestions. The listener is what you open while a deck is playing.
