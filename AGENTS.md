@@ -27,7 +27,7 @@ python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests -t . -v
 ```
 
-The suite imports `sentry-sdk` and `posthog`. It builds a temporary database. It does not open the live Serato library. Settings and logs for the run stay in a temporary directory.
+The suite imports `sentry-sdk` and `posthog`. It builds a temporary database. It does not open the live Serato library. Settings and logs for the run stay in a temporary directory. `write_policy.py` names the modules allowed to write files and the shorter list allowed to write audio bytes, Serato GEOB markers, or beatgrids. The suite fails when a module outside those lists writes, or when the page imports a Node filesystem write.
 
 The page tests, including the setup wizard, need Node 22 or newer:
 
