@@ -1,5 +1,5 @@
 /**
- * Crates, history, play stats, compare crates, missing tracks, duplicates, stems, library health, damaged files, suspect quality, tag spellings, lost tags, energy, re-analyze, audio changed, tempo drift, BPM check, Won't play, Prep for gig, and the portable drive check.
+ * Crates, history, play stats, compare crates, missing tracks, duplicates, stems, library health, damaged files, suspect quality, tag spellings, lost tags, energy, re-analyze, audio changed, tempo drift, BPM check, Won't play, Prep for gig, Stale stick, and the portable drive check.
  *
  * Files is React on FilesContext. This module re-exports that store so
  * existing callers keep one import. Play stats fetch is history-stats.ts;
@@ -33,6 +33,7 @@ import { loadDrift, showDriftFailure } from "../gig/drift";
 import { loadOctave, showOctaveFailure } from "../gig/octave";
 import { loadPlayers, showPlayersFailure } from "../gig/players";
 import { loadPrep, paintPrepLocks, showPrepFailure } from "../gig/prep";
+import { loadStale, showStaleFailure } from "../gig/stale";
 import { loadHealth, mountHealthListChrome, showHealthFailure } from "../health/health";
 import { healthListNote } from "../health/health-list";
 import { loadHistoryStats, showHistoryStatsFailure } from "../history/history-stats";
@@ -556,6 +557,7 @@ export function renderShell() {
   const octaveMode = state.mode === "octave";
   const playersMode = state.mode === "players";
   const prepMode = state.mode === "prep";
+  const staleMode = state.mode === "stale";
   const healthMode = state.mode === "health";
   const statsMode = state.mode === "stats";
   const compareMode = state.mode === "compare";
@@ -593,7 +595,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || prepMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || prepMode || staleMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -607,6 +609,7 @@ export function renderShell() {
   el("octave-panel").hidden = !octaveMode;
   el("players-panel").hidden = !playersMode;
   el("prep-panel").hidden = !prepMode;
+  el("stale-panel").hidden = !staleMode;
   paintPrepLocks();
   el("health-panel").hidden = !healthMode;
   el("stats-panel").hidden = !statsMode;
@@ -656,6 +659,10 @@ export function renderShell() {
   }
   if (prepMode) {
     el("mode-note").textContent = t("mode.prep");
+    document.querySelector(".rules")?.remove();
+  }
+  if (staleMode) {
+    el("mode-note").textContent = t("mode.stale");
     document.querySelector(".rules")?.remove();
   }
   if (healthMode) {
@@ -2770,6 +2777,7 @@ export function setMode(mode: string) {
   if (mode === "octave") loadOctave().catch(showOctaveFailure);
   if (mode === "players") loadPlayers().catch(showPlayersFailure);
   if (mode === "prep") loadPrep().catch(showPrepFailure);
+  if (mode === "stale") loadStale().catch(showStaleFailure);
   if (mode === "health") loadHealth().catch(showHealthFailure);
   if (mode === "stats") loadHistoryStats().catch(showHistoryStatsFailure);
   if (mode === "scan") loadScan("quick").catch(showScanFailure);
@@ -2980,6 +2988,7 @@ export function wireLibrary(): void {
     if (state.mode === "octave") jobs.push(loadOctave().catch(showOctaveFailure));
     if (state.mode === "players") jobs.push(loadPlayers().catch(showPlayersFailure));
     if (state.mode === "prep") jobs.push(loadPrep().catch(showPrepFailure));
+    if (state.mode === "stale") jobs.push(loadStale().catch(showStaleFailure));
     if (state.mode === "health") jobs.push(loadHealth().catch(showHealthFailure));
     if (state.mode === "stats") jobs.push(loadHistoryStats().catch(showHistoryStatsFailure));
     if (state.mode === "scan") jobs.push(loadScan().catch(showScanFailure));
@@ -3032,6 +3041,7 @@ export function wireLibrary(): void {
       if (state.mode === "octave") return loadOctave().catch(showOctaveFailure);
       if (state.mode === "players") return loadPlayers().catch(showPlayersFailure);
       if (state.mode === "prep") return loadPrep().catch(showPrepFailure);
+      if (state.mode === "stale") return loadStale().catch(showStaleFailure);
       if (state.mode === "health") return loadHealth().catch(showHealthFailure);
       if (state.mode === "stats") return loadHistoryStats().catch(showHistoryStatsFailure);
       if (state.mode === "scan") return loadScan().catch(showScanFailure);

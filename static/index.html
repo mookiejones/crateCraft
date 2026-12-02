@@ -84,6 +84,7 @@
           <button type="button" id="octave-tab" data-view="octave" role="tab" hidden aria-controls="octave-panel" data-i18n="view.octave">BPM check</button>
           <button type="button" id="players-tab" data-view="players" role="tab" hidden aria-controls="players-panel" data-i18n="view.players">Won't play</button>
           <button type="button" id="prep-tab" data-view="prep" role="tab" hidden aria-controls="prep-panel" data-i18n="view.prep">Prep for gig</button>
+          <button type="button" id="stale-tab" data-view="stale" role="tab" hidden aria-controls="stale-panel" data-i18n="view.stale">Stale stick</button>
         </div>
         <button type="button" data-nav="files" role="tab" data-i18n="view.files">Organize files</button>
         <button type="button" data-nav="health" role="tab" data-i18n="view.group.health">Health</button>
@@ -410,6 +411,20 @@
         <p id="prep-intro" class="gig-note" data-i18n="prep.intro">Remember a role for each drive. Prep for gig runs a snapshot, then sync, then a check, then eject, and stops when a step fails. Quit Serato first.</p>
         <p id="prep-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="prep-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="stale-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="stale-heading" aria-busy="false">
+        <h2 id="stale-heading" class="visually-hidden" data-i18n="view.stale">Stale stick</h2>
+        <div class="browser-bar">
+          <label class="stats-field">
+            <span data-i18n="stale.drive">Stick</span>
+            <input id="stale-drive" type="text" aria-label="Stick to compare" data-i18n-attr="aria-label:stale.driveLabel" autocomplete="off">
+          </label>
+          <button id="stale-run" type="button" data-i18n="stale.run">Compare stick</button>
+        </div>
+        <p id="stale-intro" class="gig-note" data-i18n="stale.intro">Compares this stick with the current crates. Checks export.pdb, OneLibrary, and _Serato_. A format that is not on the stick is not checked and does not pass. Nothing on the stick or in the library is written.</p>
+        <p id="stale-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="stale-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="stats-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="stats-heading" aria-busy="false">
