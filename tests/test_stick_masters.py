@@ -204,7 +204,10 @@ class StickCopyTests(unittest.TestCase):
         self.assertEqual(source.read_bytes(), before)
 
     def test_a_symlink_stick_and_a_path_escape_are_refused(self) -> None:
-        """A shortcut stick and a path that leaves the stick are not written."""
+        """A shortcut stick and a path that leaves the stick are not written.
+
+        The shortcut is refused before any file on the target is created.
+        """
         stick, masters = self._world()
         source = masters / "one-grid.flac"
         shutil.copyfile(FIXTURE, source)
