@@ -61,6 +61,31 @@ class RoleStoreTests(unittest.TestCase):
                 self.assertEqual(drive_roles.get_role("\\\\booth\\stick"), "archive")
                 self.assertFalse(os.path.exists("E:\\"))
 
+    def test_posix_prefixes_stay_keys_when_this_computer_is_windows(self) -> None:
+        cases = (
+            ("/Volumes/GIG/Music/a.mp3", "/Volumes/GIG", "GIG"),
+            ("/media/dj/USB/Music/a.mp3", "/media/dj/USB", "USB"),
+            ("/run/media/dj/USB/Music/a.mp3", "/run/media/dj/USB", "USB"),
+            ("/mnt/USB/Music/a.mp3", "/mnt/USB", "USB"),
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            with mock.patch.dict(os.environ, {app_config.CONFIG_ENV: folder}):
+                with mock.patch("volumes.sys.platform", "win32"):
+                    for path, key, name in cases:
+                        saved = drive_roles.set_role(path, "gig")
+                        self.assertEqual(saved["key"], key)
+                        self.assertEqual(saved["name"], name)
+                        self.assertEqual(drive_roles.get_role(key), "gig")
+                        self.assertEqual(drive_roles.volume_key(path), key)
+                        self.assertFalse(os.path.exists(path))
+                        self.assertFalse(os.path.exists(key))
+                    with self.assertRaises(library.LibraryError) as caught:
+                        drive_roles.set_role("/var/folders/not-a-drive/a.mp3", "gig")
+                    self.assertIn("not a drive", caught.exception.message)
+                    self.assertFalse(os.path.exists("/var/folders/not-a-drive/a.mp3"))
+                    letter = drive_roles.set_role("E:/Music/song.mp3", "backup")
+                    self.assertEqual(letter["key"], "E:\\")
+
     def test_missing_role_is_unset_not_archive(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             with mock.patch.dict(os.environ, {app_config.CONFIG_ENV: folder}):

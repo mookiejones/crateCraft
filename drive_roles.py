@@ -56,20 +56,44 @@ TakeFn = Callable[[], str]
 RunningFn = Callable[[], bool]
 
 
+def _volume(root: str) -> volumes.Volume | None:
+    """Return the drive a role path names.
+
+    Letters and UNC shares come from ``volume_of`` on every operating
+    system. When that returns nothing, a Mac or Linux volume prefix is
+    still a drive root, including when this computer is Windows. A folder
+    that is not a volume stays None. Nothing is created.
+
+    Args:
+        root: Path the caller asked to remember or look up.
+
+    Returns:
+        The volume, or None when the path is not a drive.
+    """
+    volume = volumes.volume_of(root)
+    if volume is not None:
+        return volume
+    return volumes.posix_volume(root.replace("\\", "/"))
+
+
 def volume_key(root: str) -> str:
     """Return the stable drive root for a path.
 
     Args:
-        root: A path on a letter drive, a UNC share, or ``/Volumes/NAME``.
+        root: A path on a letter drive, a UNC share, or a Mac or Linux
+            volume (``/Volumes/NAME``, ``/media``, ``/run/media``, ``/mnt``).
+            A Mac or Linux volume prefix is still that root when this
+            computer is Windows.
 
     Returns:
-        ``E:\\``, ``\\\\server\\share``, or ``/Volumes/NAME``.
+        ``E:\\``, ``\\\\server\\share``, ``/Volumes/NAME``, or the Linux
+        mount root.
 
     Raises:
         library.LibraryError: When the path does not name a drive. Nothing
             is saved.
     """
-    volume = volumes.volume_of(root)
+    volume = _volume(root)
     if volume is None:
         raise library.LibraryError(NOT_A_DRIVE, 400)
     return volume.root
@@ -131,9 +155,11 @@ def set_role(root: str, role: str, name: str = "") -> dict[str, str]:
     """
     if role not in ROLES:
         raise library.LibraryError("That role is not valid.", 400)
-    key = volume_key(root)
-    volume = volumes.volume_of(root)
-    shown = name.strip() or (volume.name if volume is not None else "")
+    volume = _volume(root)
+    if volume is None:
+        raise library.LibraryError(NOT_A_DRIVE, 400)
+    key = volume.root
+    shown = name.strip() or volume.name
     stored = _load()
     stored[key] = {"role": role, "name": shown}
     _save(stored)
