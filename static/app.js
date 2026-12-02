@@ -15072,6 +15072,11 @@ Error generating stack: ` + x.message + `
         "stickMasters.intro": "Writes WAV or AIFF copies of lossless masters onto this stick, with cues, grids, colours, and a crate. The masters stay in the library.",
         "stickMasters.review": "Review",
         "stickMasters.row": "{name} to {rel}",
+        "stickMasters.skipLossy": "{file} is not lossless. It was left out.",
+        "stickMasters.skipMissing": "{file} could not be opened. It was left out.",
+        "stickMasters.skipSame": "{file} is already that stick file. It was left out.",
+        "stickMasters.skipShortcut": "{file} is a shortcut. It was left out.",
+        "stickMasters.skipUnsupported": "{file} cannot be written as a {format} copy. It was left out.",
         "stickMasters.status": "{count} lossless masters, {skip} left out.",
         "stickMasters.undo": "Undo stick copies",
         "stickMasters.undone": "The stick copies were put back.",
@@ -18234,6 +18239,11 @@ Error generating stack: ` + x.message + `
         "stickMasters.intro": "Escribe copias WAV o AIFF de los masters sin pérdida en este stick, con cues, rejillas, colores y una caja. Los masters se quedan en la biblioteca.",
         "stickMasters.review": "Revisar",
         "stickMasters.row": "{name} hacia {rel}",
+        "stickMasters.skipLossy": "{file} no es sin pérdida. Quedó fuera.",
+        "stickMasters.skipMissing": "{file} no se pudo abrir. Quedó fuera.",
+        "stickMasters.skipSame": "{file} ya es ese archivo del stick. Quedó fuera.",
+        "stickMasters.skipShortcut": "{file} es un acceso directo. Quedó fuera.",
+        "stickMasters.skipUnsupported": "{file} no se puede escribir como copia {format}. Quedó fuera.",
         "stickMasters.status": "{count} masters sin pérdida, {skip} fuera.",
         "stickMasters.undo": "Deshacer copias del stick",
         "stickMasters.undone": "Las copias del stick volvieron atrás.",
@@ -91646,10 +91656,21 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function stickMastersRow(name, rel) {
     return t("stickMasters.row", { name, rel });
   }
-  var init_stick_masters_view = __esm({
+  function stickMastersSkip(file, reason, format) {
+    let formatLabel = format === "aiff" ? t("stickMasters.aiff") : t("stickMasters.wav");
+    return t(SKIP_KEYS[reason] ?? "stickMasters.skipUnsupported", { file, format: formatLabel });
+  }
+  var SKIP_KEYS, init_stick_masters_view = __esm({
     "src/lib/gig/stick-masters-view.ts"() {
       "use strict";
       init_i18n();
+      SKIP_KEYS = {
+        not_lossless: "stickMasters.skipLossy",
+        missing: "stickMasters.skipMissing",
+        same_file: "stickMasters.skipSame",
+        shortcut: "stickMasters.skipShortcut",
+        unsupported: "stickMasters.skipUnsupported"
+      };
     }
   });
 
@@ -91709,7 +91730,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setBusy2(!1);
       }
     }
-    let detail2 = error2 || stickMastersStatus(report), tracks = report?.tracks ?? [];
+    let detail2 = error2 || stickMastersStatus(report), tracks = report?.tracks ?? [], skipped = report?.skipped ?? [];
     return /* @__PURE__ */ (0, import_jsx_runtime255.jsxs)("section", { id: "stick-masters", className: "operations", "aria-labelledby": "stick-masters-heading", children: [
       /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("h2", { id: "stick-masters-heading", className: "operations-heading", children: t("stickMasters.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("p", { className: "notice", children: t("stickMasters.intro") }),
@@ -91796,7 +91817,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         )
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("p", { id: "stick-masters-status", className: "notice", role: "status", "aria-live": "polite", children: detail2 }),
-      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("ul", { id: "stick-masters-list", children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("li", { children: stickMastersRow(track.name || track.file || "", track.rel || "") }, `${track.rel ?? ""}-${track.id ?? track.file ?? ""}`)) })
+      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("ul", { id: "stick-masters-list", children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("li", { children: stickMastersRow(track.name || track.file || "", track.rel || "") }, `${track.rel ?? ""}-${track.id ?? track.file ?? ""}`)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("ul", { id: "stick-masters-skipped", children: skipped.map((row) => /* @__PURE__ */ (0, import_jsx_runtime255.jsx)("li", { children: stickMastersSkip(row.file || row.name || "", row.reason || "", format) }, `${row.file ?? ""}-${row.reason ?? ""}`)) })
     ] });
   }
   var import_react45, import_jsx_runtime255, BUTTON_SX3, init_StickMastersPanel = __esm({
