@@ -86,6 +86,7 @@ import tag_cleanup
 import tempo_drift
 import telemetry
 import tonight_crates
+import played_tonight
 import local_mirrors
 import reanalyze
 import update_check
@@ -2364,6 +2365,10 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 )
                 return
+            if parsed.path == "/api/played-tonight":
+                space = require_space(query_text(query, "space"))
+                self.send_json(played_tonight.report(space))
+                return
             if parsed.path == "/api/tonight":
                 space = require_space(query_text(query, "space"))
                 number = history_stats.number
@@ -2641,6 +2646,7 @@ class Handler(BaseHTTPRequestHandler):
                     syncing = parsed.path == "/api/laptop-sync"
                     rescuing = parsed.path == "/api/history-rescue"
                     versioning = parsed.path == "/api/version-family"
+                    played_mark = parsed.path == "/api/played-tonight"
                     preview = (
                         (merging and payload.get("preview") is True)
                         or (replacing and payload.get("preview") is True)
@@ -2757,6 +2763,13 @@ class Handler(BaseHTTPRequestHandler):
                             versioning
                             and (
                                 payload.get("action") == "preview"
+                                or payload.get("confirm") is not True
+                            )
+                        )
+                        or (
+                            played_mark
+                            and (
+                                payload.get("action") not in ("create", "undo")
                                 or payload.get("confirm") is not True
                             )
                         )
@@ -2947,6 +2960,16 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = bpm_sanity.action(request)
+                    elif played_mark:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = played_tonight.action(request)
+                        if (
+                            request.get("action") == "create"
+                            and request.get("confirm") is True
+                            and result.get("written")
+                        ):
+                            telemetry.capture(telemetry.EVENT_CRATE_CREATED)
                     elif versioning:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))

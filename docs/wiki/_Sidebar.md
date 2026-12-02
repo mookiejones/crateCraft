@@ -19,6 +19,7 @@
 [Export to Rekordbox](Export-to-Rekordbox)
 [Organizing files](Organizing-Files)
 [Related tracks](Related-Tracks)
+[Played tonight](Played-Tonight)
 [Re-analyze](Re-analyze)
 [Spreadsheet tags](Spreadsheet-Tags)
 [Audio changed](Audio-Changed)
