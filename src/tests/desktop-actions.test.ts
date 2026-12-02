@@ -95,6 +95,8 @@ describe("desktop menu actions", () => {
     expect(state.mode).toBe("broken");
     runDesktopAction("view-streams");
     expect(state.mode).toBe("streams");
+    runDesktopAction("view-prep");
+    expect(state.mode).toBe("prep");
     runDesktopAction("view-compare");
     expect(state.mode).toBe("compare");
     runDesktopAction("view-all");

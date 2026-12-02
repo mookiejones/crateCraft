@@ -63,6 +63,7 @@ const VIEWS: Record<string, string> = {
   "view-octave": "octave",
   "view-cloud": "cloud",
   "view-players": "players",
+  "view-prep": "prep",
 };
 
 /**

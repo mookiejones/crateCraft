@@ -38,6 +38,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   drift: "view.drift",
   octave: "view.octave",
   players: "view.players",
+  prep: "view.prep",
 };
 
 /** Views whose crate list filters the report on the sheet. */

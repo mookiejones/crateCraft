@@ -51,6 +51,7 @@ RAIL_KEYS = (
     "view.drift",
     "view.octave",
     "view.players",
+    "view.prep",
 )
 
 
@@ -330,6 +331,7 @@ class DesktopMenuTests(unittest.TestCase):
                     catalog["view.drift"],
                     catalog["view.octave"],
                     catalog["view.players"],
+                    catalog["view.prep"],
                 ],
             )
             space = _child_menu(music, catalog["space.label"])

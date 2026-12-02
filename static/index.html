@@ -82,6 +82,7 @@
           <button type="button" id="drift-tab" data-view="drift" role="tab" hidden aria-controls="drift-panel" data-i18n="view.drift">Tempo drift</button>
           <button type="button" id="octave-tab" data-view="octave" role="tab" hidden aria-controls="octave-panel" data-i18n="view.octave">BPM check</button>
           <button type="button" id="players-tab" data-view="players" role="tab" hidden aria-controls="players-panel" data-i18n="view.players">Won't play</button>
+          <button type="button" id="prep-tab" data-view="prep" role="tab" hidden aria-controls="prep-panel" data-i18n="view.prep">Prep for gig</button>
         </div>
         <button type="button" data-nav="files" role="tab" data-i18n="view.files">Organize files</button>
         <button type="button" data-nav="health" role="tab" data-i18n="view.group.health">Health</button>
@@ -373,6 +374,41 @@
         <p id="players-hint" class="gig-note" data-i18n="players.intro">Pick a player. A crate checks that crate and its subcrates. All tracks checks the whole space. This only reads file headers. It does not convert audio, write cues, or change the library.</p>
         <p id="players-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="players-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="prep-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="prep-heading" aria-busy="false">
+        <h2 id="prep-heading" class="visually-hidden" data-i18n="view.prep">Prep for gig</h2>
+        <div class="browser-bar">
+          <p id="prep-scope" class="files-path" tabindex="-1" data-i18n="prep.scope">Drive roles</p>
+          <label class="stats-field">
+            <span data-i18n="prep.drive">Drive</span>
+            <select id="prep-drive" aria-label="Drive to remember" data-i18n-attr="aria-label:prep.driveLabel"></select>
+          </label>
+          <label class="stats-field">
+            <span data-i18n="prep.role">Role</span>
+            <select id="prep-role" aria-label="Role to remember" data-i18n-attr="aria-label:prep.roleLabel">
+              <option value="main" data-i18n="prep.role.main">Main</option>
+              <option value="backup" data-i18n="prep.role.backup">Backup</option>
+              <option value="gig" data-i18n="prep.role.gig">Gig</option>
+              <option value="archive" data-i18n="prep.role.archive">Archive</option>
+            </select>
+          </label>
+          <button id="prep-remember" type="button" data-i18n="prep.remember">Remember role</button>
+          <label class="stats-field">
+            <span data-i18n="prep.source">Source</span>
+            <select id="prep-source" aria-label="Folder to copy from" data-i18n-attr="aria-label:prep.sourceLabel"></select>
+          </label>
+          <label class="stats-field">
+            <span data-i18n="prep.dest">Destination</span>
+            <select id="prep-dest" aria-label="Gig or backup drive" data-i18n-attr="aria-label:prep.destLabel"></select>
+          </label>
+          <button id="prep-sync" type="button" data-i18n="prep.sync">Sync</button>
+          <button id="prep-go" type="button" data-i18n="prep.go">Prep for gig</button>
+        </div>
+        <p id="prep-note" class="gig-note" data-i18n="prep.archiveNote">An archive is never written, formatted, or a sync destination.</p>
+        <p id="prep-intro" class="gig-note" data-i18n="prep.intro">Remember a role for each drive. Prep for gig runs a snapshot, then sync, then a check, then eject, and stops when a step fails. Quit Serato first.</p>
+        <p id="prep-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="prep-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="stats-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="stats-heading" aria-busy="false">
