@@ -99,6 +99,10 @@ describe("SnapshotsPanel context", () => {
     expect(prune?.getAttribute("data-tooltip")).toBe(t("tooltip.pruneSnapshot"));
     expect(host.querySelector("#snapshots-take")?.getAttribute("data-tooltip")).toBe(t("tooltip.snapshotsTake"));
     expect(host.querySelector("#music-mirror-heading")?.textContent).toBe(t("musicMirror.heading"));
+    expect(host.querySelector("#laptop-sync-heading")?.textContent).toBe(t("laptopSync.heading"));
+    expect(host.querySelector("#laptop-sync-preview-drive")?.getAttribute("data-tooltip")).not.toBe(
+      host.querySelector("#laptop-sync-preview-drive")?.getAttribute("aria-label"),
+    );
     expect(host.querySelector("#lan-stage-heading")?.textContent).toBe(t("lanStage.heading"));
     expect(host.querySelector("#lan-stage-listen")?.getAttribute("data-tooltip")).toBe(t("tooltip.lanStageListen"));
     expect(host.querySelector("#music-mirror-dest")).not.toBeNull();

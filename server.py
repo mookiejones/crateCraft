@@ -59,6 +59,7 @@ import library
 import library_health
 import history_rescue
 import lan_stage
+import laptop_sync
 import music_mirror
 import quality_line
 import music_roots
@@ -2117,6 +2118,12 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/snapshots":
                 self._get_snapshots(query)
                 return
+            if parsed.path == "/api/laptop-sync":
+                drive = query_text(query, "drive", "") or ""
+                direction = "to-mac" if query_text(query, "direction", "") == "to-mac" else "to-drive"
+                space = require_space(query_text(query, "space"))
+                self.send_json(laptop_sync.run(drive, direction, space=space))
+                return
             if parsed.path == "/api/music-mirror":
                 space = require_space(query_text(query, "space"))
                 dest = query_text(query, "dest", "") or ""
@@ -2646,6 +2653,7 @@ class Handler(BaseHTTPRequestHandler):
                     staging = parsed.path == "/api/lan-stage"
                     sticking_backup = parsed.path == "/api/stick-backup"
                     mastering = parsed.path == "/api/stick-masters"
+                    syncing = parsed.path == "/api/laptop-sync"
                     rescuing = parsed.path == "/api/history-rescue"
                     versioning = parsed.path == "/api/version-family"
                     played_mark = parsed.path == "/api/played-tonight"
@@ -2797,6 +2805,13 @@ class Handler(BaseHTTPRequestHandler):
                             )
                         )
                         or mastering
+                        or (
+                            syncing
+                            and (
+                                payload.get("action") in ("preview", "to-drive")
+                                or payload.get("confirm") is not True
+                            )
+                        )
                         or (
                             rescuing
                             and (
@@ -3019,6 +3034,10 @@ class Handler(BaseHTTPRequestHandler):
                         result = stick_backup.action(dict(payload))
                     elif mastering:
                         result = stick_masters.action(dict(payload))
+                    elif syncing:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = laptop_sync.action(request)
                     elif rescuing:
                         request = dict(payload)
                         if "space" in request or request.get("action") == "crates":
