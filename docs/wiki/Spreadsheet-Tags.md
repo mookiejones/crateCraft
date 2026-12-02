@@ -12,4 +12,4 @@ flowchart LR
   apply --> library["Library tags"]
 ```
 
-The path column has no drive letter and no leading slash. Genre, Comment, and Grouping stay one cell. A cell that starts with `=`, `+`, `-`, or `@` is escaped on export. Apply writes the database only. A failed check puts the library back.
+The path column has no drive letter, no network-share root, no Mac or Linux volume prefix, and no leading slash. Those prefixes are removed on every computer. Genre, Comment, and Grouping stay one cell. A cell that starts with `=`, `+`, `-`, or `@` is escaped on export. Apply writes the database only. A failed check puts the library back.

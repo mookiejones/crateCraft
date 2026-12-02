@@ -107,6 +107,18 @@ class SheetTagTests(unittest.TestCase):
             self.assertNotIn(":\\", row["path"])
             self.assertFalse(len(row["path"]) >= 2 and row["path"][1] == ":")
 
+    def test_mac_and_linux_prefixes_strip_when_this_computer_is_windows(self) -> None:
+        with mock.patch("volumes.sys.platform", "win32"):
+            self.assertEqual(sheet_tags.relative_path("/Volumes/GIG/Music/a.mp3"), "Music/a.mp3")
+            self.assertEqual(sheet_tags.relative_path("/media/dj/USB/Music/a.mp3"), "Music/a.mp3")
+            self.assertEqual(
+                sheet_tags.relative_path("/run/media/dj/USB/Music/a.mp3"),
+                "Music/a.mp3",
+            )
+            self.assertEqual(sheet_tags.relative_path("/mnt/USB/Music/a.mp3"), "Music/a.mp3")
+            self.assertEqual(sheet_tags.relative_path("E:\\Music\\a.mp3"), "Music/a.mp3")
+            self.assertEqual(sheet_tags.relative_path("\\\\nas\\music\\a.mp3"), "a.mp3")
+
     def test_multi_value_genre_is_one_cell_and_round_trips(self) -> None:
         text = sheet_tags.csv_text(sheet_tags.export_rows())
         body = _rewrite(text, 1, "genre", "House; Techno")

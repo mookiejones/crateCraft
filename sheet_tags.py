@@ -118,7 +118,9 @@ def relative_path(portable_id: str) -> str:
     Returns:
         A relative path using forward slashes. An absolute path is made
         relative to its volume root. A path that is already relative is
-        returned with slashes normalized.
+        returned with slashes normalized. A macOS or Linux volume prefix
+        is removed even when this computer is Windows. ``volume_of`` skips
+        those prefixes there.
     """
     text = portable_id.replace("\\", "/")
     if not text:
@@ -126,6 +128,8 @@ def relative_path(portable_id: str) -> str:
     if not _absolute(text):
         return text[2:] if text.startswith("./") else text
     volume = volumes.volume_of(portable_id)
+    if volume is None:
+        volume = volumes.posix_volume(text)
     if volume is not None and volume.kind == "letter":
         name = volume.name
         if text.upper().startswith(name.upper()):

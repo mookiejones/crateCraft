@@ -16,7 +16,7 @@ This view keeps the crate list. **All tracks** exports the library. A selected c
 6. Tick the cells you want. A row whose file changed since the export stays listed and cannot be ticked.
 7. Click **Apply**. Apply stays off when nothing is ticked, when no sheet is loaded, or while Serato has the library open.
 
-Paths in the sheet are relative to the drive or the music folder. The sheet does not contain an absolute path.
+Paths in the sheet are relative to the drive or the music folder. The sheet does not contain an absolute path. A Windows drive letter, a network-share root, and a Mac or Linux volume prefix are removed on every computer.
 
 A cell that starts with `=`, `+`, `-`, or `@` is escaped so a spreadsheet does not treat it as a formula. Import puts the original text back.
 
