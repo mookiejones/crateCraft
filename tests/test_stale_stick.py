@@ -139,11 +139,12 @@ class StaleStickTests(unittest.TestCase):
         )
         _touch(self.audio / "huge.mp3", old)
         _insert_asset(self.fixture.db, 7, "Music/relative.mp3", "relative.mp3", 10, None)
+        _insert_asset(self.fixture.db, 8, r"Z:\Music\gone.mp3", "gone.mp3", 10, None)
         _add_crate(
             self.fixture.db,
             10,
             "Friday",
-            (1, 2, 3, 4, 5, 6, 7),
+            (1, 2, 3, 4, 5, 6, 7, 8),
             via="container_id",
         )
         fat = stale_stick.check(str(self.stick), "Serato Library", filesystem="fat32")
@@ -152,10 +153,16 @@ class StaleStickTests(unittest.TestCase):
         self.assertEqual(by_path[str(self.audio / "old.mp3")], loss_codes.NOT_ON_STICK)
         self.assertEqual(by_path[str(self.audio / "new.mp3")], loss_codes.ADDED_AFTER_EXPORT)
         self.assertEqual(by_path[r"Z:\Music\bad?.mp3"], loss_codes.FORMAT_UNSUPPORTED)
-        self.assertEqual(
-            by_path["/Volumes/cratecraft-stale-absent/Music/gone.mp3"],
-            loss_codes.SOURCE_OFFLINE,
-        )
+        # ``/Volumes`` is a drive on macOS. On Windows it is not absolute.
+        # ``Z:`` is a drive on Windows. On macOS it is not absolute.
+        posix_offline = "/Volumes/cratecraft-stale-absent/Music/gone.mp3"
+        letter_offline = r"Z:\Music\gone.mp3"
+        if os.name == "nt":
+            self.assertEqual(by_path[posix_offline], loss_codes.FILE_MISSING)
+            self.assertEqual(by_path[letter_offline], loss_codes.SOURCE_OFFLINE)
+        else:
+            self.assertEqual(by_path[posix_offline], loss_codes.SOURCE_OFFLINE)
+            self.assertEqual(by_path[letter_offline], loss_codes.FILE_MISSING)
         self.assertEqual(by_path[str(self.audio / "huge.mp3")], loss_codes.FORMAT_UNSUPPORTED)
         self.assertEqual(by_path["Music/relative.mp3"], loss_codes.FILE_MISSING)
         plain = stale_stick.check(str(self.stick), "Serato Library", filesystem="apfs")
@@ -207,7 +214,28 @@ class StaleStickTests(unittest.TestCase):
         export.write_bytes(b"pdb")
         os.chmod(export, 0)
         try:
-            result = stale_stick.check(str(self.stick), "Serato Library", filesystem="apfs")
+            try:
+                with open(export, "rb") as handle:
+                    handle.read(1)
+                still_readable = True
+            except OSError:
+                still_readable = False
+            if still_readable:
+                real_open = open
+
+                def refuse_export(file, mode="r", *args, **kwargs):
+                    if os.path.basename(os.fspath(file)).casefold() == "export.pdb":
+                        raise OSError("unreadable")
+                    return real_open(file, mode, *args, **kwargs)
+
+                with mock.patch("builtins.open", refuse_export):
+                    result = stale_stick.check(
+                        str(self.stick), "Serato Library", filesystem="apfs"
+                    )
+            else:
+                result = stale_stick.check(
+                    str(self.stick), "Serato Library", filesystem="apfs"
+                )
         finally:
             os.chmod(export, 0o644)
         self.assertEqual(result["coverage"]["onelibrary"], "checked")
