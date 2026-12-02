@@ -284,6 +284,32 @@ class ChecklistTests(unittest.TestCase):
         )
         slow = _item(gig_checklist.report(str(self.second)), "read_back")
         self.assertNotEqual(slow["status"], "done")
+        saved_row = json.loads(saved.read_text(encoding="utf-8"))["reports"][0]
+        self.assertIn("asked", saved_row)
+
+    def test_read_back_matches_the_path_that_was_asked_for(self) -> None:
+        _write(
+            Path(self._config.name) / gig_checklist.HEALTH_NAME,
+            {
+                "reports": [
+                    {
+                        "checked_at": "2026-12-02T12:00:00Z",
+                        "drive": str(self.second),
+                        "asked": str(self.stick) + os.sep,
+                        "status": "ok",
+                        "passed": True,
+                        "read_errors": 0,
+                        "sample_count": 1,
+                        "read_back": True,
+                        "missing_drive": False,
+                    }
+                ]
+            },
+        )
+        row = _item(gig_checklist.report(str(self.stick)), "read_back")
+        self.assertEqual(row["status"], "done")
+        other = _item(gig_checklist.report(str(self.second)), "read_back")
+        self.assertEqual(other["status"], "done")
 
     def test_prep_result_is_reused_and_a_stopped_prep_does_not_tick(self) -> None:
         source = Path(self._config.name) / "source"

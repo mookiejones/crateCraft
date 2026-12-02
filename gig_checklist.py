@@ -449,11 +449,10 @@ def _match_stick(rows: list[dict[str, object]], stick: str) -> dict[str, object]
     if not stick:
         return None
     for row in rows:
-        saved = row.get("stick")
-        if not isinstance(saved, str):
-            saved = row.get("drive")
-        if isinstance(saved, str) and _path(saved) == stick:
-            return row
+        for key in ("stick", "drive", "asked"):
+            saved = row.get(key)
+            if isinstance(saved, str) and _path(saved) == stick:
+                return row
     return None
 
 

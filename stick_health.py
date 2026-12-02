@@ -1026,7 +1026,7 @@ def check_stick(
             temp_cleaned=True,
             writes=False,
         )
-        _remember(report)
+        _remember(report, os.fspath(drive))
         return report
     read = reader or _default_read
     now = clock or time.monotonic
@@ -1109,15 +1109,17 @@ def check_stick(
         temp_cleaned=cleaned,
         writes=False,
     )
-    _remember(report)
+    _remember(report, os.fspath(drive))
     return report
 
 
-def _remember(report: StickReport) -> None:
+def _remember(report: StickReport, asked: str) -> None:
     """Save a short summary beside settings.
 
     Args:
         report: The check that just finished, including a missing drive.
+        asked: The path the caller passed, before this module resolves it.
+            The checklist matches that spelling without opening the path.
 
     The stick is not written. A failure to save the summary does not
     change the report the caller already has. ``read_back`` is true only
@@ -1127,6 +1129,7 @@ def _remember(report: StickReport) -> None:
     row = {
         "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "drive": report.drive,
+        "asked": asked,
         "status": report.status,
         "passed": report.passed is True,
         "read_errors": report.read_errors,
