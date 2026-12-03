@@ -23,6 +23,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   bitrate: "view.bitrate",
   tags: "view.tags",
   lost: "view.lost",
+  sheet: "view.sheet",
   energy: "view.energy",
   reanalyze: "view.reanalyze",
   audio: "view.audio",
@@ -38,6 +39,9 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   drift: "view.drift",
   octave: "view.octave",
   players: "view.players",
+  prep: "view.prep",
+  stale: "view.stale",
+  checklist: "view.checklist",
 };
 
 /** Views whose crate list filters the report on the sheet. */
@@ -52,6 +56,7 @@ export const CRATE_SCOPED_MODES: readonly ViewMode[] = [
   "bitrate",
   "energy",
   "reanalyze",
+  "sheet",
 ];
 
 /**

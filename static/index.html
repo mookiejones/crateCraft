@@ -67,6 +67,7 @@
           <button type="button" id="bitrate-tab" data-view="bitrate" role="tab" hidden aria-controls="bitrate-panel" data-i18n="view.bitrate">Suspect quality</button>
           <button type="button" id="tags-tab" data-view="tags" role="tab" hidden aria-controls="tags-panel" data-i18n="view.tags">Tag spellings</button>
           <button type="button" id="lost-tab" data-view="lost" role="tab" hidden aria-controls="lost-panel" data-i18n="view.lost">Lost tags</button>
+          <button type="button" id="sheet-tab" data-view="sheet" role="tab" hidden aria-controls="sheet-panel" data-i18n="view.sheet">Spreadsheet tags</button>
           <button type="button" id="energy-tab" data-view="energy" role="tab" hidden aria-controls="energy-panel" data-i18n="view.energy">Energy</button>
           <button type="button" id="reanalyze-tab" data-view="reanalyze" role="tab" hidden aria-controls="reanalyze-panel" data-i18n="view.reanalyze">Re-analyze</button>
           <button type="button" id="audio-tab" data-view="audio" role="tab" hidden aria-controls="audio-panel" data-i18n="view.audio">Audio changed</button>
@@ -82,6 +83,9 @@
           <button type="button" id="drift-tab" data-view="drift" role="tab" hidden aria-controls="drift-panel" data-i18n="view.drift">Tempo drift</button>
           <button type="button" id="octave-tab" data-view="octave" role="tab" hidden aria-controls="octave-panel" data-i18n="view.octave">BPM check</button>
           <button type="button" id="players-tab" data-view="players" role="tab" hidden aria-controls="players-panel" data-i18n="view.players">Won't play</button>
+          <button type="button" id="prep-tab" data-view="prep" role="tab" hidden aria-controls="prep-panel" data-i18n="view.prep">Prep for gig</button>
+          <button type="button" id="stale-tab" data-view="stale" role="tab" hidden aria-controls="stale-panel" data-i18n="view.stale">Stale stick</button>
+          <button type="button" id="checklist-tab" data-view="checklist" role="tab" hidden aria-controls="checklist-panel" data-i18n="view.checklist">Checklist</button>
         </div>
         <button type="button" data-nav="files" role="tab" data-i18n="view.files">Organize files</button>
         <button type="button" data-nav="health" role="tab" data-i18n="view.group.health">Health</button>
@@ -375,6 +379,175 @@
         <div id="players-report" class="gig-report" tabindex="-1"></div>
       </section>
 
+      <section id="prep-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="prep-heading" aria-busy="false">
+        <h2 id="prep-heading" class="visually-hidden" data-i18n="view.prep">Prep for gig</h2>
+        <div class="browser-bar">
+          <p id="prep-scope" class="files-path" tabindex="-1" data-i18n="prep.scope">Drive roles</p>
+          <label class="stats-field">
+            <span data-i18n="prep.drive">Drive</span>
+            <select id="prep-drive" aria-label="Drive to remember" data-i18n-attr="aria-label:prep.driveLabel"></select>
+          </label>
+          <label class="stats-field">
+            <span data-i18n="prep.role">Role</span>
+            <select id="prep-role" aria-label="Role to remember" data-i18n-attr="aria-label:prep.roleLabel">
+              <option value="main" data-i18n="prep.role.main">Main</option>
+              <option value="backup" data-i18n="prep.role.backup">Backup</option>
+              <option value="gig" data-i18n="prep.role.gig">Gig</option>
+              <option value="archive" data-i18n="prep.role.archive">Archive</option>
+            </select>
+          </label>
+          <button id="prep-remember" type="button" data-i18n="prep.remember">Remember role</button>
+          <label class="stats-field">
+            <span data-i18n="prep.source">Source</span>
+            <select id="prep-source" aria-label="Folder to copy from" data-i18n-attr="aria-label:prep.sourceLabel"></select>
+          </label>
+          <label class="stats-field">
+            <span data-i18n="prep.dest">Destination</span>
+            <select id="prep-dest" aria-label="Gig or backup drive" data-i18n-attr="aria-label:prep.destLabel"></select>
+          </label>
+          <button id="prep-sync" type="button" data-i18n="prep.sync">Sync</button>
+          <button id="prep-go" type="button" data-i18n="prep.go">Prep for gig</button>
+        </div>
+        <p id="prep-note" class="gig-note" data-i18n="prep.archiveNote">An archive is never written, formatted, or a sync destination.</p>
+        <p id="prep-intro" class="gig-note" data-i18n="prep.intro">Remember a role for each drive. Prep for gig runs a snapshot, then sync, then a check, then eject, and stops when a step fails. Quit Serato first.</p>
+        <p id="prep-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="prep-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="stale-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="stale-heading" aria-busy="false">
+        <h2 id="stale-heading" class="visually-hidden" data-i18n="view.stale">Stale stick</h2>
+        <div class="browser-bar">
+          <label class="stats-field">
+            <span data-i18n="stale.drive">Stick</span>
+            <input id="stale-drive" type="text" aria-label="Stick to compare" data-i18n-attr="aria-label:stale.driveLabel" autocomplete="off">
+          </label>
+          <button id="stale-run" type="button" data-i18n="stale.run">Compare stick</button>
+        </div>
+        <p id="stale-intro" class="gig-note" data-i18n="stale.intro">Compares this stick with the current crates. Checks export.pdb, OneLibrary, and _Serato_. A format that is not on the stick is not checked and does not pass. Nothing on the stick or in the library is written.</p>
+        <p id="stale-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="stale-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="checklist-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="checklist-heading" aria-busy="false">
+        <h2 id="checklist-heading" class="visually-hidden" data-i18n="view.checklist">Checklist</h2>
+        <div class="browser-bar">
+          <label class="stats-field">
+            <span data-i18n="checklist.stick">Stick</span>
+            <input id="checklist-stick" type="text" aria-label="Stick this list follows" data-i18n-attr="aria-label:checklist.stickLabel" autocomplete="off">
+          </label>
+          <label class="stats-field">
+            <span data-i18n="checklist.second">Second stick</span>
+            <input id="checklist-second" type="text" aria-label="Second stick to compare" data-i18n-attr="aria-label:checklist.secondLabel" autocomplete="off">
+          </label>
+          <button id="checklist-refresh" type="button" data-i18n="checklist.refresh">Refresh</button>
+          <button id="checklist-next" type="button" data-i18n="checklist.nextIdle">Next step</button>
+        </div>
+        <p id="checklist-intro" class="gig-note" data-i18n="checklist.intro">Week out, the day before, and tonight. A box ticks only when a check on this computer already passed. Confirm the decks and pack a spare stick stay yours. This list works offline and does not write the library or a stick.</p>
+        <p id="checklist-ready" class="gig-status" role="status" aria-live="polite"></p>
+        <p id="checklist-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="checklist-report">
+          <section aria-labelledby="checklist-week-heading">
+            <h3 id="checklist-week-heading" data-i18n="checklist.phase.week">Week out</h3>
+            <ul class="checklist-items">
+              <li>
+                <label class="check">
+                  <input id="checklist-backup" type="checkbox" disabled aria-disabled="true" aria-label="This stick was backed up" data-i18n-attr="aria-label:checklist.backupLabel">
+                  <span data-i18n="checklist.backup.title">This stick was backed up</span>
+                </label>
+                <p id="checklist-backup-state" class="gig-status"></p>
+                <p id="checklist-backup-detail"></p>
+                <label class="stats-field">
+                  <span data-i18n="checklist.note">Note</span>
+                  <input id="checklist-backup-note" type="text" maxlength="240" aria-label="Note for the backup step" data-i18n-attr="aria-label:checklist.noteBackup" autocomplete="off">
+                </label>
+              </li>
+            </ul>
+          </section>
+          <section aria-labelledby="checklist-day-heading">
+            <h3 id="checklist-day-heading" data-i18n="checklist.phase.day">Day before</h3>
+            <ul class="checklist-items">
+              <li>
+                <label class="check">
+                  <input id="checklist-export" type="checkbox" disabled aria-disabled="true" aria-label="Export is current" data-i18n-attr="aria-label:checklist.exportLabel">
+                  <span data-i18n="checklist.export.title">Export is current</span>
+                </label>
+                <p id="checklist-export-state" class="gig-status"></p>
+                <p id="checklist-export-detail"></p>
+                <label class="stats-field">
+                  <span data-i18n="checklist.note">Note</span>
+                  <input id="checklist-export-note" type="text" maxlength="240" aria-label="Note for the export step" data-i18n-attr="aria-label:checklist.noteExport" autocomplete="off">
+                </label>
+              </li>
+              <li>
+                <label class="check">
+                  <input id="checklist-read-back" type="checkbox" disabled aria-disabled="true" aria-label="Read-back matched" data-i18n-attr="aria-label:checklist.readBackLabel">
+                  <span data-i18n="checklist.readBack.title">Read-back matched</span>
+                </label>
+                <p id="checklist-read-back-state" class="gig-status"></p>
+                <p id="checklist-read-back-detail"></p>
+                <label class="stats-field">
+                  <span data-i18n="checklist.note">Note</span>
+                  <input id="checklist-read-back-note" type="text" maxlength="240" aria-label="Note for the read-back step" data-i18n-attr="aria-label:checklist.noteReadBack" autocomplete="off">
+                </label>
+              </li>
+              <li>
+                <label class="check">
+                  <input id="checklist-match" type="checkbox" disabled aria-disabled="true" aria-label="Second stick matches the first" data-i18n-attr="aria-label:checklist.matchLabel">
+                  <span data-i18n="checklist.second.title">Second stick matches the first</span>
+                </label>
+                <p id="checklist-match-state" class="gig-status"></p>
+                <p id="checklist-match-detail"></p>
+                <label class="stats-field">
+                  <span data-i18n="checklist.note">Note</span>
+                  <input id="checklist-match-note" type="text" maxlength="240" aria-label="Note for the second stick" data-i18n-attr="aria-label:checklist.noteSecond" autocomplete="off">
+                </label>
+              </li>
+              <li>
+                <label class="check">
+                  <input id="checklist-prep" type="checkbox" disabled aria-disabled="true" aria-label="Prep for gig finished" data-i18n-attr="aria-label:checklist.prepLabel">
+                  <span data-i18n="checklist.prep.title">Prep for gig finished</span>
+                </label>
+                <p id="checklist-prep-state" class="gig-status"></p>
+                <p id="checklist-prep-detail"></p>
+                <label class="stats-field">
+                  <span data-i18n="checklist.note">Note</span>
+                  <input id="checklist-prep-note" type="text" maxlength="240" aria-label="Note for prep" data-i18n-attr="aria-label:checklist.notePrep" autocomplete="off">
+                </label>
+              </li>
+            </ul>
+          </section>
+          <section aria-labelledby="checklist-tonight-heading">
+            <h3 id="checklist-tonight-heading" data-i18n="checklist.phase.tonight">Tonight</h3>
+            <ul class="checklist-items">
+              <li>
+                <label class="check">
+                  <input id="checklist-decks" type="checkbox" aria-label="Confirm the decks" data-i18n-attr="aria-label:checklist.decksLabel">
+                  <span data-i18n="checklist.decks.title">Confirm the decks</span>
+                </label>
+                <p id="checklist-decks-state" class="gig-status"></p>
+                <p id="checklist-decks-detail"></p>
+                <label class="stats-field">
+                  <span data-i18n="checklist.note">Note</span>
+                  <input id="checklist-decks-note" type="text" maxlength="240" aria-label="Note for the decks" data-i18n-attr="aria-label:checklist.noteDecks" autocomplete="off">
+                </label>
+              </li>
+              <li>
+                <label class="check">
+                  <input id="checklist-spare" type="checkbox" aria-label="Pack a spare stick" data-i18n-attr="aria-label:checklist.spareLabel">
+                  <span data-i18n="checklist.spare.title">Pack a spare stick</span>
+                </label>
+                <p id="checklist-spare-state" class="gig-status"></p>
+                <p id="checklist-spare-detail"></p>
+                <label class="stats-field">
+                  <span data-i18n="checklist.note">Note</span>
+                  <input id="checklist-spare-note" type="text" maxlength="240" aria-label="Note for the spare stick" data-i18n-attr="aria-label:checklist.noteSpare" autocomplete="off">
+                </label>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
       <section id="stats-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="stats-heading" aria-busy="false">
         <h2 id="stats-heading" class="visually-hidden" data-i18n="stats.heading">Play stats</h2>
         <div class="browser-bar">
@@ -490,6 +663,23 @@
         <p id="lost-hint" class="gig-note" data-i18n="lost.intro">Fill a blank title or artist from the file. Writes the library, not the audio. Quit Serato first.</p>
         <p id="lost-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="lost-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="sheet-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="sheet-heading" aria-busy="false">
+        <h2 id="sheet-heading" class="visually-hidden" data-i18n="sheet.heading">Spreadsheet tags</h2>
+        <div class="browser-bar">
+          <p id="sheet-tags-scope" class="files-path" data-i18n="crates.allTracks">All tracks</p>
+          <button id="sheet-csv" type="button" data-i18n="sheet.exportCsv">Export CSV</button>
+          <button id="sheet-xlsx" type="button" data-i18n="sheet.exportXlsx">Export XLSX</button>
+          <label>
+            <span class="visually-hidden" data-i18n="sheet.importLabel">Import a spreadsheet</span>
+            <input id="sheet-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          </label>
+          <button id="sheet-apply" type="button" data-i18n="sheet.apply">Apply</button>
+        </div>
+        <p id="sheet-hint" class="gig-note" data-i18n="sheet.intro">Export this crate or the whole library. Import the sheet, accept each changed cell, then Apply. A file that changed since export is skipped. Writes the library, not the audio. Quit Serato first.</p>
+        <p id="sheet-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="sheet-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="energy-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="energy-heading" aria-busy="false">

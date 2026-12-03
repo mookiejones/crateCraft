@@ -1,5 +1,5 @@
 /**
- * Crates, history, play stats, compare crates, missing tracks, duplicates, stems, library health, damaged files, suspect quality, tag spellings, lost tags, energy, re-analyze, audio changed, tempo drift, BPM check, Won't play, and the portable drive check.
+ * Crates, history, play stats, compare crates, missing tracks, duplicates, stems, library health, damaged files, suspect quality, tag spellings, lost tags, energy, re-analyze, audio changed, tempo drift, BPM check, Won't play, Prep for gig, Stale stick, and the portable drive check.
  *
  * Files is React on FilesContext. This module re-exports that store so
  * existing callers keep one import. Play stats fetch is history-stats.ts;
@@ -9,6 +9,7 @@
  */
 
 import { failureOf, postJSON, readJSONOr } from "../api";
+import { refreshPlayedTonight } from "../played-tonight";
 import type {
   CopyRow,
   Crate,
@@ -32,6 +33,9 @@ import { loadCloud, showCloudFailure } from "../gig/cloud";
 import { loadDrift, showDriftFailure } from "../gig/drift";
 import { loadOctave, showOctaveFailure } from "../gig/octave";
 import { loadPlayers, showPlayersFailure } from "../gig/players";
+import { loadPrep, paintPrepLocks, showPrepFailure } from "../gig/prep";
+import { loadStale, showStaleFailure } from "../gig/stale";
+import { loadChecklist, showChecklistFailure } from "../gig/checklist";
 import { loadHealth, mountHealthListChrome, showHealthFailure } from "../health/health";
 import { healthListNote } from "../health/health-list";
 import { loadHistoryStats, showHistoryStatsFailure } from "../history/history-stats";
@@ -39,6 +43,7 @@ import { loadScan, showScanFailure } from "../health/scan";
 import { loadBitrate, showBitrateFailure } from "../health/bitrate";
 import { loadTags, showTagsFailure } from "../health/tags";
 import { loadLostTags, showLostTagsFailure } from "../health/lost-tags";
+import { loadSheetTags, showSheetTagsFailure } from "../health/sheet-tags";
 import { loadEnergy, showEnergyFailure } from "../health/energy";
 import { loadReanalyze, showReanalyzeFailure } from "../health/reanalyze";
 import { loadAudioChanged, showAudioChangedFailure } from "../health/audio-changed";
@@ -553,6 +558,9 @@ export function renderShell() {
   const driftMode = state.mode === "drift";
   const octaveMode = state.mode === "octave";
   const playersMode = state.mode === "players";
+  const prepMode = state.mode === "prep";
+  const staleMode = state.mode === "stale";
+  const checklistMode = state.mode === "checklist";
   const healthMode = state.mode === "health";
   const statsMode = state.mode === "stats";
   const compareMode = state.mode === "compare";
@@ -560,6 +568,7 @@ export function renderShell() {
   const bitrateMode = state.mode === "bitrate";
   const tagsMode = state.mode === "tags";
   const lostMode = state.mode === "lost";
+  const sheetMode = state.mode === "sheet";
   const energyMode = state.mode === "energy";
   const reanalyzeMode = state.mode === "reanalyze";
   const audioMode = state.mode === "audio";
@@ -568,7 +577,7 @@ export function renderShell() {
   const liveMode = state.mode === "live";
   const streamsMode = state.mode === "streams";
   const historyMode = state.mode === "history";
-  const showCrates = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode;
+  const showCrates = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
   el("crate-tools").hidden = !showCrates;
   el("crate-actions").hidden = !cratesMode;
   el("crate-list").hidden = !showCrates;
@@ -589,7 +598,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -602,6 +611,10 @@ export function renderShell() {
   el("drift-panel").hidden = !driftMode;
   el("octave-panel").hidden = !octaveMode;
   el("players-panel").hidden = !playersMode;
+  el("prep-panel").hidden = !prepMode;
+  el("stale-panel").hidden = !staleMode;
+  el("checklist-panel").hidden = !checklistMode;
+  paintPrepLocks();
   el("health-panel").hidden = !healthMode;
   el("stats-panel").hidden = !statsMode;
   el("compare-panel").hidden = !compareMode;
@@ -609,6 +622,7 @@ export function renderShell() {
   el("bitrate-panel").hidden = !bitrateMode;
   el("tags-panel").hidden = !tagsMode;
   el("lost-panel").hidden = !lostMode;
+  el("sheet-panel").hidden = !sheetMode;
   el("energy-panel").hidden = !energyMode;
   el("reanalyze-panel").hidden = !reanalyzeMode;
   el("audio-panel").hidden = !audioMode;
@@ -647,6 +661,18 @@ export function renderShell() {
     el("mode-note").textContent = t("mode.players");
     document.querySelector(".rules")?.remove();
   }
+  if (prepMode) {
+    el("mode-note").textContent = t("mode.prep");
+    document.querySelector(".rules")?.remove();
+  }
+  if (staleMode) {
+    el("mode-note").textContent = t("mode.stale");
+    document.querySelector(".rules")?.remove();
+  }
+  if (checklistMode) {
+    el("mode-note").textContent = t("mode.checklist");
+    document.querySelector(".rules")?.remove();
+  }
   if (healthMode) {
     el("mode-note").textContent = t("mode.health");
     document.querySelector(".rules")?.remove();
@@ -673,6 +699,10 @@ export function renderShell() {
   }
   if (lostMode) {
     el("mode-note").textContent = t("mode.lost");
+    document.querySelector(".rules")?.remove();
+  }
+  if (sheetMode) {
+    el("mode-note").textContent = t("mode.sheet");
     document.querySelector(".rules")?.remove();
   }
   if (energyMode) {
@@ -828,6 +858,11 @@ export function renderList() {
     return;
   }
   if (state.mode === "energy") {
+    renderCrates();
+    paintDualChrome();
+    return;
+  }
+  if (state.mode === "sheet") {
     renderCrates();
     paintDualChrome();
     return;
@@ -2706,6 +2741,7 @@ export async function loadLibrary() {
   }
   applyStatus(library.serato);
   renderList();
+  void refreshPlayedTonight(state.space);
 }
 
 /**
@@ -2749,12 +2785,16 @@ export function setMode(mode: string) {
   if (mode === "drift") loadDrift().catch(showDriftFailure);
   if (mode === "octave") loadOctave().catch(showOctaveFailure);
   if (mode === "players") loadPlayers().catch(showPlayersFailure);
+  if (mode === "prep") loadPrep().catch(showPrepFailure);
+  if (mode === "stale") loadStale().catch(showStaleFailure);
+  if (mode === "checklist") loadChecklist().catch(showChecklistFailure);
   if (mode === "health") loadHealth().catch(showHealthFailure);
   if (mode === "stats") loadHistoryStats().catch(showHistoryStatsFailure);
   if (mode === "scan") loadScan("quick").catch(showScanFailure);
   if (mode === "bitrate") loadBitrate().catch(showBitrateFailure);
   if (mode === "tags") loadTags().catch(showTagsFailure);
   if (mode === "lost") loadLostTags().catch(showLostTagsFailure);
+  if (mode === "sheet") loadSheetTags().catch(showSheetTagsFailure);
   if (mode === "energy") loadEnergy().catch(showEnergyFailure);
   if (mode === "reanalyze") loadReanalyze().catch(showReanalyzeFailure);
   if (mode === "audio") loadAudioChanged().catch(showAudioChangedFailure);
@@ -2957,12 +2997,16 @@ export function wireLibrary(): void {
     if (state.mode === "drift") jobs.push(loadDrift().catch(showDriftFailure));
     if (state.mode === "octave") jobs.push(loadOctave().catch(showOctaveFailure));
     if (state.mode === "players") jobs.push(loadPlayers().catch(showPlayersFailure));
+    if (state.mode === "prep") jobs.push(loadPrep().catch(showPrepFailure));
+    if (state.mode === "stale") jobs.push(loadStale().catch(showStaleFailure));
+    if (state.mode === "checklist") jobs.push(loadChecklist().catch(showChecklistFailure));
     if (state.mode === "health") jobs.push(loadHealth().catch(showHealthFailure));
     if (state.mode === "stats") jobs.push(loadHistoryStats().catch(showHistoryStatsFailure));
     if (state.mode === "scan") jobs.push(loadScan().catch(showScanFailure));
     if (state.mode === "bitrate") jobs.push(loadBitrate().catch(showBitrateFailure));
     if (state.mode === "tags") jobs.push(loadTags().catch(showTagsFailure));
     if (state.mode === "lost") jobs.push(loadLostTags().catch(showLostTagsFailure));
+    if (state.mode === "sheet") jobs.push(loadSheetTags().catch(showSheetTagsFailure));
     if (state.mode === "energy") jobs.push(loadEnergy().catch(showEnergyFailure));
     if (state.mode === "reanalyze") jobs.push(loadReanalyze().catch(showReanalyzeFailure));
     if (state.mode === "audio") jobs.push(loadAudioChanged().catch(showAudioChangedFailure));
@@ -3007,12 +3051,16 @@ export function wireLibrary(): void {
       if (state.mode === "drift") return loadDrift().catch(showDriftFailure);
       if (state.mode === "octave") return loadOctave().catch(showOctaveFailure);
       if (state.mode === "players") return loadPlayers().catch(showPlayersFailure);
+      if (state.mode === "prep") return loadPrep().catch(showPrepFailure);
+      if (state.mode === "stale") return loadStale().catch(showStaleFailure);
+      if (state.mode === "checklist") return loadChecklist().catch(showChecklistFailure);
       if (state.mode === "health") return loadHealth().catch(showHealthFailure);
       if (state.mode === "stats") return loadHistoryStats().catch(showHistoryStatsFailure);
       if (state.mode === "scan") return loadScan().catch(showScanFailure);
       if (state.mode === "bitrate") return loadBitrate().catch(showBitrateFailure);
       if (state.mode === "tags") return loadTags().catch(showTagsFailure);
       if (state.mode === "lost") return loadLostTags().catch(showLostTagsFailure);
+      if (state.mode === "sheet") return loadSheetTags().catch(showSheetTagsFailure);
       if (state.mode === "energy") return loadEnergy().catch(showEnergyFailure);
       if (state.mode === "reanalyze") return loadReanalyze().catch(showReanalyzeFailure);
       if (state.mode === "audio") return loadAudioChanged().catch(showAudioChangedFailure);

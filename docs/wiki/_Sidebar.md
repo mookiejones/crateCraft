@@ -15,10 +15,13 @@
 [Hot loops and Cue points](Hot-Loops-and-Cue-Points)
 [Backups and restore](Backups-and-Restore)
 [Backup Mac](Backup-Mac)
+[Backup laptop](Backup-Laptop)
 [Export to Rekordbox](Export-to-Rekordbox)
 [Organizing files](Organizing-Files)
 [Related tracks](Related-Tracks)
+[Played tonight](Played-Tonight)
 [Re-analyze](Re-analyze)
+[Spreadsheet tags](Spreadsheet-Tags)
 [Audio changed](Audio-Changed)
 [Gain changed](Gain-Changed)
 [Broken smart crates](Broken-Smart-Crates)
@@ -27,7 +30,11 @@
 [BPM check](BPM-Check)
 [Cloud-only](Cloud-Only)
 [Stick check](Stick-Check)
+[Lossless masters](Lossless-Masters)
 [Won't play](Wont-Play)
+[Prep for gig](Prep-for-Gig)
+[Stale stick](Stale-Stick)
+[Gig checklist](Gig-Checklist)
 
 **The app**
 

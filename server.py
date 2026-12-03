@@ -36,12 +36,14 @@ import crate_compare
 import crate_trees
 import folder_sync
 import drive_check
+import drive_roles
 import file_scan
 import error_codes
 import energy_level
 import files
 import folder_access
 import genre_families
+import gig_checklist
 import gig_check
 import help_report
 import history_stats
@@ -53,10 +55,12 @@ import broken_smart
 import live_update
 import streaming_swap
 import lost_tags
+import sheet_tags
 import library
 import library_health
 import history_rescue
 import lan_stage
+import laptop_sync
 import music_mirror
 import quality_line
 import music_roots
@@ -77,11 +81,14 @@ import cue_edit
 import stick_backup
 import stick_cues
 import stick_health
+import stick_masters
+import stale_stick
 import suspicious_cues
 import tag_cleanup
 import tempo_drift
 import telemetry
 import tonight_crates
+import played_tonight
 import local_mirrors
 import reanalyze
 import update_check
@@ -2014,8 +2021,19 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/stick-health":
                 self._get_stick_health(query)
                 return
+            if parsed.path == "/api/gig-checklist":
+                self.send_json(
+                    gig_checklist.report(
+                        query_text(query, "stick", "") or "",
+                        query_text(query, "second", "") or "",
+                    )
+                )
+                return
             if parsed.path == "/api/settings":
                 self.send_json(telemetry.public_settings())
+                return
+            if parsed.path == "/api/drive-roles":
+                self.send_json(drive_roles.listing())
                 return
             if parsed.path == "/api/write-queue":
                 self.send_json(write_queue.listing())
@@ -2109,6 +2127,12 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/snapshots":
                 self._get_snapshots(query)
                 return
+            if parsed.path == "/api/laptop-sync":
+                drive = query_text(query, "drive", "") or ""
+                direction = "to-mac" if query_text(query, "direction", "") == "to-mac" else "to-drive"
+                space = require_space(query_text(query, "space"))
+                self.send_json(laptop_sync.run(drive, direction, space=space))
+                return
             if parsed.path == "/api/music-mirror":
                 space = require_space(query_text(query, "space"))
                 dest = query_text(query, "dest", "") or ""
@@ -2128,6 +2152,14 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(stick_backup.status(source))
                     return
                 self.send_json(stick_backup.preview(source, dest))
+                return
+            if parsed.path == "/api/stick-masters":
+                stick = query_text(query, "stick", "") or ""
+                fmt = query_text(query, "format", "wav") or "wav"
+                space = require_space(query_text(query, "space"))
+                crate_id = crate_query(query_text(query, "crate", "all") or "all")
+                masters = stick_masters.library_masters(space, crate_id)
+                self.send_json(stick_masters.preview(Path(stick), masters, fmt))
                 return
             if parsed.path == "/api/history-rescue":
                 source = query_text(query, "source", "") or ""
@@ -2261,6 +2293,35 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 self.send_json(lost_tags.plan(Path(library.MASTER), space))
                 return
+            if parsed.path in {"/api/sheet-tags.csv", "/api/sheet-tags.xlsx"}:
+                space = require_space(query_text(query, "space"))
+                crate_id = crate_query(query_text(query, "crate", "all") or "all")
+                if parsed.path == "/api/sheet-tags.csv":
+                    body = sheet_tags.csv_bytes(space, crate_id)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/csv; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.send_header(
+                        "Content-Disposition", "attachment; filename=tag-export.csv"
+                    )
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                body = sheet_tags.xlsx_bytes(space, crate_id)
+                self.send_response(200)
+                self.send_header(
+                    "Content-Type",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header(
+                    "Content-Disposition", "attachment; filename=tag-export.xlsx"
+                )
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if parsed.path == "/api/broken-smart":
                 space = require_space(query_text(query, "space"))
                 self.send_json(broken_smart.scan(Path(library.MASTER), space))
@@ -2322,6 +2383,10 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 )
                 return
+            if parsed.path == "/api/played-tonight":
+                space = require_space(query_text(query, "space"))
+                self.send_json(played_tonight.report(space))
+                return
             if parsed.path == "/api/tonight":
                 space = require_space(query_text(query, "space"))
                 number = history_stats.number
@@ -2353,6 +2418,11 @@ class Handler(BaseHTTPRequestHandler):
                     raise library.LibraryError("That request is not valid.")
                 self.send_json(local_mirrors.preview(Path(library.MASTER), space, crate_id))
                 return
+            if parsed.path == "/api/stale-stick":
+                space = require_space(query_text(query, "space"))
+                drive = query_text(query, "drive", "") or ""
+                self.send_json(stale_stick.check(drive, space))
+                return
             if parsed.path == "/api/export.rekordbox.xml":
                 space = require_space(query_text(query, "space"))
                 raw_crate = query_text(query, "crate", "all") or "all"
@@ -2368,6 +2438,7 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 smart_crates: list[dict[str, object]] = []
                 flush = session_flush.read_now()
+                loss: list[str] = []
                 xml_text, report = rekordbox.export_rekordbox(
                     space,
                     crate_id,
@@ -2376,6 +2447,7 @@ class Handler(BaseHTTPRequestHandler):
                     key_notation=key_notation,
                     frozen=frozen,
                     summary=smart_crates,
+                    codes_out=loss,
                 )
                 if (query_text(query, "report", "") or "") == "1":
                     self.send_json(
@@ -2385,6 +2457,7 @@ class Handler(BaseHTTPRequestHandler):
                             "filename": "rekordbox.xml",
                             "smart_crates": smart_crates,
                             "session_flush": flush,
+                            "loss_codes": loss,
                         }
                     )
                     return
@@ -2489,6 +2562,18 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/settings":
             self._post_settings(payload)
             return
+        if parsed.path == "/api/drive-roles":
+            try:
+                self.send_json(drive_roles.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/gig-checklist":
+            try:
+                self.send_json(gig_checklist.update(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
         if parsed.path == "/api/library-health":
             try:
                 self.send_json(quality_line.action(payload))
@@ -2559,6 +2644,7 @@ class Handler(BaseHTTPRequestHandler):
                     clustering = parsed.path == "/api/tag-clusters"
                     families = parsed.path == "/api/genre-families"
                     losting = parsed.path == "/api/lost-tags"
+                    sheeting = parsed.path == "/api/sheet-tags"
                     breaking = parsed.path == "/api/broken-smart"
                     living = parsed.path == "/api/live-update"
                     energizing = parsed.path == "/api/energy"
@@ -2581,8 +2667,11 @@ class Handler(BaseHTTPRequestHandler):
                     mirroring = parsed.path == "/api/music-mirror"
                     staging = parsed.path == "/api/lan-stage"
                     sticking_backup = parsed.path == "/api/stick-backup"
+                    mastering = parsed.path == "/api/stick-masters"
+                    syncing = parsed.path == "/api/laptop-sync"
                     rescuing = parsed.path == "/api/history-rescue"
                     versioning = parsed.path == "/api/version-family"
+                    played_mark = parsed.path == "/api/played-tonight"
                     preview = (
                         (merging and payload.get("preview") is True)
                         or (replacing and payload.get("preview") is True)
@@ -2635,6 +2724,7 @@ class Handler(BaseHTTPRequestHandler):
                             and payload.get("confirm") is not True
                         )
                         or (losting and payload.get("action") == "preview")
+                        or (sheeting and payload.get("action") == "preview")
                         or (
                             breaking
                             and (
@@ -2702,6 +2792,13 @@ class Handler(BaseHTTPRequestHandler):
                             )
                         )
                         or (
+                            played_mark
+                            and (
+                                payload.get("action") not in ("create", "undo")
+                                or payload.get("confirm") is not True
+                            )
+                        )
+                        or (
                             mirroring
                             and (
                                 payload.get("action") in ("preview", "copy")
@@ -2719,6 +2816,14 @@ class Handler(BaseHTTPRequestHandler):
                             sticking_backup
                             and (
                                 payload.get("action") in ("preview", "copy")
+                                or payload.get("confirm") is not True
+                            )
+                        )
+                        or mastering
+                        or (
+                            syncing
+                            and (
+                                payload.get("action") in ("preview", "to-drive")
                                 or payload.get("confirm") is not True
                             )
                         )
@@ -2821,6 +2926,10 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = lost_tags.action(request)
+                    elif sheeting:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = sheet_tags.action(request)
                     elif breaking:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
@@ -2877,6 +2986,16 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = bpm_sanity.action(request)
+                    elif played_mark:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = played_tonight.action(request)
+                        if (
+                            request.get("action") == "create"
+                            and request.get("confirm") is True
+                            and result.get("written")
+                        ):
+                            telemetry.capture(telemetry.EVENT_CRATE_CREATED)
                     elif versioning:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
@@ -2928,6 +3047,12 @@ class Handler(BaseHTTPRequestHandler):
                             telemetry.capture(telemetry.EVENT_CRATE_CREATED)
                     elif sticking_backup:
                         result = stick_backup.action(dict(payload))
+                    elif mastering:
+                        result = stick_masters.action(dict(payload))
+                    elif syncing:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = laptop_sync.action(request)
                     elif rescuing:
                         request = dict(payload)
                         if "space" in request or request.get("action") == "crates":

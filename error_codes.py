@@ -27,6 +27,7 @@ import batch_run
 import crate_trees
 import folder_sync
 import version_family
+import played_tonight
 import legacy_library
 import lan_stage
 import music_mirror
@@ -53,10 +54,17 @@ ERROR_CODES: dict[str, str] = {
     "Quit Serato DJ Pro before backing up drive crates. "
     "Serato DJ is still running, so nothing was copied.": "backup_serato_running",
     "That request is not valid.": "invalid_request",
+    "That step is filled in by a check.": "checklist_auto",
+    "That checklist step is not on this list.": "checklist_unknown",
+    "That note is too long.": "checklist_note",
+    "That checklist change could not be saved.": "checklist_save",
     "The request body is not JSON.": "body_not_json",
     "The request body is not an object.": "body_not_object",
     "That upload is too large.": "upload_too_large",
     version_family.CONFIRM: "version_needs_confirm",
+    played_tonight.UNDO_MISSING: "played_tonight_undo_missing",
+    played_tonight.UNDO_STALE: "played_tonight_undo_stale",
+    played_tonight.OVERLAY_FAILED: "played_tonight_not_saved",
     "That action is not available.": "action_unavailable",
     "No Serato library was found on this computer.": "no_library",
     "No older Serato library was found.": "no_legacy_library",
@@ -222,9 +230,45 @@ ERROR_CODES: dict[str, str] = {
     music_mirror.DEST_SERATO: "mirror_dest_serato",
     music_mirror.DEST_LIBRARY: "mirror_dest_library",
     music_mirror.DEST_MUSIC: "mirror_dest_music",
+    # laptop_sync and drive_roles stay as literals. Importing them pulls
+    # snapshots, which imports this module.
+    "Choose a backup drive.": "laptop_choose_drive",
+    "That drive is not a backup. Nothing was written.": "laptop_not_backup",
+    "There is not enough free space on the drive. Nothing was copied.": "laptop_no_space_drive",
+    "There is not enough free space on this Mac. Nothing was copied.": "laptop_no_space_mac",
+    "Free space could not be checked. Nothing was copied.": "laptop_space_unreadable",
+    "This drive was filled from another Mac. Nothing was written.": "laptop_one_way_publish",
+    "This Mac is the source. Changes are not copied back.": "laptop_one_way_pull",
+    "That drive has no backup-laptop copy. Nothing was written.": "laptop_no_shuttle",
+    "That shuttle record could not be read. Nothing was written.": "laptop_bad_shuttle",
+    "That shuttle is not a one-way backup. Nothing was written.": "laptop_not_one_way",
+    "The library copy could not be read. Nothing was replaced.": "laptop_library_copy",
+    "Saved in the main library. The location database was not updated.": "laptop_location",
+    "There is no backup-laptop snapshot to undo.": "laptop_undo_missing",
+    "That action is not valid.": "action_invalid",
+    "Those folders overlap. Nothing was written.": "laptop_overlap",
+    "A backup laptop copy cannot go into the Serato folder.": "laptop_dest_serato",
+    "An archive drive is never written. Nothing was changed.": "drive_archive",
+    "That drive has no role. Nothing was written.": "drive_unset",
+    "That path is not a drive. Nothing was saved.": "drive_not_a_drive",
+    "That drive is not connected. Nothing was written.": "drive_not_connected",
+    "Quit Serato DJ Pro first. Nothing was changed.": "drive_serato_running",
     # Stick backup and history rescue sentences are literals here so
     # error_codes does not import those modules (they pull snapshots).
     "Choose a Serato stick.": "stick_backup_source",
+    "Choose a gig or backup stick.": "stick_masters_source",
+    "Choose WAV or AIFF for the stick copies.": "stick_masters_format",
+    "Quit rekordbox first. Nothing was changed.": "stick_masters_rekordbox",
+    "The beatgrid on the copy shifted. The stick was put back.": "stick_masters_drift",
+    "The cue points on the copy do not match. The stick was put back.": "stick_masters_cues",
+    "The colour on the copy does not match. The stick was put back.": "stick_masters_colour",
+    "The stick plan changed. Review it again. Nothing was written.": "stick_masters_fingerprint",
+    "That _Serato_ folder is a shortcut. Nothing was written.": "stick_masters_serato_link",
+    "That stick path is a shortcut. Nothing was written.": "stick_masters_shortcut",
+    "That stick copy cannot be undone.": "stick_masters_undo_missing",
+    "The stick changed after the copy. Nothing was written.": "stick_masters_undo_changed",
+    "The copy did not match. The stick was put back.": "stick_masters_verify",
+    "The safety snapshot could not be saved. Nothing was written.": "stick_masters_snapshot",
     "That folder has no _Serato_ library.": "stick_backup_no_serato",
     "A stick backup cannot go into the Serato folder.": "stick_backup_dest_serato",
     "A stick backup cannot go into the Serato library.": "stick_backup_dest_library",

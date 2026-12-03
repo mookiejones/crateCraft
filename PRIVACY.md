@@ -48,6 +48,8 @@ A missing `SENTRY_DSN` keeps crash reports off even after you opt in. A missing 
 
 `settings.json` also stores the Rekordbox dialog choices: whether hot loops and memory cues are on, and which key notation was chosen. Those choices are not sent.
 
+Gig checklist notes and manual ticks are `gig-checklist.json` in that same folder. They stay on this machine and are not uploaded. The checklist does not send the library or a stick anywhere.
+
 `library.json` is written only when setup is pointed at a library that is not in the usual folder. It stores that file's path. The path stays on this machine. It is not a usage report. `settings.json` does not include it.
 
 `related.sqlite` stores which tracks you marked as going well together, including file paths, titles, artists, lengths, notes, and ratings. That file stays on this machine. It is not a usage report. The schema is in [docs/related-tracks.md](docs/related-tracks.md).

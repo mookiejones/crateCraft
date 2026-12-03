@@ -35,6 +35,7 @@ RAIL_KEYS = (
     "view.bitrate",
     "view.tags",
     "view.lost",
+    "view.sheet",
     "view.energy",
     "view.reanalyze",
     "view.audio",
@@ -51,6 +52,9 @@ RAIL_KEYS = (
     "view.drift",
     "view.octave",
     "view.players",
+    "view.prep",
+    "view.stale",
+    "view.checklist",
 )
 
 
@@ -310,6 +314,7 @@ class DesktopMenuTests(unittest.TestCase):
                     catalog["view.bitrate"],
                     catalog["view.tags"],
                     catalog["view.lost"],
+                    catalog["view.sheet"],
                     catalog["view.energy"],
                     catalog["view.reanalyze"],
                     catalog["view.audio"],
@@ -330,6 +335,9 @@ class DesktopMenuTests(unittest.TestCase):
                     catalog["view.drift"],
                     catalog["view.octave"],
                     catalog["view.players"],
+                    catalog["view.prep"],
+                    catalog["view.stale"],
+                    catalog["view.checklist"],
                 ],
             )
             space = _child_menu(music, catalog["space.label"])

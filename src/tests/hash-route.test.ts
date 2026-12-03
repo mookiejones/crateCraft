@@ -86,6 +86,7 @@ describe("parseHash", () => {
       "bitrate",
       "tags",
       "lost",
+      "sheet",
       "energy",
       "reanalyze",
       "audio",
@@ -101,6 +102,9 @@ describe("parseHash", () => {
       "drift",
       "octave",
       "players",
+      "prep",
+      "stale",
+      "checklist",
     ] as const;
     for (const mode of modes) {
       const hash = formatHash("Serato Library", mode, "all");

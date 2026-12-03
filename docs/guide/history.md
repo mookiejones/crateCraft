@@ -10,6 +10,8 @@ History is the record of tracks Serato has played. Browsing a session is read-on
 
 The count above the list says **plays**, not tracks.
 
+A play since local midnight also marks that track, and its linked versions, as [played tonight](played-tonight.md). The play count in Serato stays as it was.
+
 ## Open the library track
 
 1. Click a history row.

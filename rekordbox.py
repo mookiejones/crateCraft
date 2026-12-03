@@ -39,6 +39,7 @@ from xml.etree import ElementTree
 import app_config
 import app_log
 import library
+import loss_codes
 import smart_rule_map
 import smart_rules
 import tags
@@ -515,6 +516,7 @@ def export_rekordbox(
     key_notation: str = "asis",
     frozen: frozenset[int] | None = None,
     summary: list[dict[str, object]] | None = None,
+    codes_out: list[str] | None = None,
 ) -> tuple[str, list[str]]:
     """Build a rekordbox.xml document for one Serato space.
 
@@ -539,6 +541,8 @@ def export_rekordbox(
         frozen: Smart-crate ids to freeze. None freezes every smart crate
             in this export.
         summary: When not None, filled with one dict per exported smart crate.
+        codes_out: When not None, filled with shared loss codes for the
+            situations this report already turns into sentences.
 
     Returns:
         The XML text, including the declaration and a trailing newline, and
@@ -645,7 +649,7 @@ def export_rekordbox(
     document.append(playlists)
     body = ElementTree.tostring(document, encoding="unicode")
     xml_text = '<?xml version="1.0" encoding="UTF-8"?>\n' + body + "\n"
-    return xml_text, _loss_report(
+    report = _loss_report(
         stats,
         memory_cues,
         hot_loops,
@@ -660,6 +664,16 @@ def export_rekordbox(
         smart_lines,
         streaming_names,
     )
+    if codes_out is not None:
+        codes_out.extend(
+            loss_codes.export_codes(
+                missing_file=stats.get("missing_file", 0),
+                unicode_names=unicode_names,
+                unreadable_names=unreadable_names,
+                invalid_names=invalid_names,
+            )
+        )
+    return xml_text, report
 
 
 def parse_rekordbox(xml_text: str) -> dict[str, object]:

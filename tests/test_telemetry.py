@@ -393,21 +393,42 @@ class ScrubTests(TelemetryCase):
     def test_sdk_delivers_the_scrubbed_event(self) -> None:
         """Run the hook inside sentry-sdk and keep the path out of the transport.
 
-        The transport stores the event the SDK decided to send. Consent is
-        on. The client is closed afterwards.
+        sentry-sdk 3 ignores a callable ``transport``. A ``Transport``
+        subclass records the envelope event. Consent is on. The client is
+        closed afterwards.
 
         Returns:
             None. The test fails if the transport sees the audio path.
         """
         self._opt_in()
         delivered: list[dict[str, object]] = []
+
+        class RecordingTransport(sentry_sdk.transport.Transport):
+            """Keep each envelope event in memory. Send nothing."""
+
+            def capture_envelope(self, envelope: sentry_sdk.envelope.Envelope) -> None:
+                """Store the event dict from one envelope.
+
+                Args:
+                    envelope: The SDK envelope that would have been uploaded.
+
+                Returns:
+                    None.
+                """
+                event = envelope.get_event()
+                if isinstance(event, dict):
+                    delivered.append(event)
+
         sentry_sdk.init(
             dsn="https://public@o0.ingest.sentry.io/0",
-            transport=lambda event: delivered.append(event),
+            transport=RecordingTransport,
             before_send=telemetry.before_send,
-            send_default_pii=False,
-            include_local_variables=False,
-            include_source_context=False,
+            data_collection={
+                "user_info": False,
+                "http_bodies": [],
+                "stack_frame_variables": False,
+                "frame_context_lines": 0,
+            },
             server_name="local",
             environment="local",
             release=app_config.APP_VERSION,
@@ -440,9 +461,14 @@ class ScrubTests(TelemetryCase):
         set_tag.assert_called_once_with("app", telemetry.APP_NAME)
         kwargs = init.call_args.kwargs
         self.assertFalse(kwargs["auto_enabling_integrations"])
-        self.assertFalse(kwargs["send_default_pii"])
-        self.assertFalse(kwargs["include_local_variables"])
-        self.assertFalse(kwargs["include_source_context"])
+        collected = kwargs["data_collection"]
+        self.assertFalse(collected["user_info"])
+        self.assertEqual(collected["http_bodies"], [])
+        self.assertIs(collected["stack_frame_variables"], False)
+        self.assertEqual(collected["frame_context_lines"], 0)
+        self.assertNotIn("send_default_pii", kwargs)
+        self.assertNotIn("include_local_variables", kwargs)
+        self.assertNotIn("include_source_context", kwargs)
         self.assertEqual(kwargs["server_name"], "local")
         self.assertEqual(kwargs["environment"], "local")
         self.assertEqual(kwargs["max_request_body_size"], "never")

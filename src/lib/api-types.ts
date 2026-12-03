@@ -292,6 +292,67 @@ export interface LibraryCopies {
   destinations: LibraryCopyDestination[];
 }
 
+/** GET /api/gig-checklist. Automatic steps are never done unless a saved check passed. */
+export interface GigChecklistCoverage {
+  id?: string;
+  state?: string;
+}
+
+export interface GigChecklistItem {
+  id?: "backup" | "export" | "read_back" | "second" | "prep" | "decks" | "spare";
+  phase?: string;
+  kind?: "auto" | "manual";
+  status?: "done" | "open" | "attention";
+  reason?: string;
+  checked_at?: string | null;
+  missing_count?: number | null;
+  dest_name?: string | null;
+  coverage?: GigChecklistCoverage[];
+  note?: string;
+  view?: string;
+}
+
+export interface GigChecklistPhase {
+  id?: string;
+  items?: GigChecklistItem[];
+}
+
+export interface GigChecklistReport {
+  writes?: boolean;
+  offline?: boolean;
+  ready?: number;
+  total?: number;
+  percent?: number;
+  next?: { id?: string; view?: string } | null;
+  phases?: GigChecklistPhase[];
+  error?: string;
+  code?: string;
+}
+
+/** GET /api/stale-stick. The saved file omits crates and passed. */
+export interface StaleStickMissing {
+  track?: string;
+  path?: string;
+  code?: string;
+}
+
+export interface StaleStickCrate {
+  name?: string;
+  missing?: StaleStickMissing[];
+}
+
+export interface StaleStickReport {
+  id?: string;
+  checked_at?: string;
+  stick?: string;
+  target?: string;
+  missing_count?: number;
+  coverage?: Record<string, string>;
+  passed?: Record<string, boolean>;
+  crates?: StaleStickCrate[];
+  error?: string;
+}
+
 export interface LibraryPayload {
   tracks: Track[];
   crates: Crate[];
@@ -604,6 +665,37 @@ export interface VersionFamilyPlan {
   error?: string;
 }
 
+export interface PlayedTonightTrack {
+  id: number;
+  title: string;
+  artist: string;
+  reasons: string[];
+}
+
+/** Session overlay plus an optional Played tonight crate. `written` is the library. */
+export interface PlayedTonightReport {
+  day?: string;
+  preview?: boolean;
+  written?: boolean;
+  changed?: boolean;
+  overlay_written?: boolean;
+  undone?: boolean;
+  queued?: boolean;
+  tracks?: PlayedTonightTrack[];
+  ids?: number[];
+  overlay?: number[];
+  from_history?: number[];
+  count?: number;
+  folder?: string;
+  crate?: string;
+  existing?: boolean;
+  snapshot_id?: string | null;
+  would_add?: number[];
+  id?: number;
+  error?: string;
+  code?: string;
+}
+
 export interface RekordboxSettings {
   hot_loops?: boolean;
   memory_cues?: boolean;
@@ -674,6 +766,7 @@ export interface LogsPayload {
 export interface RekordboxReport {
   xml?: string;
   report?: string[];
+  loss_codes?: string[];
   error?: string;
 }
 
@@ -1247,11 +1340,95 @@ export interface MusicMirrorReport {
   code?: string;
 }
 
+export interface LaptopSyncRow {
+  rel?: string;
+  file?: string;
+  reason?: string;
+  from?: string;
+  to?: string;
+  path?: string;
+}
+
+export interface LaptopSyncReport {
+  direction?: string;
+  drive?: string;
+  role?: string;
+  preview?: boolean;
+  written?: boolean;
+  auto_mirror?: boolean;
+  one_way?: boolean;
+  source_account?: string;
+  dest_account?: string;
+  new_count?: number;
+  changed_count?: number;
+  trash_count?: number;
+  kept_count?: number;
+  skipped_count?: number;
+  rewrite_count?: number;
+  failed_count?: number;
+  drive_free_bytes?: number;
+  mac_free_bytes?: number;
+  needed_bytes?: number;
+  drive_ok?: boolean;
+  mac_ok?: boolean;
+  verify?: boolean;
+  awake?: boolean;
+  fingerprint?: string;
+  snapshot_id?: string;
+  warning?: string;
+  warning_code?: string;
+  serato_running?: boolean;
+  rewrites?: LaptopSyncRow[];
+  skipped?: LaptopSyncRow[];
+  failed?: LaptopSyncRow[];
+  error?: string;
+  code?: string;
+}
+
 export interface StickBackupRow {
   file?: string;
   rel?: string;
   source?: string;
   dest?: string;
+}
+
+export interface StickMasterTrack {
+  id?: number | null;
+  name?: string;
+  artist?: string;
+  file?: string;
+  rel?: string;
+  cues?: number;
+  grid?: number;
+  cached?: boolean;
+  crate?: string;
+}
+
+export interface StickMasterSkip {
+  id?: number | null;
+  name?: string;
+  file?: string;
+  /** Skip code. The page turns it into a sentence. */
+  reason?: string;
+}
+
+/** GET and POST /api/stick-masters. Masters are not rewritten. */
+export interface StickMastersReport {
+  stick?: string;
+  format?: string;
+  preview?: boolean;
+  written?: boolean;
+  masters_unchanged?: boolean;
+  fingerprint?: string;
+  count?: number;
+  tracks?: StickMasterTrack[];
+  skipped?: StickMasterSkip[];
+  skip_count?: number;
+  snapshot_id?: string;
+  library_snapshot_id?: string;
+  crate?: string;
+  error?: string;
+  code?: string;
 }
 
 export interface StickBackupReport {
