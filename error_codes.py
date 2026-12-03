@@ -54,6 +54,10 @@ ERROR_CODES: dict[str, str] = {
     "Quit Serato DJ Pro before backing up drive crates. "
     "Serato DJ is still running, so nothing was copied.": "backup_serato_running",
     "That request is not valid.": "invalid_request",
+    "That step is filled in by a check.": "checklist_auto",
+    "That checklist step is not on this list.": "checklist_unknown",
+    "That note is too long.": "checklist_note",
+    "That checklist change could not be saved.": "checklist_save",
     "The request body is not JSON.": "body_not_json",
     "The request body is not an object.": "body_not_object",
     "That upload is too large.": "upload_too_large",

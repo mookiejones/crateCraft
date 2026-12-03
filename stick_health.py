@@ -15,7 +15,9 @@ Nothing here writes the stick, the Serato library, or a format of the
 drive. A drive that holds a Time Machine backup or a ``_Serato_`` folder
 is called out, and formatting is still not offered. Bytes captured for
 the read-back comparison are written only under the system temp directory
-and deleted before the function returns.
+and deleted before the function returns. A short summary is saved as
+``stick-health.json`` beside settings so the gig checklist can read it
+later without timing the stick again.
 """
 
 from __future__ import annotations
@@ -23,16 +25,17 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
-import re
-
+import app_config
 import drive_check
 
 
@@ -99,6 +102,8 @@ SKIP_MOUNTS = frozenset({
 })
 ONELIBRARY_PLAYERS = ("CDJ-3000X", "XDJ-AZ", "OPUS-QUAD")
 COVERAGE_IDS = ("export_pdb", "onelibrary", "serato")
+HEALTH_NAME = "stick-health.json"
+HEALTH_CAP = 40
 
 ReadFn = Callable[[Path, int, int], bytes]
 Clock = Callable[[], float]
@@ -998,7 +1003,7 @@ def check_stick(
         name = shown
         if "\x00" not in shown:
             name = Path(shown).name or shown
-        return StickReport(
+        report = StickReport(
             drive=shown,
             name=name,
             missing_drive=True,
@@ -1021,6 +1026,8 @@ def check_stick(
             temp_cleaned=True,
             writes=False,
         )
+        _remember(report, os.fspath(drive))
+        return report
     read = reader or _default_read
     now = clock or time.monotonic
     text = str(root)
@@ -1079,7 +1086,7 @@ def check_stick(
         dying = False
         passed = True
         warning = ""
-    return StickReport(
+    report = StickReport(
         drive=text,
         name=name,
         missing_drive=False,
@@ -1102,6 +1109,68 @@ def check_stick(
         temp_cleaned=cleaned,
         writes=False,
     )
+    _remember(report, os.fspath(drive))
+    return report
+
+
+def _remember(report: StickReport, asked: str) -> None:
+    """Save a short summary beside settings.
+
+    Args:
+        report: The check that just finished, including a missing drive.
+        asked: The path the caller passed, before this module resolves it.
+            The checklist matches that spelling without opening the path.
+
+    The stick is not written. A failure to save the summary does not
+    change the report the caller already has. ``read_back`` is true only
+    when every sample matched. An empty sample is not a pass.
+    """
+    read_back = bool(report.samples) and all(row.read_back for row in report.samples)
+    row = {
+        "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "drive": report.drive,
+        "asked": asked,
+        "status": report.status,
+        "passed": report.passed is True,
+        "read_errors": report.read_errors,
+        "sample_count": len(report.samples),
+        "read_back": read_back,
+        "missing_drive": report.missing_drive,
+    }
+    try:
+        directory = app_config.config_dir()
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / HEALTH_NAME
+        reports = [row, *_load_health(path)][:HEALTH_CAP]
+        payload = json.dumps({"reports": reports}, indent=2) + "\n"
+        temporary = path.with_suffix(".json.tmp")
+        temporary.write_text(payload, encoding="utf-8")
+        os.replace(temporary, path)
+    except OSError:
+        return
+
+
+def _load_health(path: Path) -> list[dict[str, object]]:
+    """Read saved stick-health summaries.
+
+    Args:
+        path: ``stick-health.json``.
+
+    Returns:
+        Summary objects. Empty when the file is missing or not that shape.
+    """
+    if not path.is_file():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeError):
+        return []
+    if not isinstance(payload, dict):
+        return []
+    reports = payload.get("reports")
+    if not isinstance(reports, list):
+        return []
+    return [item for item in reports if isinstance(item, dict)]
 
 
 def main(argv: Sequence[str] | None = None) -> int:

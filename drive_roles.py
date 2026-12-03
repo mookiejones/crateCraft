@@ -11,6 +11,8 @@ stops and nothing is written. A file is published only after a ``.partial``
 copy matches the source hash. Prep runs snapshot, then sync, then a
 read-only stick check, then eject. A failed snapshot skips the rest. A
 failed later step leaves the previous dest bytes and does not eject.
+A finished or stopped prep is remembered in ``prep-runs.json`` beside
+settings. The gig checklist reads that file and does not run prep again.
 
 This is not the backup-laptop shuttle (#519). No VirtualDJ code is copied.
 """
@@ -23,6 +25,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Callable
+from datetime import datetime, timezone
 from pathlib import Path
 
 import app_config
@@ -31,6 +34,8 @@ import snapshots
 import volumes
 
 STORE_NAME = "drive-roles.json"
+PREP_NAME = "prep-runs.json"
+PREP_CAP = 40
 ROLES = frozenset({"main", "backup", "gig", "archive"})
 WRITABLE_DEST = frozenset({"gig", "backup"})
 AMBIGUOUS_SECONDS = 2.0
@@ -339,41 +344,102 @@ def prep(
     try:
         sync_trees(source, dest, dest_role)
     except library.LibraryError as exc:
-        return {
+        return _finish_prep(source, dest, {
             "ok": False,
             "step": "sync",
             "detail": exc.message,
             "snapshot_id": snapshot_id,
-        }
+        })
     checker = _check if check is None else check
     try:
         detail = checker(Path(dest))
     except Exception as exc:
-        return {
+        return _finish_prep(source, dest, {
             "ok": False,
             "step": "check",
             "detail": str(exc) or CHECK_FAILED,
             "snapshot_id": snapshot_id,
-        }
+        })
     if detail:
-        return {
+        return _finish_prep(source, dest, {
             "ok": False,
             "step": "check",
             "detail": detail,
             "snapshot_id": snapshot_id,
-        }
+        })
     ejector = _eject if eject is None else eject
     try:
         ejector(Path(dest))
     except Exception as exc:
         message = exc.message if isinstance(exc, library.LibraryError) else str(exc)
-        return {
+        return _finish_prep(source, dest, {
             "ok": False,
             "step": "eject",
             "detail": message or "The drive was not ejected.",
             "snapshot_id": snapshot_id,
-        }
-    return {"ok": True, "step": "eject", "detail": EJECTED, "snapshot_id": snapshot_id}
+        })
+    return _finish_prep(
+        source,
+        dest,
+        {"ok": True, "step": "eject", "detail": EJECTED, "snapshot_id": snapshot_id},
+    )
+
+
+def _finish_prep(source: Path, dest: Path, result: dict[str, object]) -> dict[str, object]:
+    """Remember one prep result, then return it.
+
+    Args:
+        source: Folder that was read.
+        dest: Gig or backup drive.
+        result: ``ok``, ``step``, ``detail``, and ``snapshot_id``.
+
+    Returns:
+        The same result. A failure to save the memory still returns it.
+        The Serato library is not written here.
+    """
+    row = {
+        "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "source": os.fspath(source),
+        "dest": os.fspath(dest),
+        "ok": result.get("ok") is True,
+        "step": result.get("step") if isinstance(result.get("step"), str) else "",
+        "snapshot_id": result.get("snapshot_id") if isinstance(result.get("snapshot_id"), str) else "",
+    }
+    try:
+        directory = app_config.config_dir()
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / PREP_NAME
+        runs = [row, *_load_prep(path)][:PREP_CAP]
+        payload = json.dumps({"runs": runs}, indent=2) + "\n"
+        temporary = path.with_suffix(".json.tmp")
+        temporary.write_text(payload, encoding="utf-8")
+        os.replace(temporary, path)
+    except OSError:
+        return result
+    return result
+
+
+def _load_prep(path: Path) -> list[dict[str, object]]:
+    """Read saved prep runs.
+
+    Args:
+        path: ``prep-runs.json``.
+
+    Returns:
+        Run objects. Empty when the file is missing or not that shape.
+    """
+    if not path.is_file():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeError):
+        return []
+    if not isinstance(payload, dict):
+        return []
+    runs = payload.get("runs")
+    if not isinstance(runs, list):
+        return []
+    return [item for item in runs if isinstance(item, dict)]
 
 
 def eject_command(dest: Path) -> list[str]:

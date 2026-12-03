@@ -3580,3 +3580,13 @@ dialog .settings-field select {
   color: var(--color-danger);
   font-weight: 700;
 }
+
+.checklist-items {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.checklist-items li {
+  margin: 0 0 12px;
+}

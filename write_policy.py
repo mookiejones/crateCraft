@@ -45,6 +45,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("files.py", "Renames, moves, and copies audio files, and writes the move journal."),
     ("genre_families.py", "Writes genre-families.json beside settings."),
     ("gig_check.py", "Writes a temp sqlite copy of a snapshot library."),
+    ("gig_checklist.py", "Writes gig-checklist.json beside settings."),
     ("history_rescue.py", "Writes a temp sqlite copy while it compares history."),
     ("jobs.py", "Appends finished jobs to jobs.jsonl beside settings."),
     ("lan_stage.py", "Writes lan-stage state and the staged file bytes."),

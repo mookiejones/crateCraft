@@ -292,6 +292,43 @@ export interface LibraryCopies {
   destinations: LibraryCopyDestination[];
 }
 
+/** GET /api/gig-checklist. Automatic steps are never done unless a saved check passed. */
+export interface GigChecklistCoverage {
+  id?: string;
+  state?: string;
+}
+
+export interface GigChecklistItem {
+  id?: "backup" | "export" | "read_back" | "second" | "prep" | "decks" | "spare";
+  phase?: string;
+  kind?: "auto" | "manual";
+  status?: "done" | "open" | "attention";
+  reason?: string;
+  checked_at?: string | null;
+  missing_count?: number | null;
+  dest_name?: string | null;
+  coverage?: GigChecklistCoverage[];
+  note?: string;
+  view?: string;
+}
+
+export interface GigChecklistPhase {
+  id?: string;
+  items?: GigChecklistItem[];
+}
+
+export interface GigChecklistReport {
+  writes?: boolean;
+  offline?: boolean;
+  ready?: number;
+  total?: number;
+  percent?: number;
+  next?: { id?: string; view?: string } | null;
+  phases?: GigChecklistPhase[];
+  error?: string;
+  code?: string;
+}
+
 /** GET /api/stale-stick. The saved file omits crates and passed. */
 export interface StaleStickMissing {
   track?: string;

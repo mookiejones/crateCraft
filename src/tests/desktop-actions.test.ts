@@ -101,6 +101,8 @@ describe("desktop menu actions", () => {
     expect(state.mode).toBe("prep");
     runDesktopAction("view-stale");
     expect(state.mode).toBe("stale");
+    runDesktopAction("view-checklist");
+    expect(state.mode).toBe("checklist");
     runDesktopAction("view-compare");
     expect(state.mode).toBe("compare");
     runDesktopAction("view-all");
