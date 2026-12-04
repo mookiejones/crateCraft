@@ -199,6 +199,9 @@ export function colorHex(color: number | string | null | undefined) {
   return `#${Number(color).toString(16).padStart(6, "0")}`;
 }
 
+/** Sort key used while Sort by sound is on (#541). */
+export const SOUND_SORT = "sound";
+
 /**
  * Compare two tracks for the current list sort.
  *
@@ -213,6 +216,15 @@ export function colorHex(color: number | string | null | undefined) {
  */
 export function compare(a: Track, b: Track) {
   const key = state.sort;
+  if (key === SOUND_SORT) {
+    const ranks = state.soundOrder;
+    const ar = ranks?.get(a.id);
+    const br = ranks?.get(b.id);
+    if (ar == null && br == null) return a.id - b.id;
+    if (ar == null) return 1;
+    if (br == null) return -1;
+    return ar - br || a.id - b.id;
+  }
   const dir = state.sortDir;
   let av = a[key];
   let bv = b[key];
