@@ -212,6 +212,19 @@ export interface Crate {
   drive_name?: string;
 }
 
+/** One pinned crate from GET or POST /api/crate-pins. */
+export interface CratePin {
+  id: number;
+  added: number | null;
+  name: string;
+}
+
+/** GET or POST /api/crate-pins. */
+export interface CratePinsReply {
+  space: string;
+  pins: CratePin[];
+}
+
 export interface SmartRule {
   field?: string;
   operator?: string;

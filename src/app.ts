@@ -64,6 +64,7 @@ import { loadVersion, wireVersion } from "./lib/ui/version";
 import { wireFolderSync } from "./lib/crates/folder-sync";
 import { refreshPresetsOnOpen, wirePresets } from "./lib/crates/presets";
 import { wireCrateTrees } from "./lib/crates/crate-trees";
+import { wireCratePins } from "./lib/crates/crate-pins";
 import { applyIncomingHash, applyStatus, loadLibrary, setMode, setNotice, showFailure, wireHashRoutes, wireLibrary } from "./lib/ui/views";
 import { wireStatusPoll } from "./lib/ui/status-poll";
 import { mountPlayer, playerControls } from "./lib/player/player";
@@ -94,6 +95,7 @@ installDesktopActions();
 wireDialogs();
 wirePresets();
 wireCrateTrees();
+wireCratePins();
 wireFolderSync();
 wireHelp();
 wireGigCheck(() => {

@@ -526,6 +526,82 @@ html[data-colorway="light"] .rail select { color-scheme: light; }
   padding-right: var(--space-1);
 }
 
+.pinned-crates {
+  margin: 0 var(--space-1) var(--space-2);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--walnut-lift);
+}
+
+.pinned-heading {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-faint-on-dark);
+}
+
+.pinned-crates ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 9.5em;
+  overflow: auto;
+}
+
+.pinned-row {
+  display: flex;
+  align-items: stretch;
+  border-radius: 4px;
+  color: var(--color-rail-text);
+}
+
+.pinned-row:hover { background: var(--walnut-lift); }
+
+.pinned-row:has(.pinned-crate[aria-current="true"]) {
+  background: var(--walnut-lift);
+  box-shadow: inset 3px 0 0 var(--cadmium);
+}
+
+.pinned-crate {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  color: inherit;
+  border-radius: 4px;
+  padding: 4px var(--space-2);
+  line-height: 1.25;
+}
+
+.pinned-crate .name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pinned-crate .meta {
+  color: var(--color-text-faint-on-dark);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pinned-unpin {
+  flex: none;
+  width: 24px;
+  color: var(--color-text-muted-on-dark);
+  border-radius: 3px;
+}
+
+.pinned-unpin:hover { color: var(--color-rail-text); }
+
 .crate-row {
   display: flex;
   align-items: stretch;

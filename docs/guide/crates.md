@@ -29,6 +29,15 @@ Each space has its own crates. Switching space returns you to **All tracks**. Th
 
 The number on a crate is how many of its tracks are in the current list. The line at the bottom of the rail is the track count, the total time, and the total size for the view you are in. Search does not change that total.
 
+## Pin crates for tonight
+
+1. Click a crate.
+2. Open **More** and choose **Pin crate**.
+
+Pinned crates sit in a **Pinned** strip above the crate list, in the order you pinned them. Click one to open it. Click **×** beside it, or **More** › **Unpin crate**, to take it off the strip. The crate stays in Serato with its tracks.
+
+Pins are saved on this computer beside crateCraft's settings, for this library and this space. They stay after a restart. Pinning does not write Serato and works while Serato is open. A pinned crate that you later delete in Serato drops off the strip.
+
 ## Move around the list
 
 1. Click a crate to show its tracks.

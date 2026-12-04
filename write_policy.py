@@ -39,6 +39,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("batch_run.py", "Writes batch-run.json beside settings."),
     ("broken_smart.py", "Writes a temp copy of a snapshot database while it looks for rules."),
     ("build_config.py", "Writes the build key file."),
+    ("crate_pins.py", "Writes crate-pins.json beside settings."),
     ("desktop.py", "Writes the instance lock and the smoke marker."),
     ("drive_crates.py", "Writes crate files on a removable drive."),
     ("drive_roles.py", "Writes drive-roles.json and copies files onto a gig or backup drive."),

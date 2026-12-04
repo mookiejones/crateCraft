@@ -162,7 +162,10 @@ export function crateValue(partial: Partial<CrateContextValue> = {}): CrateConte
     exportM3u: noop,
     stickCheck: noop,
     exportRekordbox: noop,
+    togglePin: noop,
     copies: null,
+    pinned: [],
+    activePinned: false,
     ...partial,
   };
 }

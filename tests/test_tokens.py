@@ -665,6 +665,11 @@ _TEXT: tuple[tuple[str, tuple[str, ...], float, int], ...] = (
     (".twist:hover", ("--color-bg", "--color-panel"), 15, 400),
     (".crate .meta", ("--color-bg", "--color-panel"), 12, 400),
     (".crate .smart", ("--color-bg", "--color-panel"), 12, 400),
+    (".pinned-heading", ("--color-bg",), 11, 600),
+    (".pinned-row", ("--color-bg", "--color-panel"), 15, 400),
+    (".pinned-crate .meta", ("--color-bg", "--color-panel"), 12, 400),
+    (".pinned-unpin", ("--color-bg", "--color-panel"), 15, 400),
+    (".pinned-unpin:hover", ("--color-bg", "--color-panel"), 15, 400),
     (".search input::placeholder", ("--color-card",), 15, 400),
     (".count", ("--color-card",), 15, 400),
     (".pane-label", ("--color-card",), 11, 400),
@@ -813,6 +818,7 @@ _FOCUS_SURFACES = ("--color-bg", "--color-panel", "--color-card", "--color-selec
 # .swatch inset shadow: a 1px hairline of --color-shadow at 18% on a
 # data-driven swatch, not a control boundary.
 _DECORATIVE = {
+    ".pinned-crates",
     ".app-bar-space select",
     ".drawer-foot .rail-foot",
     ".browser-actions button",
@@ -1001,6 +1007,7 @@ class ContrastTests(unittest.TestCase):
             ".files-elsewhere:focus-visible",
             ".files-portable:focus-visible",
             '.crate-row:has(.crate[aria-selected="true"])',
+            '.pinned-row:has(.pinned-crate[aria-current="true"])',
             ".list .MuiDataGrid-row.Mui-selected",
             '.list .MuiDataGrid-row[aria-selected="true"]',
             ".crate-row.holds-selection",
@@ -1083,6 +1090,7 @@ class ContrastTests(unittest.TestCase):
 
         solid_bars = (
             (".crate-row:has(.crate[aria-selected=\"true\"])", "--color-panel"),
+            ('.pinned-row:has(.pinned-crate[aria-current="true"])', "--color-panel"),
             ('.list .MuiDataGrid-row[aria-selected="true"]', "--color-selection"),
         )
         rail_mark = _paint(self._rule(".rail")["box-shadow"], self.colors)
