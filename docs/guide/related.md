@@ -50,6 +50,10 @@ A suggestion save is two-way, with no note and no rating. Add a note later by re
 
 When nothing is close, the page says **No suggestions from key, tempo, energy, or shared crates.**
 
+## Will mix
+
+**Will mix** sits under the suggestions. It is stricter: a track is listed only when its key fits (the same key, the relative major or minor, or one step around the Camelot wheel) **and** its tempo is within 6 percent, counting half time and double time. Each row names the key fit, the tempo gap, and a match percentage, and **Prelisten** plays it here. The open track is never listed. With **This crate only** ticked the list stays in that crate. The scores are worked out on this computer from the library on disk; no internet call is made and Serato is not written. They are saved in `mix-compat.json` beside crateCraft's settings and are worked out again when a key or BPM in that scope changes. **Rebuild mix scores** forgets the saved scores and starts over.
+
 ## Remove a link
 
 1. Click **Remove** on the saved row.
