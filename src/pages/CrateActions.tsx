@@ -2,7 +2,7 @@
  * Crate action buttons painted by React.
  *
  * New, Rename, and Delete stay on the row. Color, Preset, Tree, Sync folder,
- * Local copy, Pin, Rename from tags, Refresh, and Queue crate sit under More. Ids stay the ones the
+ * Local copy, Auto cues, Pin, Rename from tags, Refresh, and Queue crate sit under More. Ids stay the ones the
  * desktop menu and tests click. Tooltips use `tooltip.*` through
  * `setTooltip`. Outlined MUI Buttons, size small.
  */
@@ -15,6 +15,7 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
+import { AutoCuesDialog } from "../components/AutoCuesDialog";
 import { CrateOverflowMenu } from "../components/CrateOverflowMenu";
 import { tooltipRef } from "../components/tooltip-ref";
 import { useCrates } from "../containers/CrateContext";
@@ -174,6 +175,8 @@ export function CrateActions() {
   const crates = useCrates();
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const closeMirror = useCallback(() => setMirrorOpen(false), []);
+  const [autoCuesOpen, setAutoCuesOpen] = useState(false);
+  const closeAutoCues = useCallback(() => setAutoCuesOpen(false), []);
   const copiesLabel = copiesChipText(crates.copies);
   return (
     <>
@@ -268,6 +271,14 @@ export function CrateActions() {
             onClick: () => setMirrorOpen(true),
           },
           {
+            id: "crate-auto-cues",
+            label: t("autoCues.button"),
+            tip: tips.crateAutoCues,
+            ariaHasPopup: "dialog",
+            disabled: !crates.writable || !crates.crateChosen,
+            onClick: () => setAutoCuesOpen(true),
+          },
+          {
             id: "crate-pin",
             label: t(crates.activePinned ? "cratePins.unpin" : "cratePins.pin"),
             tip: crates.activePinned ? tips.crateUnpin : tips.cratePin,
@@ -307,6 +318,17 @@ export function CrateActions() {
         ]}
       />
       <LocalMirrorDialog open={mirrorOpen} onClose={closeMirror} />
+      <AutoCuesDialog
+        open={autoCuesOpen}
+        space={state.space}
+        crate={activeCrateId()}
+        onClose={closeAutoCues}
+        onLocked={(error) => {
+          void import("../lib/ui/views").then((views) => {
+            views.lockDown(error);
+          });
+        }}
+      />
     </>
   );
 }
