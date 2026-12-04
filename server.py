@@ -2362,6 +2362,7 @@ class Handler(BaseHTTPRequestHandler):
                     space=space,
                     crate_id=crate_query(raw_crate),
                     target=raw_target,
+                    measure_loudness=query_text(query, "loudness") == "measure",
                 )
                 body = gig_check.report_to_dict(report)
                 body["session_flush"] = flush

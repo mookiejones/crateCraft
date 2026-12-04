@@ -162,9 +162,10 @@ export function wireGigCheck(exit: () => void): void {
  * Check again button is disabled while the request runs.
  *
  * @param keepStep Keep the step the person is on. Check again passes true.
+ * @param measureLoudness Ask the server to measure uncached loudness.
  * @returns {Promise<void>}
  */
-export async function loadGigCheck(keepStep = false): Promise<void> {
+export async function loadGigCheck(keepStep = false, measureLoudness = false): Promise<void> {
   if (state.seratoRunning) {
     const gate = await confirmFreshCrates();
     if (gate === "cancel") return;
@@ -177,7 +178,7 @@ export async function loadGigCheck(keepStep = false): Promise<void> {
   const target = el("gig-target").value || "unknown";
   try {
     const response = await fetch(
-      `/api/gig-check?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&target=${encodeURIComponent(target)}`,
+      `/api/gig-check?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&target=${encodeURIComponent(target)}${measureLoudness ? "&loudness=measure" : ""}`,
     );
     if (token !== state.gigToken) return;
     const payload = await readJSON<GigReport>(response).catch((): null => null);
@@ -203,6 +204,15 @@ export async function loadGigCheck(keepStep = false): Promise<void> {
     if (settle === "retry") el("gig-refresh").focus();
     if (settle === "heading") focusHeading();
   }
+}
+
+/**
+ * Check again and measure loudness for crate files with no cached value.
+ *
+ * Audio is read only. The values are cached beside settings (#544).
+ */
+export function measureGigLoudness(): void {
+  void loadGigCheck(true, true).catch(showGigFailure);
 }
 
 /**

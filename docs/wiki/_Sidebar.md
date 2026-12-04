@@ -28,6 +28,7 @@
 [Live Update](Live-Update)
 [Streaming repair](Streaming-Repair)
 [BPM check](BPM-Check)
+[Loudness flags](Loudness-Flags)
 [Cloud-only](Cloud-Only)
 [Stick check](Stick-Check)
 [Lossless masters](Lossless-Masters)

@@ -121,6 +121,7 @@ import {
   exitGigCheck,
   getGigSnapshot,
   nextGigStep,
+  measureGigLoudness,
   subscribeGig,
 } from "../lib/gig/gig";
 import { getCloudSnapshot, subscribeCloud } from "../lib/gig/cloud";
@@ -293,6 +294,7 @@ function readGigValue(): GigContextValue {
     nextStep: nextGigStep,
     backStep: backGigStep,
     exit: exitGigCheck,
+    measureLoudness: measureGigLoudness,
   };
 }
 

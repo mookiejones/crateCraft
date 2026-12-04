@@ -1051,12 +1051,34 @@ export interface DeckFreezeWarning {
   summary: string;
 }
 
+/** One track whose loudness sits far from its crate (#544). */
+export interface GigLoudnessOutlier {
+  path: string;
+  title: string;
+  artist: string;
+  lufs: number;
+  gap: number;
+}
+
+/** Crate loudness against itself. Null for the whole space. */
+export interface GigLoudness {
+  median: number | null;
+  measured: number;
+  unmeasured: number;
+  unreadable: number;
+  gap: number;
+  outliers: GigLoudnessOutlier[];
+  /** Section analysis (#16) is not available yet, so this stays null. */
+  structure: null;
+}
+
 export interface GigReport {
   ready: boolean;
   score: number;
   hard_red: boolean;
   holding_it_back?: GigDeduction[];
   deck_freeze?: DeckFreezeWarning | null;
+  loudness?: GigLoudness | null;
   missing_files?: GigPathRow[];
   unavailable_drives?: Array<{ name: string; track_count: number; crates: string[]; reason?: string }>;
   streaming_tracks?: Array<{ service: string; path: string; title: string; artist: string; crate: string; reason?: string }>;
