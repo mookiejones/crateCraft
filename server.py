@@ -71,6 +71,7 @@ import portable_smart
 import prepped
 import rekordbox
 import related
+import mix_compat
 import relink
 import version_family
 import session_flush
@@ -2069,6 +2070,18 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/related":
                 self._get_related(query)
                 return
+            if parsed.path == "/api/mix-compat":
+                path = query_text(query, "path", "") or ""
+                if not path:
+                    raise library.LibraryError(mix_compat.INVALID)
+                self.send_json(
+                    mix_compat.report(
+                        path,
+                        space=require_space(query_text(query, "space")),
+                        crate=crate_query(query_text(query, "crate", "all") or "all"),
+                    )
+                )
+                return
             if parsed.path == "/api/library":
                 self.send_json(load_library(query_text(query, "space")))
                 return
@@ -2569,6 +2582,12 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/drive-roles":
             try:
                 self.send_json(drive_roles.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/mix-compat":
+            try:
+                self.send_json(mix_compat.action(payload))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return

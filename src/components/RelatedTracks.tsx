@@ -10,6 +10,7 @@ import { failureOf, postJSON, readJSONOr } from "../lib/api";
 import type { RelatedPayload, RelatedTrack, Track, VersionFamilyGroup, VersionFamilyPlan } from "../lib/api-types";
 import { bridge } from "../lib/bridge";
 import { useTrackList } from "../containers/TrackListContext";
+import { MixCompat } from "./MixCompat";
 import { t } from "../lib/i18n";
 import { play } from "../lib/player/player";
 import { matchesQuery, parseQuery } from "../lib/ui/search-filters";
@@ -473,6 +474,12 @@ export function RelatedTracks({
               ))}
             </ul>
           )}
+          <MixCompat
+            trackId={track.id}
+            path={path}
+            space={list.space}
+            crate={crateOnly && typeof list.activeCrate === "number" ? list.activeCrate : null}
+          />
           <button
             type="button"
             className="text-button"
