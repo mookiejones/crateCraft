@@ -26,6 +26,7 @@ describe("crate overflow membership", () => {
       "crate-tree",
       "crate-folder-sync",
       "crate-local-mirror",
+      "crate-auto-cues",
       "crate-pin",
       "crate-rename-from-tags",
       "crate-refresh",

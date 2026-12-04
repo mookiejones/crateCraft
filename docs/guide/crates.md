@@ -154,6 +154,10 @@ The default name is **BPM bands**, **Keys**, **Genres**, or **Genre families**. 
 
 **Local copy** is under **More**. It makes a crate of the local tracks in the selected crate. Streaming tracks stay in the original crate. The new crate is the crate name plus `local`, under `_crateCraft generated` / `Local copies`. A crate that is already all local, all streaming, or already inside that generated folder is not copied. Quit Serato DJ Pro first. A re-run replaces only that local copy.
 
+## Auto cues
+
+**Auto cues** under **More** on the crate row puts a cue template on every track in the selected crate (and its subcrates) that has no cues yet: pad 1 **Start** at the first downbeat, pad 2 **+16 bars**, pad 3 **+32 bars**, and pad 4 **Last 32 bars** at the start of the last thirty-two bars. The times come from the beatgrid; the audio is not analysed. A pad that would fall past the end of the track is left out. A track that already has any cue, has no beatgrid, or cannot be edited is listed as left alone and is never written. The dialog lists each track and its pad times before anything is saved. **Add cues** writes the audio files after a snapshot while Serato DJ Pro is quit, reads each file back, and puts every file back if one does not match. **Undo** in the same dialog puts the previous cue bytes back. At most 200 tracks go in one batch.
+
 ## Sync with a folder
 
 Select a normal crate. **All tracks** and a smart crate cannot sync.

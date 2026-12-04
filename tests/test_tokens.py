@@ -727,6 +727,7 @@ _TEXT: tuple[tuple[str, tuple[str, ...], float, int], ...] = (
     (".quick-open-kind", ("--color-button",), 11, 600),
     (".quick-open-detail", ("--color-card", "--color-selection"), 11, 400),
     (".dialog-note", ("--color-card",), 15, 400),
+    (".auto-cues-times", ("--color-card",), 15, 400),
     (".dialog-status", ("--color-card",), 15, 400),
     (".about-version", ("--color-card",), 13, 400),
     ("#consent-decline", ("--color-text",), 15, 400),

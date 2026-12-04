@@ -36,6 +36,7 @@ import other_dj
 import smart_presets
 import cue_edit
 import track_shapes
+import auto_cues
 import path_forms
 import stick_cues
 import suspicious_cues
@@ -89,6 +90,9 @@ ERROR_CODES: dict[str, str] = {
     cue_edit.OUTSIDE_CHANGE: "cue_edit_outside_change",
     cue_edit.BAD_PADS: "cue_edit_bad_pads",
     track_shapes.TOO_MANY: "track_shapes_too_many",
+    auto_cues.NEEDS_CRATE: "auto_cues_needs_crate",
+    auto_cues.TOO_MANY: "auto_cues_too_many",
+    auto_cues.SAVE_FAILED: "auto_cues_not_saved",
     "Confirm before stored gain is reset to 0 dB.": "gain_needs_confirm",
     "That repair does not match the current list.": "streams_mismatch",
     "The gain did not read back as 0 dB, so the files were put back.": "gain_did_not_stick",

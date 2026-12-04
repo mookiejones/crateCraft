@@ -526,6 +526,19 @@ html[data-colorway="light"] .rail select { color-scheme: light; }
   padding-right: var(--space-1);
 }
 
+.auto-cues-list {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.2em;
+  max-height: 16em;
+  overflow: auto;
+  font-size: 13px;
+}
+
+.auto-cues-times {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .pinned-crates {
   margin: 0 var(--space-1) var(--space-2);
   padding-bottom: var(--space-1);
