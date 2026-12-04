@@ -126,6 +126,8 @@ export const tips = {
   drawerToggle: spec("tooltip.drawerToggle"),
   skipToContent: spec("tooltip.skipToContent"),
   playColumn: spec("tooltip.playColumn"),
+  keyAnalyze: spec("tooltip.keyAnalyze"),
+  keyRedo: spec("tooltip.keyRedo"),
   wavePreview: spec("tooltip.wavePreview"),
   crateSortSound: spec("tooltip.crateSortSound"),
   crateSortRestore: spec("tooltip.crateSortRestore"),

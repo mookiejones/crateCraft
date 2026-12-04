@@ -97,6 +97,7 @@ import reanalyze
 import update_check
 import version_info
 import volumes
+import key_timeline
 import track_shapes
 import waveform
 import write_queue
@@ -2093,6 +2094,12 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/audio":
                 self._serve_audio(parsed.query, query, head=False)
                 return
+            if parsed.path == "/api/key-timeline":
+                raw_id = query_text(query, "id", "") or ""
+                if not raw_id.isdigit():
+                    raise library.LibraryError(key_timeline.INVALID)
+                self.send_json(key_timeline.report(int(raw_id), query_text(query, "space")))
+                return
             if parsed.path in {"/api/waveform", "/api/waveform/overview", "/api/waveform/thumb"}:
                 self._serve_waveform(parsed.path, parsed.query, query)
                 return
@@ -2590,6 +2597,12 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/mix-compat":
             try:
                 self.send_json(mix_compat.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/key-timeline":
+            try:
+                self.send_json(key_timeline.action(payload))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return
