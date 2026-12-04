@@ -31,6 +31,11 @@ from tests.fixture import TempLibrary
 SPACE = library.LIBRARY_SPACE
 
 
+def _p(name: str) -> str:
+    """Library path for a synthetic track, in this platform's form."""
+    return related.identity_path(f"/Music/{name}.mp3")
+
+
 def _track(
     asset_id: int,
     title: str,
@@ -42,7 +47,7 @@ def _track(
 ) -> related.CatalogTrack:
     return related.CatalogTrack(
         asset_id=asset_id,
-        path=path if path is not None else f"/Music/{title}.mp3",
+        path=path if path is not None else _p(title),
         portable_id=f"Music/{title}.mp3",
         title=title,
         artist="DJ",
@@ -65,7 +70,7 @@ CATALOG = [
     _track(7, "Too fast", key="8A", bpm=140.0),
     _track(8, "No key", key="", bpm=124.0),
     _track(9, "No bpm", key="8A", bpm=None),
-    _track(10, "Same file copy", key="8A", bpm=124.0, path="/Music/Anchor.mp3"),
+    _track(10, "Same file copy", key="8A", bpm=124.0, path=_p("Anchor")),
 ]
 
 
@@ -136,46 +141,46 @@ class CacheTests(unittest.TestCase):
 
     def test_first_call_builds_and_stores_beside_settings_then_reads_the_cache(self) -> None:
         before = hashlib.sha256(self.master.read_bytes()).hexdigest()
-        first = mix_compat.report("/Music/Anchor.mp3", space=SPACE)
+        first = mix_compat.report(_p("Anchor"), space=SPACE)
         self.assertFalse(first["cached"])
         self.assertEqual(mix_compat.cache_path().parent, app_config.config_dir())
         self.assertTrue(mix_compat.cache_path().is_file())
         self.assertEqual(sorted(p.name for p in self.master.parent.iterdir()), ["master.sqlite"])
         with mock.patch.object(mix_compat, "rank", side_effect=AssertionError("recomputed")):
-            second = mix_compat.report("/Music/Anchor.mp3", space=SPACE)
+            second = mix_compat.report(_p("Anchor"), space=SPACE)
         self.assertTrue(second["cached"])
         self.assertEqual(second["suggestions"], first["suggestions"])
         self.assertEqual(hashlib.sha256(self.master.read_bytes()).hexdigest(), before)
 
     def test_a_changed_key_or_bpm_makes_the_entry_stale(self) -> None:
-        mix_compat.report("/Music/Anchor.mp3", space=SPACE)
+        mix_compat.report(_p("Anchor"), space=SPACE)
         self.catalog[6] = _track(6, "Clash key", key="8A", bpm=124.0)
-        fresh = mix_compat.report("/Music/Anchor.mp3", space=SPACE)
+        fresh = mix_compat.report(_p("Anchor"), space=SPACE)
         self.assertFalse(fresh["cached"])
         self.assertIn(6, [row["asset_id"] for row in fresh["suggestions"]])
 
     def test_rebuild_drops_every_entry(self) -> None:
-        mix_compat.report("/Music/Anchor.mp3", space=SPACE)
-        mix_compat.report("/Music/Anchor.mp3", space=SPACE, crate=5)
+        mix_compat.report(_p("Anchor"), space=SPACE)
+        mix_compat.report(_p("Anchor"), space=SPACE, crate=5)
         self.assertEqual(mix_compat.action({"action": "rebuild"}), {"cleared": 2})
         self.assertFalse(mix_compat.cache_path().exists())
-        self.assertFalse(mix_compat.report("/Music/Anchor.mp3", space=SPACE)["cached"])
+        self.assertFalse(mix_compat.report(_p("Anchor"), space=SPACE)["cached"])
         self.assertEqual(mix_compat.rebuild(), {"cleared": 1})
         with self.assertRaises(library.LibraryError):
             mix_compat.action({"action": "clear-everything"})
 
     def test_cache_is_kept_per_crate_and_trimmed(self) -> None:
-        whole = mix_compat.report("/Music/Anchor.mp3", space=SPACE)
-        scoped = mix_compat.report("/Music/Anchor.mp3", space=SPACE, crate=5)
+        whole = mix_compat.report(_p("Anchor"), space=SPACE)
+        scoped = mix_compat.report(_p("Anchor"), space=SPACE, crate=5)
         self.assertNotEqual(whole["suggestions"], scoped["suggestions"])
         with mock.patch.object(mix_compat, "CACHE_LIMIT", 1):
-            mix_compat.report("/Music/Relative key.mp3", space=SPACE)
+            mix_compat.report(_p("Relative key"), space=SPACE)
         self.assertEqual(len(mix_compat._read_cache()), 1)
 
     def test_damaged_cache_is_rebuilt(self) -> None:
         mix_compat.cache_path().parent.mkdir(parents=True, exist_ok=True)
         mix_compat.cache_path().write_text("{nope", encoding="utf-8")
-        body = mix_compat.report("/Music/Anchor.mp3", space=SPACE)
+        body = mix_compat.report(_p("Anchor"), space=SPACE)
         self.assertFalse(body["cached"])
         self.assertEqual(json.loads(mix_compat.cache_path().read_text(encoding="utf-8"))["version"], 1)
 
@@ -186,12 +191,12 @@ class CacheTests(unittest.TestCase):
 
     def test_no_network_call(self) -> None:
         with mock.patch.object(socket, "create_connection", side_effect=AssertionError("network")):
-            mix_compat.report("/Music/Anchor.mp3", space=SPACE)
+            mix_compat.report(_p("Anchor"), space=SPACE)
 
     def test_failed_save_is_reported(self) -> None:
         with mock.patch.object(mix_compat.os, "replace", side_effect=OSError("full")):
             with self.assertRaises(library.LibraryError) as caught:
-                mix_compat.report("/Music/Anchor.mp3", space=SPACE)
+                mix_compat.report(_p("Anchor"), space=SPACE)
         self.assertEqual(caught.exception.message, mix_compat.SAVE_FAILED)
         self.assertEqual(error_codes.code_for(mix_compat.SAVE_FAILED), "mix_compat_not_saved")
 
