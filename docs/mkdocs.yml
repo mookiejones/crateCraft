@@ -16,6 +16,7 @@ exclude_docs: |
   related-tracks.md
   serato-library-tools.md
   onelibrary.md
+  djay-probe.md
   wiki/*.md
   agents/*.md
 
@@ -84,6 +85,7 @@ nav:
       - Tempo drift: guide/tempo-drift.md
       - BPM check: guide/bpm-check.md
       - Won't play: guide/wont-play.md
+      - djay view: guide/djay-view.md
       - Prep for gig: guide/prep-for-gig.md
       - Stale stick: guide/stale-stick.md
       - Gig checklist: guide/gig-checklist.md

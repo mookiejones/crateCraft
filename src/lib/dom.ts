@@ -189,6 +189,11 @@ export interface ElementIds {
   "prep-note": HTMLParagraphElement;
   "prep-status": HTMLParagraphElement;
   "prep-report": HTMLDivElement;
+  "djay-panel": HTMLElement;
+  "djay-scope": HTMLParagraphElement;
+  "djay-run": HTMLButtonElement;
+  "djay-status": HTMLParagraphElement;
+  "djay-report": HTMLDivElement;
   "stale-panel": HTMLElement;
   "stale-drive": HTMLInputElement;
   "stale-run": HTMLButtonElement;

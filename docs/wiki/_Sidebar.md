@@ -33,6 +33,7 @@
 [Stick check](Stick-Check)
 [Lossless masters](Lossless-Masters)
 [Won't play](Wont-Play)
+[djay view](Djay-View)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
 [Gig checklist](Gig-Checklist)

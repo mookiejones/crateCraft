@@ -66,6 +66,7 @@ describe("rail groups", () => {
       "drift",
       "octave",
       "players",
+      "djay",
       "prep",
       "stale",
       "checklist",

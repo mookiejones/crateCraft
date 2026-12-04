@@ -99,6 +99,8 @@ describe("desktop menu actions", () => {
     expect(state.mode).toBe("streams");
     runDesktopAction("view-prep");
     expect(state.mode).toBe("prep");
+    runDesktopAction("view-djay");
+    expect(state.mode).toBe("djay");
     runDesktopAction("view-stale");
     expect(state.mode).toBe("stale");
     runDesktopAction("view-checklist");

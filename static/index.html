@@ -83,6 +83,7 @@
           <button type="button" id="drift-tab" data-view="drift" role="tab" hidden aria-controls="drift-panel" data-i18n="view.drift">Tempo drift</button>
           <button type="button" id="octave-tab" data-view="octave" role="tab" hidden aria-controls="octave-panel" data-i18n="view.octave">BPM check</button>
           <button type="button" id="players-tab" data-view="players" role="tab" hidden aria-controls="players-panel" data-i18n="view.players">Won't play</button>
+          <button type="button" id="djay-tab" data-view="djay" role="tab" hidden aria-controls="djay-panel" data-i18n="view.djay">djay view</button>
           <button type="button" id="prep-tab" data-view="prep" role="tab" hidden aria-controls="prep-panel" data-i18n="view.prep">Prep for gig</button>
           <button type="button" id="stale-tab" data-view="stale" role="tab" hidden aria-controls="stale-panel" data-i18n="view.stale">Stale stick</button>
           <button type="button" id="checklist-tab" data-view="checklist" role="tab" hidden aria-controls="checklist-panel" data-i18n="view.checklist">Checklist</button>
@@ -413,6 +414,17 @@
         <p id="prep-intro" class="gig-note" data-i18n="prep.intro">Remember a role for each drive. Prep for gig runs a snapshot, then sync, then a check, then eject, and stops when a step fails. Quit Serato first.</p>
         <p id="prep-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="prep-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="djay-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="djay-heading" aria-busy="false">
+        <h2 id="djay-heading" class="visually-hidden" data-i18n="view.djay">djay view</h2>
+        <div class="browser-bar">
+          <p id="djay-scope" class="files-path" data-i18n="gig.wholeSpace">Whole space</p>
+          <button id="djay-run" type="button" data-i18n="gig.checkAgain">Check again</button>
+        </div>
+        <p id="djay-intro" class="gig-note" data-i18n="djay.intro">Shows what djay Pro's External Apps view lists from this Serato library. Pick a crate to also check its cues. Reads only. Nothing in Serato, djay, or the audio is written.</p>
+        <p id="djay-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="djay-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="stale-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="stale-heading" aria-busy="false">
