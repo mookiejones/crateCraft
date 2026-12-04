@@ -26,6 +26,7 @@ from pathlib import Path
 import cloud_files
 import gig_snapshots
 import library
+import loudness
 import snapshots
 import unplayable
 import update_safety
@@ -72,6 +73,8 @@ SNAPSHOTS_UNREADABLE = "Snapshots could not be read."
 
 SCORE_START = 100
 READY_AT = 70
+LOUDNESS_POINTS = 1
+LOUDNESS_CAP = 4
 FRESH_DAYS = 7
 MISSING_POINTS = 8
 MISSING_CAP = 40
@@ -225,6 +228,10 @@ class GigReport:
             does not set ``hard_red``.
         deck_freeze: Warning for a large library on an XDJ-1000MK2, or None.
             It does not change the score. Other models are not named.
+        loudness: Integrated loudness of the selected crate against itself,
+            or None for the whole space. A loud or quiet outlier is a soft
+            line in Holding it back and never a hard red. Structure flags
+            wait for section analysis (#16) and are not reported yet.
     """
 
     ready: bool
@@ -250,6 +257,7 @@ class GigReport:
     unchecked_tracks: tuple[MissingFile, ...] = ()
     update_safety: update_safety.UpdateSafety | None = None
     deck_freeze: DeckFreezeWarning | None = None
+    loudness: loudness.CrateLoudness | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1610,6 +1618,7 @@ def run_gig_check(
     safety_facts: update_safety.VendorFacts | None = None,
     safety_fetch: Callable[[], update_safety.VendorFacts] | None = None,
     target: str = UNKNOWN_TARGET,
+    measure_loudness: bool = False,
 ) -> GigReport:
     """Check one space, or one crate, without writing.
 
@@ -1631,6 +1640,9 @@ def run_gig_check(
         target: Player id from the Won't play list, or ``unknown``. The
             default does not warn. Only ``xdj-1000mk2`` can warn, and only
             when the space has at least 10000 tracks.
+        measure_loudness: With a crate selected, decode files that have no
+            cached loudness yet. False reads only ``loudness-cache.json``
+            beside settings. Audio files are opened read-only.
 
     Returns:
         A frozen report. Missing files in the selected scope, any absent
@@ -1653,6 +1665,24 @@ def run_gig_check(
     classified = _classify(loaded, path)
     note, changes, fresh, snapshot_id = _changes(reader, loaded, classified, moment)
     score, ready, hard, lines = _score(classified, fresh, changes, loaded.scope_crate)
+    crate_loudness: loudness.CrateLoudness | None = None
+    if crate_id is not None:
+        crate_loudness = _crate_loudness(loaded, classified, measure_loudness)
+        if crate_loudness.outliers:
+            count = len(crate_loudness.outliers)
+            spent = min(LOUDNESS_CAP, LOUDNESS_POINTS * count)
+            lines = (
+                *lines,
+                Deduction(
+                    "loudness_outliers",
+                    spent,
+                    False,
+                    f"{_count(count, 'track')} in the selected crate "
+                    f"{'is' if count == 1 else 'are'} {loudness.GAP:g} LU or more away from the crate's loudness.",
+                ),
+            )
+            score = max(0, score - spent)
+            ready = (not hard) and score >= READY_AT
     # A check of some other database must not read this computer's app or logs.
     serato_for_safety = safety_serato
     if serato_for_safety is None and path.resolve() != Path(library.LIVE_MASTER).resolve():
@@ -1690,7 +1720,37 @@ def run_gig_check(
         classified.unchecked,
         safety,
         deck_freeze_warning(len(loaded.assets), target),
+        crate_loudness,
     )
+
+
+def _crate_loudness(
+    loaded: _Library, classified: _Classified, measure: bool
+) -> loudness.CrateLoudness:
+    """Measure, or read from the cache, the present files in the crate."""
+    tracks = [
+        (classified.present_paths[asset.asset_id], asset.title, asset.artist)
+        for asset in _scope_assets(loaded)
+        if asset.asset_id in classified.present_paths
+    ]
+    return loudness.crate_check(tracks, measure=measure)
+
+
+def _loudness_dict(check: loudness.CrateLoudness | None) -> dict[str, object] | None:
+    if check is None:
+        return None
+    return {
+        "median": check.median,
+        "measured": check.measured,
+        "unmeasured": check.unmeasured,
+        "unreadable": check.unreadable,
+        "gap": loudness.GAP,
+        "outliers": [
+            {"path": item.path, "title": item.title, "artist": item.artist, "lufs": item.lufs, "gap": item.gap}
+            for item in check.outliers
+        ],
+        "structure": None,
+    }
 
 
 def report_to_dict(report: GigReport) -> dict[str, object]:
@@ -1808,6 +1868,7 @@ def report_to_dict(report: GigReport) -> dict[str, object]:
         if report.update_safety is not None
         else None,
         "deck_freeze": _deck_freeze_dict(report.deck_freeze),
+        "loudness": _loudness_dict(report.loudness),
     }
 
 
@@ -2015,6 +2076,30 @@ def _tag_lines(diff: ChangeReport) -> tuple[str, ...]:
     )
 
 
+def _loudness_lines(check: loudness.CrateLoudness) -> list[str]:
+    """Print the crate loudness block for ``python3 gig_check.py``."""
+    lines = ["Loudness"]
+    if check.median is None:
+        lines.append(
+            f"Not enough tracks measured to compare ({check.measured} of {loudness.MIN_MEASURED} needed). "
+            "Run with --loudness to measure."
+        )
+    else:
+        lines.append(f"Crate median {check.median:.1f} LUFS from {_count(check.measured, 'track')}.")
+        for item in check.outliers:
+            word = "quieter" if item.gap < 0 else "louder"
+            name = item.title or _file_name(item.path)
+            lines.append(f"- {name}: {item.lufs:.1f} LUFS, {abs(item.gap):.1f} LU {word}")
+        if not check.outliers:
+            lines.append("- No track sits far from the crate.")
+    if check.unmeasured:
+        lines.append(f"{_count(check.unmeasured, 'track')} not measured yet.")
+    if check.unreadable:
+        lines.append(f"{_count(check.unreadable, 'track')} could not be measured.")
+    lines.append("Structure: no section analysis yet.")
+    return lines
+
+
 def format_report(report: GigReport) -> str:
     """Format a report as plain text.
 
@@ -2085,6 +2170,9 @@ def format_report(report: GigReport) -> str:
     blocks.extend(_section("Empty crates", empty_lines))
     if empty_lines:
         blocks.append("")
+    if report.loudness is not None:
+        blocks.extend(_loudness_lines(report.loudness))
+        blocks.append("")
     blocks.append("Since last gig")
     blocks.append(report.snapshot_note)
     if report.changes is not None:
@@ -2146,6 +2234,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             "The default is unknown, which does not warn. Nothing is written."
         ),
     )
+    parser.add_argument(
+        "--loudness",
+        action="store_true",
+        help=(
+            "With --crate, measure loudness for files that have no cached value yet. "
+            "Audio is read only; the cache sits beside settings."
+        ),
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
     crate_text = str(args.crate)
     if crate_text in {"", "all"}:
@@ -2164,7 +2260,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         import session_flush
 
         session_flush.warn()
-        report = run_gig_check(database, str(args.space), crate_id, target=str(args.target))
+        report = run_gig_check(
+            database,
+            str(args.space),
+            crate_id,
+            target=str(args.target),
+            measure_loudness=bool(args.loudness),
+        )
     except library.LibraryError as exc:
         print(exc.message, file=sys.stderr)
         return 1

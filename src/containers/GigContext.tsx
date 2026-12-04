@@ -58,6 +58,8 @@ export type GigContextValue = {
   nextStep: () => void;
   backStep: () => void;
   exit: () => void;
+  /** Check again and measure loudness for files with no cached value (#544). */
+  measureLoudness: () => void;
 };
 
 const GigContext = createContext<GigContextValue | null>(null);

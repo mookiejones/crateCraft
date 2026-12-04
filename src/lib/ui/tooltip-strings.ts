@@ -505,6 +505,7 @@ export const tips = {
   tagsSpelling: spec("tooltip.tagsSpelling"),
   tagsWriteFiles: spec("tooltip.tagsWriteFiles"),
   gigRefresh: spec("tooltip.gigRefresh"),
+  gigMeasureLoudness: spec("tooltip.gigMeasureLoudness"),
   gigTarget: spec("tooltip.gigTarget"),
   gigTonight: spec("tooltip.gigTonight"),
   gigTonightUndo: spec("tooltip.gigTonightUndo"),

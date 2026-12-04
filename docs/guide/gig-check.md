@@ -66,6 +66,16 @@ The list under **Holding it back** is each reason the score is not 100.
 
 A missing drive, or a missing file in the crate you selected, is **Not ready** even when the number would otherwise pass.
 
+## Loudness in this crate
+
+With a crate selected, Ready compares each track's loudness with the rest of that crate. A track 6 LU or more quieter or louder than the crate's middle value is listed under **Loudness in this crate** and adds one line to **Holding it back**. That line takes 1 point per track, at most 4, and is never **Not ready** on its own.
+
+The first time, nothing is measured yet, so nothing is flagged. Click **Measure loudness** to read the audio of the tracks that have no value yet. It can take a few seconds per track. The values are kept in `loudness-cache.json` beside crateCraft's settings and are measured again only when a file changes. The audio files, Serato, and the stick are not changed.
+
+A crate needs at least three measured tracks before anything is compared. When half the crate or more sits far from the middle, nothing is flagged. Structure flags (a long intro in a crate of cold opens) need section analysis, which is not built yet; the block says so.
+
+`python3 gig_check.py --crate ID --loudness` prints the same block.
+
 ## What changed
 
 **Check drive** sits beside this check in the same rail group. Pick a connected drive that has a `_Serato_` folder. The report is read-only. An unplugged drive is named and is not treated as a missing file. **Lossless masters** writes WAV or AIFF copies of lossless masters onto a gig or backup stick. The masters stay in the library. A file that cannot be turned into that format is named and left out. A shifted beatgrid puts the stick back. See [Lossless masters](lossless-masters.md). **Back up this stick** copies the stick's music and `_Serato_` to another drive or disk image without writing the stick. A folder that cannot be read is not marked backed up. **Review stick cues** and **Import empty pads** sit under the report. Review writes nothing. Import copies cues into empty pads and does not replace a cue you already have. See [Check a portable drive](files.md#check-a-portable-drive) and [Back up this stick](files.md#back-up-this-stick).

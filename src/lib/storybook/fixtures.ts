@@ -534,6 +534,7 @@ export function gigValue(partial: Partial<GigContextValue> = {}): GigContextValu
     nextStep: noop,
     backStep: noop,
     exit: noop,
+    measureLoudness: noop,
     ...partial,
   };
 }
