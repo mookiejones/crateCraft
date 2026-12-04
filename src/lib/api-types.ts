@@ -366,6 +366,64 @@ export interface StaleStickReport {
   error?: string;
 }
 
+/** One crate djay leaves out or shows empty. */
+export interface DjayCrateRow {
+  id: number;
+  name: string;
+  space: string;
+  /** `video_space` or `all_tracks_hidden`. */
+  reason: string;
+  tracks: number;
+}
+
+/** One track djay does not list. */
+export interface DjayTrackRow {
+  id: number;
+  name: string;
+  artist: string;
+  file: string;
+  /** `no_portable_id`. */
+  reason: string;
+}
+
+/** One track whose Serato cues djay may not show. */
+export interface DjayCueRow {
+  id: number;
+  name: string;
+  artist: string;
+  file: string;
+  /** Cue count, or null when the track has no stored path. */
+  cues: number | null;
+  /** `track_hidden` or `format_unconfirmed`. */
+  reason: string;
+}
+
+/** The cue pass for one crate. */
+export interface DjayCueReport {
+  checked: number;
+  unread: number;
+  tracks: DjayCueRow[];
+}
+
+/** GET /api/djay-view. Read-only. */
+export interface DjayViewReport {
+  djay_version: string;
+  found: boolean;
+  /** `matches` or `column_missing`. */
+  membership_query: string;
+  crate: number | null;
+  crate_count: number;
+  track_count: number;
+  crates: DjayCrateRow[];
+  tracks: DjayTrackRow[];
+  hidden_tracks: number;
+  /** Null when no crate was chosen. */
+  cues: DjayCueReport | null;
+  reads: string[];
+  not_read: string[];
+  error?: string;
+}
+
 export interface LibraryPayload {
   tracks: Track[];
   crates: Crate[];

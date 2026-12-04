@@ -35,6 +35,7 @@ import cloud_files
 import crate_compare
 import crate_trees
 import folder_sync
+import djay_view
 import drive_check
 import drive_roles
 import file_scan
@@ -1988,7 +1989,7 @@ class Handler(BaseHTTPRequestHandler):
         Health, version, and the portable-drive check are answered before the library is opened.
         Settings and logs are answered before the library routes. Library,
         status, track, history, duplicate, file, related-track, gig-check,
-        cloud-files, tempo-drift, bpm-sanity, player-compat, M3U, and rekordbox XML paths return data. Every other path is a file
+        cloud-files, tempo-drift, bpm-sanity, player-compat, djay-view, M3U, and rekordbox XML paths return data. Every other path is a file
         under static/. A Host or Origin that is not this computer is refused first.
         """
         try:
@@ -2002,7 +2003,7 @@ class Handler(BaseHTTPRequestHandler):
         """Answer a GET request.
 
         Health, version, and the portable-drive check do not open the library.
-        Library, status, track, history, duplicate, file, related-track, gig-check, cloud-files, tempo-drift, bpm-sanity, player-compat, M3U, and rekordbox
+        Library, status, track, history, duplicate, file, related-track, gig-check, cloud-files, tempo-drift, bpm-sanity, player-compat, djay-view, M3U, and rekordbox
         XML paths return data. Every other path is a file under static/.
         """
         parsed = urlparse(self.path)
@@ -2288,6 +2289,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(player_compat.scan(
                     Path(library.MASTER), space, crate_id, player, scope,
                 ))
+                return
+            if parsed.path == "/api/djay-view":
+                crate_id = crate_query(query_text(query, "crate", "all") or "all")
+                self.send_json(djay_view.report(Path(library.MASTER), crate_id))
                 return
             if parsed.path == "/api/file-scan":
                 space = require_space(query_text(query, "space"))

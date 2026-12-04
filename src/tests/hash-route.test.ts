@@ -102,6 +102,7 @@ describe("parseHash", () => {
       "drift",
       "octave",
       "players",
+      "djay",
       "prep",
       "stale",
       "checklist",

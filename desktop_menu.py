@@ -185,6 +185,7 @@ def build_menu(dispatch: Dispatch, language: str | None) -> list[object]:
                         item("view.drift", "view-drift"),
                         item("view.octave", "view-octave"),
                         item("view.players", "view-players"),
+                        item("view.djay", "view-djay"),
                         item("view.prep", "view-prep"),
                         item("view.stale", "view-stale"),
                         item("view.checklist", "view-checklist"),

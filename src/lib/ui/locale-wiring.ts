@@ -15,6 +15,7 @@ import { repaintOctave } from "../gig/octave";
 import { repaintPlayers } from "../gig/players";
 import { repaintPrep } from "../gig/prep";
 import { repaintStale } from "../gig/stale";
+import { repaintDjay } from "../gig/djay";
 import { repaintChecklist } from "../gig/checklist";
 import { repaintHealth } from "../health/health";
 import { repaintHistoryStats } from "../history/history-stats";
@@ -62,6 +63,7 @@ export function repaintAll(): void {
   if (state.mode === "drift") repaintDrift();
   if (state.mode === "octave") repaintOctave();
   if (state.mode === "players") repaintPlayers();
+  if (state.mode === "djay") repaintDjay();
   if (state.mode === "prep") repaintPrep();
   if (state.mode === "stale") repaintStale();
   if (state.mode === "checklist") repaintChecklist();

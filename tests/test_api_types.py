@@ -509,6 +509,8 @@ class LiveApiShapeTests(unittest.TestCase):
         self.assert_shape("/api/energy?space=Serato%20Library&crate=10", "EnergyPlan")
         self.assert_shape("/api/bpm-sanity?space=Serato%20Library&crate=10", "BpmSanityReport")
         self.assert_shape("/api/player-compat?space=Serato%20Library&scope=library", "PlayerCompatReport")
+        self.assert_shape("/api/djay-view", "DjayViewReport")
+        self.assert_shape("/api/djay-view?crate=10", "DjayViewReport")
         self.assert_shape("/api/write-queue", "WriteQueueListing")
         self.assert_shape("/api/batch", "BatchListing")
         self.assert_shape("/api/jobs", "JobList")

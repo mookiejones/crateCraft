@@ -37,6 +37,7 @@ import { loadOctave, showOctaveFailure } from "../gig/octave";
 import { loadPlayers, showPlayersFailure } from "../gig/players";
 import { loadPrep, paintPrepLocks, showPrepFailure } from "../gig/prep";
 import { loadStale, showStaleFailure } from "../gig/stale";
+import { loadDjay, showDjayFailure } from "../gig/djay";
 import { loadChecklist, showChecklistFailure } from "../gig/checklist";
 import { loadHealth, mountHealthListChrome, showHealthFailure } from "../health/health";
 import { healthListNote } from "../health/health-list";
@@ -572,6 +573,7 @@ export function renderShell() {
   const driftMode = state.mode === "drift";
   const octaveMode = state.mode === "octave";
   const playersMode = state.mode === "players";
+  const djayMode = state.mode === "djay";
   const prepMode = state.mode === "prep";
   const staleMode = state.mode === "stale";
   const checklistMode = state.mode === "checklist";
@@ -591,7 +593,7 @@ export function renderShell() {
   const liveMode = state.mode === "live";
   const streamsMode = state.mode === "streams";
   const historyMode = state.mode === "history";
-  const showCrates = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
+  const showCrates = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
   el("crate-tools").hidden = !showCrates;
   el("crate-actions").hidden = !cratesMode;
   el("crate-list").hidden = !showCrates;
@@ -612,7 +614,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -625,6 +627,7 @@ export function renderShell() {
   el("drift-panel").hidden = !driftMode;
   el("octave-panel").hidden = !octaveMode;
   el("players-panel").hidden = !playersMode;
+  el("djay-panel").hidden = !djayMode;
   el("prep-panel").hidden = !prepMode;
   el("stale-panel").hidden = !staleMode;
   el("checklist-panel").hidden = !checklistMode;
@@ -673,6 +676,10 @@ export function renderShell() {
   }
   if (playersMode) {
     el("mode-note").textContent = t("mode.players");
+    document.querySelector(".rules")?.remove();
+  }
+  if (djayMode) {
+    el("mode-note").textContent = t("mode.djay");
     document.querySelector(".rules")?.remove();
   }
   if (prepMode) {
@@ -988,6 +995,7 @@ export function selectCrate(id: number | "all", event?: MouseEvent) {
   if (state.mode === "drift") loadDrift().catch(showDriftFailure);
   if (state.mode === "octave") loadOctave().catch(showOctaveFailure);
   if (state.mode === "players") loadPlayers().catch(showPlayersFailure);
+  if (state.mode === "djay") loadDjay().catch(showDjayFailure);
   if (state.mode === "health") loadHealth().catch(showHealthFailure);
   if (state.mode === "scan") loadScan().catch(showScanFailure);
   if (state.mode === "bitrate") loadBitrate().catch(showBitrateFailure);
@@ -2801,6 +2809,7 @@ export function setMode(mode: string) {
   if (mode === "drift") loadDrift().catch(showDriftFailure);
   if (mode === "octave") loadOctave().catch(showOctaveFailure);
   if (mode === "players") loadPlayers().catch(showPlayersFailure);
+  if (mode === "djay") loadDjay().catch(showDjayFailure);
   if (mode === "prep") loadPrep().catch(showPrepFailure);
   if (mode === "stale") loadStale().catch(showStaleFailure);
   if (mode === "checklist") loadChecklist().catch(showChecklistFailure);
@@ -3013,6 +3022,7 @@ export function wireLibrary(): void {
     if (state.mode === "drift") jobs.push(loadDrift().catch(showDriftFailure));
     if (state.mode === "octave") jobs.push(loadOctave().catch(showOctaveFailure));
     if (state.mode === "players") jobs.push(loadPlayers().catch(showPlayersFailure));
+    if (state.mode === "djay") jobs.push(loadDjay().catch(showDjayFailure));
     if (state.mode === "prep") jobs.push(loadPrep().catch(showPrepFailure));
     if (state.mode === "stale") jobs.push(loadStale().catch(showStaleFailure));
     if (state.mode === "checklist") jobs.push(loadChecklist().catch(showChecklistFailure));
@@ -3067,6 +3077,7 @@ export function wireLibrary(): void {
       if (state.mode === "drift") return loadDrift().catch(showDriftFailure);
       if (state.mode === "octave") return loadOctave().catch(showOctaveFailure);
       if (state.mode === "players") return loadPlayers().catch(showPlayersFailure);
+      if (state.mode === "djay") return loadDjay().catch(showDjayFailure);
       if (state.mode === "prep") return loadPrep().catch(showPrepFailure);
       if (state.mode === "stale") return loadStale().catch(showStaleFailure);
       if (state.mode === "checklist") return loadChecklist().catch(showChecklistFailure);

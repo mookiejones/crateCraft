@@ -42,6 +42,7 @@ export type ViewMode =
   | "drift"
   | "octave"
   | "players"
+  | "djay"
   | "prep"
   | "stale"
   | "checklist";
@@ -57,7 +58,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { id: "files", labelKey: "view.files", modes: ["files"] },
   { id: "health", labelKey: "view.group.health", modes: ["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "broken", "live", "streams"] },
   { id: "backups", labelKey: "view.snapshots", modes: ["snapshots"] },
-  { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "prep", "stale", "checklist"] },
+  { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "djay", "prep", "stale", "checklist"] },
 ];
 
 const lastMode: Partial<Record<NavGroupId, ViewMode>> = {};
