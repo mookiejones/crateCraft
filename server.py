@@ -97,6 +97,7 @@ import update_check
 import version_info
 import volumes
 import key_timeline
+import track_shapes
 import waveform
 import write_queue
 
@@ -2086,7 +2087,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise library.LibraryError(key_timeline.INVALID)
                 self.send_json(key_timeline.report(int(raw_id), query_text(query, "space")))
                 return
-            if parsed.path in {"/api/waveform", "/api/waveform/overview"}:
+            if parsed.path in {"/api/waveform", "/api/waveform/overview", "/api/waveform/thumb"}:
                 self._serve_waveform(parsed.path, parsed.query, query)
                 return
             if parsed.path == "/api/track":
@@ -2583,6 +2584,12 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/key-timeline":
             try:
                 self.send_json(key_timeline.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/track-shapes":
+            try:
+                self.send_json(track_shapes.action(payload))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return
@@ -4126,6 +4133,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url_path == "/api/waveform/overview":
             self.send_json(waveform.overview_document(target.path))
+            return
+        if url_path == "/api/waveform/thumb":
+            self.send_json(track_shapes.thumb_for(target.path))
             return
         try:
             body, cached = load_shared_waveform(target.path)

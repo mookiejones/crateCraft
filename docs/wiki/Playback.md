@@ -32,3 +32,9 @@ Serato keeps one key per track, and a song that modulates gets an average. Under
 The first time, crateCraft listens to the file on this computer, which takes a few seconds. Each key is listed with its start and end time, its Camelot code, and its name, next to the key Serato stores. While that track plays, the line **Now playing in** names the key at the playhead. **Analyse again** forgets the saved result and listens again.
 
 The results are kept in `key-timelines.json` beside crateCraft's settings, and a file is listened to again only when it changes. Serato's key field, the library, and the audio file are not changed. A key change shorter than 16 seconds is folded into the key around it.
+
+## Preview from the crate list
+
+The **Preview** column in a crate list is a small waveform. Click a point to hear the track from there. Keys 1 to 9 jump to 10% to 90%. It uses crateCraft's waveform cache, so a track that has never been opened shows a flat line until it has been. Nothing is written to the audio file or to Serato.
+
+**More › Sort by sound** orders the open list so each track sounds most like the one before it, starting from the selected track. Tracks with no cached waveform go to the end. **More › Undo sound sort** puts the previous sort back. The order is only on screen.

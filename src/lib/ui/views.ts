@@ -29,6 +29,7 @@ import { setNotice as writeNotice, type NoticeSeverity } from "./notice-store";
 import { isQueuedWrite } from "../crates/queue-notice";
 import { clickPane, paintDualChrome } from "../crates/dual-crate-view";
 import { colorHex, compare, durationLabel, isNumericSort, sizeLabel } from "../format";
+import { bindSoundSort, dropSoundSort, restoreSort, sortBySound, soundSortActive } from "../tracks/sound-sort";
 import { loadGigCheck, showGigFailure } from "../gig/gig";
 import { loadCloud, showCloudFailure } from "../gig/cloud";
 import { loadDrift, showDriftFailure } from "../gig/drift";
@@ -976,6 +977,7 @@ export function selectCrate(id: number | "all", event?: MouseEvent) {
   const pane = clickPane(state.splitCrates && state.mode === "crates", state.focusedPane, alt);
   if (pane === "b") state.secondCrate = id;
   else state.activeCrate = id;
+  if (soundSortActive()) restoreSort(false);
   if (!alt && state.splitCrates && state.mode === "crates") state.focusedPane = pane;
   if (id !== "all") expandAncestors(id);
   const list = pane === "b" ? el("list-b") : el("list");
@@ -3170,6 +3172,10 @@ registerTrackListActions({
   },
   setNotice,
   setSort: (key) => {
+    if (soundSortActive()) {
+      state.sort = state.soundPrevious?.sort ?? "name";
+      dropSoundSort();
+    }
     if (state.sort === key) state.sortDir *= -1;
     else {
       state.sort = key;
@@ -3196,6 +3202,20 @@ bindCrateActions({
   },
   exportM3u: exportPlaylistM3u,
   stickCheck: () => setMode("stick"),
+  sortBySound: () => {
+    void sortBySound().then(() => emitCrates());
+  },
+  restoreSort: () => {
+    restoreSort();
+    emitCrates();
+  },
+});
+bindSoundSort({
+  render: () => {
+    renderColumns();
+    renderList();
+  },
+  notice: (text, severity) => setNotice(text, severity ?? "info"),
 });
 historyActions.loadHistory = loadHistory;
 historyActions.openSession = openSession;
