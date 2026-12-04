@@ -21,3 +21,14 @@ Playback does not change the audio file and does not add a history row. If the t
 Music behind a shortcut folder still plays, including when that folder points at another disk. A shortcut that points at a file outside the folder named in the library does not.
 
 The server builds a waveform for the same library id. WAV, AIFF, FLAC, MP3, and OGG are decoded here. M4A, AAC, and ALAC are decoded by the Mac or Windows audio system. On Linux they need ffmpeg already installed on this computer. This app does not include ffmpeg. Without a decoder the waveform is unavailable and the track still plays. A 60-minute stereo 44.1 kHz WAV is analyzed in 7.9 seconds and cached next to the app settings. The Serato folder and the audio file are not changed.
+
+## Key changes
+
+Serato keeps one key per track, and a song that modulates gets an average. Under the cue points in the track detail pane, **Key changes** shows where the key really sits.
+
+1. Open a track.
+2. Click **Show key changes**.
+
+The first time, crateCraft listens to the file on this computer, which takes a few seconds. Each key is listed with its start and end time, its Camelot code, and its name, next to the key Serato stores. While that track plays, the line **Now playing in** names the key at the playhead. **Analyse again** forgets the saved result and listens again.
+
+The results are kept in `key-timelines.json` beside crateCraft's settings, and a file is listened to again only when it changes. Serato's key field, the library, and the audio file are not changed. A key change shorter than 16 seconds is folded into the key around it.

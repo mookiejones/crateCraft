@@ -122,6 +122,8 @@ export const tips = {
   drawerToggle: spec("tooltip.drawerToggle"),
   skipToContent: spec("tooltip.skipToContent"),
   playColumn: spec("tooltip.playColumn"),
+  keyAnalyze: spec("tooltip.keyAnalyze"),
+  keyRedo: spec("tooltip.keyRedo"),
   columnMenu: spec("tooltip.columnMenu"),
   columnResize: spec("tooltip.columnResize"),
   gridCell: spec("tooltip.gridCell"),

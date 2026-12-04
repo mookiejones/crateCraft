@@ -3666,3 +3666,13 @@ dialog .settings-field select {
 .checklist-items li {
   margin: 0 0 12px;
 }
+
+/* Key changes in the detail pane, issue 540. */
+.key-segments {
+  margin: 0 0 var(--space-1);
+  padding-left: 1.25em;
+  font-variant-numeric: tabular-nums;
+}
+.key-segments li[aria-current="true"] {
+  font-weight: 600;
+}
