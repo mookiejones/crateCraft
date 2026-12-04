@@ -159,7 +159,7 @@ describe("library views", () => {
     state.mode = "crates";
     renderList();
     expect(document.querySelector(".browser")?.classList.contains("for-history")).toBe(false);
-    expect(columnLabels()).toEqual(["Title", "Artist", "BPM", "Key", "Energy", "Genre", "Added", "Last", "Plays", "Time"]);
+    expect(columnLabels()).toEqual(["Title", "Preview", "Artist", "BPM", "Key", "Energy", "Genre", "Added", "Last", "Plays", "Time"]);
   });
 
   it("paints energy, genre, dates, and plays on a crate row", () => {

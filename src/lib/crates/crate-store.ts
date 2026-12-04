@@ -10,6 +10,7 @@ import { crateRailRows, type CrateRailRow } from "./crate-tree";
 import { isPinned, pinnedRows, type PinnedRow } from "./crate-pins-view";
 import { isPresetCrate } from "./preset-view";
 import type { LibraryCopies } from "../api-types";
+import { SOUND_SORT } from "../format";
 import { state } from "../state";
 
 export type { CrateRailRow, PinnedRow };
@@ -33,6 +34,8 @@ export type CrateActions = {
   exportM3u: () => void;
   stickCheck: () => void;
   exportRekordbox: () => void;
+  sortBySound: () => void;
+  restoreSort: () => void;
   togglePin: (id: number) => void;
 };
 
@@ -55,6 +58,8 @@ const actions: CrateActions = {
   exportM3u: noop,
   stickCheck: noop,
   exportRekordbox: noop,
+  sortBySound: noop,
+  restoreSort: noop,
   togglePin: noop,
 };
 
@@ -139,6 +144,10 @@ export type CrateSnapshot = {
   canSaveView: boolean;
   saveViewHidden: boolean;
   exportHidden: boolean;
+  /** Sort by sound applies to a crates-mode list (#541). */
+  soundSortHidden: boolean;
+  /** Undo sound sort shows only while the list is in sound order. */
+  soundSorted: boolean;
   copies: LibraryCopies | null;
   /** Pinned crates that still exist, in pinned order. */
   pinned: PinnedRow[];
@@ -175,6 +184,8 @@ export function readCrateSnapshot(): CrateSnapshot {
     canSaveView: state.writable,
     saveViewHidden: !cratesMode,
     exportHidden: !cratesMode,
+    soundSortHidden: !cratesMode,
+    soundSorted: cratesMode && state.sort === SOUND_SORT && state.soundOrder !== null,
     copies: state.copies,
     pinned: pinnedRows(state.cratePins, state.crates, state.activeCrate),
     activePinned: isPinned(state.cratePins, state.crates, state.activeCrate),

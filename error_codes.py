@@ -36,6 +36,7 @@ import other_dj
 import smart_presets
 import cue_edit
 import mix_compat
+import track_shapes
 import auto_cues
 import path_forms
 import stick_cues
@@ -90,6 +91,7 @@ ERROR_CODES: dict[str, str] = {
     cue_edit.OUTSIDE_CHANGE: "cue_edit_outside_change",
     cue_edit.BAD_PADS: "cue_edit_bad_pads",
     mix_compat.SAVE_FAILED: "mix_compat_not_saved",
+    track_shapes.TOO_MANY: "track_shapes_too_many",
     auto_cues.NEEDS_CRATE: "auto_cues_needs_crate",
     auto_cues.TOO_MANY: "auto_cues_too_many",
     auto_cues.SAVE_FAILED: "auto_cues_not_saved",
