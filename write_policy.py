@@ -49,6 +49,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("gig_checklist.py", "Writes gig-checklist.json beside settings."),
     ("history_rescue.py", "Writes a temp sqlite copy while it compares history."),
     ("jobs.py", "Appends finished jobs to jobs.jsonl beside settings."),
+    ("key_timeline.py", "Writes key-timelines.json beside settings."),
     ("lan_stage.py", "Writes lan-stage state and the staged file bytes."),
     ("laptop_sync.py", "Copies the shuttle onto a backup drive and writes laptop-sync.json beside settings."),
     ("library.py", "Backs up and edits the Serato database, and copies drive files."),

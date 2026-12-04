@@ -14,7 +14,7 @@ import { formatCueTime } from "../lib/ui/cue-view";
 import { clockLabel, colorHex } from "../lib/format";
 import { t, type MessageKey } from "../lib/i18n";
 import { playerStrings } from "../lib/player/player-strings";
-import { COLORS } from "../lib/state";
+import { COLORS, state } from "../lib/state";
 import type { TrackSaveFields } from "../lib/ui/track-list-store";
 import {
   DETAIL_JUMP_LOCK_MS,
@@ -36,6 +36,7 @@ import {
   tips,
 } from "../lib/ui/tooltip-strings";
 import { BeatgridBlock } from "./BeatgridBlock";
+import { KeyTimeline } from "./KeyTimeline";
 import { CueEditor } from "./CueEditor";
 import {
   DetailHead,
@@ -104,6 +105,7 @@ function MarkerSection({ track, writable }: { track: Track; writable: boolean })
         </div>
       ))}
       <BeatgridBlock track={track} />
+      {track.entry ? null : <KeyTimeline trackId={track.id} space={state.space} seratoKey={track.key ?? ""} />}
     </>
   );
 }

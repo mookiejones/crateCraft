@@ -35,6 +35,7 @@ import music_mirror
 import other_dj
 import smart_presets
 import cue_edit
+import key_timeline
 import track_shapes
 import auto_cues
 import path_forms
@@ -89,6 +90,8 @@ ERROR_CODES: dict[str, str] = {
     cue_edit.CORRUPT: "cue_edit_corrupt",
     cue_edit.OUTSIDE_CHANGE: "cue_edit_outside_change",
     cue_edit.BAD_PADS: "cue_edit_bad_pads",
+    key_timeline.SAVE_FAILED: "key_timeline_not_saved",
+    key_timeline.UNAVAILABLE: "key_timeline_unavailable",
     track_shapes.TOO_MANY: "track_shapes_too_many",
     auto_cues.NEEDS_CRATE: "auto_cues_needs_crate",
     auto_cues.TOO_MANY: "auto_cues_too_many",
