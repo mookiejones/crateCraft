@@ -80,6 +80,7 @@ import smart_presets
 import smart_rules
 import snapshots
 import cue_edit
+import auto_cues
 import stick_backup
 import stick_cues
 import stick_health
@@ -2686,6 +2687,7 @@ class Handler(BaseHTTPRequestHandler):
                     bpm_check = parsed.path == "/api/bpm-sanity"
                     cueing = parsed.path == "/api/suspicious-cues"
                     cue_editing = parsed.path == "/api/cue-edit"
+                    auto_cueing = parsed.path == "/api/auto-cues"
                     forming = parsed.path == "/api/path-forms"
                     porting = parsed.path == "/api/portable-smart"
                     sticking = parsed.path == "/api/stick-cues"
@@ -2804,6 +2806,12 @@ class Handler(BaseHTTPRequestHandler):
                         or (cueing and payload.get("action") == "preview")
                         or (cueing and payload.get("action") == "apply" and payload.get("confirm") is not True)
                         or (cue_editing and payload.get("action") == "preview")
+                        or (auto_cueing and payload.get("action") == "preview")
+                        or (
+                            auto_cueing
+                            and payload.get("action") in ("apply", "undo")
+                            and payload.get("confirm") is not True
+                        )
                         or (
                             cue_editing
                             and payload.get("action") in ("apply", "undo")
@@ -3046,6 +3054,11 @@ class Handler(BaseHTTPRequestHandler):
                         if request.get("action") != "undo":
                             request["space"] = require_space(optional_text(payload.get("space")))
                         result = cue_edit.action(request)
+                    elif auto_cueing:
+                        request = dict(payload)
+                        if request.get("action") != "undo":
+                            request["space"] = require_space(optional_text(payload.get("space")))
+                        result = auto_cues.action(request)
                     elif forming:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
