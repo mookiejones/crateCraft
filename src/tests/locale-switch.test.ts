@@ -67,7 +67,7 @@ describe("switching the language", () => {
     wireLocale();
     renderList();
     expect(el("count").textContent).toBe("2 tracks");
-    expect(columns()).toEqual(["Title", "Artist", "BPM", "Key", "Energy", "Genre", "Added", "Last", "Plays", "Time"]);
+    expect(columns()).toEqual(["Title", "Preview", "Artist", "BPM", "Key", "Energy", "Genre", "Added", "Last", "Plays", "Time"]);
     expect(document.querySelector('[data-view="crates"]')?.textContent).toBe("Crates");
     expect(el("search").placeholder).toBe("Search tracks");
     expect(el("search-field").options[0]?.textContent).toBe("All fields");
@@ -76,7 +76,7 @@ describe("switching the language", () => {
     setLocale("es");
 
     expect(el("count").textContent).toBe("2 pistas");
-    expect(columns()).toEqual(["Título", "Artista", "BPM", "Tono", "Energía", "Género", "Añadida", "Última", "Veces", "Tiempo"]);
+    expect(columns()).toEqual(["Título", "Vista previa", "Artista", "BPM", "Tono", "Energía", "Género", "Añadida", "Última", "Veces", "Tiempo"]);
     expect(document.querySelector('[data-view="crates"]')?.textContent).toBe("Cajas");
     expect(el("search").placeholder).toBe("Buscar pistas");
     expect(el("search-field").options[0]?.textContent).toBe("Todos los campos");

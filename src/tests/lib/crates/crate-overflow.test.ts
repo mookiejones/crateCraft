@@ -31,7 +31,13 @@ describe("crate overflow membership", () => {
       "crate-refresh",
       "crate-queue-batch",
     ]);
-    expect([...CRATE_SHEET_OVERFLOW_IDS]).toEqual(["crate-split", "crate-save-view", "export-m3u"]);
+    expect([...CRATE_SHEET_OVERFLOW_IDS]).toEqual([
+      "crate-split",
+      "crate-save-view",
+      "crate-sort-sound",
+      "crate-sort-restore",
+      "export-m3u",
+    ]);
     expect([...CRATE_OVERFLOW_ACTION_IDS]).toEqual([
       ...CRATE_RAIL_OVERFLOW_IDS,
       ...CRATE_SHEET_OVERFLOW_IDS,

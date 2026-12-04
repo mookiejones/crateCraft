@@ -29,6 +29,12 @@ Each space has its own crates. Switching space returns you to **All tracks**. Th
 
 The number on a crate is how many of its tracks are in the current list. The line at the bottom of the rail is the track count, the total time, and the total size for the view you are in. Search does not change that total.
 
+## Preview and sort by sound
+
+The **Preview** column after the title is a small waveform. Click a point in it to hear that track from there in the player. Keys 1 to 9 jump to 10% to 90%. The waveform comes from crateCraft's own waveform cache beside its settings. A track that has never been opened in the player shows a flat line until it has one, and a click still plays from that point. Nothing is written to the audio file or to Serato.
+
+**More › Sort by sound** lines the open list up so each track sounds most like the one before it, starting from the selected track. It compares the shape of each waveform: how the energy rises and falls, how much is bass, mids, and highs, and how long the intro is. Tracks with no cached waveform yet go to the end in their current order. **More › Undo sound sort** puts back the column sort you had before. Clicking a column header, or opening another crate, also leaves sound order. Nothing is written to Serato; the order is only on screen.
+
 ## Pin crates for tonight
 
 1. Click a crate.

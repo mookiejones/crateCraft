@@ -21,3 +21,9 @@ Playback does not change the audio file and does not add a history row. If the t
 Music behind a shortcut folder still plays, including when that folder points at another disk. A shortcut that points at a file outside the folder named in the library does not.
 
 The server builds a waveform for the same library id. WAV, AIFF, FLAC, MP3, and OGG are decoded here. M4A, AAC, and ALAC are decoded by the Mac or Windows audio system. On Linux they need ffmpeg already installed on this computer. This app does not include ffmpeg. Without a decoder the waveform is unavailable and the track still plays. A 60-minute stereo 44.1 kHz WAV is analyzed in 7.9 seconds and cached next to the app settings. The Serato folder and the audio file are not changed.
+
+## Preview from the crate list
+
+The **Preview** column in a crate list is a small waveform. Click a point to hear the track from there. Keys 1 to 9 jump to 10% to 90%. It uses crateCraft's waveform cache, so a track that has never been opened shows a flat line until it has been. Nothing is written to the audio file or to Serato.
+
+**More › Sort by sound** orders the open list so each track sounds most like the one before it, starting from the selected track. Tracks with no cached waveform go to the end. **More › Undo sound sort** puts the previous sort back. The order is only on screen.

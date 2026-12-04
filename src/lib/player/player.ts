@@ -240,6 +240,33 @@ export function play(nextId: number): void {
 }
 
 /**
+ * Play a library track from a position, for the list waveform preview (#541).
+ *
+ * The track starts (or keeps playing) and jumps to `seconds` once the
+ * media knows its length. Nothing is written to the file or the library.
+ *
+ * @param nextId Asset id.
+ * @param seconds Start position in seconds. Negative or non-finite is 0.
+ */
+export function playFrom(nextId: number, seconds: number): void {
+  const start = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+  play(nextId);
+  if (trackId !== nextId) return;
+  const element = ensureMedia();
+  if (Number.isFinite(element.duration) && element.duration > 0) {
+    seek(start);
+    return;
+  }
+  const onReady = (): void => {
+    element.removeEventListener("loadedmetadata", onReady);
+    if (trackId === nextId) seek(start);
+  };
+  element.addEventListener("loadedmetadata", onReady);
+  currentTime = start;
+  emit();
+}
+
+/**
  * Play a library track, or pause it when that track is already playing.
  *
  * A different track starts. The same track, paused, resumes. The list
