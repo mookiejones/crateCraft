@@ -54,6 +54,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("laptop_sync.py", "Copies the shuttle onto a backup drive and writes laptop-sync.json beside settings."),
     ("library.py", "Backs up and edits the Serato database, and copies drive files."),
     ("loudness.py", "Writes loudness-cache.json beside settings."),
+    ("mix_compat.py", "Writes mix-compat.json beside settings."),
     ("music_mirror.py", "Copies library audio onto a folder the DJ picks."),
     ("played_tonight.py", "Writes played-tonight.json and played-tonight-undo.json beside settings."),
     ("portable_smart.py", "Writes smart crates on a stick and can put the previous bytes back."),

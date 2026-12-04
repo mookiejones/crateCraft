@@ -344,6 +344,7 @@ export const tips = {
   linkMutual: spec("tooltip.linkMutual"),
   versionLink: spec("tooltip.versionLink"),
   versionPlay: spec("tooltip.versionPlay"),
+  mixRebuild: spec("tooltip.mixRebuild"),
   findVersions: spec("tooltip.findVersions"),
   saveVersions: spec("tooltip.saveVersions"),
   saveLink: spec("tooltip.saveLink"),
@@ -981,6 +982,11 @@ export function expandCrate(name: string): TipSpec {
 
 export function collapseCrate(name: string): TipSpec {
   return spec("tooltip.collapseCrate", { name });
+}
+
+/** Prelisten on a will-mix row. */
+export function mixPrelisten(name: string): TipSpec {
+  return spec("tooltip.mixPrelisten", { name });
 }
 
 export function openCrate(name: string): TipSpec {
