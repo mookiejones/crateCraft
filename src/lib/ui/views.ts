@@ -10,6 +10,7 @@
 
 import { failureOf, postJSON, readJSONOr } from "../api";
 import { refreshPlayedTonight } from "../played-tonight";
+import { loadCratePins } from "../crates/crate-pins";
 import type {
   CopyRow,
   Crate,
@@ -87,6 +88,7 @@ import { mountIsland, type IslandRoot } from "../../app/mount";
 import { CrateActions } from "../../pages/CrateActions";
 import { CrateBrowserActions } from "../../pages/CrateBrowserActions";
 import { CrateTree } from "../../pages/CrateTree";
+import { PinnedCrates } from "../../pages/PinnedCrates";
 import { HistoryDetail } from "../../pages/HistoryDetail";
 import { HistorySessions } from "../../pages/HistorySessions";
 import { HistoryRescuePanel } from "../../components/HistoryRescuePanel";
@@ -151,6 +153,8 @@ let relatedRequest = 0;
 let lastDetail: Track | null = null;
 let detailRoot: IslandRoot | null = null;
 let detailPlayRoot: IslandRoot | null = null;
+let cratePinsRoot: IslandRoot | null = null;
+let cratePinsHost: HTMLElement | null = null;
 let crateListRoot: IslandRoot | null = null;
 let crateListHost: HTMLElement | null = null;
 let crateActionsRoot: IslandRoot | null = null;
@@ -227,6 +231,15 @@ function mountCrateIsland(
  * @returns {void}
  */
 export function mountCrates(): void {
+  const pins = document.getElementById("crate-pins");
+  const pinsMount = mountCrateIsland(
+    pins instanceof HTMLElement ? pins : null,
+    createElement(PinnedCrates),
+    cratePinsRoot,
+    cratePinsHost,
+  );
+  cratePinsRoot = pinsMount.root;
+  cratePinsHost = pinsMount.host;
   const list = document.getElementById("crate-list");
   const listMount = mountCrateIsland(
     list instanceof HTMLElement ? list : null,
@@ -2742,6 +2755,7 @@ export async function loadLibrary() {
   applyStatus(library.serato);
   renderList();
   void refreshPlayedTonight(state.space);
+  void loadCratePins(state.space);
 }
 
 /**

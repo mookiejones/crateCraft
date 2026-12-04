@@ -7,11 +7,12 @@
  */
 
 import { crateRailRows, type CrateRailRow } from "./crate-tree";
+import { isPinned, pinnedRows, type PinnedRow } from "./crate-pins-view";
 import { isPresetCrate } from "./preset-view";
 import type { LibraryCopies } from "../api-types";
 import { state } from "../state";
 
-export type { CrateRailRow };
+export type { CrateRailRow, PinnedRow };
 
 export type CrateId = number | "all";
 
@@ -32,6 +33,7 @@ export type CrateActions = {
   exportM3u: () => void;
   stickCheck: () => void;
   exportRekordbox: () => void;
+  togglePin: (id: number) => void;
 };
 
 const noop = (): void => undefined;
@@ -53,6 +55,7 @@ const actions: CrateActions = {
   exportM3u: noop,
   stickCheck: noop,
   exportRekordbox: noop,
+  togglePin: noop,
 };
 
 const listeners = new Set<() => void>();
@@ -137,6 +140,10 @@ export type CrateSnapshot = {
   saveViewHidden: boolean;
   exportHidden: boolean;
   copies: LibraryCopies | null;
+  /** Pinned crates that still exist, in pinned order. */
+  pinned: PinnedRow[];
+  /** True when the open crate is pinned. */
+  activePinned: boolean;
 };
 
 /**
@@ -169,6 +176,8 @@ export function readCrateSnapshot(): CrateSnapshot {
     saveViewHidden: !cratesMode,
     exportHidden: !cratesMode,
     copies: state.copies,
+    pinned: pinnedRows(state.cratePins, state.crates, state.activeCrate),
+    activePinned: isPinned(state.cratePins, state.crates, state.activeCrate),
   };
 }
 

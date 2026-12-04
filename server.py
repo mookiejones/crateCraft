@@ -44,6 +44,7 @@ import files
 import folder_access
 import genre_families
 import gig_checklist
+import crate_pins
 import gig_check
 import help_report
 import history_stats
@@ -2029,6 +2030,9 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 )
                 return
+            if parsed.path == "/api/crate-pins":
+                self.send_json(crate_pins.report(require_space(query_text(query, "space"))))
+                return
             if parsed.path == "/api/settings":
                 self.send_json(telemetry.public_settings())
                 return
@@ -2565,6 +2569,13 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/drive-roles":
             try:
                 self.send_json(drive_roles.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/crate-pins":
+            try:
+                space = require_space(optional_text(payload.get("space")))
+                self.send_json(crate_pins.update(payload, space))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return

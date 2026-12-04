@@ -85,6 +85,8 @@ export const tips = {
   familiesRoot: spec("tooltip.familiesRoot"),
   crateFolderSync: spec("tooltip.crateFolderSync"),
   crateLocalMirror: spec("tooltip.crateLocalMirror"),
+  cratePin: spec("tooltip.cratePin"),
+  crateUnpin: spec("tooltip.crateUnpin"),
   localMirrorCreate: spec("tooltip.localMirrorCreate"),
   localMirrorCancel: spec("tooltip.localMirrorCancel"),
   crateRenameFromTags: spec("tooltip.crateRenameFromTags"),
@@ -673,6 +675,7 @@ export function staticTip(id: string): TipSpec | undefined {
     "crate-tree-create": tips.crateTreeCreate,
     "crate-folder-sync": tips.crateFolderSync,
     "crate-local-mirror": tips.crateLocalMirror,
+    "crate-pin": tips.cratePin,
     "local-mirror-create": tips.localMirrorCreate,
     "local-mirror-cancel": tips.localMirrorCancel,
     "crate-rename-from-tags": tips.crateRenameFromTags,
@@ -966,6 +969,16 @@ export function collapseCrate(name: string): TipSpec {
 
 export function openCrate(name: string): TipSpec {
   return spec("tooltip.openCrate", { name });
+}
+
+/** Pinned crate in the bookmarks strip. */
+export function openPinnedCrate(name: string): TipSpec {
+  return spec("tooltip.openPinnedCrate", { name });
+}
+
+/** × beside a pinned crate. */
+export function unpinCrateTip(name: string): TipSpec {
+  return spec("tooltip.unpinCrate", { name });
 }
 
 export function sessionTip(name: string): TipSpec {

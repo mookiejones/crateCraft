@@ -8,6 +8,7 @@
 
 import type {
   Crate,
+  CratePin,
   DuplicateGroup,
   FileCrumb,
   FileEntry,
@@ -64,6 +65,8 @@ export interface PageState {
   presets: Record<string, PresetRecord>;
   /** Verified live library plus complete snapshots. */
   copies: LibraryCopies | null;
+  /** Pinned crates of this space, from crate-pins.json beside settings. */
+  cratePins: CratePin[];
   rootId: number | null | undefined;
   activeCrate: number | "all";
   secondCrate: number | "all";
@@ -157,6 +160,7 @@ export const state: PageState = {
   crateTracks: new Map(),
   presets: {},
   copies: null,
+  cratePins: [],
   rootId: null,
   activeCrate: "all",
   secondCrate: "all",

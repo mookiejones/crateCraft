@@ -2,7 +2,7 @@
  * Crate action buttons painted by React.
  *
  * New, Rename, and Delete stay on the row. Color, Preset, Tree, Sync folder,
- * Local copy, Rename from tags, Refresh, and Queue crate sit under More. Ids stay the ones the
+ * Local copy, Pin, Rename from tags, Refresh, and Queue crate sit under More. Ids stay the ones the
  * desktop menu and tests click. Tooltips use `tooltip.*` through
  * `setTooltip`. Outlined MUI Buttons, size small.
  */
@@ -266,6 +266,17 @@ export function CrateActions() {
             ariaHasPopup: "dialog",
             disabled: !crates.writable || !crates.crateChosen,
             onClick: () => setMirrorOpen(true),
+          },
+          {
+            id: "crate-pin",
+            label: t(crates.activePinned ? "cratePins.unpin" : "cratePins.pin"),
+            tip: crates.activePinned ? tips.crateUnpin : tips.cratePin,
+            ariaPressed: crates.activePinned,
+            disabled: !crates.crateChosen,
+            onClick: () => {
+              const id = activeCrateId();
+              if (id !== null) crates.togglePin(id);
+            },
           },
           {
             id: "crate-rename-from-tags",
