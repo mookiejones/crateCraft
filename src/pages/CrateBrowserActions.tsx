@@ -1,5 +1,5 @@
 /**
- * Split, Save view, and Export under More in the track-sheet bar.
+ * Split, Save view, Sort by sound, and Export under More in the track-sheet bar.
  *
  * The host is `#crate-browser-actions`. Import, Rekordbox, and Reload
  * stay in the markup. Overflow items keep the desktop-menu ids.
@@ -41,6 +41,20 @@ export function CrateBrowserActions() {
           hidden: crates.saveViewHidden,
           disabled: !crates.canSaveView,
           onClick: () => crates.saveView(),
+        },
+        {
+          id: "crate-sort-sound",
+          label: t("soundSort.sort"),
+          tip: tips.crateSortSound,
+          hidden: crates.soundSortHidden,
+          onClick: () => crates.sortBySound(),
+        },
+        {
+          id: "crate-sort-restore",
+          label: t("soundSort.restore"),
+          tip: tips.crateSortRestore,
+          hidden: crates.soundSortHidden || !crates.soundSorted,
+          onClick: () => crates.restoreSort(),
         },
         {
           id: "stick-before-export",

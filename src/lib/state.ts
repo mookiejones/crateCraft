@@ -79,6 +79,10 @@ export interface PageState {
   crateSort: string;
   sort: string;
   sortDir: number;
+  /** Rank of each id under Sort by sound (#541), or null when not active. */
+  soundOrder: Map<number, number> | null;
+  /** Sort to put back when Sort by sound is undone. */
+  soundPrevious: { sort: string; sortDir: number } | null;
   selectedId: number | null;
   request: number;
   expanded: Set<number | "all">;
@@ -172,6 +176,8 @@ export const state: PageState = {
   crateSort: "order",
   sort: "name",
   sortDir: 1,
+  soundOrder: null,
+  soundPrevious: null,
   selectedId: null,
   request: 0,
   expanded: new Set(),

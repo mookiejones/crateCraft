@@ -13,6 +13,8 @@ import { clockLabel, colorHex, dateLabel, lengthLabel, trackEnergy } from "../fo
 import { formatNumber, t, type MessageKey } from "../i18n";
 import { playerStrings } from "../player/player-strings";
 import { PlayButton } from "../../components/PlayButton";
+import { WavePreview } from "../../components/WavePreview";
+import { state } from "../state";
 import { PlayedTonightMark } from "../../components/PlayedTonightControls";
 import { isUnplayableReason, unplayableLabel, unplayableTip } from "../tracks/unplayable-reason";
 import { preppedView } from "./prepped-mark";
@@ -234,7 +236,7 @@ function dataColumn(field: DataColumnField): GridColDef<Track> {
  * Column set for one list pane.
  *
  * History hides Play and swaps the crate fields for deck, played, and
- * start. Callers pass the current locale through `t()` by calling this
+ * start. The crate list puts a waveform preview after the title (#541). Callers pass the current locale through `t()` by calling this
  * on each render.
  *
  * @param history True when the History view is open.
@@ -264,7 +266,29 @@ export function trackListColumns(
     renderCell: (params) => playCell(params, handlers),
   };
   const fields = history ? HISTORY_COLUMN_FIELDS : TRACK_COLUMN_FIELDS;
-  return [play, ...fields.map(dataColumn)];
+  if (history) return [play, ...fields.map(dataColumn)];
+  const previewLabel = t("column.preview");
+  const preview: GridColDef<Track> = {
+    field: "preview",
+    headerName: previewLabel,
+    description: t("tooltip.previewColumn"),
+    width: 96,
+    minWidth: 72,
+    sortable: false,
+    filterable: false,
+    disableColumnMenu: true,
+    renderCell: (params) =>
+      params.row.entry ? null : (
+        <WavePreview
+          trackId={params.row.id}
+          name={params.row.name || playerStrings.untitled}
+          space={state.space}
+          lengthMs={params.row.length_ms == null ? null : Number(params.row.length_ms)}
+        />
+      ),
+  };
+  const [name, ...others] = fields.map(dataColumn);
+  return [play, name!, preview, ...others];
 }
 
 /**
@@ -274,6 +298,7 @@ export function trackListColumns(
  * @returns Translated header names in paint order.
  */
 export function trackListHeaderLabels(history: boolean): string[] {
-  const fields = history ? HISTORY_COLUMN_FIELDS : TRACK_COLUMN_FIELDS;
-  return fields.map((field) => t(COLUMN_LABEL[field]));
+  if (history) return HISTORY_COLUMN_FIELDS.map((field) => t(COLUMN_LABEL[field]));
+  const [first, ...rest] = TRACK_COLUMN_FIELDS.map((field) => t(COLUMN_LABEL[field]));
+  return [first!, t("column.preview"), ...rest];
 }

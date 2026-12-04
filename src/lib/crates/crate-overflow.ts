@@ -20,7 +20,13 @@ export const CRATE_RAIL_OVERFLOW_IDS = [
   "crate-queue-batch",
 ] as const;
 
-export const CRATE_SHEET_OVERFLOW_IDS = ["crate-split", "crate-save-view", "export-m3u"] as const;
+export const CRATE_SHEET_OVERFLOW_IDS = [
+  "crate-split",
+  "crate-save-view",
+  "crate-sort-sound",
+  "crate-sort-restore",
+  "export-m3u",
+] as const;
 
 export const CRATE_OVERFLOW_ACTION_IDS = [
   ...CRATE_RAIL_OVERFLOW_IDS,
