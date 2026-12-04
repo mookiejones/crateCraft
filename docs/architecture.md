@@ -2,7 +2,7 @@
 
 A local page for the Serato DJ Pro library. The process reads `master.sqlite`. It writes only after Serato has quit. The first write in a process copies the databases into `Library/Backups`.
 
-`docs/serato-library-tools.md` is research about other tools. It is not a description of this program.
+`docs/serato-library-tools.md` is research about other tools. It is not a description of this program. `docs/onelibrary.md` is the OneLibrary USB research note (#542): what a stick holds, what crateCraft could write after real captures, and what it refuses. No OneLibrary writer exists.
 
 The MUI theme shares Familjen Grotesk with the page. The navigation drawer is 200px wide when open and 56px when mini. Mini is forced at viewport widths of 980px or less so the Crates room can keep three columns at the 1120px desktop default. `layout.drawer_open` in `settings.json` remembers the last toggle; a resize does not write that flag. First launch with no saved flag opens the labelled rail when the window is wider than 980px. The crate rail prefers 240px and can shrink to 160px. The track list stays at least 360px and the detail pane at least 300px; a saved `layout.track_list_width` is clamped so it cannot hide the tree or the detail. `layout.detail_sections` remembers which detail cards are closed (`related`, `markers`, `crates`, `copies`, `fields`); a missing id means that card is open. Search and field controls sit above a wrapping action row. The Data Grid owns horizontal scrolling, without a minimum-width wrapper around the crate panes. Grid cells and headers retain visible keyboard focus. These presentation changes preserve the four colorways, 36px track rows, control ids, and server write guards.
 
