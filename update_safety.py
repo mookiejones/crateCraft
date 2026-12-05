@@ -14,6 +14,12 @@ Facts were read on 2026-11-26 from Serato's own pages, not from Lexicon:
 * https://support.serato.com/hc/en-us/articles/18264025096975-macOS-27-Golden-Gate-supported-from-Serato-DJ-Pro-Lite-5-1-0-primary-hardware-compatibility
 * https://serato.com/dj/pro/downloads
 * https://serato.com/dj/pro/downloads/archive (Serato DJ Pro 5.1.0, 2026-11-10)
+* https://serato.com/dj/pro/downloads (Serato DJ Pro 5.2.0, 2026-12-02)
+
+A Serato release newer than the installed one whose library crateCraft has
+not probed is the ``serato_newer_unprobed`` reason (issue #548). After that
+update, crateCraft stays read-only until the probe is recorded, so the
+verdict is ``unknown``, never ``yes``. It is not ``not_cleared``.
 
 Lexicon may be linked by the page. This module does not read it.
 """
@@ -22,7 +28,7 @@ from __future__ import annotations
 
 import platform
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from datetime import date
 
@@ -38,6 +44,10 @@ FRESH_DAYS = 7
 MACOS_27_MAJOR = 27
 MIN_SERATO_MACOS_27 = "5.1.0"
 SERATO_510_PUBLISHED = date(2026, 11, 10)
+# Serato DJ Pro 5.2.0 and Serato DJ for iOS 5.2.0 (issue #548). The notes
+# name no library format change. Its library is not probed yet.
+SERATO_520 = "5.2.0"
+SERATO_520_PUBLISHED = date(2026, 12, 2)
 
 SERATO_DOWNLOADS = "https://serato.com/dj/pro/downloads"
 SERATO_ARCHIVE = "https://serato.com/dj/pro/downloads/archive"
@@ -359,7 +369,10 @@ def _macos_27_rule() -> OsRule:
 
 DEFAULT_FACTS = VendorFacts(
     rules=(_macos_27_rule(),),
-    releases=(ReleaseFact("serato", MIN_SERATO_MACOS_27, SERATO_510_PUBLISHED),),
+    releases=(
+        ReleaseFact("serato", MIN_SERATO_MACOS_27, SERATO_510_PUBLISHED),
+        ReleaseFact("serato", SERATO_520, SERATO_520_PUBLISHED),
+    ),
     sources=(MACOS_27_ARTICLE, SERATO_DOWNLOADS, SERATO_ARCHIVE),
 )
 
@@ -519,6 +532,54 @@ def _fresh(facts: VendorFacts, today: date) -> tuple[ReleaseFact, ...]:
     return tuple(found)
 
 
+def _probed_versions() -> frozenset[str]:
+    """Return the Serato 5 versions whose library has been probed.
+
+    Returns:
+        ``snapshots.PROBED_SERATO_5_VERSIONS``, the same list the write gate
+        uses. Importing it here keeps one list.
+    """
+    import snapshots
+
+    return frozenset(snapshots.PROBED_SERATO_5_VERSIONS)
+
+
+def _newer_unprobed(
+    facts: VendorFacts,
+    installed: tuple[int, ...],
+    probed: Collection[str],
+) -> tuple[str, ...]:
+    """Return Serato releases newer than the install whose library is not probed.
+
+    Serato 4 releases are probed as a family, so only 5 and newer count.
+
+    Args:
+        facts: Vendor table.
+        installed: Parsed installed version.
+        probed: Dotted versions whose library has been probed.
+
+    Returns:
+        Published version strings, oldest first, without repeats.
+    """
+    found: list[tuple[tuple[int, ...], str]] = []
+    seen: set[str] = set()
+    for release in facts.releases:
+        if release.product != "serato":
+            continue
+        parsed = _version_tuple(release.version)
+        if parsed is None or parsed[0] < 5:
+            continue
+        if not _version_less(installed, parsed):
+            continue
+        text = ".".join(str(part) for part in parsed)
+        if text in probed or text in seen:
+            continue
+        seen.add(text)
+        found.append((parsed, text))
+    found.sort()
+    return tuple(text for _, text in found)
+
+
 def _reason(code: str, summary: str, params: dict[str, str] | None = None) -> Reason:
     """Build one reason with stable placeholder order.
 
@@ -574,6 +635,7 @@ def evaluate(
     facts: VendorFacts | None = None,
     fetch: Callable[[], VendorFacts] | None = None,
     today: date | None = None,
+    probed: Collection[str] | None = None,
 ) -> UpdateSafety:
     """Judge one combo. Never ``yes`` when a fact is missing.
 
@@ -592,6 +654,9 @@ def evaluate(
         fetch: Optional loader. A raise, or a value that is not
             ``VendorFacts``, is ``unknown``. Tests leave this None.
         today: The day the 7-day window uses. None uses the local date.
+        probed: Serato versions whose library has been probed. None uses
+            ``snapshots.PROBED_SERATO_5_VERSIONS``. A newer Serato release
+            outside this list adds ``serato_newer_unprobed``.
 
     Returns:
         A frozen verdict. It does not change a gig-check ready score.
@@ -617,6 +682,19 @@ def evaluate(
     rule = _match_rule(table, canonical, major) if canonical and major is not None else None
     if parsed is None:
         reasons.append(_reason("serato_unknown", "The Serato version could not be read."))
+    else:
+        known = _probed_versions() if probed is None else probed
+        for newer in _newer_unprobed(table, parsed, known):
+            reasons.append(
+                _reason(
+                    "serato_newer_unprobed",
+                    (
+                        f"Serato {newer} is out. crateCraft has not checked a {newer} library yet. "
+                        "If you update, crateCraft stays read-only until it does."
+                    ),
+                    {"version": newer},
+                )
+            )
     if not canonical or major is None:
         reasons.append(_reason("os_unknown", "The system version could not be read."))
     elif rule is None:

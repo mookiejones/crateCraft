@@ -26,6 +26,7 @@ from update_safety import (
 DAY = date(2026, 11, 26)
 PUBLISHED = date(2026, 11, 10)
 ROOT = Path(__file__).resolve().parents[1]
+PROBED_WITH_520 = frozenset({"5.0.0", "5.1.0", "5.2.0"})
 
 
 def _codes(result: update_safety.UpdateSafety) -> set[str]:
@@ -48,6 +49,8 @@ def _check(**overrides: object) -> update_safety.UpdateSafety:
 
     Returns:
         The verdict. The default day is after the baked 5.1.0 release.
+        ``probed`` lists 5.2.0 so these cases judge only the OS and
+        hardware rows. ``SeratoNewerUnprobedTests`` covers the real list.
     """
     fields: dict[str, object] = {
         "serato_version": "5.1.0",
@@ -55,6 +58,7 @@ def _check(**overrides: object) -> update_safety.UpdateSafety:
         "os_version": "27.0",
         "hardware": ["Rane ONE"],
         "today": DAY,
+        "probed": PROBED_WITH_520,
     }
     fields.update(overrides)
     return evaluate(**fields)  # type: ignore[arg-type]
@@ -267,6 +271,119 @@ class UpdateSafetyMatrixTests(unittest.TestCase):
         result = _check(os_version="26.1")
         self.assertEqual(result.verdict, "unknown")
         self.assertNotEqual(result.verdict, "yes")
+
+
+class SeratoNewerUnprobedTests(unittest.TestCase):
+    """Warn before leaving a probed Serato for one whose library is not probed (#548)."""
+
+    def test_510_with_unprobed_520_out_is_unknown_and_named(self) -> None:
+        """Installed 5.1.0 with 5.2.0 out and not probed is unknown, not yes.
+
+        Returns:
+            None. The test fails if the cleared combo still says yes, if the
+            reason is missing, or if it blocks as not_cleared.
+        """
+        result = evaluate(
+            serato_version="5.1.0 (51025)",
+            os_name="macos",
+            os_version="27.0",
+            hardware=["Rane ONE"],
+            today=date(2026, 12, 5),
+        )
+        self.assertNotIn("5.2.0", update_safety._probed_versions())
+        self.assertEqual(result.verdict, "unknown")
+        self.assertEqual(_codes(result), {"serato_newer_unprobed"})
+        reason = result.reasons[0]
+        self.assertEqual(dict(reason.params), {"version": "5.2.0"})
+        self.assertIn("read-only", reason.summary)
+        self.assertTrue(result.new_release_within_7_days)
+        self.assertIn("5.2.0", [item.version for item in result.releases])
+
+    def test_probed_520_clears_the_warning(self) -> None:
+        """Once 5.2.0 is in the probed list, installed 5.1.0 is yes again.
+
+        Returns:
+            None. The test fails if a probed release still warns.
+        """
+        result = _check(today=date(2026, 12, 5))
+        self.assertEqual(result.verdict, "yes")
+        self.assertEqual(result.reasons, ())
+
+    def test_installed_520_or_newer_has_no_newer_warning(self) -> None:
+        """An install at or past the newest release is not warned about it.
+
+        Returns:
+            None. The test fails if 5.2.0 or 5.3.0 is told to wait for 5.2.0.
+        """
+        for installed in ("5.2.0", "5.3.0"):
+            with self.subTest(installed=installed):
+                result = _check(serato_version=installed, probed=frozenset({"5.1.0"}))
+                self.assertNotIn("serato_newer_unprobed", _codes(result))
+
+    def test_serato_4_install_names_each_unprobed_5_release_once(self) -> None:
+        """A Serato 4 install sees every unprobed 5.x release once, oldest first.
+
+        Probed 5.1.0 is not named. A repeated row is named once.
+
+        Returns:
+            None. The test fails if a probed release is named or one repeats.
+        """
+        facts = VendorFacts(
+            rules=DEFAULT_FACTS.rules,
+            releases=DEFAULT_FACTS.releases
+            + (
+                update_safety.ReleaseFact("serato", "5.3.0", date(2027, 1, 1)),
+                update_safety.ReleaseFact("serato", "5.2.0", date(2026, 12, 2)),
+                update_safety.ReleaseFact("macos", "28.0", date(2027, 1, 1)),
+            ),
+            sources=DEFAULT_FACTS.sources,
+        )
+        result = evaluate(
+            serato_version="4.0.10",
+            os_name="windows",
+            os_version="11",
+            hardware=["Rane ONE"],
+            facts=facts,
+            today=DAY,
+            probed=frozenset({"5.0.0", "5.1.0"}),
+        )
+        named = [
+            dict(item.params)["version"]
+            for item in result.reasons
+            if item.code == "serato_newer_unprobed"
+        ]
+        self.assertEqual(named, ["5.2.0", "5.3.0"])
+
+    def test_unknown_install_is_not_told_about_a_newer_release(self) -> None:
+        """An unreadable version is serato_unknown only, not a newer-release guess.
+
+        Returns:
+            None. The test fails if an unknown install gets the newer warning.
+        """
+        result = evaluate(
+            serato_version="unknown",
+            os_name="macos",
+            os_version="27.0",
+            hardware=["Rane ONE"],
+            today=DAY,
+        )
+        self.assertIn("serato_unknown", _codes(result))
+        self.assertNotIn("serato_newer_unprobed", _codes(result))
+
+    def test_520_stays_read_only_until_probed(self) -> None:
+        """The write gate keeps 5.2.0 read-only while it is not probed (#471 rule).
+
+        Returns:
+            None. The test fails if 5.2.0 can write before its probe.
+        """
+        import snapshots
+
+        self.assertNotIn("5.2.0", snapshots.PROBED_SERATO_5_VERSIONS)
+        blocked = snapshots.write_block_notice(
+            snapshots.SeratoInstall("5.2.0", "52000", "off")
+        )
+        assert blocked is not None
+        self.assertEqual(blocked.code, "serato_version_unknown")
 
 
 class UpdateSafetyReportTests(unittest.TestCase):

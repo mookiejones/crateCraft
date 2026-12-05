@@ -133,6 +133,32 @@ describe("update safety view", () => {
     expect(host.querySelector(".gig-score .not-ready")).toBeNull();
   });
 
+  it("names an unprobed newer Serato in both languages, not the server English", () => {
+    const newer: GigUpdateSafety = {
+      verdict: "unknown",
+      reasons: [{
+        code: "serato_newer_unprobed",
+        summary: "Server English must not win.",
+        params: { version: "5.2.0" },
+      }],
+      new_release_within_7_days: true,
+      releases: [{ product: "serato", label: "Serato DJ Pro", version: "5.2.0", published: "2026-12-02" }],
+      serato_version: "5.1.0",
+      os_label: "macOS 27",
+      hardware: ["Rane ONE"],
+    };
+    const english = updateSafetyView(newer);
+    expect(english?.verdict).toBe("unknown");
+    expect(english?.reasons).toEqual([
+      "Serato 5.2.0 is out. crateCraft has not checked a 5.2.0 library yet. If you update, crateCraft stays read-only until it does.",
+    ]);
+    document.documentElement.lang = "es";
+    const spanish = updateSafetyView(newer);
+    expect(spanish?.reasons[0]).toContain("Serato 5.2.0 ya salió");
+    expect(spanish?.reasons[0]).not.toContain("Server English");
+    expect(spanish?.hardRed).toBe(false);
+  });
+
   it("hides the line when the report has no update_safety field", async () => {
     const host = await paint(report(null, false));
     expect(host.querySelector(".gig-update")).toBeNull();

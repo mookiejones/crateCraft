@@ -12977,6 +12977,7 @@ Error generating stack: ` + x.message + `
         "gig.updateReason.osUnknown": "The system version could not be read.",
         "gig.updateReason.noOsRule": "This check has no cleared list for {os}.",
         "gig.updateReason.fetchFailed": "The version list could not be read. Nothing was updated.",
+        "gig.updateReason.seratoNewerUnprobed": "Serato {version} is out. crateCraft has not checked a {version} library yet. If you update, crateCraft stays read-only until it does.",
         "gig.updateDownloads": "Serato downloads",
         "gig.updateSupport": "macOS 27 hardware note",
         "gig.updateLexicon": "Lexicon DJ software updates",
@@ -16412,6 +16413,7 @@ Error generating stack: ` + x.message + `
         "gig.updateReason.osUnknown": "No se pudo leer la versión del sistema.",
         "gig.updateReason.noOsRule": "Esta comprobación no tiene una lista aprobada para {os}.",
         "gig.updateReason.fetchFailed": "No se pudo leer la lista de versiones. No se actualizó nada.",
+        "gig.updateReason.seratoNewerUnprobed": "Serato {version} ya salió. crateCraft todavía no revisó una biblioteca {version}. Si actualizas, crateCraft queda en solo lectura hasta que lo haga.",
         "gig.updateDownloads": "Descargas de Serato",
         "gig.updateSupport": "Nota de hardware de macOS 27",
         "gig.updateLexicon": "Actualizaciones de software DJ en Lexicon",
@@ -100316,7 +100318,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         serato_unknown: "gig.updateReason.seratoUnknown",
         os_unknown: "gig.updateReason.osUnknown",
         no_os_rule: "gig.updateReason.noOsRule",
-        fetch_failed: "gig.updateReason.fetchFailed"
+        fetch_failed: "gig.updateReason.fetchFailed",
+        serato_newer_unprobed: "gig.updateReason.seratoNewerUnprobed"
       };
     }
   });
