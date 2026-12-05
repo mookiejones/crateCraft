@@ -576,6 +576,15 @@ export interface FilesPayload {
   needs_confirm?: boolean;
   browse?: string;
   skipped?: string[];
+  /** Stems files and Stems crate entries that follow the change (#528). */
+  stems?: FileStems;
+}
+
+export interface FileStems {
+  files?: string[];
+  file_count?: number;
+  crates?: string[];
+  crate_entries?: number;
 }
 
 export interface FilesBody {
@@ -679,6 +688,8 @@ export interface MergePreview {
   files?: MergeFile[];
   cue_warning?: string;
   cue_copy?: MergeCueCopy | null;
+  /** Stems files beside the removed copies and Stems crate entries dropped (#528). */
+  stems?: { files?: string[]; trashed?: string[]; crate_entries?: number };
   writable?: boolean;
   kept?: { file?: string };
   warning?: string;
@@ -1137,6 +1148,8 @@ export interface GigReport {
   holding_it_back?: GigDeduction[];
   deck_freeze?: DeckFreezeWarning | null;
   loudness?: GigLoudness | null;
+  /** Stems files or Stems crate entries that lost their track (#528). */
+  orphaned_stems?: Array<{ kind: "sidecar" | "crate"; path: string }>;
   missing_files?: GigPathRow[];
   unavailable_drives?: Array<{ name: string; track_count: number; crates: string[]; reason?: string }>;
   streaming_tracks?: Array<{ service: string; path: string; title: string; artist: string; crate: string; reason?: string }>;

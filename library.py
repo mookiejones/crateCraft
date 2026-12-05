@@ -34,6 +34,7 @@ import app_log
 import dev_library
 import other_dj
 import snapshot_frames
+import stems
 import telemetry
 from tags import SeratoTags, read_serato_tags
 
@@ -4328,6 +4329,43 @@ def _drive_plan(payload: Mapping[str, object], action: str, asset_ids: list[int]
         return "", []
 
 
+def _stems_crate_drops(payload: Mapping[str, object]) -> list[stems.CrateEdit]:
+    """Plan the Stems crate entry a remove from the library drops (#528).
+
+    Serato adds back any path its Stems crate still lists, so a track taken
+    out of the Serato Library space leaves that crate in the same write.
+    Its stems files stay on disk. Another space leaves the crate alone.
+
+    Args:
+        payload: The crate_action JSON for ``remove_library``.
+
+    Returns:
+        Edits for the Stems crate files that list the track. Empty when the
+        track, its path, or a crate is missing.
+    """
+    space = payload.get("space") or LIBRARY_SPACE
+    if space != LIBRARY_SPACE:
+        return []
+    try:
+        asset_id = _as_int(payload.get("asset"))
+    except (LibraryError, TypeError, ValueError):
+        return []
+    try:
+        with closing(read_conn()) as conn:
+            row = conn.execute("SELECT portable_id FROM asset WHERE id = ?", (asset_id,)).fetchone()
+    except (sqlite3.Error, OSError, LibraryError):
+        return []
+    stored = row["portable_id"] if row is not None else None
+    if not isinstance(stored, str) or not stored:
+        return []
+    import files
+
+    resolved = files.resolve_stored(stored)
+    if resolved is None:
+        return []
+    return stems.plan_crate_edits((), [str(resolved)])
+
+
 def _planned_crate_files(payload: Mapping[str, object]) -> list[Path]:
     """Name the external crate files a create, add, or remove will change.
 
@@ -4470,6 +4508,8 @@ def crate_action(payload: Mapping[str, object]) -> dict[str, object]:
                     result["warning"] = extra
         elif action == "remove_library":
             result = _remove_from_space(conn, _as_int(payload["asset"]), space)
+            for edit in stem_edits:
+                stems.write_crate(edit)
         else:
             raise LibraryError("That crate action is not available.")
         if isinstance(result.get("name"), str):
@@ -4479,6 +4519,8 @@ def crate_action(payload: Mapping[str, object]) -> dict[str, object]:
 
     force = payload.get("force") is True
     extra_files = _planned_crate_files(payload)
+    stem_edits = _stems_crate_drops(payload) if action == "remove_library" else []
+    extra_files = [*extra_files, *(edit.path for edit in stem_edits)]
     with snapshots.allow_force(force):
         return safe_write.run(f"crate_{action}", target, apply, extra_files)
 
@@ -6760,7 +6802,30 @@ def _move_to_trash(path: Path) -> None:
     app_trash.hold_file(path, name=path.name, library_dir=Path(MASTER).resolve().parent)
 
 
-def _trash_plan_files(plan: Mapping[str, object]) -> tuple[list[str], str | None]:
+def _merge_stems_preview(plan: Mapping[str, object]) -> dict[str, object]:
+    """Name the stems a merge would carry along, without changing anything.
+
+    Args:
+        plan: Merge plan.
+
+    Returns:
+        ``files``: stems file names beside the copies that would be
+        removed, which go to the Trash only with the delete confirm.
+        ``crate_entries``: Stems crate entries that would be dropped.
+    """
+    names: list[str] = []
+    paths: list[str] = []
+    for item in cast(list[dict[str, object]], plan.get("files") or []):
+        raw = item.get("path")
+        if not isinstance(raw, Path):
+            continue
+        paths.append(str(raw))
+        names.extend(sidecar.name for sidecar in stems.sidecars(raw))
+    edits = stems.plan_crate_edits((), paths)
+    return {"files": names, "crate_entries": sum(len(edit.removed) for edit in edits)}
+
+
+def _trash_plan_files(plan: Mapping[str, object]) -> tuple[list[str], str | None, list[str]]:
     """Move the duplicate files named by a plan.
 
     The library rows are already committed. A failure leaves that file on
@@ -6770,24 +6835,36 @@ def _trash_plan_files(plan: Mapping[str, object]) -> tuple[list[str], str | None
         plan: Applied merge plan.
 
     Returns:
-        File names that moved, and a warning when one stayed on disk.
+        File names that moved, a warning when one stayed on disk, and the
+        ``.serato-stems`` file names that moved with their tracks (#528).
+        The merge's delete confirm covers those stems files.
     """
     trashed: list[str] = []
     failed: list[str] = []
+    stem_names: list[str] = []
     for item in cast(list[dict[str, object]], plan["files"]):
         raw = item.get("path")
         if not item.get("on_disk") or item.get("blocks_trash") or not isinstance(raw, Path):
             continue
+        sidecars = stems.sidecars(raw)
         try:
             _move_to_trash(raw)
         except (LibraryError, OSError):
             failed.append(str(item.get("file") or "file"))
             continue
         trashed.append(str(item.get("file") or "file"))
-    if not failed:
-        return trashed, None
-    names = ", ".join(failed)
-    return trashed, f"Could not move these files to the Trash: {names}. They are still on disk."
+        for sidecar in sidecars:
+            try:
+                _move_to_trash(sidecar)
+            except (LibraryError, OSError):
+                failed.append(sidecar.name)
+                continue
+            stem_names.append(sidecar.name)
+    warning = None
+    if failed:
+        names = ", ".join(failed)
+        warning = f"Could not move these files to the Trash: {names}. They are still on disk."
+    return trashed, warning, stem_names
 
 
 def _join_merge_warnings(warnings: list[str]) -> str | None:
@@ -6904,6 +6981,7 @@ def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
             delete_files=False,
             writable=bool(info.get("writable")),
             warning=None,
+            stems=_merge_stems_preview(plan),
         )
     if not confirm:
         raise LibraryError("Confirm the merge before it runs.")
@@ -6939,6 +7017,8 @@ def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
             _refuse_unverified_merge_trash(plan)
         _apply_cue_copy(plan)
         _apply_merge(conn, plan)
+        for edit in stem_edits:
+            stems.write_crate(edit)
         warnings = _mirror_merge(conn, plan)
         kept = plan.get("kept")
         if isinstance(kept, dict) and isinstance(kept.get("name"), str) and kept["name"]:
@@ -6979,11 +7059,21 @@ def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
         dest = copy.get("dest")
         if isinstance(dest, Path):
             extra.append(dest)
+    # Serato adds back any path the Stems crate still lists, so the removed
+    # copies leave it in the same session as the merge (#528).
+    removed_paths = [
+        str(item["path"])
+        for item in cast(list[dict[str, object]], early.get("files") or [])
+        if isinstance(item.get("path"), Path)
+    ]
+    stem_edits = stems.plan_crate_edits((), removed_paths)
+    extra.extend(edit.path for edit in stem_edits)
     plan, warnings = safe_write.run("merge_duplicates", kept_name, apply, extra_files=extra)
     trashed: list[str] = []
     trash_warning = None
+    stems_trashed: list[str] = []
     if delete_files:
-        trashed, trash_warning = _trash_plan_files(plan)
+        trashed, trash_warning, stems_trashed = _trash_plan_files(plan)
     if trash_warning:
         warnings.append(trash_warning)
     warning = _join_merge_warnings(warnings)
@@ -6994,6 +7084,10 @@ def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
         trashed=trashed,
         writable=True,
         warning=warning,
+        stems={
+            "trashed": stems_trashed,
+            "crate_entries": sum(len(edit.removed) for edit in stem_edits),
+        },
     )
 
 

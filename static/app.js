@@ -15556,7 +15556,13 @@ Error generating stack: ` + x.message + `
         "error.checklist_auto": "That step is filled in by a check.",
         "error.checklist_unknown": "That checklist step is not on this list.",
         "error.checklist_note": "That note is too long.",
-        "error.checklist_save": "That checklist change could not be saved."
+        "error.checklist_save": "That checklist change could not be saved.",
+        "files.stemsMove": { one: "{count} stems file moves with the track.", other: "{count} stems files move with the track." },
+        "files.stemsTrash": { one: "{count} stems file goes to the Trash with the track.", other: "{count} stems files go to the Trash with the track." },
+        "files.stemsCrate": { one: "{count} Stems crate entry is updated in the same write.", other: "{count} Stems crate entries are updated in the same write." },
+        "merge.stemsTrash": { one: "With Move to Trash, {count} stems file beside a removed copy goes too.", other: "With Move to Trash, {count} stems files beside the removed copies go too." },
+        "merge.stemsCrate": { one: "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.", other: "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back." },
+        "gig.orphanedStems": { one: "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", other: "{count} stems files or Stems crate entries have no track: {names}. This does not change the score." }
       };
     }
   });
@@ -18987,7 +18993,13 @@ Error generating stack: ` + x.message + `
         "error.checklist_auto": "Ese paso lo rellena una comprobación.",
         "error.checklist_unknown": "Ese paso no está en esta lista.",
         "error.checklist_note": "Esa nota es demasiado larga.",
-        "error.checklist_save": "No se pudo guardar ese cambio de la lista."
+        "error.checklist_save": "No se pudo guardar ese cambio de la lista.",
+        "files.stemsMove": { one: "{count} archivo de stems se mueve con la pista.", other: "{count} archivos de stems se mueven con la pista." },
+        "files.stemsTrash": { one: "{count} archivo de stems va a la Papelera con la pista.", other: "{count} archivos de stems van a la Papelera con la pista." },
+        "files.stemsCrate": { one: "{count} entrada del crate Stems se actualiza en la misma escritura.", other: "{count} entradas del crate Stems se actualizan en la misma escritura." },
+        "merge.stemsTrash": { one: "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.", other: "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van." },
+        "merge.stemsCrate": { one: "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.", other: "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar." },
+        "gig.orphanedStems": { one: "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", other: "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación." }
       };
     }
   });
@@ -100372,6 +100384,35 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   });
 
+  // src/lib/files/stems-view.ts
+  function stemsLines(stems, trash) {
+    if (!stems) return [];
+    let lines = [], count = Number(stems.file_count ?? stems.files?.length ?? 0);
+    count > 0 && lines.push(t(trash ? "files.stemsTrash" : "files.stemsMove", { count }));
+    let entries = Number(stems.crate_entries ?? 0);
+    return entries > 0 && lines.push(t("files.stemsCrate", { count: entries })), lines;
+  }
+  function mergeStemsLines(preview) {
+    let stems = preview.stems;
+    if (!stems) return [];
+    let lines = [], files = (stems.files ?? stems.trashed ?? []).length;
+    files > 0 && lines.push(t("merge.stemsTrash", { count: files }));
+    let entries = Number(stems.crate_entries ?? 0);
+    return entries > 0 && lines.push(t("merge.stemsCrate", { count: entries })), lines;
+  }
+  function orphanedStemsText(report, shown = 3) {
+    let rows = report.orphaned_stems ?? [];
+    if (!rows.length) return "";
+    let names = rows.slice(0, shown).map((row) => row.path.split(/[\\/]/).pop() || row.path), extra = rows.length > shown ? ` ${t("files.andMore", { count: rows.length - shown })}` : "";
+    return t("gig.orphanedStems", { count: rows.length, names: names.join(", ") + extra });
+  }
+  var init_stems_view = __esm({
+    "src/lib/files/stems-view.ts"() {
+      "use strict";
+      init_i18n();
+    }
+  });
+
   // src/pages/GigReport.tsx
   function tooltipRef7(spec2) {
     return (element) => {
@@ -100511,6 +100552,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(GigUpdate, { payload }),
       payload.session_flush?.crates_pending_flush ? /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { id: "gig-session-flush", className: "gig-note", role: "status", children: t("sessionFlush.mayMiss") }) : null,
       freezeText ? /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { id: "gig-deck-freeze", className: "gig-note", role: "status", children: freezeText }) : null,
+      orphanedStemsText(payload) ? /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { id: "gig-orphaned-stems", className: "gig-note", role: "status", children: orphanedStemsText(payload) }) : null,
       payload.loudness ? /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(GigLoudness, { loudness: payload.loudness }) : null,
       done ? /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)(import_jsx_runtime293.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t("gig.done") }),
@@ -100544,6 +100586,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_strings();
       init_GigDetailsGroup();
       init_GigLoudness();
+      init_stems_view();
       import_jsx_runtime293 = __toESM(require_jsx_runtime(), 1);
     }
   });
@@ -104034,6 +104077,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               (preview?.skipped || []).map((skip2, index) => /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("li", { children: skip2 }, `skip-${index}`)),
               preview?.more ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("li", { children: t("files.andMore", { count: Number(preview.more) }) }, "more") : null
             ] }),
+            stemsLines(preview?.stems, preview?.changes?.some((change) => change.effect === "trash") ?? !1).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { className: "dialog-note files-stems", children: line2 }, `stems-${index}`)),
             /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { id: "files-warning", className: "dialog-note", children: preview?.warning || "" }),
             /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { id: "files-dialog-status", className: "dialog-status", role: "status", "aria-live": "polite", children: status4 })
           ] }),
@@ -104095,6 +104139,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DialogTitle2();
       init_TextField2();
       init_FilesContext();
+      init_stems_view();
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
@@ -109551,6 +109596,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_views();
   init_i18n();
   init_session_flush();
+  init_stems_view();
   init_settings();
   var rekordboxXml = "", frozenChoice = null, smartRows = [], smartRoot = null, mergePreview = null, mergeToken = 0, mergeLoading = !1, replaceFromId = null, replaceToId = null, replacePreview = null, replaceToken = 0, replaceLoading = !1, consentSettled = !1, privacySync = !1, relinkPlan = null, relinkLoading = !1, relinkChosen = /* @__PURE__ */ new Map(), relinkChecked = /* @__PURE__ */ new Set();
   function rekordboxExportUrl(report) {
@@ -109691,7 +109737,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         item(`${file.file ?? ""}: ${t("merge.otherDjUsesFile", { apps })}`);
       } else file.reason && item(`${file.file}: ${file.reason}`);
     let copy2 = preview.cue_copy;
-    if (copy2 && (copy2.markers || copy2.beatgrid) && copy2.status !== "failed" && item(mergeCopyLine(copy2, copy2.status === "copied")), el("merge-preview").append(list), preview.cue_warning) {
+    copy2 && (copy2.markers || copy2.beatgrid) && copy2.status !== "failed" && item(mergeCopyLine(copy2, copy2.status === "copied"));
+    for (let line2 of mergeStemsLines(preview)) item(line2);
+    if (el("merge-preview").append(list), preview.cue_warning) {
       let warning = document.createElement("p");
       warning.className = "merge-warning", warning.textContent = preview.cue_warning, el("merge-preview").append(warning);
     }
