@@ -25,6 +25,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree
 
+from defusedxml import ElementTree as SafeElementTree
+from defusedxml.common import DefusedXmlException
+
 import last_written
 
 TEXT_FIELDS = ("Name", "Artist", "Genre", "Comments")
@@ -220,8 +223,9 @@ def read_collection(path: str, home: str | None = None) -> ElementTree.Element:
     if not source.is_file() or size > MAX_COLLECTION_BYTES:
         raise ValueError("That rekordbox collection file was not found.")
     try:
-        root = ElementTree.parse(source).getroot()
-    except (ElementTree.ParseError, OSError) as exc:
+        # defusedxml refuses a DTD, so entity expansion (an XML bomb) never runs.
+        root = SafeElementTree.parse(source, forbid_dtd=True).getroot()
+    except (ElementTree.ParseError, DefusedXmlException, OSError) as exc:
         raise ValueError("That file is not rekordbox XML.") from exc
     if root.tag != "DJ_PLAYLISTS":
         raise ValueError("That file is not rekordbox XML.")

@@ -269,6 +269,15 @@ class StoreTests(unittest.TestCase):
             good = Path(tmp) / "good.xml"
             good.write_bytes(ElementTree.tostring(LAST))
             self.assertEqual(rekordbox_resync.read_collection(str(good), home=tmp).tag, "DJ_PLAYLISTS")
+            # A DTD (the way into an XML bomb) is refused, not expanded.
+            bomb = Path(tmp) / "bomb.xml"
+            bomb.write_text(
+                '<?xml version="1.0"?><!DOCTYPE DJ_PLAYLISTS [<!ENTITY a "aaaa">'
+                '<!ENTITY b "&a;&a;&a;&a;">]><DJ_PLAYLISTS Version="1.0.0">&b;</DJ_PLAYLISTS>',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "not rekordbox XML"):
+                rekordbox_resync.read_collection(str(bomb), home=tmp)
             # Outside the home folder, or not .xml, is refused before any read.
             with tempfile.TemporaryDirectory() as elsewhere:
                 with self.assertRaisesRegex(ValueError, "user folder"):
