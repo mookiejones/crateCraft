@@ -387,6 +387,14 @@ PARAM_CODES: dict[str, str] = {
     "copies_need_more": (
         "Need {n} verified copies before deleting."
     ),
+    "write_type_no_fixture": (
+        "{action} is off. It has not been checked against what Serato writes "
+        "for the same edit, because there is no Serato fixture for it yet."
+    ),
+    "write_type_mismatch": (
+        "{action} is off. It does not match what Serato writes for the same edit. "
+        "Fields that differ: {fields}."
+    ),
 }
 
 
