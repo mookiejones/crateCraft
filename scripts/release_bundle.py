@@ -31,6 +31,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import dev_library  # noqa: E402
+
+# This tool reads constants from the app. It never opens a library, so a
+# source run gets an empty stand-in fixture instead of an opt-in (#526).
+dev_library.use_empty_fixture()
+
 import desktop  # noqa: E402
 import server  # noqa: E402
 import static_assets  # noqa: E402

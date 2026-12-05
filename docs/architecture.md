@@ -13,6 +13,8 @@ The MUI theme shares Familjen Grotesk with the page. The navigation drawer is 20
 3. Open `http://127.0.0.1:8765`.
 4. Press Ctrl-C to stop the server.
 
+A run from source (not a frozen release build) opens a temporary copy of a fixture library, not your Serato library. Build that fixture once with `python3 scripts/make_dev_library.py` (it writes `.dev-library/master.sqlite`, which git ignores), or set `CRATECRAFT_FIXTURE_LIBRARY` to another copy. A missing fixture stops the run; it never falls back to the real library. To open the real Serato library from source, set `CRATECRAFT_ALLOW_REAL=1` or pass `--allow-real`, for example `CRATECRAFT_ALLOW_REAL=1 python3 server.py`. The same rule covers `desktop.py` from a checkout, each module's CLI, and the test suite. CI and cloud agents never set it. The released app keeps the usual library discovery. `dev_library.py` holds the rule: `library.MASTER` starts as `dev_library.startup_master(LIVE_MASTER)`, `library.use_library_file` refuses the real library folder while guarded (409, `real_library_guarded`), and `setup_flow.apply_remembered_library` does nothing while guarded. `--allow-real` is removed from `sys.argv` before a module parses it. Only `1` opts in. The copy and its empty `_Serato_` sit in one temporary folder that is deleted at exit. A fixture that is a shortcut or sits in the real library folder is refused. Drives under `/Volumes` or other drive letters are not redirected.
+
 On macOS the process exits when `~/Library/Application Support/Serato/Library/master.sqlite` is missing. On Windows that file is `%LOCALAPPDATA%\Serato\Library\master.sqlite`. `server.py` uses the Python standard library.
 
 The desktop app runs the same server on a free port and opens a native window:

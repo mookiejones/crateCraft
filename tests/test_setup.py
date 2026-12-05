@@ -582,6 +582,9 @@ class MissingLibraryServerTests(unittest.TestCase):
         env["XDG_STATE_HOME"] = str(home / "state")
         env[app_config.CONFIG_ENV] = str(config)
         env[app_config.LOG_ENV] = str(logs)
+        # This case checks usual-path discovery against a fake home, so it
+        # opts in to the "real" library, which here is that empty home (#526).
+        env["CRATECRAFT_ALLOW_REAL"] = "1"
         # HOME below is empty so the child cannot see a real Serato library.
         # Packages installed with ``pip install --user`` live under the
         # current home. Keep that directory on PYTHONPATH.
@@ -729,6 +732,11 @@ class ChosenLibraryTests(unittest.TestCase):
         self._before = self.db.read_bytes()
         self._old_master = library.MASTER
         self._old_backed = set(library._backed_up)
+        # These cases follow a release build's setup, which remembers and
+        # reopens a chosen library. A source run keeps its fixture (#526).
+        guard = mock.patch("dev_library.guarded", return_value=False)
+        guard.start()
+        self.addCleanup(guard.stop)
         library.MASTER = self.missing
         library._backed_up.clear()
         server.invalidate()

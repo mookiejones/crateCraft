@@ -383,6 +383,7 @@
   "octave.written": "Se guardó {suggested} BPM en {name}. Solo cambió el BPM guardado.",
   "duplicates.readFailed": "No se pudieron leer los duplicados.",
   "error.action_unavailable": "Esa acción no está disponible.",
+  "error.real_library_guarded": "Esta es una ejecución desde el código fuente, así que la biblioteca real de Serato queda cerrada. Define CRATECRAFT_ALLOW_REAL=1 o pasa --allow-real para abrirla.",
   "error.artwork_already": "Este archivo ya tiene carátula.",
   "error.artwork_format": "Este formato de archivo no puede llevar carátula todavía.",
   "error.artwork_lookup": "No se pudo buscar la carátula.",
