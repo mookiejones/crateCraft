@@ -21,6 +21,8 @@
 
 **Unknown** means this check cannot say the combo is safe. Unknown does not turn **✕ Not ready** on by itself. When no connected hardware is listed, the answer stays Unknown.
 
+When Serato has a newer version that crateCraft has not checked yet, the answer is Unknown and the line names it. Serato 5.2.0 is that version today. If you update, crateCraft stays read-only until it has checked a 5.2.0 library. Your crates and cues are not changed by that.
+
 A line can also say a Serato or system release came out in the last 7 days. That warning can show even when the answer is Yes. Wait until after the gig.
 
 **Serato downloads**, **macOS 27 hardware note**, and **Lexicon DJ software updates** open those pages in the browser. crateCraft does not download Serato and does not read the Lexicon page.

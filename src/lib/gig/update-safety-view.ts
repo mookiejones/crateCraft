@@ -28,6 +28,7 @@ const REASON_KEY: Record<string, MessageKey> = {
   os_unknown: "gig.updateReason.osUnknown",
   no_os_rule: "gig.updateReason.noOsRule",
   fetch_failed: "gig.updateReason.fetchFailed",
+  serato_newer_unprobed: "gig.updateReason.seratoNewerUnprobed",
 };
 
 export interface UpdateSafetyView {
