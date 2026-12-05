@@ -57,6 +57,7 @@ import {
 import { serverMessage, t } from "../i18n";
 import type { SessionFlush } from "../api-types";
 import { confirmFreshCrates } from "../session-flush";
+import { mergeStemsLines } from "../files/stems-view";
 import {
   applyAppearance,
   applyCopies,
@@ -455,6 +456,7 @@ export function renderMergePreview(preview: MergePreview | null) {
   if (copy && (copy.markers || copy.beatgrid) && copy.status !== "failed") {
     item(mergeCopyLine(copy, copy.status === "copied"));
   }
+  for (const line of mergeStemsLines(preview)) item(line);
   el("merge-preview").append(list);
   if (preview.cue_warning) {
     const warning = document.createElement("p");

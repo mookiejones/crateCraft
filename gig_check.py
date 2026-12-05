@@ -29,6 +29,7 @@ import library
 import loudness
 import snapshots
 import unplayable
+import stems
 import update_safety
 from gig_snapshots import (
     ChangeReport,
@@ -227,6 +228,9 @@ class GigReport:
         update_safety: Read-only Serato, OS, and hardware verdict. ``unknown``
             does not set ``hard_red``.
         deck_freeze: Warning for a large library on an XDJ-1000MK2, or None.
+        orphaned_stems: Stems files with no track beside them, and Stems
+            crate entries whose file is gone, for the checked tracks (#528).
+            They do not change the score or ``ready``.
             It does not change the score. Other models are not named.
         loudness: Integrated loudness of the selected crate against itself,
             or None for the whole space. A loud or quiet outlier is a soft
@@ -258,6 +262,7 @@ class GigReport:
     update_safety: update_safety.UpdateSafety | None = None
     deck_freeze: DeckFreezeWarning | None = None
     loudness: loudness.CrateLoudness | None = None
+    orphaned_stems: tuple[stems.Orphan, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1721,6 +1726,7 @@ def run_gig_check(
         safety,
         deck_freeze_warning(len(loaded.assets), target),
         crate_loudness,
+        tuple(stems.orphans(classified.present_paths.values())),
     )
 
 
@@ -1869,6 +1875,7 @@ def report_to_dict(report: GigReport) -> dict[str, object]:
         else None,
         "deck_freeze": _deck_freeze_dict(report.deck_freeze),
         "loudness": _loudness_dict(report.loudness),
+        "orphaned_stems": [{"kind": item.kind, "path": item.path} for item in report.orphaned_stems],
     }
 
 
@@ -2118,6 +2125,12 @@ def format_report(report: GigReport) -> str:
     blocks.extend(update_safety.format_lines(report.update_safety))
     if report.deck_freeze is not None:
         blocks.extend(["", "XDJ-1000MK2", report.deck_freeze.summary])
+    if report.orphaned_stems:
+        blocks.extend(["", "Orphaned stems"])
+        blocks.extend(
+            f"- {'No track beside' if item.kind == 'sidecar' else 'Stems crate entry with no file'}: {item.path}"
+            for item in report.orphaned_stems
+        )
     blocks.extend(["", "Holding it back"])
     if report.holding_it_back:
         blocks.extend(f"- {line.summary}" for line in report.holding_it_back)

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import app_config
 import app_log
+import dev_library
 import files
 import legacy_library
 import library
@@ -189,9 +190,13 @@ def apply_remembered_library() -> None:
         remembered file does too, and setup then says so.
 
     The database is not created or modified. This does not run when the
-    usual library is only being confirmed.
+    usual library is only being confirmed. A source run without the
+    opt-in (``dev_library``) keeps its fixture copy and does not open a
+    remembered file.
     """
     _set_remembered_missing(False)
+    if dev_library.guarded():
+        return
     try:
         saved = app_config.load_remembered_library()
     except OSError:

@@ -13,6 +13,7 @@ import atexit
 import os
 import plistlib
 import shutil
+import sqlite3
 import tempfile
 from pathlib import Path
 
@@ -29,6 +30,22 @@ with _VERSION_PLIST.open("wb") as _handle:
         _handle,
     )
 os.environ["CRATECRAFT_APP_INFO"] = str(_VERSION_PLIST)
+# A source run copies a fixture library instead of opening the live one
+# (#526). The suite's fixture is an empty SQLite file; each library test
+# then points library.MASTER at its own temporary database. The opt-in is
+# cleared so a developer shell that set it cannot reach the suite.
+os.environ.pop("CRATECRAFT_ALLOW_REAL", None)
+os.environ.pop("SERATO_LIBRARY_ALLOW_REAL", None)
+_FIXTURE_LIBRARY = _ISOLATION / "fixture-library" / "master.sqlite"
+_FIXTURE_LIBRARY.parent.mkdir()
+_seed = sqlite3.connect(_FIXTURE_LIBRARY)
+try:
+    _seed.execute("PRAGMA user_version = 0")
+    _seed.execute("CREATE TABLE IF NOT EXISTS serato (revision INTEGER)")
+    _seed.commit()
+finally:
+    _seed.close()
+os.environ["CRATECRAFT_FIXTURE_LIBRARY"] = str(_FIXTURE_LIBRARY)
 
 
 def _cleanup_isolation() -> None:

@@ -28,6 +28,7 @@ import { setTooltip } from "../lib/ui/tooltip";
 import { tips, type TipSpec } from "../lib/ui/tooltip-strings";
 import { GigDetailsGroup } from "./GigDetailsGroup";
 import { GigLoudness } from "../components/GigLoudness";
+import { orphanedStemsText } from "../lib/files/stems-view";
 
 function tooltipRef(spec: TipSpec) {
   return (element: HTMLElement | null) => {
@@ -207,6 +208,9 @@ export function GigReport() {
         : null}
       {freezeText
         ? <p id="gig-deck-freeze" className="gig-note" role="status">{freezeText}</p>
+        : null}
+      {orphanedStemsText(payload)
+        ? <p id="gig-orphaned-stems" className="gig-note" role="status">{orphanedStemsText(payload)}</p>
         : null}
       {payload.loudness ? <GigLoudness loudness={payload.loudness} /> : null}
       {done

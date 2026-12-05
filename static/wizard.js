@@ -21450,6 +21450,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "octave.written": "Saved {suggested} BPM for {name}. Only the stored BPM changed.",
     "duplicates.readFailed": "Could not read duplicates.",
     "error.action_unavailable": "That action is not available.",
+    "error.real_library_guarded": "This is a source run, so the real Serato library stays closed. Set CRATECRAFT_ALLOW_REAL=1 or pass --allow-real to open it.",
     "error.artwork_already": "This file already has artwork.",
     "error.artwork_format": "This file format cannot take artwork yet.",
     "error.artwork_lookup": "Cover lookup failed.",
@@ -24500,7 +24501,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.rekordbox_record_expired": "That export preview is no longer open. Export again.",
     "error.rekordbox_collection_relative": "Name the rekordbox collection with a full path.",
     "error.rekordbox_collection_missing": "That rekordbox collection file was not found.",
-    "error.rekordbox_collection_not_xml": "That file is not rekordbox XML."
+    "error.rekordbox_collection_not_xml": "That file is not rekordbox XML.",
+    "files.stemsMove": { one: "{count} stems file moves with the track.", other: "{count} stems files move with the track." },
+    "files.stemsTrash": { one: "{count} stems file goes to the Trash with the track.", other: "{count} stems files go to the Trash with the track." },
+    "files.stemsCrate": { one: "{count} Stems crate entry is updated in the same write.", other: "{count} Stems crate entries are updated in the same write." },
+    "merge.stemsTrash": { one: "With Move to Trash, {count} stems file beside a removed copy goes too.", other: "With Move to Trash, {count} stems files beside the removed copies go too." },
+    "merge.stemsCrate": { one: "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.", other: "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back." },
+    "gig.orphanedStems": { one: "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", other: "{count} stems files or Stems crate entries have no track: {names}. This does not change the score." }
   };
 
   // locales/es.json
@@ -24889,6 +24896,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "octave.written": "Se guardó {suggested} BPM en {name}. Solo cambió el BPM guardado.",
     "duplicates.readFailed": "No se pudieron leer los duplicados.",
     "error.action_unavailable": "Esa acción no está disponible.",
+    "error.real_library_guarded": "Esta es una ejecución desde el código fuente, así que la biblioteca real de Serato queda cerrada. Define CRATECRAFT_ALLOW_REAL=1 o pasa --allow-real para abrirla.",
     "error.artwork_already": "Este archivo ya tiene carátula.",
     "error.artwork_format": "Este formato de archivo no puede llevar carátula todavía.",
     "error.artwork_lookup": "No se pudo buscar la carátula.",
@@ -27939,7 +27947,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.rekordbox_record_expired": "Esa vista previa de exportación ya no está abierta. Exporta de nuevo.",
     "error.rekordbox_collection_relative": "Indica la colección de rekordbox con una ruta completa.",
     "error.rekordbox_collection_missing": "No se encontró ese archivo de colección de rekordbox.",
-    "error.rekordbox_collection_not_xml": "Ese archivo no es XML de rekordbox."
+    "error.rekordbox_collection_not_xml": "Ese archivo no es XML de rekordbox.",
+    "files.stemsMove": { one: "{count} archivo de stems se mueve con la pista.", other: "{count} archivos de stems se mueven con la pista." },
+    "files.stemsTrash": { one: "{count} archivo de stems va a la Papelera con la pista.", other: "{count} archivos de stems van a la Papelera con la pista." },
+    "files.stemsCrate": { one: "{count} entrada del crate Stems se actualiza en la misma escritura.", other: "{count} entradas del crate Stems se actualizan en la misma escritura." },
+    "merge.stemsTrash": { one: "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.", other: "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van." },
+    "merge.stemsCrate": { one: "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.", other: "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar." },
+    "gig.orphanedStems": { one: "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", other: "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación." }
   };
 
   // src/lib/i18n.ts
