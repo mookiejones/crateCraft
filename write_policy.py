@@ -52,6 +52,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("key_timeline.py", "Writes key-timelines.json beside settings."),
     ("lan_stage.py", "Writes lan-stage state and the staged file bytes."),
     ("laptop_sync.py", "Copies the shuttle onto a backup drive and writes laptop-sync.json beside settings."),
+    ("last_written.py", "Writes last-written.json beside settings: what crateCraft last wrote, for a re-sync (#529)."),
     ("library.py", "Backs up and edits the Serato database, and copies drive files."),
     ("loudness.py", "Writes loudness-cache.json beside settings."),
     ("mix_compat.py", "Writes mix-compat.json beside settings."),

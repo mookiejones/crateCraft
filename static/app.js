@@ -15555,7 +15555,20 @@ Error generating stack: ` + x.message + `
         "error.checklist_auto": "That step is filled in by a check.",
         "error.checklist_unknown": "That checklist step is not on this list.",
         "error.checklist_note": "That note is too long.",
-        "error.checklist_save": "That checklist change could not be saved."
+        "error.checklist_save": "That checklist change could not be saved.",
+        "rekordbox.previous": "rekordbox collection since the last export (optional)",
+        "rekordbox.previousPlaceholder": "Full path to the collection XML",
+        "tooltip.rekordboxPrevious": "In rekordbox, choose File > Export Collection in xml format and paste that file's full path. Playlist entries, cues, and tags you removed or changed in rekordbox since crateCraft's last export stay as rekordbox has them. Changes on both sides are listed, not merged. The file is only read.",
+        "folderSync.keptOut": { one: "{count} track you removed from this crate in Serato stays out.", other: "{count} tracks you removed from this crate in Serato stay out." },
+        "folderSync.leftAlone": { one: "{count} track you added in Serato stays.", other: "{count} tracks you added in Serato stay." },
+        "tags.heldTheirs": { one: "{count} track you changed in Serato since crateCraft wrote it stays as you left it.", other: "{count} tracks you changed in Serato since crateCraft wrote them stay as you left them." },
+        "tags.heldRemoved": { one: "{count} field you cleared in Serato stays blank.", other: "{count} fields you cleared in Serato stay blank." },
+        "tags.heldConflict": "Track {id}, {field}: Serato has {serato}, crateCraft last wrote {last}, and the saved spelling is now {saved}. Not written. Change it by hand if you want the saved spelling.",
+        "tags.heldLabel": "Left as you changed them in Serato",
+        "error.rekordbox_record_expired": "That export preview is no longer open. Export again.",
+        "error.rekordbox_collection_relative": "Name the rekordbox collection with a full path.",
+        "error.rekordbox_collection_missing": "That rekordbox collection file was not found.",
+        "error.rekordbox_collection_not_xml": "That file is not rekordbox XML."
       };
     }
   });
@@ -18985,7 +18998,20 @@ Error generating stack: ` + x.message + `
         "error.checklist_auto": "Ese paso lo rellena una comprobación.",
         "error.checklist_unknown": "Ese paso no está en esta lista.",
         "error.checklist_note": "Esa nota es demasiado larga.",
-        "error.checklist_save": "No se pudo guardar ese cambio de la lista."
+        "error.checklist_save": "No se pudo guardar ese cambio de la lista.",
+        "rekordbox.previous": "Colección de rekordbox desde la última exportación (opcional)",
+        "rekordbox.previousPlaceholder": "Ruta completa al XML de la colección",
+        "tooltip.rekordboxPrevious": "En rekordbox, elige Archivo > Exportar colección en formato xml y pega la ruta completa de ese archivo. Las entradas de listas, cues y etiquetas que quitaste o cambiaste en rekordbox desde la última exportación de crateCraft se quedan como las tiene rekordbox. Los cambios en ambos lados se listan, no se combinan. El archivo solo se lee.",
+        "folderSync.keptOut": { one: "{count} pista que quitaste de este crate en Serato sigue fuera.", other: "{count} pistas que quitaste de este crate en Serato siguen fuera." },
+        "folderSync.leftAlone": { one: "{count} pista que agregaste en Serato se queda.", other: "{count} pistas que agregaste en Serato se quedan." },
+        "tags.heldTheirs": { one: "{count} pista que cambiaste en Serato después de que crateCraft la escribió se queda como la dejaste.", other: "{count} pistas que cambiaste en Serato después de que crateCraft las escribió se quedan como las dejaste." },
+        "tags.heldRemoved": { one: "{count} campo que vaciaste en Serato se queda vacío.", other: "{count} campos que vaciaste en Serato se quedan vacíos." },
+        "tags.heldConflict": "Pista {id}, {field}: Serato tiene {serato}, crateCraft escribió {last} la última vez y la ortografía guardada ahora es {saved}. No se escribe. Cámbiala a mano si quieres la ortografía guardada.",
+        "tags.heldLabel": "Se dejan como los cambiaste en Serato",
+        "error.rekordbox_record_expired": "Esa vista previa de exportación ya no está abierta. Exporta de nuevo.",
+        "error.rekordbox_collection_relative": "Indica la colección de rekordbox con una ruta completa.",
+        "error.rekordbox_collection_missing": "No se encontró ese archivo de colección de rekordbox.",
+        "error.rekordbox_collection_not_xml": "Ese archivo no es XML de rekordbox."
       };
     }
   });
@@ -19543,6 +19569,7 @@ Error generating stack: ` + x.message + `
       "rekordbox-memory": tips.memoryCues,
       "rekordbox-hot-loops": tips.hotLoops,
       "rekordbox-key": tips.rekordboxKey,
+      "rekordbox-previous": tips.rekordboxPrevious,
       "import-m3u": tips.importM3u,
       "import-file": tips.importFile,
       reload: tips.reload,
@@ -20021,6 +20048,7 @@ Error generating stack: ` + x.message + `
         memoryCues: spec("tooltip.memoryCues"),
         hotLoops: spec("tooltip.hotLoops"),
         rekordboxKey: spec("tooltip.rekordboxKey"),
+        rekordboxPrevious: spec("tooltip.rekordboxPrevious"),
         importM3u: spec("tooltip.importM3u"),
         jobsCancel: spec("tooltip.jobsCancel"),
         jobsDetails: spec("tooltip.jobsDetails"),
@@ -96557,6 +96585,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function mappingPreviewSummary(plan) {
     return plan.changes.length ? t("tags.mappingSummary", { count: plan.changes.length }) : t("tags.noChanges");
   }
+  function mappingHeldLines(plan) {
+    let held = plan.held ?? [], lines = [], theirs = held.filter((item) => item.reason === "theirs").length, cleared = held.filter((item) => item.reason === "removed").length;
+    theirs > 0 && lines.push(t("tags.heldTheirs", { count: theirs })), cleared > 0 && lines.push(t("tags.heldRemoved", { count: cleared }));
+    for (let item of held)
+      item.reason === "conflict" && lines.push(t("tags.heldConflict", {
+        id: item.id,
+        field: item.field,
+        serato: item.from,
+        last: item.last_written,
+        saved: item.to
+      }));
+    return lines;
+  }
   function mappingWrittenSummary(plan) {
     return t("tags.mappingWritten", { count: plan.changes.length });
   }
@@ -96605,9 +96646,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     canApply: canApply2,
     onApply
   }) {
-    return plan.changes.length ? /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)("div", { className: "tags-mappings", children: [
+    let held = mappingHeldLines(plan);
+    return !plan.changes.length && !held.length ? null : /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)("div", { className: "tags-mappings", children: [
       /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("p", { className: "gig-note", children: mappingPreviewSummary(plan) }),
       /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(DiffLines, { plan }),
+      held.length ? /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("ul", { className: "tags-held", "aria-label": t("tags.heldLabel"), children: held.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("li", { children: line2 }, line2)) }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("div", { className: "tags-actions", children: /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(
         Button_default,
         {
@@ -96622,7 +96665,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("tags.applyMappings")
         }
       ) })
-    ] }) : null;
+    ] });
   }
   function TitlesReport({
     plan,
@@ -104897,7 +104940,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function folderSyncPreviewText(reply) {
     let added = Number(reply.added) || 0, removed = Number(reply.removed) || 0, created = Number(reply.created) || 0, skipped = Number(reply.skipped_count) || 0;
-    return added === 0 && removed === 0 && created === 0 ? t("folderSync.summaryNone", { skipped }) : t("folderSync.summary", { added, removed, skipped });
+    return [added === 0 && removed === 0 && created === 0 ? t("folderSync.summaryNone", { skipped }) : t("folderSync.summary", { added, removed, skipped }), ...folderSyncKeptLines(reply)].join(" ");
+  }
+  function folderSyncKeptLines(reply) {
+    let lines = [], keptOut = Number(reply.kept_out) || 0, leftAlone = Number(reply.left_alone) || 0;
+    return keptOut > 0 && lines.push(t("folderSync.keptOut", { count: keptOut })), leftAlone > 0 && lines.push(t("folderSync.leftAlone", { count: leftAlone })), lines;
   }
   function folderSyncDoneText(reply) {
     let name = reply.crate?.name?.trim() || "", added = Number(reply.added) || 0, removed = Number(reply.removed) || 0;
@@ -109550,9 +109597,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_i18n();
   init_session_flush();
   init_settings();
-  var rekordboxXml = "", frozenChoice = null, smartRows = [], smartRoot = null, mergePreview = null, mergeToken = 0, mergeLoading = !1, replaceFromId = null, replaceToId = null, replacePreview = null, replaceToken = 0, replaceLoading = !1, consentSettled = !1, privacySync = !1, relinkPlan = null, relinkLoading = !1, relinkChosen = /* @__PURE__ */ new Map(), relinkChecked = /* @__PURE__ */ new Set();
+  var rekordboxXml = "", rekordboxRecordToken = "", frozenChoice = null, smartRows = [], smartRoot = null, mergePreview = null, mergeToken = 0, mergeLoading = !1, replaceFromId = null, replaceToId = null, replacePreview = null, replaceToken = 0, replaceLoading = !1, consentSettled = !1, privacySync = !1, relinkPlan = null, relinkLoading = !1, relinkChosen = /* @__PURE__ */ new Map(), relinkChecked = /* @__PURE__ */ new Set();
   function rekordboxExportUrl(report) {
-    let crate = playlistCrate() ?? "all", memory = el("rekordbox-memory").checked ? "1" : "0", hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0", key = el("rekordbox-key").value, frozen = frozenParam(frozenChoice), base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&key=${encodeURIComponent(key)}${frozen}`;
+    let crate = playlistCrate() ?? "all", memory = el("rekordbox-memory").checked ? "1" : "0", hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0", key = el("rekordbox-key").value, frozen = frozenParam(frozenChoice), previousPath = el("rekordbox-previous").value.trim(), previous2 = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "", base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&key=${encodeURIComponent(key)}${frozen}${previous2}`;
     return report ? `${base}&report=1` : base;
   }
   function paintRekordboxSmart() {
@@ -109605,6 +109652,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       gate !== "cancel" && fetchRekordboxReport();
     });
   }
+  function recordRekordboxExport(token9) {
+    token9 && postJSON("/api/rekordbox-record", { token: token9 }).catch(() => {
+    });
+  }
   function fetchRekordboxReport() {
     let token9 = ++rekordboxReportToken;
     rekordboxXml = "", fetch(rekordboxExportUrl(!0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
@@ -109614,7 +109665,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
         return;
       }
-      rekordboxXml = body2.xml, fillRekordboxReport(body2.report || []), smartRows = readSmartCrates(body2), paintRekordboxSmart();
+      rekordboxXml = body2.xml, rekordboxRecordToken = typeof body2.record_token == "string" ? body2.record_token : "", fillRekordboxReport(body2.report || []), smartRows = readSmartCrates(body2), paintRekordboxSmart();
       let flush = body2.session_flush;
       el("rekordbox-status").textContent = flush?.crates_pending_flush ? t("sessionFlush.mayMiss") : "", el("rekordbox-dialog").open || el("rekordbox-dialog").showModal();
     }).catch((error2) => {
@@ -110067,7 +110118,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       saveRekordboxExport().catch(() => {
       }), el("rekordbox-dialog").open && requestRekordboxReport();
     };
-    el("rekordbox-hot-loops").addEventListener("change", saveExportBar), el("rekordbox-memory").addEventListener("change", saveExportBar), el("rekordbox-key").addEventListener("change", saveExportBar), loadPrivacy().catch((error2) => {
+    el("rekordbox-hot-loops").addEventListener("change", saveExportBar), el("rekordbox-memory").addEventListener("change", saveExportBar), el("rekordbox-key").addEventListener("change", saveExportBar), el("rekordbox-previous").addEventListener("change", () => {
+      el("rekordbox-dialog").open && requestRekordboxReport();
+    }), loadPrivacy().catch((error2) => {
       setNotice3(failureOf(error2).message || t("sharing.loadFailedOff"), "error");
     }), el("export-rekordbox").addEventListener("click", () => {
       playlistCrate() != null && (frozenChoice = null, smartRows = [], paintRekordboxSmart(), requestRekordboxReport());
@@ -110079,7 +110132,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         return;
       }
       let blob = new Blob([rekordboxXml], { type: "application/xml" }), url = URL.createObjectURL(blob), link = document.createElement("a");
-      link.href = url, link.download = "rekordbox.xml", link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), rekordboxXml = "", el("rekordbox-dialog").close();
+      link.href = url, link.download = "rekordbox.xml", link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), recordRekordboxExport(rekordboxRecordToken), rekordboxRecordToken = "", rekordboxXml = "", el("rekordbox-dialog").close();
     }), el("health-list-chrome").addEventListener("click", (event) => {
       let button = event.target.closest("button");
       if (button?.id === "merge-duplicates") {

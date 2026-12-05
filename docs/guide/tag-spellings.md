@@ -43,7 +43,7 @@ When every title already matches, the report says **Every title in this space al
 
 Apply rewrites the genre or artist on those library rows, or the title and remixer for **Titles**. Check **Write to files too** to also write those fields on MP3 and M4A files. Serato markers stay. FLAC is skipped.
 
-Apply also remembers that spelling next to the app settings, not in the Serato folder. **Apply saved mappings** rewrites later tracks that still use another form of a saved spelling, including a new import that is no longer in a spelling group.
+Apply also remembers that spelling next to the app settings, not in the Serato folder. **Apply saved mappings** rewrites later tracks that still use another form of a saved spelling, including a new import that is no longer in a spelling group. A track whose spelling you changed in Serato after crateCraft wrote it is left as you changed it, and the banner counts it. If you also changed the saved spelling since, that track is listed as changed on both sides and is not written. Change it by hand if you want the saved spelling.
 
 ## Genre families
 

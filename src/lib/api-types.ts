@@ -1887,8 +1887,19 @@ export interface TagClusterPlan {
   written: boolean;
   files_written?: number[];
   files_skipped?: TagClusterFileSkip[];
+  /** Rows a refresh leaves alone because Serato changed them since crateCraft wrote them (#529). */
+  held?: TagClusterHeld[];
   error?: string;
   code?: string;
+}
+
+export interface TagClusterHeld {
+  id: number;
+  field: string;
+  from: string;
+  to: string;
+  last_written: string;
+  reason: "theirs" | "conflict" | "removed";
 }
 
 export interface LostTagFix {

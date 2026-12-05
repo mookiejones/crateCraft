@@ -18,6 +18,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
+import last_written
 import library
 import server
 import tag_cleanup
@@ -593,6 +594,92 @@ def _store() -> Path:
 def _clear_store() -> None:
     """Remove ``tag-spellings.json`` if a previous test left one."""
     _store().unlink(missing_ok=True)
+
+
+class LastWrittenMappingTests(unittest.TestCase):
+    """Refresh keeps what the DJ changed in Serato since crateCraft wrote it (#529)."""
+
+    def setUp(self) -> None:
+        """Start each case with an empty mapping file."""
+        _clear_store()
+
+    def tearDown(self) -> None:
+        """Leave no mapping file for the next case."""
+        _clear_store()
+
+    def _set(self, db: Path, asset_id: int, genre: str) -> None:
+        """Change one genre as Serato would.
+
+        Args:
+            db: Temporary master database.
+            asset_id: Track id.
+            genre: New genre.
+        """
+        with open_database(db) as conn:
+            conn.execute("UPDATE asset SET genre = ? WHERE id = ?", (genre, asset_id))
+
+    def test_a_spelling_changed_in_serato_is_not_overwritten(self) -> None:
+        """crateCraft wrote Hip Hop; the DJ changed it to Hip-Hop in Serato; refresh keeps it.
+
+        Returns:
+            None. The test fails if refresh puts Hip Hop back on that track.
+        """
+        with TempLibrary() as temp:
+            _tracks(temp.db, [("Hip Hop", "A"), ("Hip-Hop", "A")])
+            tag_cleanup.apply(library.LIBRARY_SPACE, "genre", "Hip Hop")
+            ids = [row[0] for row in _genres(temp.db)]
+            changed = ids[1]
+            self._set(temp.db, changed, "Hip-Hop")
+            _tracks(temp.db, [("hip hop", "A")], start=10)
+            preview = tag_cleanup.preview_mappings(temp.db, library.LIBRARY_SPACE)
+            self.assertEqual([change["id"] for change in preview["changes"]], [10])
+            held = preview.get("held", [])
+            self.assertEqual(
+                [(item["id"], item["reason"], item["last_written"]) for item in held],
+                [(changed, "theirs", "Hip Hop")],
+            )
+            tag_cleanup.apply_mappings(library.LIBRARY_SPACE)
+            genres = dict(_genres(temp.db))
+        self.assertEqual(genres[changed], "Hip-Hop")
+        self.assertEqual(genres[10], "Hip Hop")
+
+    def test_both_sides_changed_is_a_conflict_and_is_not_written(self) -> None:
+        """A new saved spelling and a Serato edit on the same field: preview lists it, apply skips it.
+
+        Returns:
+            None. The test fails if a conflict is written or not listed.
+        """
+        with TempLibrary() as temp:
+            _tracks(temp.db, [("Hip Hop", "A"), ("Hip-Hop", "A")])
+            tag_cleanup.apply(library.LIBRARY_SPACE, "genre", "Hip Hop")
+            ids = [row[0] for row in _genres(temp.db)]
+            self._set(temp.db, ids[1], "hiphop")
+            # crateCraft's saved spelling changes too.
+            tag_cleanup._remember("genre", "hiphop", "HipHop")
+            preview = tag_cleanup.preview_mappings(temp.db, library.LIBRARY_SPACE)
+            conflicts = [item for item in preview.get("held", []) if item["reason"] == "conflict"]
+            self.assertEqual([(item["id"], item["from"], item["to"]) for item in conflicts], [(ids[1], "hiphop", "HipHop")])
+            # The first track had no write to record, so the new spelling still applies.
+            self.assertEqual([change["id"] for change in preview["changes"]], [ids[0]])
+            tag_cleanup.apply_mappings(library.LIBRARY_SPACE)
+            genres = dict(_genres(temp.db))
+        self.assertEqual(genres[ids[1]], "hiphop")
+        self.assertEqual(genres[ids[0]], "HipHop")
+
+    def test_decide_field_rules(self) -> None:
+        """The five outcomes of the 3-way field rule.
+
+        Returns:
+            None. The test fails if any outcome changes.
+        """
+        decide = last_written.decide_field
+        self.assertEqual(decide(None, "a", "b"), "write")
+        self.assertEqual(decide("a", "a", "b"), "write")
+        self.assertEqual(decide("a", "b", "b"), "same")
+        self.assertEqual(decide("a", "", "b"), "removed")
+        self.assertEqual(decide("a", None, "a"), "removed")
+        self.assertEqual(decide("a", "c", "a"), "theirs")
+        self.assertEqual(decide("a", "c", "b"), "conflict")
 
 
 class MappingTests(unittest.TestCase):

@@ -30,6 +30,7 @@ from server import (
 )
 from tests.fixture import TempLibrary, open_database
 from tests.test_library import _crate_orders, _seed_replace_crates
+import last_written
 import library
 from library import LibraryError
 
@@ -493,6 +494,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(root.tag, "DJ_PLAYLISTS")
         names = {track.get("Name") for track in root.find("COLLECTION").findall("TRACK")}
         self.assertIn("Same", names)
+        # A direct download is a confirmed export, so it is recorded (#529).
+        self.assertIsNotNone(last_written.rekordbox_record())
+        last_written.store_path().unlink()
         status, reported = self.request("/api/export.rekordbox.xml?crate=all&report=1")
         self.assertEqual(status, 200)
         summary = json.loads(reported)
@@ -501,6 +505,17 @@ class ApiTests(unittest.TestCase):
         self.assertIn("Colour", " ".join(summary["report"]))
         self.assertIn("smart crate", " ".join(summary["report"]).lower())
         self.assertEqual(summary["smart_crates"], [])
+        # The preview records nothing; the confirm token records it once (#529).
+        self.assertIsNone(last_written.rekordbox_record())
+        status, recorded = self.request("/api/rekordbox-record", {"token": summary["record_token"]})
+        self.assertEqual(status, 200)
+        self.assertIsNotNone(last_written.rekordbox_record())
+        status, again = self.request("/api/rekordbox-record", {"token": summary["record_token"]})
+        self.assertEqual(status, 400)
+        self.assertIn("no longer open", str(again))
+        status, missing = self.request("/api/export.rekordbox.xml?crate=all&report=1&previous=relative.xml")
+        self.assertEqual(status, 400)
+        self.assertIn("full path", str(missing))
         status, bad_crate = self.request("/api/export.rekordbox.xml?crate=nope")
         self.assertEqual(status, 400)
         self.assertIn("not valid", bad_crate)

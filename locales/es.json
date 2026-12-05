@@ -3420,5 +3420,18 @@
   "error.checklist_auto": "Ese paso lo rellena una comprobación.",
   "error.checklist_unknown": "Ese paso no está en esta lista.",
   "error.checklist_note": "Esa nota es demasiado larga.",
-  "error.checklist_save": "No se pudo guardar ese cambio de la lista."
+  "error.checklist_save": "No se pudo guardar ese cambio de la lista.",
+  "rekordbox.previous": "Colección de rekordbox desde la última exportación (opcional)",
+  "rekordbox.previousPlaceholder": "Ruta completa al XML de la colección",
+  "tooltip.rekordboxPrevious": "En rekordbox, elige Archivo > Exportar colección en formato xml y pega la ruta completa de ese archivo. Las entradas de listas, cues y etiquetas que quitaste o cambiaste en rekordbox desde la última exportación de crateCraft se quedan como las tiene rekordbox. Los cambios en ambos lados se listan, no se combinan. El archivo solo se lee.",
+  "folderSync.keptOut": {"one": "{count} pista que quitaste de este crate en Serato sigue fuera.", "other": "{count} pistas que quitaste de este crate en Serato siguen fuera."},
+  "folderSync.leftAlone": {"one": "{count} pista que agregaste en Serato se queda.", "other": "{count} pistas que agregaste en Serato se quedan."},
+  "tags.heldTheirs": {"one": "{count} pista que cambiaste en Serato después de que crateCraft la escribió se queda como la dejaste.", "other": "{count} pistas que cambiaste en Serato después de que crateCraft las escribió se quedan como las dejaste."},
+  "tags.heldRemoved": {"one": "{count} campo que vaciaste en Serato se queda vacío.", "other": "{count} campos que vaciaste en Serato se quedan vacíos."},
+  "tags.heldConflict": "Pista {id}, {field}: Serato tiene {serato}, crateCraft escribió {last} la última vez y la ortografía guardada ahora es {saved}. No se escribe. Cámbiala a mano si quieres la ortografía guardada.",
+  "tags.heldLabel": "Se dejan como los cambiaste en Serato",
+  "error.rekordbox_record_expired": "Esa vista previa de exportación ya no está abierta. Exporta de nuevo.",
+  "error.rekordbox_collection_relative": "Indica la colección de rekordbox con una ruta completa.",
+  "error.rekordbox_collection_missing": "No se encontró ese archivo de colección de rekordbox.",
+  "error.rekordbox_collection_not_xml": "Ese archivo no es XML de rekordbox."
 }

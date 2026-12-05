@@ -69,3 +69,13 @@ To replace the cues, the beatgrid, and the tags on tracks that are already in th
 **This overwrites cues, the beatgrid, and tags in Rekordbox.** It does not merge them. A cue that exists only in Rekordbox is removed. Export a Rekordbox XML backup first if you need those cues.
 
 Rekordbox can then export a USB for CDJs. Device Library Plus and OneLibrary drives are not produced by this export. Cue colors may snap to Rekordbox's palette. Flips are left out, because Rekordbox has no flip markers. A beatgrid with more than 4096 markers is left out and named in the loss report.
+
+### Export again without undoing rekordbox edits
+
+Each confirmed download is remembered next to the app settings. Before the next export, in rekordbox choose **File > Export Collection in xml format**, then paste that file's full path into **rekordbox collection since the last export**. The dialog then compares three ways, with the last export as the base:
+
+- A playlist entry, cue, or tag you removed in rekordbox since the last export stays out.
+- A cue or tag you changed only in rekordbox keeps the rekordbox value.
+- A value changed in both Serato and rekordbox keeps the rekordbox value, and the dialog names it. Nothing is merged.
+
+A track or playlist that rekordbox does not have is exported as before. The collection file is only read. With no earlier export, the dialog says nothing was compared and this export is remembered for next time.

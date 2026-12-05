@@ -3420,5 +3420,18 @@
   "error.checklist_auto": "That step is filled in by a check.",
   "error.checklist_unknown": "That checklist step is not on this list.",
   "error.checklist_note": "That note is too long.",
-  "error.checklist_save": "That checklist change could not be saved."
+  "error.checklist_save": "That checklist change could not be saved.",
+  "rekordbox.previous": "rekordbox collection since the last export (optional)",
+  "rekordbox.previousPlaceholder": "Full path to the collection XML",
+  "tooltip.rekordboxPrevious": "In rekordbox, choose File > Export Collection in xml format and paste that file's full path. Playlist entries, cues, and tags you removed or changed in rekordbox since crateCraft's last export stay as rekordbox has them. Changes on both sides are listed, not merged. The file is only read.",
+  "folderSync.keptOut": {"one": "{count} track you removed from this crate in Serato stays out.", "other": "{count} tracks you removed from this crate in Serato stay out."},
+  "folderSync.leftAlone": {"one": "{count} track you added in Serato stays.", "other": "{count} tracks you added in Serato stay."},
+  "tags.heldTheirs": {"one": "{count} track you changed in Serato since crateCraft wrote it stays as you left it.", "other": "{count} tracks you changed in Serato since crateCraft wrote them stay as you left them."},
+  "tags.heldRemoved": {"one": "{count} field you cleared in Serato stays blank.", "other": "{count} fields you cleared in Serato stay blank."},
+  "tags.heldConflict": "Track {id}, {field}: Serato has {serato}, crateCraft last wrote {last}, and the saved spelling is now {saved}. Not written. Change it by hand if you want the saved spelling.",
+  "tags.heldLabel": "Left as you changed them in Serato",
+  "error.rekordbox_record_expired": "That export preview is no longer open. Export again.",
+  "error.rekordbox_collection_relative": "Name the rekordbox collection with a full path.",
+  "error.rekordbox_collection_missing": "That rekordbox collection file was not found.",
+  "error.rekordbox_collection_not_xml": "That file is not rekordbox XML."
 }

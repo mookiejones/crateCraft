@@ -10,6 +10,7 @@ from typing import cast
 from unittest import mock
 
 import folder_sync
+import last_written
 import library
 import safe_write
 from library import LibraryError, SeratoOpen
@@ -208,6 +209,13 @@ class FolderSyncTests(unittest.TestCase):
             add_only = folder_sync.sync("Serato Library", crate_id, str(folder))
             self.assertEqual(sorted(_members(crate_id)), [3, 4])
             self.assertEqual(add_only["removed"], 0)
+            # Folder sync never wrote track 4, so Full leaves it (#529).
+            kept = folder_sync.sync("Serato Library", crate_id, str(folder), full=True)
+            self.assertEqual(sorted(_members(crate_id)), [3, 4])
+            self.assertEqual(kept["removed"], 0)
+            self.assertEqual(kept["left_alone"], 1)
+            # With no record of what folder sync wrote, Full removes it as before.
+            last_written.store_path().unlink(missing_ok=True)
             full = folder_sync.sync("Serato Library", crate_id, str(folder), full=True)
             self.assertEqual(_members(crate_id), [3])
             self.assertEqual(full["removed"], 1)
@@ -312,6 +320,73 @@ class FolderSyncApiTests(unittest.TestCase):
         self.assertEqual((status, cast(dict, missing)["code"]), (404, "crate_not_in_space"))
         status, action = self.request("/api/folder-sync", {"action": "wipe", "crate": crate_id, "folder": str(folder)})
         self.assertEqual((status, cast(dict, action)["code"]), (400, "action_unavailable"))
+
+
+
+class LastWrittenSyncTests(unittest.TestCase):
+    """A re-sync keeps the DJ's Serato edits (#529)."""
+
+    def test_track_removed_in_serato_is_not_added_back(self) -> None:
+        """Sync adds a track, the DJ removes it in Serato, the next sync keeps it out.
+
+        Returns:
+            None. The test fails if the removed track comes back.
+        """
+        with TempLibrary() as temp:
+            folder = temp.root / "set"
+            _add_asset(temp, 3, folder / "a.mp3")
+            _add_asset(temp, 4, folder / "b.mp3")
+            crate_id = cast(int, library.crate_action({"action": "create", "name": "Set"})["id"])
+            first = folder_sync.sync("Serato Library", crate_id, str(folder))
+            self.assertEqual(first["added"], 2)
+            # The DJ takes b.mp3 out of the crate (as Serato would).
+            library.crate_action({"action": "remove", "id": crate_id, "asset": 4})
+            preview = folder_sync.preview("Serato Library", crate_id, str(folder))
+            self.assertEqual(preview["added"], 0)
+            self.assertEqual(preview["kept_out"], 1)
+            again = folder_sync.sync("Serato Library", crate_id, str(folder))
+            self.assertFalse(again["written"])
+            self.assertEqual(_members(crate_id), [3])
+            # A new file in the folder is still added; the removed one stays out.
+            _add_asset(temp, 5, folder / "c.mp3")
+            third = folder_sync.sync("Serato Library", crate_id, str(folder))
+            self.assertEqual(sorted(_members(crate_id)), [3, 5])
+            self.assertEqual(third["kept_out"], 1)
+
+    def test_track_added_in_serato_is_left_alone_by_full(self) -> None:
+        """A track the DJ adds in Serato survives a Full sync.
+
+        Returns:
+            None. The test fails if Full removes a track crateCraft never wrote.
+        """
+        with TempLibrary() as temp:
+            folder = temp.root / "set"
+            _add_asset(temp, 3, folder / "a.mp3")
+            _add_asset(temp, 4, temp.root / "other" / "mine.mp3")
+            _add_asset(temp, 5, folder / "b.mp3")
+            crate_id = cast(int, library.crate_action({"action": "create", "name": "Set"})["id"])
+            folder_sync.sync("Serato Library", crate_id, str(folder), full=True)
+            # The DJ adds a track from another folder (as Serato would).
+            library.crate_action({"action": "add", "id": crate_id, "asset": 4})
+            (folder / "b.mp3").unlink()
+            with open_database(temp.db) as conn:
+                conn.execute("UPDATE asset SET portable_id = ? WHERE id = 5", (str(temp.root / "moved" / "b.mp3"),))
+            full = folder_sync.sync("Serato Library", crate_id, str(folder), full=True)
+            self.assertIn(4, _members(crate_id))
+            self.assertEqual(full["left_alone"], 1)
+            # Track 5 was written by sync and its file left the folder: Full removes it.
+            self.assertNotIn(5, _members(crate_id))
+            self.assertEqual(full["removed"], 1)
+
+    def test_a_reused_crate_id_does_not_read_the_old_record(self) -> None:
+        """The record key carries the crate's added time.
+
+        Returns:
+            None. The test fails if a new crate inherits another crate's record.
+        """
+        self.assertNotEqual(
+            last_written.crate_record_key(7, 100), last_written.crate_record_key(7, 200)
+        )
 
 
 if __name__ == "__main__":

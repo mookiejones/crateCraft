@@ -135,6 +135,41 @@ export function mappingPreviewSummary(plan: TagClusterPlan): string {
  * @param plan JSON from POST /api/tag-clusters action refresh-apply.
  * @returns {string}
  */
+/**
+ * Rows a saved-mapping refresh leaves alone (#529).
+ *
+ * The DJ changed them in Serato after crateCraft wrote them. A conflict is
+ * also a new saved spelling, so it is named; nothing is merged.
+ *
+ * @param plan JSON from refresh-preview or refresh-apply.
+ * @returns {string[]} Sentences, empty when nothing was held.
+ */
+export function mappingHeldLines(plan: TagClusterPlan): string[] {
+  const held = plan.held ?? [];
+  const lines: string[] = [];
+  const theirs = held.filter((item) => item.reason === "theirs").length;
+  const cleared = held.filter((item) => item.reason === "removed").length;
+  if (theirs > 0) lines.push(t("tags.heldTheirs", { count: theirs }));
+  if (cleared > 0) lines.push(t("tags.heldRemoved", { count: cleared }));
+  for (const item of held) {
+    if (item.reason !== "conflict") continue;
+    lines.push(t("tags.heldConflict", {
+      id: item.id,
+      field: item.field,
+      serato: item.from,
+      last: item.last_written,
+      saved: item.to,
+    }));
+  }
+  return lines;
+}
+
+/**
+ * Status line after a saved-mapping write.
+ *
+ * @param plan JSON from POST /api/tag-clusters action refresh-apply.
+ * @returns {string}
+ */
 export function mappingWrittenSummary(plan: TagClusterPlan): string {
   return t("tags.mappingWritten", { count: plan.changes.length });
 }

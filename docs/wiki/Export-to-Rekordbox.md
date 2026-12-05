@@ -40,3 +40,13 @@ From the project folder, the same file and the same report:
 ```bash
 python3 rekordbox.py -o rekordbox.xml
 ```
+
+### Export again without undoing rekordbox edits
+
+Each confirmed download is remembered next to the app settings. Before the next export, in rekordbox choose **File > Export Collection in xml format**, then paste that file's full path into **rekordbox collection since the last export**. The dialog then compares three ways, with the last export as the base:
+
+- A playlist entry, cue, or tag you removed in rekordbox since the last export stays out.
+- A cue or tag you changed only in rekordbox keeps the rekordbox value.
+- A value changed in both Serato and rekordbox keeps the rekordbox value, and the dialog names it. Nothing is merged.
+
+A track or playlist that rekordbox does not have is exported as before. The collection file is only read. With no earlier export, the dialog says nothing was compared and this export is remembered for next time.

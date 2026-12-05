@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import files
+import last_written
 import library
 from library import LibraryError
 
@@ -220,6 +221,10 @@ class _CrateChange:
     members: list[int] = field(default_factory=list)
     create: bool = False
     folder: str = ""
+    kept_out: list[int] = field(default_factory=list)
+    left_alone: list[int] = field(default_factory=list)
+    record_key: str | None = None
+    wanted: list[int] = field(default_factory=list)
 
 
 @dataclass
@@ -386,14 +391,28 @@ def _build_plan(
     by_path = {change.path: change for change in crates}
     for change in crates:
         wanted = list(dict.fromkeys(by_rel.get(change.path, ())))
+        change.wanted = wanted
         current: list[int] = []
+        base: set[str] | None = None
         if change.crate_id is not None:
             current = library_members(conn, change.crate_id)
+            change.record_key = _record_key(conn, change.crate_id)
+            base = last_written.crate_members(change.record_key)
+        keys = _record_keys(conn, [*wanted, *current])
+        three = last_written.plan_membership(
+            base,
+            [keys[asset_id] for asset_id in current],
+            [keys[asset_id] for asset_id in wanted],
+            remove_extra=full,
+        )
+        add_keys = set(three.add)
+        remove_keys = set(three.remove)
         current_set = set(current)
-        wanted_set = set(wanted)
-        change.add = [asset_id for asset_id in wanted if asset_id not in current_set]
+        change.add = [asset_id for asset_id in wanted if asset_id not in current_set and keys[asset_id] in add_keys]
+        change.kept_out = [asset_id for asset_id in wanted if keys[asset_id] in set(three.kept_out)]
         if full:
-            change.remove = [asset_id for asset_id in current if asset_id not in wanted_set]
+            change.remove = [asset_id for asset_id in current if keys[asset_id] in remove_keys]
+            change.left_alone = [asset_id for asset_id in current if keys[asset_id] in set(three.left_alone)]
         kept = [asset_id for asset_id in current if asset_id not in set(change.remove)]
         change.members = kept + [asset_id for asset_id in change.add if asset_id not in set(kept)]
         if change.create and not wanted and change.path:
@@ -412,6 +431,38 @@ def _build_plan(
         skipped=skipped,
         skipped_count=skipped_count,
     )
+
+
+def _record_key(conn: sqlite3.Connection, crate_id: int) -> str:
+    """Key one crate's last-written record by its id and added time (#529).
+
+    Args:
+        conn: Open connection.
+        crate_id: Container id.
+
+    Returns:
+        The record key. A reused id gets a new key.
+    """
+    row = conn.execute("SELECT time_added FROM container WHERE id = ?", (crate_id,)).fetchone()
+    return last_written.crate_record_key(crate_id, None if row is None else row[0])
+
+
+def _record_keys(conn: sqlite3.Connection, asset_ids: Sequence[int]) -> dict[int, str]:
+    """Key tracks for the last-written record (#529).
+
+    The asset id is the key: it stays the same when a file moves, so Full
+    still knows a track it wrote after that track's file left the folder.
+    The record is per library file, so ids from another library never mix.
+
+    Args:
+        conn: Open connection. Unused; kept so callers read one way.
+        asset_ids: Asset ids.
+
+    Returns:
+        Asset id to record key.
+    """
+    del conn
+    return {asset_id: f"#{asset_id}" for asset_id in asset_ids}
 
 
 def library_members(conn: sqlite3.Connection, crate_id: int) -> list[int]:
@@ -442,6 +493,8 @@ def _as_json(plan: _Plan, *, written: bool) -> dict[str, object]:
     added = sum(len(change.add) for change in plan.crates)
     removed = sum(len(change.remove) for change in plan.crates)
     created = sum(1 for change in plan.crates if change.create)
+    kept_out = sum(len(change.kept_out) for change in plan.crates)
+    left_alone = sum(len(change.left_alone) for change in plan.crates)
     return {
         "ok": True,
         "crate": {"id": plan.crate_id, "name": plan.crate_name},
@@ -451,6 +504,8 @@ def _as_json(plan: _Plan, *, written: bool) -> dict[str, object]:
         "added": added,
         "removed": removed,
         "created": created,
+        "kept_out": kept_out,
+        "left_alone": left_alone,
         "crates": [
             {
                 "id": change.crate_id,
@@ -459,6 +514,8 @@ def _as_json(plan: _Plan, *, written: bool) -> dict[str, object]:
                 "added": len(change.add),
                 "removed": len(change.remove),
                 "kept": len(change.members) - len(change.add),
+                "kept_out": len(change.kept_out),
+                "left_alone": len(change.left_alone),
                 "folder": change.folder,
             }
             for change in plan.crates
@@ -602,10 +659,19 @@ def sync(
                 if isinstance(extra, str) and extra:
                     warning = extra
             _expect_members(write, change.crate_id, tuple(change.members))
+            # What crateCraft wrote: the wanted tracks now in the crate, plus
+            # the ones the DJ removed in Serato, so they stay out next time.
+            members = set(change.members)
+            written_ids = [asset_id for asset_id in change.wanted if asset_id in members]
+            keys = _record_keys(conn, [*written_ids, *change.kept_out])
+            record[_record_key(conn, change.crate_id)] = [keys[asset_id] for asset_id in [*written_ids, *change.kept_out]]
         live.warning = warning
         return _as_json(live, written=True)
 
-    return safe_write.run("folder_sync", plan.crate_name, apply)
+    record: dict[str, list[str]] = {}
+    result = safe_write.run("folder_sync", plan.crate_name, apply)
+    last_written.remember_crates(record)
+    return result
 
 
 def action(payload: Mapping[str, object]) -> dict[str, object]:

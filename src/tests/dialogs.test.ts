@@ -41,6 +41,55 @@ describe("rekordboxExportUrl", () => {
     expect(rekordboxExportUrl(false)).toContain("memory=0");
     expect(rekordboxExportUrl(false)).toContain("hot_loops=0");
   });
+
+  it("adds the rekordbox collection path only when one is named (#529)", () => {
+    const previous = document.getElementById("rekordbox-previous") as HTMLInputElement;
+    previous.value = "  ";
+    expect(rekordboxExportUrl(true)).not.toContain("previous=");
+    previous.value = "/Users/dj/rekordbox export.xml";
+    expect(rekordboxExportUrl(true)).toContain("&previous=%2FUsers%2Fdj%2Frekordbox%20export.xml&report=1");
+  });
+});
+
+describe("rekordbox download records the export (#529)", () => {
+  beforeEach(() => {
+    installPage();
+    state.mode = "crates";
+    state.space = "Serato Library";
+    state.activeCrate = "all";
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("posts the preview token after Download, and not after Cancel", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      const body = url.includes("report=1")
+        ? { xml: "<?xml version=\"1.0\"?><DJ_PLAYLISTS/>", report: [], record_token: "tok-1" }
+        : { ok: true };
+      return { ok: true, status: 200, json: async () => body } as Response;
+    });
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    wireDialogs();
+    el("export-rekordbox").click();
+    await vi.waitFor(() => expect(el("rekordbox-dialog").open).toBe(true));
+    el("rekordbox-download").click();
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(true),
+    );
+    const call = fetchMock.mock.calls.find(([url]) => String(url) === "/api/rekordbox-record");
+    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toEqual({ token: "tok-1" });
+    fetchMock.mockClear();
+    el("export-rekordbox").click();
+    await vi.waitFor(() => expect(el("rekordbox-dialog").open).toBe(true));
+    el("rekordbox-cancel").click();
+    expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(false);
+  });
 });
 
 describe("playlist export chrome", () => {

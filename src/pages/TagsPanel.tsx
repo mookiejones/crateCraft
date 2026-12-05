@@ -18,6 +18,7 @@ import { useHealth } from "../containers/HealthContext";
 import { useJobs } from "../containers/JobContext";
 import { t } from "../lib/i18n";
 import {
+  mappingHeldLines,
   mappingPreviewSummary,
   previewLines,
   spellingLabel,
@@ -56,11 +57,19 @@ function MappingCard({
   canApply: boolean;
   onApply: () => void;
 }) {
-  if (!plan.changes.length) return null;
+  const held = mappingHeldLines(plan);
+  if (!plan.changes.length && !held.length) return null;
   return (
     <div className="tags-mappings">
       <p className="gig-note">{mappingPreviewSummary(plan)}</p>
       <DiffLines plan={plan} />
+      {held.length ? (
+        <ul className="tags-held" aria-label={t("tags.heldLabel")}>
+          {held.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ) : null}
       <div className="tags-actions">
         <Button
           type="button"
