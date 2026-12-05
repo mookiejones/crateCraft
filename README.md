@@ -99,6 +99,8 @@ Quit Serato DJ Pro before a write.
 python3 server.py
 ```
 
+A run from source (not a frozen release build) opens a temporary copy of a fixture library, not your Serato library. Build that fixture once with `python3 scripts/make_dev_library.py` (it writes `.dev-library/master.sqlite`, which git ignores), or set `CRATECRAFT_FIXTURE_LIBRARY` to another copy. A missing fixture stops the run; it never falls back to the real library. To open the real Serato library from source, set `CRATECRAFT_ALLOW_REAL=1` or pass `--allow-real`, for example `CRATECRAFT_ALLOW_REAL=1 python3 server.py`. The same rule covers `desktop.py` from a checkout, each module's CLI, and the test suite. CI and cloud agents never set it. The released app keeps the usual library discovery.
+
 Open `http://127.0.0.1:8765`. The server uses the Python standard library. On macOS the library is `~/Library/Application Support/Serato/Library/master.sqlite`. On Windows it is `%LOCALAPPDATA%\Serato\Library\master.sqlite`. Stop the server with Ctrl-C.
 
 In VS Code, press F5. That launch runs `server.py`. Choose **Python: Run desktop.py** to debug the native window with `.venv`.

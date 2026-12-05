@@ -26,6 +26,7 @@ import app_trash
 import batch_run
 import crate_pins
 import crate_trees
+import dev_library
 import folder_sync
 import version_family
 import played_tonight
@@ -73,6 +74,7 @@ ERROR_CODES: dict[str, str] = {
     crate_pins.SAVE_FAILED: "crate_pins_not_saved",
     crate_pins.TOO_MANY: "crate_pins_too_many",
     "That action is not available.": "action_unavailable",
+    dev_library.REFUSED: "real_library_guarded",
     "No Serato library was found on this computer.": "no_library",
     "No older Serato library was found.": "no_legacy_library",
     "Choose a crate for a bitrate check.": "bitrate_needs_crate",
