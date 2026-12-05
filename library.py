@@ -31,6 +31,7 @@ from typing import Protocol, cast
 from urllib.parse import quote, unquote, urlparse
 
 import app_log
+import dev_library
 import other_dj
 import snapshot_frames
 import stems
@@ -68,7 +69,9 @@ def file_manager_name() -> str:
 
 
 LIVE_MASTER = default_library_path()
-MASTER = LIVE_MASTER
+# A source run (not a frozen build) reads a temporary copy of a fixture
+# library unless CRATECRAFT_ALLOW_REAL=1 or --allow-real opts in (#526).
+MASTER = dev_library.startup_master(LIVE_MASTER)
 # Serato stores a crate's visible name and a unique suffix in one column,
 # split by this private-use character. display_name keeps the text before it.
 NAME_SPLIT = "\U00105e8a"
@@ -557,7 +560,9 @@ def use_library_file(path: Path) -> None:
 
     Raises:
         LibraryError: If the path is not an absolute ``master.sqlite``
-            file, is a shortcut, or is not a Serato library.
+            file, is a shortcut, or is not a Serato library. In a source
+            run without the opt-in (``dev_library``), the real Serato
+            library folder is refused too.
 
     The tables are read from a temporary copy. The library folder gains
     no ``-wal``, ``-shm``, or journal file, and no backup is taken,
@@ -571,6 +576,9 @@ def use_library_file(path: Path) -> None:
         or "\x00" in str(candidate)
     ):
         raise LibraryError("That folder is not the Serato library on this computer.")
+    refused = dev_library.refuse_real(candidate, LIVE_MASTER)
+    if refused:
+        raise LibraryError(refused, 409)
     try:
         if candidate.is_symlink() or not candidate.is_file():
             raise LibraryError("That folder is not the Serato library on this computer.")
