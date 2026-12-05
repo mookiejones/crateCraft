@@ -58,6 +58,7 @@ from typing import NotRequired, TypedDict
 
 import app_config
 import gig_check
+import last_written
 import library
 import tags
 
@@ -199,6 +200,25 @@ Change = TypedDict(
 )
 
 
+HeldChange = TypedDict(
+    "HeldChange",
+    {
+        "id": int,
+        "field": str,
+        "from": str,
+        "to": str,
+        "last_written": str,
+        "reason": str,
+    },
+)
+"""A saved-mapping row left alone by the 3-way rule (#529).
+
+``reason`` is ``theirs`` (changed in Serato since crateCraft wrote it, and
+the saved spelling did not change) or ``conflict`` (both changed).
+``last_written`` is what crateCraft last wrote on that field.
+"""
+
+
 class FileSkip(TypedDict):
     """One audio file that ``files: true`` did not rewrite."""
 
@@ -223,6 +243,7 @@ class Plan(TypedDict):
     written: bool
     files_written: NotRequired[list[int]]
     files_skipped: NotRequired[list[FileSkip]]
+    held: NotRequired[list[HeldChange]]
 
 
 def normalize(value: str) -> str:
@@ -979,6 +1000,7 @@ def apply(
                 master, change["id"], {field_name: spelling}
             )
     _remember(field_name, key, spelling)
+    _remember_written(result["changes"], field_name)
     return result
 
 
@@ -1008,6 +1030,59 @@ def _mapping_changes(conn: sqlite3.Connection, space: str) -> list[Change]:
     return changes
 
 
+def _split_held(changes: list[Change]) -> tuple[list[Change], list[HeldChange]]:
+    """Keep only rows the 3-way rule lets a re-sync write (#529).
+
+    The base is what crateCraft last wrote on that track's field. A row the
+    DJ changed in Serato since then is not overwritten: with the same saved
+    spelling it stays as the DJ left it, and with a new saved spelling it is
+    a conflict that the preview lists.
+
+    Args:
+        changes: Saved-mapping rows.
+
+    Returns:
+        Rows to write, and rows left alone.
+    """
+    records = last_written.all_track_fields()
+    write: list[Change] = []
+    held: list[HeldChange] = []
+    for change in changes:
+        field_name = change.get("field") or ""
+        base = records.get(last_written.track_key(change["id"]), {}).get(field_name)
+        outcome = last_written.decide_field(base, change["from"], change["to"])
+        if outcome == "write":
+            write.append(change)
+        elif outcome in ("theirs", "conflict", "removed"):
+            held.append(
+                {
+                    "id": change["id"],
+                    "field": field_name,
+                    "from": change["from"],
+                    "to": change["to"],
+                    "last_written": base or "",
+                    "reason": outcome,
+                }
+            )
+    return write, held
+
+
+def _remember_written(changes: Sequence[Change], default_field: str) -> None:
+    """Record the field values a tag write just stored (#529).
+
+    Args:
+        changes: Rows written.
+        default_field: Field for rows that do not name one.
+    """
+    written: dict[str, dict[str, str]] = {}
+    for change in changes:
+        field_name = change.get("field") or default_field
+        if field_name not in FIELDS and field_name not in EDIT_FIELDS:
+            continue
+        written.setdefault(last_written.track_key(change["id"]), {})[field_name] = change["to"]
+    last_written.remember_fields(written)
+
+
 def _mapping_plan(database: Path, space: str) -> Plan:
     """Build the saved-mapping plan without writing.
 
@@ -1029,12 +1104,14 @@ def _mapping_plan(database: Path, space: str) -> Plan:
         changes = _mapping_changes(conn, space)
     finally:
         conn.close()
+    changes, held = _split_held(changes)
     return {
         "field": MAPPING_FIELD,
         "value": MAPPING_VALUE,
         "key": MAPPING_KEY,
         "changes": changes,
         "written": False,
+        "held": held,
     }
 
 
@@ -1089,7 +1166,7 @@ def apply_mappings(space: str, files: bool = False) -> Plan:
         Returns:
             The result dict with ``written`` true.
         """
-        live = _mapping_changes(conn, space)
+        live, held = _split_held(_mapping_changes(conn, space))
         write.set_target("mappings")
         now = int(time.time())
         expected: dict[int, dict[str, str]] = {}
@@ -1141,10 +1218,12 @@ def apply_mappings(space: str, files: bool = False) -> Plan:
             "key": MAPPING_KEY,
             "changes": live,
             "written": True,
+            "held": held,
         }
         return _finish_files(result, conn, live, MAPPING_FIELD, files)
 
     result = safe_write.run("tag_cleanup", "mappings", run, extra_files=extra)
+    _remember_written(result["changes"], MAPPING_FIELD)
     with closing(library.read_conn()) as master:
         for change in result["changes"]:
             field_name = change.get("field")
@@ -1585,6 +1664,7 @@ def apply_edit(
             library._mirror_asset(  # pyright: ignore[reportPrivateUsage]
                 master, change["id"], {field_name: cleaned}
             )
+    _remember_written(result["changes"], field_name)
     return result
 
 

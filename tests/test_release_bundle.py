@@ -1183,8 +1183,10 @@ class PackageTests(unittest.TestCase):
                 (locales / name).write_bytes((ROOT / "locales" / name).read_bytes())
             exe = root / "crateCraft.exe"
             exe.write_bytes(_pe(0x14C))
-            # Real static/ plus maps after MUI X Data Grid is ~12 MB.
-            zip_cap = 20_000_000
+            # Real static/ plus maps is ~20 MB zipped (2026-12). This cap only
+            # keeps the size check out of the way of the x64 check; the
+            # release itself uses MAX_ZIP_BYTES.
+            zip_cap = 40_000_000
             narrow = base / "narrow.zip"
             _zip_tree(root, narrow)
             with self.assertRaises(SystemExit) as caught:

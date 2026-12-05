@@ -12,6 +12,7 @@ import hmac
 import json
 import math
 import os
+import secrets
 import sqlite3
 import sys
 import threading
@@ -71,6 +72,7 @@ import player_compat
 import portable_smart
 import prepped
 import rekordbox
+import rekordbox_resync
 import related
 import mix_compat
 import relink
@@ -103,6 +105,46 @@ import track_shapes
 import waveform
 import write_queue
 
+
+_REKORDBOX_HELD: dict[str, str] = {}
+_REKORDBOX_HELD_MAX = 4
+
+
+def _hold_rekordbox(xml_text: str) -> str:
+    """Keep a previewed Rekordbox export until the DJ confirms the download.
+
+    Args:
+        xml_text: The previewed document.
+
+    Returns:
+        A token for ``POST /api/rekordbox-record``. Only the last few
+        previews are kept, in memory.
+    """
+    token = secrets.token_hex(16)
+    while len(_REKORDBOX_HELD) >= _REKORDBOX_HELD_MAX:
+        _REKORDBOX_HELD.pop(next(iter(_REKORDBOX_HELD)))
+    _REKORDBOX_HELD[token] = xml_text
+    return token
+
+
+def _record_rekordbox(payload: dict[str, object]) -> dict[str, object]:
+    """Record a confirmed Rekordbox download for the next re-export (#529).
+
+    Args:
+        payload: ``{"token": ...}`` from the export preview.
+
+    Returns:
+        ``{"ok": true}``.
+
+    Raises:
+        LibraryError: If the token is unknown or already used.
+    """
+    token = payload.get("token")
+    xml_text = _REKORDBOX_HELD.pop(token, None) if isinstance(token, str) else None
+    if xml_text is None:
+        raise library.LibraryError("That export preview is no longer open. Export again.")
+    rekordbox_resync.remember(xml_text)
+    return {"ok": True}
 
 class _WaveformFlight:
     """One analysis shared by every request that arrives while it runs."""
@@ -2480,11 +2522,13 @@ class Handler(BaseHTTPRequestHandler):
                     frozen=frozen,
                     summary=smart_crates,
                     codes_out=loss,
+                    previous=query_text(query, "previous", "") or None,
                 )
                 if (query_text(query, "report", "") or "") == "1":
                     self.send_json(
                         {
                             "report": report,
+                            "record_token": _hold_rekordbox(xml_text),
                             "xml": xml_text,
                             "filename": "rekordbox.xml",
                             "smart_crates": smart_crates,
@@ -2493,6 +2537,9 @@ class Handler(BaseHTTPRequestHandler):
                         }
                     )
                     return
+                # The confirmed download is what the next re-export compares
+                # against (#529). The report preview above records nothing.
+                rekordbox_resync.remember(xml_text)
                 body = xml_text.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "application/xml; charset=utf-8")
@@ -2663,6 +2710,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if parsed.path == "/api/related":
                 self._post_related(payload)
+                return
+            if parsed.path == "/api/rekordbox-record":
+                self.send_json(_record_rekordbox(payload))
                 return
             if parsed.path == "/api/reveal":
                 self.send_json(

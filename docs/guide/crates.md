@@ -169,7 +169,7 @@ Select a normal crate. **All tracks** and a smart crate cannot sync.
 5. Read the preview. Files that are not in the library stay skipped. Nothing is imported.
 6. Click **Sync crate**.
 
-The page says the crate was updated, or that it already matches that folder. Quit Serato DJ Pro first.
+The page says the crate was updated, or that it already matches that folder. Quit Serato DJ Pro first. A track you removed from that crate in Serato after a sync stays out on the next sync, and the preview counts it. With **Remove tracks whose files are not in this folder**, a track you added in Serato stays; only tracks a sync put there are removed. The record of what a sync wrote sits next to the app settings, not in the Serato folder.
 
 ## Sync with a folder
 
@@ -182,4 +182,4 @@ Select a normal crate. **All tracks** and a smart crate cannot sync.
 5. Read the preview. Files that are not in the library stay skipped. Nothing is imported.
 6. Click **Sync crate**.
 
-The page says the crate was updated, or that it already matches that folder. Quit Serato DJ Pro first.
+The page says the crate was updated, or that it already matches that folder. Quit Serato DJ Pro first. A track you removed from that crate in Serato after a sync stays out on the next sync, and the preview counts it. With **Remove tracks whose files are not in this folder**, a track you added in Serato stays; only tracks a sync put there are removed. The record of what a sync wrote sits next to the app settings, not in the Serato folder.

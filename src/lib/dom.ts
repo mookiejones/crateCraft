@@ -367,6 +367,7 @@ export interface ElementIds {
   "rekordbox-memory": HTMLInputElement;
   "rekordbox-hot-loops": HTMLInputElement;
   "rekordbox-key": HTMLSelectElement;
+  "rekordbox-previous": HTMLInputElement;
   "rekordbox-report": HTMLUListElement;
   "rekordbox-smart": HTMLDivElement;
   "export-rekordbox": HTMLButtonElement;

@@ -17,6 +17,10 @@ export interface FolderSyncReply {
   removed?: number;
   created?: number;
   skipped_count?: number;
+  /** Tracks removed in Serato since the last sync wrote them; not added back (#529). */
+  kept_out?: number;
+  /** Tracks added in Serato that Full would otherwise remove; they stay (#529). */
+  left_alone?: number;
   written?: boolean;
   crate?: { id?: number; name?: string };
   warning?: string | null;
@@ -61,10 +65,25 @@ export function folderSyncPreviewText(reply: FolderSyncReply): string {
   const removed = Number(reply.removed) || 0;
   const created = Number(reply.created) || 0;
   const skipped = Number(reply.skipped_count) || 0;
-  if (added === 0 && removed === 0 && created === 0) {
-    return t("folderSync.summaryNone", { skipped });
-  }
-  return t("folderSync.summary", { added, removed, skipped });
+  const base = added === 0 && removed === 0 && created === 0
+    ? t("folderSync.summaryNone", { skipped })
+    : t("folderSync.summary", { added, removed, skipped });
+  return [base, ...folderSyncKeptLines(reply)].join(" ");
+}
+
+/**
+ * Lines for the Serato edits a re-sync keeps (#529).
+ *
+ * @param {FolderSyncReply} reply The server plan.
+ * @returns {string[]} Zero, one, or two sentences.
+ */
+export function folderSyncKeptLines(reply: FolderSyncReply): string[] {
+  const lines: string[] = [];
+  const keptOut = Number(reply.kept_out) || 0;
+  const leftAlone = Number(reply.left_alone) || 0;
+  if (keptOut > 0) lines.push(t("folderSync.keptOut", { count: keptOut }));
+  if (leftAlone > 0) lines.push(t("folderSync.leftAlone", { count: leftAlone }));
+  return lines;
 }
 
 /**

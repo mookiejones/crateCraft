@@ -8,3 +8,4 @@ cffi==2.1.1
 pycparser==3.12
 numpy==2.5.5
 mutagen==1.48.1
+defusedxml==0.7.1

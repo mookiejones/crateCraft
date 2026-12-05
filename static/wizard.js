@@ -24489,6 +24489,19 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.checklist_unknown": "That checklist step is not on this list.",
     "error.checklist_note": "That note is too long.",
     "error.checklist_save": "That checklist change could not be saved.",
+    "rekordbox.previous": "rekordbox collection since the last export (optional)",
+    "rekordbox.previousPlaceholder": "Full path to the collection XML",
+    "tooltip.rekordboxPrevious": "In rekordbox, choose File > Export Collection in xml format save it in your user folder, and paste that file's full path. Playlist entries, cues, and tags you removed or changed in rekordbox since crateCraft's last export stay as rekordbox has them. Changes on both sides are listed, not merged. The file is only read.",
+    "folderSync.keptOut": { one: "{count} track you removed from this crate in Serato stays out.", other: "{count} tracks you removed from this crate in Serato stay out." },
+    "folderSync.leftAlone": { one: "{count} track you added in Serato stays.", other: "{count} tracks you added in Serato stay." },
+    "tags.heldTheirs": { one: "{count} track you changed in Serato since crateCraft wrote it stays as you left it.", other: "{count} tracks you changed in Serato since crateCraft wrote them stay as you left them." },
+    "tags.heldRemoved": { one: "{count} field you cleared in Serato stays blank.", other: "{count} fields you cleared in Serato stay blank." },
+    "tags.heldConflict": "Track {id}, {field}: Serato has {serato}, crateCraft last wrote {last}, and the saved spelling is now {saved}. Not written. Change it by hand if you want the saved spelling.",
+    "tags.heldLabel": "Left as you changed them in Serato",
+    "error.rekordbox_record_expired": "That export preview is no longer open. Export again.",
+    "error.rekordbox_collection_relative": "Name the rekordbox collection with a full path.",
+    "error.rekordbox_collection_missing": "That rekordbox collection file was not found.",
+    "error.rekordbox_collection_not_xml": "That file is not rekordbox XML.",
     "error.write_type_no_fixture": "{action} is off. It has not been checked against what Serato writes for the same edit, because there is no Serato fixture for it yet.",
     "error.write_type_mismatch": "{action} is off. It does not match what Serato writes for the same edit. Fields that differ: {fields}.",
     "writeType.crate_add": "Adding a track to a crate",
@@ -24500,7 +24513,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "files.stemsCrate": { one: "{count} Stems crate entry is updated in the same write.", other: "{count} Stems crate entries are updated in the same write." },
     "merge.stemsTrash": { one: "With Move to Trash, {count} stems file beside a removed copy goes too.", other: "With Move to Trash, {count} stems files beside the removed copies go too." },
     "merge.stemsCrate": { one: "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.", other: "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back." },
-    "gig.orphanedStems": { one: "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", other: "{count} stems files or Stems crate entries have no track: {names}. This does not change the score." }
+    "gig.orphanedStems": { one: "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", other: "{count} stems files or Stems crate entries have no track: {names}. This does not change the score." },
+    "error.rekordbox_collection_outside": "Choose a rekordbox collection .xml file in your user folder."
   };
 
   // locales/es.json
@@ -27928,6 +27942,19 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.checklist_unknown": "Ese paso no está en esta lista.",
     "error.checklist_note": "Esa nota es demasiado larga.",
     "error.checklist_save": "No se pudo guardar ese cambio de la lista.",
+    "rekordbox.previous": "Colección de rekordbox desde la última exportación (opcional)",
+    "rekordbox.previousPlaceholder": "Ruta completa al XML de la colección",
+    "tooltip.rekordboxPrevious": "En rekordbox, elige Archivo > Exportar colección en formato xml guárdalo en tu carpeta de usuario y pega la ruta completa de ese archivo. Las entradas de listas, cues y etiquetas que quitaste o cambiaste en rekordbox desde la última exportación de crateCraft se quedan como las tiene rekordbox. Los cambios en ambos lados se listan, no se combinan. El archivo solo se lee.",
+    "folderSync.keptOut": { one: "{count} pista que quitaste de este crate en Serato sigue fuera.", other: "{count} pistas que quitaste de este crate en Serato siguen fuera." },
+    "folderSync.leftAlone": { one: "{count} pista que agregaste en Serato se queda.", other: "{count} pistas que agregaste en Serato se quedan." },
+    "tags.heldTheirs": { one: "{count} pista que cambiaste en Serato después de que crateCraft la escribió se queda como la dejaste.", other: "{count} pistas que cambiaste en Serato después de que crateCraft las escribió se quedan como las dejaste." },
+    "tags.heldRemoved": { one: "{count} campo que vaciaste en Serato se queda vacío.", other: "{count} campos que vaciaste en Serato se quedan vacíos." },
+    "tags.heldConflict": "Pista {id}, {field}: Serato tiene {serato}, crateCraft escribió {last} la última vez y la ortografía guardada ahora es {saved}. No se escribe. Cámbiala a mano si quieres la ortografía guardada.",
+    "tags.heldLabel": "Se dejan como los cambiaste en Serato",
+    "error.rekordbox_record_expired": "Esa vista previa de exportación ya no está abierta. Exporta de nuevo.",
+    "error.rekordbox_collection_relative": "Indica la colección de rekordbox con una ruta completa.",
+    "error.rekordbox_collection_missing": "No se encontró ese archivo de colección de rekordbox.",
+    "error.rekordbox_collection_not_xml": "Ese archivo no es XML de rekordbox.",
     "error.write_type_no_fixture": "{action} está desactivado. No se ha comprobado con lo que Serato escribe para la misma edición, porque todavía no hay un fixture de Serato.",
     "error.write_type_mismatch": "{action} está desactivado. No coincide con lo que Serato escribe para la misma edición. Campos que difieren: {fields}.",
     "writeType.crate_add": "Agregar una pista a un crate",
@@ -27939,7 +27966,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "files.stemsCrate": { one: "{count} entrada del crate Stems se actualiza en la misma escritura.", other: "{count} entradas del crate Stems se actualizan en la misma escritura." },
     "merge.stemsTrash": { one: "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.", other: "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van." },
     "merge.stemsCrate": { one: "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.", other: "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar." },
-    "gig.orphanedStems": { one: "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", other: "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación." }
+    "gig.orphanedStems": { one: "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", other: "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación." },
+    "error.rekordbox_collection_outside": "Elige un archivo .xml de colección de rekordbox dentro de tu carpeta de usuario."
   };
 
   // src/lib/i18n.ts
@@ -28424,6 +28452,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     memoryCues: spec("tooltip.memoryCues"),
     hotLoops: spec("tooltip.hotLoops"),
     rekordboxKey: spec("tooltip.rekordboxKey"),
+    rekordboxPrevious: spec("tooltip.rekordboxPrevious"),
     importM3u: spec("tooltip.importM3u"),
     jobsCancel: spec("tooltip.jobsCancel"),
     jobsDetails: spec("tooltip.jobsDetails"),

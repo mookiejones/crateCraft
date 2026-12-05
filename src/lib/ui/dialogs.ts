@@ -91,6 +91,8 @@ export {
 };
 
 let rekordboxXml = "";
+/** Token that records the confirmed download for the next re-export (#529). */
+let rekordboxRecordToken = "";
 /** Null omits `frozen`, which freezes every smart crate in the export. */
 let frozenChoice: ReadonlySet<number> | null = null;
 let smartRows: SmartCrateRow[] = [];
@@ -131,7 +133,9 @@ export function rekordboxExportUrl(report: boolean) {
   const hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0";
   const key = el("rekordbox-key").value;
   const frozen = frozenParam(frozenChoice);
-  const base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&key=${encodeURIComponent(key)}${frozen}`;
+  const previousPath = el("rekordbox-previous").value.trim();
+  const previous = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "";
+  const base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&key=${encodeURIComponent(key)}${frozen}${previous}`;
   return report ? `${base}&report=1` : base;
 }
 
@@ -272,6 +276,21 @@ function requestRekordboxReport(): void {
   });
 }
 
+/**
+ * Record a confirmed download so the next export can keep rekordbox edits (#529).
+ *
+ * A failure only means the next export has nothing to compare; the file
+ * already downloaded, so it is not reported as an error.
+ *
+ * @param token The preview's record token, or empty for an older server.
+ */
+function recordRekordboxExport(token: string): void {
+  if (!token) return;
+  postJSON("/api/rekordbox-record", { token }).catch(() => {
+    // The download already happened. The next export just has no base.
+  });
+}
+
 function fetchRekordboxReport(): void {
   const token = ++rekordboxReportToken;
   rekordboxXml = "";
@@ -286,6 +305,7 @@ function fetchRekordboxReport(): void {
         return;
       }
       rekordboxXml = body.xml;
+      rekordboxRecordToken = typeof body.record_token === "string" ? body.record_token : "";
       fillRekordboxReport(body.report || []);
       smartRows = readSmartCrates(body);
       paintRekordboxSmart();
@@ -1249,6 +1269,9 @@ export function wireDialogs(): void {
   el("rekordbox-hot-loops").addEventListener("change", saveExportBar);
   el("rekordbox-memory").addEventListener("change", saveExportBar);
   el("rekordbox-key").addEventListener("change", saveExportBar);
+  el("rekordbox-previous").addEventListener("change", () => {
+    if (el("rekordbox-dialog").open) requestRekordboxReport();
+  });
   loadPrivacy().catch((error: unknown) => {
     setNotice(failureOf(error).message || t("sharing.loadFailedOff"), "error");
   });
@@ -1278,6 +1301,8 @@ export function wireDialogs(): void {
     link.click();
     // Safari and Firefox need the object URL until the download has started.
     setTimeout(() => URL.revokeObjectURL(url), 1500);
+    recordRekordboxExport(rekordboxRecordToken);
+    rekordboxRecordToken = "";
     rekordboxXml = "";
     el("rekordbox-dialog").close();
   });

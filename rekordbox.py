@@ -38,10 +38,12 @@ from xml.etree import ElementTree
 
 import app_config
 import app_log
+import last_written
 import library
 import loss_codes
 import smart_rule_map
 import smart_rules
+import rekordbox_resync
 import stems
 import tags
 
@@ -518,6 +520,7 @@ def export_rekordbox(
     frozen: frozenset[int] | None = None,
     summary: list[dict[str, object]] | None = None,
     codes_out: list[str] | None = None,
+    previous: str | None = None,
 ) -> tuple[str, list[str]]:
     """Build a rekordbox.xml document for one Serato space.
 
@@ -544,6 +547,10 @@ def export_rekordbox(
         summary: When not None, filled with one dict per exported smart crate.
         codes_out: When not None, filled with shared loss codes for the
             situations this report already turns into sentences.
+        previous: Absolute path to a collection XML exported from
+            rekordbox. When set, and an earlier export is recorded, entries,
+            cues, and fields removed or changed in rekordbox since then are
+            kept as rekordbox has them (#529). The file is only read.
 
     Returns:
         The XML text, including the declaration and a trailing newline, and
@@ -556,6 +563,12 @@ def export_rekordbox(
         raise library.LibraryError("Key notation needs to be as stored, Camelot, or classical.")
     if space not in library.ALLOWED_SPACES:
         raise library.LibraryError("That space is not available here.")
+    theirs = None
+    if previous:
+        try:
+            theirs = rekordbox_resync.read_collection(previous)
+        except ValueError as exc:
+            raise library.LibraryError(str(exc)) from exc
     with closing(library.read_conn()) as conn:
         if crate_id is not None:
             chosen = library.container_in_space(conn, crate_id, space)
@@ -650,6 +663,9 @@ def export_rekordbox(
     )
     document.append(collection)
     document.append(playlists)
+    resync = rekordbox_resync.apply(
+        document, last_written.rekordbox_record() if theirs is not None else None, theirs
+    )
     body = ElementTree.tostring(document, encoding="unicode")
     xml_text = '<?xml version="1.0" encoding="UTF-8"?>\n' + body + "\n"
     report = _loss_report(
@@ -667,6 +683,7 @@ def export_rekordbox(
         smart_lines,
         streaming_names,
     )
+    report.extend(rekordbox_resync.report_lines(resync, theirs is not None))
     if codes_out is not None:
         codes_out.extend(
             loss_codes.export_codes(
@@ -835,6 +852,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Smart crate ids to freeze as static playlists, comma-separated, or none. "
         "Default freezes every smart crate.",
     )
+    parser.add_argument(
+        "--previous",
+        default=None,
+        help="Collection XML exported from rekordbox. Entries, cues, and fields removed or "
+        "changed there since the last export stay as rekordbox has them.",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
     crate_text = str(args.crate)
     if crate_text in {"", "all"}:
@@ -861,8 +884,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             hot_loops=bool(args.hot_loops),
             key_notation=str(args.key),
             frozen=frozen,
+            previous=None if args.previous is None else str(args.previous),
         )
         write_export(Path(str(args.output)), xml_text)
+        rekordbox_resync.remember(xml_text)
     except library.LibraryError as exc:
         print(exc.message, file=sys.stderr)
         return 1
