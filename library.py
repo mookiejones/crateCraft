@@ -4384,6 +4384,10 @@ def crate_action(payload: Mapping[str, object]) -> dict[str, object]:
         KeyError: If a required id is missing.
     """
     action = payload.get("action")
+    import equivalence
+
+    # Only write types that matched their Serato fixture run (#525).
+    equivalence.require(action)
     space = cast(str, payload.get("space") or LIBRARY_SPACE)
     target = _crate_target(payload)
     import snapshots

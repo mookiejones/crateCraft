@@ -24488,7 +24488,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.checklist_auto": "That step is filled in by a check.",
     "error.checklist_unknown": "That checklist step is not on this list.",
     "error.checklist_note": "That note is too long.",
-    "error.checklist_save": "That checklist change could not be saved."
+    "error.checklist_save": "That checklist change could not be saved.",
+    "error.write_type_no_fixture": "{action} is off. It has not been checked against what Serato writes for the same edit, because there is no Serato fixture for it yet.",
+    "error.write_type_mismatch": "{action} is off. It does not match what Serato writes for the same edit. Fields that differ: {fields}.",
+    "writeType.crate_add": "Adding a track to a crate",
+    "writeType.crate_rename": "Renaming a crate",
+    "writeType.crate_reorder": "Reordering tracks in a crate",
+    "writeType.crate_delete": "Deleting a crate"
   };
 
   // locales/es.json
@@ -27915,7 +27921,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.checklist_auto": "Ese paso lo rellena una comprobación.",
     "error.checklist_unknown": "Ese paso no está en esta lista.",
     "error.checklist_note": "Esa nota es demasiado larga.",
-    "error.checklist_save": "No se pudo guardar ese cambio de la lista."
+    "error.checklist_save": "No se pudo guardar ese cambio de la lista.",
+    "error.write_type_no_fixture": "{action} está desactivado. No se ha comprobado con lo que Serato escribe para la misma edición, porque todavía no hay un fixture de Serato.",
+    "error.write_type_mismatch": "{action} está desactivado. No coincide con lo que Serato escribe para la misma edición. Campos que difieren: {fields}.",
+    "writeType.crate_add": "Agregar una pista a un crate",
+    "writeType.crate_rename": "Renombrar un crate",
+    "writeType.crate_reorder": "Reordenar las pistas de un crate",
+    "writeType.crate_delete": "Eliminar un crate"
   };
 
   // src/lib/i18n.ts
@@ -27984,9 +27996,16 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   function codedText(text, code, params) {
     if (typeof code == "string") {
       let key = `error.${code}`;
-      if (hasKey(key)) return t(key, params ?? void 0);
+      if (hasKey(key)) return t(key, localParams(params));
     }
     return text;
+  }
+  function localParams(params) {
+    if (!params) return;
+    let writeType = params.write_type;
+    if (typeof writeType != "string") return params;
+    let key = `writeType.${writeType}`;
+    return hasKey(key) ? { ...params, action: t(key) } : params;
   }
   function serverMessage(body, fallback) {
     return typeof body?.code == "string" ? codedText(body.error || fallback, body.code, body.params) : body?.error || fallback;

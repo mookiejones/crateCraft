@@ -3421,5 +3421,11 @@
   "error.checklist_auto": "Ese paso lo rellena una comprobación.",
   "error.checklist_unknown": "Ese paso no está en esta lista.",
   "error.checklist_note": "Esa nota es demasiado larga.",
-  "error.checklist_save": "No se pudo guardar ese cambio de la lista."
+  "error.checklist_save": "No se pudo guardar ese cambio de la lista.",
+  "error.write_type_no_fixture": "{action} está desactivado. No se ha comprobado con lo que Serato escribe para la misma edición, porque todavía no hay un fixture de Serato.",
+  "error.write_type_mismatch": "{action} está desactivado. No coincide con lo que Serato escribe para la misma edición. Campos que difieren: {fields}.",
+  "writeType.crate_add": "Agregar una pista a un crate",
+  "writeType.crate_rename": "Renombrar un crate",
+  "writeType.crate_reorder": "Reordenar las pistas de un crate",
+  "writeType.crate_delete": "Eliminar un crate"
 }

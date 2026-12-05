@@ -58,3 +58,7 @@ The first save in a session also copies `master.sqlite`, `root.sqlite`, and each
 After a save, the app reads a copy of the database back. If the rows or file hashes do not match, it puts the pre-write copy back. That copy is kept in the app's data folder, not in Serato's library folder. Serato 5 uses that same rollback when Protect Library is off. After a restore writes the files, it checks their hashes. A mismatch puts the snapshot from before the restore back. **Backups** lists each edit and each restore. A change that could not be put back stays in that list and is not shown as finished. A snackbar that names a file (for example `master.sqlite`) and points at this list, or at the local log in Settings, is that same failure. The full path stays in the local log.
 
 On a Mac, external drives need **Files and Folders > Removable Volumes**. The steps are on [Install on a Mac](Install-macOS).
+
+## Edits checked against Serato
+
+Adding a track to a crate, renaming a crate, and deleting a crate are each checked against what Serato shows after the same edit before that kind of edit is turned on. An edit that has not been checked, or that does not match, stays off, and the message names it and the fields that differ. Reordering tracks in a crate is not offered yet for that reason. The checks so far come from published notes about the Serato format, not from a capture of Serato DJ itself.
