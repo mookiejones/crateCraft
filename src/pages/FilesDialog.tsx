@@ -15,6 +15,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import { useFiles } from "../containers/FilesContext";
+import { stemsLines } from "../lib/files/stems-view";
 import { t } from "../lib/i18n";
 import { setTooltip } from "../lib/ui/tooltip";
 import { tips, type TipSpec } from "../lib/ui/tooltip-strings";
@@ -118,6 +119,9 @@ export function FilesDialog() {
             ? <li key="more">{t("files.andMore", { count: Number(preview.more) })}</li>
             : null}
         </ul>
+        {stemsLines(preview?.stems, preview?.changes?.some((change) => change.effect === "trash") ?? false).map((line, index) => (
+          <p key={`stems-${index}`} className="dialog-note files-stems">{line}</p>
+        ))}
         <p id="files-warning" className="dialog-note">{preview?.warning || ""}</p>
         <p id="files-dialog-status" className="dialog-status" role="status" aria-live="polite">{status}</p>
       </DialogContent>

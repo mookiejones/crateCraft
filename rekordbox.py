@@ -42,6 +42,7 @@ import library
 import loss_codes
 import smart_rule_map
 import smart_rules
+import stems
 import tags
 
 
@@ -599,6 +600,7 @@ def export_rekordbox(
     deduped_names: list[str] = []
     trimmed_names: list[str] = []
     folder_cache: dict[str, dict[str, str]] = {}
+    stems_cache: dict[Path, list[str]] = {}
     for row in tracks:
         element = _track_element(
             row,
@@ -613,6 +615,7 @@ def export_rekordbox(
             grid_notes=grid_notes,
             deduped_names=deduped_names,
             trimmed_names=trimmed_names,
+            stems_cache=stems_cache,
         )
         if element is None:
             continue
@@ -1459,6 +1462,12 @@ def _loss_report(
     flips = stats.get("flips", 0)
     if flips:
         lines.append(f"{flips} flips were left out. Rekordbox has no flip markers.")
+    with_stems = stats.get("stems", 0)
+    if with_stems:
+        lines.append(
+            f"{with_stems} tracks have Serato stems. Stems are not carried to Rekordbox; "
+            "only the full track is exported."
+        )
     if stats.get("marks_written"):
         lines.append("Cue colors are written as red, green, and blue. Rekordbox may snap them to its palette.")
     long_names = stats.get("long_cue_names", 0)
@@ -2206,6 +2215,7 @@ def _track_element(
     unreadable_names: list[str],
     invalid_names: list[str],
     folder_cache: dict[str, dict[str, str]],
+    stems_cache: dict[Path, list[str]] | None = None,
     grid_notes: list[str] | None = None,
     deduped_names: list[str] | None = None,
     trimmed_names: list[str] | None = None,
@@ -2222,6 +2232,8 @@ def _track_element(
         unreadable_names: File names that were on disk but could not be opened.
         invalid_names: File names whose paths contain a null character.
         folder_cache: Directory listings shared by every track in this export.
+        stems_cache: Folder listings for the stems check. None lists each
+            folder again.
         grid_notes: Tempo markers moved or left out on this export. None
             discards those notes.
         deduped_names: Cues kept once because another cue was at the same
@@ -2293,6 +2305,12 @@ def _track_element(
         )
     elif not on_disk:
         _note(stats, "missing_file")
+    # Serato stems are not part of a rekordbox export; the loss report says
+    # so. A stored stems flag or a .serato-stems file beside the track counts.
+    stored_stems = row.get("stems")
+    has_stored = isinstance(stored_stems, (int, bool)) and bool(stored_stems)
+    if has_stored or (on_disk and stems.has_stems(Path(spelled), stems_cache)):
+        _note(stats, "stems")
     parsed, timing = _inspect_audio(spelled if on_disk else resolved, on_disk)
     if timing[0] == "unreadable":
         unreadable_names.append(_file_label(spelled))
