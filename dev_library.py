@@ -34,6 +34,7 @@ from __future__ import annotations
 import atexit
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 from pathlib import Path
@@ -54,6 +55,7 @@ REFUSED = (
 )
 
 _copy_dir: Path | None = None
+_placeholder_dir: Path | None = None
 _flag_seen = False
 
 
@@ -228,6 +230,36 @@ def copy_fixture(source: Path) -> Path:
     if wal.is_file() and not wal.is_symlink():
         shutil.copyfile(wal, Path(str(target) + "-wal"))
     return target
+
+
+def use_empty_fixture() -> Path | None:
+    """Give a build script an empty fixture before it imports app modules.
+
+    ``scripts/release_bundle.py`` and ``scripts/make_dev_library.py``
+    import ``server`` or ``tests.fixture`` for constants and helpers. They
+    never read a library, so an empty SQLite file stands in. This is not
+    an opt-in: the real library stays closed.
+
+    Returns:
+        The empty file, or None when a fixture is already set, the run
+        opted in, or the build is frozen.
+    """
+    global _placeholder_dir
+    if not guarded() or (app_env.get(FIXTURE, "") or "").strip():
+        return None
+    folder = Path(tempfile.mkdtemp(prefix="cratecraft-empty-fixture-"))
+    if _placeholder_dir is None:
+        atexit.register(lambda: shutil.rmtree(folder, ignore_errors=True))
+    _placeholder_dir = folder
+    path = folder / "master.sqlite"
+    conn = sqlite3.connect(path)
+    try:
+        conn.execute("PRAGMA user_version = 0")
+        conn.commit()
+    finally:
+        conn.close()
+    os.environ[app_env.name(FIXTURE)] = str(path)
+    return path
 
 
 def startup_master(live_master: Path) -> Path:

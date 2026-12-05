@@ -315,6 +315,45 @@ class RealFolderRefusedTests(DevLibraryCase):
         self.assertFalse(dev_library.is_real_library(self.root / "elsewhere.sqlite", self.live))
 
 
+class BuildScriptTests(DevLibraryCase):
+    def test_empty_fixture_is_set_only_when_none_is_configured(self) -> None:
+        """A build script gets an empty stand-in, never the real library.
+
+        Returns:
+            None. The test fails if a configured fixture is replaced, if the
+            opt-in is ignored, or if the stand-in is not an empty library.
+        """
+        with mock.patch.object(sys, "argv", ["release_bundle.py"]):
+            made = dev_library.use_empty_fixture()
+            assert made is not None
+            self.assertTrue(made.is_file())
+            self.assertEqual(os.environ["CRATECRAFT_FIXTURE_LIBRARY"], str(made))
+            self.assertIsNone(dev_library.use_empty_fixture())
+            os.environ.pop("CRATECRAFT_FIXTURE_LIBRARY")
+            os.environ["CRATECRAFT_ALLOW_REAL"] = "1"
+            self.assertIsNone(dev_library.use_empty_fixture())
+        self.assertNotIn("CRATECRAFT_FIXTURE_LIBRARY", os.environ)
+
+    def test_release_bundle_runs_in_ci_without_a_fixture_or_opt_in(self) -> None:
+        """``release_bundle.py check-tag`` works where CI runs it: no fixture, no opt-in.
+
+        Returns:
+            None. The test fails if the build tool stops on the fixture rule.
+        """
+        env = {key: value for key, value in os.environ.items() if key not in _ENV_NAMES}
+        env["RELEASE_TAG"] = "v0.0.0"
+        completed = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "release_bundle.py"), "check-tag"],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertNotIn("No fixture library", completed.stderr)
+
+
 class CiDoesNotOptInTests(unittest.TestCase):
     def test_workflows_and_agent_configs_never_set_the_opt_in(self) -> None:
         """CI workflows and cloud-agent configs do not name the opt-in.

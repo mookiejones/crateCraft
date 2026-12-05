@@ -59,6 +59,7 @@ def main(argv: list[str] | None = None) -> int:
         os.environ.pop("CRATECRAFT_ALLOW_REAL", None)
         os.environ.pop("SERATO_LIBRARY_ALLOW_REAL", None)
         os.environ["CRATECRAFT_FIXTURE_LIBRARY"] = str(_seed_placeholder(Path(tmp)))
+        # The suite's builder imports the app; the stand-in above is what it copies.
         if str(ROOT) not in sys.path:
             sys.path.insert(0, str(ROOT))
         import dev_library
