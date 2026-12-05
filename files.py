@@ -37,6 +37,7 @@ from urllib.parse import quote
 import app_env
 import library
 import music_roots
+import stems
 import telemetry
 from tags import copy_serato_geob, plan_serato_geob, read_serato_tags, read_text_tags
 
@@ -168,6 +169,8 @@ class Plan:
     skipped: list[str] = field(default_factory=list)
     code: str | None = None
     params: dict[str, str] | None = None
+    stems_files: list[str] = field(default_factory=list)
+    stems_crates: list[stems.CrateEdit] = field(default_factory=list)
 
 
 def list_directory(
@@ -601,6 +604,9 @@ def execute(payload: Mapping[str, object]) -> dict[str, object]:
 
     extra = [change.source for change in built.changes]
     extra.extend(removal.path for removal in built.removals if removal.path is not None)
+    # The Stems crate's preimage rides in the same session, so a rollback
+    # puts it back with the tracks and their stems files (#528).
+    extra.extend(edit.path for edit in built.stems_crates)
     holder: dict[str, dict[str, object]] = {}
 
     def undo_files() -> None:
@@ -626,6 +632,8 @@ def execute(payload: Mapping[str, object]) -> dict[str, object]:
         cue_status = built.cues
         try:
             cue_status = _perform_files(built, journal)
+            for edit in built.stems_crates:
+                stems.write_crate(edit)
             _commit_database(built, journal)
             journal["done"] = True
             _write_journal(journal)
@@ -1268,6 +1276,78 @@ def _index_assets() -> dict[Path, list[int]]:
 
 
 def _build(payload: Mapping[str, object]) -> Plan:
+    """Check one request and return the plan with its stems, or a refusal.
+
+    Args:
+        payload: JSON body.
+
+    Returns:
+        :func:`_build_plan`'s plan. A plan that can be saved also carries
+        each track's stems files and the Stems crate edits (#528).
+
+    Raises:
+        LibraryError: If the action or the types are not valid.
+    """
+    built = _build_plan(payload)
+    if not built.ok:
+        return built
+    try:
+        _add_stems(built)
+    except _Refuse as exc:
+        return _failed(built.action, exc.message)
+    return built
+
+
+def _add_stems(plan: Plan) -> None:
+    """Carry each track's stems files and Stems crate entry with the change.
+
+    A rename or move moves ``<track>.<version>.serato-stems`` beside the
+    new name, keeping the version. A folder move already carries them. A
+    delete sends them to the Trash with the track, after the same confirm.
+    The Stems crate's entry follows a rename or move and is dropped for a
+    delete. Relink and replace leave stems alone: relink does not move a
+    file, and replace swaps the audio the stems were cut from.
+
+    Args:
+        plan: A plan that can be saved. Changed in place.
+
+    Raises:
+        _Refuse: If a stems file's new name is already taken.
+    """
+    if plan.action in {"relink", "replace"}:
+        return
+    if plan.action == "delete":
+        extra: list[str] = []
+        for raw in list(plan.trash):
+            for sidecar in stems.sidecars(Path(raw)):
+                extra.append(str(sidecar))
+        plan.trash.extend(extra)
+        plan.stems_files = extra
+        plan.stems_crates = stems.plan_crate_edits(
+            (), [str(item.path) for item in plan.removals if item.path is not None]
+        )
+        return
+    moved: list[dict[str, str]] = []
+    taken = {str(Path(move["dst"])) for move in plan.moves}
+    if plan.action != "move_folder":
+        for move in plan.moves:
+            src, dst = Path(move["src"]), Path(move["dst"])
+            if move.get("kind") != "rename" or not src.is_file():
+                continue
+            for sidecar in stems.sidecars(src):
+                target = stems.renamed(sidecar, src, dst)
+                if str(target) in taken or (target.exists() and not _same_file(sidecar, target)):
+                    raise _Refuse("A stems file already has that name.")
+                taken.add(str(target))
+                moved.append({"src": str(sidecar), "dst": str(target), "kind": "rename"})
+    plan.moves.extend(moved)
+    plan.stems_files = [item["src"] for item in moved]
+    plan.stems_crates = stems.plan_crate_edits(
+        [(str(change.source), str(change.dest)) for change in plan.changes], ()
+    )
+
+
+def _build_plan(payload: Mapping[str, object]) -> Plan:
     """Check one request and return the plan, or a refusal.
 
     Args:
@@ -2094,6 +2174,12 @@ def _public(plan: Plan) -> dict[str, object]:
         "cues": plan.cues,
         "browse": plan.browse,
         "skipped": list(plan.skipped[:_CHANGE_CAP]),
+        "stems": {
+            "files": list(plan.stems_files[:_CHANGE_CAP]),
+            "file_count": len(plan.stems_files),
+            "crates": [str(edit.path) for edit in plan.stems_crates],
+            "crate_entries": sum(len(edit.renamed) + len(edit.removed) for edit in plan.stems_crates),
+        },
     }
     if plan.code:
         body["code"] = plan.code

@@ -3427,5 +3427,11 @@
   "writeType.crate_add": "Adding a track to a crate",
   "writeType.crate_rename": "Renaming a crate",
   "writeType.crate_reorder": "Reordering tracks in a crate",
-  "writeType.crate_delete": "Deleting a crate"
+  "writeType.crate_delete": "Deleting a crate",
+  "files.stemsMove": {"one": "{count} stems file moves with the track.", "other": "{count} stems files move with the track."},
+  "files.stemsTrash": {"one": "{count} stems file goes to the Trash with the track.", "other": "{count} stems files go to the Trash with the track."},
+  "files.stemsCrate": {"one": "{count} Stems crate entry is updated in the same write.", "other": "{count} Stems crate entries are updated in the same write."},
+  "merge.stemsTrash": {"one": "With Move to Trash, {count} stems file beside a removed copy goes too.", "other": "With Move to Trash, {count} stems files beside the removed copies go too."},
+  "merge.stemsCrate": {"one": "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.", "other": "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back."},
+  "gig.orphanedStems": {"one": "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", "other": "{count} stems files or Stems crate entries have no track: {names}. This does not change the score."}
 }

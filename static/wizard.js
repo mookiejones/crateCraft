@@ -24494,7 +24494,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "writeType.crate_add": "Adding a track to a crate",
     "writeType.crate_rename": "Renaming a crate",
     "writeType.crate_reorder": "Reordering tracks in a crate",
-    "writeType.crate_delete": "Deleting a crate"
+    "writeType.crate_delete": "Deleting a crate",
+    "files.stemsMove": { one: "{count} stems file moves with the track.", other: "{count} stems files move with the track." },
+    "files.stemsTrash": { one: "{count} stems file goes to the Trash with the track.", other: "{count} stems files go to the Trash with the track." },
+    "files.stemsCrate": { one: "{count} Stems crate entry is updated in the same write.", other: "{count} Stems crate entries are updated in the same write." },
+    "merge.stemsTrash": { one: "With Move to Trash, {count} stems file beside a removed copy goes too.", other: "With Move to Trash, {count} stems files beside the removed copies go too." },
+    "merge.stemsCrate": { one: "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.", other: "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back." },
+    "gig.orphanedStems": { one: "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", other: "{count} stems files or Stems crate entries have no track: {names}. This does not change the score." }
   };
 
   // locales/es.json
@@ -27927,7 +27933,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "writeType.crate_add": "Agregar una pista a un crate",
     "writeType.crate_rename": "Renombrar un crate",
     "writeType.crate_reorder": "Reordenar las pistas de un crate",
-    "writeType.crate_delete": "Eliminar un crate"
+    "writeType.crate_delete": "Eliminar un crate",
+    "files.stemsMove": { one: "{count} archivo de stems se mueve con la pista.", other: "{count} archivos de stems se mueven con la pista." },
+    "files.stemsTrash": { one: "{count} archivo de stems va a la Papelera con la pista.", other: "{count} archivos de stems van a la Papelera con la pista." },
+    "files.stemsCrate": { one: "{count} entrada del crate Stems se actualiza en la misma escritura.", other: "{count} entradas del crate Stems se actualizan en la misma escritura." },
+    "merge.stemsTrash": { one: "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.", other: "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van." },
+    "merge.stemsCrate": { one: "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.", other: "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar." },
+    "gig.orphanedStems": { one: "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", other: "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación." }
   };
 
   // src/lib/i18n.ts
