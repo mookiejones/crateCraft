@@ -843,6 +843,7 @@
   "gig.updateReason.osUnknown": "The system version could not be read.",
   "gig.updateReason.noOsRule": "This check has no cleared list for {os}.",
   "gig.updateReason.fetchFailed": "The version list could not be read. Nothing was updated.",
+  "gig.updateReason.seratoNewerUnprobed": "Serato {version} is out. crateCraft has not checked a {version} library yet. If you update, crateCraft stays read-only until it does.",
   "gig.updateDownloads": "Serato downloads",
   "gig.updateSupport": "macOS 27 hardware note",
   "gig.updateLexicon": "Lexicon DJ software updates",
