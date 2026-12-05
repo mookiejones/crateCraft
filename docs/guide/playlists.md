@@ -72,7 +72,7 @@ Rekordbox can then export a USB for CDJs. Device Library Plus and OneLibrary dri
 
 ### Export again without undoing rekordbox edits
 
-Each confirmed download is remembered next to the app settings. Before the next export, in rekordbox choose **File > Export Collection in xml format**, then paste that file's full path into **rekordbox collection since the last export**. The dialog then compares three ways, with the last export as the base:
+Each confirmed download is remembered next to the app settings. Before the next export, in rekordbox choose **File > Export Collection in xml format**, save it somewhere in your user folder, then paste that file's full path into **rekordbox collection since the last export**. A file outside your user folder, or one that is not `.xml`, is refused. The dialog then compares three ways, with the last export as the base:
 
 - A playlist entry, cue, or tag you removed in rekordbox since the last export stays out.
 - A cue or tag you changed only in rekordbox keeps the rekordbox value.

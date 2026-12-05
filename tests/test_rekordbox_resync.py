@@ -263,12 +263,31 @@ class StoreTests(unittest.TestCase):
             other = Path(tmp) / "other.xml"
             other.write_text("<NOT/>", encoding="utf-8")
             with self.assertRaises(ValueError):
-                rekordbox_resync.read_collection(str(other))
+                rekordbox_resync.read_collection(str(other), home=tmp)
             with self.assertRaises(ValueError):
-                rekordbox_resync.read_collection(os.path.join(tmp, "missing.xml"))
+                rekordbox_resync.read_collection(os.path.join(tmp, "missing.xml"), home=tmp)
             good = Path(tmp) / "good.xml"
             good.write_bytes(ElementTree.tostring(LAST))
-            self.assertEqual(rekordbox_resync.read_collection(str(good)).tag, "DJ_PLAYLISTS")
+            self.assertEqual(rekordbox_resync.read_collection(str(good), home=tmp).tag, "DJ_PLAYLISTS")
+            # Outside the home folder, or not .xml, is refused before any read.
+            with tempfile.TemporaryDirectory() as elsewhere:
+                with self.assertRaisesRegex(ValueError, "user folder"):
+                    rekordbox_resync.read_collection(str(good), home=elsewhere)
+            text = Path(tmp) / "good.txt"
+            text.write_bytes(ElementTree.tostring(LAST))
+            with self.assertRaisesRegex(ValueError, "user folder"):
+                rekordbox_resync.read_collection(str(text), home=tmp)
+            # A link inside home that points outside it is refused.
+            with tempfile.TemporaryDirectory() as outside:
+                target = Path(outside) / "c.xml"
+                target.write_bytes(ElementTree.tostring(LAST))
+                link = Path(tmp) / "link.xml"
+                try:
+                    link.symlink_to(target)
+                except (OSError, NotImplementedError):
+                    return
+                with self.assertRaisesRegex(ValueError, "user folder"):
+                    rekordbox_resync.read_collection(str(link), home=tmp)
 
 
 class MembershipRuleTests(unittest.TestCase):

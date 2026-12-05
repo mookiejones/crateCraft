@@ -63,6 +63,7 @@ ERROR_CODES: dict[str, str] = {
     "That export preview is no longer open. Export again.": "rekordbox_record_expired",
     "Name the rekordbox collection with a full path.": "rekordbox_collection_relative",
     "That rekordbox collection file was not found.": "rekordbox_collection_missing",
+    "Choose a rekordbox collection .xml file in your user folder.": "rekordbox_collection_outside",
     "That file is not rekordbox XML.": "rekordbox_collection_not_xml",
     "That step is filled in by a check.": "checklist_auto",
     "That checklist step is not on this list.": "checklist_unknown",

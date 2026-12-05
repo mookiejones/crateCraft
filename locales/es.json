@@ -3424,7 +3424,7 @@
   "error.checklist_save": "No se pudo guardar ese cambio de la lista.",
   "rekordbox.previous": "Colección de rekordbox desde la última exportación (opcional)",
   "rekordbox.previousPlaceholder": "Ruta completa al XML de la colección",
-  "tooltip.rekordboxPrevious": "En rekordbox, elige Archivo > Exportar colección en formato xml y pega la ruta completa de ese archivo. Las entradas de listas, cues y etiquetas que quitaste o cambiaste en rekordbox desde la última exportación de crateCraft se quedan como las tiene rekordbox. Los cambios en ambos lados se listan, no se combinan. El archivo solo se lee.",
+  "tooltip.rekordboxPrevious": "En rekordbox, elige Archivo > Exportar colección en formato xml guárdalo en tu carpeta de usuario y pega la ruta completa de ese archivo. Las entradas de listas, cues y etiquetas que quitaste o cambiaste en rekordbox desde la última exportación de crateCraft se quedan como las tiene rekordbox. Los cambios en ambos lados se listan, no se combinan. El archivo solo se lee.",
   "folderSync.keptOut": {"one": "{count} pista que quitaste de este crate en Serato sigue fuera.", "other": "{count} pistas que quitaste de este crate en Serato siguen fuera."},
   "folderSync.leftAlone": {"one": "{count} pista que agregaste en Serato se queda.", "other": "{count} pistas que agregaste en Serato se quedan."},
   "tags.heldTheirs": {"one": "{count} pista que cambiaste en Serato después de que crateCraft la escribió se queda como la dejaste.", "other": "{count} pistas que cambiaste en Serato después de que crateCraft las escribió se quedan como las dejaste."},
@@ -3440,5 +3440,6 @@
   "files.stemsCrate": {"one": "{count} entrada del crate Stems se actualiza en la misma escritura.", "other": "{count} entradas del crate Stems se actualizan en la misma escritura."},
   "merge.stemsTrash": {"one": "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.", "other": "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van."},
   "merge.stemsCrate": {"one": "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.", "other": "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar."},
-  "gig.orphanedStems": {"one": "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", "other": "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación."}
+  "gig.orphanedStems": {"one": "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", "other": "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación."},
+  "error.rekordbox_collection_outside": "Elige un archivo .xml de colección de rekordbox dentro de tu carpeta de usuario."
 }

@@ -20,6 +20,7 @@ collection XML is only read.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree
@@ -188,22 +189,30 @@ def remember(xml_text: str) -> None:
     last_written.remember_rekordbox(record(ElementTree.fromstring(xml_text.encode("utf-8"))))
 
 
-def read_collection(path: str) -> ElementTree.Element:
+def read_collection(path: str, home: str | None = None) -> ElementTree.Element:
     """Read a collection XML exported from rekordbox, read-only.
+
+    The file must be an ``.xml`` file inside the user's home folder, after
+    links are resolved. That keeps a request from reading any other file.
 
     Args:
         path: Absolute path to the XML file.
+        home: Folder the file must sit in. None uses the user's home.
 
     Returns:
         The ``DJ_PLAYLISTS`` element.
 
     Raises:
-        ValueError: If the path is relative, missing, too large, or not
-            rekordbox XML.
+        ValueError: If the path is relative, outside the home folder, not
+            ``.xml``, missing, too large, or not rekordbox XML.
     """
-    source = Path(path).expanduser()
-    if not source.is_absolute():
+    if not os.path.isabs(os.path.expanduser(path)):
         raise ValueError("Name the rekordbox collection with a full path.")
+    base = os.path.realpath(home if home is not None else os.path.expanduser("~"))
+    real = os.path.realpath(os.path.expanduser(path))
+    if not real.startswith(base + os.sep) or not real.lower().endswith(".xml"):
+        raise ValueError("Choose a rekordbox collection .xml file in your user folder.")
+    source = Path(real)
     try:
         size = source.stat().st_size
     except OSError as exc:
