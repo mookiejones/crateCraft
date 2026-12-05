@@ -1,0 +1,57 @@
+{
+  "write_type": "crate_rename",
+  "source": "spec-derived, unverified",
+  "serato": "4",
+  "citations": [
+    "https://github.com/Holzhaus/mixxx/wiki/Serato-Database-Format (a crate lists its tracks in order as otrk/ptrk; a new track is appended; the crate name is the file name; nested crates join parent and child with %%)",
+    "tests/fixtures/serato4/_Serato_/Subcrates (House.crate and House%%Café.crate: a renamed or deleted parent carries its children)"
+  ],
+  "before": {
+    "tracks": [
+      "a.mp3",
+      "b.mp3",
+      "c.mp3"
+    ],
+    "crates": {
+      "House": [
+        "a.mp3",
+        "b.mp3"
+      ],
+      "House/Deep": [
+        "b.mp3"
+      ],
+      "Techno": [
+        "c.mp3"
+      ]
+    }
+  },
+  "edit": {
+    "action": "rename",
+    "crate": "House",
+    "name": "Disco"
+  },
+  "after": {
+    "crates": {
+      "Disco": {
+        "type": 1,
+        "members": [
+          "a.mp3",
+          "b.mp3"
+        ]
+      },
+      "Disco/Deep": {
+        "type": 1,
+        "members": [
+          "b.mp3"
+        ]
+      },
+      "Techno": {
+        "type": 1,
+        "members": [
+          "c.mp3"
+        ]
+      }
+    }
+  },
+  "note": "Serato keeps the members in order and the subcrate moves with its parent."
+}

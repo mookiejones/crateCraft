@@ -15557,6 +15557,12 @@ Error generating stack: ` + x.message + `
         "error.checklist_unknown": "That checklist step is not on this list.",
         "error.checklist_note": "That note is too long.",
         "error.checklist_save": "That checklist change could not be saved.",
+        "error.write_type_no_fixture": "{action} is off. It has not been checked against what Serato writes for the same edit, because there is no Serato fixture for it yet.",
+        "error.write_type_mismatch": "{action} is off. It does not match what Serato writes for the same edit. Fields that differ: {fields}.",
+        "writeType.crate_add": "Adding a track to a crate",
+        "writeType.crate_rename": "Renaming a crate",
+        "writeType.crate_reorder": "Reordering tracks in a crate",
+        "writeType.crate_delete": "Deleting a crate",
         "files.stemsMove": { one: "{count} stems file moves with the track.", other: "{count} stems files move with the track." },
         "files.stemsTrash": { one: "{count} stems file goes to the Trash with the track.", other: "{count} stems files go to the Trash with the track." },
         "files.stemsCrate": { one: "{count} Stems crate entry is updated in the same write.", other: "{count} Stems crate entries are updated in the same write." },
@@ -18994,6 +19000,12 @@ Error generating stack: ` + x.message + `
         "error.checklist_unknown": "Ese paso no está en esta lista.",
         "error.checklist_note": "Esa nota es demasiado larga.",
         "error.checklist_save": "No se pudo guardar ese cambio de la lista.",
+        "error.write_type_no_fixture": "{action} está desactivado. No se ha comprobado con lo que Serato escribe para la misma edición, porque todavía no hay un fixture de Serato.",
+        "error.write_type_mismatch": "{action} está desactivado. No coincide con lo que Serato escribe para la misma edición. Campos que difieren: {fields}.",
+        "writeType.crate_add": "Agregar una pista a un crate",
+        "writeType.crate_rename": "Renombrar un crate",
+        "writeType.crate_reorder": "Reordenar las pistas de un crate",
+        "writeType.crate_delete": "Eliminar un crate",
         "files.stemsMove": { one: "{count} archivo de stems se mueve con la pista.", other: "{count} archivos de stems se mueven con la pista." },
         "files.stemsTrash": { one: "{count} archivo de stems va a la Papelera con la pista.", other: "{count} archivos de stems van a la Papelera con la pista." },
         "files.stemsCrate": { one: "{count} entrada del crate Stems se actualiza en la misma escritura.", other: "{count} entradas del crate Stems se actualizan en la misma escritura." },
@@ -19080,9 +19092,16 @@ Error generating stack: ` + x.message + `
   function codedText(text2, code, params) {
     if (typeof code == "string") {
       let key = `error.${code}`;
-      if (hasKey(key)) return t(key, params ?? void 0);
+      if (hasKey(key)) return t(key, localParams(params));
     }
     return text2;
+  }
+  function localParams(params) {
+    if (!params) return;
+    let writeType = params.write_type;
+    if (typeof writeType != "string") return params;
+    let key = `writeType.${writeType}`;
+    return hasKey(key) ? { ...params, action: t(key) } : params;
   }
   function serverMessage(body2, fallback) {
     return typeof body2?.code == "string" ? codedText(body2.error || fallback, body2.code, body2.params) : body2?.error || fallback;

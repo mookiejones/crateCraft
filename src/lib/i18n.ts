@@ -276,9 +276,27 @@ export function messageParams(value: unknown): Params | undefined {
 export function codedText(text: string, code?: string | null, params?: Params | null): string {
   if (typeof code === "string") {
     const key = `error.${code}`;
-    if (hasKey(key)) return t(key, params ?? undefined);
+    if (hasKey(key)) return t(key, localParams(params));
   }
   return text;
+}
+
+/**
+ * Translate a write-type name the server sends in English (#525).
+ *
+ * The equivalence gate names the refused write type in `action` and sends
+ * its id in `write_type`. When `writeType.<id>` is in the catalog, that
+ * name replaces the English one.
+ *
+ * @param params Params from the server, if any.
+ * @returns The params to fill, or undefined.
+ */
+function localParams(params?: Params | null): Params | undefined {
+  if (!params) return undefined;
+  const writeType = params["write_type"];
+  if (typeof writeType !== "string") return params;
+  const key = `writeType.${writeType}`;
+  return hasKey(key) ? { ...params, action: t(key as MessageKey) } : params;
 }
 
 /**

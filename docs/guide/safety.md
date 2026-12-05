@@ -99,3 +99,8 @@ Use `master.sqlite` and `root.sqlite` from the same backup folder. The two files
 ## Before you merge or delete files
 
 Read the review in the dialog. **Cancel** writes nothing. The Trash options are off until you turn them on. A duplicate merge moves files to the crateCraft trash on Backups for 7 days. Restore them from **Removed items**. They are not deleted forever until that window ends, and a file another DJ app still uses is not removed. Organize files still uses the Trash on a Mac, or the Recycle Bin on Windows.
+
+## Edits checked against Serato
+
+Adding a track to a crate, renaming a crate, and deleting a crate are each checked against what Serato shows after the same edit, before that kind of edit is turned on. An edit that has not been checked, or that does not match, stays off, and the message names it and the fields that differ. Reordering tracks in a crate is not offered yet for that reason. The checks so far come from published notes about the Serato format, not from a capture of Serato DJ itself.
+
