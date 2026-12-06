@@ -33,6 +33,8 @@ The space menu shows **Library**, **Video**, **Apple Music**, and **Prepare**.
 
 **Help** and **Settings** sit on the right of the top bar, even before a track loads. Settings lists the keys under **Keyboard shortcuts**. Defaults match Serato DJ Pro. **Change** remaps a live key. **?** opens that list. Ctrl+K or Command+K finds a view, crate, track, or file. Hover a control, or tab to it, to read what it does. If it has a shortcut, the note shows that key.
 
+**Health** Overview lists tracks that are **Not in a crate** and audio files that were never imported. **Fill review crates** writes **Not in a crate** and **Not in the library** under `_crateCraft generated` only after you confirm. **Not in the library** is an empty crate. The audio is not imported. **Reveal** opens the file. Quit Serato before the fill.
+
 ## Cue points and Backups
 
 Cue points live in the audio file. A normal save does not rewrite them.

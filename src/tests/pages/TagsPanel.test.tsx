@@ -93,6 +93,15 @@ function fakeHealth(overrides: Partial<HealthContextValue> = {}): HealthContextV
     applyTitles: async () => {},
     applyMappings: async () => {},
     navigate: () => {},
+    reviewScan: null,
+    reviewBusy: false,
+    reviewStatus: "",
+    reviewSnapshotId: null,
+    loadReview: async () => {},
+    revealReviewTrack: async () => {},
+    revealReviewFile: async () => {},
+    fillReview: async () => {},
+    undoReview: async () => {},
     ...overrides,
   };
 }

@@ -64,6 +64,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("quality_line.py", "Writes quality-dismissals.json beside settings."),
     ("rekordbox.py", "Writes the rekordbox XML export."),
     ("related.py", "Creates the folder for related.sqlite beside settings."),
+    ("review_crates.py", "Writes review-undo.json beside settings."),
     ("safe_write.py", "Stores the preimage and the journal, and puts a failed write back."),
     ("serato_schema.py", "Copies a database so a probe can read it without opening the original."),
     ("serato_web/completeness.py", "Writes the COMPLETE marker and copies a database for the integrity check."),
