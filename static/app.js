@@ -14149,6 +14149,8 @@ Error generating stack: ` + x.message + `
         "snapshots.pruned": "Backup pruned.",
         "snapshots.outsideChange": "Something outside this app changed the Serato folder. A snapshot was saved after that change. Undo puts back the previous snapshot.",
         "snapshots.outsideChangeLexicon": "Lexicon changed the Serato folder. A snapshot was saved after that change. Undo puts back the previous snapshot.",
+        "snapshots.spotifyAnalyzed": { one: "Serato analyzed {count} Spotify track", other: "Serato analyzed {count} Spotify tracks" },
+        "snapshots.includeSpotifyAnalysis": "Include Spotify analysis",
         "snapshots.reading": "Reading backups",
         "snapshots.readingPlan": "Reading what would change",
         "snapshots.restore": "Restore",
@@ -14695,6 +14697,7 @@ Error generating stack: ` + x.message + `
         "tooltip.snapshotsRetry": "Try reading the snapshots again.",
         "tooltip.snapshotsTake": "Save a backup of the library.",
         "tooltip.snapshotsUndo": "Review undoing the last outside change.",
+        "tooltip.includeSpotifyAnalysis": "Show BPM, key, beatgrid, and waveform changes on Spotify tracks in this restore plan. Cues and crate changes stay listed either way. Nothing is restored until you confirm.",
         "tooltip.sortAdded": "Sort crates by the date they were added.",
         "tooltip.sortArtist": "Sort tracks by artist.",
         "tooltip.sortBpm": "Sort tracks by tempo.",
@@ -17631,6 +17634,8 @@ Error generating stack: ` + x.message + `
         "snapshots.pruned": "Copia podada.",
         "snapshots.outsideChange": "Algo ajeno a esta app cambió la carpeta de Serato. Se guardó una instantánea después de ese cambio. Deshacer restaura la instantánea anterior.",
         "snapshots.outsideChangeLexicon": "Lexicon cambió la carpeta de Serato. Se guardó una instantánea después de ese cambio. Deshacer restaura la instantánea anterior.",
+        "snapshots.spotifyAnalyzed": { one: "Serato analizó {count} tema de Spotify", other: "Serato analizó {count} temas de Spotify" },
+        "snapshots.includeSpotifyAnalysis": "Incluir el análisis de Spotify",
         "snapshots.reading": "Leyendo copias",
         "snapshots.readingPlan": "Leyendo qué cambiaría",
         "snapshots.restore": "Restaurar",
@@ -18177,6 +18182,7 @@ Error generating stack: ` + x.message + `
         "tooltip.snapshotsRetry": "Intenta leer las instantáneas otra vez.",
         "tooltip.snapshotsTake": "Guarda una copia de la biblioteca.",
         "tooltip.snapshotsUndo": "Revisa cómo deshacer el último cambio externo.",
+        "tooltip.includeSpotifyAnalysis": "Muestra en este plan los cambios de BPM, tonalidad, rejilla y forma de onda de las pistas de Spotify. Las cues y los cambios de cajas siguen en la lista. No se restaura nada hasta que confirmes.",
         "tooltip.sortAdded": "Ordena las cajas por la fecha en que se añadieron.",
         "tooltip.sortArtist": "Ordena las pistas por artista.",
         "tooltip.sortBpm": "Ordena las pistas por tempo.",
@@ -20205,6 +20211,7 @@ Error generating stack: ` + x.message + `
         historyRescueRestore: spec("tooltip.historyRescueRestore"),
         backupDrives: spec("tooltip.backupDrives"),
         snapshotsUndo: spec("tooltip.snapshotsUndo"),
+        includeSpotifyAnalysis: spec("tooltip.includeSpotifyAnalysis"),
         sessionFlushContinue: spec("tooltip.sessionFlushContinue"),
         sessionFlushWait: spec("tooltip.sessionFlushWait"),
         consentDecline: spec("tooltip.consentDecline"),
@@ -97367,6 +97374,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // src/lib/snapshots/restore-view.ts
+  function outsideChangeText(undo) {
+    return undo?.kind === "spotify-analysis" && typeof undo.spotify_count == "number" && undo.spotify_count > 0 ? t("snapshots.spotifyAnalyzed", { count: undo.spotify_count }) : undo?.source === "Lexicon" ? t("snapshots.outsideChangeLexicon") : t("snapshots.outsideChange");
+  }
   function snapshotWhenText(item) {
     return item.created || t("snapshots.unknownTime");
   }
@@ -97571,7 +97581,32 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedCrates"), rows: plan.deleted?.crates }),
               /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedTracks"), rows: plan.deleted?.tracks }),
               /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedCues"), rows: plan.deleted?.cues }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids })
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids }),
+              (plan.analysis ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { children: row.path }, `${row.id ?? ""}-${row.path ?? ""}`)),
+              (plan.spotify_analysis_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                FormControlLabel_default,
+                {
+                  control: /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                    Checkbox_default,
+                    {
+                      checked: snapshots.includeSpotifyAnalysis,
+                      onChange: (event) => {
+                        snapshots.setIncludeSpotifyAnalysis(event.target.checked).catch((error2) => {
+                          snapshots.setSnapshotDialogStatus(failureOf(error2).message);
+                        });
+                      },
+                      slotProps: {
+                        input: {
+                          id: "include-spotify-analysis",
+                          "aria-label": t("snapshots.includeSpotifyAnalysis"),
+                          ref: tooltipRef2(tips.includeSpotifyAnalysis)
+                        }
+                      }
+                    }
+                  ),
+                  label: t("snapshots.includeSpotifyAnalysis")
+                }
+              ) : null
             ] }) : null }),
             /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-block", className: "dialog-note", role: "status", children: blockText }),
             /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-status", className: "dialog-status", role: "status", "aria-live": "polite", children: snapshots.planStatus }),
@@ -97620,8 +97655,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     "src/pages/RestoreDialog.tsx"() {
       "use strict";
       init_Button2();
+      init_Checkbox2();
       init_CircularProgress2();
       init_Dialog2();
+      init_FormControlLabel2();
       init_DialogActions2();
       init_DialogContent2();
       init_DialogContentText2();
@@ -99468,7 +99505,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { id: "snapshots-drives-note", className: "notice", role: "status", children: driveNote(snapshots.backingDrives, snapshots.driveNoteError, snapshots.driveBackup) }),
       /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { id: "snapshots-block", className: "notice", role: "status", hidden: !writeBlock, children: writeBlock }),
       /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)("div", { id: "snapshots-undo", className: "snapshot-undo", hidden: !undoId, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { id: "snapshots-undo-text", children: snapshots.snapshotUndo?.source === "Lexicon" ? t("snapshots.outsideChangeLexicon") : t("snapshots.outsideChange") }),
+        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { id: "snapshots-undo-text", children: outsideChangeText(snapshots.snapshotUndo) }),
         /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
           Button_default,
           {
@@ -99758,6 +99795,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       snapshotPlanId: state.snapshotPlanId,
       plan: lastPlan,
       planOpen,
+      includeSpotifyAnalysis,
       planStatus,
       taking,
       backingDrives,
@@ -99822,7 +99860,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     paint();
   }
   async function openSnapshotPlan(snapshotId4) {
-    state.snapshotPlanId = snapshotId4, lastPlan = null, planOpen = !0, planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", { action: "plan", id: snapshotId4 }), paint();
+    state.snapshotPlanId = snapshotId4, lastPlan = null, planOpen = !0, includeSpotifyAnalysis = !1, planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", {
+      action: "plan",
+      id: snapshotId4,
+      include_analysis: !1
+    }), paint();
+  }
+  async function setIncludeSpotifyAnalysis(include) {
+    if (includeSpotifyAnalysis = include, paint(), !planOpen || !state.snapshotPlanId) return;
+    lastPlan = await postJSON("/api/snapshots", {
+      action: "plan",
+      id: state.snapshotPlanId,
+      include_analysis: include
+    }), paint();
   }
   function repaintSnapshotPlan() {
     planOpen && paint();
@@ -99842,7 +99892,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     planStatus = message, paint();
   }
   function closePlan() {
-    planOpen = !1, paint();
+    planOpen = !1, includeSpotifyAnalysis = !1, paint();
   }
   async function takeSnapshot() {
     if (!(state.seratoRunning && await confirmFreshCrates() === "cancel")) {
@@ -99973,7 +100023,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirming = !1, paint();
     }
   }
-  var import_react73, reloadLibrary, hosts, listeners21, lastPlan, planOpen, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, compareAnchor, init_restore = __esm({
+  var import_react73, reloadLibrary, hosts, listeners21, lastPlan, planOpen, includeSpotifyAnalysis, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, compareAnchor, init_restore = __esm({
     "src/lib/snapshots/restore.ts"() {
       "use strict";
       import_react73 = __toESM(require_react(), 1);
@@ -99992,7 +100042,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_session_flush();
       reloadLibrary = async () => {
       };
-      hosts = /* @__PURE__ */ new WeakMap(), listeners21 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "", compareAnchor = "";
+      hosts = /* @__PURE__ */ new WeakMap(), listeners21 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, includeSpotifyAnalysis = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "", compareAnchor = "";
     }
   });
 
@@ -100265,6 +100315,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       purgeTrash,
       backupDriveCrates,
       openSnapshotPlan,
+      setIncludeSpotifyAnalysis,
       confirmSnapshotRestore,
       closePlan,
       failSnapshots,

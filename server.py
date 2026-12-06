@@ -3798,7 +3798,8 @@ class Handler(BaseHTTPRequestHandler):
         store = snapshots.current_store()
         snapshot_id = query_text(query, "id", "") or ""
         if snapshot_id:
-            self.send_json(store.plan(snapshot_id))
+            include = query_text(query, "include_analysis", "") in {"1", "true", "True"}
+            self.send_json(store.plan(snapshot_id, include_analysis=include))
             return
         pending = store.pending_undo()
         notice = snapshots.write_block_notice()
@@ -3877,7 +3878,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"ok": True, "snapshot": info, "session_flush": flush})
             return
         if action == "plan":
-            self.send_json(store.plan(str(payload.get("id") or "")))
+            flag = payload.get("include_analysis")
+            self.send_json(store.plan(
+                str(payload.get("id") or ""),
+                include_analysis=flag is True or flag == 1,
+            ))
             return
         if action == "undo":
             if payload.get("confirm") is not True:

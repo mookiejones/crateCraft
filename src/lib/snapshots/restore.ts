@@ -33,6 +33,7 @@ const hosts = new WeakMap<HTMLElement, IslandRoot>();
 const listeners = new Set<() => void>();
 let lastPlan: RestorePlan | null = null;
 let planOpen = false;
+let includeSpotifyAnalysis = false;
 let planStatus = "";
 let taking = false;
 let backingDrives = false;
@@ -105,6 +106,7 @@ export function getSnapshotsState(): SnapshotsSnapshot {
     snapshotPlanId: state.snapshotPlanId,
     plan: lastPlan,
     planOpen,
+    includeSpotifyAnalysis,
     planStatus,
     taking,
     backingDrives,
@@ -294,9 +296,35 @@ export async function openSnapshotPlan(snapshotId: string) {
   state.snapshotPlanId = snapshotId;
   lastPlan = null;
   planOpen = true;
+  includeSpotifyAnalysis = false;
   planStatus = "";
   paint();
-  const plan = await postJSON<RestorePlan>("/api/snapshots", { action: "plan", id: snapshotId });
+  const plan = await postJSON<RestorePlan>("/api/snapshots", {
+    action: "plan",
+    id: snapshotId,
+    include_analysis: false,
+  });
+  lastPlan = plan;
+  paint();
+}
+
+/**
+ * Show or hide analysis-only Spotify rows in the open restore plan.
+ *
+ * Posts the same dry run with include_analysis. Nothing is restored.
+ *
+ * @param include True asks the server to keep those rows in the shown diff.
+ * @returns {Promise<void>}
+ */
+export async function setIncludeSpotifyAnalysis(include: boolean): Promise<void> {
+  includeSpotifyAnalysis = include;
+  paint();
+  if (!planOpen || !state.snapshotPlanId) return;
+  const plan = await postJSON<RestorePlan>("/api/snapshots", {
+    action: "plan",
+    id: state.snapshotPlanId,
+    include_analysis: include,
+  });
   lastPlan = plan;
   paint();
 }
@@ -357,6 +385,7 @@ export function setSnapshotDialogStatus(message: string) {
  */
 export function closePlan(): void {
   planOpen = false;
+  includeSpotifyAnalysis = false;
   paint();
 }
 
