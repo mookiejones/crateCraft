@@ -25,12 +25,46 @@ WIKI = ROOT / "docs" / "wiki" / "Backups-and-Restore.md"
 GUIDE = ROOT / "docs" / "guide" / "safety.md"
 
 
+def _open_handles(path: Path) -> list[str]:
+    """Return this process's descriptors that still name a database file.
+
+    Args:
+        path: Database file.
+
+    Returns:
+        Descriptor targets from ``/proc`` or ``/dev/fd``. An empty list
+        when neither directory exists.
+    """
+    needle = os.path.normpath(path)
+    found: list[str] = []
+    seen: set[str] = set()
+    for proc in (Path("/proc") / str(os.getpid()) / "fd", Path("/dev/fd")):
+        if not proc.is_dir():
+            continue
+        for entry in proc.iterdir():
+            try:
+                target = os.readlink(entry)
+            except OSError:
+                continue
+            base = os.path.normpath(target.removesuffix(" (deleted)"))
+            if base != needle and not base.startswith(needle + "-"):
+                continue
+            if target in seen:
+                continue
+            seen.add(target)
+            found.append(target)
+    return found
+
+
 def _write(db: Path, sql: str, params: tuple[object, ...] = ()) -> None:
     """Run one statement and checkpoint so the snapshot copy sees it."""
-    with sqlite3.connect(db) as conn:
+    conn = sqlite3.connect(db)
+    try:
         conn.execute(sql, params)
         conn.commit()
         conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    finally:
+        conn.close()
 
 
 def _insert(db: Path, asset_id: int, **fields: object) -> None:
@@ -58,8 +92,11 @@ def _insert(db: Path, asset_id: int, **fields: object) -> None:
 
 def _bpm(db: Path, asset_id: int) -> float | None:
     """Return one stored BPM."""
-    with sqlite3.connect(db) as conn:
+    conn = sqlite3.connect(db)
+    try:
         row = conn.execute("SELECT bpm FROM asset WHERE id = ?", (asset_id,)).fetchone()
+    finally:
+        conn.close()
     if row is None or row[0] is None:
         return None
     return float(row[0])
@@ -228,6 +265,8 @@ class SpotifyOutsideTests(unittest.TestCase):
             for conn in opened:
                 with self.assertRaises(sqlite3.ProgrammingError):
                     conn.execute("SELECT 1")
+            self.assertEqual(_open_handles(before), [])
+            self.assertEqual(_open_handles(after), [])
 
     def test_analysis_only_spotify_sets_kind_and_count(self) -> None:
         """Four identity-positive BPM edits are spotify-analysis.
@@ -265,6 +304,7 @@ class SpotifyOutsideTests(unittest.TestCase):
             self.assertEqual(pending["spotify_count"], 4)
             self.assertIsNone(pending["source"])
             self.assertEqual(_bpm(temp.db, 10), 128.0)
+            self.assertEqual(_open_handles(temp.db), [])
 
     def test_title_and_third_party_bpm_is_not_spotify_analysis(self) -> None:
         """A title or an integer beside real Spotify rows is not analysis-only.
@@ -439,6 +479,7 @@ class SpotifyOutsideTests(unittest.TestCase):
             self.assertNotIn(10, _ids(plan["analysis_hidden"]))
             self.assertEqual(plan["spotify_analysis_count"], 0)
             self.assertEqual(_bpm(temp.db, 10), 128.0)
+            self.assertEqual(_open_handles(temp.db), [])
 
 
 class SpotifyOutsideDocsTests(unittest.TestCase):

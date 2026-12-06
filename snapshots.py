@@ -3545,35 +3545,38 @@ def _sqlite_crates(manifest: Mapping[str, object], reader: Callable[[str], bytes
     try:
         path.write_bytes(data)
         with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as conn:
-            conn.row_factory = sqlite3.Row
             try:
-                rows = conn.execute(
+                cursor = conn.execute(
                     "SELECT id, name, type FROM container WHERE type != 0 ORDER BY list_order, id"
-                ).fetchall()
+                )
+                rows = [tuple(row) for row in cursor]
+                cursor.close()
             except sqlite3.Error:
                 return []
             for row in rows:
                 tracks: list[str] = []
                 try:
-                    found = conn.execute(
+                    found_cursor = conn.execute(
                         """
                         SELECT asset.portable_id FROM container_asset
                         JOIN asset ON asset.id = container_asset.asset_id
                         WHERE container_asset.container_id = ?
                         ORDER BY container_asset.list_order
                         """,
-                        (row["id"],),
-                    ).fetchall()
-                    tracks = [str(item["portable_id"]) for item in found if item["portable_id"]]
+                        (row[0],),
+                    )
+                    found = [tuple(item) for item in found_cursor]
+                    found_cursor.close()
+                    tracks = [str(item[0]) for item in found if item[0]]
                 except sqlite3.Error:
                     tracks = []
-                raw_name = str(row["name"] or "")
+                raw_name = str(row[1] or "")
                 crates.append({
                     "drive_id": "library",
                     "drive_label": "Library",
                     "present": True,
                     "name": raw_name.split("\U00105e8a", 1)[0],
-                    "path": f"container/{row['id']}",
+                    "path": f"container/{row[0]}",
                     "source": "database",
                     "tracks": tracks,
                 })
@@ -3597,29 +3600,32 @@ def _query_sqlite_crates(master: Path) -> list[CrateView]:
     crates: list[CrateView] = []
     try:
         with closing(sqlite3.connect(f"file:{master}?mode=ro", uri=True)) as conn:
-            conn.row_factory = sqlite3.Row
-            rows = conn.execute(
+            cursor = conn.execute(
                 "SELECT id, name, type FROM container WHERE type != 0 ORDER BY list_order, id"
-            ).fetchall()
+            )
+            rows = [tuple(row) for row in cursor]
+            cursor.close()
             for row in rows:
-                found = conn.execute(
+                found_cursor = conn.execute(
                     """
                     SELECT asset.portable_id FROM container_asset
                     JOIN asset ON asset.id = container_asset.asset_id
                     WHERE container_asset.container_id = ?
                     ORDER BY container_asset.list_order
                     """,
-                    (row["id"],),
-                ).fetchall()
-                raw_name = str(row["name"] or "")
+                    (row[0],),
+                )
+                found = [tuple(item) for item in found_cursor]
+                found_cursor.close()
+                raw_name = str(row[1] or "")
                 crates.append({
                     "drive_id": "library",
                     "drive_label": "Library",
                     "present": True,
                     "name": raw_name.split("\U00105e8a", 1)[0],
-                    "path": f"container/{row['id']}",
+                    "path": f"container/{row[0]}",
                     "source": "database",
-                    "tracks": [str(item["portable_id"]) for item in found if item["portable_id"]],
+                    "tracks": [str(item[0]) for item in found if item[0]],
                 })
     except sqlite3.Error:
         return crates

@@ -223,7 +223,9 @@ def connect_ro(path: Path) -> sqlite3.Connection:
         path: Database file.
 
     Returns:
-        An open connection with ``query_only`` set. The caller closes it.
+        An open connection with ``query_only`` set. Rows are tuples.
+        The caller closes it. A ``sqlite3.Row`` would keep the file open
+        after ``close`` until garbage collection.
 
     Raises:
         sqlite3.Error: If every URI spelling fails.
@@ -246,7 +248,6 @@ def connect_ro(path: Path) -> sqlite3.Connection:
         except sqlite3.Error as exc:
             last = exc
             continue
-        conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA query_only=ON")
         return conn
     if last is None:
@@ -254,16 +255,38 @@ def connect_ro(path: Path) -> sqlite3.Connection:
     raise last
 
 
+def _copied(
+    conn: sqlite3.Connection, sql: str
+) -> tuple[list[str], list[tuple[object, ...]]]:
+    """Copy query rows as tuples and close the cursor.
+
+    Args:
+        conn: Open connection. Tuple rows. A ``sqlite3.Row`` pins the file.
+        sql: Statement with no parameters.
+
+    Returns:
+        Column names and plain tuples. The cursor is closed before return.
+    """
+    cursor = conn.execute(sql)
+    try:
+        names = [str(item[0]) for item in cursor.description or ()]
+        copied = [tuple(row) for row in cursor]
+    finally:
+        cursor.close()
+    return names, copied
+
+
 def _assets(db: Path) -> dict[int, Asset]:
     """Return asset rows keyed by id."""
     found: dict[int, Asset] = {}
     with closing(connect_ro(db)) as conn:
-        for row in conn.execute("SELECT * FROM asset"):
-            record = {key: row[key] for key in row.keys()}
-            asset_id = _asset_id(record.get("id"))
-            if asset_id is None:
-                continue
-            found[asset_id] = record
+        names, copied = _copied(conn, "SELECT * FROM asset")
+    for values in copied:
+        record = dict(zip(names, values))
+        asset_id = _asset_id(record.get("id"))
+        if asset_id is None:
+            continue
+        found[asset_id] = record
     return found
 
 
@@ -271,16 +294,15 @@ def _membership(db: Path) -> dict[int, set[tuple[object, object, object]]]:
     """Return crate membership tuples keyed by asset id."""
     found: dict[int, set[tuple[object, object, object]]] = {}
     with closing(connect_ro(db)) as conn:
-        rows = conn.execute(
-            "SELECT container_id, asset_id, list_order FROM container_asset"
+        _names, copied = _copied(
+            conn,
+            "SELECT container_id, asset_id, list_order FROM container_asset",
         )
-        for row in rows:
-            asset_id = _asset_id(row["asset_id"])
-            if asset_id is None:
-                continue
-            found.setdefault(asset_id, set()).add(
-                (row["container_id"], row["asset_id"], row["list_order"])
-            )
+    for container_id, asset_id, list_order in copied:
+        parsed = _asset_id(asset_id)
+        if parsed is None:
+            continue
+        found.setdefault(parsed, set()).add((container_id, asset_id, list_order))
     return found
 
 
