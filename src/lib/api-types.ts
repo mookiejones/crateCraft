@@ -905,6 +905,16 @@ export interface DeletedPlan {
   grids?: FrameDiff[];
 }
 
+/** One asset whose BPM, key, beatgrid, or waveform differs in a restore plan. */
+export interface AnalysisPlanRow {
+  id?: number;
+  path?: string;
+  name?: string;
+  fields?: string[];
+  frames?: string[];
+  spotify?: boolean;
+}
+
 /** Dry-run restore plan from POST /api/snapshots action plan. */
 export interface RestorePlan {
   crates?: PlanGroup;
@@ -929,6 +939,14 @@ export interface RestorePlan {
   restore_blocked_code?: string;
   /** Placeholder values for `restore_blocked_code`. */
   restore_blocked_params?: Record<string, string>;
+  /** Analysis rows kept in the shown diff. */
+  analysis?: AnalysisPlanRow[];
+  /** Analysis-only Spotify rows omitted until include_analysis is true. */
+  analysis_hidden?: AnalysisPlanRow[];
+  /** True when the request asked to show Spotify analysis rows. */
+  include_analysis?: boolean;
+  /** Spotify assets whose analysis moved and can be shown or hidden. */
+  spotify_analysis_count?: number;
   error?: string;
 }
 
@@ -951,6 +969,10 @@ export interface SnapshotInfo {
 export interface PendingUndo {
   restore_id?: string;
   source?: string;
+  /** spotify-analysis, mixed, or other. */
+  kind?: string;
+  /** Spotify assets whose analysis moved in that outside change. */
+  spotify_count?: number;
 }
 
 export interface DriveCopy {

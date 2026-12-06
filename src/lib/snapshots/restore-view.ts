@@ -4,8 +4,29 @@
  * React paints from these strings. Nothing here fetches or writes.
  */
 
-import type { ChangedCrate, DriveBackup, DriveCopy, OperationEntry, PlanName, SnapshotInfo } from "../api-types";
+import type { ChangedCrate, DriveBackup, DriveCopy, OperationEntry, PendingUndo, PlanName, SnapshotInfo } from "../api-types";
 import { formatDate, formatList, formatNumber, t, type MessageKey } from "../i18n";
+
+/**
+ * Banner for the last outside change.
+ *
+ * Spotify analysis wins over a Lexicon source. Any other kind keeps the
+ * existing outside-change sentence.
+ *
+ * @param undo Pending undo from the snapshot list, if one is open.
+ * @returns The sentence for the active locale.
+ */
+export function outsideChangeText(undo: PendingUndo | null | undefined): string {
+  if (
+    undo?.kind === "spotify-analysis"
+    && typeof undo.spotify_count === "number"
+    && undo.spotify_count > 0
+  ) {
+    return t("snapshots.spotifyAnalyzed", { count: undo.spotify_count });
+  }
+  if (undo?.source === "Lexicon") return t("snapshots.outsideChangeLexicon");
+  return t("snapshots.outsideChange");
+}
 
 export const OPERATION_ACTIONS: Record<string, MessageKey> = {
   crate_create: "operations.action.crateCreate",

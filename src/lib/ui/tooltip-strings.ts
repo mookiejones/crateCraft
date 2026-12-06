@@ -232,6 +232,7 @@ export const tips = {
   historyRescueRestore: spec("tooltip.historyRescueRestore"),
   backupDrives: spec("tooltip.backupDrives"),
   snapshotsUndo: spec("tooltip.snapshotsUndo"),
+  includeSpotifyAnalysis: spec("tooltip.includeSpotifyAnalysis"),
   sessionFlushContinue: spec("tooltip.sessionFlushContinue"),
   sessionFlushWait: spec("tooltip.sessionFlushWait"),
   consentDecline: spec("tooltip.consentDecline"),

@@ -38,7 +38,10 @@ only ``revision`` may change. A crate whose snapshot copy could not be
 read is left out of the file check and reported as skipped. A mismatch
 puts the pre-restore snapshot back. ``plan`` reports crate, track, cue,
 and grid differences, including crates that registration will write,
-and writes nothing.
+and writes nothing. When Serato analyzes Spotify tracks, the outside-change
+record says how many. ``plan`` leaves that BPM, key, beatgrid, and waveform
+out of the shown diff until ``include_analysis`` is true. A cue or a crate
+change stays listed. Confirm still restores the whole previous snapshot.
 """
 
 from __future__ import annotations
@@ -1261,17 +1264,23 @@ class SnapshotStore:
         )
         return {"ok": True, "trash_id": held["id"]}
 
-    def plan(self, snapshot_id: str) -> dict[str, object]:
+    def plan(self, snapshot_id: str, include_analysis: bool = False) -> dict[str, object]:
         """Describe a restore and change nothing.
 
         Args:
             snapshot_id: Snapshot to compare with the library as it is now.
+            include_analysis: When false, analysis-only Spotify rows are
+                returned in ``analysis_hidden`` instead of the shown diff.
+                A cue or a crate change on that same asset stays listed.
 
         Returns:
             Crate, track, crate membership, cue, and grid differences.
             ``dry_run`` is true.
             ``restore_blocked`` is the refusal text when a real restore
             would be refused, and None when it would be allowed.
+            ``analysis`` and ``analysis_hidden`` are the BPM, key, beatgrid,
+            and waveform rows. ``spotify_analysis_count`` stays set when
+            those Spotify rows are included.
 
         Raises:
             SnapshotError: If the snapshot cannot be read. Nothing is written.
@@ -1294,6 +1303,7 @@ class SnapshotStore:
         diff["dry_run"] = True
         diff["changed"] = False
         diff["restore_blocked"] = blocked
+        self._attach_analysis(diff, snapshot_id, include_analysis)
         return diff
 
     def _refuse_restore(self) -> None:
@@ -1861,12 +1871,15 @@ class SnapshotStore:
                 "A snapshot from before the change is not available."
             )
         info = self.take("external-change", reason, source=source)
+        classified = self._classify_pending(previous_id, str(info["id"]))
         state = self._load_state()
         state["fingerprint"] = self.fingerprint()
         state["pending_undo"] = {
             "snapshot_id": info["id"],
             "restore_id": previous_id,
             "source": source,
+            "kind": classified["kind"],
+            "spotify_count": classified["spotify_count"],
         }
         self._save_state(state)
         if source == "Lexicon":
@@ -2448,6 +2461,7 @@ class SnapshotStore:
                     "drive_id": spec.drive_id,
                     "present": True,
                     "frames": frames,
+                    "overview_sha256": _overview_sha256(path),
                 })
         for track in _track_records(previous):
             drive_id = str(track.get("drive_id") or "")
@@ -2545,6 +2559,7 @@ class SnapshotStore:
                     "present": True,
                     "frames": frames,
                     "stored": stored,
+                    "overview_sha256": _overview_sha256(path),
                 })
         return records
 
@@ -2557,6 +2572,77 @@ class SnapshotStore:
         if self.drives is not None:
             return list(self.drives)
         return discover_drives()
+
+    def _classify_pending(self, previous_id: str | None, new_id: str) -> dict[str, object]:
+        """Name an outside change by comparing two snapshot copies.
+
+        Args:
+            previous_id: Snapshot from before the outside write.
+            new_id: Snapshot taken after that write.
+
+        Returns:
+            ``kind`` and ``spotify_count``. A missing previous snapshot is
+            ``other`` with a count of zero.
+
+        Raises:
+            sqlite3.Error: If a snapshot copy cannot be read. The caller
+                does not record the undo until this returns.
+        """
+        import spotify_outside
+
+        if not previous_id:
+            return {"kind": "other", "spotify_count": 0}
+        before_manifest = self._manifest(previous_id)
+        after_manifest = self._manifest(new_id)
+        before_frames = spotify_outside.frame_index(before_manifest)
+        after_frames = spotify_outside.frame_index(after_manifest)
+        with _manifest_master(before_manifest, self._read_blob) as before_db, _manifest_master(
+            after_manifest, self._read_blob
+        ) as after_db:
+            if before_db is None or after_db is None:
+                return {"kind": "other", "spotify_count": 0}
+            return spotify_outside.classify_databases(
+                before_db, after_db, before_frames, after_frames
+            )
+
+    def _attach_analysis(self, diff: dict[str, object], snapshot_id: str, include_analysis: bool) -> None:
+        """Add Spotify analysis rows to a restore plan.
+
+        The live database is opened read-only. A missing snapshot database
+        leaves the analysis lists empty.
+
+        Args:
+            diff: Plan dict from ``_diff``.
+            snapshot_id: Snapshot being reviewed.
+            include_analysis: When false, analysis-only Spotify rows are hidden.
+        """
+        import spotify_outside
+
+        empty = {
+            "analysis": [],
+            "analysis_hidden": [],
+            "include_analysis": bool(include_analysis),
+            "spotify_analysis_count": 0,
+        }
+        if not self.master.is_file() or self.master.is_symlink():
+            diff.update(empty)
+            return
+        manifest = self._manifest(snapshot_id)
+        live_tracks = self._capture_tracks_live(self._capture_drives_live())
+        live_frames = spotify_outside.frame_index({"tracks": live_tracks})
+        snap_frames = spotify_outside.frame_index(manifest)
+        with _manifest_master(manifest, self._read_blob) as snap_db:
+            if snap_db is None:
+                diff.update(empty)
+                return
+            spotify_outside.apply_restore_filter(
+                diff,
+                self.master,
+                snap_db,
+                live_frames,
+                snap_frames,
+                include_analysis,
+            )
 
     def _lexicon_inferred(self) -> bool:
         """Return whether the outside change looks like Lexicon.
@@ -3597,6 +3683,27 @@ def _audio_paths(master: Path, spec: DriveSpec, drives: Sequence[Mapping[str, ob
             seen.add(path)
             paths.append(path)
     return paths
+
+
+def _overview_sha256(path: Path) -> str | None:
+    """Hash the Serato Overview tag without writing the audio file.
+
+    Args:
+        path: Audio file to read.
+
+    Returns:
+        The SHA-256 hex digest, or None when the tag is missing or unreadable.
+        The hash is stored beside the frame map. It is not a snapshot blob.
+    """
+    import tags
+
+    try:
+        blob = tags.read_serato_overview(str(path))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(blob, bytes) or not blob:
+        return None
+    return hashlib.sha256(blob).hexdigest()
 
 
 def _connect_read_only(path: Path) -> sqlite3.Connection:

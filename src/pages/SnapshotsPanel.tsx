@@ -18,7 +18,7 @@ import { ROW } from "../lib/state";
 import { useSnapshots } from "../containers/SnapshotsContext";
 import { GRID_PAGE_SIZE, attachGridTooltips } from "../components/TrackListWindow";
 import { tooltipRef } from "../components/tooltip-ref";
-import { driveCopyText, operationCardText } from "../lib/snapshots/restore-view";
+import { driveCopyText, operationCardText, outsideChangeText } from "../lib/snapshots/restore-view";
 import { snapshotColumns } from "../lib/snapshots/snapshot-columns";
 import { ensureGridDom } from "../lib/ui/grid-dom-stubs";
 import { tips } from "../lib/ui/tooltip-strings";
@@ -140,9 +140,7 @@ export function SnapshotsPanel() {
       <p id="snapshots-block" className="notice" role="status" hidden={!writeBlock}>{writeBlock}</p>
       <div id="snapshots-undo" className="snapshot-undo" hidden={!undoId}>
         <p id="snapshots-undo-text">
-          {snapshots.snapshotUndo?.source === "Lexicon"
-            ? t("snapshots.outsideChangeLexicon")
-            : t("snapshots.outsideChange")}
+          {outsideChangeText(snapshots.snapshotUndo)}
         </p>
         <Button
           id="snapshots-undo-button"
