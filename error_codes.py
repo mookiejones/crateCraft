@@ -307,6 +307,15 @@ ERROR_CODES: dict[str, str] = {
     "Use a backup or snapshot database, or rebuild as crates from live history.": (
         "history_rescue_folder"
     ),
+    "That file is not inside a _Serato_ folder.": "crate_salvage_outside",
+    "Choose a database V2 file or a .crate file.": "crate_salvage_name",
+    "That file is not on disk.": "crate_salvage_missing",
+    "That shortcut points outside the _Serato_ folder.": "crate_salvage_symlink",
+    "Confirm before the salvaged file replaces the damaged one.": "crate_salvage_confirm",
+    "Confirm before the salvaged file is put back.": "crate_salvage_undo",
+    "The salvage snapshot is missing.": "crate_salvage_undo_missing",
+    "Nothing readable was found, and no backup has those tracks.": "crate_salvage_empty",
+    "The rebuilt file did not match, so the original was left unchanged.": "crate_salvage_verify",
     smart_presets.UNKNOWN_PRESET: "preset_unknown",
     write_queue.CONFIRM_NEEDED: "queue_confirm",
     write_queue.QUEUE_LOCKED: "queue_locked",
@@ -344,6 +353,8 @@ ERROR_CODES: dict[str, str] = {
     "The pre-write snapshot does not match its hash.": "write_preimage_mismatch",
     "The library files changed on disk since they were loaded. "
     "Confirm to write anyway.": "library_changed",
+    "This backup is held. Release the hold before pruning it.": "snapshot_held",
+    "A backup label cannot contain a new line.": "snapshot_label",
 }
 
 # Code -> English template. ``{name}`` is filled from the params the page

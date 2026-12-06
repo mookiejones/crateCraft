@@ -35,6 +35,7 @@ export type SnapshotsSnapshot = {
   snapshotPlanId: string;
   plan: RestorePlan | null;
   planOpen: boolean;
+  includeSpotifyAnalysis: boolean;
   planStatus: string;
   taking: boolean;
   backingDrives: boolean;
@@ -48,11 +49,15 @@ export type SnapshotsContextValue = SnapshotsSnapshot & {
   loadOperations: () => Promise<void>;
   takeSnapshot: () => Promise<void>;
   pruneSnapshot: (snapshotId: string) => Promise<void>;
+  labelSnapshot: (snapshotId: string, label: string) => Promise<void>;
+  holdSnapshot: (snapshotId: string, held: boolean) => Promise<void>;
+  compareSnapshot: (snapshotId: string) => Promise<void>;
   restoreTrash: (itemId: string) => Promise<void>;
   cancelTrash: (itemId: string) => Promise<void>;
   purgeTrash: (itemId: string) => Promise<void>;
   backupDriveCrates: () => Promise<void>;
   openSnapshotPlan: (snapshotId: string) => Promise<void>;
+  setIncludeSpotifyAnalysis: (include: boolean) => Promise<void>;
   confirmSnapshotRestore: () => Promise<void>;
   closePlan: () => void;
   failSnapshots: (error: unknown) => void;

@@ -38,7 +38,10 @@ only ``revision`` may change. A crate whose snapshot copy could not be
 read is left out of the file check and reported as skipped. A mismatch
 puts the pre-restore snapshot back. ``plan`` reports crate, track, cue,
 and grid differences, including crates that registration will write,
-and writes nothing.
+and writes nothing. When Serato analyzes Spotify tracks, the outside-change
+record says how many. ``plan`` leaves that BPM, key, beatgrid, and waveform
+out of the shown diff until ``include_analysis`` is true. A cue or a crate
+change stays listed. Confirm still restores the whole previous snapshot.
 """
 
 from __future__ import annotations
@@ -119,6 +122,9 @@ APP_UPGRADE_WRITE_BLOCK = (
     "A snapshot before this crateCraft update could not be saved. "
     "Library writes stay off until that snapshot succeeds."
 )
+SNAPSHOT_HELD = "This backup is held. Release the hold before pruning it."
+SNAPSHOT_LABEL_NEWLINE = "A backup label cannot contain a new line."
+_LABEL_LIMIT = 80
 
 _library_write_block: str | None = None
 
@@ -191,6 +197,8 @@ class SnapshotInfo(TypedDict):
     unavailable_drives: list[str]
     integrity: str
     touched: list[str]
+    label: str
+    held: bool
 
 
 class CrateView(TypedDict):
@@ -1200,12 +1208,180 @@ class SnapshotStore:
         self._remember_version(install)
         return _info(manifest)
 
+    def _save_existing_manifest(
+        self,
+        snapshot_id: str,
+        mutate: Callable[[dict[str, object]], None],
+    ) -> SnapshotInfo:
+        """Rewrite one finished manifest and keep its id.
+
+        The digest is recomputed the same way ``record_touched`` does, so
+        ``list_snapshots`` still accepts the row. A new snapshot id is not
+        assigned.
+
+        Args:
+            snapshot_id: Manifest directory name.
+            mutate: Edits the loaded manifest in place.
+
+        Returns:
+            The public summary after the rewrite.
+
+        Raises:
+            SnapshotError: If the manifest cannot be read or replaced.
+        """
+        folder = self._snapshot_dir(snapshot_id)
+        path = folder / "manifest.json"
+        if path.is_symlink() or not path.is_file():
+            raise SnapshotError("That snapshot could not be read.")
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeError) as exc:
+            raise SnapshotError("That snapshot could not be read.") from exc
+        if not isinstance(manifest, dict):
+            raise SnapshotError("That snapshot could not be read.")
+        mutate(manifest)
+        manifest.pop("sha256", None)
+        manifest["sha256"] = _body_digest(manifest, self._manifest_key())
+        payload = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        temporary = folder / ".manifest.json.tmp"
+        try:
+            temporary.write_text(payload, encoding="utf-8")
+            os.replace(temporary, path)
+            write_complete_marker(folder)
+        except OSError as exc:
+            if temporary.exists():
+                temporary.unlink(missing_ok=True)
+            raise SnapshotError("That snapshot could not be saved.") from exc
+        return _info(manifest)
+
+    def set_label(self, snapshot_id: str, label: object) -> SnapshotInfo:
+        """Store a short label on one snapshot, or clear it.
+
+        A label is not destructive. An empty or whitespace value removes
+        the label. A new line is refused and the manifest is left as it was.
+
+        Args:
+            snapshot_id: Manifest directory name.
+            label: Text to store. Non-text is refused.
+
+        Returns:
+            The public summary after the rewrite.
+
+        Raises:
+            SnapshotError: If the label is not text or the snapshot
+                cannot be read.
+            library.LibraryError: If the label contains a new line.
+                Code ``snapshot_label``.
+        """
+        import library
+
+        if not isinstance(label, str):
+            raise SnapshotError("A backup label must be text.")
+        if "\n" in label or "\r" in label:
+            raise library.LibraryError(
+                SNAPSHOT_LABEL_NEWLINE, code="snapshot_label"
+            )
+        text = label.strip()[:_LABEL_LIMIT]
+
+        def mutate(manifest: dict[str, object]) -> None:
+            if text:
+                manifest["label"] = text
+            else:
+                manifest.pop("label", None)
+
+        return self._save_existing_manifest(snapshot_id, mutate)
+
+    def set_held(
+        self, snapshot_id: str, held: object, confirm: bool = False
+    ) -> dict[str, object]:
+        """Hold or release one snapshot.
+
+        Confirm false previews and does not write the manifest. Serato
+        may stay open. Releasing a hold still needs confirm.
+
+        Args:
+            snapshot_id: Manifest directory name.
+            held: True holds the snapshot. Any other value releases it
+                once confirm is true.
+            confirm: True writes ``held``. False previews.
+
+        Returns:
+            A preview, or ``ok`` true and the updated summary.
+
+        Raises:
+            SnapshotError: If the snapshot directory is missing.
+        """
+        folder = self._snapshot_dir(snapshot_id)
+        if not folder.is_dir():
+            raise SnapshotError("That snapshot could not be read.")
+        want = bool(held)
+        if not confirm:
+            return {
+                "ok": True,
+                "preview": True,
+                "held": want,
+                "id": snapshot_id,
+            }
+
+        def mutate(manifest: dict[str, object]) -> None:
+            manifest["held"] = want
+
+        info = self._save_existing_manifest(snapshot_id, mutate)
+        return {"ok": True, "snapshot": info}
+
+    def _is_held(self, snapshot_id: str) -> bool:
+        """Return whether the manifest stores held as JSON true.
+
+        Args:
+            snapshot_id: Manifest directory name.
+
+        Returns:
+            True only when ``held`` is the boolean true. A missing or
+            unreadable manifest is not held.
+        """
+        path = self._snapshot_dir(snapshot_id) / "manifest.json"
+        if path.is_symlink() or not path.is_file():
+            return False
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeError):
+            return False
+        if not isinstance(manifest, dict):
+            return False
+        return manifest.get("held") is True
+
+    def compare(self, snapshot_id: str, other_id: str) -> dict[str, object]:
+        """Diff two stored snapshots and write nothing.
+
+        Args:
+            snapshot_id: The earlier side of the diff.
+            other_id: The later side. Must differ from ``snapshot_id``.
+
+        Returns:
+            The same crate and track diff as a restore plan. ``dry_run``
+            is true and ``changed`` is false.
+
+        Raises:
+            SnapshotError: If either id is missing or the two ids match.
+        """
+        if not snapshot_id or not other_id or snapshot_id == other_id:
+            raise SnapshotError("Pick two different backups.")
+        left = self.load(snapshot_id)
+        right = self.load(other_id)
+        diff = _diff_contents(left, right, other_id)
+        diff["base_id"] = snapshot_id
+        diff["dry_run"] = True
+        diff["changed"] = False
+        return diff
+
     def prune(self, snapshot_id: str, confirm: bool = False) -> dict[str, object]:
         """Hold one snapshot directory when enough verified copies remain.
 
-        Live ``master.sqlite`` plus other complete snapshots must meet
-        ``min_copies``. A hash-failed remaining snapshot does not count.
-        Confirm false returns a preview and does not move the directory.
+        A held snapshot is refused before the copy check, with code
+        ``snapshot_held``. Live ``master.sqlite`` plus other complete
+        snapshots must meet ``min_copies``. A hash-failed remaining
+        snapshot does not count. Confirm false returns a preview and
+        does not move the directory.
         Confirm moves that directory into the crateCraft trash for seven
         days. It does not write ``master.sqlite``. The move is not inside
         ``safe_write``, because that session always opens the database.
@@ -1224,8 +1400,8 @@ class SnapshotStore:
         Raises:
             SnapshotError: If the id is not a snapshot directory.
             SnapshotBlocked: If confirm is true and Serato DJ is running.
-            library.LibraryError: If confirm is true and remaining
-                copies would drop below ``min_copies``.
+            library.LibraryError: If confirm is true and the snapshot is
+                held, or remaining copies would drop below ``min_copies``.
         """
         import library
         import verified_copies
@@ -1233,6 +1409,15 @@ class SnapshotStore:
         folder = self._snapshot_dir(snapshot_id)
         if not folder.is_dir():
             raise SnapshotError("That snapshot could not be read.")
+        if self._is_held(snapshot_id):
+            if confirm:
+                raise library.LibraryError(SNAPSHOT_HELD, code="snapshot_held")
+            return {
+                "ok": False,
+                "preview": True,
+                "error": SNAPSHOT_HELD,
+                "code": "snapshot_held",
+            }
         try:
             verified_copies.require_snapshot_prune(self, snapshot_id)
         except library.LibraryError as exc:
@@ -1261,17 +1446,23 @@ class SnapshotStore:
         )
         return {"ok": True, "trash_id": held["id"]}
 
-    def plan(self, snapshot_id: str) -> dict[str, object]:
+    def plan(self, snapshot_id: str, include_analysis: bool = False) -> dict[str, object]:
         """Describe a restore and change nothing.
 
         Args:
             snapshot_id: Snapshot to compare with the library as it is now.
+            include_analysis: When false, analysis-only Spotify rows are
+                returned in ``analysis_hidden`` instead of the shown diff.
+                A cue or a crate change on that same asset stays listed.
 
         Returns:
             Crate, track, crate membership, cue, and grid differences.
             ``dry_run`` is true.
             ``restore_blocked`` is the refusal text when a real restore
             would be refused, and None when it would be allowed.
+            ``analysis`` and ``analysis_hidden`` are the BPM, key, beatgrid,
+            and waveform rows. ``spotify_analysis_count`` stays set when
+            those Spotify rows are included.
 
         Raises:
             SnapshotError: If the snapshot cannot be read. Nothing is written.
@@ -1294,6 +1485,7 @@ class SnapshotStore:
         diff["dry_run"] = True
         diff["changed"] = False
         diff["restore_blocked"] = blocked
+        self._attach_analysis(diff, snapshot_id, include_analysis)
         return diff
 
     def _refuse_restore(self) -> None:
@@ -1861,12 +2053,15 @@ class SnapshotStore:
                 "A snapshot from before the change is not available."
             )
         info = self.take("external-change", reason, source=source)
+        classified = self._classify_pending(previous_id, str(info["id"]))
         state = self._load_state()
         state["fingerprint"] = self.fingerprint()
         state["pending_undo"] = {
             "snapshot_id": info["id"],
             "restore_id": previous_id,
             "source": source,
+            "kind": classified["kind"],
+            "spotify_count": classified["spotify_count"],
         }
         self._save_state(state)
         if source == "Lexicon":
@@ -2448,6 +2643,7 @@ class SnapshotStore:
                     "drive_id": spec.drive_id,
                     "present": True,
                     "frames": frames,
+                    "overview_sha256": _overview_sha256(path),
                 })
         for track in _track_records(previous):
             drive_id = str(track.get("drive_id") or "")
@@ -2545,6 +2741,7 @@ class SnapshotStore:
                     "present": True,
                     "frames": frames,
                     "stored": stored,
+                    "overview_sha256": _overview_sha256(path),
                 })
         return records
 
@@ -2557,6 +2754,77 @@ class SnapshotStore:
         if self.drives is not None:
             return list(self.drives)
         return discover_drives()
+
+    def _classify_pending(self, previous_id: str | None, new_id: str) -> dict[str, object]:
+        """Name an outside change by comparing two snapshot copies.
+
+        Args:
+            previous_id: Snapshot from before the outside write.
+            new_id: Snapshot taken after that write.
+
+        Returns:
+            ``kind`` and ``spotify_count``. A missing previous snapshot is
+            ``other`` with a count of zero.
+
+        Raises:
+            sqlite3.Error: If a snapshot copy cannot be read. The caller
+                does not record the undo until this returns.
+        """
+        import spotify_outside
+
+        if not previous_id:
+            return {"kind": "other", "spotify_count": 0}
+        before_manifest = self._manifest(previous_id)
+        after_manifest = self._manifest(new_id)
+        before_frames = spotify_outside.frame_index(before_manifest)
+        after_frames = spotify_outside.frame_index(after_manifest)
+        with _manifest_master(before_manifest, self._read_blob) as before_db, _manifest_master(
+            after_manifest, self._read_blob
+        ) as after_db:
+            if before_db is None or after_db is None:
+                return {"kind": "other", "spotify_count": 0}
+            return spotify_outside.classify_databases(
+                before_db, after_db, before_frames, after_frames
+            )
+
+    def _attach_analysis(self, diff: dict[str, object], snapshot_id: str, include_analysis: bool) -> None:
+        """Add Spotify analysis rows to a restore plan.
+
+        The live database is opened read-only. A missing snapshot database
+        leaves the analysis lists empty.
+
+        Args:
+            diff: Plan dict from ``_diff``.
+            snapshot_id: Snapshot being reviewed.
+            include_analysis: When false, analysis-only Spotify rows are hidden.
+        """
+        import spotify_outside
+
+        empty = {
+            "analysis": [],
+            "analysis_hidden": [],
+            "include_analysis": bool(include_analysis),
+            "spotify_analysis_count": 0,
+        }
+        if not self.master.is_file() or self.master.is_symlink():
+            diff.update(empty)
+            return
+        manifest = self._manifest(snapshot_id)
+        live_tracks = self._capture_tracks_live(self._capture_drives_live())
+        live_frames = spotify_outside.frame_index({"tracks": live_tracks})
+        snap_frames = spotify_outside.frame_index(manifest)
+        with _manifest_master(manifest, self._read_blob) as snap_db:
+            if snap_db is None:
+                diff.update(empty)
+                return
+            spotify_outside.apply_restore_filter(
+                diff,
+                self.master,
+                snap_db,
+                live_frames,
+                snap_frames,
+                include_analysis,
+            )
 
     def _lexicon_inferred(self) -> bool:
         """Return whether the outside change looks like Lexicon.
@@ -3067,6 +3335,20 @@ def _sqlite_blob(store: SnapshotStore, source: Path) -> dict[str, object]:
     return {"sha256": store._put_blob(data), "size": len(data), "integrity": integrity}
 
 
+def _stored_label(value: object) -> str:
+    """Return a manifest label capped at 80 characters.
+
+    Args:
+        value: Stored ``label`` field.
+
+    Returns:
+        Stripped text, or an empty string when the field is not text.
+    """
+    if not isinstance(value, str):
+        return ""
+    return value.strip()[:_LABEL_LIMIT]
+
+
 def _info(manifest: Mapping[str, object]) -> SnapshotInfo:
     """Build the public summary for one manifest.
 
@@ -3104,6 +3386,8 @@ def _info(manifest: Mapping[str, object]) -> SnapshotInfo:
             if isinstance(touched_raw, list)
             else []
         ),
+        "label": _stored_label(manifest.get("label")),
+        "held": manifest.get("held") is True,
     }
 
 
@@ -3261,35 +3545,38 @@ def _sqlite_crates(manifest: Mapping[str, object], reader: Callable[[str], bytes
     try:
         path.write_bytes(data)
         with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as conn:
-            conn.row_factory = sqlite3.Row
             try:
-                rows = conn.execute(
+                cursor = conn.execute(
                     "SELECT id, name, type FROM container WHERE type != 0 ORDER BY list_order, id"
-                ).fetchall()
+                )
+                rows = [tuple(row) for row in cursor]
+                cursor.close()
             except sqlite3.Error:
                 return []
             for row in rows:
                 tracks: list[str] = []
                 try:
-                    found = conn.execute(
+                    found_cursor = conn.execute(
                         """
                         SELECT asset.portable_id FROM container_asset
                         JOIN asset ON asset.id = container_asset.asset_id
                         WHERE container_asset.container_id = ?
                         ORDER BY container_asset.list_order
                         """,
-                        (row["id"],),
-                    ).fetchall()
-                    tracks = [str(item["portable_id"]) for item in found if item["portable_id"]]
+                        (row[0],),
+                    )
+                    found = [tuple(item) for item in found_cursor]
+                    found_cursor.close()
+                    tracks = [str(item[0]) for item in found if item[0]]
                 except sqlite3.Error:
                     tracks = []
-                raw_name = str(row["name"] or "")
+                raw_name = str(row[1] or "")
                 crates.append({
                     "drive_id": "library",
                     "drive_label": "Library",
                     "present": True,
                     "name": raw_name.split("\U00105e8a", 1)[0],
-                    "path": f"container/{row['id']}",
+                    "path": f"container/{row[0]}",
                     "source": "database",
                     "tracks": tracks,
                 })
@@ -3313,29 +3600,32 @@ def _query_sqlite_crates(master: Path) -> list[CrateView]:
     crates: list[CrateView] = []
     try:
         with closing(sqlite3.connect(f"file:{master}?mode=ro", uri=True)) as conn:
-            conn.row_factory = sqlite3.Row
-            rows = conn.execute(
+            cursor = conn.execute(
                 "SELECT id, name, type FROM container WHERE type != 0 ORDER BY list_order, id"
-            ).fetchall()
+            )
+            rows = [tuple(row) for row in cursor]
+            cursor.close()
             for row in rows:
-                found = conn.execute(
+                found_cursor = conn.execute(
                     """
                     SELECT asset.portable_id FROM container_asset
                     JOIN asset ON asset.id = container_asset.asset_id
                     WHERE container_asset.container_id = ?
                     ORDER BY container_asset.list_order
                     """,
-                    (row["id"],),
-                ).fetchall()
-                raw_name = str(row["name"] or "")
+                    (row[0],),
+                )
+                found = [tuple(item) for item in found_cursor]
+                found_cursor.close()
+                raw_name = str(row[1] or "")
                 crates.append({
                     "drive_id": "library",
                     "drive_label": "Library",
                     "present": True,
                     "name": raw_name.split("\U00105e8a", 1)[0],
-                    "path": f"container/{row['id']}",
+                    "path": f"container/{row[0]}",
                     "source": "database",
-                    "tracks": [str(item["portable_id"]) for item in found if item["portable_id"]],
+                    "tracks": [str(item[0]) for item in found if item[0]],
                 })
     except sqlite3.Error:
         return crates
@@ -3597,6 +3887,27 @@ def _audio_paths(master: Path, spec: DriveSpec, drives: Sequence[Mapping[str, ob
             seen.add(path)
             paths.append(path)
     return paths
+
+
+def _overview_sha256(path: Path) -> str | None:
+    """Hash the Serato Overview tag without writing the audio file.
+
+    Args:
+        path: Audio file to read.
+
+    Returns:
+        The SHA-256 hex digest, or None when the tag is missing or unreadable.
+        The hash is stored beside the frame map. It is not a snapshot blob.
+    """
+    import tags
+
+    try:
+        blob = tags.read_serato_overview(str(path))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(blob, bytes) or not blob:
+        return None
+    return hashlib.sha256(blob).hexdigest()
 
 
 def _connect_read_only(path: Path) -> sqlite3.Connection:

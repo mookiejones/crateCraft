@@ -4,8 +4,29 @@
  * React paints from these strings. Nothing here fetches or writes.
  */
 
-import type { ChangedCrate, DriveBackup, DriveCopy, OperationEntry, PlanName, SnapshotInfo } from "../api-types";
+import type { ChangedCrate, DriveBackup, DriveCopy, OperationEntry, PendingUndo, PlanName, SnapshotInfo } from "../api-types";
 import { formatDate, formatList, formatNumber, t, type MessageKey } from "../i18n";
+
+/**
+ * Banner for the last outside change.
+ *
+ * Spotify analysis wins over a Lexicon source. Any other kind keeps the
+ * existing outside-change sentence.
+ *
+ * @param undo Pending undo from the snapshot list, if one is open.
+ * @returns The sentence for the active locale.
+ */
+export function outsideChangeText(undo: PendingUndo | null | undefined): string {
+  if (
+    undo?.kind === "spotify-analysis"
+    && typeof undo.spotify_count === "number"
+    && undo.spotify_count > 0
+  ) {
+    return t("snapshots.spotifyAnalyzed", { count: undo.spotify_count });
+  }
+  if (undo?.source === "Lexicon") return t("snapshots.outsideChangeLexicon");
+  return t("snapshots.outsideChange");
+}
 
 export const OPERATION_ACTIONS: Record<string, MessageKey> = {
   crate_create: "operations.action.crateCreate",
@@ -92,7 +113,24 @@ export function snapshotStatusText(item: SnapshotInfo): string {
   const drives = (item.unavailable_drives || []).length
     ? t("snapshots.unavailableDrives", { drives: formatList(item.unavailable_drives || []) })
     : "";
-  return [trigger, check, version, item.reason || "", drives].filter(Boolean).join(". ");
+  const held = item.held ? t("snapshots.held") : "";
+  return [trigger, check, version, item.reason || "", held, drives].filter(Boolean).join(". ");
+}
+
+/**
+ * Crate counts from a snapshot compare payload.
+ *
+ * @param diff Diff returned by POST /api/snapshots action compare.
+ * @returns Added, removed, and changed crate counts.
+ */
+export function compareCrateCounts(diff: {
+  crates?: { added?: readonly unknown[]; removed?: readonly unknown[]; changed?: readonly unknown[] };
+}): { added: number; removed: number; changed: number } {
+  return {
+    added: diff.crates?.added?.length ?? 0,
+    removed: diff.crates?.removed?.length ?? 0,
+    changed: diff.crates?.changed?.length ?? 0,
+  };
 }
 
 /**
