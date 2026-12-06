@@ -84,7 +84,14 @@ def guard_path(raw: object) -> Path:
         raise library.LibraryError(BAD_NAME, 400)
     if "_Serato_" not in parts[:-1]:
         raise library.LibraryError(OUTSIDE, 400)
-    path = Path(raw)
+    normalized = os.path.normpath(raw.replace("\\", "/"))
+    prefix = _serato_prefix(normalized)
+    if prefix is None:
+        raise library.LibraryError(OUTSIDE, 400)
+    # CodeQL accepts this check only as its own true branch, after normpath.
+    if not normalized.startswith(prefix):
+        raise library.LibraryError(OUTSIDE, 400)
+    path = Path(normalized)
     try:
         info = path.lstat()
     except OSError as exc:
@@ -218,6 +225,31 @@ def _logical_parts(text: str) -> list[str]:
             continue
         stack.append(part)
     return stack
+
+
+def _serato_prefix(normalized: str) -> str | None:
+    """Return ``<folder>/_Serato_/`` from a path ``os.path.normpath`` already cleaned.
+
+    The slash after ``_Serato_`` keeps a sibling such as ``_Serato_extra`` out.
+    This check is string-only. It does not touch the file.
+
+    Args:
+        normalized: Output of ``os.path.normpath``.
+
+    Returns:
+        The prefix, or None when ``_Serato_`` is missing or is the file name.
+    """
+    parts = normalized.split(os.sep)
+    try:
+        index = parts.index("_Serato_")
+    except ValueError:
+        return None
+    if index >= len(parts) - 1:
+        return None
+    anchor = os.sep.join(parts[: index + 1])
+    if anchor == "":
+        return None
+    return anchor + os.sep
 
 
 def _name_ok(name: str) -> bool:
