@@ -383,6 +383,15 @@ export function healthValue(partial: Partial<HealthContextValue> = {}): HealthCo
     applyTitles: noopAsync,
     applyMappings: noopAsync,
     navigate: noop,
+    reviewScan: null,
+    reviewBusy: false,
+    reviewStatus: "",
+    reviewSnapshotId: null,
+    loadReview: noopAsync,
+    revealReviewTrack: noopAsync,
+    revealReviewFile: noopAsync,
+    fillReview: noopAsync,
+    undoReview: noopAsync,
     ...partial,
   };
 }

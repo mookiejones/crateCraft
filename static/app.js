@@ -13099,6 +13099,20 @@ Error generating stack: ` + x.message + `
         "health.unreadable": "Couldn't read the health report.",
         "health.unreachable": "Couldn't reach the library server. Check it's running, then press Check again.",
         "health.unused": "Unused files",
+        "health.review": "Review crates",
+        "health.reviewEmpty": "Nothing to put in a review crate.",
+        "health.reviewFile": "{file}",
+        "health.reviewFill": "Fill review crates",
+        "health.reviewFillConfirm": "Quit Serato first. A snapshot is saved and this write can be undone. Audio is not imported.",
+        "health.reviewFillTitle": "Fill review crates?",
+        "health.reviewFilled": "Review crates saved. A snapshot can undo them.",
+        "health.reviewNote": "Not in a crate lists library tracks that sit in no crate. Not in the library is an empty crate for audio that was never imported. Reveal opens the file. Nothing is imported, moved, or deleted until you confirm.",
+        "health.reviewOrphans": "Not in the library",
+        "health.reviewReveal": "Reveal",
+        "health.reviewRow": "{artist} — {name}",
+        "health.reviewUncrated": "Not in a crate",
+        "health.reviewUndo": "Undo review crates",
+        "health.reviewUnreadable": "Couldn't read the review lists.",
         "help.bug": "Report a bug",
         "help.bugTitle": "Report a bug",
         "help.change": "What should change",
@@ -14510,6 +14524,12 @@ Error generating stack: ` + x.message + `
         "tooltip.healthPathForms": "Same file stored as two spellings. Review, then keep one library row. The audio file stays.",
         "tooltip.healthPathFormsReview": "List the extra path spellings. Nothing is written.",
         "tooltip.healthPathFormsConfirm": "Keep one library row for this file. Quit Serato first. A snapshot can undo it. The audio file stays.",
+        "tooltip.healthReview": "Open the review lists for tracks in no crate and audio that was never imported. Nothing is written until you fill the crates.",
+        "tooltip.healthReviewLoad": "Load tracks in no crate and audio files that were never imported. Read-only.",
+        "tooltip.healthReviewFill": "Write Not in a crate and Not in the library under _crateCraft generated. Quit Serato first. A snapshot can undo it. Audio is not imported.",
+        "tooltip.healthReviewUndo": "Put the library back to the snapshot saved before the last review-crate write. Quit Serato first.",
+        "tooltip.healthReviewRevealTrack": "Show this library track in Finder or File Explorer.",
+        "tooltip.healthReviewRevealFile": "Show this never-imported file in Finder or File Explorer. Only a file this scan listed.",
         "tooltip.healthOpenBitrate": "Open the bitrate check for this crate.",
         "tooltip.healthOpenDuplicates": "Open the Duplicates view.",
         "tooltip.healthOpenFiles": "Open the Files view.",
@@ -16615,6 +16635,20 @@ Error generating stack: ` + x.message + `
         "health.unreadable": "No se pudo leer el informe de salud.",
         "health.unreachable": "No se pudo alcanzar el servidor de la biblioteca. Comprueba que está en marcha y pulsa Volver a comprobar.",
         "health.unused": "Archivos no usados",
+        "health.review": "Revisar cajas",
+        "health.reviewEmpty": "Nada que poner en una caja de revisión.",
+        "health.reviewFile": "{file}",
+        "health.reviewFill": "Llenar cajas de revisión",
+        "health.reviewFillConfirm": "Cierra Serato primero. Se guarda una instantánea y esta escritura se puede deshacer. El audio no se importa.",
+        "health.reviewFillTitle": "¿Llenar las cajas de revisión?",
+        "health.reviewFilled": "Cajas de revisión guardadas. Una instantánea puede deshacerlas.",
+        "health.reviewNote": "Not in a crate lista las pistas de la biblioteca que no están en ninguna caja. Not in the library es una caja vacía para el audio que nunca se importó. Reveal abre el archivo. Nada se importa, se mueve ni se borra hasta que confirmas.",
+        "health.reviewOrphans": "Not in the library",
+        "health.reviewReveal": "Mostrar",
+        "health.reviewRow": "{artist} — {name}",
+        "health.reviewUncrated": "Not in a crate",
+        "health.reviewUndo": "Deshacer cajas de revisión",
+        "health.reviewUnreadable": "No se pudieron leer las listas de revisión.",
         "help.bug": "Informar de un error",
         "help.bugTitle": "Informar de un error",
         "help.change": "Qué debería cambiar",
@@ -18026,6 +18060,12 @@ Error generating stack: ` + x.message + `
         "tooltip.healthPathForms": "El mismo archivo guardado con dos escrituras. Revisa y quédate con una fila. El archivo de audio se queda.",
         "tooltip.healthPathFormsReview": "Lista las escrituras de ruta extra. No se escribe nada.",
         "tooltip.healthPathFormsConfirm": "Quédate con una fila de la biblioteca para este archivo. Cierra Serato primero. Una instantánea puede deshacerlo. El archivo de audio se queda.",
+        "tooltip.healthReview": "Abre las listas de revisión: pistas en ninguna caja y audio que nunca se importó. No se escribe nada hasta que llenes las cajas.",
+        "tooltip.healthReviewLoad": "Carga las pistas que no están en una caja y los archivos de audio que nunca se importaron. Solo lectura.",
+        "tooltip.healthReviewFill": "Escribe Not in a crate y Not in the library bajo _crateCraft generated. Cierra Serato primero. Una instantánea puede deshacerlo. El audio no se importa.",
+        "tooltip.healthReviewUndo": "Devuelve la biblioteca a la instantánea guardada antes de la última escritura de cajas de revisión. Cierra Serato primero.",
+        "tooltip.healthReviewRevealTrack": "Muestra esta pista de la biblioteca en Finder o en el Explorador de archivos.",
+        "tooltip.healthReviewRevealFile": "Muestra este archivo nunca importado en Finder o en el Explorador de archivos. Solo un archivo que esta revisión listó.",
         "tooltip.healthOpenBitrate": "Abre la comprobación de tasa de bits de esta caja.",
         "tooltip.healthOpenDuplicates": "Abre la vista Duplicados.",
         "tooltip.healthOpenFiles": "Abre la vista Archivos.",
@@ -20545,6 +20585,12 @@ Error generating stack: ` + x.message + `
         healthPathForms: spec("tooltip.healthPathForms"),
         healthPathFormsReview: spec("tooltip.healthPathFormsReview"),
         healthPathFormsConfirm: spec("tooltip.healthPathFormsConfirm"),
+        healthReview: spec("tooltip.healthReview"),
+        healthReviewLoad: spec("tooltip.healthReviewLoad"),
+        healthReviewFill: spec("tooltip.healthReviewFill"),
+        healthReviewUndo: spec("tooltip.healthReviewUndo"),
+        healthReviewRevealTrack: spec("tooltip.healthReviewRevealTrack"),
+        healthReviewRevealFile: spec("tooltip.healthReviewRevealFile"),
         healthArtCancel: spec("tooltip.healthArtCancel"),
         healthArtEmbed: spec("tooltip.healthArtEmbed"),
         healthArtPick: spec("tooltip.healthArtPick"),
@@ -21984,11 +22030,11 @@ Error generating stack: ` + x.message + `
     applyReport(made), noticeFor(made, made.written ? t("playedTonight.saved") : t("playedTonight.empty")), await refreshPlayedTonight(space);
   }
   async function undoPlayedTonightCrate(space) {
-    let snapshotId4 = (await postJSON("/api/played-tonight", {
+    let snapshotId5 = (await postJSON("/api/played-tonight", {
       action: "undo",
       space
     })).snapshot_id;
-    if (typeof snapshotId4 != "string" || snapshotId4 === "") {
+    if (typeof snapshotId5 != "string" || snapshotId5 === "") {
       setNotice(t("playedTonight.empty"));
       return;
     }
@@ -22001,7 +22047,7 @@ Error generating stack: ` + x.message + `
     let undone = await postJSON("/api/played-tonight", {
       action: "undo",
       confirm: !0,
-      snapshot_id: snapshotId4,
+      snapshot_id: snapshotId5,
       space
     });
     noticeFor(undone, t("playedTonight.undone")), await refreshPlayedTonight(space);
@@ -34946,9 +34992,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       onExited,
       children,
       ...childProps
-    } = props, parentGroup = React63.useContext(TransitionGroupContext_default), shouldEnterOnMount = parentGroup && !parentGroup.isMounting ? enter : appear, [status4, setStatus] = React63.useState(() => inProp ? shouldEnterOnMount ? "exited" : "entered" : mountOnEnter || unmountOnExit ? "unmounted" : "exited"), statusRef = React63.useRef(status4);
-    statusRef.current = status4, inProp && status4 === "unmounted" && (statusRef.current = "exited", setStatus("exited"));
-    let shouldAppearOnMountRef = React63.useRef(inProp && shouldEnterOnMount), mountedRef = React63.useRef(!1), nextCallbackRef = React63.useRef(null), lastFiredStatusRef = React63.useRef(status4), isAppearingRef = React63.useRef(!1), transitionReduceMotionRef = React63.useRef(reduceMotion), propsRef = useValueAsRef({
+    } = props, parentGroup = React63.useContext(TransitionGroupContext_default), shouldEnterOnMount = parentGroup && !parentGroup.isMounting ? enter : appear, [status5, setStatus] = React63.useState(() => inProp ? shouldEnterOnMount ? "exited" : "entered" : mountOnEnter || unmountOnExit ? "unmounted" : "exited"), statusRef = React63.useRef(status5);
+    statusRef.current = status5, inProp && status5 === "unmounted" && (statusRef.current = "exited", setStatus("exited"));
+    let shouldAppearOnMountRef = React63.useRef(inProp && shouldEnterOnMount), mountedRef = React63.useRef(!1), nextCallbackRef = React63.useRef(null), lastFiredStatusRef = React63.useRef(status5), isAppearingRef = React63.useRef(!1), transitionReduceMotionRef = React63.useRef(reduceMotion), propsRef = useValueAsRef({
       timeout,
       addEndListener,
       reduceMotion,
@@ -35032,18 +35078,18 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         return;
       let current4 = statusRef.current;
       inProp ? current4 !== "entering" && current4 !== "entered" && updateStatus(!1, "entering") : current4 === "entering" || current4 === "entered" ? updateStatus(!1, "exiting") : current4 === "exited" && unmountOnExit && (statusRef.current = "unmounted", setStatus("unmounted"));
-    }, [inProp, status4, unmountOnExit, updateStatus]), useEnhancedEffect_default(() => {
-      if (status4 === "unmounted" || lastFiredStatusRef.current === "unmounted") {
-        lastFiredStatusRef.current = status4;
+    }, [inProp, status5, unmountOnExit, updateStatus]), useEnhancedEffect_default(() => {
+      if (status5 === "unmounted" || lastFiredStatusRef.current === "unmounted") {
+        lastFiredStatusRef.current = status5;
         return;
       }
-      let statusChanged = lastFiredStatusRef.current !== status4;
-      statusChanged && (lastFiredStatusRef.current = status4);
+      let statusChanged = lastFiredStatusRef.current !== status5;
+      statusChanged && (lastFiredStatusRef.current = status5);
       let current4 = propsRef.current;
-      status4 === "entering" ? (statusChanged && current4.onEntering?.(isAppearingRef.current), nextCallbackRef.current === null && statusRef.current === status4 && scheduleTransitionEnd("entered", "entering")) : status4 === "exiting" ? (statusChanged && current4.onExiting?.(), nextCallbackRef.current === null && statusRef.current === status4 && scheduleTransitionEnd("exited", "exiting")) : status4 === "entered" && statusChanged ? current4.onEntered?.(isAppearingRef.current) : status4 === "exited" && statusChanged && current4.onExited?.();
-    }, [propsRef, scheduleTransitionEnd, status4]), status4 === "unmounted" ? null : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(TransitionGroupContext_default.Provider, {
+      status5 === "entering" ? (statusChanged && current4.onEntering?.(isAppearingRef.current), nextCallbackRef.current === null && statusRef.current === status5 && scheduleTransitionEnd("entered", "entering")) : status5 === "exiting" ? (statusChanged && current4.onExiting?.(), nextCallbackRef.current === null && statusRef.current === status5 && scheduleTransitionEnd("exited", "exiting")) : status5 === "entered" && statusChanged ? current4.onEntered?.(isAppearingRef.current) : status5 === "exited" && statusChanged && current4.onExited?.();
+    }, [propsRef, scheduleTransitionEnd, status5]), status5 === "unmounted" ? null : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(TransitionGroupContext_default.Provider, {
       value: null,
-      children: children(status4, childProps)
+      children: children(status5, childProps)
     });
   }
   var React63, import_jsx_runtime37, Transition_default, init_Transition = __esm({
@@ -40183,7 +40229,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return query ? `${catalogActionLabel(row.id)} ${chords.map(chordLabel).join(" ")}`.toLowerCase().includes(query) : !0;
   }
   function ShortcutTable() {
-    let settings = useSettings(), overrides = settings.shortcuts, [filter, setFilter] = (0, import_react12.useState)(""), [capturingId, setCapturingId] = (0, import_react12.useState)(null), [status4, setStatus] = (0, import_react12.useState)(""), query = filter.trim().toLowerCase(), capturingIdRef = (0, import_react12.useRef)(capturingId), overridesRef = (0, import_react12.useRef)(overrides), saveRef = (0, import_react12.useRef)(settings.saveShortcuts);
+    let settings = useSettings(), overrides = settings.shortcuts, [filter, setFilter] = (0, import_react12.useState)(""), [capturingId, setCapturingId] = (0, import_react12.useState)(null), [status5, setStatus] = (0, import_react12.useState)(""), query = filter.trim().toLowerCase(), capturingIdRef = (0, import_react12.useRef)(capturingId), overridesRef = (0, import_react12.useRef)(overrides), saveRef = (0, import_react12.useRef)(settings.saveShortcuts);
     capturingIdRef.current = capturingId, overridesRef.current = overrides, saveRef.current = settings.saveShortcuts, (0, import_react12.useLayoutEffect)(() => {
       let onKey2 = (event) => {
         let id = capturingIdRef.current;
@@ -40301,7 +40347,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           }) })
         ] })
       ] }, group)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(Typography_default, { id: "shortcuts-status", className: "dialog-status", component: "p", role: "status", "aria-live": "polite", children: status4 })
+      /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(Typography_default, { id: "shortcuts-status", className: "dialog-status", component: "p", role: "status", "aria-live": "polite", children: status5 })
     ] });
   }
   var import_react12, import_jsx_runtime65, HOLD_KEYS, init_ShortcutTable = __esm({
@@ -40811,11 +40857,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     try {
       let payload = await postJSON("/api/settings", { colorway: value });
       applyAppearance(payload);
-      let status4 = iconStatusText(payload.icon);
-      patchSettings({ iconStatus: status4 }), setText("icon-status", status4);
+      let status5 = iconStatusText(payload.icon);
+      patchSettings({ iconStatus: status5 }), setText("icon-status", status5);
     } catch {
-      let status4 = t("settings.iconNotSaved");
-      patchSettings({ iconStatus: status4 }), setText("icon-status", status4);
+      let status5 = t("settings.iconNotSaved");
+      patchSettings({ iconStatus: status5 }), setText("icon-status", status5);
     }
   }
   async function saveIconFollow(next3) {
@@ -40825,11 +40871,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     try {
       let payload = await postJSON("/api/settings", { icon_follows_theme: follow });
       applyAppearance(payload);
-      let status4 = iconStatusText(payload.icon);
-      patchSettings({ iconStatus: status4 }), setText("icon-status", status4);
+      let status5 = iconStatusText(payload.icon);
+      patchSettings({ iconStatus: status5 }), setText("icon-status", status5);
     } catch {
-      let status4 = t("settings.iconNotSaved");
-      patchSettings({ iconStatus: status4 }), setText("icon-status", status4);
+      let status5 = t("settings.iconNotSaved");
+      patchSettings({ iconStatus: status5 }), setText("icon-status", status5);
     }
   }
   function applyGigLock(payload) {
@@ -40873,8 +40919,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       let payload = await postJSON("/api/settings", { gig_lock: on });
       applyGigLock(payload);
     } catch {
-      let status4 = t("error.gig_lock_not_saved");
-      patchSettings({ iconStatus: status4 }), setText("icon-status", status4);
+      let status5 = t("error.gig_lock_not_saved");
+      patchSettings({ iconStatus: status5 }), setText("icon-status", status5);
     }
   }
   function parseUntrustedNames(text2) {
@@ -40900,8 +40946,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         let payload = await postJSON("/api/settings", { min_copies: copies });
         applyCopies(payload);
       } catch {
-        let status4 = t("error.copies_not_saved");
-        patchSettings({ iconStatus: status4 }), setText("icon-status", status4);
+        let status5 = t("error.copies_not_saved");
+        patchSettings({ iconStatus: status5 }), setText("icon-status", status5);
       }
     }
   }
@@ -40915,8 +40961,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       let payload = await postJSON("/api/settings", { untrusted_volumes: names });
       applyCopies(payload);
     } catch {
-      let status4 = t("error.copies_not_saved");
-      patchSettings({ iconStatus: status4 }), setText("icon-status", status4);
+      let status5 = t("error.copies_not_saved");
+      patchSettings({ iconStatus: status5 }), setText("icon-status", status5);
     }
   }
   async function saveLanguage(next3) {
@@ -40925,25 +40971,25 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     try {
       await postJSON("/api/settings", { language: saved });
     } catch {
-      let status4 = t("settings.languageNotSaved");
-      patchSettings({ languageStatus: status4 }), setText("language-status", status4);
+      let status5 = t("settings.languageNotSaved");
+      patchSettings({ languageStatus: status5 }), setText("language-status", status5);
     }
   }
-  async function saveSharing(value, status4) {
+  async function saveSharing(value, status5) {
     let saving2 = t("wizard.saving");
-    patchSettings({ sharingBusy: !0, settingsStatus: saving2, telemetryOn: value }), status4 ? status4.textContent = saving2 : setText("settings-status", saving2);
+    patchSettings({ sharingBusy: !0, settingsStatus: saving2, telemetryOn: value }), status5 ? status5.textContent = saving2 : setText("settings-status", saving2);
     try {
       let payload = await postJSON("/api/settings", { telemetry_consent: value });
       applyPrivacy(payload);
       let message = value ? t("sharing.on") : t("sharing.off");
-      return patchSettings({ sharingBusy: !1, settingsStatus: message, telemetryOn: value }), status4 ? status4.textContent = message : setText("settings-status", message), !0;
+      return patchSettings({ sharingBusy: !1, settingsStatus: message, telemetryOn: value }), status5 ? status5.textContent = message : setText("settings-status", message), !0;
     } catch {
       let message = t("wizard.consentFailed");
       patchSettings({
         sharingBusy: !1,
         settingsStatus: message,
         telemetryOn: state.telemetryConsent === !0
-      }), status4 ? status4.textContent = message : setText("settings-status", message);
+      }), status5 ? status5.textContent = message : setText("settings-status", message);
       let toggle = document.getElementById("telemetry-toggle");
       return toggle instanceof HTMLInputElement && !settingsIslandMounted() && (toggle.checked = state.telemetryConsent === !0), !1;
     }
@@ -41049,8 +41095,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       let payload = await postJSON("/api/settings", { shortcuts: next3 });
       applyShortcuts(payload);
     } catch {
-      let status4 = t("error.shortcuts_not_saved");
-      patchSettings({ settingsStatus: status4 }), setText("settings-status", status4);
+      let status5 = t("error.shortcuts_not_saved");
+      patchSettings({ settingsStatus: status5 }), setText("settings-status", status5);
     }
   }
   var import_react13, COLORWAYS, LEGACY_COLORWAYS, DEFAULT_SNAPSHOT, snapshot3, listeners6, islandRoot, appearanceSync, rerunSetupHandler, copyVersionHandler, saveUpdateEnabledHandler, saveUpdatePrereleasesHandler, init_settings = __esm({
@@ -63536,7 +63582,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
             return;
           let params = apiRef.current.getCellParams(rowId, field2 || "");
           apiRef.current.publishEvent(eventName, params, event), onMouseDown && onMouseDown(event);
-        }, [apiRef, field2, imeFastEdit, onMouseDown, rowId]), publish = React195.useCallback((eventName, propHandler) => (event) => {
+        }, [apiRef, field2, imeFastEdit, onMouseDown, rowId]), publish2 = React195.useCallback((eventName, propHandler) => (event) => {
           if (!apiRef.current.getRow(rowId))
             return;
           let params = apiRef.current.getCellParams(rowId, field2 || "");
@@ -63642,7 +63688,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
             }
           })), editorState = "preMounted"), children = [editorState === null ? null : /* @__PURE__ */ (0, import_jsx_runtime155.jsx)("div", {
             "data-cell-editor": editorState,
-            onCompositionStart: editorState === "preMounted" ? publish("cellCompositionStart", void 0) : void 0,
+            onCompositionStart: editorState === "preMounted" ? publish2("cellCompositionStart", void 0) : void 0,
             onKeyDown: editorState === "preMounted" ? handlePreMountedEditorKeyDown : void 0,
             onFocus: handleEditorFocus,
             onBlur: () => setEditorHasDomFocus(!1),
@@ -63652,8 +63698,8 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
           }, "view")];
         }
         let draggableEventHandlers = disableDragEvents ? null : {
-          onDragEnter: publish("cellDragEnter", onDragEnter),
-          onDragOver: publish("cellDragOver", onDragOver)
+          onDragEnter: publish2("cellDragEnter", onDragEnter),
+          onDragOver: publish2("cellDragOver", onDragOver)
         };
         return /* @__PURE__ */ (0, import_jsx_runtime155.jsx)("div", _extends({
           className: clsx_default(classes2.root, classNames, className),
@@ -63667,13 +63713,13 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
           style: style4,
           title: title2,
           tabIndex: isEditorPreMounted ? -1 : tabIndex,
-          onClick: publish("cellClick", onClick),
-          onDoubleClick: publish("cellDoubleClick", onDoubleClick),
-          onMouseOver: publish("cellMouseOver", onMouseOver),
+          onClick: publish2("cellClick", onClick),
+          onDoubleClick: publish2("cellDoubleClick", onDoubleClick),
+          onMouseOver: publish2("cellMouseOver", onMouseOver),
           onMouseDown: publishMouseDown("cellMouseDown"),
           onMouseUp: publishMouseUp("cellMouseUp"),
-          onKeyDown: publish("cellKeyDown", onKeyDown2),
-          onKeyUp: publish("cellKeyUp", onKeyUp)
+          onKeyDown: publish2("cellKeyDown", onKeyDown2),
+          onKeyUp: publish2("cellKeyUp", onKeyUp)
         }, draggableEventHandlers, other, {
           onFocus: handleFocus,
           ref: handleRef,
@@ -64743,32 +64789,32 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
       classes: rootProps.classes,
       showRightBorder,
       showLeftBorder
-    }), classes2 = useUtilityClasses86(ownerState), publish = React213.useCallback((eventName) => (event) => {
+    }), classes2 = useUtilityClasses86(ownerState), publish2 = React213.useCallback((eventName) => (event) => {
       isEventTargetInPortal(event) || apiRef.current.publishEvent(eventName, apiRef.current.getColumnHeaderParams(colDef.field), event);
     }, [apiRef, colDef.field]), mouseEventsHandlers = React213.useMemo(() => ({
-      onClick: publish("columnHeaderClick"),
-      onContextMenu: publish("columnHeaderContextMenu"),
-      onDoubleClick: publish("columnHeaderDoubleClick"),
-      onMouseOver: publish("columnHeaderOver"),
+      onClick: publish2("columnHeaderClick"),
+      onContextMenu: publish2("columnHeaderContextMenu"),
+      onDoubleClick: publish2("columnHeaderDoubleClick"),
+      onMouseOver: publish2("columnHeaderOver"),
       // TODO remove as it's not used
-      onMouseOut: publish("columnHeaderOut"),
+      onMouseOut: publish2("columnHeaderOut"),
       // TODO remove as it's not used
-      onMouseEnter: publish("columnHeaderEnter"),
+      onMouseEnter: publish2("columnHeaderEnter"),
       // TODO remove as it's not used
-      onMouseLeave: publish("columnHeaderLeave"),
+      onMouseLeave: publish2("columnHeaderLeave"),
       // TODO remove as it's not used
-      onKeyDown: publish("columnHeaderKeyDown"),
-      onFocus: publish("columnHeaderFocus"),
-      onBlur: publish("columnHeaderBlur")
-    }), [publish]), draggableEventHandlers = React213.useMemo(() => isDraggable ? {
-      onDragStart: publish("columnHeaderDragStart"),
-      onDragEnter: publish("columnHeaderDragEnter"),
-      onDragOver: publish("columnHeaderDragOver"),
-      onDragEndCapture: publish("columnHeaderDragEnd")
-    } : {}, [isDraggable, publish]), columnHeaderSeparatorProps = React213.useMemo(() => ({
-      onMouseDown: publish("columnSeparatorMouseDown"),
-      onDoubleClick: publish("columnSeparatorDoubleClick")
-    }), [publish]);
+      onKeyDown: publish2("columnHeaderKeyDown"),
+      onFocus: publish2("columnHeaderFocus"),
+      onBlur: publish2("columnHeaderBlur")
+    }), [publish2]), draggableEventHandlers = React213.useMemo(() => isDraggable ? {
+      onDragStart: publish2("columnHeaderDragStart"),
+      onDragEnter: publish2("columnHeaderDragEnter"),
+      onDragOver: publish2("columnHeaderDragOver"),
+      onDragEndCapture: publish2("columnHeaderDragEnd")
+    } : {}, [isDraggable, publish2]), columnHeaderSeparatorProps = React213.useMemo(() => ({
+      onMouseDown: publish2("columnSeparatorMouseDown"),
+      onDoubleClick: publish2("columnSeparatorDoubleClick")
+    }), [publish2]);
     React213.useEffect(() => {
       !showColumnMenuIcon && columnMenuOpen && setShowColumnMenuIcon(columnMenuOpen);
     }, [showColumnMenuIcon, columnMenuOpen]), React213.useEffect(() => {
@@ -68321,12 +68367,12 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
           if (ref.current && rowHeight === "auto")
             return apiRef.current.observeRowHeight(ref.current, rowId);
         }, [apiRef, currentPage.range, rowHeight, rowId]);
-        let publish = React259.useCallback((eventName, propHandler) => (event) => {
+        let publish2 = React259.useCallback((eventName, propHandler) => (event) => {
           isEventTargetInPortal(event) || apiRef.current.getRow(rowId) && (apiRef.current.publishEvent(eventName, apiRef.current.getRowParams(rowId), event), propHandler && propHandler(event));
         }, [apiRef, rowId]), publishClick = React259.useCallback((event) => {
           let field2 = findParentElementFromClassName(event.target, gridClasses2.cell)?.getAttribute("data-field");
-          field2 && (field2 === GRID_CHECKBOX_SELECTION_COL_DEF.field || field2 === GRID_DETAIL_PANEL_TOGGLE_FIELD || field2 === "__reorder__" || apiRef.current.getCellMode(rowId, field2) === GridCellModes.Edit || apiRef.current.getColumn(field2)?.type === GRID_ACTIONS_COLUMN_TYPE) || publish("rowClick", onClick)(event);
-        }, [apiRef, onClick, publish, rowId]), {
+          field2 && (field2 === GRID_CHECKBOX_SELECTION_COL_DEF.field || field2 === GRID_DETAIL_PANEL_TOGGLE_FIELD || field2 === "__reorder__" || apiRef.current.getCellMode(rowId, field2) === GridCellModes.Edit || apiRef.current.getColumn(field2)?.type === GRID_ACTIONS_COLUMN_TYPE) || publish2("rowClick", onClick)(event);
+        }, [apiRef, onClick, publish2, rowId]), {
           slots,
           slotProps,
           disableColumnReorder
@@ -68419,11 +68465,11 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
           cells.push(getCell(visibleColumns[columnIndex], columnIndex - pinnedColumns.left.length, columnIndex, middleColumnsLength, PinnedColumnPosition.VIRTUAL));
         let eventHandlers = row ? {
           onClick: publishClick,
-          onDoubleClick: publish("rowDoubleClick", onDoubleClick),
-          onMouseEnter: publish("rowMouseEnter", onMouseEnter),
-          onMouseLeave: publish("rowMouseLeave", onMouseLeave),
-          onMouseOut: publish("rowMouseOut", onMouseOut),
-          onMouseOver: publish("rowMouseOver", onMouseOver)
+          onDoubleClick: publish2("rowDoubleClick", onDoubleClick),
+          onMouseEnter: publish2("rowMouseEnter", onMouseEnter),
+          onMouseLeave: publish2("rowMouseLeave", onMouseLeave),
+          onMouseOut: publish2("rowMouseOut", onMouseOut),
+          onMouseOver: publish2("rowMouseOver", onMouseOver)
         } : null;
         return /* @__PURE__ */ (0, import_jsx_runtime223.jsxs)("div", _extends({
           "data-id": rowId,
@@ -74293,7 +74339,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         focusElement(elementToFocus, apiRef);
       }
     }, [apiRef, hasFocus]);
-    let publish = React307.useCallback(
+    let publish2 = React307.useCallback(
       (eventName) => (event) => {
         isEventTargetInPortal(event) || apiRef.current.publishEvent(eventName, renderParams, event);
       },
@@ -74301,10 +74347,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       // Need to move it's computation in the api, such that for a given depth+columnField, I can get the group parameters
       [apiRef, renderParams]
     ), mouseEventsHandlers = React307.useMemo(() => ({
-      onKeyDown: publish("columnGroupHeaderKeyDown"),
-      onFocus: publish("columnGroupHeaderFocus"),
-      onBlur: publish("columnGroupHeaderBlur")
-    }), [publish]), headerClassName = typeof group.headerClassName == "function" ? group.headerClassName(renderParams) : group.headerClassName, pinnedScrollOffset = usePinnedScrollOffset(apiRef, pinnedPosition), style4 = React307.useMemo(() => attachPinnedStyle(_extends({}, props.style), isRtl, pinnedPosition, pinnedOffset !== void 0 ? pinnedOffset + pinnedScrollOffset : void 0), [pinnedPosition, pinnedOffset, pinnedScrollOffset, props.style, isRtl]);
+      onKeyDown: publish2("columnGroupHeaderKeyDown"),
+      onFocus: publish2("columnGroupHeaderFocus"),
+      onBlur: publish2("columnGroupHeaderBlur")
+    }), [publish2]), headerClassName = typeof group.headerClassName == "function" ? group.headerClassName(renderParams) : group.headerClassName, pinnedScrollOffset = usePinnedScrollOffset(apiRef, pinnedPosition), style4 = React307.useMemo(() => attachPinnedStyle(_extends({}, props.style), isRtl, pinnedPosition, pinnedOffset !== void 0 ? pinnedOffset + pinnedScrollOffset : void 0), [pinnedPosition, pinnedOffset, pinnedScrollOffset, props.style, isRtl]);
     return /* @__PURE__ */ (0, import_jsx_runtime229.jsx)(GridGenericColumnHeaderItem, _extends({
       ref: headerCellRef,
       classes: classes2,
@@ -89571,8 +89617,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function fieldEditFingerprint(request) {
     return `${request.ids.join(",")}|${request.field}|${request.value}|${request.files ? "1" : "0"}`;
   }
-  function fieldEditApplyReady(plan, previewed, current4, writable, busy10) {
-    return !plan || !previewed || !writable || busy10 || plan.changes.length === 0 ? !1 : fieldEditFingerprint(previewed) === fieldEditFingerprint(current4);
+  function fieldEditApplyReady(plan, previewed, current4, writable, busy11) {
+    return !plan || !previewed || !writable || busy11 || plan.changes.length === 0 ? !1 : fieldEditFingerprint(previewed) === fieldEditFingerprint(current4);
   }
   function fieldEditSelectedText(count) {
     return t("fieldEdit.selected", { count });
@@ -89880,11 +89926,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     trackId: trackId3,
     variant
   }) {
-    let night = usePlayedTonight(), [busy10, setBusy2] = (0, import_react33.useState)(!1);
+    let night = usePlayedTonight(), [busy11, setBusy2] = (0, import_react33.useState)(!1);
     if (trackId3 === null) return null;
     let inOverlay = night.overlay.has(trackId3), label = inOverlay ? t("playedTonight.clear") : t("playedTonight.markAction"), tip = inOverlay ? tips.playedTonightClear : tips.playedTonightButton;
     async function run(task) {
-      if (!busy10) {
+      if (!busy11) {
         setBusy2(!0);
         try {
           await task();
@@ -89905,7 +89951,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": label,
           ref: tooltipRef(tip),
-          disabled: busy10,
+          disabled: busy11,
           onClick: () => {
             let space = playedTonightSpace();
             run(
@@ -89922,7 +89968,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": t("playedTonight.save"),
           ref: tooltipRef(tips.playedTonightSave),
-          disabled: busy10,
+          disabled: busy11,
           onClick: () => {
             run(() => savePlayedTonightCrate(playedTonightSpace()));
           },
@@ -89936,7 +89982,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": t("playedTonight.undo"),
           ref: tooltipRef(tips.playedTonightUndo),
-          disabled: busy10,
+          disabled: busy11,
           onClick: () => {
             run(() => undoPlayedTonightCrate(playedTonightSpace()));
           },
@@ -90044,14 +90090,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let playControl = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(PlayButton, { variant: "bar", name: named2 }), title2 = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(Typography_default, { className: "player-title", component: "p", noWrap: !0, title: shownTitle, children: shownTitle }), time = /* @__PURE__ */ (0, import_jsx_runtime242.jsxs)("span", { className: "player-time", children: [
       /* @__PURE__ */ (0, import_jsx_runtime242.jsx)("span", { className: "visually-hidden", children: playerStrings.elapsed }),
       /* @__PURE__ */ (0, import_jsx_runtime242.jsx)("span", { children: formatPlayerTime(player2.currentTime) })
-    ] }), status4 = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(Typography_default, { className: "player-status", component: "p", role: "status", hidden: player2.error === "", title: player2.error, children: player2.error }), waveSlot = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)("div", { ref: attachWaveSlot, className: "player-wave-slot" }, WAVE_SLOT_KEY);
+    ] }), status5 = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(Typography_default, { className: "player-status", component: "p", role: "status", hidden: player2.error === "", title: player2.error, children: player2.error }), waveSlot = /* @__PURE__ */ (0, import_jsx_runtime242.jsx)("div", { ref: attachWaveSlot, className: "player-wave-slot" }, WAVE_SLOT_KEY);
     return compact ? /* @__PURE__ */ (0, import_jsx_runtime242.jsxs)("div", { className: "player-controls player-deck-compact", children: [
       playControl,
       title2,
       /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(PlayedTonightControls, { trackId: player2.trackId, variant: "bar" }),
       waveSlot,
       time,
-      status4
+      status5
     ] }) : /* @__PURE__ */ (0, import_jsx_runtime242.jsxs)("div", { className: "player-controls player-deck", children: [
       waveSlot,
       /* @__PURE__ */ (0, import_jsx_runtime242.jsxs)("div", { className: "player-deck-row", children: [
@@ -90061,7 +90107,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         /* @__PURE__ */ (0, import_jsx_runtime242.jsx)(PlayedTonightControls, { trackId: player2.trackId, variant: "bar" }),
         time
       ] }),
-      status4
+      status5
     ] });
   }
   var import_react35, import_jsx_runtime242, PLAYER_DECK_COMPACT_MAX, WAVE_SLOT_KEY, init_PlayerBar = __esm({
@@ -90353,8 +90399,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
          *
          * @param publish Context setter. Flushed by the provider.
          */
-        setPublish(publish) {
-          this.publishUi = publish;
+        setPublish(publish2) {
+          this.publishUi = publish2;
         }
         /**
          * Bind canvases after React commits them.
@@ -90666,8 +90712,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
     return found;
   }
-  function playbackErrorText(status4) {
-    return status4 === 403 || status4 === 404 ? playerStrings.notInLibrary : playerStrings.cannotPlay;
+  function playbackErrorText(status5) {
+    return status5 === 403 || status5 === 404 ? playerStrings.notInLibrary : playerStrings.cannotPlay;
   }
   function play(nextId) {
     if (!Number.isInteger(nextId) || nextId < 0) return;
@@ -91411,7 +91457,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return EDIT_FIELDS.includes(value) ? value : "genre";
   }
   function FieldEditorBar({ selectedIds }) {
-    let list = useTrackList(), [field2, setField] = (0, import_react41.useState)("genre"), [value, setValue] = (0, import_react41.useState)(""), [plan, setPlan] = (0, import_react41.useState)(null), [previewed, setPreviewed] = (0, import_react41.useState)(null), [busy10, setBusy2] = (0, import_react41.useState)(!1), [status4, setStatus] = (0, import_react41.useState)(""), [writeFiles, setWriteFiles] = (0, import_react41.useState)(!1), idsKey = selectedIds.join(",");
+    let list = useTrackList(), [field2, setField] = (0, import_react41.useState)("genre"), [value, setValue] = (0, import_react41.useState)(""), [plan, setPlan] = (0, import_react41.useState)(null), [previewed, setPreviewed] = (0, import_react41.useState)(null), [busy11, setBusy2] = (0, import_react41.useState)(!1), [status5, setStatus] = (0, import_react41.useState)(""), [writeFiles, setWriteFiles] = (0, import_react41.useState)(!1), idsKey = selectedIds.join(",");
     (0, import_react41.useEffect)(() => {
       let count = idsKey === "" ? 0 : idsKey.split(",").filter(Boolean).length;
       setPlan(null), setPreviewed(null), setBusy2(!1), setStatus(fieldEditShows(count) ? fieldEditSelectedText(count) : "");
@@ -91419,7 +91465,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let current4 = (0, import_react41.useMemo)(
       () => ({ ids: [...selectedIds], field: field2, value, files: writeFiles }),
       [selectedIds, field2, value, writeFiles]
-    ), applyReady = fieldEditApplyReady(plan, previewed, current4, list.writable, busy10);
+    ), applyReady = fieldEditApplyReady(plan, previewed, current4, list.writable, busy11);
     if (!fieldEditShows(selectedIds.length)) return null;
     async function onPreview() {
       let fieldNode = document.querySelector("#field-edit-field"), valueNode = document.querySelector("#field-edit-value"), nextField = asEditField(fieldNode?.value ?? field2), nextValue = valueNode?.value ?? value;
@@ -91446,7 +91492,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     async function onApply() {
-      if (fieldEditApplyReady(plan, previewed, current4, list.writable, busy10)) {
+      if (fieldEditApplyReady(plan, previewed, current4, list.writable, busy11)) {
         setBusy2(!0);
         try {
           await applyFieldEdit(current4.ids, current4.field, current4.value, writeFiles);
@@ -91465,7 +91511,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           {
             id: "field-edit-field",
             value: field2,
-            disabled: busy10,
+            disabled: busy11,
             ref: tooltipRef2(tips.fieldEditField),
             onChange: (event) => setField(asEditField(event.currentTarget.value)),
             children: EDIT_FIELDS.map((name) => /* @__PURE__ */ (0, import_jsx_runtime249.jsx)("option", { value: name, children: fieldEditLabel(name) }, name))
@@ -91480,7 +91526,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "field-edit-value",
             type: "text",
             value,
-            disabled: busy10,
+            disabled: busy11,
             ref: tooltipRef2(tips.fieldEditValue),
             onChange: (event) => setValue(event.currentTarget.value),
             onInput: (event) => setValue(event.currentTarget.value)
@@ -91494,7 +91540,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "field-edit-write-files",
             type: "checkbox",
             checked: writeFiles,
-            disabled: busy10,
+            disabled: busy11,
             ref: tooltipRef2(tips.fieldEditWriteFiles),
             onChange: (event) => setWriteFiles(event.currentTarget.checked)
           }
@@ -91510,7 +91556,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           variant: "outlined",
           sx: BUTTON_SX,
           ref: tooltipRef2(tips.fieldEditPreview),
-          disabled: busy10,
+          disabled: busy11,
           onClick: () => {
             onPreview();
           },
@@ -91533,7 +91579,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("tags.apply")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime249.jsx)("p", { id: "field-edit-status", className: "field-edit-status", "aria-live": "polite", children: status4 })
+      /* @__PURE__ */ (0, import_jsx_runtime249.jsx)("p", { id: "field-edit-status", className: "field-edit-status", "aria-live": "polite", children: status5 })
     ] });
   }
   var import_react41, import_jsx_runtime249, BUTTON_SX, init_FieldEditorBar = __esm({
@@ -92792,7 +92838,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickBackupPanel.tsx
   function StickBackupPanel() {
-    let live = (0, import_react47.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react47.useState)(""), [report, setReport] = (0, import_react47.useState)(null), [error2, setError] = (0, import_react47.useState)(""), [busy10, setBusy2] = (0, import_react47.useState)(!1), tokenRef = (0, import_react47.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy10;
+    let live = (0, import_react47.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react47.useState)(""), [report, setReport] = (0, import_react47.useState)(null), [error2, setError] = (0, import_react47.useState)(""), [busy11, setBusy2] = (0, import_react47.useState)(!1), tokenRef = (0, import_react47.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy11;
     (0, import_react47.useEffect)(() => {
       if (!source2) {
         setReport(null);
@@ -92959,7 +93005,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickMastersPanel.tsx
   function StickMastersPanel() {
-    let live = (0, import_react48.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react48.useState)("wav"), [report, setReport] = (0, import_react48.useState)(null), [error2, setError] = (0, import_react48.useState)(""), [busy10, setBusy2] = (0, import_react48.useState)(!1);
+    let live = (0, import_react48.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react48.useState)("wav"), [report, setReport] = (0, import_react48.useState)(null), [error2, setError] = (0, import_react48.useState)(""), [busy11, setBusy2] = (0, import_react48.useState)(!1);
     async function review() {
       setBusy2(!0), setError("");
       try {
@@ -93058,7 +93104,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy10,
+            disabled: busy11,
             ref: tooltipRef2(tips.stickMastersReview),
             onClick: () => {
               review();
@@ -93074,7 +93120,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy10,
+            disabled: busy11,
             ref: tooltipRef2(tips.stickMastersWrite),
             onClick: () => {
               write2();
@@ -93090,7 +93136,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy10,
+            disabled: busy11,
             ref: tooltipRef2(tips.stickMastersUndo),
             onClick: () => {
               undo();
@@ -93143,7 +93189,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     surface,
     report: reportOverride
   }) {
-    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), report = reportOverride !== void 0 ? reportOverride : live.stickReport ?? null, status4 = reportOverride !== void 0 ? "" : live.stickStatus ?? "", listed = listedStickCues(report), suffix = surface === "files" ? "-files" : "", titleId = `stick-title${suffix}`, statusId = `stick-status${suffix}`, listId = `stick-list${suffix}`, detail3 = status4;
+    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), report = reportOverride !== void 0 ? reportOverride : live.stickReport ?? null, status5 = reportOverride !== void 0 ? "" : live.stickStatus ?? "", listed = listedStickCues(report), suffix = surface === "files" ? "-files" : "", titleId = `stick-title${suffix}`, statusId = `stick-status${suffix}`, listId = `stick-list${suffix}`, detail3 = status5;
     !detail3 && report && (detail3 = libraryNote(report), !detail3 && report.status === "ready" && listed.length === 0 && (detail3 = t("stick.empty")));
     async function review() {
       let drive = portableSnapshot().stickDrive ?? "";
@@ -93287,8 +93333,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function setStickDrive(drive) {
     stickDrive = portableDriveRoot(drive), emitPortable();
   }
-  function setStickCueState(report, status4) {
-    stickReport = report, stickStatus = status4, emitPortable();
+  function setStickCueState(report, status5) {
+    stickReport = report, stickStatus = status5, emitPortable();
   }
   function closePortable() {
     let dialog = document.getElementById("portable-dialog");
@@ -93570,8 +93616,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function formatBlockedKey(blocked) {
     return blocked === "time_machine" ? "stick.formatTimeMachine" : blocked === "serato" ? "stick.formatSerato" : "stick.formatNever";
   }
-  function verdictKey(status4) {
-    return status4 === "dying" ? "stick.dying" : status4 === "ok" ? "stick.ok" : status4 === "no_sample" ? "stick.noSample" : "stick.unavailable";
+  function verdictKey(status5) {
+    return status5 === "dying" ? "stick.dying" : status5 === "ok" ? "stick.ok" : status5 === "no_sample" ? "stick.noSample" : "stick.unavailable";
   }
   function coverageNameKey(id) {
     return id === "export_pdb" ? "stick.coverage.export_pdb" : id === "onelibrary" ? "stick.coverage.onelibrary" : id === "serato" ? "stick.coverage.serato" : "stick.coverageHeading";
@@ -93717,8 +93763,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function showStickFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("stick.unreadable");
     statusText2 = message;
-    let status4 = document.getElementById("stick-status");
-    status4 && (status4.textContent = message), busy3 = !1, emit12();
+    let status5 = document.getElementById("stick-status");
+    status5 && (status5.textContent = message), busy3 = !1, emit12();
   }
   function repaintStick() {
     emit12();
@@ -95128,7 +95174,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section: section2,
     onReload
   }) {
-    let count = section2?.count ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react55.useState)(""), [busy10, setBusy2] = (0, import_react55.useState)(!1), [canApply3, setCanApply] = (0, import_react55.useState)(!1);
+    let count = section2?.count ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react55.useState)(""), [busy11, setBusy2] = (0, import_react55.useState)(!1), [canApply3, setCanApply] = (0, import_react55.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -95170,7 +95216,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX5,
                 ref: tooltipRef2(tips.suspiciousCues),
                 "data-health-action": "cues-preview",
-                disabled: busy10,
+                disabled: busy11,
                 onClick: () => {
                   review();
                 },
@@ -95186,7 +95232,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX5,
                 ref: tooltipRef2(tips.suspiciousCues),
                 "data-health-action": "cues-apply",
-                disabled: busy10 || !canApply3,
+                disabled: busy11 || !canApply3,
                 onClick: () => {
                   removeDuplicates();
                 },
@@ -95268,11 +95314,119 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     );
   }
+  function ReviewCrates() {
+    let health = useHealth(), scan2 = health.reviewScan, tracks = scan2?.uncrated.tracks ?? [], files = scan2?.orphans.files ?? [], count = (scan2?.uncrated.count ?? 0) + (scan2?.orphans.count ?? 0), accordion = useSectionOpen(!1), canFill = scan2 !== null && count > 0 && !health.reviewBusy;
+    return /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(
+      Accordion_default,
+      {
+        className: "health-accordion",
+        expanded: accordion.expanded,
+        onChange: accordion.onChange,
+        ...ACCORDION_SX,
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthReview), children: t("gig.groupCount", { label: t("health.review"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+              Button_default,
+              {
+                type: "button",
+                size: "small",
+                variant: "outlined",
+                sx: BUTTON_SX5,
+                ref: tooltipRef2(tips.healthReviewLoad),
+                "data-health-action": "review-load",
+                disabled: health.reviewBusy,
+                onClick: () => {
+                  health.loadReview();
+                },
+                children: t("health.review")
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+              Button_default,
+              {
+                type: "button",
+                size: "small",
+                variant: "outlined",
+                sx: BUTTON_SX5,
+                ref: tooltipRef2(tips.healthReviewFill),
+                "data-health-action": "review-fill",
+                disabled: !canFill,
+                onClick: () => {
+                  health.fillReview();
+                },
+                children: t("health.reviewFill")
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+              Button_default,
+              {
+                type: "button",
+                size: "small",
+                variant: "outlined",
+                sx: BUTTON_SX5,
+                ref: tooltipRef2(tips.healthReviewUndo),
+                "data-health-action": "review-undo",
+                disabled: health.reviewBusy || !health.reviewSnapshotId,
+                onClick: () => {
+                  health.undoReview();
+                },
+                children: t("health.reviewUndo")
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("p", { className: "gig-note", children: t("health.reviewNote") }),
+            health.reviewStatus ? /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("p", { className: "gig-note", role: "status", children: health.reviewStatus }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("p", { children: t("health.reviewUncrated") }),
+            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)("li", { children: [
+              t("health.reviewRow", { artist: track.artist, name: track.name }),
+              /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+                Button_default,
+                {
+                  type: "button",
+                  size: "small",
+                  variant: "outlined",
+                  sx: BUTTON_SX5,
+                  ref: tooltipRef2(tips.healthReviewRevealTrack),
+                  "data-health-action": "review-reveal-track",
+                  "data-track-id": String(track.id),
+                  onClick: () => {
+                    health.revealReviewTrack(track.id);
+                  },
+                  children: t("health.reviewReveal")
+                }
+              )
+            ] }, track.id)) }),
+            scan2 !== null && scan2.uncrated.count === 0 ? /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("p", { className: "gig-note", children: t("health.reviewEmpty") }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("p", { children: t("health.reviewOrphans") }),
+            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)("ul", { children: files.map((row) => /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)("li", { children: [
+              t("health.reviewFile", { file: row.file }),
+              /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+                Button_default,
+                {
+                  type: "button",
+                  size: "small",
+                  variant: "outlined",
+                  sx: BUTTON_SX5,
+                  ref: tooltipRef2(tips.healthReviewRevealFile),
+                  "data-health-action": "review-reveal-file",
+                  "data-file-path": row.path,
+                  onClick: () => {
+                    health.revealReviewFile(row.path);
+                  },
+                  children: t("health.reviewReveal")
+                }
+              )
+            ] }, row.path)) })
+          ] })
+        ]
+      }
+    );
+  }
   function PathForms({
     section: section2,
     onReload
   }) {
-    let count = section2?.count ?? 0, groups = section2?.groups ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react55.useState)(""), [busy10, setBusy2] = (0, import_react55.useState)(!1), [canApply3, setCanApply] = (0, import_react55.useState)(!1);
+    let count = section2?.count ?? 0, groups = section2?.groups ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react55.useState)(""), [busy11, setBusy2] = (0, import_react55.useState)(!1), [canApply3, setCanApply] = (0, import_react55.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -95316,7 +95470,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX5,
                 ref: tooltipRef2(tips.healthPathFormsReview),
                 "data-health-action": "path-forms-preview",
-                disabled: busy10,
+                disabled: busy11,
                 onClick: () => {
                   review();
                 },
@@ -95332,7 +95486,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX5,
                 ref: tooltipRef2(tips.healthPathFormsConfirm),
                 "data-health-action": "path-forms-apply",
-                disabled: busy10 || !canApply3,
+                disabled: busy11 || !canApply3,
                 onClick: () => {
                   keepOne();
                 },
@@ -95429,6 +95583,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           spec2.key === "no_artwork" ? /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(SuspiciousCues, { section: payload.suspicious_cues, onReload: health.loadHealth }) : null
         ] }, spec2.key)),
         /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(Unused, { section: payload.unused, onNavigate: health.navigate }),
+        /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(ReviewCrates, {}),
         /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(PathForms, { section: payload.path_forms, onReload: health.loadHealth }),
         /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(Duplicates, { section: payload.duplicates, onNavigate: health.navigate }),
         /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(Quality, { section: payload.quality, onNavigate: health.navigate }),
@@ -95595,6 +95750,125 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_state();
       latest8 = null, status = "", busy5 = !1, go = null, panelHost = null, listHost = null, albumArtWired = !1;
+    }
+  });
+
+  // src/lib/health/review-crates.ts
+  function publish() {
+    emitHealth();
+  }
+  function getReviewSnapshot() {
+    return {
+      reviewScan: scan,
+      reviewBusy: busy6,
+      reviewStatus: status2,
+      reviewSnapshotId: snapshotId
+    };
+  }
+  function asScan(value) {
+    if (typeof value != "object" || value === null) return null;
+    let row = value;
+    return typeof row.uncrated?.count != "number" || typeof row.orphans?.count != "number" ? null : {
+      preview: row.preview === !0,
+      written: row.written === !0,
+      space: typeof row.space == "string" ? row.space : state.space,
+      folder: typeof row.folder == "string" ? row.folder : "",
+      uncrated_name: typeof row.uncrated_name == "string" ? row.uncrated_name : "",
+      orphan_name: typeof row.orphan_name == "string" ? row.orphan_name : "",
+      uncrated: {
+        count: row.uncrated.count,
+        tracks: Array.isArray(row.uncrated.tracks) ? row.uncrated.tracks : []
+      },
+      orphans: {
+        count: row.orphans.count,
+        files: Array.isArray(row.orphans.files) ? row.orphans.files : []
+      },
+      snapshot_id: typeof row.snapshot_id == "string" ? row.snapshot_id : null
+    };
+  }
+  async function loadReview() {
+    if (!busy6) {
+      busy6 = !0, status2 = "", publish();
+      try {
+        let response = await fetch(`/api/review-crates?space=${encodeURIComponent(state.space)}`), body2 = await response.json(), next3 = asScan(body2);
+        if (!response.ok || next3 === null) {
+          status2 = t("health.reviewUnreadable");
+          return;
+        }
+        scan = next3, next3.snapshot_id && (snapshotId = next3.snapshot_id);
+      } catch {
+        status2 = t("health.reviewUnreadable");
+      } finally {
+        busy6 = !1, publish();
+      }
+    }
+  }
+  async function revealReviewTrack(id) {
+    await postJSON("/api/reveal", { id });
+  }
+  async function revealReviewFile(path) {
+    await postJSON("/api/review-crates", {
+      action: "reveal",
+      path,
+      space: state.space
+    });
+  }
+  async function fillReview() {
+    if (busy6 || scan === null) return;
+    let uncrated = scan.uncrated.count > 0, orphans = scan.orphans.count > 0;
+    if (!(!uncrated && !orphans || !await openConfirm({
+      title: t("health.reviewFillTitle"),
+      message: t("health.reviewFillConfirm"),
+      confirmLabel: t("health.reviewFill")
+    }))) {
+      busy6 = !0, publish();
+      try {
+        let body2 = await postJSON("/api/review-crates", {
+          action: "apply",
+          confirm: !0,
+          space: state.space,
+          uncrated,
+          orphans
+        }), next3 = asScan(body2);
+        next3 !== null && (scan = next3), typeof body2.snapshot_id == "string" && body2.snapshot_id && (snapshotId = body2.snapshot_id), status2 = body2.written ? t("health.reviewFilled") : t("health.reviewEmpty");
+      } catch (error2) {
+        status2 = error2 instanceof Error ? error2.message : t("health.reviewUnreadable");
+      } finally {
+        busy6 = !1, publish();
+      }
+    }
+  }
+  async function undoReview() {
+    if (busy6 || !snapshotId || !await openConfirm({
+      title: t("health.reviewUndo"),
+      message: t("health.reviewFillConfirm"),
+      confirmLabel: t("health.reviewUndo")
+    })) return;
+    let id = snapshotId;
+    busy6 = !0, publish();
+    try {
+      let body2 = await postJSON("/api/review-crates", {
+        action: "undo",
+        confirm: !0,
+        snapshot_id: id,
+        space: state.space
+      });
+      body2.written && (snapshotId = null), status2 = body2.written ? t("health.reviewFilled") : t("health.reviewUnreadable");
+    } catch (error2) {
+      status2 = error2 instanceof Error ? error2.message : t("health.reviewUnreadable");
+    } finally {
+      busy6 = !1, publish();
+    }
+  }
+  var scan, busy6, status2, snapshotId, init_review_crates = __esm({
+    "src/lib/health/review-crates.ts"() {
+      "use strict";
+      init_api();
+      init_state();
+      init_i18n();
+      init_shared_dialog();
+      init_health_events();
+      scan = null, busy6 = !1, status2 = "", snapshotId = null;
     }
   });
 
@@ -96175,8 +96449,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function getScanSnapshot() {
     return {
       scanReport: latest10,
-      scanStatus: status2,
-      scanBusy: busy6,
+      scanStatus: status3,
+      scanBusy: busy7,
       scanScope: crateScopeLabel(),
       scanFullDisabled: state.activeCrate === "all",
       scanExpanded: expanded
@@ -96210,7 +96484,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         failStatus8(serverMessage(payload, t("scan.unreadable"))), settle = "retry";
         return;
       }
-      latest10 = payload, expanded.clear(), status2 = "", emitHealth(), settle = "report";
+      latest10 = payload, expanded.clear(), status3 = "", emitHealth(), settle = "report";
     } catch {
       if (token9 !== state.scanToken) return;
       failStatus8(t("scan.unreachable")), settle = "retry";
@@ -96230,15 +96504,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return depth === "quick" || depth === "full" ? depth : lastDepth === "full" && state.activeCrate === "all" ? "quick" : lastDepth;
   }
   function beginBusy9() {
-    busy6 = !0, status2 = t("scan.checking"), el("scan-panel").setAttribute("aria-busy", "true"), emitHealth();
+    busy7 = !0, status3 = t("scan.checking"), el("scan-panel").setAttribute("aria-busy", "true"), emitHealth();
   }
   function endBusy9() {
-    busy6 = !1, el("scan-panel").setAttribute("aria-busy", "false"), emitHealth();
+    busy7 = !1, el("scan-panel").setAttribute("aria-busy", "false"), emitHealth();
   }
   function failStatus8(message) {
-    status2 = message, emitHealth();
+    status3 = message, emitHealth();
   }
-  var import_react61, latest10, status2, busy6, lastDepth, expanded, panelRoot3, panelHost2, init_scan = __esm({
+  var import_react61, latest10, status3, busy7, lastDepth, expanded, panelRoot3, panelHost2, init_scan = __esm({
     "src/lib/health/scan.ts"() {
       "use strict";
       import_react61 = __toESM(require_react(), 1);
@@ -96250,7 +96524,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_health_list();
       init_i18n();
       init_state();
-      latest10 = null, status2 = "", busy6 = !1, lastDepth = "quick", expanded = /* @__PURE__ */ new Set(), panelHost2 = null;
+      latest10 = null, status3 = "", busy7 = !1, lastDepth = "quick", expanded = /* @__PURE__ */ new Set(), panelHost2 = null;
     }
   });
 
@@ -96356,7 +96630,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     paused,
     revision
   }) {
-    let space = state.space, [report, setReport] = (0, import_react62.useState)(null), [status4, setStatus] = (0, import_react62.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react62.useState)(""), [drop, setDrop] = (0, import_react62.useState)(""), [genre, setGenre] = (0, import_react62.useState)(""), [parent, setParent] = (0, import_react62.useState)(""), [field2, setField] = (0, import_react62.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react62.useState)(!1), [plan, setPlan] = (0, import_react62.useState)(null), [busy10, setBusy2] = (0, import_react62.useState)(!1);
+    let space = state.space, [report, setReport] = (0, import_react62.useState)(null), [status5, setStatus] = (0, import_react62.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react62.useState)(""), [drop, setDrop] = (0, import_react62.useState)(""), [genre, setGenre] = (0, import_react62.useState)(""), [parent, setParent] = (0, import_react62.useState)(""), [field2, setField] = (0, import_react62.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react62.useState)(!1), [plan, setPlan] = (0, import_react62.useState)(null), [busy11, setBusy2] = (0, import_react62.useState)(!1);
     (0, import_react62.useEffect)(() => {
       let controller = new AbortController(), alive = !0;
       return (async () => {
@@ -96372,7 +96646,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         alive = !1, controller.abort();
       };
     }, [revision, space]);
-    let names = report ? Object.keys(report.parents).sort((left3, right3) => left3.localeCompare(right3)) : [], selected3 = names.includes(genre) ? genre : names[0] ?? "", targets = report && selected3 ? moveTargets(report.parents, selected3) : [], parentValue = parent !== "" && targets.includes(parent) ? parent : "", locked = paused || busy10;
+    let names = report ? Object.keys(report.parents).sort((left3, right3) => left3.localeCompare(right3)) : [], selected3 = names.includes(genre) ? genre : names[0] ?? "", targets = report && selected3 ? moveTargets(report.parents, selected3) : [], parentValue = parent !== "" && targets.includes(parent) ? parent : "", locked = paused || busy11;
     async function move(name, nextParent) {
       if (!(!name || locked)) {
         setBusy2(!0);
@@ -96449,10 +96723,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy10, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy11, children: [
       /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("h3", { id: "genre-families-heading", children: t("families.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { className: "gig-note", children: t("families.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { id: "genre-families-status", className: "gig-status", role: "status", "aria-live": "polite", children: status4 }),
+      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { id: "genre-families-status", className: "gig-status", role: "status", "aria-live": "polite", children: status5 }),
       report && report.families.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { className: "gig-note", children: t("families.empty") }) : null,
       report && report.families.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("div", { className: "genre-family-list", children: [
         /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
@@ -96860,7 +97134,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     group,
     chosen,
     plan,
-    busy: busy10,
+    busy: busy11,
     canApply: canApply3,
     onPreview,
     onApply,
@@ -96877,7 +97151,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             name: `tags-${group.key}`,
             value: spelling.value,
             checked: spelling.value === chosen,
-            disabled: busy10,
+            disabled: busy11,
             onChange: (event) => onSelect(event.currentTarget.value)
           }
         ),
@@ -96895,7 +97169,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             ref: tooltipRef2(tips.tagsPreview),
             "data-tags-action": "preview",
             "data-key": group.key,
-            disabled: busy10 || !chosen,
+            disabled: busy11 || !chosen,
             onClick: onPreview,
             children: t("tags.preview")
           }
@@ -96911,7 +97185,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             "data-tags-action": "apply",
             "data-key": group.key,
             disabled: !canApply3 || !!(plan && plan.value === chosen && !plan.changes.length),
-            startIcon: busy10 ? /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
+            startIcon: busy11 ? /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
             onClick: onApply,
             children: t("tags.apply")
           }
@@ -97134,7 +97408,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       tagsPlans: plans,
       tagsSelected: selectedByKey,
       tagsOpen: openKeys,
-      tagsStatus: status3,
+      tagsStatus: status4,
       tagsBusy: panelBusy,
       tagsActionKey: actionKey,
       tagsWritable: state.writable
@@ -97162,7 +97436,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           space: state.space
         }));
         if (token9 !== state.tagsToken) return;
-        titlePlan = payload, latest11 = null, mappingPlan = null, status3 = titlesPreviewSummary(payload), settle = "report";
+        titlePlan = payload, latest11 = null, mappingPlan = null, status4 = titlesPreviewSummary(payload), settle = "report";
       } else {
         let response = await fetch(
           `/api/tag-clusters?space=${encodeURIComponent(state.space)}&field=${encodeURIComponent(field)}`
@@ -97175,7 +97449,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           return;
         }
         if (latest11 = payload, titlePlan = null, mappingPlan = await readMappingPreview(token9), token9 !== state.tagsToken) return;
-        status3 = "", settle = "report";
+        status4 = "", settle = "report";
       }
     } catch (error2) {
       if (token9 !== state.tagsToken) return;
@@ -97203,7 +97477,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           field: field === "titles" ? "genre" : field,
           value
         }));
-        plans.set(key, plan), status3 = previewSummary(plan), emitHealth(), applyButton(key)?.focus();
+        plans.set(key, plan), status4 = previewSummary(plan), emitHealth(), applyButton(key)?.focus();
       } catch (error2) {
         failStatus9(failureOf(error2).message);
       } finally {
@@ -97223,7 +97497,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           value
         }));
         if (isQueuedWrite(written)) {
-          status3 = t("gigLock.queued"), setNotice(t("gigLock.queued"));
+          status4 = t("gigLock.queued"), setNotice(t("gigLock.queued"));
           return;
         }
         let job = written;
@@ -97231,7 +97505,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           failApply(new Error(toastText(job)));
           return;
         }
-        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy10(), await loadTags(), status3 = toastText(job), emitHealth();
+        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy10(), await loadTags(), status4 = toastText(job), emitHealth();
       } catch (error2) {
         failApply(error2);
       } finally {
@@ -97249,10 +97523,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           space: state.space
         }));
         if (isQueuedWrite(written)) {
-          status3 = t("gigLock.queued"), setNotice(t("gigLock.queued"));
+          status4 = t("gigLock.queued"), setNotice(t("gigLock.queued"));
           return;
         }
-        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy10(), await loadTags(), status3 = mappingWrittenSummary(written), emitHealth();
+        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy10(), await loadTags(), status4 = mappingWrittenSummary(written), emitHealth();
       } catch (error2) {
         failApply(error2);
       } finally {
@@ -97270,10 +97544,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           space: state.space
         }));
         if (isQueuedWrite(written)) {
-          status3 = t("gigLock.queued"), setNotice(t("gigLock.queued"));
+          status4 = t("gigLock.queued"), setNotice(t("gigLock.queued"));
           return;
         }
-        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy10(), await loadTags(), status3 = titlesWrittenSummary(written), emitHealth();
+        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy10(), await loadTags(), status4 = titlesWrittenSummary(written), emitHealth();
       } catch (error2) {
         failApply(error2);
       } finally {
@@ -97282,7 +97556,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   function beginBusy10() {
-    panelBusy = !0, el("tags-panel").setAttribute("aria-busy", "true"), status3 = field === "titles" ? t("tags.checkingTitles") : t("tags.checking"), emitHealth();
+    panelBusy = !0, el("tags-panel").setAttribute("aria-busy", "true"), status4 = field === "titles" ? t("tags.checkingTitles") : t("tags.checking"), emitHealth();
   }
   function endBusy10() {
     panelBusy = !1, el("tags-panel").setAttribute("aria-busy", "false"), emitHealth();
@@ -97304,7 +97578,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   function failStatus9(message) {
-    status3 = message, emitHealth();
+    status4 = message, emitHealth();
   }
   function failApply(error2) {
     let failed = failureOf(error2);
@@ -97323,7 +97597,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function cssEscape(value) {
     return typeof CSS < "u" && typeof CSS.escape == "function" ? CSS.escape(value) : value.replace(/[^a-zA-Z0-9_-]/g, "\\$&");
   }
-  var import_react64, TITLE_KEY2, MAPPING_KEY2, latest11, titlePlan, mappingPlan, plans, selectedByKey, openKeys, field, status3, panelBusy, actionKey, panelRoot4, panelHost3, init_tags = __esm({
+  var import_react64, TITLE_KEY2, MAPPING_KEY2, latest11, titlePlan, mappingPlan, plans, selectedByKey, openKeys, field, status4, panelBusy, actionKey, panelRoot4, panelHost3, init_tags = __esm({
     "src/lib/health/tags.ts"() {
       "use strict";
       import_react64 = __toESM(require_react(), 1);
@@ -97341,7 +97615,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_notice_store();
       init_tags_view();
       TITLE_KEY2 = "clean", MAPPING_KEY2 = "saved";
-      latest11 = null, titlePlan = null, mappingPlan = null, plans = /* @__PURE__ */ new Map(), selectedByKey = /* @__PURE__ */ new Map(), openKeys = /* @__PURE__ */ new Set(), field = "genre", status3 = "", panelBusy = !1, actionKey = "", panelHost3 = null;
+      latest11 = null, titlePlan = null, mappingPlan = null, plans = /* @__PURE__ */ new Map(), selectedByKey = /* @__PURE__ */ new Map(), openKeys = /* @__PURE__ */ new Set(), field = "genre", status4 = "", panelBusy = !1, actionKey = "", panelHost3 = null;
     }
   });
 
@@ -97466,9 +97740,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       changed: diff.crates?.changed?.length ?? 0
     };
   }
-  function driveName(drive, status4) {
+  function driveName(drive, status5) {
     let name = drive.label || drive.drive_id || t("snapshots.unknownDrive");
-    return status4 === "read-only" ? t("snapshots.driveReadOnly", { name }) : status4 === "permission" ? t("snapshots.drivePermission", { name }) : name;
+    return status5 === "read-only" ? t("snapshots.driveReadOnly", { name }) : status5 === "permission" ? t("snapshots.drivePermission", { name }) : name;
   }
   function driveCopyText(report) {
     let drives2 = report?.drives ?? [];
@@ -98256,7 +98530,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/LanStagePanel.tsx
   function LanStagePanel() {
-    let [host, setHost] = (0, import_react67.useState)(""), [port, setPort] = (0, import_react67.useState)("8766"), [code, setCode] = (0, import_react67.useState)(""), [selected3, setSelected] = (0, import_react67.useState)([]), [previewIds, setPreviewIds] = (0, import_react67.useState)([]), [fingerprint, setFingerprint] = (0, import_react67.useState)(""), [report, setReport] = (0, import_react67.useState)(null), [status4, setStatus] = (0, import_react67.useState)(null), [inboxId, setInboxId] = (0, import_react67.useState)(""), [acceptReady, setAcceptReady] = (0, import_react67.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react67.useState)(!1), [error2, setError] = (0, import_react67.useState)(""), [busy10, setBusy2] = (0, import_react67.useState)(!1), tokenRef = (0, import_react67.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host.trim() !== "" && Number.isInteger(portNumber), snapshotId4 = report?.snapshot_id || status4?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
+    let [host, setHost] = (0, import_react67.useState)(""), [port, setPort] = (0, import_react67.useState)("8766"), [code, setCode] = (0, import_react67.useState)(""), [selected3, setSelected] = (0, import_react67.useState)([]), [previewIds, setPreviewIds] = (0, import_react67.useState)([]), [fingerprint, setFingerprint] = (0, import_react67.useState)(""), [report, setReport] = (0, import_react67.useState)(null), [status5, setStatus] = (0, import_react67.useState)(null), [inboxId, setInboxId] = (0, import_react67.useState)(""), [acceptReady, setAcceptReady] = (0, import_react67.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react67.useState)(!1), [error2, setError] = (0, import_react67.useState)(""), [busy11, setBusy2] = (0, import_react67.useState)(!1), tokenRef = (0, import_react67.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host.trim() !== "" && Number.isInteger(portNumber), snapshotId5 = report?.snapshot_id || status5?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
     function toggleCrate4(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id)), setFingerprint(""), setPreviewIds([]);
     }
@@ -98302,7 +98576,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10,
+            disabled: busy11,
             ref: tooltipRef2(tips.lanStageListen),
             onClick: () => {
               run({ action: "listen" }).then((payload) => {
@@ -98320,7 +98594,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10,
+            disabled: busy11,
             ref: tooltipRef2(tips.lanStageStop),
             onClick: () => {
               run({ action: "stop" }).then((payload) => {
@@ -98338,7 +98612,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10,
+            disabled: busy11,
             ref: tooltipRef2(tips.lanStageRefresh),
             onClick: () => {
               refresh();
@@ -98347,7 +98621,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "lan-stage-listen-status", className: "notice", role: "status", children: listeningText(status4) }),
+      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "lan-stage-listen-status", className: "notice", role: "status", children: listeningText(status5) }),
       /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(
         TextField_default,
         {
@@ -98357,7 +98631,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           size: "small",
           fullWidth: !0,
           value: inboxId,
-          disabled: busy10 || !(status4?.inbox && status4.inbox.length),
+          disabled: busy11 || !(status5?.inbox && status5.inbox.length),
           slotProps: { htmlInput: { "aria-label": t("lanStage.inboxLabel") } },
           inputRef: tooltipRef2(tips.lanStageInbox),
           onChange: (event) => {
@@ -98366,7 +98640,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           sx: { mt: 1 },
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(MenuItem_default, { value: "", children: t("lanStage.inboxEmpty") }),
-            (status4?.inbox ?? []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(MenuItem_default, { value: item.id ?? "", children: t("lanStage.inbox", {
+            (status5?.inbox ?? []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(MenuItem_default, { value: item.id ?? "", children: t("lanStage.inbox", {
               label: item.label || item.id || "",
               files: item.file_count ?? 0,
               size: byteText(item.byte_count ?? 0)
@@ -98383,7 +98657,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10 || !inboxId,
+            disabled: busy11 || !inboxId,
             ref: tooltipRef2(tips.lanStageAccept),
             onClick: () => {
               run({ action: "accept", id: inboxId, confirm: !1 }).then((payload) => {
@@ -98401,7 +98675,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10 || !acceptReady || !inboxId,
+            disabled: busy11 || !acceptReady || !inboxId,
             ref: tooltipRef2(tips.lanStageConfirmAccept),
             onClick: () => {
               run({ action: "accept", id: inboxId, confirm: !0 }).then((payload) => {
@@ -98419,10 +98693,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10 || !snapshotId4,
+            disabled: busy11 || !snapshotId5,
             ref: tooltipRef2(tips.lanStageUndo),
             onClick: () => {
-              run({ action: "undo", id: inboxId, snapshot_id: snapshotId4, confirm: !0 }).then(() => {
+              run({ action: "undo", id: inboxId, snapshot_id: snapshotId5, confirm: !0 }).then(() => {
                 refresh();
               });
             },
@@ -98437,7 +98711,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10 || !inboxId,
+            disabled: busy11 || !inboxId,
             ref: tooltipRef2(tips.lanStageDiscard),
             onClick: () => {
               setDiscardArmed(!0);
@@ -98453,7 +98727,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10 || !discardArmed || !inboxId,
+            disabled: busy11 || !discardArmed || !inboxId,
             ref: tooltipRef2(tips.lanStageConfirmDiscard),
             onClick: () => {
               run({ action: "discard", id: inboxId, confirm: !0 }).then((payload) => {
@@ -98519,7 +98793,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               {
                 size: "small",
                 checked: selected3.includes(crate.id),
-                disabled: busy10,
+                disabled: busy11,
                 onChange: (event) => toggleCrate4(crate.id, event.target.checked),
                 slotProps: {
                   input: {
@@ -98543,7 +98817,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10 || !canPreview(selected3),
+            disabled: busy11 || !canPreview(selected3),
             ref: tooltipRef2(tips.lanStagePreview),
             onClick: () => {
               run({ action: "preview", crates: selected3 }).then((payload) => {
@@ -98561,7 +98835,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX11,
-            disabled: busy10 || !sendReady,
+            disabled: busy11 || !sendReady,
             ref: tooltipRef2(tips.lanStageSend),
             onClick: () => {
               run({
@@ -98619,7 +98893,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     if (!response.ok) throw new Error(serverMessage(payload, t("laptopSync.noSpace")));
     return payload;
   }
-  async function postLaptopSync(action, drive, confirm, verify, fingerprint = "", snapshotId4 = "") {
+  async function postLaptopSync(action, drive, confirm, verify, fingerprint = "", snapshotId5 = "") {
     try {
       return await postJSON("/api/laptop-sync", {
         action,
@@ -98629,7 +98903,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         confirm,
         verify,
         fingerprint,
-        snapshot_id: snapshotId4
+        snapshot_id: snapshotId5
       });
     } catch (caught) {
       let failure = failureOf(caught);
@@ -98693,7 +98967,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/LaptopSyncPanel.tsx
   function LaptopSyncPanel() {
-    let [drive, setDrive] = (0, import_react68.useState)(""), [verify, setVerify] = (0, import_react68.useState)(!1), [seen, setSeen] = (0, import_react68.useState)(""), [report, setReport] = (0, import_react68.useState)(null), [error2, setError] = (0, import_react68.useState)(""), [busy10, setBusy2] = (0, import_react68.useState)(!1), tokenRef = (0, import_react68.useRef)(0), ready = hasSyncDrive(drive) && !busy10, fresh = seen === drive && report?.fingerprint;
+    let [drive, setDrive] = (0, import_react68.useState)(""), [verify, setVerify] = (0, import_react68.useState)(!1), [seen, setSeen] = (0, import_react68.useState)(""), [report, setReport] = (0, import_react68.useState)(null), [error2, setError] = (0, import_react68.useState)(""), [busy11, setBusy2] = (0, import_react68.useState)(!1), tokenRef = (0, import_react68.useRef)(0), ready = hasSyncDrive(drive) && !busy11, fresh = seen === drive && report?.fingerprint;
     async function preview(direction) {
       let token9 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -98874,7 +99148,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX12,
-            disabled: busy10 || !report?.snapshot_id,
+            disabled: busy11 || !report?.snapshot_id,
             "aria-label": t("laptopSync.undo"),
             ref: tooltipRef2(tips.laptopSyncUndo),
             onClick: () => {
@@ -98958,7 +99232,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/MusicMirrorPanel.tsx
   function MusicMirrorPanel() {
-    let [dest, setDest] = (0, import_react69.useState)(""), [report, setReport] = (0, import_react69.useState)(null), [error2, setError] = (0, import_react69.useState)(""), [busy10, setBusy2] = (0, import_react69.useState)(!1), tokenRef = (0, import_react69.useRef)(0), ready = hasMirrorDest(dest) && !busy10;
+    let [dest, setDest] = (0, import_react69.useState)(""), [report, setReport] = (0, import_react69.useState)(null), [error2, setError] = (0, import_react69.useState)(""), [busy11, setBusy2] = (0, import_react69.useState)(!1), tokenRef = (0, import_react69.useRef)(0), ready = hasMirrorDest(dest) && !busy11;
     async function run(action, confirm) {
       let token9 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -99216,7 +99490,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/GigLockPanel.tsx
   function GigLockPanel() {
-    let [listing2, setListing] = (0, import_react70.useState)(null), [error2, setError] = (0, import_react70.useState)(""), [busy10, setBusy2] = (0, import_react70.useState)(!1), tokenRef = (0, import_react70.useRef)(0);
+    let [listing2, setListing] = (0, import_react70.useState)(null), [error2, setError] = (0, import_react70.useState)(""), [busy11, setBusy2] = (0, import_react70.useState)(!1), tokenRef = (0, import_react70.useRef)(0);
     async function load() {
       let token9 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -99261,7 +99535,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX14,
-            disabled: busy10 || !hasPending,
+            disabled: busy11 || !hasPending,
             ref: tooltipRef2(tips.gigLockPreview),
             onClick: () => {
               run("preview");
@@ -99277,7 +99551,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX14,
-            disabled: busy10 || locked || !hasPending,
+            disabled: busy11 || locked || !hasPending,
             ref: tooltipRef2(tips.gigLockApply),
             onClick: () => {
               run("apply", !0);
@@ -99293,7 +99567,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX14,
-            disabled: busy10 || !hasPending,
+            disabled: busy11 || !hasPending,
             ref: tooltipRef2(tips.gigLockDrop),
             onClick: () => {
               run("drop");
@@ -99315,7 +99589,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: { ...BUTTON_SX14, ml: 1 },
-            disabled: busy10 || locked || !item.id,
+            disabled: busy11 || locked || !item.id,
             ref: tooltipRef2(tips.gigLockUndo),
             onClick: () => {
               item.id && run("undo", !0, item.id);
@@ -99347,7 +99621,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function BatchPanel() {
     let batch = useBatch();
     useCrates();
-    let [error2, setError] = (0, import_react71.useState)(""), [busy10, setBusy2] = (0, import_react71.useState)(!1), listing2 = batch.listing, queued = listing2.queue.length > 0, canDest = canQueueActiveCrate();
+    let [error2, setError] = (0, import_react71.useState)(""), [busy11, setBusy2] = (0, import_react71.useState)(!1), listing2 = batch.listing, queued = listing2.queue.length > 0, canDest = canQueueActiveCrate();
     (0, import_react71.useEffect)(() => {
       refreshBatch().catch(() => {
       });
@@ -99362,7 +99636,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setBusy2(!1);
       }
     }
-    let destination = listing2.destination ? t("batch.destination", { name: listing2.destination.name || String(listing2.destination.id) }) : t("batch.noDestination"), preview = listing2.preview, status4 = error2 || (preview ? `${t("batch.first", { name: preview.first.name || String(preview.first.id) })} ${t("batch.wouldAdd", { count: preview.would_add })}` : queued ? listing2.queue.map((item) => item.name || String(item.id)).join(", ") : t("batch.empty"));
+    let destination = listing2.destination ? t("batch.destination", { name: listing2.destination.name || String(listing2.destination.id) }) : t("batch.noDestination"), preview = listing2.preview, status5 = error2 || (preview ? `${t("batch.first", { name: preview.first.name || String(preview.first.id) })} ${t("batch.wouldAdd", { count: preview.would_add })}` : queued ? listing2.queue.map((item) => item.name || String(item.id)).join(", ") : t("batch.empty"));
     return /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)("section", { id: "batch-queue", className: "operations", "aria-labelledby": "batch-heading", children: [
       /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("h2", { id: "batch-heading", className: "operations-heading", children: t("batch.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { className: "notice", children: t("batch.intro") }),
@@ -99376,7 +99650,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX15,
-            disabled: busy10 || !canDest,
+            disabled: busy11 || !canDest,
             ref: tooltipRef2(tips.batchDestination),
             onClick: () => {
               let id = activeCrateId();
@@ -99393,7 +99667,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX15,
-            disabled: busy10 || !queued || listing2.destination === null,
+            disabled: busy11 || !queued || listing2.destination === null,
             ref: tooltipRef2(tips.batchPreview),
             onClick: () => {
               run({ action: "preview" });
@@ -99409,7 +99683,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX15,
-            disabled: busy10 || preview === null,
+            disabled: busy11 || preview === null,
             ref: tooltipRef2(tips.batchApply),
             onClick: () => {
               run({ action: "apply", confirm: !0 });
@@ -99425,7 +99699,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX15,
-            disabled: busy10 || !queued && listing2.destination === null && preview === null,
+            disabled: busy11 || !queued && listing2.destination === null && preview === null,
             ref: tooltipRef2(tips.batchCancel),
             onClick: () => {
               run({ action: "cancel" });
@@ -99441,7 +99715,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX15,
-            disabled: busy10 || !listing2.can_undo,
+            disabled: busy11 || !listing2.can_undo,
             ref: tooltipRef2(tips.batchUndo),
             onClick: () => {
               run({ action: "undo", confirm: !0 });
@@ -99450,7 +99724,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { id: "batch-status", className: "notice", role: "status", "aria-live": "polite", children: status4 })
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { id: "batch-status", className: "notice", role: "status", "aria-live": "polite", children: status5 })
     ] });
   }
   var import_react71, import_jsx_runtime288, BUTTON_SX15, init_BatchPanel = __esm({
@@ -99521,8 +99795,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       written: next3.written
     };
     if (!next3.restored) {
-      let snapshotId4 = next3.snapshot_id ?? current4?.snapshot_id;
-      snapshotId4 && (report.snapshot_id = snapshotId4);
+      let snapshotId5 = next3.snapshot_id ?? current4?.snapshot_id;
+      snapshotId5 && (report.snapshot_id = snapshotId5);
     }
     return next3.message && (report.message = next3.message), next3.code && (report.code = next3.code), report;
   }
@@ -99530,7 +99804,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return `${row.title ? `${row.title} — ` : ""}${row.path} · ${sourceLabel(row.source)}`;
   }
   function CrateSalvagePanel() {
-    let [path, setPath] = (0, import_react72.useState)(""), [report, setReport] = (0, import_react72.useState)(null), [error2, setError] = (0, import_react72.useState)(""), [busy10, setBusy2] = (0, import_react72.useState)(!1), tokenRef = (0, import_react72.useRef)(0), trimmed = path.trim(), ready = canApply(report);
+    let [path, setPath] = (0, import_react72.useState)(""), [report, setReport] = (0, import_react72.useState)(null), [error2, setError] = (0, import_react72.useState)(""), [busy11, setBusy2] = (0, import_react72.useState)(!1), tokenRef = (0, import_react72.useRef)(0), trimmed = path.trim(), ready = canApply(report);
     async function analyze() {
       let token9 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -99579,8 +99853,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     async function undo() {
-      let snapshotId4 = report?.snapshot_id;
-      if (!snapshotId4 || !await openConfirm({
+      let snapshotId5 = report?.snapshot_id;
+      if (!snapshotId5 || !await openConfirm({
         title: t("crateSalvage.undoTitle"),
         message: t("crateSalvage.undoMessage"),
         confirmLabel: t("crateSalvage.undo")
@@ -99588,7 +99862,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let token9 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
-        let next3 = await postSalvage({ action: "undo", confirm: !0, snapshot_id: snapshotId4 });
+        let next3 = await postSalvage({ action: "undo", confirm: !0, snapshot_id: snapshotId5 });
         if (token9 !== tokenRef.current) return;
         setReport((current4) => mergeReport(current4, next3));
       } catch (caught) {
@@ -99598,7 +99872,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         token9 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)("section", { id: "crate-salvage", className: "operations", "aria-labelledby": "crate-salvage-heading", "aria-busy": busy10, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)("section", { id: "crate-salvage", className: "operations", "aria-labelledby": "crate-salvage-heading", "aria-busy": busy11, children: [
       /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("h2", { id: "crate-salvage-heading", className: "operations-heading", children: t("crateSalvage.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "notice", children: t("crateSalvage.intro") }),
       /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
@@ -99610,7 +99884,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           fullWidth: !0,
           value: path,
           autoComplete: "off",
-          disabled: busy10,
+          disabled: busy11,
           slotProps: { htmlInput: { spellCheck: !1, "aria-label": t("crateSalvage.path") } },
           inputRef: tooltipRef2(tips.crateSalvagePath),
           onChange: (event) => {
@@ -99627,7 +99901,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy10 || trimmed === "",
+            disabled: busy11 || trimmed === "",
             "aria-label": t("crateSalvage.analyze"),
             ref: tooltipRef2(tips.crateSalvageAnalyze),
             onClick: () => {
@@ -99644,7 +99918,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy10 || trimmed === "",
+            disabled: busy11 || trimmed === "",
             "aria-label": t("crateSalvage.preview"),
             ref: tooltipRef2(tips.crateSalvagePreview),
             onClick: () => {
@@ -99661,7 +99935,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy10 || !ready,
+            disabled: busy11 || !ready,
             "aria-label": t("crateSalvage.apply"),
             ref: tooltipRef2(tips.crateSalvageApply),
             onClick: () => {
@@ -99678,7 +99952,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy10 || !report?.snapshot_id,
+            disabled: busy11 || !report?.snapshot_id,
             "aria-label": t("crateSalvage.undo"),
             ref: tooltipRef2(tips.crateSalvageUndo),
             onClick: () => {
@@ -99735,20 +100009,20 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     ensureGridDom();
     let snapshots = useSnapshots(), locale = getLocale(), writeBlock = snapshots.writeBlock ? codedText(snapshots.writeBlock, snapshots.writeBlockCode, snapshots.writeBlockParams) : "", undoId = snapshots.snapshotUndo?.restore_id, failed = snapshots.operations[snapshots.operations.length - 1]?.result === "rollback_failed", openSnapshotPlan2 = snapshots.openSnapshotPlan, pruneSnapshot2 = snapshots.pruneSnapshot, labelSnapshot2 = snapshots.labelSnapshot, holdSnapshot2 = snapshots.holdSnapshot, compareSnapshot2 = snapshots.compareSnapshot, failSnapshots2 = snapshots.failSnapshots, setSnapshotDialogStatus2 = snapshots.setSnapshotDialogStatus, columns = (0, import_react73.useMemo)(
       () => snapshotColumns({
-        onRestore: (snapshotId4) => {
-          openSnapshotPlan2(snapshotId4).catch((error2) => setSnapshotDialogStatus2(failureOf(error2).message));
+        onRestore: (snapshotId5) => {
+          openSnapshotPlan2(snapshotId5).catch((error2) => setSnapshotDialogStatus2(failureOf(error2).message));
         },
-        onPrune: (snapshotId4) => {
-          pruneSnapshot2(snapshotId4).catch((error2) => failSnapshots2(error2));
+        onPrune: (snapshotId5) => {
+          pruneSnapshot2(snapshotId5).catch((error2) => failSnapshots2(error2));
         },
-        onLabel: (snapshotId4, label) => {
-          labelSnapshot2(snapshotId4, label).catch((error2) => failSnapshots2(error2));
+        onLabel: (snapshotId5, label) => {
+          labelSnapshot2(snapshotId5, label).catch((error2) => failSnapshots2(error2));
         },
-        onHold: (snapshotId4, held) => {
-          holdSnapshot2(snapshotId4, held).catch((error2) => failSnapshots2(error2));
+        onHold: (snapshotId5, held) => {
+          holdSnapshot2(snapshotId5, held).catch((error2) => failSnapshots2(error2));
         },
-        onCompare: (snapshotId4) => {
-          compareSnapshot2(snapshotId4).catch((error2) => failSnapshots2(error2));
+        onCompare: (snapshotId5) => {
+          compareSnapshot2(snapshotId5).catch((error2) => failSnapshots2(error2));
         }
       }),
       [
@@ -100175,10 +100449,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function renderSnapshots() {
     paint();
   }
-  async function openSnapshotPlan(snapshotId4) {
-    state.snapshotPlanId = snapshotId4, lastPlan = null, planOpen = !0, includeSpotifyAnalysis = !1, planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", {
+  async function openSnapshotPlan(snapshotId5) {
+    state.snapshotPlanId = snapshotId5, lastPlan = null, planOpen = !0, includeSpotifyAnalysis = !1, planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", {
       action: "plan",
-      id: snapshotId4,
+      id: snapshotId5,
       include_analysis: !1
     }), paint();
   }
@@ -100224,9 +100498,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
   }
-  async function pruneSnapshot(snapshotId4) {
+  async function pruneSnapshot(snapshotId5) {
     statusOverride = "", paint();
-    let preview = await postJSON("/api/snapshots", { action: "prune", id: snapshotId4 });
+    let preview = await postJSON("/api/snapshots", { action: "prune", id: snapshotId5 });
     if (preview.ok === !1) {
       statusOverride = serverMessage(preview, preview.error || t("error.copies_need_more", { n: 2 })), paint();
       return;
@@ -100235,23 +100509,23 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       title: t("snapshots.pruneTitle"),
       message: t("snapshots.pruneMessage"),
       confirmLabel: t("snapshots.prune")
-    }) && (await postJSON("/api/snapshots", { action: "prune", id: snapshotId4, confirm: !0 }), state.snapshotMessage = "snapshots.pruned", await loadSnapshots());
+    }) && (await postJSON("/api/snapshots", { action: "prune", id: snapshotId5, confirm: !0 }), state.snapshotMessage = "snapshots.pruned", await loadSnapshots());
   }
-  async function labelSnapshot(snapshotId4, current4) {
+  async function labelSnapshot(snapshotId5, current4) {
     let typed = await openCratePrompt({
       title: t("snapshots.labelTitle"),
       value: current4,
       confirmLabel: t("snapshots.label"),
       fieldLabel: t("snapshots.label")
     });
-    typed !== null && (statusOverride = "", await postJSON("/api/snapshots", { action: "label", id: snapshotId4, label: typed }), state.snapshotMessage = "snapshots.labelSaved", await loadSnapshots());
+    typed !== null && (statusOverride = "", await postJSON("/api/snapshots", { action: "label", id: snapshotId5, label: typed }), state.snapshotMessage = "snapshots.labelSaved", await loadSnapshots());
   }
-  async function holdSnapshot(snapshotId4, held) {
+  async function holdSnapshot(snapshotId5, held) {
     let next3 = !held;
     statusOverride = "", paint();
     let preview = await postJSON("/api/snapshots", {
       action: "hold",
-      id: snapshotId4,
+      id: snapshotId5,
       held: next3
     });
     if (preview.ok === !1) {
@@ -100264,19 +100538,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirmLabel: t(held ? "snapshots.release" : "snapshots.hold")
     }) && (await postJSON("/api/snapshots", {
       action: "hold",
-      id: snapshotId4,
+      id: snapshotId5,
       held: next3,
       confirm: !0
     }), state.snapshotMessage = held ? "snapshots.released" : "snapshots.heldSaved", await loadSnapshots());
   }
-  async function compareSnapshot(snapshotId4) {
-    if (!compareAnchor || compareAnchor === snapshotId4) {
-      compareAnchor = snapshotId4, statusOverride = compareAnchor === snapshotId4 && statusOverride === t("snapshots.comparePick") ? t("snapshots.compareSame") : t("snapshots.comparePick"), paint();
+  async function compareSnapshot(snapshotId5) {
+    if (!compareAnchor || compareAnchor === snapshotId5) {
+      compareAnchor = snapshotId5, statusOverride = compareAnchor === snapshotId5 && statusOverride === t("snapshots.comparePick") ? t("snapshots.compareSame") : t("snapshots.comparePick"), paint();
       return;
     }
     let base = compareAnchor;
     compareAnchor = "";
-    let diff = await postJSON("/api/snapshots", { action: "compare", id: base, other: snapshotId4 }), counts = compareCrateCounts(diff);
+    let diff = await postJSON("/api/snapshots", { action: "compare", id: base, other: snapshotId5 }), counts = compareCrateCounts(diff);
     statusOverride = t("snapshots.compareResult", counts), paint();
   }
   function trashRefused(preview) {
@@ -100668,7 +100942,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       applyGroup,
       applyTitles,
       applyMappings,
-      navigate: navigateHealth
+      navigate: navigateHealth,
+      ...getReviewSnapshot(),
+      loadReview,
+      revealReviewTrack,
+      revealReviewFile,
+      fillReview,
+      undoReview
     };
   }
   function HealthProvider2({ children }) {
@@ -100771,6 +101051,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_health_events();
       init_health_list();
       init_health();
+      init_review_crates();
       init_history_stats();
       init_scan();
       init_tags();
@@ -101116,7 +101397,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let note2 = payload.snapshot_note?.trim() ?? "", changes = payload.changes, groups = GIG_CHANGE_GROUPS.map(([label, key]) => [
       label,
       key === "tags_edited" ? tagEditLines(changes) : changes?.[key] || []
-    ]).filter(([, lines]) => lines.length > 0), snapshotId4 = payload.snapshot_id?.trim() ?? "", canRevert = !!snapshotId4 && groups.length > 0, revertBlocked = state.seratoRunning || !!state.writeBlock;
+    ]).filter(([, lines]) => lines.length > 0), snapshotId5 = payload.snapshot_id?.trim() ?? "", canRevert = !!snapshotId5 && groups.length > 0, revertBlocked = state.seratoRunning || !!state.writeBlock;
     return /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)(import_jsx_runtime294.Fragment, { children: [
       note2 ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "gig-note", children: note2 }) : null,
       !changes && !note2 ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "gig-note", children: t("gig.noSnapshot") }) : null,
@@ -101130,7 +101411,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           "data-gig-action": "revert",
           disabled: revertBlocked,
           onClick: () => {
-            openSnapshotPlan(snapshotId4);
+            openSnapshotPlan(snapshotId5);
           },
           children: t("gig.revert")
         }
@@ -101199,16 +101480,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // src/lib/gig/tonight.ts
-  function setBusy(active2, status4) {
-    busy7 = active2;
+  function setBusy(active2, status5) {
+    busy8 = active2;
     for (let id of ["tonight-build", "tonight-undo"]) {
       let button = el(id);
       button.disabled = active2, button.setAttribute("aria-busy", active2 ? "true" : "false");
     }
-    status4 && (el("gig-status").textContent = status4);
+    status5 && (el("gig-status").textContent = status5);
   }
   async function buildTonightCrates() {
-    if (!busy7) {
+    if (!busy8) {
       setBusy(!0, t("gig.tonightBusy"));
       try {
         let preview = await postJSON("/api/tonight", {
@@ -101263,7 +101544,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   async function undoTonightCrates() {
-    if (!busy7) {
+    if (!busy8) {
       setBusy(!0, t("gig.tonightUndoing"));
       try {
         let probe = await postJSON("/api/tonight", {
@@ -101274,8 +101555,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           el("gig-status").textContent = t("gigLock.queued");
           return;
         }
-        let snapshotId4 = probe.snapshot_id;
-        if (!snapshotId4) {
+        let snapshotId5 = probe.snapshot_id;
+        if (!snapshotId5) {
           el("gig-status").textContent = t("gig.tonightUndoNone");
           return;
         }
@@ -101290,7 +101571,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         let undone = await postJSON("/api/tonight", {
           action: "undo",
           confirm: !0,
-          snapshot_id: snapshotId4,
+          snapshot_id: snapshotId5,
           space: state.space
         });
         if (isQueuedWrite(undone)) {
@@ -101310,7 +101591,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
   }
-  var busy7, init_tonight = __esm({
+  var busy8, init_tonight = __esm({
     "src/lib/gig/tonight.ts"() {
       "use strict";
       init_api();
@@ -101320,7 +101601,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_state();
       init_shared_dialog();
-      busy7 = !1;
+      busy8 = !1;
     }
   });
 
@@ -101480,8 +101761,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     paintLocks();
   }
   function paintLocks() {
-    let locked = !state.writable || busy8;
-    el("prep-sync").disabled = locked, el("prep-go").disabled = locked, el("prep-remember").disabled = busy8;
+    let locked = !state.writable || busy9;
+    el("prep-sync").disabled = locked, el("prep-go").disabled = locked, el("prep-remember").disabled = busy9;
   }
   function fail2(message) {
     el("prep-status").textContent = message, setNotice(message, "error");
@@ -101515,7 +101796,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       fail2(t("prep.empty"));
       return;
     }
-    busy8 = !0, paintLocks();
+    busy9 = !0, paintLocks();
     try {
       await postJSON("/api/drive-roles", {
         action: "set",
@@ -101526,14 +101807,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     } catch (error2) {
       handle(error2);
     } finally {
-      busy8 = !1, paintLocks();
+      busy9 = !1, paintLocks();
     }
   }
   async function runSync() {
     if (!state.writable) return;
     let chosen = pair();
     if (chosen) {
-      busy8 = !0, paintLocks();
+      busy9 = !0, paintLocks();
       try {
         let result = await postJSON("/api/drive-roles", {
           action: "sync",
@@ -101547,7 +101828,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       } catch (error2) {
         handle(error2);
       } finally {
-        busy8 = !1, paintLocks();
+        busy9 = !1, paintLocks();
       }
     }
   }
@@ -101555,7 +101836,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     if (!state.writable) return;
     let chosen = pair();
     if (chosen) {
-      busy8 = !0, paintLocks(), el("prep-status").textContent = t("prep.running");
+      busy9 = !0, paintLocks(), el("prep-status").textContent = t("prep.running");
       try {
         let result = await postJSON("/api/drive-roles", {
           action: "prep",
@@ -101566,7 +101847,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       } catch (error2) {
         handle(error2);
       } finally {
-        busy8 = !1, paintLocks();
+        busy9 = !1, paintLocks();
       }
     }
   }
@@ -101578,7 +101859,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
     fail2(failed.message);
   }
-  var token3, listing, busy8, init_prep = __esm({
+  var token3, listing, busy9, init_prep = __esm({
     "src/lib/gig/prep.ts"() {
       "use strict";
       init_api();
@@ -101587,7 +101868,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_state();
       init_notice_store();
-      token3 = 0, listing = null, busy8 = !1;
+      token3 = 0, listing = null, busy9 = !1;
     }
   });
 
@@ -102183,8 +102464,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("bitrate-panel").setAttribute("aria-busy", "true");
-    let status4 = kind2 === "create" ? t("bitrate.saving") : kind2 === "preview" ? t("bitrate.checking") : t("bitrate.checking");
-    el("bitrate-status").textContent = status4;
+    let status5 = kind2 === "create" ? t("bitrate.saving") : kind2 === "preview" ? t("bitrate.checking") : t("bitrate.checking");
+    el("bitrate-status").textContent = status5;
   }
   function endBusy12() {
     let noCrate = state.activeCrate === "all", refresh = el("bitrate-refresh");
@@ -103273,8 +103554,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     for (let button of document.querySelectorAll("[data-audio-action='confirm']"))
       button.disabled = !0;
     el("audio-panel").setAttribute("aria-busy", "true");
-    let status4 = kind2 === "save" ? t("audio.saving") : kind2 === "confirm" ? t("audio.confirming") : kind2 === "reanalyze" ? t("audio.reanalyzing") : t("audio.checking");
-    el("audio-status").textContent = status4;
+    let status5 = kind2 === "save" ? t("audio.saving") : kind2 === "confirm" ? t("audio.confirming") : kind2 === "reanalyze" ? t("audio.reanalyzing") : t("audio.checking");
+    el("audio-status").textContent = status5;
   }
   function endBusy17() {
     let refresh = el("audio-refresh");
@@ -103497,7 +103778,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
-      confirmReset = !1, snapshotId = payload.snapshot_id || snapshotId, latest19 = payload;
+      confirmReset = !1, snapshotId2 = payload.snapshot_id || snapshotId2, latest19 = payload;
       let count = payload.reset ?? 0;
       el("gain-status").textContent = payload.written ? t("gain.resetDone", { count }) : t("gain.previewEmpty"), renderGainChangedReport(payload), el("gain-report").focus();
     } catch (error2) {
@@ -103508,14 +103789,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   async function undoReset() {
-    if (!state.writable || !snapshotId) return;
+    if (!state.writable || !snapshotId2) return;
     let token9 = ++state.gainToken;
     beginBusy18("undo");
     try {
       let payload = await postJSON("/api/gain-changed", {
         action: "undo",
         confirm: !0,
-        snapshot_id: snapshotId,
+        snapshot_id: snapshotId2,
         space: state.space
       });
       if (token9 !== state.gainToken) return;
@@ -103523,7 +103804,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
-      snapshotId = "", await loadGainChanged(), el("gain-status").textContent = t("gain.undone");
+      snapshotId2 = "", await loadGainChanged(), el("gain-status").textContent = t("gain.undone");
     } catch (error2) {
       if (token9 !== state.gainToken) return;
       showGainChangedFailure(error2);
@@ -103537,8 +103818,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("gain-panel").setAttribute("aria-busy", "true");
-    let status4 = kind2 === "crate" ? t("gain.saving") : kind2 === "reset" ? t("gain.resetting") : kind2 === "undo" ? t("gain.undoing") : t("gain.checking");
-    el("gain-status").textContent = status4;
+    let status5 = kind2 === "crate" ? t("gain.saving") : kind2 === "reset" ? t("gain.resetting") : kind2 === "undo" ? t("gain.undoing") : t("gain.checking");
+    el("gain-status").textContent = status5;
   }
   function endBusy18() {
     let refresh = el("gain-refresh");
@@ -103548,9 +103829,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let reset = el("gain-reset");
     reset.disabled = !state.writable || !listed, reset.setAttribute("aria-busy", "false");
     let undo = el("gain-undo");
-    undo.disabled = !state.writable || !snapshotId, undo.setAttribute("aria-busy", "false"), el("gain-panel").setAttribute("aria-busy", "false");
+    undo.disabled = !state.writable || !snapshotId2, undo.setAttribute("aria-busy", "false"), el("gain-panel").setAttribute("aria-busy", "false");
   }
-  var import_react89, latest19, confirmCrate, confirmReset, snapshotId, reportRoot7, reportHost8, BUTTONS2, init_gain_changed = __esm({
+  var import_react89, latest19, confirmCrate, confirmReset, snapshotId2, reportRoot7, reportHost8, BUTTONS2, init_gain_changed = __esm({
     "src/lib/health/gain-changed.ts"() {
       "use strict";
       import_react89 = __toESM(require_react(), 1);
@@ -103562,7 +103843,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_dom();
       init_i18n();
       init_state();
-      latest19 = null, confirmCrate = !1, confirmReset = !1, snapshotId = "", reportHost8 = null, BUTTONS2 = ["gain-refresh", "gain-save", "gain-reset", "gain-undo"];
+      latest19 = null, confirmCrate = !1, confirmReset = !1, snapshotId2 = "", reportHost8 = null, BUTTONS2 = ["gain-refresh", "gain-save", "gain-reset", "gain-undo"];
     }
   });
 
@@ -103753,7 +104034,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         return;
       }
       let writtenCount = payload.written ? (payload.crates || []).length : 0;
-      if (payload.snapshot_id && (snapshotId2 = payload.snapshot_id), confirming2 = !1, await bridge.reloadLibrary(), token9 !== state.brokenToken || (await refreshReport(token9), token9 !== state.brokenToken)) return;
+      if (payload.snapshot_id && (snapshotId3 = payload.snapshot_id), confirming2 = !1, await bridge.reloadLibrary(), token9 !== state.brokenToken || (await refreshReport(token9), token9 !== state.brokenToken)) return;
       el("broken-status").textContent = writtenCount ? t("broken.written", { count: writtenCount }) : "";
     } catch (error2) {
       if (token9 !== state.brokenToken) return;
@@ -103765,13 +104046,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   async function undoRepair() {
-    if (!snapshotId2 || !state.writable) return;
+    if (!snapshotId3 || !state.writable) return;
     let token9 = ++state.brokenToken;
     beginBusy19("apply");
     try {
       let payload = await postJSON("/api/broken-smart", {
         action: "undo",
-        snapshot_id: snapshotId2,
+        snapshot_id: snapshotId3,
         confirm: !0
       });
       if (token9 !== state.brokenToken) return;
@@ -103779,7 +104060,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         el("broken-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId2 = null, confirming2 = !1, await bridge.reloadLibrary(), token9 !== state.brokenToken) return;
+      if (snapshotId3 = null, confirming2 = !1, await bridge.reloadLibrary(), token9 !== state.brokenToken) return;
       await refreshReport(token9);
     } catch (error2) {
       if (token9 !== state.brokenToken) return;
@@ -103819,12 +104100,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let repair = el("broken-repair");
     repair.disabled = !state.writable || chosenIds().length === 0, repair.setAttribute("aria-busy", "false");
     let undo = el("broken-undo");
-    undo.disabled = !state.writable || !snapshotId2, undo.setAttribute("aria-busy", "false"), el("broken-panel").setAttribute("aria-busy", "false");
+    undo.disabled = !state.writable || !snapshotId3, undo.setAttribute("aria-busy", "false"), el("broken-panel").setAttribute("aria-busy", "false");
   }
   function failStatus17(message) {
     el("broken-status").textContent = message;
   }
-  var import_react90, latest20, selected, confirming2, snapshotId2, reportRoot8, reportHost9, init_broken_smart = __esm({
+  var import_react90, latest20, selected, confirming2, snapshotId3, reportRoot8, reportHost9, init_broken_smart = __esm({
     "src/lib/health/broken-smart.ts"() {
       "use strict";
       import_react90 = __toESM(require_react(), 1);
@@ -103836,7 +104117,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_dom();
       init_i18n();
       init_state();
-      latest20 = null, selected = /* @__PURE__ */ new Set(), confirming2 = !1, snapshotId2 = null, reportHost9 = null;
+      latest20 = null, selected = /* @__PURE__ */ new Set(), confirming2 = !1, snapshotId3 = null, reportHost9 = null;
     }
   });
 
@@ -104033,7 +104314,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         return;
       }
       let writtenCount = payload.written ? payload.changed || ids.length : 0;
-      if (payload.snapshot_id && (snapshotId3 = payload.snapshot_id), pending = null, await bridge.reloadLibrary(), token9 !== state.liveToken || (await refreshReport2(token9), token9 !== state.liveToken)) return;
+      if (payload.snapshot_id && (snapshotId4 = payload.snapshot_id), pending = null, await bridge.reloadLibrary(), token9 !== state.liveToken || (await refreshReport2(token9), token9 !== state.liveToken)) return;
       el("live-status").textContent = writtenCount ? t(live ? "live.writtenOn" : "live.writtenOff", { count: writtenCount }) : "";
     } catch (error2) {
       if (token9 !== state.liveToken) return;
@@ -104045,13 +104326,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   async function undoToggle() {
-    if (!snapshotId3 || !state.writable) return;
+    if (!snapshotId4 || !state.writable) return;
     let token9 = ++state.liveToken;
     beginBusy20("apply");
     try {
       let payload = await postJSON("/api/live-update", {
         action: "undo",
-        snapshot_id: snapshotId3,
+        snapshot_id: snapshotId4,
         confirm: !0
       });
       if (token9 !== state.liveToken) return;
@@ -104059,7 +104340,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         el("live-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId3 = null, pending = null, await bridge.reloadLibrary(), token9 !== state.liveToken) return;
+      if (snapshotId4 = null, pending = null, await bridge.reloadLibrary(), token9 !== state.liveToken) return;
       await refreshReport2(token9);
     } catch (error2) {
       if (token9 !== state.liveToken) return;
@@ -104097,12 +104378,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let off = el("live-off"), on = el("live-on");
     off.disabled = !state.writable || changingIds(!1).length === 0, on.disabled = !state.writable || changingIds(!0).length === 0, off.setAttribute("aria-busy", "false"), on.setAttribute("aria-busy", "false");
     let undo = el("live-undo");
-    undo.disabled = !state.writable || !snapshotId3, undo.setAttribute("aria-busy", "false"), el("live-panel").setAttribute("aria-busy", "false");
+    undo.disabled = !state.writable || !snapshotId4, undo.setAttribute("aria-busy", "false"), el("live-panel").setAttribute("aria-busy", "false");
   }
   function failStatus18(message) {
     el("live-status").textContent = message;
   }
-  var import_react91, latest21, selected2, pending, snapshotId3, reportRoot9, reportHost10, init_live_update = __esm({
+  var import_react91, latest21, selected2, pending, snapshotId4, reportRoot9, reportHost10, init_live_update = __esm({
     "src/lib/health/live-update.ts"() {
       "use strict";
       import_react91 = __toESM(require_react(), 1);
@@ -104114,7 +104395,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_dom();
       init_i18n();
       init_state();
-      latest21 = null, selected2 = /* @__PURE__ */ new Set(), pending = null, snapshotId3 = null, reportHost10 = null;
+      latest21 = null, selected2 = /* @__PURE__ */ new Set(), pending = null, snapshotId4 = null, reportHost10 = null;
     }
   });
 
@@ -104360,7 +104641,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     label,
     tracks,
     writable,
-    busy: busy10
+    busy: busy11
   }) {
     let accordion = useSectionOpen3(tracks.length > 0), columns = (0, import_react94.useMemo)(() => [
       {
@@ -104395,7 +104676,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX24,
                 ref: tooltipRef2(tips.compareSave),
                 "data-compare-set": setKey,
-                disabled: busy10 || !writable || tracks.length === 0,
+                disabled: busy11 || !writable || tracks.length === 0,
                 children: t("compare.save")
               }
             ),
@@ -104408,7 +104689,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function CrateComparePanel({
     payload,
     writable,
-    busy: busy10
+    busy: busy11
   }) {
     let both = payload.both || [], onlyA = payload.only_a || [], onlyB = payload.only_b || [], smart = payload.a.smart || payload.b.smart;
     return /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)(import_jsx_runtime305.Fragment, { children: [
@@ -104420,7 +104701,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           label: t("compare.both"),
           tracks: both,
           writable,
-          busy: busy10
+          busy: busy11
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
@@ -104430,7 +104711,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           label: t("compare.onlyA", { name: payload.a.name }),
           tracks: onlyA,
           writable,
-          busy: busy10
+          busy: busy11
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
@@ -104440,7 +104721,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           label: t("compare.onlyB", { name: payload.b.name }),
           tracks: onlyB,
           writable,
-          busy: busy10
+          busy: busy11
         }
       )
     ] });
@@ -104519,7 +104800,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       (0, import_react95.createElement)(CrateComparePanel, {
         payload,
         writable: state.writable,
-        busy: busy9
+        busy: busy10
       }),
       reportRoot11
     );
@@ -104569,12 +104850,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   function beginBusy22(kind2) {
-    busy9 = !0;
+    busy10 = !0;
     let refresh = el("compare-refresh");
     refresh.disabled = !0, refresh.setAttribute("aria-busy", "true"), el("compare-panel").setAttribute("aria-busy", "true"), el("compare-status").textContent = kind2 === "save" ? t("compare.saving") : t("compare.checking"), latest23 && renderCrateCompareReport(latest23);
   }
   function endBusy22() {
-    busy9 = !1;
+    busy10 = !1;
     let refresh = el("compare-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false"), el("compare-panel").setAttribute("aria-busy", "false"), latest23 && renderCrateCompareReport(latest23);
   }
@@ -104590,7 +104871,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function failStatus19(message) {
     el("compare-status").textContent = message;
   }
-  var import_react95, latest23, busy9, reportRoot11, reportHost12, init_crate_compare = __esm({
+  var import_react95, latest23, busy10, reportRoot11, reportHost12, init_crate_compare = __esm({
     "src/lib/crates/crate-compare.ts"() {
       "use strict";
       import_react95 = __toESM(require_react(), 1);
@@ -104602,7 +104883,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_dom();
       init_i18n();
       init_state();
-      latest23 = null, busy9 = !1, reportHost12 = null;
+      latest23 = null, busy10 = !1, reportHost12 = null;
     }
   });
 
@@ -104613,7 +104894,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function FilesDialog() {
-    let files = useFiles(), action = files.dialogAction, preview = files.dialogPreview, ready = !!(preview?.ok && files.writable && preview.needs_confirm), reviewHidden = action === "delete" || action === "move" || action === "move_folder" || action === "rename_from_tags", status4 = files.writable ? files.dialogStatus : document.getElementById("status")?.textContent ?? files.dialogStatus, confirmLabel = action === "delete" ? t("files.moveToTrash") : t("common.confirm"), confirmTip = action === "delete" ? tips.filesMoveTrash : tips.filesConfirm;
+    let files = useFiles(), action = files.dialogAction, preview = files.dialogPreview, ready = !!(preview?.ok && files.writable && preview.needs_confirm), reviewHidden = action === "delete" || action === "move" || action === "move_folder" || action === "rename_from_tags", status5 = files.writable ? files.dialogStatus : document.getElementById("status")?.textContent ?? files.dialogStatus, confirmLabel = action === "delete" ? t("files.moveToTrash") : t("common.confirm"), confirmTip = action === "delete" ? tips.filesMoveTrash : tips.filesConfirm;
     return /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(
       Dialog_default,
       {
@@ -104686,7 +104967,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             ] }),
             stemsLines(preview?.stems, preview?.changes?.some((change) => change.effect === "trash") ?? !1).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "dialog-note files-stems", children: line2 }, `stems-${index}`)),
             /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "files-warning", className: "dialog-note", children: preview?.warning || "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "files-dialog-status", className: "dialog-status", role: "status", "aria-live": "polite", children: status4 })
+            /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { id: "files-dialog-status", className: "dialog-status", role: "status", "aria-live": "polite", children: status5 })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
             /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
@@ -105361,7 +105642,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/PortableDialog.tsx
   function PortableDialog() {
-    let files = useFiles(), report = files.portableReport, busy10 = files.portableSmartBusy, verdict = "";
+    let files = useFiles(), report = files.portableReport, busy11 = files.portableSmartBusy, verdict = "";
     report && (report.missing_drive ? verdict = t("portable.missing") : report.ready ? verdict = t("portable.ready") : verdict = t("portable.notReady"));
     let shown = report ? report.findings.slice(0, FINDING_CAP) : [], hidden = report ? report.findings.length - shown.length : 0;
     return /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
@@ -105389,7 +105670,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           {
             id: "portable-dialog-smart-copy",
             type: "button",
-            disabled: busy10,
+            disabled: busy11,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartCopy);
             },
@@ -105404,7 +105685,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           {
             id: "portable-dialog-smart-restore",
             type: "button",
-            disabled: busy10,
+            disabled: busy11,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartRestore);
             },
@@ -105420,7 +105701,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "portable-dialog-smart-confirm",
             type: "button",
             hidden: !files.portableSmartConfirm,
-            disabled: busy10,
+            disabled: busy11,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartConfirm);
             },
@@ -105436,7 +105717,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "portable-dialog-smart-overwrite",
             type: "button",
             hidden: !files.portableSmartOverwrite,
-            disabled: busy10,
+            disabled: busy11,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartOverwrite);
             },
@@ -105603,7 +105884,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/AutoCuesDialog.tsx
   function AutoCuesDialog({ open, space, crate, onClose, onLocked }) {
-    let [reply, setReply] = (0, import_react98.useState)(null), [error2, setError] = (0, import_react98.useState)(""), [loading, setLoading] = (0, import_react98.useState)(!1), [busy10, setBusy2] = (0, import_react98.useState)(!1), [done, setDone] = (0, import_react98.useState)(null), [undone, setUndone] = (0, import_react98.useState)(!1);
+    let [reply, setReply] = (0, import_react98.useState)(null), [error2, setError] = (0, import_react98.useState)(""), [loading, setLoading] = (0, import_react98.useState)(!1), [busy11, setBusy2] = (0, import_react98.useState)(!1), [done, setDone] = (0, import_react98.useState)(null), [undone, setUndone] = (0, import_react98.useState)(!1);
     (0, import_react98.useEffect)(() => {
       if (!open || crate === null) return;
       let cancel = !1;
@@ -105677,7 +105958,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 id: "auto-cues-undo",
                 type: "button",
                 ref: tooltipRef2(tips.autoCuesUndo),
-                disabled: busy10,
+                disabled: busy11,
                 onClick: () => {
                   undo();
                 },
@@ -105692,7 +105973,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.autoCuesApply),
-                disabled: loading || busy10 || error2 !== "" || !autoCuesCanApply(reply),
+                disabled: loading || busy11 || error2 !== "" || !autoCuesCanApply(reply),
                 onClick: () => {
                   apply2();
                 },
@@ -105892,7 +106173,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/pages/CrateActions.tsx
   function LocalMirrorDialog({ open, onClose }) {
-    let [reply, setReply] = (0, import_react100.useState)(null), [error2, setError] = (0, import_react100.useState)(""), [loading, setLoading] = (0, import_react100.useState)(!1), [busy10, setBusy2] = (0, import_react100.useState)(!1);
+    let [reply, setReply] = (0, import_react100.useState)(null), [error2, setError] = (0, import_react100.useState)(""), [loading, setLoading] = (0, import_react100.useState)(!1), [busy11, setBusy2] = (0, import_react100.useState)(!1);
     (0, import_react100.useEffect)(() => {
       if (!open) return;
       let crate = state.activeCrate;
@@ -105973,7 +106254,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.localMirrorCreate),
-                disabled: loading || busy10 || error2 !== "" || blocked || reply === null,
+                disabled: loading || busy11 || error2 !== "" || blocked || reply === null,
                 onClick: () => {
                   createCopy();
                 },
@@ -106607,7 +106888,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/HistoryRescuePanel.tsx
   function HistoryRescuePanel() {
-    let [source2, setSource] = (0, import_react101.useState)(""), [selected3, setSelected] = (0, import_react101.useState)([]), [sources, setSources] = (0, import_react101.useState)([]), [report, setReport] = (0, import_react101.useState)(null), [error2, setError] = (0, import_react101.useState)(""), [busy10, setBusy2] = (0, import_react101.useState)(!1), tokenRef = (0, import_react101.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy10, readyWrite = ids.length > 0 && !busy10;
+    let [source2, setSource] = (0, import_react101.useState)(""), [selected3, setSelected] = (0, import_react101.useState)([]), [sources, setSources] = (0, import_react101.useState)([]), [report, setReport] = (0, import_react101.useState)(null), [error2, setError] = (0, import_react101.useState)(""), [busy11, setBusy2] = (0, import_react101.useState)(!1), tokenRef = (0, import_react101.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy11, readyWrite = ids.length > 0 && !busy11;
     function toggleSession(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id));
     }
@@ -106672,7 +106953,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                       {
                         size: "small",
                         checked: selected3.includes(row.id),
-                        disabled: !row.selectable || busy10,
+                        disabled: !row.selectable || busy11,
                         onChange: (event) => toggleSession(row.id, event.target.checked),
                         slotProps: {
                           input: {
@@ -106705,7 +106986,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 size: "small",
                 variant: "outlined",
                 sx: BUTTON_SX27,
-                disabled: busy10,
+                disabled: busy11,
                 ref: tooltipRef2(tips.historyRescueScan),
                 onClick: () => {
                   run("scan", !1);
@@ -106861,7 +107142,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/KeyTimeline.tsx
   function KeyTimeline({ trackId: trackId3, space, seratoKey }) {
-    let [reply, setReply] = (0, import_react102.useState)(null), [busy10, setBusy2] = (0, import_react102.useState)(!1), [error2, setError] = (0, import_react102.useState)(""), [player2, setPlayer] = (0, import_react102.useState)(() => {
+    let [reply, setReply] = (0, import_react102.useState)(null), [busy11, setBusy2] = (0, import_react102.useState)(!1), [error2, setError] = (0, import_react102.useState)(""), [player2, setPlayer] = (0, import_react102.useState)(() => {
       let now2 = getPlayerState();
       return { trackId: now2.trackId, currentTime: now2.currentTime };
     });
@@ -106889,13 +107170,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let segments = reply?.available ? reply.segments ?? [] : [], now = player2.trackId === trackId3 ? segmentAt(segments, player2.currentTime) : null;
     return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("div", { className: "key-timeline", "data-key-timeline": "", children: [
       /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("h4", { className: "detail-kicker", children: t("keyTimeline.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: busy10 ? t("keyTimeline.working") : error2 || (reply?.available ? timelineSummary(reply, seratoKey) : t("keyTimeline.notYet")) }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: busy11 ? t("keyTimeline.working") : error2 || (reply?.available ? timelineSummary(reply, seratoKey) : t("keyTimeline.notYet")) }),
       now ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { className: "key-now", "data-key-now": "", children: t("keyTimeline.now", { key: now.key, name: now.name }) }) : null,
       segments.length ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("ol", { className: "key-segments", "aria-label": t("keyTimeline.heading"), children: segments.map((segment) => /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("li", { "aria-current": segment === now ? "true" : void 0, children: segmentLine(segment) }, segment.start)) }) : null,
-      reply?.available ? null : /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("button", { type: "button", className: "text-button", "data-key-analyze": "", disabled: busy10, ref: tooltipRef(tips.keyAnalyze), onClick: () => {
+      reply?.available ? null : /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("button", { type: "button", className: "text-button", "data-key-analyze": "", disabled: busy11, ref: tooltipRef(tips.keyAnalyze), onClick: () => {
         run(!1);
       }, children: t("keyTimeline.analyze") }),
-      reply?.available ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("button", { type: "button", className: "text-button", "data-key-redo": "", disabled: busy10, ref: tooltipRef(tips.keyRedo), onClick: () => {
+      reply?.available ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("button", { type: "button", className: "text-button", "data-key-redo": "", disabled: busy11, ref: tooltipRef(tips.keyRedo), onClick: () => {
         run(!0);
       }, children: t("keyTimeline.redo") }) : null
     ] });
@@ -106985,11 +107266,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ...fingerprint ? { fingerprint } : {}
     });
   }
-  async function undoCueEdit(snapshotId4) {
+  async function undoCueEdit(snapshotId5) {
     return await postJSON("/api/cue-edit", {
       action: "undo",
       confirm: !0,
-      snapshot_id: snapshotId4
+      snapshot_id: snapshotId5
     });
   }
   function padSignature(pad) {
@@ -107052,7 +107333,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/CueEditor.tsx
   function CueEditor({ track, writable }) {
-    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react103.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react103.useState)(() => padsFromCues(track.cues)), [pending2, setPending] = (0, import_react103.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react103.useState)(null), [palette2, setPalette] = (0, import_react103.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react103.useState)(null), [editable, setEditable] = (0, import_react103.useState)(!1), [reasonText3, setReasonText] = (0, import_react103.useState)(null), [busy10, setBusy2] = (0, import_react103.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react103.useState)(null), [status4, setStatus] = (0, import_react103.useState)(""), [undoId, setUndoId] = (0, import_react103.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending2), diffs = pendingDiffs(baseline, pending2), canEdit = writable && editable && !busy10;
+    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react103.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react103.useState)(() => padsFromCues(track.cues)), [pending2, setPending] = (0, import_react103.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react103.useState)(null), [palette2, setPalette] = (0, import_react103.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react103.useState)(null), [editable, setEditable] = (0, import_react103.useState)(!1), [reasonText3, setReasonText] = (0, import_react103.useState)(null), [busy11, setBusy2] = (0, import_react103.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react103.useState)(null), [status5, setStatus] = (0, import_react103.useState)(""), [undoId, setUndoId] = (0, import_react103.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending2), diffs = pendingDiffs(baseline, pending2), canEdit = writable && editable && !busy11;
     (0, import_react103.useEffect)(() => {
       let cancelled = !1;
       return setBaseline(padsFromCues(track.cues)), setPending(padsFromCues(track.cues)), setSwapFrom(null), setStatus(""), previewCueEdit(track.id, space).then((plan) => {
@@ -107101,7 +107382,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     async function onUndoLast() {
-      if (!(!undoId || busy10)) {
+      if (!(!undoId || busy11)) {
         setBusy2(!0);
         try {
           await undoCueEdit(undoId), lastUndoSnapshot = null, setUndoId(null);
@@ -107175,7 +107456,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 type: "button",
                 className: "text-button",
                 ref: tooltipRef2(cueEditDiscardTip),
-                disabled: busy10,
+                disabled: busy11,
                 onClick: onDiscard,
                 children: t("markers.cueEdit.discard")
               }
@@ -107188,14 +107469,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             type: "button",
             className: "text-button",
             ref: tooltipRef2(tips.cueEditUndo),
-            disabled: busy10,
+            disabled: busy11,
             onClick: () => {
               onUndoLast();
             },
             children: t("markers.cueEdit.undo")
           }
         ) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { id: liveRegionId, className: "visually-hidden", role: "status", "aria-live": "polite", children: status4 })
+        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { id: liveRegionId, className: "visually-hidden", role: "status", "aria-live": "polite", children: status5 })
       ] }) : null
     ] });
   }
@@ -107765,7 +108046,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/MixCompat.tsx
   function MixCompat({ trackId: trackId3, path, space, crate }) {
-    let [reply, setReply] = (0, import_react105.useState)(null), [error2, setError] = (0, import_react105.useState)(""), [busy10, setBusy2] = (0, import_react105.useState)(!1), [round4, setRound] = (0, import_react105.useState)(0);
+    let [reply, setReply] = (0, import_react105.useState)(null), [error2, setError] = (0, import_react105.useState)(""), [busy11, setBusy2] = (0, import_react105.useState)(!1), [round4, setRound] = (0, import_react105.useState)(0);
     (0, import_react105.useEffect)(() => {
       if (!path) return;
       let cancelled = !1;
@@ -107793,10 +108074,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     let rows = reply?.suggestions ?? [], note2 = "";
-    return busy10 ? note2 = t("mixCompat.loading") : error2 ? note2 = error2 : reply && (note2 = rows.length ? t("mixCompat.intro") : t("mixCompat.none")), /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("div", { className: "mix-compat", "data-mix-compat": "", children: [
+    return busy11 ? note2 = t("mixCompat.loading") : error2 ? note2 = error2 : reply && (note2 = rows.length ? t("mixCompat.intro") : t("mixCompat.none")), /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("div", { className: "mix-compat", "data-mix-compat": "", children: [
       /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("h4", { className: "detail-kicker mix-compat-heading", children: t("mixCompat.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: note2 }),
-      !busy10 && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("ul", { className: "related-list", "aria-label": t("mixCompat.heading"), children: rows.map((row) => {
+      !busy11 && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("ul", { className: "related-list", "aria-label": t("mixCompat.heading"), children: rows.map((row) => {
         let name = row.title || t("track.untitled");
         return /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("li", { className: "related-row", children: [
           /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("div", { children: [
@@ -107824,7 +108105,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "text-button",
           "data-mix-rebuild": "",
           ref: tooltipRef(tips.mixRebuild),
-          disabled: busy10,
+          disabled: busy11,
           onClick: () => {
             rebuild();
           },
@@ -107865,7 +108146,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     embedded = !1,
     onSavedCount
   }) {
-    let list = useTrackList(), path = relatedPath(track), [busy10, setBusy2] = (0, import_react106.useState)(!!path), [loadError, setLoadError] = (0, import_react106.useState)(""), [payload, setPayload] = (0, import_react106.useState)(null), [query, setQuery] = (0, import_react106.useState)(""), [chosen, setChosen] = (0, import_react106.useState)(null), [note2, setNote] = (0, import_react106.useState)(""), [rating, setRating] = (0, import_react106.useState)(""), [mutual, setMutual] = (0, import_react106.useState)(!0), [versionOf, setVersionOf] = (0, import_react106.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react106.useState)(null), [versionBusy, setVersionBusy] = (0, import_react106.useState)(!1), [saving2, setSaving] = (0, import_react106.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react106.useState)(!1);
+    let list = useTrackList(), path = relatedPath(track), [busy11, setBusy2] = (0, import_react106.useState)(!!path), [loadError, setLoadError] = (0, import_react106.useState)(""), [payload, setPayload] = (0, import_react106.useState)(null), [query, setQuery] = (0, import_react106.useState)(""), [chosen, setChosen] = (0, import_react106.useState)(null), [note2, setNote] = (0, import_react106.useState)(""), [rating, setRating] = (0, import_react106.useState)(""), [mutual, setMutual] = (0, import_react106.useState)(!0), [versionOf, setVersionOf] = (0, import_react106.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react106.useState)(null), [versionBusy, setVersionBusy] = (0, import_react106.useState)(!1), [saving2, setSaving] = (0, import_react106.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react106.useState)(!1);
     (0, import_react106.useEffect)(() => {
       if (!path) {
         setBusy2(!1), setPayload(null), setLoadError("");
@@ -107893,13 +108174,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onSavedCount(0);
         return;
       }
-      if (busy10) {
+      if (busy11) {
         onSavedCount(null);
         return;
       }
       let savedNow = Array.isArray(payload?.saved) ? payload.saved.length : 0;
       onSavedCount(savedNow);
-    }, [onSavedCount, path, busy10, payload]), (0, import_react106.useEffect)(() => {
+    }, [onSavedCount, path, busy11, payload]), (0, import_react106.useEffect)(() => {
       setVersionGroups(null), setVersionOf(!1);
     }, [track.id]);
     let hits2 = (0, import_react106.useMemo)(() => {
@@ -107968,7 +108249,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         failureOf(error2).status === 409 ? bridge.lockDown(error2) : (list.setNotice(failureOf(error2).message, "error"), setSaving(!1));
       }
     }
-    let saved = Array.isArray(payload?.saved) ? payload.saved : [], suggested = Array.isArray(payload?.suggested) ? payload.suggested : [], crateName = payload?.crate_name || "Related", headingId = `related-heading-${track.id}`, status4 = path ? loadError || (busy10 ? t("related.loading") : saved.length ? t("related.savedCount", { count: saved.length }) : t("related.noneSaved")) : t("related.noPath");
+    let saved = Array.isArray(payload?.saved) ? payload.saved : [], suggested = Array.isArray(payload?.suggested) ? payload.suggested : [], crateName = payload?.crate_name || "Related", headingId = `related-heading-${track.id}`, status5 = path ? loadError || (busy11 ? t("related.loading") : saved.length ? t("related.savedCount", { count: saved.length }) : t("related.noneSaved")) : t("related.noPath");
     function onSearch(event) {
       setQuery(event.currentTarget.value), setChosen(null);
     }
@@ -107977,11 +108258,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       {
         className: "group",
         "data-track-id": String(track.id),
-        "aria-busy": busy10,
+        "aria-busy": busy11,
         "aria-labelledby": embedded ? void 0 : headingId,
         children: [
           embedded ? null : /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("h3", { id: headingId, children: t("related.heading") }),
-          /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("p", { className: "detail-kicker", role: "status", children: status4 }),
+          /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("p", { className: "detail-kicker", role: "status", children: status5 }),
           payload && saved.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("ul", { className: "related-list", children: saved.map((link) => {
             let other = link.track || {}, label = other.title || t("track.untitled"), bits = [];
             return other.artist && bits.push(other.artist), other.key && bits.push(other.key), other.bpm != null && other.bpm !== "" && bits.push(t("markers.bpm", { bpm: String(other.bpm) })), bits.push(link.mutual ? t("related.twoWay") : t("related.oneWay")), link.rating != null && bits.push(t("related.ratingOutOf", { rating: String(link.rating) })), other.in_library || bits.push(t("related.notInLibrary")), /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)("li", { className: "related-row", children: [
@@ -109415,8 +109696,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function applyStatus2(info) {
     state.serato = info, state.writable = !!info?.writable, typeof info?.serato_running == "boolean" && (state.seratoRunning = info.serato_running);
-    let status4 = el("status");
-    status4.textContent = statusLine(info), status4.hidden = info?.writable !== !1, paintStatusRefresh(info), paintGeneration(info), paintFolderAccess(info), renderShell();
+    let status5 = el("status");
+    status5.textContent = statusLine(info), status5.hidden = info?.writable !== !1, paintStatusRefresh(info), paintGeneration(info), paintFolderAccess(info), renderShell();
   }
   function lockDown(error2) {
     let failed = failureOf(error2);
@@ -110568,8 +110849,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
     el("relink-dialog").open && (fillRelinkBanner(), renderRelinkRows());
   }
-  async function saveConsent(value, status4) {
-    return saveSharing(value, status4);
+  async function saveConsent(value, status5) {
+    return saveSharing(value, status5);
   }
   function showConsent() {
     typeof el("consent-dialog").showModal == "function" && (el("consent-dialog").open || (consentSettled = !1, el("consent-status").textContent = "", el("consent-dialog").showModal(), el("consent-decline").focus()));
@@ -111285,8 +111566,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     item && focusCrateItem(item);
   }
   function paint5() {
-    let status4 = el("quick-open-status"), list = el("quick-open-list"), retry = el("quick-open-retry"), query = pendingQuery.trim();
-    retry.hidden = phase !== "error", list.replaceChildren(), query ? phase === "loading" ? status4.textContent = t("quickOpen.searching") : phase === "error" ? status4.textContent = t("quickOpen.fileError") : hits.length ? status4.textContent = truncated ? t("quickOpen.truncated") : t("quickOpen.matchCount", { count: hits.length }) : status4.textContent = t("quickOpen.none", { query }) : status4.textContent = t("quickOpen.empty"), hits.forEach((hit, index) => {
+    let status5 = el("quick-open-status"), list = el("quick-open-list"), retry = el("quick-open-retry"), query = pendingQuery.trim();
+    retry.hidden = phase !== "error", list.replaceChildren(), query ? phase === "loading" ? status5.textContent = t("quickOpen.searching") : phase === "error" ? status5.textContent = t("quickOpen.fileError") : hits.length ? status5.textContent = truncated ? t("quickOpen.truncated") : t("quickOpen.matchCount", { count: hits.length }) : status5.textContent = t("quickOpen.none", { query }) : status5.textContent = t("quickOpen.empty"), hits.forEach((hit, index) => {
       let item = document.createElement("li"), kind2 = kindLabel2(hit), button = buttonEl(quickOpenHit(kind2, hit.title, hit.detail));
       button.className = "quick-open-option", button.id = `quick-open-option-${index}`, button.setAttribute("role", "option"), button.setAttribute("aria-selected", String(index === active)), button.tabIndex = -1, index === active && button.classList.add("is-active");
       let kindEl = document.createElement("span");
@@ -111833,20 +112114,20 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     paintUpdate();
   }
   function paintUpdate() {
-    let status4 = latest24, toggle = document.getElementById("update-toggle"), pre = document.getElementById("update-prereleases");
-    toggle instanceof HTMLInputElement && !settingsIslandMounted() && (toggle.checked = status4?.enabled === !0), pre instanceof HTMLInputElement && !settingsIslandMounted() && (pre.checked = status4?.include_prereleases === !0, pre.disabled = status4?.enabled !== !0), patchSettings({
-      updateEnabled: status4?.enabled === !0,
-      updatePrereleases: status4?.include_prereleases === !0,
-      updatePrereleasesDisabled: status4?.enabled !== !0,
+    let status5 = latest24, toggle = document.getElementById("update-toggle"), pre = document.getElementById("update-prereleases");
+    toggle instanceof HTMLInputElement && !settingsIslandMounted() && (toggle.checked = status5?.enabled === !0), pre instanceof HTMLInputElement && !settingsIslandMounted() && (pre.checked = status5?.include_prereleases === !0, pre.disabled = status5?.enabled !== !0), patchSettings({
+      updateEnabled: status5?.enabled === !0,
+      updatePrereleases: status5?.include_prereleases === !0,
+      updatePrereleasesDisabled: status5?.enabled !== !0,
       updateBusy: !1
     });
-    let banner = el("update-banner"), release = status4?.latest ?? null;
-    if (!status4 || status4.enabled !== !0 || !status4.update || !release || dismissed) {
+    let banner = el("update-banner"), release = status5?.latest ?? null;
+    if (!status5 || status5.enabled !== !0 || !status5.update || !release || dismissed) {
       banner.hidden = !0;
       return;
     }
     let key = release.prerelease ? "update.availableTest" : "update.available";
-    el("update-text").textContent = t(key, { version: release.version, current: status4.current }), banner.hidden = !1;
+    el("update-text").textContent = t(key, { version: release.version, current: status5.current }), banner.hidden = !1;
   }
   function repaintUpdate() {
     paintUpdate();
@@ -111940,25 +112221,25 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   async function copyVersion() {
-    let status4 = document.getElementById("version-copy-status");
+    let status5 = document.getElementById("version-copy-status");
     if (!copyText2) {
       let message = t("version.unavailable");
-      status4 && (status4.textContent = message), patchSettings({ versionCopyStatus: message });
+      status5 && (status5.textContent = message), patchSettings({ versionCopyStatus: message });
       return;
     }
     let writeText = navigator.clipboard?.writeText;
     if (!writeText || !window.isSecureContext) {
       let message = t("version.copyFailed");
-      status4 && (status4.textContent = message), patchSettings({ versionCopyStatus: message });
+      status5 && (status5.textContent = message), patchSettings({ versionCopyStatus: message });
       return;
     }
     try {
       await writeText.call(navigator.clipboard, copyText2);
       let message = t("version.copied");
-      status4 && (status4.textContent = message), patchSettings({ versionCopyStatus: message });
+      status5 && (status5.textContent = message), patchSettings({ versionCopyStatus: message });
     } catch {
       let message = t("version.copyFailed");
-      status4 && (status4.textContent = message), patchSettings({ versionCopyStatus: message });
+      status5 && (status5.textContent = message), patchSettings({ versionCopyStatus: message });
     }
   }
   function wireVersion() {

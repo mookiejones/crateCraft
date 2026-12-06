@@ -392,6 +392,123 @@ function Unused({
   );
 }
 
+function ReviewCrates() {
+  const health = useHealth();
+  const scan = health.reviewScan;
+  const tracks = scan?.uncrated.tracks ?? [];
+  const files = scan?.orphans.files ?? [];
+  const count = (scan?.uncrated.count ?? 0) + (scan?.orphans.count ?? 0);
+  const accordion = useSectionOpen(false);
+  const canFill = scan !== null && count > 0 && !health.reviewBusy;
+  return (
+    <Accordion
+      className="health-accordion"
+      expanded={accordion.expanded}
+      onChange={accordion.onChange}
+      {...ACCORDION_SX}
+    >
+      <AccordionSummary expandIcon={<ExpandMoreIcon />} ref={tooltipRef(tips.healthReview)}>
+        {t("gig.groupCount", { label: t("health.review"), count })}
+      </AccordionSummary>
+      <AccordionDetails>
+        <Button
+          type="button"
+          size="small"
+          variant="outlined"
+          sx={BUTTON_SX}
+          ref={tooltipRef(tips.healthReviewLoad)}
+          data-health-action="review-load"
+          disabled={health.reviewBusy}
+          onClick={() => {
+            void health.loadReview();
+          }}
+        >
+          {t("health.review")}
+        </Button>
+        <Button
+          type="button"
+          size="small"
+          variant="outlined"
+          sx={BUTTON_SX}
+          ref={tooltipRef(tips.healthReviewFill)}
+          data-health-action="review-fill"
+          disabled={!canFill}
+          onClick={() => {
+            void health.fillReview();
+          }}
+        >
+          {t("health.reviewFill")}
+        </Button>
+        <Button
+          type="button"
+          size="small"
+          variant="outlined"
+          sx={BUTTON_SX}
+          ref={tooltipRef(tips.healthReviewUndo)}
+          data-health-action="review-undo"
+          disabled={health.reviewBusy || !health.reviewSnapshotId}
+          onClick={() => {
+            void health.undoReview();
+          }}
+        >
+          {t("health.reviewUndo")}
+        </Button>
+        <p className="gig-note">{t("health.reviewNote")}</p>
+        {health.reviewStatus ? (
+          <p className="gig-note" role="status">{health.reviewStatus}</p>
+        ) : null}
+        <p>{t("health.reviewUncrated")}</p>
+        <ul>
+          {tracks.map((track) => (
+            <li key={track.id}>
+              {t("health.reviewRow", { artist: track.artist, name: track.name })}
+              <Button
+                type="button"
+                size="small"
+                variant="outlined"
+                sx={BUTTON_SX}
+                ref={tooltipRef(tips.healthReviewRevealTrack)}
+                data-health-action="review-reveal-track"
+                data-track-id={String(track.id)}
+                onClick={() => {
+                  void health.revealReviewTrack(track.id);
+                }}
+              >
+                {t("health.reviewReveal")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {scan !== null && scan.uncrated.count === 0 ? (
+          <p className="gig-note">{t("health.reviewEmpty")}</p>
+        ) : null}
+        <p>{t("health.reviewOrphans")}</p>
+        <ul>
+          {files.map((row) => (
+            <li key={row.path}>
+              {t("health.reviewFile", { file: row.file })}
+              <Button
+                type="button"
+                size="small"
+                variant="outlined"
+                sx={BUTTON_SX}
+                ref={tooltipRef(tips.healthReviewRevealFile)}
+                data-health-action="review-reveal-file"
+                data-file-path={row.path}
+                onClick={() => {
+                  void health.revealReviewFile(row.path);
+                }}
+              >
+                {t("health.reviewReveal")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </AccordionDetails>
+    </Accordion>
+  );
+}
+
 function PathForms({
   section,
   onReload,
@@ -606,6 +723,7 @@ export function HealthPanel() {
               </Fragment>
             ))}
             <Unused section={payload.unused} onNavigate={health.navigate} />
+            <ReviewCrates />
             <PathForms section={payload.path_forms} onReload={health.loadHealth} />
             <Duplicates section={payload.duplicates} onNavigate={health.navigate} />
             <Quality section={payload.quality} onNavigate={health.navigate} />

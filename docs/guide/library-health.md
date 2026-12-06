@@ -48,3 +48,5 @@ python3 library_health.py
 Each section is an accordion. Open it to see a sample of up to 100 rows. The count is the full number. This page is a report, not a track list.
 
 Damaged audio files stay on [Damaged files](file-scan.md). Fake 320s stay on [Suspect quality](bitrate-check.md). The report always includes **Open Suspect quality**.
+
+**Review crates** sits with **Not in a crate** and **Unused files**. It lists library tracks that are in no crate, and audio files in those music folders that Serato never imported. **Fill review crates** asks first. It writes **Not in a crate** and **Not in the library** under `_crateCraft generated`, saves a snapshot, and can undo that write. **Not in the library** is an empty crate. The audio stays where it is and is not imported. **Reveal** shows a library track, or a file this scan listed, in Finder or File Explorer. Quit Serato before the fill.

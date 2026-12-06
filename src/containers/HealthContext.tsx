@@ -3,7 +3,7 @@
  *
  * Library health, Damaged files, Tag spellings, and the Missing /
  * Duplicates / Stems chrome read this context. Fetch logic stays in
- * health.ts, scan.ts, and tags.ts.
+ * health.ts, scan.ts, tags.ts, and review-crates.ts.
  */
 
 import { createContext, useContext, type ReactNode } from "react";
@@ -13,6 +13,7 @@ import type {
   TagClusterPlan,
   TagClusters,
 } from "../lib/api-types";
+import type { ReviewScan } from "../lib/health/review-crates";
 import type { TagField } from "../lib/health/tags-view";
 
 export type HealthAction = "missing" | "duplicates" | "files" | "track" | "bitrate";
@@ -58,6 +59,15 @@ export type HealthContextValue = {
   applyTitles: () => Promise<void>;
   applyMappings: () => Promise<void>;
   navigate: (action: HealthAction, id?: number) => void;
+  reviewScan: ReviewScan | null;
+  reviewBusy: boolean;
+  reviewStatus: string;
+  reviewSnapshotId: string | null;
+  loadReview: () => Promise<void>;
+  revealReviewTrack: (id: number) => Promise<void>;
+  revealReviewFile: (path: string) => Promise<void>;
+  fillReview: () => Promise<void>;
+  undoReview: () => Promise<void>;
 };
 
 const HealthContext = createContext<HealthContextValue | null>(null);

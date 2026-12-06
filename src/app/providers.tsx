@@ -134,6 +134,14 @@ import { subscribeHealth } from "../lib/health/health-events";
 import { getHealthListSnapshot } from "../lib/health/health-list";
 import { getHealthSnapshot, loadHealth, navigateHealth } from "../lib/health/health";
 import {
+  fillReview,
+  getReviewSnapshot,
+  loadReview,
+  revealReviewFile,
+  revealReviewTrack,
+  undoReview,
+} from "../lib/health/review-crates";
+import {
   getStatsSnapshot,
   makeIdleCrate,
   subscribeStats,
@@ -679,6 +687,12 @@ function readHealthValue(): HealthContextValue {
     applyTitles,
     applyMappings,
     navigate: navigateHealth,
+    ...getReviewSnapshot(),
+    loadReview,
+    revealReviewTrack,
+    revealReviewFile,
+    fillReview,
+    undoReview,
   };
 }
 

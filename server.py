@@ -95,6 +95,7 @@ import tag_cleanup
 import tempo_drift
 import telemetry
 import tonight_crates
+import review_crates
 import played_tonight
 import local_mirrors
 import reanalyze
@@ -2353,6 +2354,10 @@ class Handler(BaseHTTPRequestHandler):
                 crate_id = crate_query(query_text(query, "crate", "all") or "all")
                 self.send_json(library_health.report(Path(library.MASTER), space, crate_id))
                 return
+            if parsed.path == "/api/review-crates":
+                space = require_space(query_text(query, "space"))
+                self.send_json(review_crates.scan(Path(library.MASTER), space))
+                return
             if parsed.path == "/api/album-art":
                 space = require_space(query_text(query, "space"))
                 crate_id = crate_query(query_text(query, "crate", "all") or "all")
@@ -2774,6 +2779,7 @@ class Handler(BaseHTTPRequestHandler):
                     sticking = parsed.path == "/api/stick-cues"
                     history = parsed.path == "/api/history-stats"
                     tonight = parsed.path == "/api/tonight"
+                    reviewing = parsed.path == "/api/review-crates"
                     local_mirror = parsed.path == "/api/local-mirror"
                     reanalyzing = parsed.path == "/api/reanalyze"
                     comparing = parsed.path == "/api/crate-compare"
@@ -2799,6 +2805,16 @@ class Handler(BaseHTTPRequestHandler):
                                 payload.get("action") == "preview"
                                 or (
                                     payload.get("action") in ("create", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
+                        or (
+                            reviewing
+                            and (
+                                payload.get("action") in ("preview", "reveal")
+                                or (
+                                    payload.get("action") in ("apply", "undo")
                                     and payload.get("confirm") is not True
                                 )
                             )
@@ -3027,6 +3043,16 @@ class Handler(BaseHTTPRequestHandler):
                         result = tonight_crates.action(request)
                         if (
                             request.get("action") == "create"
+                            and request.get("confirm") is True
+                            and result.get("written")
+                        ):
+                            telemetry.capture(telemetry.EVENT_CRATE_CREATED)
+                    elif reviewing:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = review_crates.action(request)
+                        if (
+                            request.get("action") == "apply"
                             and request.get("confirm") is True
                             and result.get("written")
                         ):

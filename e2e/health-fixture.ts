@@ -71,6 +71,15 @@ const value: HealthContextValue = {
   applyTitles: async () => {},
   applyMappings: async () => {},
   navigate: () => {},
+  reviewScan: null,
+  reviewBusy: false,
+  reviewStatus: "",
+  reviewSnapshotId: null,
+  loadReview: async () => {},
+  revealReviewTrack: async () => {},
+  revealReviewFile: async () => {},
+  fillReview: async () => {},
+  undoReview: async () => {},
 };
 
 setLocale("en");
