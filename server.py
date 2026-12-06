@@ -3857,7 +3857,11 @@ class Handler(BaseHTTPRequestHandler):
                 ``restore`` also needs ``id`` and ``confirm`` true.
                 ``prune`` needs ``id``; ``confirm`` true holds that
                 snapshot directory in the crateCraft trash after the copy
-                check. ``plan`` changes nothing.
+                check. ``label`` stores ``label`` (80 characters, no new
+                line; empty clears it). ``hold`` needs ``id`` and boolean
+                ``held``; ``confirm`` true writes the flag. ``compare``
+                needs ``id`` and ``other`` and writes nothing. ``plan``
+                changes nothing.
                 ``trash-restore`` and ``trash-purge`` preview unless
                 ``confirm`` is true. ``trash-cancel`` stops a timed purge.
                 ``backup-drives`` copies each present drive's ``_Serato_``
@@ -3902,6 +3906,25 @@ class Handler(BaseHTTPRequestHandler):
         if action == "prune":
             snapshot_id = str(payload.get("id") or "")
             self.send_json(store.prune(snapshot_id, confirm=payload.get("confirm") is True))
+            return
+        if action == "label":
+            snapshot_id = str(payload.get("id") or "")
+            info = store.set_label(snapshot_id, payload.get("label"))
+            self.send_json({"ok": True, "snapshot": info})
+            return
+        if action == "hold":
+            snapshot_id = str(payload.get("id") or "")
+            self.send_json(store.set_held(
+                snapshot_id,
+                payload.get("held") is True,
+                confirm=payload.get("confirm") is True,
+            ))
+            return
+        if action == "compare":
+            self.send_json(store.compare(
+                str(payload.get("id") or ""),
+                str(payload.get("other") or ""),
+            ))
             return
         if action in {"trash-restore", "trash-cancel", "trash-purge"}:
             self._post_trash(store, action, payload)

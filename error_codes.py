@@ -344,6 +344,8 @@ ERROR_CODES: dict[str, str] = {
     "The pre-write snapshot does not match its hash.": "write_preimage_mismatch",
     "The library files changed on disk since they were loaded. "
     "Confirm to write anyway.": "library_changed",
+    "This backup is held. Release the hold before pruning it.": "snapshot_held",
+    "A backup label cannot contain a new line.": "snapshot_label",
 }
 
 # Code -> English template. ``{name}`` is filled from the params the page
