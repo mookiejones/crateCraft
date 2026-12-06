@@ -28,6 +28,7 @@ import { MusicMirrorPanel } from "../components/MusicMirrorPanel";
 import { TrashHeldList } from "../components/TrashHeldList";
 import { GigLockPanel } from "../components/GigLockPanel";
 import { BatchPanel } from "../components/BatchPanel";
+import { CrateSalvagePanel } from "../components/CrateSalvagePanel";
 
 function gridLocaleText(locale: string) {
   const pack = locale.startsWith("es") ? esES : enUS;
@@ -217,6 +218,7 @@ export function SnapshotsPanel() {
       <LanStagePanel />
       <GigLockPanel />
       <BatchPanel />
+      <CrateSalvagePanel />
       <section id="operations" className="operations" aria-labelledby="operations-heading">
         <div className="browser-bar">
           <h2 id="operations-heading" className="operations-heading">{t("operations.heading")}</h2>
