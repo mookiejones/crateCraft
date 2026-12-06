@@ -946,6 +946,10 @@ export interface SnapshotInfo {
   size?: number;
   /** Files this snapshot's write changed, such as master.sqlite. */
   touched?: string[];
+  /** Short name stored on the manifest. Empty when unset. */
+  label?: string;
+  /** True when prune must leave this snapshot in place. */
+  held?: boolean;
 }
 
 export interface PendingUndo {

@@ -119,6 +119,9 @@ APP_UPGRADE_WRITE_BLOCK = (
     "A snapshot before this crateCraft update could not be saved. "
     "Library writes stay off until that snapshot succeeds."
 )
+SNAPSHOT_HELD = "This backup is held. Release the hold before pruning it."
+SNAPSHOT_LABEL_NEWLINE = "A backup label cannot contain a new line."
+_LABEL_LIMIT = 80
 
 _library_write_block: str | None = None
 
@@ -191,6 +194,8 @@ class SnapshotInfo(TypedDict):
     unavailable_drives: list[str]
     integrity: str
     touched: list[str]
+    label: str
+    held: bool
 
 
 class CrateView(TypedDict):
@@ -1200,12 +1205,180 @@ class SnapshotStore:
         self._remember_version(install)
         return _info(manifest)
 
+    def _save_existing_manifest(
+        self,
+        snapshot_id: str,
+        mutate: Callable[[dict[str, object]], None],
+    ) -> SnapshotInfo:
+        """Rewrite one finished manifest and keep its id.
+
+        The digest is recomputed the same way ``record_touched`` does, so
+        ``list_snapshots`` still accepts the row. A new snapshot id is not
+        assigned.
+
+        Args:
+            snapshot_id: Manifest directory name.
+            mutate: Edits the loaded manifest in place.
+
+        Returns:
+            The public summary after the rewrite.
+
+        Raises:
+            SnapshotError: If the manifest cannot be read or replaced.
+        """
+        folder = self._snapshot_dir(snapshot_id)
+        path = folder / "manifest.json"
+        if path.is_symlink() or not path.is_file():
+            raise SnapshotError("That snapshot could not be read.")
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeError) as exc:
+            raise SnapshotError("That snapshot could not be read.") from exc
+        if not isinstance(manifest, dict):
+            raise SnapshotError("That snapshot could not be read.")
+        mutate(manifest)
+        manifest.pop("sha256", None)
+        manifest["sha256"] = _body_digest(manifest, self._manifest_key())
+        payload = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        temporary = folder / ".manifest.json.tmp"
+        try:
+            temporary.write_text(payload, encoding="utf-8")
+            os.replace(temporary, path)
+            write_complete_marker(folder)
+        except OSError as exc:
+            if temporary.exists():
+                temporary.unlink(missing_ok=True)
+            raise SnapshotError("That snapshot could not be saved.") from exc
+        return _info(manifest)
+
+    def set_label(self, snapshot_id: str, label: object) -> SnapshotInfo:
+        """Store a short label on one snapshot, or clear it.
+
+        A label is not destructive. An empty or whitespace value removes
+        the label. A new line is refused and the manifest is left as it was.
+
+        Args:
+            snapshot_id: Manifest directory name.
+            label: Text to store. Non-text is refused.
+
+        Returns:
+            The public summary after the rewrite.
+
+        Raises:
+            SnapshotError: If the label is not text or the snapshot
+                cannot be read.
+            library.LibraryError: If the label contains a new line.
+                Code ``snapshot_label``.
+        """
+        import library
+
+        if not isinstance(label, str):
+            raise SnapshotError("A backup label must be text.")
+        if "\n" in label or "\r" in label:
+            raise library.LibraryError(
+                SNAPSHOT_LABEL_NEWLINE, code="snapshot_label"
+            )
+        text = label.strip()[:_LABEL_LIMIT]
+
+        def mutate(manifest: dict[str, object]) -> None:
+            if text:
+                manifest["label"] = text
+            else:
+                manifest.pop("label", None)
+
+        return self._save_existing_manifest(snapshot_id, mutate)
+
+    def set_held(
+        self, snapshot_id: str, held: object, confirm: bool = False
+    ) -> dict[str, object]:
+        """Hold or release one snapshot.
+
+        Confirm false previews and does not write the manifest. Serato
+        may stay open. Releasing a hold still needs confirm.
+
+        Args:
+            snapshot_id: Manifest directory name.
+            held: True holds the snapshot. Any other value releases it
+                once confirm is true.
+            confirm: True writes ``held``. False previews.
+
+        Returns:
+            A preview, or ``ok`` true and the updated summary.
+
+        Raises:
+            SnapshotError: If the snapshot directory is missing.
+        """
+        folder = self._snapshot_dir(snapshot_id)
+        if not folder.is_dir():
+            raise SnapshotError("That snapshot could not be read.")
+        want = bool(held)
+        if not confirm:
+            return {
+                "ok": True,
+                "preview": True,
+                "held": want,
+                "id": snapshot_id,
+            }
+
+        def mutate(manifest: dict[str, object]) -> None:
+            manifest["held"] = want
+
+        info = self._save_existing_manifest(snapshot_id, mutate)
+        return {"ok": True, "snapshot": info}
+
+    def _is_held(self, snapshot_id: str) -> bool:
+        """Return whether the manifest stores held as JSON true.
+
+        Args:
+            snapshot_id: Manifest directory name.
+
+        Returns:
+            True only when ``held`` is the boolean true. A missing or
+            unreadable manifest is not held.
+        """
+        path = self._snapshot_dir(snapshot_id) / "manifest.json"
+        if path.is_symlink() or not path.is_file():
+            return False
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeError):
+            return False
+        if not isinstance(manifest, dict):
+            return False
+        return manifest.get("held") is True
+
+    def compare(self, snapshot_id: str, other_id: str) -> dict[str, object]:
+        """Diff two stored snapshots and write nothing.
+
+        Args:
+            snapshot_id: The earlier side of the diff.
+            other_id: The later side. Must differ from ``snapshot_id``.
+
+        Returns:
+            The same crate and track diff as a restore plan. ``dry_run``
+            is true and ``changed`` is false.
+
+        Raises:
+            SnapshotError: If either id is missing or the two ids match.
+        """
+        if not snapshot_id or not other_id or snapshot_id == other_id:
+            raise SnapshotError("Pick two different backups.")
+        left = self.load(snapshot_id)
+        right = self.load(other_id)
+        diff = _diff_contents(left, right, other_id)
+        diff["base_id"] = snapshot_id
+        diff["dry_run"] = True
+        diff["changed"] = False
+        return diff
+
     def prune(self, snapshot_id: str, confirm: bool = False) -> dict[str, object]:
         """Hold one snapshot directory when enough verified copies remain.
 
-        Live ``master.sqlite`` plus other complete snapshots must meet
-        ``min_copies``. A hash-failed remaining snapshot does not count.
-        Confirm false returns a preview and does not move the directory.
+        A held snapshot is refused before the copy check, with code
+        ``snapshot_held``. Live ``master.sqlite`` plus other complete
+        snapshots must meet ``min_copies``. A hash-failed remaining
+        snapshot does not count. Confirm false returns a preview and
+        does not move the directory.
         Confirm moves that directory into the crateCraft trash for seven
         days. It does not write ``master.sqlite``. The move is not inside
         ``safe_write``, because that session always opens the database.
@@ -1224,8 +1397,8 @@ class SnapshotStore:
         Raises:
             SnapshotError: If the id is not a snapshot directory.
             SnapshotBlocked: If confirm is true and Serato DJ is running.
-            library.LibraryError: If confirm is true and remaining
-                copies would drop below ``min_copies``.
+            library.LibraryError: If confirm is true and the snapshot is
+                held, or remaining copies would drop below ``min_copies``.
         """
         import library
         import verified_copies
@@ -1233,6 +1406,15 @@ class SnapshotStore:
         folder = self._snapshot_dir(snapshot_id)
         if not folder.is_dir():
             raise SnapshotError("That snapshot could not be read.")
+        if self._is_held(snapshot_id):
+            if confirm:
+                raise library.LibraryError(SNAPSHOT_HELD, code="snapshot_held")
+            return {
+                "ok": False,
+                "preview": True,
+                "error": SNAPSHOT_HELD,
+                "code": "snapshot_held",
+            }
         try:
             verified_copies.require_snapshot_prune(self, snapshot_id)
         except library.LibraryError as exc:
@@ -3067,6 +3249,20 @@ def _sqlite_blob(store: SnapshotStore, source: Path) -> dict[str, object]:
     return {"sha256": store._put_blob(data), "size": len(data), "integrity": integrity}
 
 
+def _stored_label(value: object) -> str:
+    """Return a manifest label capped at 80 characters.
+
+    Args:
+        value: Stored ``label`` field.
+
+    Returns:
+        Stripped text, or an empty string when the field is not text.
+    """
+    if not isinstance(value, str):
+        return ""
+    return value.strip()[:_LABEL_LIMIT]
+
+
 def _info(manifest: Mapping[str, object]) -> SnapshotInfo:
     """Build the public summary for one manifest.
 
@@ -3104,6 +3300,8 @@ def _info(manifest: Mapping[str, object]) -> SnapshotInfo:
             if isinstance(touched_raw, list)
             else []
         ),
+        "label": _stored_label(manifest.get("label")),
+        "held": manifest.get("held") is True,
     }
 
 

@@ -16,6 +16,9 @@ import { snapshotSizeText, snapshotStatusText, snapshotWhenText } from "./restor
 export type SnapshotColumnHandlers = {
   onRestore: (snapshotId: string) => void;
   onPrune: (snapshotId: string) => void;
+  onLabel: (snapshotId: string, label: string) => void;
+  onHold: (snapshotId: string, held: boolean) => void;
+  onCompare: (snapshotId: string) => void;
 };
 
 function restoreCell(
@@ -46,6 +49,43 @@ function restoreCell(
         }}
       >
         {t("snapshots.prune")}
+      </Button>
+      <Button
+        type="button"
+        size="small"
+        data-action="label"
+        ref={tooltipRef(tips.snapshotLabel)}
+        onClick={(event) => {
+          event.stopPropagation();
+          handlers.onLabel(params.row.id, params.row.label || "");
+        }}
+      >
+        {t("snapshots.label")}
+      </Button>
+      <Button
+        type="button"
+        size="small"
+        data-action={params.row.held ? "release" : "hold"}
+        aria-label={params.row.held ? t("snapshots.release") : t("snapshots.hold")}
+        ref={tooltipRef(params.row.held ? tips.snapshotRelease : tips.snapshotHold)}
+        onClick={(event) => {
+          event.stopPropagation();
+          handlers.onHold(params.row.id, params.row.held === true);
+        }}
+      >
+        {params.row.held ? t("snapshots.release") : t("snapshots.hold")}
+      </Button>
+      <Button
+        type="button"
+        size="small"
+        data-action="compare"
+        ref={tooltipRef(tips.snapshotCompare)}
+        onClick={(event) => {
+          event.stopPropagation();
+          handlers.onCompare(params.row.id);
+        }}
+      >
+        {t("snapshots.compare")}
       </Button>
     </>
   );
@@ -82,9 +122,17 @@ export function snapshotColumns(handlers: SnapshotColumnHandlers): GridColDef<Sn
       valueGetter: (_value, row) => snapshotStatusText(row),
     },
     {
+      field: "label",
+      headerName: t("snapshots.columnLabel"),
+      flex: 1,
+      minWidth: 120,
+      sortable: false,
+      valueGetter: (_value, row) => row.label || "",
+    },
+    {
       field: "restore",
       headerName: t("snapshots.columnRestore"),
-      width: 256,
+      width: 520,
       sortable: false,
       filterable: false,
       disableColumnMenu: true,
