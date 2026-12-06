@@ -92,7 +92,24 @@ export function snapshotStatusText(item: SnapshotInfo): string {
   const drives = (item.unavailable_drives || []).length
     ? t("snapshots.unavailableDrives", { drives: formatList(item.unavailable_drives || []) })
     : "";
-  return [trigger, check, version, item.reason || "", drives].filter(Boolean).join(". ");
+  const held = item.held ? t("snapshots.held") : "";
+  return [trigger, check, version, item.reason || "", held, drives].filter(Boolean).join(". ");
+}
+
+/**
+ * Crate counts from a snapshot compare payload.
+ *
+ * @param diff Diff returned by POST /api/snapshots action compare.
+ * @returns Added, removed, and changed crate counts.
+ */
+export function compareCrateCounts(diff: {
+  crates?: { added?: readonly unknown[]; removed?: readonly unknown[]; changed?: readonly unknown[] };
+}): { added: number; removed: number; changed: number } {
+  return {
+    added: diff.crates?.added?.length ?? 0,
+    removed: diff.crates?.removed?.length ?? 0,
+    changed: diff.crates?.changed?.length ?? 0,
+  };
 }
 
 /**

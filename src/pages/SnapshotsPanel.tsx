@@ -66,6 +66,9 @@ export function SnapshotsPanel() {
   const failed = latest?.result === "rollback_failed";
   const openSnapshotPlan = snapshots.openSnapshotPlan;
   const pruneSnapshot = snapshots.pruneSnapshot;
+  const labelSnapshot = snapshots.labelSnapshot;
+  const holdSnapshot = snapshots.holdSnapshot;
+  const compareSnapshot = snapshots.compareSnapshot;
   const failSnapshots = snapshots.failSnapshots;
   const setSnapshotDialogStatus = snapshots.setSnapshotDialogStatus;
   const columns = useMemo(
@@ -76,8 +79,26 @@ export function SnapshotsPanel() {
       onPrune: (snapshotId) => {
         pruneSnapshot(snapshotId).catch((error) => failSnapshots(error));
       },
+      onLabel: (snapshotId, label) => {
+        labelSnapshot(snapshotId, label).catch((error) => failSnapshots(error));
+      },
+      onHold: (snapshotId, held) => {
+        holdSnapshot(snapshotId, held).catch((error) => failSnapshots(error));
+      },
+      onCompare: (snapshotId) => {
+        compareSnapshot(snapshotId).catch((error) => failSnapshots(error));
+      },
     }),
-    [locale, openSnapshotPlan, pruneSnapshot, failSnapshots, setSnapshotDialogStatus],
+    [
+      locale,
+      openSnapshotPlan,
+      pruneSnapshot,
+      labelSnapshot,
+      holdSnapshot,
+      compareSnapshot,
+      failSnapshots,
+      setSnapshotDialogStatus,
+    ],
   );
   const localeText = useMemo(() => gridLocaleText(locale), [locale]);
   const operations = useMemo(
@@ -134,6 +155,9 @@ export function SnapshotsPanel() {
           {t("snapshots.backupDrives")}
         </Button>
       </div>
+      <p id="snapshots-same-drive" className="notice" ref={tooltipRef(tips.snapshotsSameDrive)}>
+        {t("snapshots.sameDrive")}
+      </p>
       <p id="snapshots-drives-note" className="notice" role="status">
         {driveNote(snapshots.backingDrives, snapshots.driveNoteError, snapshots.driveBackup)}
       </p>
