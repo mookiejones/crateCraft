@@ -28,7 +28,10 @@ test.beforeEach(async ({ page }) => {
 
 test("the snapshots list renders from context", async ({ page }) => {
   await page.locator("#snapshots-panel").evaluate((node) => {
-    if (node instanceof HTMLElement) node.hidden = false;
+    if (node instanceof HTMLElement) {
+      node.hidden = false;
+      node.style.width = "1120px";
+    }
   });
   await expect(page.locator("#snapshots-list")).toContainText("manual");
   await expect(page.locator("#snapshots-list .MuiDataGrid-columnHeader[data-field='created']")).toHaveCount(1);
@@ -36,6 +39,14 @@ test("the snapshots list renders from context", async ({ page }) => {
   await expect(page.locator("#snapshots-list .MuiDataGrid-columnHeader[data-field='status']")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Review restore" })).toHaveCount(1);
   await expect(page.locator('#snapshots-list [data-action="prune"]')).toHaveText("Prune");
+  await expect(page.locator("#snapshots-list .MuiDataGrid-columnHeader[data-field='label']")).toHaveCount(1);
+  await expect(page.locator('#snapshots-list [data-action="label"]')).toHaveText("Label");
+  await expect(page.locator('#snapshots-list [data-action="hold"]')).toHaveText("Hold");
+  await expect(page.locator('#snapshots-list [data-action="compare"]')).toHaveText("Compare");
+  await expect(page.locator("#snapshots-same-drive")).toHaveText(
+    "Backups on this drive are lost if the drive dies. Keep a copy on another drive.",
+  );
+  await page.locator("#snapshots-panel").screenshot({ path: "e2e/output/snapshot-hold.png" });
   await expect(page.locator("#snapshots-take")).toHaveAttribute("data-tooltip", /.+/);
   await expect(page.locator("#music-mirror-heading")).toHaveText("Music files");
   await expect(page.locator("#laptop-sync-heading")).toHaveText("Backup laptop");

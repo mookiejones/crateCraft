@@ -12589,6 +12589,8 @@ Error generating stack: ` + x.message + `
         "error.copies_not_saved": "The copies setting could not be saved.",
         "error.copies_unplugged": "Can't verify, not deleting. The copy on {drive} is unplugged.",
         "error.copies_untrusted": "Can't verify, not deleting. The copy on {drive} is marked untrusted.",
+        "error.snapshot_held": "This backup is held. Release the hold before pruning it.",
+        "error.snapshot_label": "A backup label cannot contain a new line.",
         "error.crate_name_separator": "Use a crate name without the Serato name separator.",
         "error.crate_name_too_long": "That crate name is too long.",
         "error.crate_not_in_space": "That crate is not in this space.",
@@ -14152,9 +14154,29 @@ Error generating stack: ` + x.message + `
         "snapshots.prune": "Prune",
         "snapshots.pruneMessage": "This backup moves to the crateCraft trash. You can restore it for 7 days. Remaining copies stay.",
         "snapshots.pruneTitle": "Prune this backup",
+        "snapshots.columnLabel": "Label",
+        "snapshots.label": "Label",
+        "snapshots.labelTitle": "Label this backup",
+        "snapshots.labelSaved": "Label saved.",
+        "snapshots.hold": "Hold",
+        "snapshots.holdTitle": "Hold this backup",
+        "snapshots.holdMessage": "Prune cannot remove a held backup. Release the hold first.",
+        "snapshots.release": "Release",
+        "snapshots.releaseTitle": "Release this backup",
+        "snapshots.releaseMessage": "After you release it, prune can remove it when enough verified copies remain.",
+        "snapshots.held": "Held",
+        "snapshots.heldSaved": "Backup held.",
+        "snapshots.released": "Hold released.",
+        "snapshots.compare": "Compare",
+        "snapshots.comparePick": "Pick the other backup to compare.",
+        "snapshots.compareSame": "Pick a different backup.",
+        "snapshots.compareResult": "Crates added: {added}. Removed: {removed}. Changed: {changed}.",
+        "snapshots.sameDrive": "Backups on this drive are lost if the drive dies. Keep a copy on another drive.",
         "snapshots.pruned": "Backup pruned.",
         "snapshots.outsideChange": "Something outside this app changed the Serato folder. A snapshot was saved after that change. Undo puts back the previous snapshot.",
         "snapshots.outsideChangeLexicon": "Lexicon changed the Serato folder. A snapshot was saved after that change. Undo puts back the previous snapshot.",
+        "snapshots.spotifyAnalyzed": { one: "Serato analyzed {count} Spotify track", other: "Serato analyzed {count} Spotify tracks" },
+        "snapshots.includeSpotifyAnalysis": "Include Spotify analysis",
         "snapshots.reading": "Reading backups",
         "snapshots.readingPlan": "Reading what would change",
         "snapshots.restore": "Restore",
@@ -14662,6 +14684,11 @@ Error generating stack: ` + x.message + `
         "tooltip.rerunWizard": "Run setup again.",
         "tooltip.reveal": "Show this file in {name}. The library is not changed.",
         "tooltip.pruneSnapshot": "Move this backup to the crateCraft trash for 7 days when enough verified copies remain. Unplugged and untrusted copies do not count.",
+        "tooltip.snapshotHold": "Hold this backup so prune cannot remove it.",
+        "tooltip.snapshotRelease": "Release this backup. Prune can remove it after you confirm, when enough copies remain.",
+        "tooltip.snapshotLabel": "Give this backup a short name. Leave it blank to clear the label.",
+        "tooltip.snapshotCompare": "Compare this backup with another. Nothing is written.",
+        "tooltip.snapshotsSameDrive": "Backups on this drive are lost if the drive dies. Keep a copy on another drive.",
         "tooltip.trashCancel": "Stop the timed removal. The item stays in the trash.",
         "tooltip.trashPurge": "Delete this item for good. Available after the restore window, and never for a file another DJ app still uses.",
         "tooltip.trashRestore": "Put this item back. Nothing is written until you confirm.",
@@ -14701,6 +14728,7 @@ Error generating stack: ` + x.message + `
         "tooltip.snapshotsRetry": "Try reading the snapshots again.",
         "tooltip.snapshotsTake": "Save a backup of the library.",
         "tooltip.snapshotsUndo": "Review undoing the last outside change.",
+        "tooltip.includeSpotifyAnalysis": "Show BPM, key, beatgrid, and waveform changes on Spotify tracks in this restore plan. Cues and crate changes stay listed either way. Nothing is restored until you confirm.",
         "tooltip.sortAdded": "Sort crates by the date they were added.",
         "tooltip.sortArtist": "Sort tracks by artist.",
         "tooltip.sortBpm": "Sort tracks by tempo.",
@@ -16077,6 +16105,8 @@ Error generating stack: ` + x.message + `
         "error.copies_not_saved": "No se pudo guardar la opción de copias.",
         "error.copies_unplugged": "No se puede verificar, no se borra. La copia en {drive} está desconectada.",
         "error.copies_untrusted": "No se puede verificar, no se borra. La copia en {drive} está marcada como no confiable.",
+        "error.snapshot_held": "Esta copia está retenida. Suelta la retención antes de podarla.",
+        "error.snapshot_label": "La etiqueta de una copia no puede contener un salto de línea.",
         "error.crate_name_separator": "Usa un nombre de caja sin el separador de nombres de Serato.",
         "error.crate_name_too_long": "Ese nombre de caja es demasiado largo.",
         "error.crate_not_in_space": "Esa caja no está en este espacio.",
@@ -17640,9 +17670,29 @@ Error generating stack: ` + x.message + `
         "snapshots.prune": "Podar",
         "snapshots.pruneMessage": "Esta copia pasa a la papelera de crateCraft. Puedes restaurarla durante 7 días. Las copias restantes se quedan.",
         "snapshots.pruneTitle": "Podar esta copia",
+        "snapshots.columnLabel": "Etiqueta",
+        "snapshots.label": "Etiqueta",
+        "snapshots.labelTitle": "Etiqueta de la copia",
+        "snapshots.labelSaved": "Etiqueta guardada.",
+        "snapshots.hold": "Retener",
+        "snapshots.holdTitle": "Retener esta copia",
+        "snapshots.holdMessage": "Podar no puede quitar una copia retenida. Suéltala antes.",
+        "snapshots.release": "Soltar",
+        "snapshots.releaseTitle": "Soltar esta copia",
+        "snapshots.releaseMessage": "Después de soltarla, podar puede quitarla si quedan copias verificadas suficientes.",
+        "snapshots.held": "Retenida",
+        "snapshots.heldSaved": "Copia retenida.",
+        "snapshots.released": "Retención quitada.",
+        "snapshots.compare": "Comparar",
+        "snapshots.comparePick": "Elige la otra copia para comparar.",
+        "snapshots.compareSame": "Elige otra copia.",
+        "snapshots.compareResult": "Cajas añadidas: {added}. Quitadas: {removed}. Cambiadas: {changed}.",
+        "snapshots.sameDrive": "Las copias en este disco se pierden si el disco falla. Guarda una copia en otro disco.",
         "snapshots.pruned": "Copia podada.",
         "snapshots.outsideChange": "Algo ajeno a esta app cambió la carpeta de Serato. Se guardó una instantánea después de ese cambio. Deshacer restaura la instantánea anterior.",
         "snapshots.outsideChangeLexicon": "Lexicon cambió la carpeta de Serato. Se guardó una instantánea después de ese cambio. Deshacer restaura la instantánea anterior.",
+        "snapshots.spotifyAnalyzed": { one: "Serato analizó {count} tema de Spotify", other: "Serato analizó {count} temas de Spotify" },
+        "snapshots.includeSpotifyAnalysis": "Incluir el análisis de Spotify",
         "snapshots.reading": "Leyendo copias",
         "snapshots.readingPlan": "Leyendo qué cambiaría",
         "snapshots.restore": "Restaurar",
@@ -18150,6 +18200,11 @@ Error generating stack: ` + x.message + `
         "tooltip.rerunWizard": "Ejecuta la configuración otra vez.",
         "tooltip.reveal": "Muestra este archivo en {name}. La biblioteca no cambia.",
         "tooltip.pruneSnapshot": "Mueve esta copia a la papelera de crateCraft durante 7 días cuando queden copias verificadas suficientes. Las copias desconectadas o no confiables no cuentan.",
+        "tooltip.snapshotHold": "Retén esta copia para que podar no la quite.",
+        "tooltip.snapshotRelease": "Suelta esta copia. Podar puede quitarla después de confirmar, si quedan copias suficientes.",
+        "tooltip.snapshotLabel": "Pon un nombre corto a esta copia. Vacío quita la etiqueta.",
+        "tooltip.snapshotCompare": "Compara esta copia con otra. No se escribe nada.",
+        "tooltip.snapshotsSameDrive": "Las copias en este disco se pierden si el disco falla.",
         "tooltip.trashCancel": "Detén la eliminación programada. El elemento se queda en la papelera.",
         "tooltip.trashPurge": "Borra este elemento para siempre. Disponible cuando termina el plazo, y nunca si otra aplicación de DJ todavía usa el archivo.",
         "tooltip.trashRestore": "Devuelve este elemento. No se escribe nada hasta que confirmes.",
@@ -18189,6 +18244,7 @@ Error generating stack: ` + x.message + `
         "tooltip.snapshotsRetry": "Intenta leer las instantáneas otra vez.",
         "tooltip.snapshotsTake": "Guarda una copia de la biblioteca.",
         "tooltip.snapshotsUndo": "Revisa cómo deshacer el último cambio externo.",
+        "tooltip.includeSpotifyAnalysis": "Muestra en este plan los cambios de BPM, tonalidad, rejilla y forma de onda de las pistas de Spotify. Las cues y los cambios de cajas siguen en la lista. No se restaura nada hasta que confirmes.",
         "tooltip.sortAdded": "Ordena las cajas por la fecha en que se añadieron.",
         "tooltip.sortArtist": "Ordena las pistas por artista.",
         "tooltip.sortBpm": "Ordena las pistas por tempo.",
@@ -19815,6 +19871,7 @@ Error generating stack: ` + x.message + `
       "history-rescue-crates": tips.historyRescueCrates,
       "history-rescue-restore": tips.historyRescueRestore,
       "snapshots-drives": tips.backupDrives,
+      "snapshots-same-drive": tips.snapshotsSameDrive,
       "snapshots-undo-button": tips.snapshotsUndo,
       "consent-decline": tips.consentDecline,
       "consent-accept": tips.consentAccept,
@@ -20216,6 +20273,7 @@ Error generating stack: ` + x.message + `
         historyRescueRestore: spec("tooltip.historyRescueRestore"),
         backupDrives: spec("tooltip.backupDrives"),
         snapshotsUndo: spec("tooltip.snapshotsUndo"),
+        includeSpotifyAnalysis: spec("tooltip.includeSpotifyAnalysis"),
         sessionFlushContinue: spec("tooltip.sessionFlushContinue"),
         sessionFlushWait: spec("tooltip.sessionFlushWait"),
         consentDecline: spec("tooltip.consentDecline"),
@@ -20309,6 +20367,11 @@ Error generating stack: ` + x.message + `
         libraryCopies: spec("tooltip.libraryCopies"),
         libraryStays: spec("tooltip.libraryStays"),
         pruneSnapshot: spec("tooltip.pruneSnapshot"),
+        snapshotHold: spec("tooltip.snapshotHold"),
+        snapshotRelease: spec("tooltip.snapshotRelease"),
+        snapshotLabel: spec("tooltip.snapshotLabel"),
+        snapshotCompare: spec("tooltip.snapshotCompare"),
+        snapshotsSameDrive: spec("tooltip.snapshotsSameDrive"),
         trashRestore: spec("tooltip.trashRestore"),
         trashCancel: spec("tooltip.trashCancel"),
         trashPurge: spec("tooltip.trashPurge"),
@@ -97378,6 +97441,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // src/lib/snapshots/restore-view.ts
+  function outsideChangeText(undo) {
+    return undo?.kind === "spotify-analysis" && typeof undo.spotify_count == "number" && undo.spotify_count > 0 ? t("snapshots.spotifyAnalyzed", { count: undo.spotify_count }) : undo?.source === "Lexicon" ? t("snapshots.outsideChangeLexicon") : t("snapshots.outsideChange");
+  }
   function snapshotWhenText(item) {
     return item.created || t("snapshots.unknownTime");
   }
@@ -97390,8 +97456,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }) : t("snapshots.sizeUnknown");
   }
   function snapshotStatusText(item) {
-    let trigger = item.trigger || t("snapshots.trigger"), check = item.integrity === "failed" ? t("snapshots.statusFailed") : t("snapshots.statusOk"), version3 = item.serato_version && item.serato_version !== "unknown" ? t("snapshots.seratoVersion", { version: item.serato_version, build: String(item.serato_build ?? "") }) : t("snapshots.seratoUnknown"), drives2 = (item.unavailable_drives || []).length ? t("snapshots.unavailableDrives", { drives: formatList(item.unavailable_drives || []) }) : "";
-    return [trigger, check, version3, item.reason || "", drives2].filter(Boolean).join(". ");
+    let trigger = item.trigger || t("snapshots.trigger"), check = item.integrity === "failed" ? t("snapshots.statusFailed") : t("snapshots.statusOk"), version3 = item.serato_version && item.serato_version !== "unknown" ? t("snapshots.seratoVersion", { version: item.serato_version, build: String(item.serato_build ?? "") }) : t("snapshots.seratoUnknown"), drives2 = (item.unavailable_drives || []).length ? t("snapshots.unavailableDrives", { drives: formatList(item.unavailable_drives || []) }) : "", held = item.held ? t("snapshots.held") : "";
+    return [trigger, check, version3, item.reason || "", held, drives2].filter(Boolean).join(". ");
+  }
+  function compareCrateCounts(diff) {
+    return {
+      added: diff.crates?.added?.length ?? 0,
+      removed: diff.crates?.removed?.length ?? 0,
+      changed: diff.crates?.changed?.length ?? 0
+    };
   }
   function driveName(drive, status4) {
     let name = drive.label || drive.drive_id || t("snapshots.unknownDrive");
@@ -97575,7 +97648,32 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedCrates"), rows: plan.deleted?.crates }),
               /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedTracks"), rows: plan.deleted?.tracks }),
               /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedCues"), rows: plan.deleted?.cues }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids })
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids }),
+              (plan.analysis ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { children: row.path }, `${row.id ?? ""}-${row.path ?? ""}`)),
+              (plan.spotify_analysis_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                FormControlLabel_default,
+                {
+                  control: /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                    Checkbox_default,
+                    {
+                      checked: snapshots.includeSpotifyAnalysis,
+                      onChange: (event) => {
+                        snapshots.setIncludeSpotifyAnalysis(event.target.checked).catch((error2) => {
+                          snapshots.setSnapshotDialogStatus(failureOf(error2).message);
+                        });
+                      },
+                      slotProps: {
+                        input: {
+                          id: "include-spotify-analysis",
+                          "aria-label": t("snapshots.includeSpotifyAnalysis"),
+                          ref: tooltipRef2(tips.includeSpotifyAnalysis)
+                        }
+                      }
+                    }
+                  ),
+                  label: t("snapshots.includeSpotifyAnalysis")
+                }
+              ) : null
             ] }) : null }),
             /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-block", className: "dialog-note", role: "status", children: blockText }),
             /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-status", className: "dialog-status", role: "status", "aria-live": "polite", children: snapshots.planStatus }),
@@ -97624,8 +97722,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     "src/pages/RestoreDialog.tsx"() {
       "use strict";
       init_Button2();
+      init_Checkbox2();
       init_CircularProgress2();
       init_Dialog2();
+      init_FormControlLabel2();
       init_DialogActions2();
       init_DialogContent2();
       init_DialogContentText2();
@@ -97974,6 +98074,46 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           },
           children: t("snapshots.prune")
         }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
+        Button_default,
+        {
+          type: "button",
+          size: "small",
+          "data-action": "label",
+          ref: tooltipRef2(tips.snapshotLabel),
+          onClick: (event) => {
+            event.stopPropagation(), handlers.onLabel(params.row.id, params.row.label || "");
+          },
+          children: t("snapshots.label")
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
+        Button_default,
+        {
+          type: "button",
+          size: "small",
+          "data-action": params.row.held ? "release" : "hold",
+          "aria-label": params.row.held ? t("snapshots.release") : t("snapshots.hold"),
+          ref: tooltipRef2(params.row.held ? tips.snapshotRelease : tips.snapshotHold),
+          onClick: (event) => {
+            event.stopPropagation(), handlers.onHold(params.row.id, params.row.held === !0);
+          },
+          children: params.row.held ? t("snapshots.release") : t("snapshots.hold")
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(
+        Button_default,
+        {
+          type: "button",
+          size: "small",
+          "data-action": "compare",
+          ref: tooltipRef2(tips.snapshotCompare),
+          onClick: (event) => {
+            event.stopPropagation(), handlers.onCompare(params.row.id);
+          },
+          children: t("snapshots.compare")
+        }
       )
     ] });
   }
@@ -98002,9 +98142,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         valueGetter: (_value, row) => snapshotStatusText(row)
       },
       {
+        field: "label",
+        headerName: t("snapshots.columnLabel"),
+        flex: 1,
+        minWidth: 120,
+        sortable: !1,
+        valueGetter: (_value, row) => row.label || ""
+      },
+      {
         field: "restore",
         headerName: t("snapshots.columnRestore"),
-        width: 256,
+        width: 520,
         sortable: !1,
         filterable: !1,
         disableColumnMenu: !0,
@@ -99585,16 +99733,34 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function SnapshotsPanel() {
     ensureGridDom();
-    let snapshots = useSnapshots(), locale = getLocale(), writeBlock = snapshots.writeBlock ? codedText(snapshots.writeBlock, snapshots.writeBlockCode, snapshots.writeBlockParams) : "", undoId = snapshots.snapshotUndo?.restore_id, failed = snapshots.operations[snapshots.operations.length - 1]?.result === "rollback_failed", openSnapshotPlan2 = snapshots.openSnapshotPlan, pruneSnapshot2 = snapshots.pruneSnapshot, failSnapshots2 = snapshots.failSnapshots, setSnapshotDialogStatus2 = snapshots.setSnapshotDialogStatus, columns = (0, import_react73.useMemo)(
+    let snapshots = useSnapshots(), locale = getLocale(), writeBlock = snapshots.writeBlock ? codedText(snapshots.writeBlock, snapshots.writeBlockCode, snapshots.writeBlockParams) : "", undoId = snapshots.snapshotUndo?.restore_id, failed = snapshots.operations[snapshots.operations.length - 1]?.result === "rollback_failed", openSnapshotPlan2 = snapshots.openSnapshotPlan, pruneSnapshot2 = snapshots.pruneSnapshot, labelSnapshot2 = snapshots.labelSnapshot, holdSnapshot2 = snapshots.holdSnapshot, compareSnapshot2 = snapshots.compareSnapshot, failSnapshots2 = snapshots.failSnapshots, setSnapshotDialogStatus2 = snapshots.setSnapshotDialogStatus, columns = (0, import_react73.useMemo)(
       () => snapshotColumns({
         onRestore: (snapshotId4) => {
           openSnapshotPlan2(snapshotId4).catch((error2) => setSnapshotDialogStatus2(failureOf(error2).message));
         },
         onPrune: (snapshotId4) => {
           pruneSnapshot2(snapshotId4).catch((error2) => failSnapshots2(error2));
+        },
+        onLabel: (snapshotId4, label) => {
+          labelSnapshot2(snapshotId4, label).catch((error2) => failSnapshots2(error2));
+        },
+        onHold: (snapshotId4, held) => {
+          holdSnapshot2(snapshotId4, held).catch((error2) => failSnapshots2(error2));
+        },
+        onCompare: (snapshotId4) => {
+          compareSnapshot2(snapshotId4).catch((error2) => failSnapshots2(error2));
         }
       }),
-      [locale, openSnapshotPlan2, pruneSnapshot2, failSnapshots2, setSnapshotDialogStatus2]
+      [
+        locale,
+        openSnapshotPlan2,
+        pruneSnapshot2,
+        labelSnapshot2,
+        holdSnapshot2,
+        compareSnapshot2,
+        failSnapshots2,
+        setSnapshotDialogStatus2
+      ]
     ), localeText = (0, import_react73.useMemo)(() => gridLocaleText4(locale), [locale]), operations = (0, import_react73.useMemo)(
       () => [...snapshots.operations].reverse(),
       [snapshots.operations]
@@ -99649,10 +99815,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { id: "snapshots-same-drive", className: "notice", ref: tooltipRef2(tips.snapshotsSameDrive), children: t("snapshots.sameDrive") }),
       /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { id: "snapshots-drives-note", className: "notice", role: "status", children: driveNote(snapshots.backingDrives, snapshots.driveNoteError, snapshots.driveBackup) }),
       /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { id: "snapshots-block", className: "notice", role: "status", hidden: !writeBlock, children: writeBlock }),
       /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)("div", { id: "snapshots-undo", className: "snapshot-undo", hidden: !undoId, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { id: "snapshots-undo-text", children: snapshots.snapshotUndo?.source === "Lexicon" ? t("snapshots.outsideChangeLexicon") : t("snapshots.outsideChange") }),
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { id: "snapshots-undo-text", children: outsideChangeText(snapshots.snapshotUndo) }),
         /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
           Button_default,
           {
@@ -99944,6 +100111,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       snapshotPlanId: state.snapshotPlanId,
       plan: lastPlan,
       planOpen,
+      includeSpotifyAnalysis,
       planStatus,
       taking,
       backingDrives,
@@ -100008,7 +100176,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     paint();
   }
   async function openSnapshotPlan(snapshotId4) {
-    state.snapshotPlanId = snapshotId4, lastPlan = null, planOpen = !0, planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", { action: "plan", id: snapshotId4 }), paint();
+    state.snapshotPlanId = snapshotId4, lastPlan = null, planOpen = !0, includeSpotifyAnalysis = !1, planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", {
+      action: "plan",
+      id: snapshotId4,
+      include_analysis: !1
+    }), paint();
+  }
+  async function setIncludeSpotifyAnalysis(include) {
+    if (includeSpotifyAnalysis = include, paint(), !planOpen || !state.snapshotPlanId) return;
+    lastPlan = await postJSON("/api/snapshots", {
+      action: "plan",
+      id: state.snapshotPlanId,
+      include_analysis: include
+    }), paint();
   }
   function repaintSnapshotPlan() {
     planOpen && paint();
@@ -100028,7 +100208,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     planStatus = message, paint();
   }
   function closePlan() {
-    planOpen = !1, paint();
+    planOpen = !1, includeSpotifyAnalysis = !1, paint();
   }
   async function takeSnapshot() {
     if (!(state.seratoRunning && await confirmFreshCrates() === "cancel")) {
@@ -100056,6 +100236,48 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       message: t("snapshots.pruneMessage"),
       confirmLabel: t("snapshots.prune")
     }) && (await postJSON("/api/snapshots", { action: "prune", id: snapshotId4, confirm: !0 }), state.snapshotMessage = "snapshots.pruned", await loadSnapshots());
+  }
+  async function labelSnapshot(snapshotId4, current4) {
+    let typed = await openCratePrompt({
+      title: t("snapshots.labelTitle"),
+      value: current4,
+      confirmLabel: t("snapshots.label"),
+      fieldLabel: t("snapshots.label")
+    });
+    typed !== null && (statusOverride = "", await postJSON("/api/snapshots", { action: "label", id: snapshotId4, label: typed }), state.snapshotMessage = "snapshots.labelSaved", await loadSnapshots());
+  }
+  async function holdSnapshot(snapshotId4, held) {
+    let next3 = !held;
+    statusOverride = "", paint();
+    let preview = await postJSON("/api/snapshots", {
+      action: "hold",
+      id: snapshotId4,
+      held: next3
+    });
+    if (preview.ok === !1) {
+      statusOverride = serverMessage(preview, preview.error || t("snapshots.unreadable")), paint();
+      return;
+    }
+    await openConfirm({
+      title: t(held ? "snapshots.releaseTitle" : "snapshots.holdTitle"),
+      message: t(held ? "snapshots.releaseMessage" : "snapshots.holdMessage"),
+      confirmLabel: t(held ? "snapshots.release" : "snapshots.hold")
+    }) && (await postJSON("/api/snapshots", {
+      action: "hold",
+      id: snapshotId4,
+      held: next3,
+      confirm: !0
+    }), state.snapshotMessage = held ? "snapshots.released" : "snapshots.heldSaved", await loadSnapshots());
+  }
+  async function compareSnapshot(snapshotId4) {
+    if (!compareAnchor || compareAnchor === snapshotId4) {
+      compareAnchor = snapshotId4, statusOverride = compareAnchor === snapshotId4 && statusOverride === t("snapshots.comparePick") ? t("snapshots.compareSame") : t("snapshots.comparePick"), paint();
+      return;
+    }
+    let base = compareAnchor;
+    compareAnchor = "";
+    let diff = await postJSON("/api/snapshots", { action: "compare", id: base, other: snapshotId4 }), counts = compareCrateCounts(diff);
+    statusOverride = t("snapshots.compareResult", counts), paint();
   }
   function trashRefused(preview) {
     return preview.ok !== !1 ? !1 : (statusOverride = serverMessage(preview, preview.error || t("snapshots.unreadable")), paint(), !0);
@@ -100117,7 +100339,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirming = !1, paint();
     }
   }
-  var import_react74, reloadLibrary, hosts, listeners21, lastPlan, planOpen, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, init_restore = __esm({
+  var import_react74, reloadLibrary, hosts, listeners21, lastPlan, planOpen, includeSpotifyAnalysis, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, compareAnchor, init_restore = __esm({
     "src/lib/snapshots/restore.ts"() {
       "use strict";
       import_react74 = __toESM(require_react(), 1);
@@ -100132,10 +100354,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_state();
       init_shared_dialog();
+      init_restore_view();
       init_session_flush();
       reloadLibrary = async () => {
       };
-      hosts = /* @__PURE__ */ new WeakMap(), listeners21 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "";
+      hosts = /* @__PURE__ */ new WeakMap(), listeners21 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, includeSpotifyAnalysis = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "", compareAnchor = "";
     }
   });
 
@@ -100400,11 +100623,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       loadOperations,
       takeSnapshot,
       pruneSnapshot,
+      labelSnapshot,
+      holdSnapshot,
+      compareSnapshot,
       restoreTrash,
       cancelTrash,
       purgeTrash,
       backupDriveCrates,
       openSnapshotPlan,
+      setIncludeSpotifyAnalysis,
       confirmSnapshotRestore,
       closePlan,
       failSnapshots,

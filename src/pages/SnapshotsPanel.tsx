@@ -18,7 +18,7 @@ import { ROW } from "../lib/state";
 import { useSnapshots } from "../containers/SnapshotsContext";
 import { GRID_PAGE_SIZE, attachGridTooltips } from "../components/TrackListWindow";
 import { tooltipRef } from "../components/tooltip-ref";
-import { driveCopyText, operationCardText } from "../lib/snapshots/restore-view";
+import { driveCopyText, operationCardText, outsideChangeText } from "../lib/snapshots/restore-view";
 import { snapshotColumns } from "../lib/snapshots/snapshot-columns";
 import { ensureGridDom } from "../lib/ui/grid-dom-stubs";
 import { tips } from "../lib/ui/tooltip-strings";
@@ -67,6 +67,9 @@ export function SnapshotsPanel() {
   const failed = latest?.result === "rollback_failed";
   const openSnapshotPlan = snapshots.openSnapshotPlan;
   const pruneSnapshot = snapshots.pruneSnapshot;
+  const labelSnapshot = snapshots.labelSnapshot;
+  const holdSnapshot = snapshots.holdSnapshot;
+  const compareSnapshot = snapshots.compareSnapshot;
   const failSnapshots = snapshots.failSnapshots;
   const setSnapshotDialogStatus = snapshots.setSnapshotDialogStatus;
   const columns = useMemo(
@@ -77,8 +80,26 @@ export function SnapshotsPanel() {
       onPrune: (snapshotId) => {
         pruneSnapshot(snapshotId).catch((error) => failSnapshots(error));
       },
+      onLabel: (snapshotId, label) => {
+        labelSnapshot(snapshotId, label).catch((error) => failSnapshots(error));
+      },
+      onHold: (snapshotId, held) => {
+        holdSnapshot(snapshotId, held).catch((error) => failSnapshots(error));
+      },
+      onCompare: (snapshotId) => {
+        compareSnapshot(snapshotId).catch((error) => failSnapshots(error));
+      },
     }),
-    [locale, openSnapshotPlan, pruneSnapshot, failSnapshots, setSnapshotDialogStatus],
+    [
+      locale,
+      openSnapshotPlan,
+      pruneSnapshot,
+      labelSnapshot,
+      holdSnapshot,
+      compareSnapshot,
+      failSnapshots,
+      setSnapshotDialogStatus,
+    ],
   );
   const localeText = useMemo(() => gridLocaleText(locale), [locale]);
   const operations = useMemo(
@@ -135,15 +156,16 @@ export function SnapshotsPanel() {
           {t("snapshots.backupDrives")}
         </Button>
       </div>
+      <p id="snapshots-same-drive" className="notice" ref={tooltipRef(tips.snapshotsSameDrive)}>
+        {t("snapshots.sameDrive")}
+      </p>
       <p id="snapshots-drives-note" className="notice" role="status">
         {driveNote(snapshots.backingDrives, snapshots.driveNoteError, snapshots.driveBackup)}
       </p>
       <p id="snapshots-block" className="notice" role="status" hidden={!writeBlock}>{writeBlock}</p>
       <div id="snapshots-undo" className="snapshot-undo" hidden={!undoId}>
         <p id="snapshots-undo-text">
-          {snapshots.snapshotUndo?.source === "Lexicon"
-            ? t("snapshots.outsideChangeLexicon")
-            : t("snapshots.outsideChange")}
+          {outsideChangeText(snapshots.snapshotUndo)}
         </p>
         <Button
           id="snapshots-undo-button"

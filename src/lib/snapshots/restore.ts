@@ -19,7 +19,8 @@ import { SnapshotsPanel } from "../../pages/SnapshotsPanel";
 import type { SnapshotsSnapshot } from "../../containers/SnapshotsContext";
 import { messageParams, serverMessage, t } from "../i18n";
 import { state } from "../state";
-import { openConfirm } from "../ui/shared-dialog";
+import { openConfirm, openCratePrompt } from "../ui/shared-dialog";
+import { compareCrateCounts } from "./restore-view";
 import { confirmFreshCrates } from "../session-flush";
 
 let reloadLibrary: () => Promise<void> = async () => {};
@@ -32,12 +33,14 @@ const hosts = new WeakMap<HTMLElement, IslandRoot>();
 const listeners = new Set<() => void>();
 let lastPlan: RestorePlan | null = null;
 let planOpen = false;
+let includeSpotifyAnalysis = false;
 let planStatus = "";
 let taking = false;
 let backingDrives = false;
 let confirming = false;
 let driveNoteError = "";
 let statusOverride = "";
+let compareAnchor = "";
 
 export type SnapshotsListener = () => void;
 
@@ -103,6 +106,7 @@ export function getSnapshotsState(): SnapshotsSnapshot {
     snapshotPlanId: state.snapshotPlanId,
     plan: lastPlan,
     planOpen,
+    includeSpotifyAnalysis,
     planStatus,
     taking,
     backingDrives,
@@ -292,9 +296,35 @@ export async function openSnapshotPlan(snapshotId: string) {
   state.snapshotPlanId = snapshotId;
   lastPlan = null;
   planOpen = true;
+  includeSpotifyAnalysis = false;
   planStatus = "";
   paint();
-  const plan = await postJSON<RestorePlan>("/api/snapshots", { action: "plan", id: snapshotId });
+  const plan = await postJSON<RestorePlan>("/api/snapshots", {
+    action: "plan",
+    id: snapshotId,
+    include_analysis: false,
+  });
+  lastPlan = plan;
+  paint();
+}
+
+/**
+ * Show or hide analysis-only Spotify rows in the open restore plan.
+ *
+ * Posts the same dry run with include_analysis. Nothing is restored.
+ *
+ * @param include True asks the server to keep those rows in the shown diff.
+ * @returns {Promise<void>}
+ */
+export async function setIncludeSpotifyAnalysis(include: boolean): Promise<void> {
+  includeSpotifyAnalysis = include;
+  paint();
+  if (!planOpen || !state.snapshotPlanId) return;
+  const plan = await postJSON<RestorePlan>("/api/snapshots", {
+    action: "plan",
+    id: state.snapshotPlanId,
+    include_analysis: include,
+  });
   lastPlan = plan;
   paint();
 }
@@ -355,6 +385,7 @@ export function setSnapshotDialogStatus(message: string) {
  */
 export function closePlan(): void {
   planOpen = false;
+  includeSpotifyAnalysis = false;
   paint();
 }
 
@@ -411,6 +442,96 @@ export async function pruneSnapshot(snapshotId: string) {
   await postJSON("/api/snapshots", { action: "prune", id: snapshotId, confirm: true });
   state.snapshotMessage = "snapshots.pruned";
   await loadSnapshots();
+}
+
+/**
+ * Store a short label, or clear it when the field is blank.
+ *
+ * Cancel leaves the manifest alone. A new line is refused by the server.
+ *
+ * @param snapshotId Manifest id.
+ * @param current Label already stored, or an empty string.
+ * @returns {Promise<void>}
+ */
+export async function labelSnapshot(snapshotId: string, current: string) {
+  const typed = await openCratePrompt({
+    title: t("snapshots.labelTitle"),
+    value: current,
+    confirmLabel: t("snapshots.label"),
+    fieldLabel: t("snapshots.label"),
+  });
+  if (typed === null) return;
+  statusOverride = "";
+  await postJSON("/api/snapshots", { action: "label", id: snapshotId, label: typed });
+  state.snapshotMessage = "snapshots.labelSaved";
+  await loadSnapshots();
+}
+
+/**
+ * Hold a snapshot, or release a hold after confirm.
+ *
+ * The preview writes nothing. Release is the confirmed path that clears held.
+ *
+ * @param snapshotId Manifest id.
+ * @param held True when the row is already held.
+ * @returns {Promise<void>}
+ */
+export async function holdSnapshot(snapshotId: string, held: boolean) {
+  const next = !held;
+  statusOverride = "";
+  paint();
+  const preview = await postJSON("/api/snapshots", {
+    action: "hold",
+    id: snapshotId,
+    held: next,
+  });
+  if (preview.ok === false) {
+    statusOverride = serverMessage(preview, preview.error || t("snapshots.unreadable"));
+    paint();
+    return;
+  }
+  const ok = await openConfirm({
+    title: t(held ? "snapshots.releaseTitle" : "snapshots.holdTitle"),
+    message: t(held ? "snapshots.releaseMessage" : "snapshots.holdMessage"),
+    confirmLabel: t(held ? "snapshots.release" : "snapshots.hold"),
+  });
+  if (!ok) return;
+  await postJSON("/api/snapshots", {
+    action: "hold",
+    id: snapshotId,
+    held: next,
+    confirm: true,
+  });
+  state.snapshotMessage = held ? "snapshots.released" : "snapshots.heldSaved";
+  await loadSnapshots();
+}
+
+/**
+ * Pick two snapshot rows and show crate counts.
+ *
+ * The first click arms the compare. The second, different row posts compare.
+ * Nothing is written.
+ *
+ * @param snapshotId Manifest id of the clicked row.
+ * @returns {Promise<void>}
+ */
+export async function compareSnapshot(snapshotId: string) {
+  if (!compareAnchor || compareAnchor === snapshotId) {
+    compareAnchor = snapshotId;
+    statusOverride = compareAnchor === snapshotId && statusOverride === t("snapshots.comparePick")
+      ? t("snapshots.compareSame")
+      : t("snapshots.comparePick");
+    paint();
+    return;
+  }
+  const base = compareAnchor;
+  compareAnchor = "";
+  const diff = await postJSON<{
+    crates?: { added?: unknown[]; removed?: unknown[]; changed?: unknown[] };
+  }>("/api/snapshots", { action: "compare", id: base, other: snapshotId });
+  const counts = compareCrateCounts(diff);
+  statusOverride = t("snapshots.compareResult", counts);
+  paint();
 }
 
 type TrashReply = {

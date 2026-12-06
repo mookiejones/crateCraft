@@ -3813,7 +3813,8 @@ class Handler(BaseHTTPRequestHandler):
         store = snapshots.current_store()
         snapshot_id = query_text(query, "id", "") or ""
         if snapshot_id:
-            self.send_json(store.plan(snapshot_id))
+            include = query_text(query, "include_analysis", "") in {"1", "true", "True"}
+            self.send_json(store.plan(snapshot_id, include_analysis=include))
             return
         pending = store.pending_undo()
         notice = snapshots.write_block_notice()
@@ -3871,7 +3872,11 @@ class Handler(BaseHTTPRequestHandler):
                 ``restore`` also needs ``id`` and ``confirm`` true.
                 ``prune`` needs ``id``; ``confirm`` true holds that
                 snapshot directory in the crateCraft trash after the copy
-                check. ``plan`` changes nothing.
+                check. ``label`` stores ``label`` (80 characters, no new
+                line; empty clears it). ``hold`` needs ``id`` and boolean
+                ``held``; ``confirm`` true writes the flag. ``compare``
+                needs ``id`` and ``other`` and writes nothing. ``plan``
+                changes nothing.
                 ``trash-restore`` and ``trash-purge`` preview unless
                 ``confirm`` is true. ``trash-cancel`` stops a timed purge.
                 ``backup-drives`` copies each present drive's ``_Serato_``
@@ -3888,7 +3893,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"ok": True, "snapshot": info, "session_flush": flush})
             return
         if action == "plan":
-            self.send_json(store.plan(str(payload.get("id") or "")))
+            flag = payload.get("include_analysis")
+            self.send_json(store.plan(
+                str(payload.get("id") or ""),
+                include_analysis=flag is True or flag == 1,
+            ))
             return
         if action == "undo":
             if payload.get("confirm") is not True:
@@ -3912,6 +3921,25 @@ class Handler(BaseHTTPRequestHandler):
         if action == "prune":
             snapshot_id = str(payload.get("id") or "")
             self.send_json(store.prune(snapshot_id, confirm=payload.get("confirm") is True))
+            return
+        if action == "label":
+            snapshot_id = str(payload.get("id") or "")
+            info = store.set_label(snapshot_id, payload.get("label"))
+            self.send_json({"ok": True, "snapshot": info})
+            return
+        if action == "hold":
+            snapshot_id = str(payload.get("id") or "")
+            self.send_json(store.set_held(
+                snapshot_id,
+                payload.get("held") is True,
+                confirm=payload.get("confirm") is True,
+            ))
+            return
+        if action == "compare":
+            self.send_json(store.compare(
+                str(payload.get("id") or ""),
+                str(payload.get("other") or ""),
+            ))
             return
         if action in {"trash-restore", "trash-cancel", "trash-purge"}:
             self._post_trash(store, action, payload)

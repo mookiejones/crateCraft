@@ -7,8 +7,10 @@
  */
 
 import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
@@ -169,6 +171,31 @@ export function RestoreDialog() {
               <PlanLine label={t("plan.deletedTracks")} rows={plan.deleted?.tracks} />
               <PlanLine label={t("plan.deletedCues")} rows={plan.deleted?.cues} />
               <PlanLine label={t("plan.deletedGrids")} rows={plan.deleted?.grids} />
+              {(plan.analysis ?? []).map((row) => (
+                <p key={`${row.id ?? ""}-${row.path ?? ""}`}>{row.path}</p>
+              ))}
+              {(plan.spotify_analysis_count ?? 0) > 0 ? (
+                <FormControlLabel
+                  control={(
+                    <Checkbox
+                      checked={snapshots.includeSpotifyAnalysis}
+                      onChange={(event) => {
+                        snapshots.setIncludeSpotifyAnalysis(event.target.checked).catch((error) => {
+                          snapshots.setSnapshotDialogStatus(failureOf(error).message);
+                        });
+                      }}
+                      slotProps={{
+                        input: {
+                          id: "include-spotify-analysis",
+                          "aria-label": t("snapshots.includeSpotifyAnalysis"),
+                          ref: tooltipRef(tips.includeSpotifyAnalysis),
+                        },
+                      }}
+                    />
+                  )}
+                  label={t("snapshots.includeSpotifyAnalysis")}
+                />
+              ) : null}
             </>
           ) : null}
         </div>

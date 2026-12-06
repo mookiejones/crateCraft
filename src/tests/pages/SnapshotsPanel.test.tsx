@@ -86,7 +86,8 @@ describe("SnapshotsPanel context", () => {
       panelRoot!.render(createElement(AppProviders, { children: createElement(SnapshotsPanel) }));
     });
     expect(host.querySelector("#snapshots-list .MuiDataGrid-root")).not.toBeNull();
-    expect(headerFields(host)).toEqual(["created", "size", "status", "restore"]);
+    expect(headerFields(host)).toEqual(["created", "size", "status", "label", "restore"]);
+    expect(host.querySelector("#snapshots-same-drive")?.textContent).toBe(t("snapshots.sameDrive"));
     expect(host.querySelector("#snapshots-list")?.textContent).toContain("2026-01-01 12:00");
     expect(host.querySelector("#snapshots-list")?.textContent).toContain("manual");
     expect(host.querySelector("#snapshots-list")?.textContent).toContain(t("snapshots.sizeUnknown"));
