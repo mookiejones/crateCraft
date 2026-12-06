@@ -18,6 +18,7 @@ import re
 import sqlite3
 import sys
 from collections.abc import Mapping, Sequence
+from contextlib import closing
 from pathlib import Path
 
 _AUDIO_SUFFIXES = frozenset({
@@ -256,7 +257,7 @@ def connect_ro(path: Path) -> sqlite3.Connection:
 def _assets(db: Path) -> dict[int, Asset]:
     """Return asset rows keyed by id."""
     found: dict[int, Asset] = {}
-    with connect_ro(db) as conn:
+    with closing(connect_ro(db)) as conn:
         for row in conn.execute("SELECT * FROM asset"):
             record = {key: row[key] for key in row.keys()}
             asset_id = _asset_id(record.get("id"))
@@ -269,7 +270,7 @@ def _assets(db: Path) -> dict[int, Asset]:
 def _membership(db: Path) -> dict[int, set[tuple[object, object, object]]]:
     """Return crate membership tuples keyed by asset id."""
     found: dict[int, set[tuple[object, object, object]]] = {}
-    with connect_ro(db) as conn:
+    with closing(connect_ro(db)) as conn:
         rows = conn.execute(
             "SELECT container_id, asset_id, list_order FROM container_asset"
         )

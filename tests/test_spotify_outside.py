@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import snapshot_frames
 import spotify_outside
@@ -184,8 +186,48 @@ class SpotifyIdentityTests(unittest.TestCase):
         }))
 
 
+def _empty_copy(path: Path) -> None:
+    """Create the two tables the classifier reads, then close."""
+    with sqlite3.connect(path) as conn:
+        conn.execute("CREATE TABLE asset (id INTEGER PRIMARY KEY)")
+        conn.execute(
+            "CREATE TABLE container_asset ("
+            "container_id INTEGER, asset_id INTEGER, list_order INTEGER)"
+        )
+        conn.commit()
+    conn.close()
+
+
 class SpotifyOutsideTests(unittest.TestCase):
     """Poll classifies snapshot copies. Plan hides analysis until asked."""
+
+    def test_database_reads_close_the_connection(self) -> None:
+        """Classify closes each read. A Row must not keep the file open.
+
+        Returns:
+            None. The test fails when a connection still accepts a query.
+        """
+        opened: list[sqlite3.Connection] = []
+        real_connect = spotify_outside.connect_ro
+
+        def wrapped(path: Path) -> sqlite3.Connection:
+            conn = real_connect(path)
+            opened.append(conn)
+            return conn
+
+        with tempfile.TemporaryDirectory() as tmp:
+            before = Path(tmp) / "before.sqlite"
+            after = Path(tmp) / "after.sqlite"
+            _empty_copy(before)
+            _empty_copy(after)
+            with mock.patch.object(spotify_outside, "connect_ro", wrapped):
+                result = spotify_outside.classify_databases(before, after, {}, {})
+            self.assertEqual(result["kind"], "other")
+            self.assertEqual(result["spotify_count"], 0)
+            self.assertGreaterEqual(len(opened), 4)
+            for conn in opened:
+                with self.assertRaises(sqlite3.ProgrammingError):
+                    conn.execute("SELECT 1")
 
     def test_analysis_only_spotify_sets_kind_and_count(self) -> None:
         """Four identity-positive BPM edits are spotify-analysis.
