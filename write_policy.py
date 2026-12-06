@@ -40,6 +40,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("broken_smart.py", "Writes a temp copy of a snapshot database while it looks for rules."),
     ("build_config.py", "Writes the build key file."),
     ("crate_pins.py", "Writes crate-pins.json beside settings."),
+    ("crate_salvage.py", "Writes a temp rebuild of a crate or database V2 and replaces that file through safe_write after verify."),
     ("desktop.py", "Writes the instance lock and the smoke marker."),
     ("dev_library.py", "Copies a fixture library into a temp folder for a source run, and deletes it at exit."),
     ("drive_crates.py", "Writes crate files on a removable drive."),

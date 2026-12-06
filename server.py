@@ -62,6 +62,7 @@ import sheet_tags
 import library
 import library_health
 import history_rescue
+import crate_salvage
 import lan_stage
 import laptop_sync
 import music_mirror
@@ -2237,6 +2238,10 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self.send_json(history_rescue.catalog())
                 return
+            if parsed.path == "/api/crate-salvage":
+                path = query_text(query, "path", "") or ""
+                self.send_json(crate_salvage.analyze_path(path))
+                return
             if parsed.path == "/api/export.m3u":
                 space = require_space(query_text(query, "space"))
                 raw_crate = query_text(query, "crate", "all") or "all"
@@ -2778,6 +2783,7 @@ class Handler(BaseHTTPRequestHandler):
                     mastering = parsed.path == "/api/stick-masters"
                     syncing = parsed.path == "/api/laptop-sync"
                     rescuing = parsed.path == "/api/history-rescue"
+                    salvaging = parsed.path == "/api/crate-salvage"
                     versioning = parsed.path == "/api/version-family"
                     played_mark = parsed.path == "/api/played-tonight"
                     preview = (
@@ -2945,6 +2951,13 @@ class Handler(BaseHTTPRequestHandler):
                             rescuing
                             and (
                                 payload.get("action") in ("scan", "preview")
+                                or payload.get("confirm") is not True
+                            )
+                        )
+                        or (
+                            salvaging
+                            and (
+                                payload.get("action") == "preview"
                                 or payload.get("confirm") is not True
                             )
                         )
@@ -3183,6 +3196,8 @@ class Handler(BaseHTTPRequestHandler):
                             and result.get("written")
                         ):
                             telemetry.capture(telemetry.EVENT_CRATE_CREATED)
+                    elif salvaging:
+                        result = crate_salvage.action(dict(payload))
                     elif merging:
                         result = as_dict(_library_call("merge_duplicates", payload))
                         if not preview:
