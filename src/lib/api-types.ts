@@ -1025,7 +1025,36 @@ export interface TrashItem {
   label: "held" | "due" | "cancelled";
 }
 
+export interface RestoreStripBar {
+  id: string;
+  created: string;
+  change: number;
+  deleted: boolean;
+  crates: number;
+}
+
+export interface DeletedCrate {
+  snapshot_id: string;
+  disappeared: string | null;
+  after_newest: boolean;
+  name: string;
+  path: string;
+  drive_id: string;
+  source: string;
+  tracks: string[];
+  restore_name: string;
+}
+
+export interface RestoreHome {
+  safe_until: string | null;
+  empty: boolean;
+  files_restored: boolean;
+  strip: RestoreStripBar[];
+  deleted: DeletedCrate[];
+}
+
 export interface SnapshotList {
+  home: RestoreHome;
   snapshots?: SnapshotInfo[];
   /** Held trash rows. Paths stay on the server. */
   trash?: TrashItem[];

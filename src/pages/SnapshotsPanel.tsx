@@ -29,6 +29,7 @@ import { TrashHeldList } from "../components/TrashHeldList";
 import { GigLockPanel } from "../components/GigLockPanel";
 import { BatchPanel } from "../components/BatchPanel";
 import { CrateSalvagePanel } from "../components/CrateSalvagePanel";
+import { RestoreHome } from "../components/RestoreHome";
 
 function gridLocaleText(locale: string) {
   const pack = locale.startsWith("es") ? esES : enUS;
@@ -182,6 +183,12 @@ export function SnapshotsPanel() {
       <p id="snapshots-status" className="notice" role="status" aria-live="polite">
         {listStatus(snapshots)}
       </p>
+      <RestoreHome
+        home={snapshots.home}
+        onRestore={(id, path, name) => {
+          snapshots.restoreCrate(id, path, name).catch((error) => snapshots.failSnapshots(error));
+        }}
+      />
       <div
         id="snapshots-list"
         className="files-list snapshot-grid"

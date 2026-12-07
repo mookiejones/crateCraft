@@ -8,7 +8,18 @@
 
 import { createElement } from "react";
 import { failureOf, postJSON, readJSON } from "../api";
-import type { DriveBackup, DriveCopy, Job, OperationList, RestorePlan, SnapshotList, TrashItem } from "../api-types";
+import type {
+  DeletedCrate,
+  DriveBackup,
+  DriveCopy,
+  Job,
+  OperationList,
+  RestoreHome,
+  RestorePlan,
+  RestoreStripBar,
+  SnapshotList,
+  TrashItem,
+} from "../api-types";
 import { isQueuedWrite } from "../crates/queue-notice";
 import { startJob } from "../jobs/job-store";
 import { toastText } from "../jobs/job-view";
@@ -41,6 +52,81 @@ let confirming = false;
 let driveNoteError = "";
 let statusOverride = "";
 let compareAnchor = "";
+let home: RestoreHome = emptyRestoreHome();
+
+/**
+ * Backups home with no snapshots and no deleted crates.
+ *
+ * @returns Status, an empty strip, and an empty deleted list.
+ */
+export function emptyRestoreHome(): RestoreHome {
+  return {
+    safe_until: null,
+    empty: true,
+    files_restored: false,
+    strip: [],
+    deleted: [],
+  };
+}
+
+function isStripBar(value: unknown): value is RestoreStripBar {
+  if (!value || typeof value !== "object") return false;
+  const row = value as RestoreStripBar;
+  return typeof row.id === "string"
+    && typeof row.created === "string"
+    && typeof row.change === "number"
+    && typeof row.deleted === "boolean"
+    && typeof row.crates === "number";
+}
+
+function isDeletedCrate(value: unknown): value is DeletedCrate {
+  if (!value || typeof value !== "object") return false;
+  const row = value as DeletedCrate;
+  return typeof row.snapshot_id === "string"
+    && (row.disappeared === null || typeof row.disappeared === "string")
+    && typeof row.after_newest === "boolean"
+    && typeof row.name === "string"
+    && typeof row.path === "string"
+    && typeof row.drive_id === "string"
+    && typeof row.source === "string"
+    && Array.isArray(row.tracks)
+    && row.tracks.every((track) => typeof track === "string")
+    && typeof row.restore_name === "string";
+}
+
+/**
+ * Keep a Backups home only when every field has the server shape.
+ *
+ * @param value JSON `home` from GET /api/snapshots.
+ * @returns That home, or an empty home when a field is missing or wrong.
+ */
+export function restoreHomeFrom(value: unknown): RestoreHome {
+  if (!value || typeof value !== "object") return emptyRestoreHome();
+  const row = value as RestoreHome;
+  if (typeof row.empty !== "boolean" || typeof row.files_restored !== "boolean") {
+    return emptyRestoreHome();
+  }
+  if (row.safe_until !== null && typeof row.safe_until !== "string") return emptyRestoreHome();
+  if (!Array.isArray(row.strip) || !row.strip.every(isStripBar)) return emptyRestoreHome();
+  if (!Array.isArray(row.deleted) || !row.deleted.every(isDeletedCrate)) return emptyRestoreHome();
+  return {
+    safe_until: row.safe_until,
+    empty: row.empty,
+    files_restored: row.files_restored,
+    strip: row.strip,
+    deleted: row.deleted,
+  };
+}
+
+/**
+ * Store the Backups home. A bad payload becomes an empty home.
+ *
+ * @param value JSON `home`, or null to clear it.
+ * @returns {void}
+ */
+export function setRestoreHome(value: unknown): void {
+  home = restoreHomeFrom(value);
+}
 
 export type SnapshotsListener = () => void;
 
@@ -113,6 +199,7 @@ export function getSnapshotsState(): SnapshotsSnapshot {
     confirming,
     driveNoteError,
     statusOverride,
+    home,
   };
 }
 
@@ -217,6 +304,7 @@ export async function loadSnapshots() {
     state.writeBlockParams = messageParams(payload.write_block_params) ?? null;
     state.seratoRunning = Boolean(payload.serato_running);
     state.driveBackup = driveBackupFrom(payload.drive_backup);
+    setRestoreHome(payload.home);
     state.snapshotLoading = false;
     paint();
   } finally {
@@ -441,6 +529,34 @@ export async function pruneSnapshot(snapshotId: string) {
   if (!ok) return;
   await postJSON("/api/snapshots", { action: "prune", id: snapshotId, confirm: true });
   state.snapshotMessage = "snapshots.pruned";
+  await loadSnapshots();
+}
+
+/**
+ * Create one deleted crate as a new crate after confirm.
+ *
+ * Cancel writes nothing. Confirm posts `restore-crate` and reloads the list.
+ * The live crate stays. Audio files and cues inside files are not restored.
+ *
+ * @param snapshotId Snapshot that still has the crate.
+ * @param path Library identity `container/{id}`.
+ * @param name Visible name the confirm dialog shows.
+ * @returns {Promise<void>}
+ */
+export async function restoreCrate(snapshotId: string, path: string, name: string): Promise<void> {
+  const ok = await openConfirm({
+    title: t("snapshots.restoreCrateTitle"),
+    message: t("snapshots.restoreCrateMessage", { name }),
+    confirmLabel: t("snapshots.restore"),
+  });
+  if (!ok) return;
+  await postJSON("/api/snapshots", {
+    action: "restore-crate",
+    snapshot_id: snapshotId,
+    path,
+    confirm: true,
+  });
+  state.snapshotMessage = "snapshots.crateRestored";
   await loadSnapshots();
 }
 

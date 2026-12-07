@@ -3857,6 +3857,7 @@ class Handler(BaseHTTPRequestHandler):
         import app_trash
 
         body["trash"] = app_trash.AppTrash().list_public()
+        body["home"] = store.home()
         self.send_json(body)
 
     def _post_jobs(self, payload: dict[str, object]) -> None:
@@ -3893,9 +3894,12 @@ class Handler(BaseHTTPRequestHandler):
 
         Args:
             payload: JSON body with ``action`` of ``create``, ``plan``,
-                ``restore``, ``prune``, ``undo``, ``backup-drives``,
-                ``trash-restore``, ``trash-cancel``, or ``trash-purge``.
-                ``restore`` also needs ``id`` and ``confirm`` true.
+                ``restore``, ``restore-crate``, ``prune``, ``undo``,
+                ``backup-drives``, ``trash-restore``, ``trash-cancel``, or
+                ``trash-purge``. ``restore`` also needs ``id`` and
+                ``confirm`` true. ``restore-crate`` needs ``snapshot_id``
+                and ``path``. ``confirm`` not true returns a preview and
+                writes nothing.
                 ``prune`` needs ``id``; ``confirm`` true holds that
                 snapshot directory in the crateCraft trash after the copy
                 check. ``label`` stores ``label`` (80 characters, no new
@@ -3969,6 +3973,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         if action in {"trash-restore", "trash-cancel", "trash-purge"}:
             self._post_trash(store, action, payload)
+            return
+        if action == "restore-crate":
+            self.send_json(store.restore_crate(
+                str(payload.get("snapshot_id") or ""),
+                str(payload.get("path") or ""),
+                confirm=payload.get("confirm") is True,
+            ))
             return
         self.send_json({"error": "That action is not available."}, status=404)
 

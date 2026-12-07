@@ -187,6 +187,8 @@ export const tips = {
   operationsRetry: spec("tooltip.operationsRetry"),
   snapshotsRefresh: spec("tooltip.snapshotsRefresh"),
   snapshotsTake: spec("tooltip.snapshotsTake"),
+  restoreCrate: spec("tooltip.restoreCrate"),
+  snapshotStrip: spec("tooltip.snapshotStrip"),
   lanStageListen: spec("tooltip.lanStageListen"),
   lanStageStop: spec("tooltip.lanStageStop"),
   lanStageRefresh: spec("tooltip.lanStageRefresh"),

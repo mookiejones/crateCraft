@@ -42,6 +42,7 @@ import {
   scanReport,
   settingsValue,
   snapshotInfo,
+  emptyRestoreHome,
   snapshotsValue,
   statsReport,
   statsValue,
@@ -409,6 +410,7 @@ export function snapshotsValueFromArgs(args: SnapshotsStoryArgs): SnapshotsConte
         }
       : null,
     planOpen: args.planOpen,
+    ...(args.empty || args.loading ? { home: emptyRestoreHome } : {}),
   });
 }
 

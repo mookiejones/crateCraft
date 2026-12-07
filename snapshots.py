@@ -118,6 +118,8 @@ SERATO_RUNNING_MESSAGE = (
     "Quit Serato DJ Pro before restoring. Serato DJ is still running, "
     "so nothing was restored."
 )
+CRATE_NOT_IN_BACKUP = "That crate is not in this backup."
+CRATE_RESTORE_MISMATCH = "The restored crate did not match the backup."
 APP_UPGRADE_WRITE_BLOCK = (
     "A snapshot before this crateCraft update could not be saved. "
     "Library writes stay off until that snapshot succeeds."
@@ -1487,6 +1489,145 @@ class SnapshotStore:
         diff["restore_blocked"] = blocked
         self._attach_analysis(diff, snapshot_id, include_analysis)
         return diff
+
+    def home(self) -> dict[str, object]:
+        """Return the Backups home: status, change strip, and deleted crates.
+
+        The newest complete snapshot supplies the status time. Each strip
+        bar compares that snapshot's library crates with the previous one.
+        A crate is recently deleted when a complete snapshot has it and the
+        live library does not. An unplugged drive is not a deletion.
+
+        Returns:
+            ``safe_until``, ``empty``, ``files_restored`` (always false),
+            ``strip`` oldest first, and ``deleted`` newest disappearance
+            first. A missing library file is an empty home.
+
+        This method does not write a snapshot, a crate, or a file.
+        """
+        if not self.master.is_file() or self.master.is_symlink():
+            return empty_restore_home()
+        loaded = self._loaded_library_crates()
+        if not loaded:
+            return empty_restore_home()
+        try:
+            live = _read_live_library_crates(self.master)
+        except (OSError, sqlite3.Error):
+            live = None
+        deleted = [] if live is None else _recently_deleted(loaded, live)
+        return {
+            "safe_until": loaded[-1][0]["created"],
+            "empty": False,
+            "files_restored": False,
+            "strip": _strip_bars(loaded),
+            "deleted": deleted,
+        }
+
+    def restore_crate(self, snapshot_id: str, path: str, *, confirm: bool) -> dict[str, object]:
+        """Restore one deleted library crate without replacing a live crate.
+
+        Preview (``confirm`` false) returns the name and tracks and writes
+        nothing. Confirm refuses while Serato is running, saves a snapshot
+        first, then creates a new crate. A taken visible name becomes
+        ``{name} (restored)``, then ``{name} (restored 2)``, and so on.
+        The live crate's name, id, and membership stay as they are. Audio
+        files and cues inside files are not restored.
+
+        Args:
+            snapshot_id: Complete snapshot that still contains the crate.
+            path: Library identity ``container/{id}`` from that snapshot.
+            confirm: True writes. Anything else is a preview.
+
+        Returns:
+            The plan. On confirm, ``snapshot_id`` is the preimage that undoes
+            the new crate. ``files_restored`` is false.
+
+        Raises:
+            SnapshotBlocked: If confirm is asked while Serato is running or
+                the version gate is closed. Nothing is written.
+            SnapshotError: If the snapshot or the crate cannot be read, or
+                the new crate does not match the backup after the write.
+                A mismatch puts the preimage back through ``restore``.
+        """
+        if not self.master.is_file() or self.master.is_symlink():
+            return _crate_plan(snapshot_id, path, "", "", [], [], empty=True)
+        contents = self.load(snapshot_id)
+        match = next(
+            (crate for crate in _library_database_crates(contents["crates"]) if crate["path"] == path),
+            None,
+        )
+        if match is None:
+            raise SnapshotError(CRATE_NOT_IN_BACKUP, 404)
+        live = _read_live_library_crates(self.master)
+        if ("library", path) in {_crate_key(crate) for crate in live}:
+            return _crate_plan(
+                snapshot_id,
+                path,
+                match["name"],
+                match["name"],
+                [],
+                [],
+                empty=True,
+            )
+        restore_name = _restore_display_name(match["name"], [crate["name"] for crate in live])
+        asset_ids, kept, skipped = _map_portable_ids(self.master, list(match["tracks"]))
+        if not confirm:
+            return _crate_plan(
+                snapshot_id,
+                path,
+                match["name"],
+                restore_name,
+                kept,
+                skipped,
+                empty=False,
+            )
+        self._refuse_restore()
+        pre = self.take("before-restore", f"Before restoring crate {match['name']}.")
+        import library
+
+        created = library.crate_action({
+            "action": "create",
+            "name": restore_name,
+            "assets": asset_ids,
+            "space": library.LIBRARY_SPACE,
+        })
+        crate_id = int(created["id"])
+        read_name, read_tracks = _read_back_crate(self.master, crate_id)
+        if read_name != restore_name or read_tracks != kept:
+            self.restore(str(pre["id"]))
+            raise SnapshotError(CRATE_RESTORE_MISMATCH)
+        return {
+            "ok": True,
+            "preview": False,
+            "empty": False,
+            "changed": True,
+            "wrote": True,
+            "snapshot_id": pre["id"],
+            "source_id": snapshot_id,
+            "crate_id": crate_id,
+            "path": path,
+            "name": read_name,
+            "restore_name": read_name,
+            "tracks": read_tracks,
+            "skipped_tracks": skipped,
+            "files_restored": False,
+        }
+
+    def _loaded_library_crates(self) -> list[tuple[SnapshotInfo, list[CrateView]]]:
+        """Load library crates from each complete snapshot, oldest first.
+
+        Returns:
+            Pairs of summary and library database crates. A snapshot that
+            cannot be read is skipped.
+        """
+        loaded: list[tuple[SnapshotInfo, list[CrateView]]] = []
+        for info in reversed(self.list_snapshots()):
+            try:
+                contents = self.load(info["id"])
+            except SnapshotError:
+                continue
+            loaded.append((info, _library_database_crates(contents["crates"])))
+        return loaded
 
     def _refuse_restore(self) -> None:
         """Refuse a restore before any library file is changed.
@@ -3793,6 +3934,417 @@ def _crate_key(crate: CrateView) -> tuple[str, str]:
         Drive id and relative path.
     """
     return (crate["drive_id"], crate["path"])
+
+
+def empty_restore_home() -> dict[str, object]:
+    """Return a Backups home with no snapshots.
+
+    Returns:
+        An empty status, strip, and deleted list. Nothing is written.
+    """
+    return {
+        "safe_until": None,
+        "empty": True,
+        "files_restored": False,
+        "strip": [],
+        "deleted": [],
+    }
+
+
+def _library_database_crates(crates: Sequence[CrateView]) -> list[CrateView]:
+    """Keep library crates that come from the master database.
+
+    Args:
+        crates: Crate rows from one snapshot or the live library.
+
+    Returns:
+        Rows whose drive is ``library``, source is ``database``, the drive
+        is present, and the path is ``container/{id}``. Drive files and
+        unplugged drives are left out.
+    """
+    kept: list[CrateView] = []
+    for crate in crates:
+        path = crate["path"]
+        if (
+            crate["drive_id"] == "library"
+            and crate["source"] == "database"
+            and crate["present"]
+            and path.startswith("container/")
+        ):
+            kept.append(crate)
+    return kept
+
+
+def _library_only(crates: Sequence[CrateView], snapshot_id: str) -> SnapshotContents:
+    """Wrap library crates so ``_diff_contents`` can compare them.
+
+    Args:
+        crates: Library database crates.
+        snapshot_id: Id reported on the diff.
+
+    Returns:
+        Contents with those crates and no cue, grid, or tag rows.
+    """
+    info: SnapshotInfo = {
+        "id": snapshot_id,
+        "created": "",
+        "trigger": "manual",
+        "reason": "",
+        "source": None,
+        "serato_version": "",
+        "serato_build": "",
+        "unavailable_drives": [],
+        "integrity": "",
+        "touched": [],
+        "label": "",
+        "held": False,
+    }
+    return {
+        "info": info,
+        "crates": list(crates),
+        "cues": [],
+        "grids": [],
+        "tags": [],
+    }
+
+
+def _change_size(diff: Mapping[str, object]) -> tuple[int, bool]:
+    """Count crate adds, removals, and membership edits.
+
+    Args:
+        diff: Result of ``_diff_contents`` for library crates only.
+
+    Returns:
+        The change count, and whether any library crate was removed.
+        An added crate counts once, not once per track.
+    """
+    crates = diff["crates"]
+    if not isinstance(crates, dict):
+        return 0, False
+    added = crates.get("added")
+    removed = crates.get("removed")
+    changed = crates.get("changed")
+    added_rows = added if isinstance(added, list) else []
+    removed_rows = removed if isinstance(removed, list) else []
+    membership = 0
+    if isinstance(changed, list):
+        for item in changed:
+            if not isinstance(item, dict):
+                continue
+            tracks_added = item.get("tracks_added")
+            tracks_removed = item.get("tracks_removed")
+            if isinstance(tracks_added, list):
+                membership += len(tracks_added)
+            if isinstance(tracks_removed, list):
+                membership += len(tracks_removed)
+    return len(added_rows) + len(removed_rows) + membership, len(removed_rows) > 0
+
+
+def _strip_bars(
+    loaded: Sequence[tuple[SnapshotInfo, list[CrateView]]],
+) -> list[dict[str, object]]:
+    """Build one strip bar per snapshot, oldest first.
+
+    Args:
+        loaded: Complete snapshots, oldest first, with library crates.
+
+    Returns:
+        ``id``, ``created``, ``change``, ``deleted``, and ``crates``.
+        The oldest bar's change is its own crate count and is not marked
+        deleted.
+    """
+    bars: list[dict[str, object]] = []
+    previous: list[CrateView] | None = None
+    for info, crates in loaded:
+        if previous is None:
+            change = len(crates)
+            deleted = False
+        else:
+            diff = _diff_contents(
+                _library_only(previous, "previous"),
+                _library_only(crates, info["id"]),
+                info["id"],
+            )
+            change, deleted = _change_size(diff)
+        bars.append({
+            "id": info["id"],
+            "created": info["created"],
+            "change": change,
+            "deleted": deleted,
+            "crates": len(crates),
+        })
+        previous = crates
+    return bars
+
+
+def _restore_display_name(name: str, taken: Sequence[str]) -> str:
+    """Pick a visible name that does not replace a live crate.
+
+    Args:
+        name: Name stored in the snapshot.
+        taken: Visible names already in the live library.
+
+    Returns:
+        ``name`` when it is free. Otherwise ``{name} (restored)``, then
+        ``{name} (restored 2)``, and so on.
+    """
+    used = set(taken)
+    if name not in used:
+        return name
+    first = f"{name} (restored)"
+    if first not in used:
+        return first
+    number = 2
+    while f"{name} (restored {number})" in used:
+        number += 1
+    return f"{name} (restored {number})"
+
+
+def _deleted_row(
+    crate: CrateView,
+    snapshot_id: str,
+    disappeared: str | None,
+    after_newest: bool,
+    live_names: Sequence[str],
+) -> dict[str, object]:
+    """Describe one library crate that a later state no longer has.
+
+    Args:
+        crate: Crate from the snapshot that still contains it.
+        snapshot_id: That snapshot's id.
+        disappeared: Created time of the snapshot where it was gone, or
+            None when the live library is the first place it is missing.
+        after_newest: True when the newest snapshot still has the crate.
+        live_names: Visible names still in the live library.
+
+    Returns:
+        The public deleted-crate row, including the name a restore would use.
+    """
+    return {
+        "snapshot_id": snapshot_id,
+        "disappeared": disappeared,
+        "after_newest": after_newest,
+        "name": crate["name"],
+        "path": crate["path"],
+        "drive_id": "library",
+        "source": "database",
+        "tracks": list(crate["tracks"]),
+        "restore_name": _restore_display_name(crate["name"], live_names),
+    }
+
+
+def _recently_deleted(
+    loaded: Sequence[tuple[SnapshotInfo, list[CrateView]]],
+    live: Sequence[CrateView],
+) -> list[dict[str, object]]:
+    """List library crates a snapshot has and the live library does not.
+
+    Args:
+        loaded: Complete snapshots, oldest first.
+        live: Library crates in the live database.
+
+    Returns:
+        Newest disappearance first. A crate that returns is not listed.
+        Nothing is invented.
+    """
+    live_keys = {_crate_key(crate) for crate in live}
+    live_names = [crate["name"] for crate in live]
+    gone: dict[tuple[str, str], dict[str, object]] = {}
+    previous: dict[tuple[str, str], CrateView] | None = None
+    previous_id = ""
+    for info, crates in loaded:
+        current = {_crate_key(crate): crate for crate in crates}
+        if previous is not None:
+            for key, crate in previous.items():
+                if key not in current:
+                    gone[key] = _deleted_row(crate, previous_id, info["created"], False, live_names)
+            for key in current:
+                if key in previous:
+                    gone.pop(key, None)
+        previous = current
+        previous_id = info["id"]
+    if previous is not None:
+        for key, crate in previous.items():
+            if key not in live_keys:
+                gone[key] = _deleted_row(crate, previous_id, None, True, live_names)
+            else:
+                gone.pop(key, None)
+    rows = [row for key, row in gone.items() if key not in live_keys]
+    rows.sort(
+        key=lambda row: (bool(row["after_newest"]), str(row["disappeared"] or "")),
+        reverse=True,
+    )
+    return rows
+
+
+def _read_live_library_crates(master: Path) -> list[CrateView]:
+    """Read library crates from a copy of the live database.
+
+    Args:
+        master: ``master.sqlite``. A shortcut is refused.
+
+    Returns:
+        The same rows a snapshot stores for the master database. Type 0
+        space roots are omitted.
+
+    Raises:
+        LibraryError: If the file is missing or a shortcut.
+        sqlite3.Error: If the copy cannot be queried.
+    """
+    import library
+
+    crates: list[CrateView] = []
+    with library.copied_read_conn(master) as conn:
+        cursor = conn.execute(
+            "SELECT id, name, type FROM container WHERE type != 0 ORDER BY list_order, id"
+        )
+        rows = [tuple(row) for row in cursor]
+        cursor.close()
+        for row in rows:
+            found_cursor = conn.execute(
+                """
+                SELECT asset.portable_id FROM container_asset
+                JOIN asset ON asset.id = container_asset.asset_id
+                WHERE container_asset.container_id = ?
+                ORDER BY container_asset.list_order, container_asset.id
+                """,
+                (row[0],),
+            )
+            found = [tuple(item) for item in found_cursor]
+            found_cursor.close()
+            raw_name = str(row[1] or "")
+            crates.append({
+                "drive_id": "library",
+                "drive_label": "Library",
+                "present": True,
+                "name": raw_name.split("\U00105e8a", 1)[0],
+                "path": f"container/{row[0]}",
+                "source": "database",
+                "tracks": [str(item[0]) for item in found if item[0]],
+            })
+    return crates
+
+
+def _map_portable_ids(
+    master: Path,
+    tracks: Sequence[str],
+) -> tuple[list[int], list[str], list[str]]:
+    """Map snapshot portable ids onto live Serato Library assets.
+
+    Args:
+        master: Live ``master.sqlite``.
+        tracks: Portable ids in snapshot order.
+
+    Returns:
+        Asset ids to add, the portable ids those ids keep, and portable ids
+        that are not in the Serato Library space. A duplicate id is skipped.
+        No asset row is created.
+    """
+    import library
+
+    found: dict[str, int] = {}
+    with library.copied_read_conn(master) as conn:
+        rows = conn.execute(
+            """
+            SELECT asset.id, asset.portable_id
+            FROM asset
+            JOIN space_asset ON space_asset.asset_id = asset.id
+            JOIN space ON space.id = space_asset.space_id
+            WHERE space.name = ?
+            ORDER BY asset.id
+            """,
+            (library.LIBRARY_SPACE,),
+        ).fetchall()
+    for asset_id, portable in rows:
+        if portable and str(portable) not in found:
+            found[str(portable)] = int(asset_id)
+    ids: list[int] = []
+    kept: list[str] = []
+    skipped: list[str] = []
+    seen: set[int] = set()
+    for portable in tracks:
+        asset_id = found.get(portable)
+        if asset_id is None:
+            skipped.append(portable)
+            continue
+        if asset_id in seen:
+            continue
+        seen.add(asset_id)
+        ids.append(asset_id)
+        kept.append(portable)
+    return ids, kept, skipped
+
+
+def _read_back_crate(master: Path, crate_id: int) -> tuple[str, list[str]]:
+    """Read the visible name and tracks of one crate just created.
+
+    Args:
+        master: Live ``master.sqlite``.
+        crate_id: New container id.
+
+    Returns:
+        Display name and portable ids in list order. Membership is read
+        through ``location_container``, which is where a crate create writes.
+    """
+    import library
+
+    with library.copied_read_conn(master) as conn:
+        row = conn.execute("SELECT name FROM container WHERE id = ?", (crate_id,)).fetchone()
+        if row is None:
+            return "", []
+        name = library.display_name(str(row[0] or ""))
+        found = conn.execute(
+            """
+            SELECT asset.portable_id FROM container_asset AS ca
+            JOIN location_container AS lc ON lc.id = ca.location_container_id
+            JOIN asset ON asset.id = ca.asset_id
+            WHERE lc.container_id = ?
+            ORDER BY ca.list_order, ca.id
+            """,
+            (crate_id,),
+        ).fetchall()
+    return name, [str(item[0]) for item in found if item[0]]
+
+
+def _crate_plan(
+    snapshot_id: str,
+    path: str,
+    name: str,
+    restore_name: str,
+    tracks: Sequence[str],
+    skipped: Sequence[str],
+    *,
+    empty: bool,
+) -> dict[str, object]:
+    """Return a restore preview that has not written.
+
+    Args:
+        snapshot_id: Snapshot the crate was read from.
+        path: ``container/{id}``.
+        name: Name in the snapshot.
+        restore_name: Name a confirm would use.
+        tracks: Portable ids that exist in the live library.
+        skipped: Portable ids that would not be copied.
+        empty: True when there is nothing to write.
+
+    Returns:
+        A preview body. ``wrote`` is false.
+    """
+    return {
+        "ok": True,
+        "preview": True,
+        "empty": empty,
+        "changed": False,
+        "wrote": False,
+        "snapshot_id": snapshot_id,
+        "source_id": snapshot_id,
+        "path": path,
+        "name": name,
+        "restore_name": restore_name,
+        "tracks": list(tracks),
+        "skipped_tracks": list(skipped),
+        "files_restored": False,
+    }
 
 
 def _track_key(track: Mapping[str, object]) -> str:

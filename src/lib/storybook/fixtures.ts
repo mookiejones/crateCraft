@@ -11,6 +11,7 @@ import type {
   HistorySession,
   HistoryStatsReport,
   LibraryHealthReport,
+  RestoreHome,
   RestorePlan,
   SnapshotInfo,
   TagClusterPlan,
@@ -735,6 +736,28 @@ export const snapshotInfo: SnapshotInfo = {
   reason: "Safety copy",
 };
 
+export const restoreHome: RestoreHome = {
+  safe_until: "2026-01-01 12:00",
+  empty: false,
+  files_restored: false,
+  strip: [{
+    id: "snap-1",
+    created: "2026-01-01 12:00",
+    change: 1,
+    deleted: false,
+    crates: 1,
+  }],
+  deleted: [],
+};
+
+export const emptyRestoreHome: RestoreHome = {
+  safe_until: null,
+  empty: true,
+  files_restored: false,
+  strip: [],
+  deleted: [],
+};
+
 export const restorePlan: RestorePlan = {
   dry_run: true,
   restore_blocked: null,
@@ -782,6 +805,7 @@ export function snapshotsValue(partial: Partial<SnapshotsContextValue> = {}): Sn
     confirming: false,
     driveNoteError: "",
     statusOverride: "",
+    home: restoreHome,
     loadSnapshots: noopAsync,
     loadOperations: noopAsync,
     takeSnapshot: noopAsync,
@@ -796,6 +820,7 @@ export function snapshotsValue(partial: Partial<SnapshotsContextValue> = {}): Sn
     openSnapshotPlan: noopAsync,
     setIncludeSpotifyAnalysis: noopAsync,
     confirmSnapshotRestore: noopAsync,
+    restoreCrate: noopAsync,
     closePlan: noop,
     failSnapshots: noop,
     setSnapshotDialogStatus: noop,
