@@ -2545,12 +2545,48 @@ dialog .settings-field select {
 #operations-refresh,
 #snapshots-refresh,
 #snapshots-take,
-#snapshots-drives {
+#snapshots-drives,
+#restore-home button {
   min-height: 44px;
 }
 
 .snapshot-grid {
   min-height: 12rem;
+}
+
+#restore-home {
+  margin: 0 0 var(--space-3);
+}
+
+#snapshot-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: 44px;
+}
+
+.snapshot-strip-bar {
+  flex-basis: 0;
+  min-width: 8px;
+  height: 28px;
+  background: var(--color-primary);
+}
+
+.snapshot-strip-bar[data-deleted="true"] {
+  background: var(--color-danger);
+}
+
+#restore-deleted {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#restore-deleted li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
 }
 
 .snapshot-card {

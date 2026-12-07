@@ -11,6 +11,7 @@ import type {
   DriveBackup,
   OperationEntry,
   PendingUndo,
+  RestoreHome,
   RestorePlan,
   SnapshotInfo,
   TrashItem,
@@ -42,6 +43,7 @@ export type SnapshotsSnapshot = {
   confirming: boolean;
   driveNoteError: string;
   statusOverride: string;
+  home: RestoreHome;
 };
 
 export type SnapshotsContextValue = SnapshotsSnapshot & {
@@ -59,6 +61,7 @@ export type SnapshotsContextValue = SnapshotsSnapshot & {
   openSnapshotPlan: (snapshotId: string) => Promise<void>;
   setIncludeSpotifyAnalysis: (include: boolean) => Promise<void>;
   confirmSnapshotRestore: () => Promise<void>;
+  restoreCrate: (snapshotId: string, path: string, name: string) => Promise<void>;
   closePlan: () => void;
   failSnapshots: (error: unknown) => void;
   setSnapshotDialogStatus: (message: string) => void;

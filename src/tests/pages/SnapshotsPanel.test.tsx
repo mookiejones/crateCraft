@@ -8,14 +8,23 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const postJSON = vi.hoisted(() => vi.fn());
+const openConfirm = vi.hoisted(() => vi.fn());
 
 vi.mock("../../lib/api", async () => {
   const actual = await vi.importActual<typeof import("../../lib/api")>("../../lib/api");
   return { ...actual, postJSON };
 });
 
+vi.mock("../../lib/ui/shared-dialog", async () => {
+  const actual = await vi.importActual<typeof import("../../lib/ui/shared-dialog")>(
+    "../../lib/ui/shared-dialog",
+  );
+  return { ...actual, openConfirm };
+});
+
 import { AppProviders } from "../../app/providers";
 import { t } from "../../lib/i18n";
+import { loadSnapshots, setRestoreHome, unmountSnapshots } from "../../lib/snapshots/restore";
 import { state } from "../../lib/state";
 import { drainReactScheduler, installPage } from "../test-page";
 import { SnapshotsPanel } from "../../pages/SnapshotsPanel";
@@ -41,6 +50,9 @@ describe("SnapshotsPanel context", () => {
   beforeEach(() => {
     installPage();
     postJSON.mockReset();
+    openConfirm.mockReset();
+    openConfirm.mockResolvedValue(false);
+    setRestoreHome(null);
     vi.stubGlobal("fetch", vi.fn(async () => snapshotResponse()));
     state.snapshotLoading = false;
     state.snapshotError = "";
@@ -74,6 +86,7 @@ describe("SnapshotsPanel context", () => {
       // installPage already dropped the host.
     }
     panelRoot = null;
+    unmountSnapshots();
     await drainReactScheduler();
     await drainReactScheduler();
   });
@@ -218,5 +231,81 @@ describe("SnapshotsPanel context", () => {
     const block = host.querySelector("#snapshots-block");
     expect(block?.textContent).toBe("Quit Serato before restoring.");
     expect(block instanceof HTMLElement && block.hidden).toBe(false);
+  });
+
+  it("shows the backup home and posts restore-crate only after confirm", async () => {
+    const home = {
+      safe_until: "2026-01-01 12:00",
+      empty: false,
+      files_restored: false,
+      strip: [{
+        id: "snap-1",
+        created: "2026-01-01 12:00",
+        change: 1,
+        deleted: true,
+        crates: 2,
+      }],
+      deleted: [{
+        snapshot_id: "snap-1",
+        disappeared: "2026-01-02 12:00",
+        after_newest: false,
+        name: "Friday",
+        path: "container/10",
+        drive_id: "library",
+        source: "database",
+        tracks: ["Music/same-a.mp3"],
+        restore_name: "Friday",
+      }],
+    };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      snapshots: state.snapshots,
+      pending_undo: null,
+      write_block: "",
+      serato_running: false,
+      home,
+      operations: [],
+    }), { status: 200, headers: { "Content-Type": "application/json" } })));
+    let release: (value: boolean) => void = () => {};
+    const gate = new Promise<boolean>((resolve) => {
+      release = resolve;
+    });
+    openConfirm.mockReturnValue(gate);
+    await loadSnapshots();
+    const host = document.createElement("div");
+    document.body.append(host);
+    panelRoot = createRoot(host);
+    flushSync(() => {
+      panelRoot!.render(createElement(AppProviders, { children: createElement(SnapshotsPanel) }));
+    });
+    expect(host.querySelector("#restore-safe-until")?.textContent).toBe(
+      t("snapshots.safeUntil", { time: "2026-01-01 12:00" }),
+    );
+    expect(host.querySelector("#restore-files-note")?.textContent).toBe(t("snapshots.filesNotRestored"));
+    expect(host.querySelector(".snapshot-strip-bar")?.getAttribute("data-deleted")).toBe("true");
+    expect(host.querySelector("#snapshot-strip")?.getAttribute("data-tooltip")).toBe(t("tooltip.snapshotStrip"));
+    const button = host.querySelector<HTMLButtonElement>("#restore-crate-container-10");
+    expect(button?.getAttribute("data-tooltip")).toBe(t("tooltip.restoreCrate"));
+    button?.click();
+    await vi.waitFor(() => {
+      expect(openConfirm).toHaveBeenCalledTimes(1);
+    });
+    release(false);
+    await gate;
+    await Promise.resolve();
+    expect(postJSON.mock.calls.some((call) => {
+      const body = call[1] as { action?: string } | undefined;
+      return body?.action === "restore-crate";
+    })).toBe(false);
+    openConfirm.mockResolvedValue(true);
+    postJSON.mockResolvedValue({ ok: true });
+    button?.click();
+    await vi.waitFor(() => {
+      expect(postJSON).toHaveBeenCalledWith("/api/snapshots", {
+        action: "restore-crate",
+        snapshot_id: "snap-1",
+        path: "container/10",
+        confirm: true,
+      });
+    });
   });
 });

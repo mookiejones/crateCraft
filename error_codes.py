@@ -218,6 +218,8 @@ ERROR_CODES: dict[str, str] = {
     "That snapshot could not be read.": "snapshot_unreadable",
     "That snapshot is incomplete.": "snapshot_incomplete",
     "That snapshot id is not valid.": "snapshot_id_invalid",
+    "That crate is not in this backup.": "crate_not_in_backup",
+    "The restored crate did not match the backup.": "crate_restore_mismatch",
     "That field cannot be edited.": "field_readonly",
     "Rating needs a whole number from 1 to 5.": "rating_invalid",
     "Length needs a whole number of milliseconds.": "length_invalid",
