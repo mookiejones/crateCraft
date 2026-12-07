@@ -26,6 +26,7 @@ import app_trash
 import batch_run
 import crate_pins
 import crate_trees
+import cull
 import dev_library
 import folder_sync
 import version_family
@@ -75,6 +76,10 @@ ERROR_CODES: dict[str, str] = {
     version_family.CONFIRM: "version_needs_confirm",
     played_tonight.UNDO_MISSING: "played_tonight_undo_missing",
     played_tonight.UNDO_STALE: "played_tonight_undo_stale",
+    cull.NEEDS_CRATE: "cull_needs_crate",
+    cull.NOT_IN_CRATE: "cull_track_not_in_crate",
+    cull.UNDO_MISSING: "cull_undo_missing",
+    cull.UNDO_STALE: "cull_undo_stale",
     played_tonight.OVERLAY_FAILED: "played_tonight_not_saved",
     crate_pins.SAVE_FAILED: "crate_pins_not_saved",
     crate_pins.TOO_MANY: "crate_pins_too_many",
