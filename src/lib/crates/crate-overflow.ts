@@ -14,6 +14,7 @@ export const CRATE_RAIL_OVERFLOW_IDS = [
   "crate-folder-sync",
   "crate-local-mirror",
   "crate-auto-cues",
+  "crate-cull",
   "crate-pin",
   "crate-rename-from-tags",
   "crate-refresh",

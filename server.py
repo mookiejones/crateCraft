@@ -34,6 +34,7 @@ import bitrate_check
 import bpm_sanity
 import cloud_files
 import crate_compare
+import cull
 import crate_trees
 import folder_sync
 import djay_view
@@ -2358,6 +2359,10 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 self.send_json(review_crates.scan(Path(library.MASTER), space))
                 return
+            if parsed.path == "/api/cull":
+                space = require_space(query_text(query, "space"))
+                self.send_json(cull.list_crate(Path(library.MASTER), space, query_text(query, "crate")))
+                return
             if parsed.path == "/api/album-art":
                 space = require_space(query_text(query, "space"))
                 crate_id = crate_query(query_text(query, "crate", "all") or "all")
@@ -2780,6 +2785,7 @@ class Handler(BaseHTTPRequestHandler):
                     history = parsed.path == "/api/history-stats"
                     tonight = parsed.path == "/api/tonight"
                     reviewing = parsed.path == "/api/review-crates"
+                    culling = parsed.path == "/api/cull"
                     local_mirror = parsed.path == "/api/local-mirror"
                     reanalyzing = parsed.path == "/api/reanalyze"
                     comparing = parsed.path == "/api/crate-compare"
@@ -2813,6 +2819,16 @@ class Handler(BaseHTTPRequestHandler):
                             reviewing
                             and (
                                 payload.get("action") in ("preview", "reveal")
+                                or (
+                                    payload.get("action") in ("apply", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
+                        or (
+                            culling
+                            and (
+                                payload.get("action") == "preview"
                                 or (
                                     payload.get("action") in ("apply", "undo")
                                     and payload.get("confirm") is not True
@@ -3051,6 +3067,16 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = review_crates.action(request)
+                        if (
+                            request.get("action") == "apply"
+                            and request.get("confirm") is True
+                            and result.get("written")
+                        ):
+                            telemetry.capture(telemetry.EVENT_CRATE_CREATED)
+                    elif culling:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = cull.action(request)
                         if (
                             request.get("action") == "apply"
                             and request.get("confirm") is True

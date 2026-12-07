@@ -2,7 +2,7 @@
  * Crate action buttons painted by React.
  *
  * New, Rename, and Delete stay on the row. Color, Preset, Tree, Sync folder,
- * Local copy, Auto cues, Pin, Rename from tags, Refresh, and Queue crate sit under More. Ids stay the ones the
+ * Local copy, Auto cues, Cull, Pin, Rename from tags, Refresh, and Queue crate sit under More. Ids stay the ones the
  * desktop menu and tests click. Tooltips use `tooltip.*` through
  * `setTooltip`. Outlined MUI Buttons, size small.
  */
@@ -16,6 +16,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import { AutoCuesDialog } from "../components/AutoCuesDialog";
+import { CullDialog } from "../components/CullDialog";
 import { CrateOverflowMenu } from "../components/CrateOverflowMenu";
 import { tooltipRef } from "../components/tooltip-ref";
 import { useCrates } from "../containers/CrateContext";
@@ -177,6 +178,8 @@ export function CrateActions() {
   const closeMirror = useCallback(() => setMirrorOpen(false), []);
   const [autoCuesOpen, setAutoCuesOpen] = useState(false);
   const closeAutoCues = useCallback(() => setAutoCuesOpen(false), []);
+  const [cullOpen, setCullOpen] = useState(false);
+  const closeCull = useCallback(() => setCullOpen(false), []);
   const copiesLabel = copiesChipText(crates.copies);
   return (
     <>
@@ -279,6 +282,14 @@ export function CrateActions() {
             onClick: () => setAutoCuesOpen(true),
           },
           {
+            id: "crate-cull",
+            label: t("cull.button"),
+            tip: tips.cull,
+            ariaHasPopup: "dialog",
+            disabled: !crates.writable || !crates.crateChosen,
+            onClick: () => setCullOpen(true),
+          },
+          {
             id: "crate-pin",
             label: t(crates.activePinned ? "cratePins.unpin" : "cratePins.pin"),
             tip: crates.activePinned ? tips.crateUnpin : tips.cratePin,
@@ -323,6 +334,17 @@ export function CrateActions() {
         space={state.space}
         crate={activeCrateId()}
         onClose={closeAutoCues}
+        onLocked={(error) => {
+          void import("../lib/ui/views").then((views) => {
+            views.lockDown(error);
+          });
+        }}
+      />
+      <CullDialog
+        open={cullOpen}
+        space={state.space}
+        crate={activeCrateId()}
+        onClose={closeCull}
         onLocked={(error) => {
           void import("../lib/ui/views").then((views) => {
             views.lockDown(error);

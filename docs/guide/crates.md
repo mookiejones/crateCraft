@@ -2,7 +2,7 @@
 
 Crates are the lists on the left when **Crates** is selected. The first row is **All tracks**. That row is the whole space. It is not a crate you can rename. A crate whose tracks are all on a drive that is not plugged in says **Not connected** and is dimmed. Those tracks are not missing. **New** has **Overwrite a crate with the same name**, and it starts off, so a crate file that already has that name on a drive is left as it is.
 
-The navigation highlights the open section. On a window 980 pixels wide or narrower the rail starts mini; use the menu button to open labels. The crate list, track grid, and details share the window so Title, Artist, and BPM stay readable. A saved list width cannot hide the crate list or the details. Search and the field menu sit above the crate actions. **New**, **Rename**, and **Delete** stay on that row. A chip on that row names the live library and each complete snapshot. **Color**, **Preset**, **Tree**, **Sync folder**, **Local copy**, and the rest sit under **More**. **Split**, **Save view**, and **Export** sit under **More** above the track list. A long crate list scrolls inside the crate pane. Collapsing the navigation drawer leaves crate names in the main column. Scroll sideways inside the track grid to reach more columns; the search controls and track details stay in place.
+The navigation highlights the open section. On a window 980 pixels wide or narrower the rail starts mini; use the menu button to open labels. The crate list, track grid, and details share the window so Title, Artist, and BPM stay readable. A saved list width cannot hide the crate list or the details. Search and the field menu sit above the crate actions. **New**, **Rename**, and **Delete** stay on that row. A chip on that row names the live library and each complete snapshot. **Color**, **Preset**, **Tree**, **Sync folder**, **Local copy**, **Cull**, and the rest sit under **More**. **Split**, **Save view**, and **Export** sit under **More** above the track list. A long crate list scrolls inside the crate pane. Collapsing the navigation drawer leaves crate names in the main column. Scroll sideways inside the track grid to reach more columns; the search controls and track details stay in place.
 
 ![The Crates view with Saturday night selected in an example library of 24 tracks. Search and actions sit above the grid, with track details on the right.](../media/crates-refined.png)
 
@@ -157,6 +157,10 @@ The default name is **BPM bands**, **Keys**, **Genres**, or **Genre families**. 
 ## Auto cues
 
 **Auto cues** under **More** on the crate row puts a cue template on every track in the selected crate (and its subcrates) that has no cues yet: pad 1 **Start** at the first downbeat, pad 2 **+16 bars**, pad 3 **+32 bars**, and pad 4 **Last 32 bars** at the start of the last thirty-two bars. The times come from the beatgrid; the audio is not analysed. A pad that would fall past the end of the track is left out. A track that already has any cue, has no beatgrid, or cannot be edited is listed as left alone and is never written. The dialog lists each track and its pad times before anything is saved. **Add cues** writes the audio files after a snapshot while Serato DJ Pro is quit, reads each file back, and puts every file back if one does not match. **Undo** in the same dialog puts the previous cue bytes back. At most 200 tracks go in one batch.
+
+## Cull
+
+**Cull** is under **More**. It walks the selected crate one track at a time. **Keep** leaves a track out. **Cull** marks it. **Confirm** adds the marked tracks to a crate named Cull. Files stay in the library and in this crate. [Cull a crate](cull.md) covers the previews and the write.
 
 ## Sync with a folder
 

@@ -29,7 +29,7 @@ The space menu shows **Library**, **Video**, **Apple Music**, and **Prepare**. E
 
 **Pin crate** under **More** keeps a crate in a **Pinned** strip above the crate list for one-click jumps on a gig night. **×** beside a pin, or **Unpin crate**, takes it off the strip. The crate stays. Pins are saved on this computer for this library and space, survive a restart, and do not write Serato, so they work while Serato is open. A pinned crate deleted in Serato drops off the strip.
 
-**New**, **Rename**, and **Delete** stay on the crate action row. A chip on that row names the live library and each complete snapshot. **Color**, **Preset**, **Tree**, **Sync folder**, **Local copy**, **Auto cues**, **Pin crate**, and the rest sit under **More**. **Split**, **Save view**, and **Export** sit under **More** above the track list.
+**New**, **Rename**, and **Delete** stay on the crate action row. A chip on that row names the live library and each complete snapshot. **Color**, **Preset**, **Tree**, **Sync folder**, **Local copy**, **Auto cues**, **Cull**, **Pin crate**, and the rest sit under **More**. **Split**, **Save view**, and **Export** sit under **More** above the track list.
 
 Quit Serato DJ Pro before **New**, **Rename**, **Color**, or **Delete**. When Serato is open, a notice under the top bar says edits stay off.
 
@@ -43,6 +43,7 @@ Quit Serato DJ Pro before **New**, **Rename**, **Color**, or **Delete**. When Se
 | **Tree** | Choose BPM bands, Keys, Genres, or Genre families. Preview, then Create tree. Empty subcrates are not made. Optional **Only tracks in** limits to the selected crate. |
 | **Sync folder** | Type a folder path. Preview, then confirm. Library tracks whose files sit in that folder are added. Files that are not in the library stay skipped. Optional subcrates map each subfolder to a child crate. Optional full remove takes out members a sync put there whose files left that crate's folder; a track you added in Serato stays. A track you removed in Serato after a sync is not added back. |
 | **Local copy** | Preview, then **Make local copy**. The new crate holds only the local tracks. Streaming tracks stay in the original. The copy sits under `_crateCraft generated` / `Local copies`. A crate that is already local, all streaming, or already a generated copy is not written. |
+| **Cull** | Hear one track at a time. **Keep** leaves it out. **Cull** marks it. **Confirm** adds the marked tracks to a crate named Cull. Files stay, and the tracks stay in this crate. Quit Serato first. |
 
 There is no drag and drop. This app does not move an existing crate to a new parent. **New** does not make a smart crate. **Preset** writes one when the rules fit what Serato stores. You can still make one in Serato, then edit the rules here.
 
