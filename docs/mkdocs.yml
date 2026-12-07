@@ -70,6 +70,7 @@ nav:
       - Panic: panic.md
   - Your library:
       - Crates: guide/crates.md
+      - Cull: guide/cull.md
       - Crate trees: guide/crate-trees.md
       - Playback: guide/playback.md
       - Track details: guide/tags.md
