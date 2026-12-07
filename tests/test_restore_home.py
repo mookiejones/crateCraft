@@ -9,6 +9,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest import mock
 
@@ -60,7 +61,7 @@ def _seed_friday(db: Path) -> None:
     Returns:
         None. The crate id is 10 and the track is Music/same-a.mp3.
     """
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn:
         conn.execute(
             """
             INSERT INTO container
@@ -71,6 +72,7 @@ def _seed_friday(db: Path) -> None:
         conn.execute(
             "INSERT INTO container_asset (asset_id, container_id) VALUES (1, 10)"
         )
+        conn.commit()
 
 
 def _delete_friday(db: Path) -> None:
@@ -82,9 +84,10 @@ def _delete_friday(db: Path) -> None:
     Returns:
         None.
     """
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn:
         conn.execute("DELETE FROM container_asset WHERE container_id = 10")
         conn.execute("DELETE FROM container WHERE id = 10")
+        conn.commit()
 
 
 def _names(db: Path) -> list[str]:
@@ -96,7 +99,7 @@ def _names(db: Path) -> list[str]:
     Returns:
         Names from the container table.
     """
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn:
         rows = conn.execute("SELECT name FROM container ORDER BY id").fetchall()
     return [str(row[0]) for row in rows]
 
@@ -111,7 +114,7 @@ def _membership(db: Path, crate_id: int) -> list[str]:
     Returns:
         Portable ids in list order. A crate with no location row is empty.
     """
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn:
         rows = conn.execute(
             """
             SELECT asset.portable_id
@@ -232,7 +235,7 @@ class RestoreHomeTests(_ConfigCase):
             store = _quiet(snapshots.SnapshotStore(temp.db, drives=[]))
             saved = store.take("manual", "original Friday")
             _delete_friday(temp.db)
-            with sqlite3.connect(temp.db) as conn:
+            with closing(sqlite3.connect(temp.db)) as conn:
                 conn.execute(
                     """
                     INSERT INTO container
@@ -240,13 +243,14 @@ class RestoreHomeTests(_ConfigCase):
                     VALUES (11, 1, 'Friday', 1, 11, 1)
                     """
                 )
+                conn.commit()
             first = store.restore_crate(saved["id"], "container/10", confirm=True)
             second = store.restore_crate(saved["id"], "container/10", confirm=True)
             self.assertEqual(first["restore_name"], "Friday (restored)")
             self.assertEqual(second["restore_name"], "Friday (restored 2)")
             self.assertIn("Friday (restored)", _names(temp.db))
             self.assertIn("Friday (restored 2)", _names(temp.db))
-            with sqlite3.connect(temp.db) as conn:
+            with closing(sqlite3.connect(temp.db)) as conn:
                 kept = conn.execute(
                     "SELECT name FROM container WHERE id = 11"
                 ).fetchone()
