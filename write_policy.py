@@ -87,6 +87,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("waveform.py", "Writes the SWF1 waveform cache."),
     ("waveform_native.py", "Links or copies audio into a temp file so a decoder can open it."),
     ("write_queue.py", "Writes write-queue.json beside settings."),
+    ("xattr_publish.py", "Copies extended attributes onto a temp file before os.replace."),
 )
 
 # A binary content write: ``wb`` / ``rb+`` / ``ab``, ``write_bytes``,

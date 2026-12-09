@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import TypeVar
 
 import app_log
+import xattr_publish
 from serato_web.completeness import is_complete, write_complete_marker
 
 _T = TypeVar("_T")
@@ -1474,7 +1475,7 @@ def _replace_file(
     try:
         shutil.copyfile(source, temporary)
         _fsync(temporary)
-        os.replace(temporary, dest)
+        xattr_publish.replace_keeping_xattrs(temporary, dest)
     finally:
         if temporary.exists():
             temporary.unlink()

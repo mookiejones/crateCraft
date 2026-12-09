@@ -34,6 +34,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+import xattr_publish
+
 STEMS_SUFFIX = ".serato-stems"
 STEMS_CRATE_PARTS = ("Subcrates", "Serato Stems", "Stems.crate")
 # Two numbers before the suffix, so ``A.1.mp3`` owns ``A.1.1.2.serato-stems``
@@ -355,12 +357,29 @@ def plan_crate_edits(
 def write_crate(edit: CrateEdit) -> None:
     """Replace one Stems crate file without leaving a partial file.
 
+    On macOS the destination's extended attributes are copied onto the
+    temporary file before replace. A failed copy names each attribute and
+    leaves the crate unchanged.
+
     Args:
         edit: Planned bytes.
+
+    Raises:
+        LibraryError: An extended attribute could not be copied.
+        OSError: The file could not be replaced for another reason.
     """
     temporary = edit.path.with_name(edit.path.name + ".cratecraft-tmp")
     temporary.write_bytes(edit.data)
-    os.replace(temporary, edit.path)
+    try:
+        xattr_publish.replace_keeping_xattrs(temporary, edit.path)
+    except xattr_publish.XattrCopyError as exc:
+        temporary.unlink(missing_ok=True)
+        import library
+
+        raise library.LibraryError(xattr_publish.failure_sentence(exc)) from exc
+    except OSError:
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 def _track_present(folder: Path, owner: str, listing: Iterable[str]) -> bool:
