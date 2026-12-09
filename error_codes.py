@@ -413,6 +413,11 @@ PARAM_CODES: dict[str, str] = {
         "{action} is off. It does not match what Serato writes for the same edit. "
         "Fields that differ: {fields}."
     ),
+    "format_upgrade_incomplete": (
+        "The write-format upgrade did not finish. Snapshot {snapshot} is still saved. "
+        "Quit Serato DJ Pro, open Backups, and restore that snapshot. "
+        "A later library is not overwritten until you confirm."
+    ),
 }
 
 
