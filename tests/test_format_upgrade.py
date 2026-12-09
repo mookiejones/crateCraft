@@ -295,20 +295,27 @@ class FormatUpgradeTests(unittest.TestCase):
                 os.environ.pop("CRATECRAFT_PREFERENCES", None)
                 saved = store.check_write_format(2)
                 assert saved is not None
-                with sqlite3.connect(temp.db) as conn:
+                conn = sqlite3.connect(temp.db)
+                try:
                     conn.execute(
                         "INSERT INTO space (id, name) VALUES (99, 'Format probe')"
                     )
+                    conn.commit()
                     present = conn.execute(
                         "SELECT name FROM space WHERE id = 99"
                     ).fetchone()
+                finally:
+                    conn.close()
                 self.assertEqual(present, ("Format probe",))
                 with mock.patch.object(snapshots, "serato_dj_running", return_value=False):
                     result = store.restore(saved["id"])
-                with sqlite3.connect(temp.db) as conn:
+                conn = sqlite3.connect(temp.db)
+                try:
                     gone = conn.execute(
                         "SELECT name FROM space WHERE id = 99"
                     ).fetchone()
+                finally:
+                    conn.close()
             self.assertIsNone(gone)
             self.assertEqual(result["restored"], saved["id"])
             ids = [item["id"] for item in store.list_snapshots()]
