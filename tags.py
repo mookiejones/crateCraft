@@ -25,6 +25,8 @@ import os
 import shutil
 import struct
 import tempfile
+
+import xattr_publish
 from collections.abc import Mapping
 from pathlib import Path
 from typing import BinaryIO, NotRequired, TypedDict
@@ -1577,6 +1579,8 @@ def copy_serato_geob(source: str | Path, dest: str | Path) -> CueCopy:
     dst = Path(dest)
     try:
         written = _write_copied_tag(Path(source), dst)
+    except xattr_publish.XattrCopyError as exc:
+        return {"status": "failed", "detail": xattr_publish.failure_sentence(exc)}
     except OSError:
         return {"status": "failed", "detail": _FAILED}
     if not written:
@@ -1793,15 +1797,17 @@ def _write_copied_tag(source: Path, dest: Path) -> bool:
             shutil.copyfileobj(src, out)
             out.flush()
             os.fsync(out.fileno())
-        os.replace(temp, dest)
+        xattr_publish.replace_keeping_xattrs(temp, dest)
         temp = None
         if _audio_hash(dest, len(tag)) != before or not read_serato_tags(str(dest))["found"]:
             shutil.copy2(backup, dest)
             return False
         return True
+    except xattr_publish.XattrCopyError:
+        raise
     except OSError:
         try:
-            if backup.is_file():
+            if temp is None and backup.is_file():
                 shutil.copy2(backup, dest)
         except OSError:
             return False
@@ -2131,7 +2137,7 @@ def _replace_tagged_file(dest: Path, prefix: bytes, audio_offset: int) -> None:
             shutil.copyfileobj(src, out)
             out.flush()
             os.fsync(out.fileno())
-        os.replace(temp, dest)
+        xattr_publish.replace_keeping_xattrs(temp, dest)
         temp = None
         after = read_file_health(str(dest))
         after_tags = read_serato_tags(str(dest))
@@ -2146,9 +2152,11 @@ def _replace_tagged_file(dest: Path, prefix: bytes, audio_offset: int) -> None:
             raise ArtworkWriteError(ARTWORK_WRITE_FAILED)
     except ArtworkWriteError:
         raise
+    except xattr_publish.XattrCopyError as exc:
+        raise ArtworkWriteError(xattr_publish.failure_sentence(exc)) from exc
     except OSError:
         try:
-            if backup.is_file():
+            if temp is None and backup.is_file():
                 shutil.copy2(backup, dest)
         except OSError:
             pass
@@ -2432,10 +2440,12 @@ def write_text_fields(path: str | Path, fields: Mapping[str, str]) -> None:
             _write_id3_text(temp, wanted)
         if _serato_fingerprint(temp) != before:
             raise TagWriteError(TAG_MARKERS)
-        os.replace(temp, dest)
+        xattr_publish.replace_keeping_xattrs(temp, dest)
         temp = None
     except TagWriteError:
         raise
+    except xattr_publish.XattrCopyError as exc:
+        raise TagWriteError(xattr_publish.failure_sentence(exc)) from exc
     except OSError as exc:
         raise TagWriteError(TAG_WRITE_FAILED) from exc
     except Exception as exc:

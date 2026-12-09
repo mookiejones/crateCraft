@@ -23,6 +23,7 @@ from pathlib import Path
 
 import library
 import snapshots
+import xattr_publish
 
 OUTSIDE = "That file is not inside a _Serato_ folder."
 BAD_NAME = "Choose a database V2 file or a .crate file."
@@ -606,7 +607,7 @@ def _swap(live: Path, temp: Path, expected: bytes) -> str:
 
     Args:
         live: File to replace.
-        temp: Checked rebuild. ``os.replace`` moves it.
+        temp: Checked rebuild. The replace moves it and keeps extended attributes.
         expected: Bytes the live file must match after the replace.
 
     Returns:
@@ -618,7 +619,11 @@ def _swap(live: Path, temp: Path, expected: bytes) -> str:
     import safe_write
 
     def apply(_conn: object, session: safe_write.Session) -> str:
-        os.replace(temp, live)
+        try:
+            xattr_publish.replace_keeping_xattrs(temp, live)
+        except xattr_publish.XattrCopyError as exc:
+            temp.unlink(missing_ok=True)
+            raise library.LibraryError(xattr_publish.failure_sentence(exc)) from exc
         if live.read_bytes() != expected:
             raise safe_write.VerifyMismatch(VERIFY)
         snapshot_id = session.snapshot_id

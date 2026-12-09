@@ -28,6 +28,7 @@ import library
 import safe_write
 import smart_rules
 import volumes
+import xattr_publish
 from library import LibraryError
 
 SMART_VERSION = "1.0/Serato ScratchLive Smart Crate"
@@ -750,6 +751,12 @@ def _write_file(path: Path, data: object, folder: Path, folder_created: bool) ->
     before = path.read_bytes() if existed else None
     try:
         _replace(path, data)
+    except xattr_publish.XattrCopyError as exc:
+        try:
+            _put_back(path, existed, before, folder, folder_created)
+        except OSError as restore_error:
+            raise LibraryError(DRIVE_NOT_RESTORED) from restore_error
+        raise LibraryError(xattr_publish.failure_sentence(exc)) from exc
     except OSError as exc:
         try:
             _put_back(path, existed, before, folder, folder_created)

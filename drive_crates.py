@@ -13,12 +13,12 @@ returns a warning. It does not raise, so the library save can stay.
 
 from __future__ import annotations
 
-import os
 import struct
 from dataclasses import dataclass
 from pathlib import Path
 
 import volumes
+import xattr_publish
 
 CRATE_VERSION = "1.0/Serato ScratchLive Crate"
 DATABASE_VERSION = "2.0/Serato Scratch LIVE Database"
@@ -230,6 +230,35 @@ def sync_volume(
         _replace(crate, _crate_bytes(merged))
         if add:
             _append_database(serato, relatives)
+    except xattr_publish.XattrCopyError as exc:
+        sentence = xattr_publish.failure_sentence(exc)
+        try:
+            _put_drive_back(
+                crate,
+                crate_existed,
+                crate_before,
+                database,
+                database_before,
+                folder,
+                folder_created,
+            )
+        except OSError:
+            return DriveWrite(
+                "failed",
+                volume.name,
+                str(crate) if crate.exists() else None,
+                f"{volume.name} could not be updated. The Serato library was saved. "
+                "That drive's crate file could not be put back. "
+                + sentence,
+            )
+        return DriveWrite(
+            "failed",
+            volume.name,
+            str(crate) if crate_existed else None,
+            f"{volume.name} could not be updated. The Serato library was saved, "
+            "and that drive was left as it was. "
+            + sentence,
+        )
     except OSError:
         try:
             _put_drive_back(
@@ -571,4 +600,4 @@ def _replace(path: Path, data: bytes) -> None:
     """
     temporary = path.with_suffix(path.suffix + ".cratecraft-tmp")
     temporary.write_bytes(data)
-    os.replace(temporary, path)
+    xattr_publish.replace_keeping_xattrs(temporary, path)

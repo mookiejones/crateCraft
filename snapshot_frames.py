@@ -19,6 +19,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import tags
+import xattr_publish
 
 FRAME_KINDS = ("Markers2", "BeatGrid", "Autotags")
 
@@ -215,9 +216,11 @@ def restore_stored_frames(path: str | Path, frames: Mapping[str, bytes]) -> None
 
     Raises:
         FrameRewriteError: If the file is not a regular file, the container
-            cannot be rewritten, the audio region would change, or a stored
-            frame did not land. A frame that did not land puts the previous
-            file back.
+            cannot be rewritten, the audio region would change, a stored
+            frame did not land, or a destination extended attribute could
+            not be copied. A frame that did not land puts the previous file
+            back. A failed attribute copy leaves the previous file in place
+            and names each attribute.
         OSError: If the file cannot be read or replaced.
     """
     file = Path(path)
@@ -247,22 +250,25 @@ def restore_stored_frames(path: str | Path, frames: Mapping[str, bytes]) -> None
         with temp.open("rb+") as handle:
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temp, file)
+        try:
+            xattr_publish.replace_keeping_xattrs(temp, file)
+        except xattr_publish.XattrCopyError as exc:
+            raise FrameRewriteError(xattr_publish.failure_sentence(exc)) from exc
         temp = None
         if audio_digest(file) != before:
-            os.replace(backup, file)
+            shutil.copy2(backup, file)
             raise FrameRewriteError(
                 "The audio bytes would have changed, so the file was left as it was."
             )
         if wanted and not _frames_landed(file, wanted):
-            os.replace(backup, file)
+            shutil.copy2(backup, file)
             raise FrameRewriteError(
                 "The tag write did not land, so the file was left as it was."
             )
     except Exception:
         try:
             if backup.is_file() and audio_digest(file) != before:
-                os.replace(backup, file)
+                shutil.copy2(backup, file)
         except OSError:
             pass
         raise
