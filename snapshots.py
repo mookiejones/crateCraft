@@ -87,6 +87,9 @@ from serato_web.completeness import (
 )
 
 FORMAT = 1
+# Bump only when the on-disk shape of a crateCraft write changes.
+# The first number a library sees is recorded and does not snapshot.
+WRITE_FORMAT = 1
 EXCLUDED_DIRS = frozenset({"Export Backups", "Lexicon"})
 _EXCLUDED_FOLDED = frozenset(name.casefold() for name in EXCLUDED_DIRS)
 # Audio Serato stores under ``_Serato_``. A plain backup copies crates and
@@ -101,6 +104,7 @@ TRIGGERS = frozenset({
     "external-change",
     "version-change",
     "app-upgrade",
+    "format-upgrade",
 })
 AUDIO_SUFFIXES = {".mp3", ".flac", ".m4a", ".aiff", ".aif"}
 # Serato 5 Lucid and Flexible beatgrids have no confirmed on-disk format.
@@ -129,6 +133,8 @@ SNAPSHOT_LABEL_NEWLINE = "A backup label cannot contain a new line."
 _LABEL_LIMIT = 80
 
 _library_write_block: str | None = None
+_library_write_block_code: str | None = None
+_library_write_block_params: dict[str, str] | None = None
 
 _stores: dict[str, SnapshotStore] = {}
 _watch: FolderWatch | None = None
@@ -699,25 +705,36 @@ def write_block_message(install: SeratoInstall | None = None) -> str | None:
     return None if notice is None else notice.text
 
 
-def block_library_writes(message: str) -> None:
+def block_library_writes(
+    message: str,
+    *,
+    code: str | None = None,
+    params: Mapping[str, str] | None = None,
+) -> None:
     """Refuse later library writes in this process.
 
     This is not the Serato Protect Library gate. :func:`write_block_notice`
     is unchanged. The block lasts until this process exits, or until
-    :func:`clear_library_write_block`.
+    :func:`clear_library_write_block`. A call that omits ``code`` clears
+    any code left by an earlier block.
 
     Args:
         message: Sentence ``library.begin_write`` raises. A blank message
             is refused.
+        code: Catalog key for a parameterized sentence. None keeps the
+            English text as sent.
+        params: Placeholder values for ``code``.
 
     Raises:
         ValueError: If ``message`` is empty.
     """
-    global _library_write_block
+    global _library_write_block, _library_write_block_code, _library_write_block_params
     text = message.strip()
     if not text:
         raise ValueError("A write block needs a message.")
     _library_write_block = text
+    _library_write_block_code = code
+    _library_write_block_params = None if params is None else dict(params)
 
 
 def library_write_block() -> str | None:
@@ -730,14 +747,48 @@ def library_write_block() -> str | None:
     return _library_write_block
 
 
+def library_write_block_notice() -> CodedNotice | None:
+    """Return the process-level write refusal, including its catalog code.
+
+    Returns:
+        The sentence from :func:`block_library_writes` with ``code`` and
+        ``params``, or None. This is not :func:`write_block_notice`.
+    """
+    if _library_write_block is None:
+        return None
+    return CodedNotice(
+        _library_write_block,
+        _library_write_block_code,
+        None if _library_write_block_params is None else dict(_library_write_block_params),
+    )
+
+
 def clear_library_write_block() -> None:
     """Drop the process-level write refusal.
 
     Returns:
         None. A later ``begin_write`` is not refused by this gate.
     """
-    global _library_write_block
+    global _library_write_block, _library_write_block_code, _library_write_block_params
     _library_write_block = None
+    _library_write_block_code = None
+    _library_write_block_params = None
+
+
+def shown_write_block() -> CodedNotice | None:
+    """Return the write refusal the page should show.
+
+    A failed crateCraft update or write-format upgrade is shown ahead of
+    the Serato version gate. When no process block is set, the version
+    gate is returned.
+
+    Returns:
+        The process block, or :func:`write_block_notice`, or None.
+    """
+    upgrade = library_write_block_notice()
+    if upgrade is not None:
+        return upgrade
+    return write_block_notice()
 
 
 def detection_command(platform: str) -> list[str]:
@@ -2156,6 +2207,79 @@ class SnapshotStore:
             raise
         state = self._load_state()
         state["cratecraft_version"] = version
+        self._save_state(state)
+        return info
+
+    def check_write_format(
+        self,
+        write_format: int,
+        upgrade: Callable[[], None] | None = None,
+    ) -> SnapshotInfo | None:
+        """Snapshot before a new crateCraft write format changes the library.
+
+        ``write_format`` is separate from ``cratecraft_version`` and from
+        the manifest ``format`` stamp. The first number seen is recorded
+        and no snapshot is taken. A later different number snapshots first,
+        then runs ``upgrade``, and records the new number only when that
+        callback returns. A missing ``master.sqlite`` records the number
+        and does not create the database. Production passes ``upgrade``
+        as None until a real on-disk migration exists.
+
+        Args:
+            write_format: Shape of what this process writes. Bump
+                :data:`WRITE_FORMAT` when that shape changes.
+            upgrade: Optional migration. None records the number after
+                the snapshot and writes nothing else.
+
+        Returns:
+            The new snapshot, or None when this number was already
+            recorded or the library file is absent.
+
+        Raises:
+            SnapshotError: If Serato DJ is running, the snapshot cannot
+                be saved, or ``upgrade`` raises. A failed snapshot leaves
+                the stored number unchanged and refuses library writes. A
+                failed upgrade keeps the snapshot, leaves the stored
+                number unchanged, and names that snapshot in the refusal.
+        """
+        state = self._load_state()
+        seen = state.get("write_format")
+        if "write_format" not in state:
+            state["write_format"] = write_format
+            self._save_state(state)
+            return None
+        if isinstance(seen, int) and not isinstance(seen, bool) and seen == write_format:
+            return None
+        if not self.master.is_file():
+            state["write_format"] = write_format
+            self._save_state(state)
+            return None
+        try:
+            if self.serato_running():
+                raise SnapshotError(
+                    "Quit Serato DJ Pro before this write-format snapshot. "
+                    "Serato DJ is still running, so the snapshot was not saved."
+                )
+            info = self.take("format-upgrade", f"before write format {write_format}")
+        except Exception:
+            block_library_writes(APP_UPGRADE_WRITE_BLOCK)
+            raise
+        if upgrade is not None:
+            try:
+                upgrade()
+            except Exception as exc:
+                sentence = error_codes.render(
+                    "format_upgrade_incomplete",
+                    {"snapshot": info["id"]},
+                )
+                block_library_writes(
+                    sentence,
+                    code="format_upgrade_incomplete",
+                    params={"snapshot": info["id"]},
+                )
+                raise SnapshotError(sentence) from exc
+        state = self._load_state()
+        state["write_format"] = write_format
         self._save_state(state)
         return info
 

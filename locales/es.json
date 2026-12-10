@@ -477,6 +477,7 @@
   "error.folder_not_library": "Esa carpeta no es la biblioteca de Serato de este equipo.",
   "error.folder_outside_roots": "Esa carpeta está fuera de las carpetas de música.",
   "error.folder_unreadable": "No se pudo leer esa carpeta.",
+  "error.format_upgrade_incomplete": "La actualización del formato de escritura no terminó. La copia {snapshot} sigue guardada. Cierra Serato DJ Pro, abre Copias de seguridad, y restaura esa copia. Una biblioteca posterior no se sobrescribe hasta que confirmes.",
   "error.protected_not_saved": "No se pudo guardar la protección del campo.",
   "error.gig_lock_not_saved": "No se pudo guardar la opción de Bloqueo de concierto.",
   "error.internal": "Algo salió mal. Los detalles están en el registro local.",

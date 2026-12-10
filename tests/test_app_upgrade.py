@@ -297,6 +297,10 @@ class AppUpgradeServeTests(unittest.TestCase):
         def check_version() -> None:
             calls.append("version")
 
+        def check_format(write_format: int) -> None:
+            self.assertEqual(write_format, snapshots.WRITE_FORMAT)
+            calls.append("format")
+
         def start_watch() -> None:
             calls.append("watch")
 
@@ -307,12 +311,13 @@ class AppUpgradeServeTests(unittest.TestCase):
             with mock.patch.dict(os.environ, env, clear=False):
                 with mock.patch.object(snapshots, "current_store") as store:
                     store.return_value.check_app_upgrade.side_effect = check_app
+                    store.return_value.check_write_format.side_effect = check_format
                     store.return_value.check_version.side_effect = check_version
                     with mock.patch.object(server.files, "recover_interrupted", side_effect=recover):
                         with mock.patch.object(snapshots, "start_watch", side_effect=start_watch):
                             httpd = server.serve(0)
                             httpd.server_close()
-        self.assertEqual(calls, ["app", "recover", "version", "watch"])
+        self.assertEqual(calls, ["app", "format", "recover", "version", "watch"])
 
     def test_serve_records_the_version_when_the_library_file_is_missing(self) -> None:
         """Record the version and do not create ``master.sqlite``.
@@ -345,6 +350,7 @@ class AppUpgradeServeTests(unittest.TestCase):
                 state_path = master.parent / "Backups" / "snapshots" / "state.json"
                 state = json.loads(state_path.read_text(encoding="utf-8"))
                 self.assertEqual(state.get("cratecraft_version"), app_config.APP_VERSION)
+                self.assertEqual(state.get("write_format"), snapshots.WRITE_FORMAT)
             finally:
                 library.MASTER = old
                 server.invalidate()

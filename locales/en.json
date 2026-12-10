@@ -477,6 +477,7 @@
   "error.folder_not_library": "That folder is not the Serato library on this computer.",
   "error.folder_outside_roots": "That folder is outside the music folders.",
   "error.folder_unreadable": "That folder could not be read.",
+  "error.format_upgrade_incomplete": "The write-format upgrade did not finish. Snapshot {snapshot} is still saved. Quit Serato DJ Pro, open Backups, and restore that snapshot. A later library is not overwritten until you confirm.",
   "error.gig_lock_not_saved": "The Gig Lock choice could not be saved.",
   "error.protected_not_saved": "The protected-field choice could not be saved.",
   "error.internal": "Something went wrong. The details are in the local log.",

@@ -63,6 +63,24 @@ describe("status poll", () => {
     expect(document.getElementById("status")?.textContent).not.toContain("is open");
   });
 
+  it("translates a failed write-format upgrade and names the snapshot", () => {
+    applyStatus({
+      writable: false,
+      open: false,
+      code: "format_upgrade_incomplete",
+      params: { snapshot: "snap-1" },
+      message: "The write-format upgrade did not finish. Snapshot snap-1 is still saved.",
+    });
+    expect(document.getElementById("status")?.hidden).toBe(false);
+    expect(statusLine(state.serato)).toBe(
+      t("error.format_upgrade_incomplete", { snapshot: "snap-1" }),
+    );
+    expect(document.getElementById("status")?.textContent).toBe(
+      t("error.format_upgrade_incomplete", { snapshot: "snap-1" }),
+    );
+    expect(document.getElementById("status")?.textContent).toContain("snap-1");
+  });
+
   it("paints Check again only while locked, with a distinct tooltip", () => {
     paintStatusRefresh({ writable: true, message: "quit" });
     const button = document.getElementById("status-refresh") as HTMLButtonElement;

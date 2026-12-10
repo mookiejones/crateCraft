@@ -769,7 +769,9 @@ def status(path: Path | None = None, *, from_copy: bool = False) -> dict[str, ob
         session logs named Serato 4, Serato 5, or neither. file_manager
         names Finder or File Explorer. ``controlled_folder_access`` is
         ``off``, ``on``, ``audit``, ``unknown``, or ``unsupported``. It
-        does not change ``writable``.
+        does not change ``writable``. A process-level write block from a
+        failed crateCraft update or write-format upgrade replaces the
+        message. A coded block also replaces ``code`` and ``params``.
 
     Raises:
         LibraryError: If the database file does not exist.
@@ -808,6 +810,17 @@ def status(path: Path | None = None, *, from_copy: bool = False) -> dict[str, ob
         if notice.code:
             info["code"] = notice.code
             info["params"] = dict(notice.params or {})
+    upgrade = snapshots.library_write_block_notice()
+    if upgrade is not None:
+        info["write_block"] = upgrade.text
+        info["writable"] = False
+        info["message"] = upgrade.text
+        if upgrade.code:
+            info["code"] = upgrade.code
+            info["params"] = dict(upgrade.params or {})
+        else:
+            info.pop("code", None)
+            info.pop("params", None)
     import folder_access
 
     try:
@@ -2052,7 +2065,9 @@ def begin_write(*, snapshot: bool = True) -> sqlite3.Connection:
     again and roll that journal back. A failed snapshot before a crateCraft
     update, including one skipped because Serato is still open, refuses
     the write after the Serato-open check and before the Serato version
-    gate. That refusal is not Protect Library.
+    gate. A failed write-format upgrade uses that same refusal. When a
+    snapshot was saved, the refusal carries the catalog code and that
+    snapshot id. That refusal is not Protect Library.
 
     Args:
         snapshot: When true, save a snapshot before the transaction opens.
@@ -2076,9 +2091,9 @@ def begin_write(*, snapshot: bool = True) -> sqlite3.Connection:
     import snapshots
     import safe_write
 
-    upgrade_block = snapshots.library_write_block()
-    if upgrade_block:
-        raise LibraryError(upgrade_block, 409)
+    upgrade = snapshots.library_write_block_notice()
+    if upgrade is not None:
+        raise LibraryError(upgrade.text, 409, code=upgrade.code, params=upgrade.params)
     blocked = snapshots.write_block_message()
     if blocked:
         raise LibraryError(blocked, 409)

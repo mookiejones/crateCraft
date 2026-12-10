@@ -3869,7 +3869,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(store.plan(snapshot_id, include_analysis=include))
             return
         pending = store.pending_undo()
-        notice = snapshots.write_block_notice()
+        notice = snapshots.shown_write_block()
         body: dict[str, object] = {
             "snapshots": store.list_snapshots(),
             "pending_undo": pending,
@@ -4395,18 +4395,22 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def _check_app_upgrade() -> None:
-    """Record this crateCraft version, and snapshot a library before an update.
+    """Record this crateCraft version and write format, and snapshot first.
 
-    A missing ``master.sqlite`` only records the version. A failed snapshot,
+    A missing ``master.sqlite`` only records both. A failed snapshot,
     including one skipped because Serato DJ is still open, is logged.
-    Writes in this process stay off. The server still starts. Quit Serato
-    and open crateCraft again to retry.
+    Writes in this process stay off. The server still starts. The
+    write-format check runs after the version check and is skipped when
+    that version snapshot failed. Quit Serato and open crateCraft again
+    to retry.
 
     Returns:
         None.
     """
     try:
-        snapshots.current_store().check_app_upgrade(app_config.APP_VERSION)
+        store = snapshots.current_store()
+        store.check_app_upgrade(app_config.APP_VERSION)
+        store.check_write_format(snapshots.WRITE_FORMAT)
     except Exception:
         app_log.logger.exception(
             "A snapshot before this crateCraft update could not be saved."
@@ -4424,8 +4428,10 @@ def serve(port: int | None = None, *, require_library: bool = True) -> Threading
             telemetry and the snapshot watch start after the bind if the
             master database exists. Before that watch, and before an
             interrupted file change is finished, a new crateCraft version
-            snapshots the library only while Serato DJ is not running. A
-            missing database records the version
+            snapshots the library only while Serato DJ is not running.
+            The write-format number is checked immediately after that,
+            and a change snapshots before the new number is recorded. A
+            missing database records the version and the write format
             and still serves the page, so the first-run wizard can explain
             what to do. The release smoke check passes false so a runner
             without Serato does not start telemetry, record a version, or
