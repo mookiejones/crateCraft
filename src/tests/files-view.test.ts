@@ -17,6 +17,12 @@ import { FILES_SEARCH_MS, renderFiles, wireLibrary } from "../lib/ui/views";
 
 const fetchMock = vi.fn();
 
+function folderCalls(): string[] {
+  return fetchMock.mock.calls
+    .map((call) => String(call[0]))
+    .filter((url) => !url.includes("unfinished=1"));
+}
+
 function resetFiles(): void {
   state.mode = "files";
   state.writable = true;
@@ -123,8 +129,10 @@ describe("files view", () => {
       }),
     });
     buttons[0]?.click();
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    const url = decodeURIComponent(String(fetchMock.mock.calls[0]?.[0]));
+    await vi.waitFor(() => {
+      expect(folderCalls().some((url) => decodeURIComponent(url).includes("path=/music"))).toBe(true);
+    });
+    const url = decodeURIComponent(folderCalls().find((item) => decodeURIComponent(item).includes("path=/music")) ?? "");
     expect(url).toContain("path=/music");
     expect(url).not.toContain("elsewhere");
     expect((document.querySelector("#files-up") as HTMLButtonElement).disabled).toBe(true);
@@ -140,7 +148,7 @@ describe("files view", () => {
     expect(missing.getAttribute("aria-disabled")).toBe("true");
     expect(missing.closest(".files-row")?.classList.contains("is-missing")).toBe(true);
     missing.click();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(folderCalls()).toEqual([]);
   });
 
   it("refreshes the root list from GET /api/library-roots", async () => {
@@ -264,8 +272,12 @@ describe("files view", () => {
       }),
     });
     last.click();
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    const url = decodeURIComponent(String(fetchMock.mock.calls[0]?.[0]));
+    await vi.waitFor(() => {
+      expect(folderCalls().some((url) => decodeURIComponent(url).includes("path=/music/crate/folder-05000"))).toBe(true);
+    });
+    const url = decodeURIComponent(
+      folderCalls().find((item) => decodeURIComponent(item).includes("path=/music/crate/folder-05000")) ?? "",
+    );
     expect(url).toContain("path=/music/crate/folder-05000");
     await vi.waitFor(() => expect(document.querySelector("#files-path")?.textContent).toContain("folder-05000"));
     expect(document.querySelector("#files-list")?.textContent).toContain("inside.mp3");
@@ -290,9 +302,9 @@ describe("files view", () => {
       expect(field).toBeTruthy();
       field!.value = "house";
       field!.dispatchEvent(new Event("input", { bubbles: true }));
-      expect(fetchMock).not.toHaveBeenCalled();
+      expect(folderCalls().some((url) => url.includes("q="))).toBe(false);
       await vi.advanceTimersByTimeAsync(FILES_SEARCH_MS);
-      const url = String(fetchMock.mock.calls[0]?.[0]);
+      const url = folderCalls().find((item) => item.includes("q=house")) ?? "";
       expect(url).toContain("q=house");
       expect(url).toContain(encodeURIComponent("/music/crate"));
       expect(document.querySelector("#files-list")?.textContent).toContain("House.mp3");

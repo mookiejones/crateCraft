@@ -4,8 +4,9 @@ Serato stores the file path on the library row. Cue points stay in the
 audio file. This module rewrites path columns in ``master.sqlite`` and in
 the mirrored location database after the file is in its new place, in one
 transaction. Relink only rewrites those paths; the audio is not moved.
-If that write fails, the files are put back. If a file move
-fails, the database transaction is rolled back.
+If that write fails, the files are put back. A file that cannot be moved
+is left in place and listed. The other files still finish. If the database
+write fails, the files that moved are put back.
 
 A preview uses the same path checks and does not copy the database. The
 save copies the database first. An interrupted save leaves a journal in
@@ -39,6 +40,7 @@ import library
 import music_roots
 import stems
 import telemetry
+import unfinished_writes
 from tags import copy_serato_geob, plan_serato_geob, read_serato_tags, read_text_tags
 
 logger = logging.getLogger("serato.files")
@@ -46,6 +48,9 @@ logger = logging.getLogger("serato.files")
 _ACTIONS = frozenset(
     {"rename", "rename_from_tags", "move", "move_folder", "replace", "relink", "delete"}
 )
+_MOVE_LIKE = frozenset({"rename", "rename_from_tags", "move", "move_folder"})
+_HALTED = "The file could not be moved. Nothing was changed."
+_SKIPPED = "The file could not be moved."
 _SMART_CRATE = "Smart crates choose their tracks from rules."
 _UNSAFE_CHARS = '<>:"/\\|?*'
 _RESERVED_STEMS = frozenset(
@@ -120,6 +125,17 @@ class _Expand(Exception):
         """
         super().__init__("expand")
         self.moves = moves
+
+
+@dataclass
+class _Skip:
+    """One file left in place while the rest of the batch continues."""
+
+    file: str
+    attempted: str
+    reason: str
+    action: str
+    retry: dict[str, object]
 
 
 @dataclass
@@ -569,18 +585,20 @@ def execute(payload: Mapping[str, object]) -> dict[str, object]:
     """Perform a file change that the page has confirmed.
 
     Serato must be quit. The database is copied first. Files move next.
-    The database update is one transaction. A failure puts the files back
-    and rolls the database back.
+    A file that cannot be moved is left in place and listed. The other
+    files still finish. If the database write fails, the files that moved
+    are put back.
 
     Args:
         payload: The same body as ``plan``, with ``confirm`` set to true.
 
     Returns:
-        The result, including a summary and any cue warning.
+        The result, including a summary, any cue warning, and
+        ``unfinished`` for files left in place.
 
     Raises:
         SeratoOpen: If Serato holds the library.
-        LibraryError: If the change is refused or cannot be finished.
+        LibraryError: If the change is refused or the database write fails.
     """
     if payload.get("confirm") is not True:
         raise library.LibraryError("Confirm the change before it is saved.")
@@ -602,11 +620,7 @@ def execute(payload: Mapping[str, object]) -> dict[str, object]:
     _refuse_unverified_delete(built)
     import safe_write
 
-    extra = [change.source for change in built.changes]
-    extra.extend(removal.path for removal in built.removals if removal.path is not None)
-    # The Stems crate's preimage rides in the same session, so a rollback
-    # puts it back with the tracks and their stems files (#528).
-    extra.extend(edit.path for edit in built.stems_crates)
+    extra = _snapshot_paths(built)
     holder: dict[str, dict[str, object]] = {}
 
     def undo_files() -> None:
@@ -620,21 +634,27 @@ def execute(payload: Mapping[str, object]) -> dict[str, object]:
             return
         _undo_journal(journal)
 
+    snapshot_id: str | None = None
+    cue_status = built.cues
+    skips: list[_Skip] = []
     with safe_write.session(
         built.action,
         _file_target(built),
         extra,
         on_rollback=undo_files,
     ) as write:
+        snapshot_id = write.snapshot_id
         journal = _journal_for(built)
         holder["journal"] = journal
         _write_journal(journal)
-        cue_status = built.cues
         try:
-            cue_status = _perform_files(built, journal)
-            for edit in built.stems_crates:
-                stems.write_crate(edit)
-            _commit_database(built, journal)
+            cue_status, skips = _perform_files(built, journal)
+            _settle_partial(built, journal, skips)
+            _write_journal(journal)
+            if _needs_database(built):
+                for edit in built.stems_crates:
+                    stems.write_crate(edit)
+                _commit_database(built, journal)
             journal["done"] = True
             _write_journal(journal)
             write.mark_committed()
@@ -652,6 +672,21 @@ def execute(payload: Mapping[str, object]) -> dict[str, object]:
             ) from exc
         _finish_journal(journal)
         _delete_journal()
+    if skips and isinstance(snapshot_id, str):
+        unfinished_writes.record(
+            [
+                {
+                    "file": skip.file,
+                    "attempted": skip.attempted,
+                    "reason": skip.reason,
+                    "action": skip.action,
+                    "retry": skip.retry,
+                    "snapshot_id": snapshot_id,
+                }
+                for skip in skips
+            ],
+            unfinished_writes.fingerprint(),
+        )
     related_notes = _retarget_related(built)
     _capture(built, cue_status)
     body = _public(built)
@@ -676,7 +711,85 @@ def execute(payload: Mapping[str, object]) -> dict[str, object]:
                 warnings.append(note)
         body["warnings"] = warnings
         body["warning"] = " ".join(warnings) or None
+    body["unfinished"] = unfinished_writes.public_list()
     return body
+
+
+def list_unfinished() -> list[dict[str, object]]:
+    """Return unfinished file writes for this library.
+
+    Returns:
+        Rows the page can show. The store sits beside settings, not in
+        the Serato folder.
+    """
+    return unfinished_writes.public_list()
+
+
+def retry_unfinished(payload: Mapping[str, object]) -> dict[str, object]:
+    """Run one listed file through the same save path.
+
+    Args:
+        payload: ``id`` of the unfinished write and ``confirm`` true.
+
+    Returns:
+        The execute result, with the unfinished list after the retry.
+
+    Raises:
+        LibraryError: If confirm is missing, the id is gone, or the save refuses.
+    """
+    if payload.get("confirm") is not True:
+        raise library.LibraryError("Confirm the change before it is saved.")
+    item_id = str(payload.get("id") or "")
+    item = unfinished_writes.get(item_id)
+    if item is None:
+        raise library.LibraryError(unfinished_writes.MISSING, 404)
+    retry = dict(item["retry"]) if isinstance(item.get("retry"), dict) else {}
+    retry["confirm"] = True
+    result = execute(retry)
+    unfinished_writes.drop(item_id)
+    result["unfinished"] = unfinished_writes.public_list()
+    return result
+
+
+def restore_unfinished(payload: Mapping[str, object]) -> dict[str, object]:
+    """Put the pre-batch snapshot back for one unfinished write.
+
+    Sibling files from that same save go back too. A library change after
+    the save is refused until ``overwrite`` is true.
+
+    Args:
+        payload: ``id``, ``confirm`` true, and ``overwrite`` true when the
+            library changed after that save.
+
+    Returns:
+        ``ok``, ``restored``, and the unfinished list. Rows that share the
+        snapshot are removed.
+
+    Raises:
+        LibraryError: If confirm is missing, the id is gone, or a later
+            change would be overwritten without ``overwrite``.
+    """
+    if payload.get("confirm") is not True:
+        raise library.LibraryError("Confirm the change before it is saved.")
+    item_id = str(payload.get("id") or "")
+    item = unfinished_writes.get(item_id)
+    if item is None:
+        raise library.LibraryError(unfinished_writes.MISSING, 404)
+    if (
+        not unfinished_writes.same_fingerprint(unfinished_writes.fingerprint(), item.get("fingerprint"))
+        and payload.get("overwrite") is not True
+    ):
+        raise library.LibraryError(unfinished_writes.LATER, 409)
+    import safe_write
+
+    name = Path(str(item.get("file") or "")).name or "file"
+    safe_write.undo_preimage(
+        str(item.get("snapshot_id") or ""),
+        operation="unfinished-restore",
+        target=name,
+    )
+    unfinished_writes.drop_snapshot(str(item.get("snapshot_id") or ""))
+    return {"ok": True, "restored": True, "unfinished": unfinished_writes.public_list()}
 
 
 def recover_interrupted() -> str:
@@ -2323,28 +2436,224 @@ def _journal_for(plan: Plan) -> dict[str, object]:
     }
 
 
-def _perform_files(plan: Plan, journal: dict[str, object]) -> str | None:
+def _snapshot_paths(plan: Plan) -> list[Path]:
+    """Return files the pre-write snapshot should cover.
+
+    A rename or move also lists the destination, which does not exist yet,
+    so a later restore can remove it. Replace and relink do not list an
+    existing destination. Trash destinations are chosen after the snapshot
+    and are not listed.
+
+    Args:
+        plan: Checked plan.
+
+    Returns:
+        Paths, without duplicates.
+    """
+    seen: set[Path] = set()
+    extra: list[Path] = []
+
+    def add(path: Path | None) -> None:
+        if path is None or path in seen:
+            return
+        seen.add(path)
+        extra.append(path)
+
+    for change in plan.changes:
+        add(change.source)
+        if plan.action in _MOVE_LIKE:
+            add(change.dest)
+    for removal in plan.removals:
+        add(removal.path)
+    for edit in plan.stems_crates:
+        add(edit.path)
+    if plan.action in _MOVE_LIKE:
+        for move in plan.moves:
+            src = Path(move["src"])
+            if not src.name.casefold().endswith(stems.STEMS_SUFFIX):
+                continue
+            add(src)
+            dst = move.get("dst")
+            if dst:
+                add(Path(dst))
+    return extra
+
+
+def _needs_database(plan: Plan) -> bool:
+    """Return whether this plan still has a database commit to attempt.
+
+    A folder that holds no library tracks still commits after its files
+    move. A failed commit then puts those files back. An all-skip leaves
+    no moves and does not open a write.
+
+    Args:
+        plan: Plan after failed files were removed.
+
+    Returns:
+        True when a delete still removes rows, a replace still points at
+        the new file, path changes remain, or files already moved.
+    """
+    if plan.action == "delete":
+        return bool(plan.removals)
+    if plan.action == "replace":
+        return True
+    if plan.changes:
+        return True
+    return bool(plan.moves)
+
+
+def _settle_partial(plan: Plan, journal: dict[str, object], skips: list[_Skip]) -> None:
+    """Drop failed files from the plan and point the journal at what finished.
+
+    The journal's move list is left as the performer wrote it, including a
+    cross-drive expansion. Only the expected rows and directory map are
+    replaced. A stems file that failed does not drop its track.
+
+    Args:
+        plan: Plan updated in place.
+        journal: Journal updated in place. ``moves`` and ``cue_backup`` stay.
+        skips: Files left in place.
+    """
+    failed = [Path(skip.file) for skip in skips if skip.file]
+    if plan.action in _MOVE_LIKE:
+        if failed:
+            plan.changes = [
+                change for change in plan.changes if not _change_failed(change.source, failed)
+            ]
+            plan.directories = [
+                pair for pair in plan.directories if not _directory_failed(pair[0], failed)
+            ]
+        moves = journal.get("moves")
+        if isinstance(moves, list):
+            synced: list[dict[str, str]] = []
+            for move in moves:
+                if not isinstance(move, dict):
+                    continue
+                synced.append(
+                    {
+                        str(key): str(value)
+                        for key, value in move.items()
+                        if isinstance(key, str) and isinstance(value, str)
+                    }
+                )
+            plan.moves = synced
+        if failed:
+            plan.stems_crates = stems.plan_crate_edits(
+                [(str(change.source), str(change.dest)) for change in plan.changes],
+                (),
+            )
+    elif plan.action == "delete":
+        original_trash = {Path(raw) for raw in plan.trash}
+        trashed = _trashed_sources(journal)
+        kept: list[Removal] = []
+        for removal in plan.removals:
+            path = removal.path
+            if path is None:
+                kept.append(removal)
+                continue
+            if _path_failed(path, failed):
+                continue
+            if path in trashed or (removal.missing and path not in original_trash):
+                kept.append(removal)
+        plan.removals = kept
+        if failed:
+            plan.stems_crates = stems.plan_crate_edits(
+                (),
+                [str(item.path) for item in plan.removals if item.path is not None],
+            )
+    if plan.action in _MOVE_LIKE or plan.action == "delete":
+        fresh = _journal_for(plan)
+        journal["expect"] = fresh["expect"]
+        journal["directories"] = fresh["directories"]
+
+
+def _change_failed(source: Path, failed: list[Path]) -> bool:
+    """Return whether a path change belongs to a file that was left in place.
+
+    Args:
+        source: Path the library row still names.
+        failed: Files or folders that did not move.
+
+    Returns:
+        True when the source is that file or sits inside that folder.
+    """
+    return any(source == item or item in source.parents for item in failed)
+
+
+def _directory_failed(old: Path, failed: list[Path]) -> bool:
+    """Return whether a folder mapping covers a file that was left in place.
+
+    Args:
+        old: Folder before the move.
+        failed: Files or folders that did not move.
+
+    Returns:
+        True when the folder is the failed path, contains it, or sits inside it.
+    """
+    return any(item == old or old in item.parents or item in old.parents for item in failed)
+
+
+def _path_failed(path: Path, failed: list[Path]) -> bool:
+    """Return whether a removal path is one that was left in place.
+
+    Args:
+        path: File the delete planned to remove.
+        failed: Files that could not be trashed.
+
+    Returns:
+        True when the paths are equal.
+    """
+    return any(path == item for item in failed)
+
+
+def _trashed_sources(journal: dict[str, object]) -> set[Path]:
+    """Return the original paths already moved to the Trash.
+
+    Args:
+        journal: Journal whose ``trash`` list may hold move records.
+
+    Returns:
+        Source paths. A malformed record is ignored.
+    """
+    found: set[Path] = set()
+    records = journal.get("trash")
+    if not isinstance(records, list):
+        return found
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        src = record.get("src")
+        if isinstance(src, str) and src:
+            found.add(Path(src))
+    return found
+
+
+def _perform_files(
+    plan: Plan, journal: dict[str, object]
+) -> tuple[str | None, list[_Skip]]:
     """Move, trash, or copy cue tags. The database is still unchanged.
+
+    A file that cannot be moved or trashed is returned in the skip list.
+    The other files still run. A malformed journal still stops the batch.
 
     Args:
         plan: Checked plan.
         journal: Journal dict updated in place and on disk.
 
     Returns:
-        The cue status for a replace, otherwise the planned cue status.
+        The cue status, and the files left in place.
 
     Raises:
-        LibraryError: If a file cannot be moved or trashed.
+        LibraryError: If the journal is malformed or Serato opens mid-write.
+        SeratoOpen: If Serato holds the library.
     """
     if plan.action == "replace":
-        return _perform_cues(plan, journal)
+        return _perform_cues(plan, journal), []
     if plan.action == "delete":
-        _perform_trash(plan, journal)
-        return plan.cues
+        return plan.cues, _perform_trash(plan, journal)
     if plan.action == "relink":
-        return plan.cues
-    _perform_moves(journal)
-    return plan.cues
+        return plan.cues, []
+    return plan.cues, _perform_moves(journal, plan)
 
 
 def _perform_cues(plan: Plan, journal: dict[str, object]) -> str | None:
@@ -2374,50 +2683,375 @@ def _perform_cues(plan: Plan, journal: dict[str, object]) -> str | None:
     return "copied"
 
 
-def _perform_trash(plan: Plan, journal: dict[str, object]) -> None:
+def _perform_trash(plan: Plan, journal: dict[str, object]) -> list[_Skip]:
     """Move each existing file to the Trash and record where it went.
+
+    A file that cannot be trashed stays where it is and is listed. Later
+    files still run. A stems file whose track already failed is left alone
+    and is not listed a second time.
 
     Args:
         plan: Delete plan.
         journal: Journal updated after each file so a crash can put it back.
 
+    Returns:
+        Files left in place.
+
     Raises:
-        LibraryError: If a file cannot be trashed. Earlier files stay in
-            the journal for the caller to restore.
+        LibraryError: If the trash list is malformed, or Serato opens.
+        SeratoOpen: If Serato holds the library.
     """
     records = journal["trash"]
     if not isinstance(records, list):
         raise library.LibraryError("The file could not be moved to the Trash.")
+    skips: list[_Skip] = []
+    failed: set[Path] = set()
     for raw in plan.trash:
-        record = trash_file(Path(raw))
+        src = Path(raw)
+        if _stem_owned_by(src, failed):
+            continue
+        try:
+            record = trash_file(src)
+        except library.SeratoOpen:
+            raise
+        except library.LibraryError as exc:
+            skip = _skip_for(plan, {"src": str(src), "dst": "", "kind": "trash"}, exc.message)
+            skips.append(skip)
+            failed.add(src)
+            continue
         records.append(record)
         _write_journal(journal)
+    return skips
 
 
-def _perform_moves(journal: dict[str, object]) -> None:
+def _perform_moves(journal: dict[str, object], plan: Plan) -> list[_Skip]:
     """Move every journalled path, expanding a cross-drive folder if needed.
+
+    One file that cannot be moved is left in place and listed. The other
+    files still run. A cross-drive folder is one group: any failure in that
+    group puts that folder back and lists the folder, and the other groups
+    still run. A malformed journal still stops the batch.
 
     Args:
         journal: Journal whose ``moves`` list may grow.
+        plan: Checked plan. It names the retry action.
+
+    Returns:
+        Files left in place.
 
     Raises:
-        LibraryError: If a move cannot be finished.
+        LibraryError: If the journal is malformed, Serato opens, or putting
+            a failed group back fails.
+        SeratoOpen: If Serato holds the library.
+        OSError: If putting a failed file back fails. The caller restores
+            the whole batch.
     """
+    moves_obj = journal.get("moves")
+    if not isinstance(moves_obj, list):
+        raise library.LibraryError(_HALTED)
+    moves: list[object] = moves_obj
+    skips: list[_Skip] = []
+    failed: set[Path] = set()
     index = 0
-    moves = journal["moves"]
-    if not isinstance(moves, list):
-        raise library.LibraryError("The file could not be moved. Nothing was changed.")
     while index < len(moves):
         move = moves[index]
-        if not isinstance(move, dict):
-            raise library.LibraryError("The file could not be moved. Nothing was changed.")
+        if not isinstance(move, dict) or not move.get("src"):
+            raise library.LibraryError(_HALTED)
+        src = Path(str(move["src"]))
+        if _stem_owned_by(src, failed):
+            del moves[index]
+            _write_journal(journal)
+            continue
         try:
             _attempt_move(move, journal)
         except _Expand as exc:
             moves[index : index + 1] = exc.moves
             _write_journal(journal)
+            skip = _run_group(moves, index, len(exc.moves), plan, journal)
+            if skip is not None:
+                skips.append(skip)
+                if skip.file:
+                    failed.add(Path(skip.file))
+                continue
+            index += len(exc.moves)
+            continue
+        except library.SeratoOpen:
+            raise
+        except library.LibraryError as exc:
+            if exc.message == _HALTED:
+                raise
+            _drop_move(moves, index, journal)
+            skip = _skip_for(plan, move, exc.message)
+            skips.append(skip)
+            if skip.file:
+                failed.add(Path(skip.file))
+            continue
+        except OSError:
+            _undo_move(move)
+            _drop_move(moves, index, journal)
+            skip = _skip_for(plan, move, _SKIPPED)
+            skips.append(skip)
+            if skip.file:
+                failed.add(Path(skip.file))
             continue
         index += 1
+    return skips
+
+
+def _run_group(
+    moves: list[object],
+    start: int,
+    count: int,
+    plan: Plan,
+    journal: dict[str, object],
+) -> _Skip | None:
+    """Run one expanded folder. A failure undoes that folder only.
+
+    Args:
+        moves: Live journal move list. The group occupies ``count`` slots
+            from ``start``.
+        start: Index of the first move in the group.
+        count: How many moves the group occupies.
+        plan: Checked plan.
+        journal: Journal rewritten when the group is removed.
+
+    Returns:
+        One skip for the original folder, or None when every move finished.
+
+    Raises:
+        LibraryError: If a move record is malformed, Serato opens, or the
+            long halt sentence is raised.
+        SeratoOpen: If Serato holds the library.
+        OSError: If putting the group back fails.
+        _Expand: A nested cross-drive expand is not caught here.
+    """
+    offset = 0
+    while offset < count:
+        move = moves[start + offset]
+        if not isinstance(move, dict) or not move.get("src"):
+            raise library.LibraryError(_HALTED)
+        try:
+            _attempt_move(move, journal)
+        except library.SeratoOpen:
+            raise
+        except library.LibraryError as exc:
+            if exc.message == _HALTED:
+                raise
+            anchor = _group_anchor(moves, start, count)
+            _fail_group(moves, start, offset, move, count, journal)
+            return _skip_for(plan, anchor, exc.message)
+        except OSError:
+            anchor = _group_anchor(moves, start, count)
+            _fail_group(moves, start, offset, move, count, journal)
+            return _skip_for(plan, anchor, _SKIPPED)
+        offset += 1
+    return None
+
+
+def _fail_group(
+    moves: list[object],
+    start: int,
+    done: int,
+    failed_move: dict[str, object],
+    count: int,
+    journal: dict[str, object],
+) -> None:
+    """Put one group back and drop it from the journal.
+
+    Moves that finished go back first. The move that stopped goes back
+    next. An error from either undo propagates.
+
+    Args:
+        moves: Live journal move list.
+        start: Index of the first move in the group.
+        done: How many moves in the group finished.
+        failed_move: The move that stopped the group.
+        count: How many slots the group still occupies.
+        journal: Journal rewritten after the group is removed.
+
+    Raises:
+        OSError: If a file cannot be put back.
+        LibraryError: If a file cannot be put back.
+    """
+    _undo_span(moves, start, done)
+    _undo_move(failed_move)
+    del moves[start : start + count]
+    _write_journal(journal)
+
+
+def _undo_span(moves: list[object], start: int, count: int) -> None:
+    """Put journal moves back, last first.
+
+    Args:
+        moves: Journal move list.
+        start: First index.
+        count: How many to undo.
+
+    Raises:
+        OSError: If a file cannot be put back.
+        LibraryError: If a file cannot be put back.
+    """
+    for offset in range(count - 1, -1, -1):
+        item = moves[start + offset]
+        if isinstance(item, dict):
+            _undo_move(item)
+
+
+def _drop_move(moves: list[object], index: int, journal: dict[str, object]) -> None:
+    """Remove one move from the journal so a crash does not retry it.
+
+    Args:
+        moves: Live journal move list.
+        index: Index to remove.
+        journal: Journal rewritten after the removal.
+    """
+    del moves[index]
+    _write_journal(journal)
+
+
+def _group_anchor(moves: list[object], start: int, count: int) -> dict[str, object]:
+    """Return the move that names the original folder.
+
+    Args:
+        moves: Journal move list. The group is still present.
+        start: Index of the first move in the group.
+        count: How many moves the group occupies.
+
+    Returns:
+        The drop-tree record when the group ends with one, otherwise the
+        first move. An empty group returns an empty record.
+    """
+    if count <= 0 or start < 0 or start >= len(moves):
+        return {}
+    last = moves[start + count - 1] if start + count - 1 < len(moves) else None
+    if isinstance(last, dict) and str(last.get("kind") or "") == "drop-tree" and last.get("src"):
+        return last
+    first = moves[start]
+    return first if isinstance(first, dict) else {}
+
+
+def _skip_for(plan: Plan, move: dict[str, object], reason: str) -> _Skip:
+    """Build the list row for one file that stayed in place.
+
+    Args:
+        plan: Checked plan. Its action is the retry action, except a stems
+            file, which retries as a rename or a move.
+        move: Journal move, or a trash stand-in with an empty destination.
+        reason: Sentence that explains why the file stayed.
+
+    Returns:
+        The skip row. ``retry`` is the payload Retry posts later.
+    """
+    src = str(move.get("src") or "")
+    dst = _move_dst(move)
+    return _Skip(
+        file=src,
+        attempted=_attempted_text(plan.action, dst),
+        reason=reason,
+        action=plan.action,
+        retry=_retry_payload(plan.action, src, dst),
+    )
+
+
+def _move_dst(move: dict[str, object]) -> Path | None:
+    """Return the destination path on a journal move.
+
+    Args:
+        move: Journal move record.
+
+    Returns:
+        The destination, or None when this was a trash with no destination.
+    """
+    raw = move.get("dst")
+    if not isinstance(raw, str) or not raw:
+        return None
+    return Path(raw)
+
+
+def _attempted_text(action: str, dst: Path | None) -> str:
+    """Return the Attempted column for one skip.
+
+    Args:
+        action: Plan action.
+        dst: Destination path, or None for a trash.
+
+    Returns:
+        ``Trash``, ``Rename to {name}``, or ``Move to {folder}``.
+    """
+    if action == "delete" or dst is None:
+        return "Trash"
+    if action in {"rename", "rename_from_tags"}:
+        return f"Rename to {dst.name}"
+    return f"Move to {dst.parent}"
+
+
+def _retry_payload(action: str, src: str, dst: Path | None) -> dict[str, object]:
+    """Return the execute payload that tries one file again.
+
+    A stems file is not a library track. Same folder retries as a rename.
+    Another folder retries as a move. Confirm is added by the retry caller.
+
+    Args:
+        action: Plan action.
+        src: Original path.
+        dst: Destination path, or None for a trash.
+
+    Returns:
+        Payload without ``confirm``.
+    """
+    path = Path(src) if src else None
+    if (
+        path is not None
+        and dst is not None
+        and path.name.casefold().endswith(stems.STEMS_SUFFIX)
+    ):
+        if stems._fold(str(path.parent)) == stems._fold(str(dst.parent)):
+            return {"action": "rename", "path": src, "name": dst.name}
+        return {"action": "move", "paths": [src], "destination": str(dst.parent)}
+    if action == "rename":
+        return {"action": "rename", "path": src, "name": dst.name if dst is not None else ""}
+    if action == "rename_from_tags":
+        return {"action": "rename_from_tags", "paths": [src]}
+    if action == "move":
+        return {
+            "action": "move",
+            "paths": [src],
+            "destination": str(dst.parent) if dst is not None else "",
+        }
+    if action == "move_folder":
+        return {
+            "action": "move_folder",
+            "path": src,
+            "destination": str(dst.parent) if dst is not None else "",
+        }
+    return {"action": "delete", "paths": [src]}
+
+
+def _stem_owned_by(src: Path, failed: set[Path]) -> bool:
+    """Return whether ``src`` is a stems file of a track that already failed.
+
+    Args:
+        src: Path about to be moved or trashed.
+        failed: Tracks and folders already left in place.
+
+    Returns:
+        True when the stems file should be left alone without a second row.
+        A failed stems sibling is not treated as the owner.
+    """
+    owner = stems._owner_stem(src.name)
+    if owner is None:
+        return False
+    folded_owner = stems._fold(owner)
+    folded_parent = stems._fold(str(src.parent))
+    for item in failed:
+        if item.name.casefold().endswith(stems.STEMS_SUFFIX):
+            continue
+        if stems._fold(item.stem) != folded_owner:
+            continue
+        if stems._fold(str(item.parent)) != folded_parent:
+            continue
+        return True
+    return False
 
 
 def _attempt_move(move: dict[str, object], journal: dict[str, object]) -> None:
@@ -2455,7 +3089,7 @@ def _attempt_move(move: dict[str, object], journal: dict[str, object]) -> None:
         os.rename(src, dst)
     except OSError as exc:
         if exc.errno != errno.EXDEV:
-            raise library.LibraryError("The file could not be moved. Nothing was changed.") from exc
+            raise library.LibraryError(_SKIPPED) from exc
         if src.is_dir():
             raise _Expand(_expand_dir_copy(src, dst)) from exc
         move["kind"] = "copy"
@@ -2497,7 +3131,7 @@ def _copy_unlink(src: Path, dst: Path) -> None:
         LibraryError: If the copy does not match or the file is a shortcut.
     """
     if src.is_symlink() or src.is_dir():
-        raise library.LibraryError("The file could not be moved. Nothing was changed.")
+        raise library.LibraryError(_SKIPPED)
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst, follow_symlinks=False)
     if not dst.is_file() or dst.stat().st_size != src.stat().st_size:

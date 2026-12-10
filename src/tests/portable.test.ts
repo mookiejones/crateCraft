@@ -172,7 +172,7 @@ describe("portable drive check", () => {
         "Not ready. Fix these on the laptop first.",
       );
     });
-    expect(fetchMock.mock.calls.map((call) => call[0])).toEqual([
+    expect(fetchMock.mock.calls.map((call) => call[0]).filter((url) => !String(url).includes("unfinished=1"))).toEqual([
       "/api/stick-backup?source=%2FVolumes%2FGIGDRIVE",
       "/api/drive-check?drive=%2FVolumes%2FGIGDRIVE",
     ]);
@@ -216,10 +216,13 @@ describe("portable drive check", () => {
     }));
     document.getElementById("portable-dialog-smart-copy")!.click();
     await vi.waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledOnce();
+      const urls = fetchMock.mock.calls
+        .map((call) => String(call[0]))
+        .filter((url) => !url.includes("unfinished=1"));
+      expect(urls).toEqual(["/api/portable-smart"]);
     });
-    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/portable-smart");
+    const smartCall = fetchMock.mock.calls.find((call) => String(call[0]) === "/api/portable-smart");
+    const init = smartCall?.[1] as RequestInit;
     expect(JSON.parse(String(init.body))).toEqual({
       action: "copy",
       drive: "/Volumes/GIGDRIVE",

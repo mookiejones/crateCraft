@@ -82,6 +82,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("tag_cleanup.py", "Writes tag-spellings.json beside settings."),
     ("tags.py", "Writes ID3 and MP4 text, front covers, and copied Serato frames."),
     ("tonight_crates.py", "Writes tonight-undo.json beside settings."),
+    ("unfinished_writes.py", "Writes unfinished-writes.json beside settings."),
     ("update_check.py", "Writes updates.json beside settings."),
     ("version_info.py", "Writes the version module and the Windows version file."),
     ("waveform.py", "Writes the SWF1 waveform cache."),

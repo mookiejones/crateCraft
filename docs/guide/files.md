@@ -211,6 +211,10 @@ A missing library file can be removed from the library. Nothing is put in the Tr
 
 Shortcuts are left alone.
 
+## When one file in a batch cannot be moved
+
+That file stays where it is. The list above the file list names the file, the write that was attempted, and the reason. The other files in the batch still finish. **Retry** tries that file again. **Restore** puts the save from before the batch back, including files that finished. If the library changed after that save, Restore asks you to confirm before it overwrites that later change.
+
 ## What the app will not change
 
 These are refused before anything is written:
