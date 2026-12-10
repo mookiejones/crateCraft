@@ -18,6 +18,7 @@ import { bridge } from "../bridge";
 import { serverMessage, t } from "../i18n";
 import { isQueuedWrite } from "../crates/queue-notice";
 import { emitFiles } from "./files-store";
+import { notifyUnfinished } from "./unfinished";
 import { FILE_ROW, ROOT_ROW, state } from "../state";
 
 export { emitFiles, subscribeFiles } from "./files-store";
@@ -666,11 +667,13 @@ export async function confirmFiles(): Promise<void> {
     if (crateScope && state.mode !== "files") {
       bridge.setNotice(message);
       await bridge.reloadLibrary();
+      notifyUnfinished();
       return;
     }
     state.filesMessage = message;
     await loadFolder(payload.browse || state.filesPath || "", { keepMessage: true });
     await bridge.reloadLibrary();
+    notifyUnfinished();
     renderFiles();
   } catch (error) {
     if (failureOf(error).status === 409) bridge.lockDown(error);

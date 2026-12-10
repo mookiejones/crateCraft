@@ -23,6 +23,7 @@ import app_config
 import files
 import library
 import related
+import unfinished_writes
 from tests.test_tokens import src_page_text
 import server
 import telemetry
@@ -325,6 +326,8 @@ class FileManagerTests(FileLibraryCase):
         self.assertEqual(result["count"], 2)
         self.assertTrue((dest / "same-a.mp3").is_file())
         self.assertTrue((dest / "same-b.mp3").is_file())
+        self.assertEqual(result["unfinished"], [])
+        self.assertEqual(files.list_unfinished(), [])
         self._stored_is(self._master("SELECT portable_id FROM asset WHERE id = 1")["portable_id"], dest / "same-a.mp3")
         self._stored_is(self._master("SELECT portable_id FROM asset WHERE id = 2")["portable_id"], dest / "same-b.mp3")
         mirrored = self._root("SELECT portable_id FROM asset WHERE id = 10")
@@ -557,13 +560,14 @@ class FileManagerTests(FileLibraryCase):
         self.assertFalse(dest.exists())
         self._stored_is(self._master("SELECT portable_id FROM asset WHERE id = 1")["portable_id"], self.song)
         self.assertFalse((self.library.root / "Backups" / "file-ops-journal.json").exists())
+        self.assertEqual(files.list_unfinished(), [])
 
-    def test_filesystem_failure_puts_the_moved_file_back(self) -> None:
-        """Put the first file back when the second move is denied.
+    def _deny_second_move(self) -> Path:
+        """Move two files and deny the second rename.
 
         Returns:
-            None. The test fails if either file is left in the destination
-            or the library path changes.
+            The destination folder. The first file is there. The second
+            file is still in ``music`` and is on the unfinished list.
         """
         dest = self.music / "batch"
         dest.mkdir()
@@ -577,20 +581,251 @@ class FileManagerTests(FileLibraryCase):
             real(src, dst)
 
         with mock.patch("files.os.rename", side_effect=flaky):
+            result = files.execute(
+                {
+                    "action": "move",
+                    "paths": [str(self.song), str(self.other)],
+                    "destination": str(dest),
+                    "confirm": True,
+                }
+            )
+        self.assertEqual(seen["count"], 2)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["count"], 1)
+        self.assertEqual((dest / "same-a.mp3").read_bytes(), b"audio-a")
+        self.assertFalse(self.song.exists())
+        self.assertEqual(self.other.read_bytes(), b"audio-b")
+        self.assertFalse((dest / "same-b.mp3").exists())
+        self._stored_is(
+            self._master("SELECT portable_id FROM asset WHERE id = 1")["portable_id"],
+            dest / "same-a.mp3",
+        )
+        self._stored_is(
+            self._master("SELECT portable_id FROM asset WHERE id = 2")["portable_id"],
+            self.other,
+        )
+        listed = result["unfinished"]
+        self.assertIsInstance(listed, list)
+        assert isinstance(listed, list)
+        self.assertEqual(len(listed), 1)
+        row = listed[0]
+        self.assertIsInstance(row, dict)
+        assert isinstance(row, dict)
+        self.assertEqual(Path(str(row["file"])).name, "same-b.mp3")
+        self.assertEqual(row["code"], "move_skipped")
+        attempted = str(row["attempted"])
+        self.assertTrue(attempted.startswith("Move to "))
+        self.assertEqual(Path(attempted.removeprefix("Move to ")).resolve(), dest.resolve())
+        self.assertEqual(files.list_unfinished(), listed)
+        return dest
+
+    def test_filesystem_failure_lists_the_file_and_finishes_the_rest(self) -> None:
+        """Leave the denied file in place and finish the other file.
+
+        Returns:
+            None. The test fails if the first file is put back or the
+            second file is missing from the unfinished list.
+        """
+        self._deny_second_move()
+
+    def test_retry_moves_the_listed_file_and_drops_the_old_id(self) -> None:
+        """Retry runs the denied file through the same save path.
+
+        Returns:
+            None. The test fails if the old id stays or the file does not move.
+        """
+        dest = self._deny_second_move()
+        item_id = str(files.list_unfinished()[0]["id"])
+        with self.assertRaises(library.LibraryError) as refused:
+            files.retry_unfinished({"id": item_id})
+        self.assertIn("Confirm", str(refused.exception))
+        self.assertFalse((dest / "same-b.mp3").exists())
+        self.assertEqual(str(files.list_unfinished()[0]["id"]), item_id)
+        retried = files.retry_unfinished({"id": item_id, "confirm": True})
+        self.assertTrue(retried["ok"])
+        self.assertEqual((dest / "same-b.mp3").read_bytes(), b"audio-b")
+        self.assertFalse(self.other.exists())
+        self.assertEqual(files.list_unfinished(), [])
+        self._stored_is(
+            self._master("SELECT portable_id FROM asset WHERE id = 2")["portable_id"],
+            dest / "same-b.mp3",
+        )
+
+    def test_retry_that_raises_keeps_the_old_id(self) -> None:
+        """A retry that does not finish leaves the old row in the list.
+
+        Returns:
+            None. The test fails if the id disappears or the file moves.
+        """
+        dest = self._deny_second_move()
+        item_id = str(files.list_unfinished()[0]["id"])
+        with mock.patch("files.execute", side_effect=library.LibraryError("retry stopped")):
             with self.assertRaises(library.LibraryError):
-                files.execute(
-                    {
-                        "action": "move",
-                        "paths": [str(self.song), str(self.other)],
-                        "destination": str(dest),
-                        "confirm": True,
-                    }
-                )
+                files.retry_unfinished({"id": item_id, "confirm": True})
+        self.assertEqual(str(files.list_unfinished()[0]["id"]), item_id)
+        self.assertFalse((dest / "same-b.mp3").exists())
+        self.assertTrue(self.other.is_file())
+
+    def test_restore_puts_the_finished_file_back(self) -> None:
+        """Restore puts the pre-batch snapshot back, including a file that finished.
+
+        Returns:
+            None. The test fails if the finished file stays at the new path.
+        """
+        dest = self._deny_second_move()
+        item_id = str(files.list_unfinished()[0]["id"])
+        with self.assertRaises(library.LibraryError) as refused:
+            files.restore_unfinished({"id": item_id})
+        self.assertIn("Confirm", str(refused.exception))
+        self.assertTrue((dest / "same-a.mp3").is_file())
+        restored = files.restore_unfinished({"id": item_id, "confirm": True})
+        self.assertTrue(restored["restored"])
+        self.assertEqual(restored["unfinished"], [])
         self.assertEqual(self.song.read_bytes(), b"audio-a")
         self.assertEqual(self.other.read_bytes(), b"audio-b")
         self.assertFalse((dest / "same-a.mp3").exists())
         self.assertFalse((dest / "same-b.mp3").exists())
-        self._stored_is(self._master("SELECT portable_id FROM asset WHERE id = 1")["portable_id"], self.song)
+        self._stored_is(
+            self._master("SELECT portable_id FROM asset WHERE id = 1")["portable_id"],
+            self.song,
+        )
+        self._stored_is(
+            self._master("SELECT portable_id FROM asset WHERE id = 2")["portable_id"],
+            self.other,
+        )
+
+    def test_restore_refuses_a_later_change_until_overwrite(self) -> None:
+        """A library change after the save is not overwritten until confirm.
+
+        Returns:
+            None. The test fails if restore runs without overwrite, or if
+            a file created after the save is removed.
+        """
+        dest = self._deny_second_move()
+        item_id = str(files.list_unfinished()[0]["id"])
+        later = dest / "later.mp3"
+        (dest / "same-a.mp3").rename(later)
+        os.utime(library.MASTER, (1_700_000_000, 1_700_000_000))
+        with self.assertRaises(library.LibraryError) as caught:
+            files.restore_unfinished({"id": item_id, "confirm": True})
+        self.assertEqual(caught.exception.status, 409)
+        self.assertEqual(str(caught.exception), "A later change is not overwritten until you confirm.")
+        self.assertEqual(later.read_bytes(), b"audio-a")
+        self.assertFalse(self.song.exists())
+        restored = files.restore_unfinished({"id": item_id, "confirm": True, "overwrite": True})
+        self.assertTrue(restored["restored"])
+        self.assertEqual(self.song.read_bytes(), b"audio-a")
+        self.assertEqual(later.read_bytes(), b"audio-a")
+        self.assertFalse((dest / "same-a.mp3").exists())
+        self.assertEqual(files.list_unfinished(), [])
+
+    def test_missing_unfinished_id_is_not_found(self) -> None:
+        """Retry and restore refuse an id that is not in the list.
+
+        Returns:
+            None. The test fails if a missing id is treated as success.
+        """
+        with self.assertRaises(library.LibraryError) as caught:
+            files.retry_unfinished({"id": "missing-id", "confirm": True})
+        self.assertEqual(caught.exception.status, 404)
+        self.assertEqual(str(caught.exception), "That unfinished write is not in the list.")
+        self.assertEqual(files.list_unfinished(), [])
+
+    def test_malformed_move_journal_stops_the_batch(self) -> None:
+        """A journal whose moves are not a list still stops the batch.
+
+        Returns:
+            None. The test fails if the long halt sentence is dropped.
+        """
+        with self.assertRaises(library.LibraryError) as caught:
+            files._perform_moves({"moves": "nope"}, files.Plan("move", True))
+        self.assertIn("Nothing was changed.", str(caught.exception))
+
+    def test_a_stems_file_that_cannot_move_is_listed_and_the_track_finishes(self) -> None:
+        """List a stems file that stays put. The track move still finishes.
+
+        Returns:
+            None. The test fails if the track is put back or the stems file
+            is missing from the list.
+        """
+        stems_file = self.music / "same-b.1.2.serato-stems"
+        stems_file.write_bytes(b"stems-bytes")
+        dest = self.music / "batch"
+        dest.mkdir()
+        real = os.rename
+
+        def flaky(src: object, dst: object, *args: object, **kwargs: object) -> None:
+            if Path(str(src)).name.casefold().endswith(".serato-stems"):
+                raise OSError(errno.EACCES, "denied")
+            real(src, dst)
+
+        with mock.patch("files.os.rename", side_effect=flaky):
+            result = files.execute(
+                {
+                    "action": "move",
+                    "paths": [str(self.other)],
+                    "destination": str(dest),
+                    "confirm": True,
+                }
+            )
+        self.assertTrue(result["ok"])
+        self.assertEqual((dest / "same-b.mp3").read_bytes(), b"audio-b")
+        self.assertFalse(self.other.exists())
+        self.assertEqual(stems_file.read_bytes(), b"stems-bytes")
+        self.assertFalse((dest / stems_file.name).exists())
+        self._stored_is(
+            self._master("SELECT portable_id FROM asset WHERE id = 2")["portable_id"],
+            dest / "same-b.mp3",
+        )
+        listed = files.list_unfinished()
+        self.assertEqual(len(listed), 1)
+        self.assertEqual(Path(str(listed[0]["file"])).name, stems_file.name)
+        stored = unfinished_writes.get(str(listed[0]["id"]))
+        self.assertIsNotNone(stored)
+        assert stored is not None
+        retry = stored["retry"]
+        self.assertIsInstance(retry, dict)
+        assert isinstance(retry, dict)
+        self.assertEqual(retry["action"], "move")
+        self.assertEqual(Path(str(retry["destination"])).resolve(), dest.resolve())
+        self.assertEqual([Path(str(item)).resolve() for item in retry["paths"]], [stems_file.resolve()])
+
+    def test_delete_leaves_a_denied_file_and_trashes_the_rest(self) -> None:
+        """Trash the files that can move. List the one that cannot.
+
+        Returns:
+            None. The test fails if the first file comes back or the
+            second file is trashed.
+        """
+        with open_database(self.library.db) as conn:
+            conn.execute("UPDATE asset SET name = 'Other song' WHERE id = 2")
+        real = files.trash_file
+
+        def flaky(path: Path) -> dict[str, object]:
+            if path.name == "same-b.mp3":
+                raise library.LibraryError("The file could not be moved to the Trash.")
+            return real(path)
+
+        with mock.patch("files.trash_file", side_effect=flaky):
+            result = files.execute(
+                {
+                    "action": "delete",
+                    "paths": [str(self.song), str(self.other)],
+                    "confirm": True,
+                }
+            )
+        self.assertTrue(result["ok"])
+        self.assertFalse(self.song.exists())
+        self.assertEqual(self.other.read_bytes(), b"audio-b")
+        self.assertEqual(len(list(self.trash.iterdir())), 1)
+        with open_database(self.library.db) as conn:
+            self.assertIsNone(conn.execute("SELECT id FROM asset WHERE id = 1").fetchone())
+            self.assertIsNotNone(conn.execute("SELECT id FROM asset WHERE id = 2").fetchone())
+        listed = files.list_unfinished()
+        self.assertEqual(len(listed), 1)
+        self.assertEqual(Path(str(listed[0]["file"])).name, "same-b.mp3")
+        self.assertEqual(listed[0]["attempted"], "Trash")
+        self.assertEqual(listed[0]["code"], "trash_failed")
 
     def test_cross_drive_move_copies_and_a_failed_commit_restores(self) -> None:
         """Copy across a drive, and copy back when the commit fails.

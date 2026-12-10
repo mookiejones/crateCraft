@@ -15,6 +15,7 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import type { FileEntry } from "../lib/api-types";
 import { bridge } from "../lib/bridge";
+import { UnfinishedWrites } from "../components/UnfinishedWrites";
 import { useFiles } from "../containers/FilesContext";
 import { t } from "../lib/i18n";
 import { openPortableCheck } from "../lib/gig/portable";
@@ -477,6 +478,7 @@ function FilesList() {
 export function FilesPanel() {
   return (
     <>
+      <UnfinishedWrites />
       <FilesToolbar />
       <FilesList />
       <FilesActions />

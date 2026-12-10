@@ -195,6 +195,8 @@ export const tips = {
   filesDelete: spec("tooltip.filesDelete"),
   filesMoveHere: spec("tooltip.filesMoveHere"),
   filesPickCancel: spec("tooltip.filesPickCancel"),
+  filesUnfinishedRetry: spec("tooltip.filesUnfinishedRetry"),
+  filesUnfinishedRestore: spec("tooltip.filesUnfinishedRestore"),
   operationsRefresh: spec("tooltip.operationsRefresh"),
   operationsList: spec("tooltip.operationsList"),
   operationsRetry: spec("tooltip.operationsRetry"),

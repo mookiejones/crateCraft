@@ -2180,6 +2180,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(music_roots.library_roots(refresh=_flag(query, "refresh")))
                 return
             if parsed.path == "/api/files":
+                if _flag(query, "unfinished"):
+                    self.send_json({"unfinished": files.list_unfinished()})
+                    return
                 elsewhere = _flag(query, "elsewhere")
                 refresh = _flag(query, "refresh")
                 self.send_json(
@@ -3257,7 +3260,12 @@ class Handler(BaseHTTPRequestHandler):
                     elif replacing:
                         result = as_dict(_library_call("replace_in_crates", payload))
                     elif parsed.path == "/api/files":
-                        if payload.get("confirm") is True:
+                        action = payload.get("action")
+                        if action == "retry":
+                            result = files.retry_unfinished(payload)
+                        elif action == "restore":
+                            result = files.restore_unfinished(payload)
+                        elif payload.get("confirm") is True:
                             result = files.execute(payload)
                         else:
                             result = files.plan(payload)
