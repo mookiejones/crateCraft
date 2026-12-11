@@ -49,6 +49,7 @@ import { wireReanalyze } from "./lib/health/reanalyze";
 import { wireAudioChanged } from "./lib/health/audio-changed";
 import { wireGainChanged } from "./lib/health/gain-changed";
 import { wireKeyChanges } from "./lib/health/key-changes";
+import { openLibraryGuard } from "./lib/library-guard";
 import { wireBrokenSmart } from "./lib/health/broken-smart";
 import { wireLiveUpdate } from "./lib/health/live-update";
 import { wireStreamingSwap } from "./lib/health/streaming-swap";
@@ -148,4 +149,7 @@ loadLibrary()
     await applyIncomingHash();
     return refreshPresetsOnOpen();
   })
-  .catch(showFailure);
+  .catch(showFailure)
+  .finally(() => {
+    void openLibraryGuard();
+  });

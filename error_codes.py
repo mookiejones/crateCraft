@@ -48,6 +48,7 @@ import stick_cues
 import suspicious_cues
 import tag_cleanup
 import write_queue
+import library_guard
 
 REGISTRATION_NO_SPACE = (
     "Crates were not registered. This library has no Serato Library space, "
@@ -123,6 +124,13 @@ ERROR_CODES: dict[str, str] = {
     "The key did not read back, so the library was put back.": "key_changes_did_not_stick",
     "Serato changed this file after crateCraft wrote it, so that undo was refused.": "key_changes_outside",
     "That list is out of date. Check again before restoring a key.": "key_changes_list_stale",
+    library_guard.EMPTY: "library_guard_empty",
+    library_guard.UNREADABLE: "library_guard_unreadable",
+    library_guard.NO_SNAPSHOT: "library_guard_no_snapshot",
+    library_guard.NEEDS_CONFIRM: "library_guard_needs_confirm",
+    library_guard.NO_DATABASE: "library_guard_no_database",
+    library_guard.DIFFERENT: "library_guard_different",
+    library_guard.NOT_LATEST: "library_guard_not_latest",
     "That repair does not match the current list.": "streams_mismatch",
     "The gain did not read back as 0 dB, so the files were put back.": "gain_did_not_stick",
     "The write did not match what was asked, so the library was put back. "

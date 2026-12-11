@@ -63,6 +63,7 @@ import streaming_swap
 import lost_tags
 import sheet_tags
 import library
+import library_guard
 import library_health
 import history_rescue
 import crate_salvage
@@ -2450,6 +2451,9 @@ class Handler(BaseHTTPRequestHandler):
                     disagree_only=_flag(query, "disagree_only"),
                 ))
                 return
+            if parsed.path == "/api/library-guard":
+                self.send_json(library_guard.report())
+                return
             if parsed.path == "/api/streaming-swap":
                 space = require_space(query_text(query, "space"))
                 roots = streaming_swap._parse_roots(query.get("root"))
@@ -2742,6 +2746,21 @@ class Handler(BaseHTTPRequestHandler):
                 self._post_help(payload)
             except library.LibraryError as exc:
                 self.send_json({"error": exc.message}, status=exc.status)
+            return
+        if parsed.path == "/api/library-guard":
+            try:
+                if (
+                    isinstance(payload, dict)
+                    and payload.get("action") == "restore"
+                    and payload.get("confirm") is True
+                ):
+                    with _lock:
+                        with snapshots.own_writes(), snapshots.allow_force(payload.get("force") is True):
+                            self.send_json(library_guard.action(payload))
+                else:
+                    self.send_json(library_guard.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
             return
         if parsed.path not in LEGACY_ALLOWED_POSTS and setup_flow.legacy_folder() is not None:
             self.send_json({"error": legacy_library.WRITE_BLOCKED, "read_only": True}, status=409)
