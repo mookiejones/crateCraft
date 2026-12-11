@@ -72,6 +72,7 @@
           <button type="button" id="reanalyze-tab" data-view="reanalyze" role="tab" hidden aria-controls="reanalyze-panel" data-i18n="view.reanalyze">Re-analyze</button>
           <button type="button" id="audio-tab" data-view="audio" role="tab" hidden aria-controls="audio-panel" data-i18n="view.audio">Audio changed</button>
           <button type="button" id="gain-tab" data-view="gain" role="tab" hidden aria-controls="gain-panel" data-i18n="view.gain">Gain changed</button>
+          <button type="button" id="keychange-tab" data-view="keychange" role="tab" hidden aria-controls="keychange-panel" data-i18n="view.keychange">Key changes</button>
           <button type="button" id="broken-tab" data-view="broken" role="tab" hidden aria-controls="broken-panel" data-i18n="view.broken">Broken smart crates</button>
           <button type="button" id="live-tab" data-view="live" role="tab" hidden aria-controls="live-panel" data-i18n="view.live">Live Update</button>
           <button type="button" id="streams-tab" data-view="streams" role="tab" hidden aria-controls="streams-panel" data-i18n="view.streams">Streaming repair</button>
@@ -752,6 +753,23 @@
         <p id="gain-hint" class="gig-note" data-i18n="gain.intro">Lists tracks whose stored gain is not 0 dB. Saving a crate writes the library. Reset to 0 dB writes that gain in the audio file and leaves cues, the beatgrid, overview, and analysis alone. Quit Serato first.</p>
         <p id="gain-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="gain-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="keychange-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="keychange-heading" aria-busy="false">
+        <h2 id="keychange-heading" class="visually-hidden" data-i18n="keychange.heading">Key changes</h2>
+        <div class="browser-bar">
+          <p id="keychange-scope" class="files-path" data-i18n="gig.wholeSpace">Whole space</p>
+          <button id="keychange-refresh" type="button" data-i18n="gig.checkAgain">Check again</button>
+          <label class="gig-note" for="keychange-disagree">
+            <input id="keychange-disagree" type="checkbox" />
+            <span data-i18n="keychange.disagreeOnly">Disagree only</span>
+          </label>
+          <button id="keychange-restore" type="button" data-i18n="keychange.restore">Restore</button>
+          <button id="keychange-undo" type="button" data-i18n="keychange.undo">Undo restore</button>
+        </div>
+        <p id="keychange-hint" class="gig-note" data-i18n="keychange.intro">Re-scan File Info in Serato, or restore the key crateCraft wrote. This check does not launch Serato. Quit Serato before a restore.</p>
+        <p id="keychange-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="keychange-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="broken-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="broken-heading" aria-busy="false">

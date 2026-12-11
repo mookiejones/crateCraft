@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import app_config
+import key_changes
 import library
 import snapshots
 import tag_cleanup
@@ -247,6 +248,12 @@ def undo(job_id: str) -> dict[str, object]:
         snapshot_id = job.get("snapshot_id")
     if not isinstance(snapshot_id, str) or not snapshot_id:
         raise library.LibraryError(CANNOT_UNDO, 400)
+    if job.get("kind") == KIND_TAG and isinstance(job.get("field"), str):
+        assets = job.get("assets")
+        key_changes.refuse_changed_rows(
+            assets if isinstance(assets, list) else [],
+            str(job.get("field")),
+        )
     return snapshots.current_store().restore(snapshot_id)
 
 
@@ -347,10 +354,25 @@ def _run_tag(job_id: str, store: snapshots.SnapshotStore) -> None:
                 if isinstance(reason, str) and reason:
                     errors.append(reason)
     total = 0
+    assets: list[int] = []
+    field = body.get("field") if isinstance(body.get("field"), str) else ""
     if isinstance(result, dict):
         changes = result.get("changes")
         if isinstance(changes, list):
             total = len(changes)
+            for change in changes:
+                if not isinstance(change, dict):
+                    continue
+                asset_id = change.get("id")
+                if isinstance(asset_id, int):
+                    assets.append(asset_id)
+                if not field and isinstance(change.get("field"), str):
+                    field = change["field"]
+    with _lock:
+        job = _jobs.get(job_id)
+        if job is not None:
+            job["assets"] = assets
+            job["field"] = field
     _finish(job_id, state, errors=errors, snapshot_id=snapshot_id, done=total, total=total)
 
 
@@ -533,6 +555,9 @@ def _public(job: Mapping[str, Any]) -> dict[str, object]:
         "current": job["current"],
         "errors": list(job["errors"]),
         "snapshot_id": job["snapshot_id"],
+        "assets": [item for item in job["assets"] if isinstance(item, int)]
+        if isinstance(job.get("assets"), list) else [],
+        "field": job.get("field") if isinstance(job.get("field"), str) else "",
         "cancelable": job["cancelable"],
         "created_at": job["created_at"],
         "finished_at": job["finished_at"],
@@ -601,6 +626,10 @@ def _ensure_loaded() -> None:
                 "current": row.get("current") if isinstance(row.get("current"), str) else "",
                 "errors": list(row["errors"]) if isinstance(row.get("errors"), list) else [],
                 "snapshot_id": row.get("snapshot_id") if isinstance(row.get("snapshot_id"), str) else None,
+                "assets": [
+                    item for item in row["assets"] if isinstance(item, int)
+                ] if isinstance(row.get("assets"), list) else [],
+                "field": row.get("field") if isinstance(row.get("field"), str) else "",
                 "cancelable": False,
                 "created_at": float(row["created_at"]) if isinstance(row.get("created_at"), (int, float)) else 0.0,
                 "finished_at": float(row["finished_at"]) if isinstance(row.get("finished_at"), (int, float)) else None,

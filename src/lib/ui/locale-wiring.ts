@@ -28,6 +28,7 @@ import { repaintEnergy } from "../health/energy";
 import { repaintReanalyze } from "../health/reanalyze";
 import { repaintAudioChanged } from "../health/audio-changed";
 import { repaintGainChanged } from "../health/gain-changed";
+import { repaintKeyChanges } from "../health/key-changes";
 import { repaintBrokenSmart } from "../health/broken-smart";
 import { repaintLiveUpdate } from "../health/live-update";
 import { repaintStreamingSwap } from "../health/streaming-swap";
@@ -79,6 +80,7 @@ export function repaintAll(): void {
   if (state.mode === "reanalyze") repaintReanalyze();
   if (state.mode === "audio") repaintAudioChanged();
   if (state.mode === "gain") repaintGainChanged();
+  if (state.mode === "keychange") repaintKeyChanges();
   if (state.mode === "broken") repaintBrokenSmart();
   if (state.mode === "live") repaintLiveUpdate();
   if (state.mode === "streams") repaintStreamingSwap();
