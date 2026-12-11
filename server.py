@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 from urllib.parse import parse_qs, urlparse
 
+import acoustid
 import album_art
 import app_config
 import cloud_files
@@ -2691,6 +2692,12 @@ class Handler(BaseHTTPRequestHandler):
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return
+        if parsed.path == "/api/acoustid":
+            try:
+                self.send_json(acoustid.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
         if parsed.path == "/api/track-shapes":
             try:
                 self.send_json(track_shapes.action(payload))
@@ -3533,6 +3540,17 @@ class Handler(BaseHTTPRequestHandler):
                 app_config.set_gig_lock(value)
             except OSError:
                 self.send_json({"error": write_queue.GIG_LOCK_NOT_SAVED}, status=500)
+                return
+            self.send_json(telemetry.public_settings())
+            return
+        if keys == {"acoustid_user_key"}:
+            try:
+                app_config.set_acoustid_user_key(payload.get("acoustid_user_key"))
+            except ValueError:
+                self.send_json({"error": "That request is not valid."}, status=400)
+                return
+            except OSError:
+                self.send_json({"error": acoustid.KEY_NOT_SAVED}, status=500)
                 return
             self.send_json(telemetry.public_settings())
             return

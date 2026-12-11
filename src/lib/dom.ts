@@ -456,6 +456,9 @@ export interface ElementIds {
   "gig-lock": HTMLInputElement;
   "min-copies": HTMLSelectElement;
   "untrusted-volumes": HTMLInputElement;
+  "acoustid-user-key": HTMLInputElement;
+  "acoustid-save": HTMLButtonElement;
+  "acoustid-status": HTMLParagraphElement;
   "library-copies": HTMLElement;
   "icon-status": HTMLParagraphElement;
   "language-status": HTMLParagraphElement;

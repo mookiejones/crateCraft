@@ -39,6 +39,7 @@ import smart_presets
 import sample_run
 import cue_edit
 import mix_compat
+import acoustid
 import key_timeline
 import track_shapes
 import auto_cues
@@ -107,6 +108,12 @@ ERROR_CODES: dict[str, str] = {
     mix_compat.SAVE_FAILED: "mix_compat_not_saved",
     key_timeline.SAVE_FAILED: "key_timeline_not_saved",
     key_timeline.UNAVAILABLE: "key_timeline_unavailable",
+    acoustid.USER_KEY_REQUIRED: "acoustid_user_key_required",
+    acoustid.CLIENT_MISSING: "acoustid_client_missing",
+    acoustid.LOOKUP_FAILED: "acoustid_lookup_failed",
+    acoustid.NO_MATCH: "acoustid_no_match",
+    acoustid.SAVE_FAILED: "acoustid_not_saved",
+    acoustid.KEY_NOT_SAVED: "acoustid_key_not_saved",
     track_shapes.TOO_MANY: "track_shapes_too_many",
     auto_cues.NEEDS_CRATE: "auto_cues_needs_crate",
     auto_cues.TOO_MANY: "auto_cues_too_many",

@@ -13,10 +13,12 @@ import {
   applyLanguage,
   closeSettings,
   mountSettings,
+  noteAcoustidFailure,
   openSettings,
   patchSettings,
   resetSettingsForTests,
   saveLanguage,
+  setAcoustidDraft,
 } from "../../lib/ui/settings";
 import { SHORTCUTS, wireShortcuts } from "../../lib/ui/shortcuts";
 import { installPage } from "../test-page";
@@ -272,6 +274,43 @@ describe("SettingsPanel context", () => {
     });
     const bodies = fetchMock.mock.calls.map(settingsBody);
     expect(bodies.some((body) => body && JSON.stringify(body.shortcuts) === "{}")).toBe(true);
+  });
+
+  it("saves an AcoustID key from the password field and clears the draft", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ acoustid_user_key_set: true }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    mountSettings();
+    const input = el("acoustid-user-key") as HTMLInputElement;
+    expect(input.type).toBe("password");
+    expect(input.getAttribute("data-tooltip-key")).toBe("tooltip.acoustidKey");
+    expect(el("acoustid-save").getAttribute("data-tooltip-key")).toBe("tooltip.acoustidSave");
+    expect(document.querySelector('label[for="acoustid-user-key"]')?.textContent).toBe("Your AcoustID key");
+    expect(document.body.textContent).toContain("Add your free AcoustID key.");
+    setAcoustidDraft("user-key-1");
+    expect(input.value).toBe("user-key-1");
+    el("acoustid-save").click();
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+    expect(settingsBody(fetchMock.mock.calls[0])).toEqual({ acoustid_user_key: "user-key-1" });
+    await vi.waitFor(() => {
+      expect(el("acoustid-status").textContent).toBe(t("settings.acoustidSaved"));
+    });
+    expect(input.value).toBe("");
+  });
+
+  it("shows add your free key when a lookup returns error 21", () => {
+    mountSettings();
+    noteAcoustidFailure({ error: "Add your free AcoustID key.", code: "acoustid_user_key_required" });
+    expect(el("acoustid-status").textContent).toBe("Add your free AcoustID key.");
+    expect(el("acoustid-user-key").getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("labels the AcoustID key in Spanish", () => {
+    mountSettings();
+    applyLanguage({ language: "es" });
+    expect(document.querySelector('label[for="acoustid-user-key"]')?.textContent).toBe("Tu clave de AcoustID");
+    expect(el("acoustid-save").textContent).toBe("Guardar clave de AcoustID");
   });
 
   it("still focuses the shortcuts heading from ?", () => {
