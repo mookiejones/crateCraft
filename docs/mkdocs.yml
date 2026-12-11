@@ -102,6 +102,7 @@ nav:
       - Audio changed: guide/audio-changed.md
       - Gain changed: guide/gain-changed.md
       - Key changes: guide/key-changes.md
+      - Library guard: guide/library-guard.md
       - Broken smart crates: guide/broken-smart.md
       - Live Update: guide/live-update.md
       - Streaming repair: guide/streaming-repair.md
