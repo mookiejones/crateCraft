@@ -28,6 +28,12 @@ The choice, the skipped version, and the last answer are stored in `updates.json
 
 **Find art** on Overview asks MusicBrainz for recordings that match the track title and artist, then fetches a cover from Cover Art Archive. Those hosts see your IP address, a User-Agent of `crateCraft/<version>`, and the search text. Cover URLs are built from a MusicBrainz release id; the app does not follow a cover URL supplied by the client. Covers are written into the audio file on this machine. The lookup is not a usage report and does not use PostHog or Sentry.
 
+## AcoustID key
+
+**Your AcoustID key** in Settings is optional. It stays in `settings.json` on this computer. The page can say that a key is saved. It does not show the key, and `GET /api/settings` does not return it.
+
+A lookup sends that key to AcoustID (`https://api.acoustid.org`) only after you confirm. The request also sends a fingerprint string you already have, and a duration when one was supplied. No audio is uploaded. Crash reports and anonymous stats do not include the key. Recording ids from a confirmed lookup stay in `acoustid-cache.json` beside settings. They are not a usage report. There is no paid AcoustID plan.
+
 ## What is never sent
 
 Track titles, artists, crate names, file paths, playlist text, and the rows in `master.sqlite` are not usage properties. The page does not load a PostHog or Sentry script. Reports leave from the Python process only.
@@ -46,7 +52,7 @@ A missing `SENTRY_DSN` keeps crash reports off even after you opt in. A missing 
 | Windows | `%APPDATA%\crateCraft\settings.json`, `library.json`, `related.sqlite`, and `preset-crates.json` | `%LOCALAPPDATA%\crateCraft\Logs\` |
 | Linux | `$XDG_CONFIG_HOME/cratecraft/settings.json`, `library.json`, `related.sqlite`, and `preset-crates.json`, or `~/.config/cratecraft/` | `$XDG_STATE_HOME/cratecraft/logs`, or `~/.local/state/cratecraft/logs` |
 
-`settings.json` also stores the Rekordbox dialog choices: whether hot loops and memory cues are on, and which key notation was chosen. Those choices are not sent.
+`settings.json` also stores the Rekordbox dialog choices: whether hot loops and memory cues are on, and which key notation was chosen. It can also store your optional AcoustID user key. Those choices are not sent. The key is sent only to AcoustID when you confirm a lookup, as described above. `acoustid-cache.json` in that same folder stores recording ids from those lookups. It stays on this machine.
 
 Gig checklist notes and manual ticks are `gig-checklist.json` in that same folder. They stay on this machine and are not uploaded. The checklist does not send the library or a stick anywhere.
 

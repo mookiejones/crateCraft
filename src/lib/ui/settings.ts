@@ -8,7 +8,7 @@
  */
 
 import { createElement } from "react";
-import { postJSON, readJSONOr } from "../api";
+import { failureOf, postJSON, readJSONOr } from "../api";
 import type { LogsPayload, SettingsPayload } from "../api-types";
 import type { ShortcutChord } from "./shortcut-catalog";
 import { mountIsland, type IslandRoot } from "../../app/mount";
@@ -31,6 +31,9 @@ export type SettingsSnapshot = {
   colorway: Colorway;
   iconFollowsTheme: boolean;
   gigLock: boolean;
+  acoustidKeySet: boolean;
+  acoustidDraft: string;
+  acoustidStatus: string;
   protectBpm: boolean;
   protectKey: boolean;
   protectCues: boolean;
@@ -60,6 +63,9 @@ const DEFAULT_SNAPSHOT: SettingsSnapshot = {
   colorway: "serato-like",
   iconFollowsTheme: true,
   gigLock: false,
+  acoustidKeySet: false,
+  acoustidDraft: "",
+  acoustidStatus: "",
   protectBpm: false,
   protectKey: false,
   protectCues: false,
@@ -490,6 +496,63 @@ export async function saveProtected(field: "bpm" | "key" | "cues", on: boolean):
   } catch {
     patchSettings({ iconStatus: t("error.protected_not_saved") });
   }
+}
+
+/**
+ * Keep the AcoustID key draft. The saved key is not copied into the field.
+ *
+ * @param text Current field text.
+ * @returns {void}
+ */
+export function setAcoustidDraft(text: string): void {
+  patchSettings({ acoustidDraft: text, acoustidStatus: "" });
+}
+
+/**
+ * Apply whether an AcoustID user key is saved.
+ *
+ * The payload never includes the key. A payload without the flag leaves
+ * the control alone.
+ *
+ * @param payload Settings object from the server.
+ * @returns {void}
+ */
+export function applyAcoustid(payload: SettingsPayload): void {
+  if (!("acoustid_user_key_set" in payload)) return;
+  patchSettings({ acoustidKeySet: payload.acoustid_user_key_set === true });
+}
+
+/**
+ * Save or clear the AcoustID user key on this computer.
+ *
+ * An empty draft removes the saved key. After a successful save the
+ * draft is cleared so the key is not left in the field.
+ *
+ * @param draft Field text, or the current draft.
+ * @returns {Promise<void>}
+ */
+export async function saveAcoustidKey(draft?: string): Promise<void> {
+  const value = draft ?? snapshot.acoustidDraft;
+  try {
+    const payload = await postJSON<SettingsPayload>("/api/settings", { acoustid_user_key: value });
+    applyAcoustid(payload);
+    const status = value.trim() === "" ? t("settings.acoustidCleared") : t("settings.acoustidSaved");
+    patchSettings({ acoustidDraft: "", acoustidStatus: status });
+  } catch (error) {
+    patchSettings({
+      acoustidStatus: serverMessage(failureOf(error).payload, t("error.acoustid_key_not_saved")),
+    });
+  }
+}
+
+/**
+ * Show an AcoustID lookup failure, including error 21, on the settings page.
+ *
+ * @param body Server error object. A known code is translated.
+ * @returns {void}
+ */
+export function noteAcoustidFailure(body: { error?: string; code?: string } | null): void {
+  patchSettings({ acoustidStatus: serverMessage(body, t("error.acoustid_lookup_failed")) });
 }
 
 export async function saveGigLock(next?: boolean): Promise<void> {

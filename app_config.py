@@ -59,6 +59,7 @@ SETTINGS_KEYS = (
     "min_copies",
     "untrusted_volumes",
     "shortcuts",
+    "acoustid_user_key",
 )
 # KeyboardEvent.key chords, matching src/lib/ui/shortcut-catalog.ts.
 _CUE_DIGITS = tuple("1234567890")
@@ -329,6 +330,9 @@ class Settings:
             ``min_copies``. Missing means empty.
         shortcuts: Remapped keyboard chords, keyed by catalog id. Empty
             means Serato DJ Pro defaults plus crateCraft extras.
+        acoustid_user_key: Optional free AcoustID user key. Empty means
+            none is saved. The key stays in this file and is not returned
+            by ``GET /api/settings``.
     """
 
     install_id: str | None
@@ -346,6 +350,7 @@ class Settings:
     min_copies: int = 2
     untrusted_volumes: list[str] = field(default_factory=list)
     shortcuts: dict[str, list[dict[str, object]]] = field(default_factory=dict)
+    acoustid_user_key: str = ""
 
     def __post_init__(self) -> None:
         """Reject an unknown theme or a non-boolean icon flag.
@@ -380,6 +385,10 @@ class Settings:
                 raise ValueError(f"Unknown config key '{dotted}'.")
             if not isinstance(section_open, bool):
                 raise ValueError(f"Config key '{dotted}' must be a boolean.")
+        import acoustid
+
+        if acoustid.normalize_user_key(self.acoustid_user_key) != self.acoustid_user_key:
+            raise ValueError("acoustid_user_key must be a string.")
 
     def as_json(self) -> dict[str, object]:
         """Return the settings object for the file.
@@ -436,6 +445,8 @@ class Settings:
         body["untrusted_volumes"] = list(self.untrusted_volumes)
         if self.shortcuts:
             body["shortcuts"] = copy.deepcopy(self.shortcuts)
+        if self.acoustid_user_key:
+            body["acoustid_user_key"] = self.acoustid_user_key
         return body
 
 
@@ -1010,6 +1021,11 @@ def _parse(payload: object) -> Settings:
         shortcuts = _parse_shortcuts(payload.get("shortcuts"))
     else:
         shortcuts = {}
+    acoustid_user_key = ""
+    if "acoustid_user_key" in payload:
+        import acoustid
+
+        acoustid_user_key = acoustid.stored_user_key(payload.get("acoustid_user_key"))
     return Settings(
         install_id=install_id,
         telemetry_consent=consent,
@@ -1026,6 +1042,7 @@ def _parse(payload: object) -> Settings:
         min_copies=min_copies,
         untrusted_volumes=untrusted_volumes,
         shortcuts=shortcuts,
+        acoustid_user_key=acoustid_user_key,
     )
 
 def _parse_bool(value: object, dotted: str, default: bool) -> bool:
@@ -1620,6 +1637,43 @@ def set_gig_lock(value: bool) -> Settings:
             telemetry_consent=consent,
             wizard_complete=current.wizard_complete is True,
             gig_lock=value,
+        )
+        save_settings(updated)
+        return updated
+
+
+def set_acoustid_user_key(value: object) -> Settings:
+    """Store the optional AcoustID user key, or clear it.
+
+    Args:
+        value: The key to save. An empty string or spaces clears it.
+            The text is not written to the log.
+
+    Returns:
+        The settings that were written. Every other field is kept. A
+        partial sharing pair is dropped, as in :func:`set_gig_lock`.
+
+    Raises:
+        ValueError: If ``value`` is not a string, or it is not empty
+            and not an AcoustID token.
+        OSError: If the settings file cannot be written.
+    """
+    import acoustid
+
+    stored = acoustid.normalize_user_key(value)
+    with _settings_lock:
+        current = load_settings()
+        install_id = current.install_id
+        consent = current.telemetry_consent
+        if not isinstance(consent, bool) or install_id is None:
+            install_id = None
+            consent = None
+        updated = replace(
+            current,
+            install_id=install_id,
+            telemetry_consent=consent,
+            wizard_complete=current.wizard_complete is True,
+            acoustid_user_key=stored,
         )
         save_settings(updated)
         return updated

@@ -219,6 +219,40 @@ export function SettingsPanel() {
         {settings.languageStatus}
       </Typography>
       <ShortcutTable />
+      <TextField
+        id="acoustid-user-key"
+        type="password"
+        autoComplete="off"
+        name="acoustid-user-key"
+        size="small"
+        fullWidth
+        label={t("settings.acoustidKey")}
+        value={settings.acoustidDraft}
+        inputRef={tooltipRef(tips.acoustidKey)}
+        helperText={
+          settings.acoustidKeySet
+            ? t("settings.acoustidKeySaved")
+            : t("error.acoustid_user_key_required")
+        }
+        error={settings.acoustidStatus === t("error.acoustid_user_key_required")}
+        slotProps={{ htmlInput: { "aria-describedby": "acoustid-status" } }}
+        onChange={(event) => settings.setAcoustidDraft(event.target.value)}
+      />
+      <Button
+        id="acoustid-save"
+        type="button"
+        variant="outlined"
+        size="small"
+        ref={tooltipRef(tips.acoustidSave)}
+        onClick={() => {
+          void settings.saveAcoustidKey();
+        }}
+      >
+        {t("settings.acoustidSave")}
+      </Button>
+      <Typography id="acoustid-status" className="dialog-status" component="p" role="status" aria-live="polite">
+        {settings.acoustidStatus}
+      </Typography>
       <FormControlLabel
         control={
           <Switch

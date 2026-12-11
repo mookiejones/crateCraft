@@ -12617,6 +12617,12 @@ Error generating stack: ` + x.message + `
         "error.folder_unreadable": "That folder could not be read.",
         "error.format_upgrade_incomplete": "The write-format upgrade did not finish. Snapshot {snapshot} is still saved. Quit Serato DJ Pro, open Backups, and restore that snapshot. A later library is not overwritten until you confirm.",
         "error.gig_lock_not_saved": "The Gig Lock choice could not be saved.",
+        "error.acoustid_user_key_required": "Add your free AcoustID key.",
+        "error.acoustid_client_missing": "This copy has no AcoustID application key, so the lookup was not sent.",
+        "error.acoustid_lookup_failed": "The AcoustID lookup did not answer.",
+        "error.acoustid_no_match": "AcoustID did not return a recording id.",
+        "error.acoustid_not_saved": "The AcoustID cache could not be saved.",
+        "error.acoustid_key_not_saved": "The AcoustID key could not be saved.",
         "error.protected_not_saved": "The protected-field choice could not be saved.",
         "error.internal": "Something went wrong. The details are in the local log.",
         "error.invalid_request": "That request is not valid.",
@@ -14067,6 +14073,11 @@ Error generating stack: ` + x.message + `
         "settings.copyLogs": "Copy logs",
         "settings.copyVersion": "Copy version",
         "settings.gigLock": "Queue writes while gigging",
+        "settings.acoustidKey": "Your AcoustID key",
+        "settings.acoustidSave": "Save AcoustID key",
+        "settings.acoustidKeySaved": "A key is saved on this computer. It is not sent until you confirm a lookup.",
+        "settings.acoustidSaved": "AcoustID key saved.",
+        "settings.acoustidCleared": "AcoustID key removed.",
         "settings.protectBpm": "Protect BPM",
         "settings.protectKey": "Protect key",
         "settings.protectCues": "Protect cues",
@@ -14585,6 +14596,8 @@ Error generating stack: ` + x.message + `
         "tooltip.gigExit": "Leave the gig check and show crates.",
         "tooltip.gigGroup": "Show or hide this list.",
         "tooltip.gigLock": "Queue crate and track edits instead of writing them.",
+        "tooltip.acoustidKey": "Your free AcoustID user key. It stays on this computer. A lookup sends it only after you confirm, and no audio is uploaded.",
+        "tooltip.acoustidSave": "Save or clear your AcoustID key on this computer. An empty field removes the saved key.",
         "tooltip.protectBpm": "Keep the stored BPM when a save or a duplicate merge would change it.",
         "tooltip.protectKey": "Keep the stored key when a save would change it.",
         "tooltip.protectCues": "Keep cue points on the file you keep when duplicates are merged.",
@@ -16253,6 +16266,12 @@ Error generating stack: ` + x.message + `
         "error.format_upgrade_incomplete": "La actualización del formato de escritura no terminó. La copia {snapshot} sigue guardada. Cierra Serato DJ Pro, abre Copias de seguridad, y restaura esa copia. Una biblioteca posterior no se sobrescribe hasta que confirmes.",
         "error.protected_not_saved": "No se pudo guardar la protección del campo.",
         "error.gig_lock_not_saved": "No se pudo guardar la opción de Bloqueo de concierto.",
+        "error.acoustid_user_key_required": "Añade tu clave gratuita de AcoustID.",
+        "error.acoustid_client_missing": "Esta copia no tiene clave de aplicación de AcoustID, así que la consulta no se envió.",
+        "error.acoustid_lookup_failed": "La consulta de AcoustID no respondió.",
+        "error.acoustid_no_match": "AcoustID no devolvió un identificador de grabación.",
+        "error.acoustid_not_saved": "No se pudo guardar la caché de AcoustID.",
+        "error.acoustid_key_not_saved": "No se pudo guardar la clave de AcoustID.",
         "error.internal": "Algo salió mal. Los detalles están en el registro local.",
         "error.invalid_request": "Esa solicitud no es válida.",
         "error.job_cannot_undo": "Esa escritura no se puede deshacer.",
@@ -17702,6 +17721,11 @@ Error generating stack: ` + x.message + `
         "settings.copyLogs": "Copiar registros",
         "settings.copyVersion": "Copiar versión",
         "settings.gigLock": "Poner en cola las escrituras durante el concierto",
+        "settings.acoustidKey": "Tu clave de AcoustID",
+        "settings.acoustidSave": "Guardar clave de AcoustID",
+        "settings.acoustidKeySaved": "Hay una clave guardada en este equipo. No se envía hasta que confirmes una consulta.",
+        "settings.acoustidSaved": "Clave de AcoustID guardada.",
+        "settings.acoustidCleared": "Clave de AcoustID eliminada.",
         "settings.protectBpm": "Proteger BPM",
         "settings.protectKey": "Proteger tonalidad",
         "settings.protectCues": "Proteger cues",
@@ -18220,6 +18244,8 @@ Error generating stack: ` + x.message + `
         "tooltip.gigExit": "Sale de la comprobación y muestra las cajas.",
         "tooltip.gigGroup": "Muestra u oculta esta lista.",
         "tooltip.gigLock": "Pone en cola los cambios de cajas y pistas en vez de escribirlos.",
+        "tooltip.acoustidKey": "Tu clave gratuita de usuario de AcoustID. Se queda en este equipo. Una consulta la envía solo después de que confirmes, y no se sube audio.",
+        "tooltip.acoustidSave": "Guarda o borra tu clave de AcoustID en este equipo. Un campo vacío quita la clave guardada.",
         "tooltip.protectBpm": "Conserva el BPM guardado cuando un guardado o una fusión de duplicados lo cambiaría.",
         "tooltip.protectKey": "Conserva la tonalidad guardada cuando un guardado la cambiaría.",
         "tooltip.protectCues": "Conserva los cues del archivo que te quedas al fusionar duplicados.",
@@ -20146,6 +20172,8 @@ Error generating stack: ` + x.message + `
       "colorway-select": tips.colorway,
       "icon-follows-theme": tips.iconFollowsTheme,
       "gig-lock": tips.gigLock,
+      "acoustid-user-key": tips.acoustidKey,
+      "acoustid-save": tips.acoustidSave,
       "min-copies": tips.minCopies,
       "untrusted-volumes": tips.untrustedVolumes,
       "library-generation": tips.libraryGeneration,
@@ -20635,6 +20663,8 @@ Error generating stack: ` + x.message + `
         colorway: spec("tooltip.colorway"),
         iconFollowsTheme: spec("tooltip.iconFollowsTheme"),
         gigLock: spec("tooltip.gigLock"),
+        acoustidKey: spec("tooltip.acoustidKey"),
+        acoustidSave: spec("tooltip.acoustidSave"),
         protectBpm: spec("tooltip.protectBpm"),
         protectKey: spec("tooltip.protectKey"),
         protectCues: spec("tooltip.protectCues"),
@@ -40804,6 +40834,39 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(Typography_default, { id: "language-status", className: "dialog-status", component: "p", role: "status", "aria-live": "polite", children: settings.languageStatus }),
       /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(ShortcutTable, {}),
       /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(
+        TextField_default,
+        {
+          id: "acoustid-user-key",
+          type: "password",
+          autoComplete: "off",
+          name: "acoustid-user-key",
+          size: "small",
+          fullWidth: !0,
+          label: t("settings.acoustidKey"),
+          value: settings.acoustidDraft,
+          inputRef: tooltipRef4(tips.acoustidKey),
+          helperText: settings.acoustidKeySet ? t("settings.acoustidKeySaved") : t("error.acoustid_user_key_required"),
+          error: settings.acoustidStatus === t("error.acoustid_user_key_required"),
+          slotProps: { htmlInput: { "aria-describedby": "acoustid-status" } },
+          onChange: (event) => settings.setAcoustidDraft(event.target.value)
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(
+        Button_default,
+        {
+          id: "acoustid-save",
+          type: "button",
+          variant: "outlined",
+          size: "small",
+          ref: tooltipRef4(tips.acoustidSave),
+          onClick: () => {
+            settings.saveAcoustidKey();
+          },
+          children: t("settings.acoustidSave")
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(Typography_default, { id: "acoustid-status", className: "dialog-status", component: "p", role: "status", "aria-live": "polite", children: settings.acoustidStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(
         FormControlLabel_default,
         {
           control: /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(
@@ -41148,6 +41211,25 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       patchSettings({ iconStatus: t("error.protected_not_saved") });
     }
   }
+  function setAcoustidDraft(text2) {
+    patchSettings({ acoustidDraft: text2, acoustidStatus: "" });
+  }
+  function applyAcoustid(payload) {
+    "acoustid_user_key_set" in payload && patchSettings({ acoustidKeySet: payload.acoustid_user_key_set === !0 });
+  }
+  async function saveAcoustidKey(draft) {
+    let value = draft ?? snapshot3.acoustidDraft;
+    try {
+      let payload = await postJSON("/api/settings", { acoustid_user_key: value });
+      applyAcoustid(payload);
+      let status5 = value.trim() === "" ? t("settings.acoustidCleared") : t("settings.acoustidSaved");
+      patchSettings({ acoustidDraft: "", acoustidStatus: status5 });
+    } catch (error2) {
+      patchSettings({
+        acoustidStatus: serverMessage(failureOf(error2).payload, t("error.acoustid_key_not_saved"))
+      });
+    }
+  }
   async function saveGigLock(next3) {
     let on = next3 ?? checkboxChecked("gig-lock");
     patchSettings({ gigLock: on, iconStatus: "" });
@@ -41354,6 +41436,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         colorway: "serato-like",
         iconFollowsTheme: !0,
         gigLock: !1,
+        acoustidKeySet: !1,
+        acoustidDraft: "",
+        acoustidStatus: "",
         protectBpm: !1,
         protectKey: !1,
         protectCues: !1,
@@ -101197,6 +101282,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       saveColorway,
       saveIconFollow,
       saveGigLock,
+      setAcoustidDraft,
+      saveAcoustidKey,
       saveProtected,
       saveMinCopies,
       setUntrustedDraft,
@@ -111988,7 +112075,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   async function loadPrivacy() {
     let token9 = rekordboxToken, response = await fetch("/api/settings"), payload = await readJSONOr(response, {});
     if (!response.ok) throw new Error(serverMessage(payload, t("sharing.loadFailed")));
-    applyPrivacy(payload), applyLanguage(payload), applyLayout(payload), applyAppearance(payload), applyGigLock(payload), applyProtected(payload), applyCopies(payload), applyShortcuts(payload), token9 === rekordboxToken && applyRekordboxExport(payload), !(!state.wizardComplete && openWizard(!1, el("search"))) && payload.needs_consent_prompt && showConsent();
+    applyPrivacy(payload), applyLanguage(payload), applyLayout(payload), applyAppearance(payload), applyGigLock(payload), applyAcoustid(payload), applyProtected(payload), applyCopies(payload), applyShortcuts(payload), token9 === rekordboxToken && applyRekordboxExport(payload), !(!state.wizardComplete && openWizard(!1, el("search"))) && payload.needs_consent_prompt && showConsent();
   }
   function relinkReason(reason) {
     return reason === "same name and size" ? t("relink.reason.nameAndSize") : reason === "same name" ? t("relink.reason.name") : reason === "same size" ? t("relink.reason.size") : reason === "folder moved" ? t("relink.reason.folder") : t("relink.reason.unknown", { reason });

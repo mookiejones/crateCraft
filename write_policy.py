@@ -31,6 +31,7 @@ from pathlib import Path
 FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("scripts/", "Release and benchmark scripts. Not the running app."),
     ("tests/", "Suite and synthetic fixtures. Not the running app."),
+    ("acoustid.py", "Writes acoustid-cache.json beside settings."),
     ("app_config.py", "Writes settings.json and can copy a legacy config folder."),
     ("app_icons.py", "Writes the theme icons."),
     ("app_log.py", "Creates the log directory."),
