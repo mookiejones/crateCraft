@@ -68,6 +68,8 @@ export type FilesContextValue = {
   setDialogReplacement: (value: string) => void;
   review: () => Promise<void>;
   confirm: () => Promise<void>;
+  acceptSample: () => Promise<void>;
+  restoreSample: () => Promise<void>;
   closeDialog: () => void;
 };
 

@@ -100,12 +100,16 @@ The list shows the old path, an arrow, and the new path or **Trash**. Library tr
 | Action | How the review starts | Button that writes |
 | --- | --- | --- |
 | Rename | Type the name, then click **Review** | **Confirm** |
-| Rename from tags | The plan loads by itself | **Confirm** |
+| Rename from tags | The plan loads by itself | **Confirm**, or **Run 5-item sample** when more than five files will change |
 | Replace | Type the new path, then click **Review** | **Confirm** |
-| Move | The plan loads by itself | **Confirm** |
+| Move | The plan loads by itself | **Confirm**, or **Run 5-item sample** when more than five files will change |
 | Delete | The plan loads by itself | **Move to Trash** |
 
-**Confirm** stays off until the plan is accepted. **Cancel** closes the dialog and writes nothing.
+**Confirm** stays off until the plan is accepted. **Cancel** closes the dialog. Before a sample, nothing is written. After a sample, **Cancel** leaves those files. **Restore sample** puts them back, and asks again if the library changed after the sample.
+
+**Rename from tags**, **Move to folder**, and **Move this folder** write five files first when more than five would change. Read the receipt. **Accept full run** writes the rest. Five files or fewer still use **Confirm** once. **Rename** one file, **Upgrade file (keep cues)**, and **Delete** still confirm once.
+
+**Leave folder alone** on the folder toolbar keeps that folder out of those bulk changes, including the sample. The receipt lists it as **Left alone**. **Leave crate alone** under **More** does the same for a crate.
 
 If Serato is open, the dialog shows the same status line as the rail and does not save.
 
@@ -131,14 +135,14 @@ From **Organize files**:
 1. Tick one or more files.
 2. Click **Rename from tags**.
 3. Read the plan. Skipped files stay listed. They are not renamed.
-4. Click **Confirm**.
+4. Click **Confirm**. When more than five files will change, the button reads **Run 5-item sample**. Read the receipt, then click **Accept full run**.
 
 From a crate:
 
 1. Select a normal crate. Smart Crates and All tracks stay off.
 2. Click **Rename from tags**.
 3. Read the plan.
-4. Click **Confirm**.
+4. Click **Confirm**. When more than five files will change, the button reads **Run 5-item sample**. Read the receipt, then click **Accept full run**.
 
 A file already named that way, a missing artist and title, a name that is already taken, a shortcut, a missing file, and a file that is not in the library are skipped. The rest of the batch still runs. A slash in a tag becomes a space. Quit Serato DJ Pro first.
 
@@ -150,7 +154,7 @@ A file already named that way, a missing artist and title, a name that is alread
 4. Open the destination folder.
 5. Click **Move here**.
 6. Read the plan.
-7. Click **Confirm**.
+7. Click **Confirm**. When more than five files will change, the button reads **Run 5-item sample**. Read the receipt, then click **Accept full run**.
 
 **Cancel** next to **Move here** leaves the files where they are.
 
@@ -167,7 +171,7 @@ A missing file cannot be moved on its own.
 3. Browse to the destination. Do not open a folder inside the one you are moving.
 4. Click **Move here**.
 5. Read the plan. It counts the library tracks that keep their crates.
-6. Click **Confirm**.
+6. Click **Confirm**. When more than five files will change, the button reads **Run 5-item sample**. Read the receipt, then click **Accept full run**.
 
 The home folder, a whole drive, the library folder, and a folder of backups cannot be moved. A folder cannot be moved into itself. Paths for missing tracks inside the folder are still updated.
 

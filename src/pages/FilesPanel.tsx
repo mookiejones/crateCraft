@@ -5,7 +5,7 @@
  * dialog is FilesDialog. Folder load stays in files.ts.
  */
 
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type UIEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type UIEvent } from "react";
 import { flushSync } from "react-dom";
 import Box from "@mui/material/Box";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
@@ -13,8 +13,15 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
+import { failureOf } from "../lib/api";
 import type { FileEntry } from "../lib/api-types";
 import { bridge } from "../lib/bridge";
+import { setNotice } from "../lib/ui/notice-store";
+import {
+  folderIsLeftAlone,
+  loadSampleStatus,
+  setFolderLeftAlone,
+} from "../lib/sample-run";
 import { UnfinishedWrites } from "../components/UnfinishedWrites";
 import { useFiles } from "../containers/FilesContext";
 import { t } from "../lib/i18n";
@@ -145,10 +152,37 @@ function FilesToolbar() {
   );
 }
 
+function folderPathAbsolute(path: string): boolean {
+  return path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path);
+}
+
 function FilesActions() {
   const files = useFiles();
   const selected = files.selectedEntries;
   const locked = files.locked;
+  const [leftFolder, setLeftFolder] = useState<boolean | null>(null);
+  const [leavingFolder, setLeavingFolder] = useState(false);
+  useEffect(() => {
+    setLeftFolder(null);
+  }, [files.path]);
+
+  async function toggleLeaveFolder(): Promise<void> {
+    if (leavingFolder || !files.path || !folderPathAbsolute(files.path)) return;
+    setLeavingFolder(true);
+    try {
+      const status = await loadSampleStatus();
+      const on = folderIsLeftAlone(status, files.path);
+      const next = await setFolderLeftAlone(files.path, !on);
+      const now = folderIsLeftAlone(next, files.path);
+      setLeftFolder(now);
+      setNotice(t(now ? "files.leftFolderOn" : "files.leftFolderOff"));
+    } catch (error) {
+      setNotice(failureOf(error).message, "error");
+    } finally {
+      setLeavingFolder(false);
+    }
+  }
+
   return (
     <Box className="files-actions" aria-label={t("files.actionsLabel")}>
       <Button
@@ -169,6 +203,18 @@ function FilesActions() {
         onClick={(event) => files.startRenameFromTags(event.currentTarget)}
       >
         {t("files.renameFromTags")}
+      </Button>
+      <Button
+        id="files-leave-folder"
+        type="button"
+        ref={tooltipRef(tips.filesLeaveFolder)}
+        aria-pressed={leftFolder === true}
+        disabled={locked || !files.path || !folderPathAbsolute(files.path) || leavingFolder}
+        onClick={() => {
+          void toggleLeaveFolder();
+        }}
+      >
+        {t("files.leaveFolder")}
       </Button>
       <Button
         id="files-move"

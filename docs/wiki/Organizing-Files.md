@@ -24,13 +24,15 @@ Quit Serato DJ Pro first. Every change opens **Review this change** as a centere
 | Action | What happens to the audio file |
 | --- | --- |
 | **Rename** | One file gets a new name in the same folder. Click **Review**, then **Confirm**. |
-| **Rename from tags** | Selected files, or one crate's files, become **Artist - Title** plus the extension. Library tags first, then file tags. Skipped files stay listed. |
-| **Move to folder** | The ticked files move. Pick the folder, click **Move here**, then **Confirm**. A move to another drive copies, checks the size, then removes the original. |
-| **Move this folder** | The folder in the path line moves. Home, a whole drive, the library folder, and a backup folder are refused. |
+| **Rename from tags** | Selected files, or one crate's files, become **Artist - Title** plus the extension. Library tags first, then file tags. Skipped files stay listed. More than five files writes a five-item sample first. **Accept full run** writes the rest. |
+| **Move to folder** | The ticked files move. Pick the folder, click **Move here**, then **Confirm**. More than five files writes a five-item sample first. A move to another drive copies, checks the size, then removes the original. |
+| **Move this folder** | The folder in the path line moves. More than five files writes a five-item sample first. Home, a whole drive, the library folder, and a backup folder are refused. |
 | **Upgrade file (keep cues)** | One library track points at a different file. The old file stays on disk. Cue points are copied only when the dialog says that is safe. |
 | **Delete** | The track leaves the library and its crates. **Move to Trash** puts the audio file in the Trash on a Mac, or the Recycle Bin on Windows. Two files count as the same recording when the title and artist match and the lengths are within 4 seconds. A duplicate-group delete is refused when fewer than **Verified copies before delete** remain (Settings). A file that rekordbox, Engine DJ, Traktor, VirtualDJ, or djay still uses is not moved. A unique file delete is not gated that way. |
 
-**Cancel** writes nothing. A shortcut cannot be selected. A missing library file can leave the library, and nothing goes to the Trash, because the file is not on disk.
+**Leave folder alone** keeps that folder out of a bulk rename or move, including the sample. The receipt lists it as **Left alone**. **Leave crate alone** under **More** does the same for a crate. **Rename** one file and **Delete** still confirm once.
+
+**Cancel** writes nothing before a sample. After a sample, **Cancel** leaves those files. **Restore sample** puts them back. A shortcut cannot be selected. A missing library file can leave the library, and nothing goes to the Trash, because the file is not on disk.
 
 A successful move also updates related-track links. [Related tracks](Related-Tracks).
 

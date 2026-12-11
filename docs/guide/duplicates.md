@@ -36,9 +36,11 @@ Quit Serato first. The **Merge copies** button stays off while Serato has the li
 4. Under **Copy to keep**, select the file to keep. Each choice shows the file name, the play count, and the crates.
 5. Read the plan. It lists crates the kept copy will join, fields that will be filled, history rows that will point at the kept copy, and how many copies will leave the library.
 6. Leave **Move the other audio files to the Trash** off unless you want those files in the Trash.
-7. Click **Merge copies**. If the Trash box is on, the button reads **Merge and move files to Trash**.
+7. Click **Merge copies**. If the Trash box is on, the button reads **Merge and move files to Trash**. When more than five copies would leave the library, the button reads **Run 5-item sample**.
 
-**Cancel** closes the dialog. Nothing is written.
+When more than five copies would leave, the receipt names those five. **Accept full run** writes the rest. **Cancel** leaves that sample. **Restore sample** puts those copies back, and asks again if the library changed after the sample. Five copies or fewer still merge on one click. **Cancel** then writes nothing.
+
+**Leave crate alone** under **More** keeps that crate's tracks in the library. The receipt lists each one as **Left alone**. The sample does not remove them.
 
 ![The Merge copies dialog on the sample library. One file is selected to keep, the Trash box is off, and Cancel is available.](../media/merge.png)
 

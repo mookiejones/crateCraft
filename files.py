@@ -11,7 +11,9 @@ write fails, the files that moved are put back.
 A preview uses the same path checks and does not copy the database. The
 save copies the database first. An interrupted save leaves a journal in
 ``Library/Backups`` that the next save finishes or undoes, and only while
-Serato is quit.
+Serato is quit. A bulk rename, move, or folder move of more than five
+eligible tracks writes five first and waits for the receipt to be
+accepted. A crate or folder marked left alone is listed and not written.
 
 Two checks run before a new name is used. The name itself cannot be a
 path. The resolved path must also stay inside the chosen folder, which is
@@ -578,6 +580,7 @@ def plan(payload: Mapping[str, object]) -> dict[str, object]:
         warnings.append(note)
         body["warnings"] = warnings
         body["warning"] = " ".join(str(item) for item in warnings)
+    _annotate_sample(payload, built, body)
     return body
 
 
@@ -614,10 +617,49 @@ def execute(payload: Mapping[str, object]) -> dict[str, object]:
         raise library.LibraryError(
             "An interrupted file change does not match the library. Restore the copy in Library/Backups."
         )
+    import sample_run
+
+    if payload.get("accept") is True:
+        return _accept_file_sample(payload)
+    request_key = sample_run.file_request_key(payload)
+    held = sample_run.open_for(request_key) if request_key else None
+    if held is not None:
+        body = sample_run.held_files(held)
+        body["unfinished"] = unfinished_writes.public_list()
+        return body
     built = _build(payload)
     if not built.ok:
         raise library.LibraryError(built.error or "That change was not saved.")
     _refuse_unverified_delete(built)
+    gate = _classify_file_gate(payload, built)
+    if gate.nowrite is not None:
+        return gate.nowrite
+    body, snapshot_id = _commit_file_plan(gate.plan)
+    return _attach_file_sample(body, snapshot_id, gate.spec)
+
+
+@dataclass
+class _FileGate:
+    """How one bulk file plan should run."""
+
+    plan: Plan
+    nowrite: dict[str, object] | None = None
+    spec: dict[str, object] | None = None
+
+
+def _commit_file_plan(built: Plan) -> tuple[dict[str, object], str | None]:
+    """Write one checked plan through the safe-write session.
+
+    Args:
+        built: Plan that already passed confirm, Serato, and the sample gate.
+
+    Returns:
+        The public result and the pre-write snapshot id.
+
+    Raises:
+        SeratoOpen: If Serato holds the library.
+        LibraryError: If the database write fails. Moved files are put back.
+    """
     import safe_write
 
     extra = _snapshot_paths(built)
@@ -712,7 +754,312 @@ def execute(payload: Mapping[str, object]) -> dict[str, object]:
         body["warnings"] = warnings
         body["warning"] = " ".join(warnings) or None
     body["unfinished"] = unfinished_writes.public_list()
+    return body, snapshot_id
+
+
+def _annotate_sample(payload: Mapping[str, object], built: Plan, body: dict[str, object]) -> None:
+    """Add left-alone and sample fields to a bulk preview when they apply.
+
+    Args:
+        payload: File action body. Unused. The plan already carries the action.
+        built: Checked plan. A refusal is left unchanged.
+        body: Preview dict ``plan`` is about to return.
+    """
+    del payload
+    import sample_run
+
+    if not built.ok or built.action not in sample_run.FILE_TOOLS:
+        return
+    if not sample_run.has_rules() and len(built.changes) <= sample_run.SAMPLE_SIZE:
+        return
+    left, eligible = _split_held(built)
+    if left:
+        body["left_alone"] = left
+    if len(eligible) > sample_run.SAMPLE_SIZE:
+        body["sample_required"] = True
+        body["eligible"] = len(eligible)
+
+
+def _classify_file_gate(payload: Mapping[str, object], built: Plan) -> _FileGate:
+    """Decide whether a confirmed file plan writes as-is, slices, or skips.
+
+    Args:
+        payload: Confirmed file body. Used for the sample request key.
+        built: Checked plan.
+
+    Returns:
+        The plan to write. ``nowrite`` is set when every change is left
+        alone. ``spec`` is set when a receipt must list left-alone items
+        or lock the rest of the run.
+    """
+    import sample_run
+
+    if built.action not in sample_run.FILE_TOOLS:
+        return _FileGate(built)
+    if not sample_run.has_rules() and len(built.changes) <= sample_run.SAMPLE_SIZE:
+        return _FileGate(built)
+    left, eligible = _split_held(built)
+    if not eligible:
+        empty = Plan(action=built.action, ok=True, summary=sample_run.NOTHING)
+        body = _public(empty)
+        body["preview"] = False
+        body["ok"] = True
+        body["wrote"] = False
+        body["left_alone"] = left
+        body["sample"] = False
+        body["full_locked"] = False
+        body["unfinished"] = unfinished_writes.public_list()
+        return _FileGate(built, nowrite=body)
+    remember = len(eligible) > sample_run.SAMPLE_SIZE
+    if not remember and not left:
+        return _FileGate(built)
+    chosen = eligible[: sample_run.SAMPLE_SIZE] if remember else list(eligible)
+    rest = eligible[sample_run.SAMPLE_SIZE :] if remember else []
+    per_file = built.action == "move_folder" and bool(left or remember)
+    sliced = _slice_file_plan(built, chosen, per_file=per_file)
+    spec: dict[str, object] = {
+        "tool": built.action,
+        "request_key": sample_run.file_request_key(payload),
+        "changed": [_receipt_change(change) for change in chosen],
+        "left_alone": left,
+        "remaining": [_remaining_pair(change) for change in rest],
+        "remember": remember,
+    }
+    return _FileGate(sliced, spec=spec)
+
+
+def _split_held(built: Plan) -> tuple[list[dict[str, object]], list[FileChange]]:
+    """Split a plan into left-alone receipts and eligible changes.
+
+    Args:
+        built: Checked plan.
+
+    Returns:
+        Left-alone receipts, then the changes a write may touch.
+    """
+    import sample_run
+
+    flags = sample_run.held_flags([(str(change.source), change.asset_ids) for change in built.changes])
+    left: list[dict[str, object]] = []
+    eligible: list[FileChange] = []
+    for change, held in zip(built.changes, flags, strict=True):
+        if held:
+            left.append(
+                {
+                    "from": str(change.source),
+                    "to": str(change.dest),
+                    "assets": list(change.asset_ids),
+                    "reason": sample_run.LEFT,
+                }
+            )
+        else:
+            eligible.append(change)
+    return left, eligible
+
+
+def _slice_file_plan(plan: Plan, chosen: list[FileChange], *, per_file: bool) -> Plan:
+    """Copy a plan down to the changes this write will perform.
+
+    A folder move that must leave a file behind, or that is only a sample,
+    becomes one rename per file. The directory rename is dropped so a
+    left-alone file inside the folder stays put.
+
+    Args:
+        plan: Full checked plan.
+        chosen: Changes to keep, in plan order.
+        per_file: True when a folder move must not rename the directory.
+
+    Returns:
+        A new plan. Stems are rebuilt for the kept changes.
+
+    Raises:
+        _Refuse: If a stems file's new name is already taken. The caller
+            is inside execute, which turns that into a library error only
+            when ``_build`` raised it. A slice that cannot place stems
+            raises ``_Refuse`` here; execute does not catch it, so wrap it.
+    """
+    action = "move" if per_file and plan.action == "move_folder" else plan.action
+    sliced = Plan(
+        action=action,
+        ok=True,
+        changes=list(chosen),
+        moves=[{"src": str(change.source), "dst": str(change.dest), "kind": "rename"} for change in chosen],
+        warnings=list(plan.warnings),
+        browse=plan.browse,
+        skipped=list(plan.skipped),
+    )
+    sliced.summary = _summary(action, sliced.changes, sliced.warnings)
+    try:
+        _add_stems(sliced)
+    except _Refuse as exc:
+        raise library.LibraryError(exc.message) from exc
+    return sliced
+
+
+def _receipt_change(change: FileChange) -> dict[str, object]:
+    """Return the public receipt row for one written change.
+
+    Args:
+        change: File that this sample moved.
+
+    Returns:
+        From, to, and asset ids.
+    """
+    return {"from": str(change.source), "to": str(change.dest), "assets": list(change.asset_ids)}
+
+
+def _remaining_pair(change: FileChange) -> dict[str, object]:
+    """Return the stored pair a later accept replays.
+
+    Args:
+        change: File the sample did not write.
+
+    Returns:
+        From, to, and asset ids. Accept does not rebuild the original plan.
+    """
+    return {"from": str(change.source), "to": str(change.dest), "asset_ids": list(change.asset_ids)}
+
+
+def _attach_file_sample(
+    body: dict[str, object],
+    snapshot_id: str | None,
+    spec: dict[str, object] | None,
+) -> dict[str, object]:
+    """Store a sample receipt after the five-item write commits.
+
+    Args:
+        body: Public result of the write that just committed.
+        snapshot_id: Pre-write snapshot of that write.
+        spec: Gate spec. None when the plan was not gated.
+
+    Returns:
+        ``body``, with the receipt fields when a sample was stored.
+    """
+    if not spec:
+        return body
+    import sample_run
+
+    tool = str(spec["tool"])
+    body["action"] = tool
+    left = spec["left_alone"]
+    if isinstance(left, list) and left:
+        body["left_alone"] = left
+    request_key = spec.get("request_key")
+    remaining = spec["remaining"] if isinstance(spec.get("remaining"), list) else []
+    changed = spec["changed"] if isinstance(spec.get("changed"), list) else []
+    if spec.get("remember") is True and isinstance(snapshot_id, str) and isinstance(request_key, str) and request_key:
+        sample_id = sample_run.remember(
+            tool=tool,
+            request_key=request_key,
+            snapshot_id=snapshot_id,
+            finger=sample_run.fingerprint(),
+            changed=changed,
+            left_alone=list(left) if isinstance(left, list) else [],
+            remaining=remaining,
+        )
+        body["sample"] = True
+        body["full_locked"] = True
+        body["sample_id"] = sample_id
+        body["remaining_count"] = len(remaining)
     return body
+
+
+def _accept_file_sample(payload: Mapping[str, object]) -> dict[str, object]:
+    """Write the rest of a sample from the stored pairs.
+
+    Args:
+        payload: Confirmed body with ``sample_id`` and ``accept`` true.
+            The original path list is not rebuilt.
+
+    Returns:
+        The full-run result. ``full_locked`` is false.
+
+    Raises:
+        LibraryError: If the receipt is missing, the library changed, or a
+            stored path is no longer the file the sample left behind.
+    """
+    import sample_run
+
+    sample_id = str(payload.get("sample_id") or "")
+    if not sample_id:
+        raise library.LibraryError(sample_run.NEEDS_ACCEPT, 409)
+    row = sample_run.get(sample_id)
+    tool = str(row.get("tool") or "") if row is not None else ""
+    if row is None or tool not in sample_run.FILE_TOOLS or row.get("status") != "sample":
+        raise library.LibraryError(sample_run.MISSING, 404)
+    if not sample_run.same_fingerprint(sample_run.fingerprint(), row.get("fingerprint")):
+        raise library.LibraryError(sample_run.STALE, 409)
+    remaining = row.get("remaining") if isinstance(row.get("remaining"), list) else []
+    if not remaining:
+        sample_run.complete(sample_id, None, row.get("fingerprint"))
+        fresh = sample_run.get(sample_id) or row
+        body = sample_run.held_files(fresh)
+        body["unfinished"] = unfinished_writes.public_list()
+        return body
+    plan = _plan_from_pairs(tool, remaining)
+    body, snapshot_id = _commit_file_plan(plan)
+    sample_run.complete(
+        sample_id,
+        snapshot_id if isinstance(snapshot_id, str) else None,
+        sample_run.fingerprint(),
+    )
+    body["action"] = tool
+    body["sample"] = False
+    body["full_locked"] = False
+    body["sample_id"] = sample_id
+    left = row.get("left_alone")
+    body["left_alone"] = list(left) if isinstance(left, list) else []
+    body["remaining_count"] = 0
+    return body
+
+
+def _plan_from_pairs(tool: str, pairs: list[object]) -> Plan:
+    """Build a per-file plan from the pairs a sample stored.
+
+    Args:
+        tool: ``rename_from_tags``, ``move``, or ``move_folder``.
+        pairs: Stored ``from``, ``to``, and ``asset_ids`` dicts.
+
+    Returns:
+        A plan whose moves match those pairs. A folder tool is written as
+        one rename per file.
+
+    Raises:
+        LibraryError: If a source is gone or a destination is taken.
+    """
+    import sample_run
+
+    action = "move" if tool == "move_folder" else tool
+    changes: list[FileChange] = []
+    moves: list[dict[str, str]] = []
+    try:
+        for pair in pairs:
+            if not isinstance(pair, dict):
+                raise library.LibraryError(sample_run.STALE, 409)
+            src = _real_file(Path(str(pair.get("from") or "")))
+            dest = Path(str(pair.get("to") or ""))
+            _guard_target(dest)
+            if dest.exists() and not _same_file(src, dest):
+                raise library.LibraryError(sample_run.STALE, 409)
+            raw_ids = pair.get("asset_ids")
+            if not isinstance(raw_ids, list):
+                raw_ids = pair.get("assets") if isinstance(pair.get("assets"), list) else []
+            asset_ids = tuple(
+                int(item) for item in raw_ids if isinstance(item, int) and not isinstance(item, bool)
+            )
+            changes.append(FileChange(source=src, dest=dest, asset_ids=asset_ids))
+            moves.append({"src": str(src), "dst": str(dest), "kind": "rename"})
+    except library.LibraryError:
+        raise
+    except _Refuse as exc:
+        raise library.LibraryError(sample_run.STALE, 409) from exc
+    plan = Plan(action=action, ok=True, changes=changes, moves=moves)
+    plan.summary = _summary(action, changes, [])
+    try:
+        _add_stems(plan)
+    except _Refuse as exc:
+        raise library.LibraryError(sample_run.STALE, 409) from exc
+    return plan
 
 
 def list_unfinished() -> list[dict[str, object]]:

@@ -18,6 +18,7 @@ import { bridge } from "../bridge";
 import { serverMessage, t } from "../i18n";
 import { isQueuedWrite } from "../crates/queue-notice";
 import { emitFiles } from "./files-store";
+import { restoreSampleRun, sampleHold, sampleSentence } from "../sample-run";
 import { notifyUnfinished } from "./unfinished";
 import { FILE_ROW, ROOT_ROW, state } from "../state";
 
@@ -43,6 +44,8 @@ export function bindFilesMount(fn: () => void): void {
 }
 
 let filesPreview: FilesPayload | null = null;
+let sampleOverwrite = false;
+let filesBusy = false;
 let filesAction = "";
 let filesDialogOpen = false;
 let filesTagScope: "paths" | "crate" = "paths";
@@ -568,6 +571,7 @@ export function openFilesDialog(
   filesDialogOpen = true;
   filesTagScope = scope;
   filesPreview = null;
+  sampleOverwrite = false;
   filesTrigger = trigger instanceof HTMLElement ? trigger : null;
   dialogStatus = "";
   const selected = selectedFiles();
@@ -636,6 +640,7 @@ export function closeFilesDialog(): void {
   filesTrigger = null;
   filesTagScope = "paths";
   filesDialogOpen = false;
+  sampleOverwrite = false;
   if (trigger instanceof HTMLElement) trigger.focus();
   emitFiles();
 }
@@ -646,7 +651,8 @@ export function closeFilesDialog(): void {
  * @returns {Promise<void>}
  */
 export async function confirmFiles(): Promise<void> {
-  if (!filesPreview?.ok || !state.writable) return;
+  if (!filesPreview?.ok || !state.writable || filesBusy) return;
+  filesBusy = true;
   dialogStatus = t("files.saving");
   emitFiles();
   const crateScope = filesAction === "rename_from_tags" && filesTagScope === "crate";
@@ -657,29 +663,144 @@ export async function confirmFiles(): Promise<void> {
       bridge.setNotice(t("gigLock.queued"));
       return;
     }
-    if (payload.serato) bridge.applyStatus(payload.serato);
-    closeFilesDialog();
-    state.filesPick = null;
-    state.filesPickPaths = [];
-    state.filesPickSource = "";
-    let message = payload.summary || t("files.updated");
-    if (payload.warning) message = `${message} ${payload.warning}`;
-    if (crateScope && state.mode !== "files") {
-      bridge.setNotice(message);
-      await bridge.reloadLibrary();
-      notifyUnfinished();
+    await finishFileWrite(payload, crateScope);
+  } catch (error) {
+    noteFileFailure(error);
+  } finally {
+    filesBusy = false;
+  }
+}
+
+/**
+ * Write the rest of a sample after the receipt is accepted.
+ *
+ * Posts the same file action with `accept` and the receipt id.
+ * A sample 409 stays in the dialog.
+ *
+ * @returns {Promise<void>}
+ */
+export async function acceptSample(): Promise<void> {
+  const sampleId = filesPreview?.sample_id;
+  if (!sampleId || !state.writable || filesBusy) return;
+  filesBusy = true;
+  dialogStatus = t("files.saving");
+  emitFiles();
+  const crateScope = filesAction === "rename_from_tags" && filesTagScope === "crate";
+  try {
+    const payload = await postJSON("/api/files", {
+      ...filesBody(true),
+      accept: true,
+      sample_id: sampleId,
+    });
+    if (isQueuedWrite(payload)) {
+      closeFilesDialog();
+      bridge.setNotice(t("gigLock.queued"));
       return;
     }
-    state.filesMessage = message;
-    await loadFolder(payload.browse || state.filesPath || "", { keepMessage: true });
+    await finishFileWrite(payload, crateScope);
+  } catch (error) {
+    noteFileFailure(error);
+  } finally {
+    filesBusy = false;
+  }
+}
+
+/**
+ * Put the sample snapshot back.
+ *
+ * The first overwrite refusal stays in the dialog. The next click sends
+ * overwrite. Cancel is the dialog close and leaves the sample in place.
+ *
+ * @returns {Promise<void>}
+ */
+export async function restoreFilesSample(): Promise<void> {
+  const sampleId = filesPreview?.sample_id;
+  if (!sampleId || filesBusy) return;
+  filesBusy = true;
+  dialogStatus = t("files.saving");
+  emitFiles();
+  const crateScope = filesAction === "rename_from_tags" && filesTagScope === "crate";
+  try {
+    await restoreSampleRun(sampleId, sampleOverwrite);
+    sampleOverwrite = false;
+    bridge.setNotice(t("files.sampleRestored"));
+    closeFilesDialog();
     await bridge.reloadLibrary();
     notifyUnfinished();
-    renderFiles();
+    if (!(crateScope && state.mode !== "files")) {
+      await loadFolder(state.filesPath || "", { keepMessage: true });
+      renderFiles();
+    }
   } catch (error) {
-    if (failureOf(error).status === 409) bridge.lockDown(error);
-    dialogStatus = failureOf(error).message;
-    emitFiles();
+    const failure = failureOf(error);
+    if (failure.status === 409 && failure.payload?.code === "restore_needs_overwrite") {
+      sampleOverwrite = true;
+    }
+    noteFileFailure(error);
+  } finally {
+    filesBusy = false;
   }
+}
+
+/**
+ * Keep a sample receipt open. Close after a full write.
+ *
+ * A sample does not toast a generic updated line. The receipt is put
+ * back after the library reload so the dialog still shows it.
+ *
+ * @param payload Result of POST /api/files.
+ * @param crateScope True when Rename from tags was opened from a crate.
+ * @returns {Promise<void>}
+ */
+async function finishFileWrite(payload: FilesPayload, crateScope: boolean): Promise<void> {
+  if (payload.serato) bridge.applyStatus(payload.serato);
+  if (payload.sample === true) {
+    filesPreview = payload;
+    dialogStatus = "";
+    sampleOverwrite = false;
+    filesDialogOpen = true;
+    emitFiles();
+    if (!(crateScope && state.mode !== "files")) {
+      await loadFolder(payload.browse || state.filesPath || "", { keepMessage: true });
+    }
+    await bridge.reloadLibrary();
+    notifyUnfinished();
+    filesPreview = payload;
+    filesDialogOpen = true;
+    emitFiles();
+    if (!(crateScope && state.mode !== "files")) renderFiles();
+    return;
+  }
+  closeFilesDialog();
+  state.filesPick = null;
+  state.filesPickPaths = [];
+  state.filesPickSource = "";
+  let message = sampleSentence(payload.summary) || t("files.updated");
+  if (payload.warning) message = `${message} ${payload.warning}`;
+  if (crateScope && state.mode !== "files") {
+    bridge.setNotice(message);
+    await bridge.reloadLibrary();
+    notifyUnfinished();
+    return;
+  }
+  state.filesMessage = message;
+  await loadFolder(payload.browse || state.filesPath || "", { keepMessage: true });
+  await bridge.reloadLibrary();
+  notifyUnfinished();
+  renderFiles();
+}
+
+/**
+ * Show a file-write error. Sample refusals stay in the dialog.
+ *
+ * @param error Failed POST.
+ * @returns {void}
+ */
+function noteFileFailure(error: unknown): void {
+  const failure = failureOf(error);
+  if (failure.status === 409 && !sampleHold(failure.payload?.code)) bridge.lockDown(error);
+  dialogStatus = failure.message;
+  emitFiles();
 }
 
 function filesBody(confirm: boolean): FilesBody {
