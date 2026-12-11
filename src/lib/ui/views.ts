@@ -51,6 +51,7 @@ import { loadEnergy, showEnergyFailure } from "../health/energy";
 import { loadReanalyze, showReanalyzeFailure } from "../health/reanalyze";
 import { loadAudioChanged, showAudioChangedFailure } from "../health/audio-changed";
 import { loadGainChanged, showGainChangedFailure } from "../health/gain-changed";
+import { loadKeyChanges, showKeyChangesFailure } from "../health/key-changes";
 import { loadBrokenSmart, showBrokenSmartFailure } from "../health/broken-smart";
 import { loadLiveUpdate, showLiveUpdateFailure } from "../health/live-update";
 import { loadStreamingSwap, showStreamingSwapFailure } from "../health/streaming-swap";
@@ -589,6 +590,7 @@ export function renderShell() {
   const reanalyzeMode = state.mode === "reanalyze";
   const audioMode = state.mode === "audio";
   const gainMode = state.mode === "gain";
+  const keychangeMode = state.mode === "keychange";
   const brokenMode = state.mode === "broken";
   const liveMode = state.mode === "live";
   const streamsMode = state.mode === "streams";
@@ -614,7 +616,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || brokenMode || liveMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -644,6 +646,7 @@ export function renderShell() {
   el("reanalyze-panel").hidden = !reanalyzeMode;
   el("audio-panel").hidden = !audioMode;
   el("gain-panel").hidden = !gainMode;
+  el("keychange-panel").hidden = !keychangeMode;
   el("broken-panel").hidden = !brokenMode;
   el("live-panel").hidden = !liveMode;
   el("streams-panel").hidden = !streamsMode;
@@ -742,6 +745,10 @@ export function renderShell() {
     el("mode-note").textContent = t("mode.gain");
     document.querySelector(".rules")?.remove();
   }
+  if (keychangeMode) {
+    el("mode-note").textContent = t("mode.keychange");
+    document.querySelector(".rules")?.remove();
+  }
   if (brokenMode) {
     el("mode-note").textContent = t("mode.broken");
     document.querySelector(".rules")?.remove();
@@ -797,7 +804,7 @@ export function renderShell() {
     el("crate-foot").textContent = state.activeCrate === "all" ? t("crates.allTracks") : (crate?.name ?? t("crates.selectedCrate"));
     return;
   }
-  if (tagsMode || lostMode || audioMode || gainMode || brokenMode || liveMode || streamsMode || statsMode || compareMode) {
+  if (tagsMode || lostMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || streamsMode || statsMode || compareMode) {
     el("crate-foot").textContent = t("gig.wholeSpace");
     return;
   }
@@ -2824,6 +2831,7 @@ export function setMode(mode: string) {
   if (mode === "reanalyze") loadReanalyze().catch(showReanalyzeFailure);
   if (mode === "audio") loadAudioChanged().catch(showAudioChangedFailure);
   if (mode === "gain") loadGainChanged().catch(showGainChangedFailure);
+  if (mode === "keychange") loadKeyChanges().catch(showKeyChangesFailure);
   if (mode === "broken") loadBrokenSmart().catch(showBrokenSmartFailure);
   if (mode === "live") loadLiveUpdate().catch(showLiveUpdateFailure);
   if (mode === "streams") loadStreamingSwap().catch(showStreamingSwapFailure);
@@ -3037,6 +3045,7 @@ export function wireLibrary(): void {
     if (state.mode === "reanalyze") jobs.push(loadReanalyze().catch(showReanalyzeFailure));
     if (state.mode === "audio") jobs.push(loadAudioChanged().catch(showAudioChangedFailure));
     if (state.mode === "gain") jobs.push(loadGainChanged().catch(showGainChangedFailure));
+    if (state.mode === "keychange") jobs.push(loadKeyChanges().catch(showKeyChangesFailure));
     if (state.mode === "broken") jobs.push(loadBrokenSmart().catch(showBrokenSmartFailure));
     if (state.mode === "live") jobs.push(loadLiveUpdate().catch(showLiveUpdateFailure));
     if (state.mode === "streams") jobs.push(loadStreamingSwap().catch(showStreamingSwapFailure));
@@ -3092,6 +3101,7 @@ export function wireLibrary(): void {
       if (state.mode === "reanalyze") return loadReanalyze().catch(showReanalyzeFailure);
       if (state.mode === "audio") return loadAudioChanged().catch(showAudioChangedFailure);
       if (state.mode === "gain") return loadGainChanged().catch(showGainChangedFailure);
+      if (state.mode === "keychange") return loadKeyChanges().catch(showKeyChangesFailure);
       if (state.mode === "broken") return loadBrokenSmart().catch(showBrokenSmartFailure);
       if (state.mode === "live") return loadLiveUpdate().catch(showLiveUpdateFailure);
       if (state.mode === "streams") return loadStreamingSwap().catch(showStreamingSwapFailure);

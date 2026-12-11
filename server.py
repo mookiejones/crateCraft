@@ -55,6 +55,7 @@ import jobs
 import legacy_library
 import audio_changed
 import stored_gain
+import key_changes
 import broken_smart
 import live_update
 import streaming_swap
@@ -2440,6 +2441,14 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 self.send_json(stored_gain.scan(Path(library.MASTER), space))
                 return
+            if parsed.path == "/api/key-changes":
+                space = require_space(query_text(query, "space"))
+                self.send_json(key_changes.scan(
+                    Path(library.MASTER),
+                    space,
+                    disagree_only=_flag(query, "disagree_only"),
+                ))
+                return
             if parsed.path == "/api/streaming-swap":
                 space = require_space(query_text(query, "space"))
                 roots = streaming_swap._parse_roots(query.get("root"))
@@ -2790,6 +2799,7 @@ class Handler(BaseHTTPRequestHandler):
                     energizing = parsed.path == "/api/energy"
                     swapping = parsed.path == "/api/audio-changed"
                     gaining = parsed.path == "/api/gain-changed"
+                    keying = parsed.path == "/api/key-changes"
                     streaming = parsed.path == "/api/streaming-swap"
                     covering = parsed.path == "/api/album-art"
                     bitrate_crate = parsed.path == "/api/bitrate-check"
@@ -2920,6 +2930,16 @@ class Handler(BaseHTTPRequestHandler):
                                 payload.get("action") == "preview"
                                 or (
                                     payload.get("action") in ("create", "reset", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
+                        or (
+                            keying
+                            and (
+                                payload.get("action") == "preview"
+                                or (
+                                    payload.get("action") in ("restore", "undo")
                                     and payload.get("confirm") is not True
                                 )
                             )
@@ -3159,6 +3179,10 @@ class Handler(BaseHTTPRequestHandler):
                             and result.get("written")
                         ):
                             telemetry.capture(telemetry.EVENT_CRATE_CREATED)
+                    elif keying:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = key_changes.action(request)
                     elif streaming:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))

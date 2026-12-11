@@ -62,7 +62,7 @@ describe("nav collapse", () => {
 
     paintNav("missing");
     expect(document.querySelector<HTMLButtonElement>("[data-nav='health']")?.getAttribute("aria-selected")).toBe("true");
-    expect(visibleChildren()).toEqual(["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "broken", "live", "streams"]);
+    expect(visibleChildren()).toEqual(["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "keychange", "broken", "live", "streams"]);
     expect(document.querySelector("[data-view='missing']")?.getAttribute("aria-selected")).toBe("true");
     expect(document.querySelector<HTMLButtonElement>("[data-view='crates']")?.hidden).toBe(true);
   });

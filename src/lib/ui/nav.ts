@@ -31,6 +31,7 @@ export type ViewMode =
   | "reanalyze"
   | "audio"
   | "gain"
+  | "keychange"
   | "broken"
   | "live"
   | "streams"
@@ -56,7 +57,7 @@ export interface NavGroup {
 export const NAV_GROUPS: readonly NavGroup[] = [
   { id: "library", labelKey: "view.group.library", modes: ["crates", "history", "stats", "compare"] },
   { id: "files", labelKey: "view.files", modes: ["files"] },
-  { id: "health", labelKey: "view.group.health", modes: ["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "broken", "live", "streams"] },
+  { id: "health", labelKey: "view.group.health", modes: ["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "keychange", "broken", "live", "streams"] },
   { id: "backups", labelKey: "view.snapshots", modes: ["snapshots"] },
   { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "djay", "prep", "stale", "checklist"] },
 ];

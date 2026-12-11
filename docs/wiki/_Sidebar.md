@@ -25,6 +25,7 @@
 [Spreadsheet tags](Spreadsheet-Tags)
 [Audio changed](Audio-Changed)
 [Gain changed](Gain-Changed)
+[Key changes](Key-Changes)
 [Broken smart crates](Broken-Smart-Crates)
 [Live Update](Live-Update)
 [Streaming repair](Streaming-Repair)

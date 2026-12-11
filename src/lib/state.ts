@@ -149,6 +149,7 @@ export interface PageState {
   reanalyzeToken: number;
   audioToken: number;
   gainToken: number;
+  keychangeToken: number;
   brokenToken: number;
   liveToken: number;
   streamsToken: number;
@@ -244,6 +245,7 @@ export const state: PageState = {
   reanalyzeToken: 0,
   audioToken: 0,
   gainToken: 0,
+  keychangeToken: 0,
   brokenToken: 0,
   liveToken: 0,
   streamsToken: 0,

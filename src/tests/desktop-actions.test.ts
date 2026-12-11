@@ -93,6 +93,8 @@ describe("desktop menu actions", () => {
     expect(state.mode).toBe("audio");
     runDesktopAction("view-gain");
     expect(state.mode).toBe("gain");
+    runDesktopAction("view-keychange");
+    expect(state.mode).toBe("keychange");
     runDesktopAction("view-broken");
     expect(state.mode).toBe("broken");
     runDesktopAction("view-streams");

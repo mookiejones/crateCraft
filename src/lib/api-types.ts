@@ -2108,6 +2108,31 @@ export interface GainChangedReport {
   code?: string;
 }
 
+export interface KeyChangesTrack {
+  id: number;
+  title: string;
+  artist: string;
+  path: string;
+  old: string;
+  new: string;
+  file_key: string | null;
+  disagree: boolean;
+}
+
+export interface KeyChangesReport {
+  checked: number;
+  changed: number;
+  tracks: KeyChangesTrack[];
+  note: string;
+  written: boolean;
+  disagree_only: boolean;
+  restored?: number;
+  snapshot_id?: string;
+  undone?: boolean;
+  error?: string;
+  code?: string;
+}
+
 /** One smart crate whose rules row is missing (#489). */
 export interface BrokenSmartCrate {
   id: number;

@@ -40,6 +40,7 @@ import music_mirror
 import smart_presets
 import snapshots
 import stored_gain
+import key_changes
 import tag_cleanup
 import tonight_crates
 import local_mirrors
@@ -89,6 +90,7 @@ QUEUEABLE = frozenset(
         "/api/reanalyze",
         "/api/audio-changed",
         "/api/gain-changed",
+        "/api/key-changes",
         "/api/streaming-swap",
         "/api/crate-compare",
         "/api/album-art",
@@ -562,6 +564,8 @@ def _replay(path: str, payload: Mapping[str, object]) -> dict[str, object]:
         return audio_changed.action(request)
     if path == "/api/gain-changed":
         return stored_gain.action(request)
+    if path == "/api/key-changes":
+        return key_changes.action(request)
     if path == "/api/streaming-swap":
         import streaming_swap
 

@@ -21,6 +21,7 @@ writes as before, then records.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -333,8 +334,38 @@ def all_track_fields() -> dict[str, dict[str, str]]:
     return out
 
 
+def field_hash(value: str) -> str:
+    """Hash one written field value.
+
+    Args:
+        value: The text crateCraft stored.
+
+    Returns:
+        Lowercase SHA-256 hex of the UTF-8 bytes.
+    """
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def all_track_hashes() -> dict[str, dict[str, str]]:
+    """Return the hash of every field value crateCraft last wrote.
+
+    Returns:
+        Track key to field name to :func:`field_hash`. The ``tracks``
+        section stays strings only. Hashes live in ``hashes``.
+    """
+    out: dict[str, dict[str, str]] = {}
+    for key, raw in _section("hashes").items():
+        if isinstance(raw, dict):
+            out[key] = {
+                str(name): str(value)
+                for name, value in raw.items()
+                if isinstance(value, str)
+            }
+    return out
+
+
 def remember_fields(written: Mapping[str, Mapping[str, str]]) -> None:
-    """Record track fields crateCraft just wrote.
+    """Record track fields crateCraft just wrote, and a hash of each value.
 
     Args:
         written: Track key (:func:`track_key`) to the field values written.
@@ -343,11 +374,60 @@ def remember_fields(written: Mapping[str, Mapping[str, str]]) -> None:
         return
     tracks = all_track_fields()
     change: dict[str, object] = {}
+    hashes = all_track_hashes()
+    hash_change: dict[str, object] = {}
     for key, fields in written.items():
         merged = dict(tracks.get(key, {}))
-        merged.update({name: value for name, value in fields.items()})
+        merged.update({name: value for name, value in fields.items() if isinstance(value, str)})
         change[key] = merged
+        hashed = dict(hashes.get(key, {}))
+        for name, value in fields.items():
+            if isinstance(value, str):
+                hashed[name] = field_hash(value)
+        hash_change[key] = hashed
     _update("tracks", change)
+    _update("hashes", hash_change)
+
+
+def remember_key_restore(snapshot_id: str, rows: Sequence[Mapping[str, object]]) -> None:
+    """Remember which keys one restore wrote, so a later undo can refuse.
+
+    Args:
+        snapshot_id: Pre-write snapshot from that restore.
+        rows: ``id`` and ``key`` for each row that was written.
+    """
+    if not snapshot_id:
+        return
+    kept: list[dict[str, object]] = []
+    for row in rows:
+        asset_id = row.get("id")
+        key = row.get("key")
+        if isinstance(asset_id, int) and isinstance(key, str):
+            kept.append({"id": asset_id, "key": key})
+    _update("key_restores", {snapshot_id: kept})
+
+
+def key_restore_rows(snapshot_id: str) -> list[dict[str, object]]:
+    """Return the keys one restore wrote.
+
+    Args:
+        snapshot_id: Id passed to :func:`remember_key_restore`.
+
+    Returns:
+        ``id`` and ``key`` rows. Empty when this snapshot was not a key restore.
+    """
+    raw = _section("key_restores").get(snapshot_id)
+    if not isinstance(raw, list):
+        return []
+    out: list[dict[str, object]] = []
+    for row in raw:
+        if not isinstance(row, dict):
+            continue
+        asset_id = row.get("id")
+        key = row.get("key")
+        if isinstance(asset_id, int) and isinstance(key, str):
+            out.append({"id": asset_id, "key": key})
+    return out
 
 
 # --- rekordbox export -----------------------------------------------------

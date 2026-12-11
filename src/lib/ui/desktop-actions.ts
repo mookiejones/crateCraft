@@ -53,6 +53,7 @@ const VIEWS: Record<string, string> = {
   "view-reanalyze": "reanalyze",
   "view-audio": "audio",
   "view-gain": "gain",
+  "view-keychange": "keychange",
   "view-broken": "broken",
   "view-live": "live",
   "view-streams": "streams",

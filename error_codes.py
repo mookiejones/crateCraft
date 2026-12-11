@@ -112,6 +112,10 @@ ERROR_CODES: dict[str, str] = {
     auto_cues.TOO_MANY: "auto_cues_too_many",
     auto_cues.SAVE_FAILED: "auto_cues_not_saved",
     "Confirm before stored gain is reset to 0 dB.": "gain_needs_confirm",
+    "Confirm before the key you wrote is put back.": "key_changes_needs_confirm",
+    "The key did not read back, so the library was put back.": "key_changes_did_not_stick",
+    "Serato changed this file after crateCraft wrote it, so that undo was refused.": "key_changes_outside",
+    "That list is out of date. Check again before restoring a key.": "key_changes_list_stale",
     "That repair does not match the current list.": "streams_mismatch",
     "The gain did not read back as 0 dB, so the files were put back.": "gain_did_not_stick",
     "The write did not match what was asked, so the library was put back. "

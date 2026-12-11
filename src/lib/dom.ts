@@ -334,6 +334,16 @@ export interface ElementIds {
   "gain-status": HTMLParagraphElement;
   "gain-report": HTMLDivElement;
   "gain-heading": HTMLHeadingElement;
+  "keychange-panel": HTMLElement;
+  "keychange-scope": HTMLParagraphElement;
+  "keychange-hint": HTMLParagraphElement;
+  "keychange-refresh": HTMLButtonElement;
+  "keychange-disagree": HTMLInputElement;
+  "keychange-restore": HTMLButtonElement;
+  "keychange-undo": HTMLButtonElement;
+  "keychange-status": HTMLParagraphElement;
+  "keychange-report": HTMLDivElement;
+  "keychange-heading": HTMLHeadingElement;
   "broken-panel": HTMLElement;
   "broken-scope": HTMLParagraphElement;
   "broken-hint": HTMLParagraphElement;
