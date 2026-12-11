@@ -109,7 +109,7 @@ The list shows the old path, an arrow, and the new path or **Trash**. Library tr
 
 **Rename from tags**, **Move to folder**, and **Move this folder** write five files first when more than five would change. Read the receipt. **Accept full run** writes the rest. Five files or fewer still use **Confirm** once. **Rename** one file, **Upgrade file (keep cues)**, and **Delete** still confirm once.
 
-**Leave folder alone** on the folder toolbar keeps that folder out of those bulk changes, including the sample. The receipt lists it as **Left alone**. **Leave crate alone** under **More** does the same for a crate.
+**Leave folder alone** on the folder toolbar keeps that folder out of those bulk changes, including the sample. The receipt lists it as **Left alone**. A folder with no tracks is listed the same way and stays put. **Leave crate alone** under **More** does the same for a crate.
 
 If Serato is open, the dialog shows the same status line as the rail and does not save.
 

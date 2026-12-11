@@ -7077,6 +7077,13 @@ def _run_merge(
     ]
     stem_edits = stems.plan_crate_edits((), removed_paths)
     extra.extend(edit.path for edit in stem_edits)
+    if delete_files:
+        # Trash runs after this snapshot. Capture the audio now so restore can put it back.
+        for item in cast(list[dict[str, object]], early.get("files") or []):
+            raw = item.get("path")
+            if item.get("on_disk") and not item.get("blocks_trash") and isinstance(raw, Path):
+                extra.append(raw)
+                extra.extend(stems.sidecars(raw))
     plan, warnings = safe_write.run("merge_duplicates", "track", apply, extra_files=extra)
     trashed: list[str] = []
     trash_warning = None

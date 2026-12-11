@@ -772,9 +772,14 @@ def _annotate_sample(payload: Mapping[str, object], built: Plan, body: dict[str,
         return
     if not sample_run.has_rules() and len(built.changes) <= sample_run.SAMPLE_SIZE:
         return
+    held_dirs = _held_directories(built)
+    if _source_folder_held(built, held_dirs):
+        body["left_alone"] = held_dirs
+        return
     left, eligible = _split_held(built)
-    if left:
-        body["left_alone"] = left
+    shown = left + held_dirs
+    if shown:
+        body["left_alone"] = shown
     if len(eligible) > sample_run.SAMPLE_SIZE:
         body["sample_required"] = True
         body["eligible"] = len(eligible)
@@ -799,33 +804,136 @@ def _classify_file_gate(payload: Mapping[str, object], built: Plan) -> _FileGate
     if not sample_run.has_rules() and len(built.changes) <= sample_run.SAMPLE_SIZE:
         return _FileGate(built)
     left, eligible = _split_held(built)
+    held_dirs = _held_directories(built)
+    if _source_folder_held(built, held_dirs):
+        return _nowrite_file_gate(built, held_dirs)
     if not eligible:
-        empty = Plan(action=built.action, ok=True, summary=sample_run.NOTHING)
-        body = _public(empty)
-        body["preview"] = False
-        body["ok"] = True
-        body["wrote"] = False
-        body["left_alone"] = left
-        body["sample"] = False
-        body["full_locked"] = False
-        body["unfinished"] = unfinished_writes.public_list()
-        return _FileGate(built, nowrite=body)
+        if built.action == "move_folder" and built.directories and not held_dirs:
+            return _FileGate(built)
+        return _nowrite_file_gate(built, left + held_dirs)
     remember = len(eligible) > sample_run.SAMPLE_SIZE
-    if not remember and not left:
+    if not remember and not left and not held_dirs:
         return _FileGate(built)
     chosen = eligible[: sample_run.SAMPLE_SIZE] if remember else list(eligible)
     rest = eligible[sample_run.SAMPLE_SIZE :] if remember else []
-    per_file = built.action == "move_folder" and bool(left or remember)
+    per_file = built.action == "move_folder" and bool(left or held_dirs or remember)
     sliced = _slice_file_plan(built, chosen, per_file=per_file)
     spec: dict[str, object] = {
         "tool": built.action,
         "request_key": sample_run.file_request_key(payload),
         "changed": [_receipt_change(change) for change in chosen],
-        "left_alone": left,
+        "left_alone": left + held_dirs,
         "remaining": [_remaining_pair(change) for change in rest],
         "remember": remember,
     }
     return _FileGate(sliced, spec=spec)
+
+
+def _nowrite_file_gate(built: Plan, left: list[dict[str, object]]) -> _FileGate:
+    """Return a confirmed result that lists held items and writes nothing.
+
+    Args:
+        built: Checked plan. The action name is kept.
+        left: Receipt rows. Each uses reason ``Left alone.``
+
+    Returns:
+        A gate whose ``nowrite`` body is the public skip.
+    """
+    import sample_run
+
+    empty = Plan(action=built.action, ok=True, summary=sample_run.NOTHING)
+    body = _public(empty)
+    body["preview"] = False
+    body["ok"] = True
+    body["wrote"] = False
+    body["left_alone"] = left
+    body["sample"] = False
+    body["full_locked"] = False
+    body["unfinished"] = unfinished_writes.public_list()
+    return _FileGate(built, nowrite=body)
+
+
+def _held_directories(built: Plan) -> list[dict[str, object]]:
+    """Return left-alone folder receipts for a folder move.
+
+    A folder with no library tracks still counts. When the source folder
+    itself is left alone, that folder is the only receipt. A saved folder
+    under the source is listed even when it holds no tracks.
+
+    Args:
+        built: Checked plan.
+
+    Returns:
+        Receipts with from, to, assets, and reason. Empty when this plan
+        is not a folder move, or no saved folder sits in that tree.
+    """
+    import sample_run
+
+    if built.action != "move_folder" or not built.directories:
+        return []
+    src, dest = built.directories[0]
+    try:
+        src_resolved = src.resolve()
+    except OSError:
+        return []
+    rules = sample_run.status().get("left_alone")
+    saved: list[str] = []
+    if isinstance(rules, dict):
+        raw = rules.get("folders")
+        if isinstance(raw, list):
+            saved = [item for item in raw if isinstance(item, str)]
+    if sample_run.path_left_alone(str(src_resolved), saved):
+        return [
+            {
+                "from": str(src),
+                "to": str(dest),
+                "assets": [],
+                "reason": sample_run.LEFT,
+            }
+        ]
+    found: list[dict[str, object]] = []
+    for folder in saved:
+        root = Path(folder)
+        if not root.is_absolute():
+            continue
+        try:
+            resolved = root.resolve()
+            relative = resolved.relative_to(src_resolved)
+        except (OSError, ValueError):
+            continue
+        if relative == Path("."):
+            continue
+        found.append(
+            {
+                "from": str(resolved),
+                "to": str(dest / relative),
+                "assets": [],
+                "reason": sample_run.LEFT,
+            }
+        )
+    return found
+
+
+def _source_folder_held(built: Plan, held_dirs: list[dict[str, object]]) -> bool:
+    """Return whether the folder being moved is itself left alone.
+
+    Args:
+        built: Checked plan. Only a folder move has a source directory.
+        held_dirs: Receipts from :func:`_held_directories`. The source
+            receipt is first when the source folder is held.
+
+    Returns:
+        True when the first receipt is that source folder.
+    """
+    if not held_dirs or not built.directories:
+        return False
+    raw = held_dirs[0].get("from")
+    if not isinstance(raw, str):
+        return False
+    try:
+        return Path(raw).resolve() == built.directories[0][0].resolve()
+    except OSError:
+        return False
 
 
 def _split_held(built: Plan) -> tuple[list[dict[str, object]], list[FileChange]]:

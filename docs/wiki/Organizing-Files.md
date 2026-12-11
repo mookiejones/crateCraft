@@ -30,7 +30,7 @@ Quit Serato DJ Pro first. Every change opens **Review this change** as a centere
 | **Upgrade file (keep cues)** | One library track points at a different file. The old file stays on disk. Cue points are copied only when the dialog says that is safe. |
 | **Delete** | The track leaves the library and its crates. **Move to Trash** puts the audio file in the Trash on a Mac, or the Recycle Bin on Windows. Two files count as the same recording when the title and artist match and the lengths are within 4 seconds. A duplicate-group delete is refused when fewer than **Verified copies before delete** remain (Settings). A file that rekordbox, Engine DJ, Traktor, VirtualDJ, or djay still uses is not moved. A unique file delete is not gated that way. |
 
-**Leave folder alone** keeps that folder out of a bulk rename or move, including the sample. The receipt lists it as **Left alone**. **Leave crate alone** under **More** does the same for a crate. **Rename** one file and **Delete** still confirm once.
+**Leave folder alone** keeps that folder out of a bulk rename or move, including the sample. The receipt lists it as **Left alone**. A folder with no tracks is listed the same way and stays put. **Leave crate alone** under **More** does the same for a crate. **Rename** one file and **Delete** still confirm once.
 
 **Cancel** writes nothing before a sample. After a sample, **Cancel** leaves those files. **Restore sample** puts them back. A shortcut cannot be selected. A missing library file can leave the library, and nothing goes to the Trash, because the file is not on disk.
 

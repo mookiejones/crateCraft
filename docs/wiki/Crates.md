@@ -29,7 +29,7 @@ The space menu shows **Library**, **Video**, **Apple Music**, and **Prepare**. E
 
 **Pin crate** under **More** keeps a crate in a **Pinned** strip above the crate list for one-click jumps on a gig night. **×** beside a pin, or **Unpin crate**, takes it off the strip. The crate stays. Pins are saved on this computer for this library and space, survive a restart, and do not write Serato, so they work while Serato is open. A pinned crate deleted in Serato drops off the strip.
 
-**New**, **Rename**, and **Delete** stay on the crate action row. A chip on that row names the live library and each complete snapshot. **Color**, **Preset**, **Tree**, **Sync folder**, **Local copy**, **Auto cues**, **Cull**, **Pin crate**, **Leave crate alone**, and the rest sit under **More**. **Leave crate alone** keeps that crate out of a bulk rename, a folder move, and a duplicate merge, including the five-item sample. The receipt lists it. **Split**, **Save view**, and **Export** sit under **More** above the track list.
+**New**, **Rename**, and **Delete** stay on the crate action row. A chip on that row names the live library and each complete snapshot. **Color**, **Preset**, **Tree**, **Sync folder**, **Local copy**, **Auto cues**, **Cull**, **Pin crate**, **Leave crate alone**, and the rest sit under **More**. **Leave crate alone** keeps that crate out of a bulk rename, a folder move, and a duplicate merge, including the five-item sample. The receipt lists it. Stored tracks in a smart crate stay too. **Split**, **Save view**, and **Export** sit under **More** above the track list.
 
 Quit Serato DJ Pro before **New**, **Rename**, **Color**, or **Delete**. When Serato is open, a notice under the top bar says edits stay off.
 

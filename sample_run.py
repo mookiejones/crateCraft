@@ -193,8 +193,10 @@ def row_held(
         folders: Left-alone folder paths.
 
     Returns:
-        True when the stored absolute path is inside a left-alone folder,
-        or the row sits in a left-alone crate. A relative path does not match.
+        True when the stored path is inside a left-alone folder, or the
+        row sits in a left-alone crate. A relative path is resolved the
+        same way the library finds the file. The space root does not count.
+        Stored members of a smart crate do.
     """
     path = _absolute_stored(row)
     if path and path_left_alone(path, folders):
@@ -205,7 +207,7 @@ def row_held(
     if isinstance(asset_id, bool) or not isinstance(asset_id, int):
         return False
     for crate in library._asset_crates(conn, asset_id):  # type: ignore[arg-type]
-        if int(crate["type"]) in (0, 2):
+        if int(crate["type"]) == 0:
             continue
         if int(crate["crate_id"]) in crates:
             return True
@@ -277,15 +279,20 @@ def open_for(request_key: str) -> dict[str, object] | None:
         request_key: Key from :func:`file_request_key` or :func:`merge_request_key`.
 
     Returns:
-        The newest matching row whose status is ``sample`` or ``full``,
-        including private fields. None when the key is empty or unused.
+        The newest matching row, including private fields. A path-list key
+        matches ``sample`` or ``full``. A crate-scoped rename matches only
+        ``sample``, so a later run of that crate is not blocked after accept.
+        None when the key is empty or unused.
     """
     if not request_key:
         return None
+    statuses = {"sample", "full"}
+    if request_key.startswith("rename_from_tags|crate:"):
+        statuses = {"sample"}
     with _LOCK:
         match = None
         for item in _run_items(_read_runs()):
-            if item.get("request_key") == request_key and item.get("status") in {"sample", "full"}:
+            if item.get("request_key") == request_key and item.get("status") in statuses:
                 match = item
         if match is None:
             return None
@@ -629,10 +636,11 @@ def _rules() -> dict[str, list[int] | list[str]]:
 
 
 def _crate_ids(asset_ids: Sequence[int]) -> dict[int, set[int]]:
-    """Return normal crate ids for each asset.
+    """Return crate ids for each asset.
 
     Args:
-        asset_ids: Asset ids. Smart crates and the space root are skipped.
+        asset_ids: Asset ids. The space root is skipped. A smart crate's
+        stored members count. Smart-rule evaluation is not invented.
 
     Returns:
         Asset id to crate ids. An empty input does not open the library.
@@ -645,7 +653,7 @@ def _crate_ids(asset_ids: Sequence[int]) -> dict[int, set[int]]:
         for asset_id in unique:
             crates = found.setdefault(asset_id, set())
             for crate in library._asset_crates(conn, asset_id):
-                if int(crate["type"]) in (0, 2):
+                if int(crate["type"]) == 0:
                     continue
                 crates.add(int(crate["crate_id"]))
     return found
@@ -658,13 +666,20 @@ def _absolute_stored(row: Mapping[str, object]) -> str:
         row: Asset row.
 
     Returns:
-        ``portable_id`` or ``file_path`` when that string is already absolute.
-        A relative id is not resolved.
+        ``portable_id`` or ``file_path`` when that string is already
+        absolute. A relative id is resolved the same way the library
+        finds the file (home, then filesystem root), not against the
+        current directory.
     """
     for key in ("portable_id", "file_path"):
         raw = row.get(key)
-        if isinstance(raw, str) and raw and Path(raw).is_absolute():
+        if not isinstance(raw, str) or not raw:
+            continue
+        if Path(raw).is_absolute():
             return raw
+        resolved = library._resolved(raw)
+        if resolved and Path(resolved).is_absolute():
+            return resolved
     return ""
 
 
