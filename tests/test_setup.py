@@ -448,6 +448,7 @@ class SetupApiTests(unittest.TestCase):
         app_config.set_track_list_width(520)
         app_config.set_language("es")
         app_config.set_shortcuts({"play-pause": [{"key": "q"}]})
+        app_config.set_acoustid_user_key("userKey123")
         status, choice = _request(self.base, "/api/settings", {"telemetry_consent": False})
         self.assertEqual(status, 200)
         assert isinstance(choice, dict)

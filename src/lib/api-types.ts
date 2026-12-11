@@ -851,6 +851,8 @@ export interface SettingsPayload {
   icon?: IconApplyResult;
   /** True queues crate and track edits until Gig Lock is off. */
   gig_lock?: boolean;
+  /** True when an AcoustID user key is saved. The key itself is not sent. */
+  acoustid_user_key_set?: boolean;
   /** Verified copies required before prune or duplicate-group delete. 1–9. */
   min_copies?: number;
   /** Volume names that do not count as verified copies. */
@@ -861,6 +863,21 @@ export interface SettingsPayload {
   protected_fields?: { bpm?: boolean; key?: boolean; cues?: boolean };
   /** Protected fields a save left unchanged. */
   restored?: string[];
+  error?: string;
+  code?: string;
+}
+
+/** JSON body of POST /api/acoustid. The user key is never included. */
+export interface AcoustidLookup {
+  preview?: boolean;
+  cancelled?: boolean;
+  user_key_set?: boolean;
+  client_key_set?: boolean;
+  cached?: boolean;
+  mbid?: string | null;
+  recorded_at?: string;
+  needs_confirm?: boolean;
+  wrote_tags?: boolean;
   error?: string;
   code?: string;
 }

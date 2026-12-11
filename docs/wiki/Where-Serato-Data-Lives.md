@@ -47,10 +47,10 @@ This app's own files use a different folder, **crateCraft**. Installs from befor
 
 | System | This app |
 | --- | --- |
-| Mac | `~/Library/Application Support/crateCraft/` (`settings.json`, `library.json`, `related.sqlite`) |
-| Windows | `%APPDATA%\crateCraft\` |
+| Mac | `~/Library/Application Support/crateCraft/` (`settings.json`, `library.json`, `related.sqlite`, `acoustid-cache.json`) |
+| Windows | `%APPDATA%\crateCraft\` (`settings.json`, `acoustid-cache.json`) |
 
-The crateCraft trash sits in `trash/` under that folder, beside `settings.json`. It is not inside the Serato folder.
+The crateCraft trash sits in `trash/` under that folder, beside `settings.json`. It is not inside the Serato folder. An optional AcoustID user key is stored in `settings.json`. Recording ids from a confirmed lookup are stored in `acoustid-cache.json` in that same folder. Neither file is a usage report.
 
 Hash-checked Backups are `Library/Backups/snapshots` next to `master.sqlite`. The first save in a session also writes `Library/Backups/serato-web-` plus the date and time. That folder holds `master.sqlite`, `root.sqlite`, and each connected drive's `_Serato_` folder under `drives`. An unplugged drive is listed and skipped.
 

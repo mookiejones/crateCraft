@@ -884,7 +884,9 @@ def public_settings() -> dict[str, object]:
         Rekordbox export bar, the saved page language (None follows the
         OS), ``colorway``, ``icon_follows_theme``, ``gig_lock``,
         ``shortcuts``, ``min_copies``, ``untrusted_volumes``,
-        ``protected_fields``, and ``icon_href``.
+        ``protected_fields``, ``icon_href``, and
+        ``acoustid_user_key_set`` (true when a user key is saved).
+        The AcoustID user key itself is not included.
         ``app_version`` is the ``version`` string from
         ``GET /api/version``. The install id and the telemetry keys are not
         included.
@@ -911,6 +913,7 @@ def public_settings() -> dict[str, object]:
         "untrusted_volumes": list(settings.untrusted_volumes),
         "shortcuts": copy.deepcopy(settings.shortcuts),
         "protected_fields": protected_fields.load(),
+        "acoustid_user_key_set": bool(settings.acoustid_user_key),
     }
 
 

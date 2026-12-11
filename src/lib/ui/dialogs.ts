@@ -62,6 +62,7 @@ import { knownSampleSentence, restoreSampleRun, sampleHold, sampleSentence } fro
 import {
   applyAppearance,
   applyCopies,
+  applyAcoustid,
   applyGigLock,
   applyProtected,
   applyLanguage,
@@ -82,6 +83,7 @@ import {
 export {
   applyAppearance,
   applyCopies,
+  applyAcoustid,
   applyGigLock,
   applyLanguage,
   applyPrivacy,
@@ -1158,6 +1160,7 @@ export async function loadPrivacy() {
   applyLayout(payload);
   applyAppearance(payload);
   applyGigLock(payload);
+  applyAcoustid(payload);
   applyProtected(payload);
   applyCopies(payload);
   applyShortcuts(payload);

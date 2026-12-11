@@ -738,6 +738,7 @@ class WindowSettingsTests(unittest.TestCase):
         app_config.set_track_list_width(520)
         app_config.set_language("es")
         app_config.set_shortcuts({"play-pause": [{"key": "q"}]})
+        app_config.set_acoustid_user_key("userKey123")
         payload = json.loads((self.config / "settings.json").read_text(encoding="utf-8"))
         self.assertEqual(set(payload), set(app_config.SETTINGS_KEYS))
 
@@ -1067,6 +1068,7 @@ class SettingsIntegrityTests(unittest.TestCase):
         app_config.set_track_list_width(480)
         app_config.set_language("es")
         app_config.set_shortcuts({"play-pause": [{"key": "q"}]})
+        app_config.set_acoustid_user_key("userKey123")
         app_config.update_rekordbox(memory_cues=False, key_notation="camelot")
         new_frame = app_config.WindowGeometry(30, 40, 1100, 700)
         original_save = app_config.save_settings

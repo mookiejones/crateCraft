@@ -48,6 +48,10 @@ The strip has **Download**, which opens that version's page on GitHub in your br
 10. Read **About**. The line is the version of this copy, such as **v1.4.2**. A development copy can also show a short commit. Under that line, a badge says **Your library never leaves your machine**. Hover it, or tab to it and focus it. The tip says update checks and crash reports are separate, opt-in, and do not upload the library. A cover lookup sends a title and artist only when you ask. Click **Copy version** to put that line on the clipboard. The next line says **Copied**. When the version cannot be read, About says **Version unavailable**. The sidebar does not repeat the version. The page does not show an error code.
 11. Click **Close**.
 
+## Your AcoustID key
+
+**Your AcoustID key** is a password field on that same page. **Save AcoustID key** stores it on this computer. An empty field removes the saved key. When none is saved, the line under the field says **Add your free AcoustID key.** That same sentence appears when a lookup needs the key. Nothing is sent until you confirm a lookup. No audio is uploaded. There is no paid plan. The key stays on this computer, and it is not shown again after you save it.
+
 | Line under the tick | Meaning |
 | --- | --- |
 | **This copy has no telemetry keys, so nothing is sent either way.** | The choice is saved, and this copy has nothing to send. A release build can have keys. A copy you run from source often does not. |
