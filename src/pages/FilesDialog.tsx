@@ -17,6 +17,7 @@ import TextField from "@mui/material/TextField";
 import { useFiles } from "../containers/FilesContext";
 import { stemsLines } from "../lib/files/stems-view";
 import { t } from "../lib/i18n";
+import { sampleSentence } from "../lib/sample-run";
 import { setTooltip } from "../lib/ui/tooltip";
 import { tips, type TipSpec } from "../lib/ui/tooltip-strings";
 
@@ -33,7 +34,9 @@ export function FilesDialog() {
   const files = useFiles();
   const action = files.dialogAction;
   const preview = files.dialogPreview;
-  const ready = Boolean(preview?.ok && files.writable && preview.needs_confirm);
+  const receipt = preview?.sample === true;
+  const sampleRequired = Boolean(preview?.sample_required) && !receipt;
+  const ready = Boolean(preview?.ok && files.writable && preview.needs_confirm) && !receipt;
   const reviewHidden = action === "delete"
     || action === "move"
     || action === "move_folder"
@@ -41,8 +44,17 @@ export function FilesDialog() {
   const status = !files.writable
     ? (document.getElementById("status")?.textContent ?? files.dialogStatus)
     : files.dialogStatus;
-  const confirmLabel = action === "delete" ? t("files.moveToTrash") : t("common.confirm");
-  const confirmTip = action === "delete" ? tips.filesMoveTrash : tips.filesConfirm;
+  const confirmLabel = action === "delete"
+    ? t("files.moveToTrash")
+    : sampleRequired
+      ? t("files.sampleRun")
+      : t("common.confirm");
+  const confirmTip = action === "delete"
+    ? tips.filesMoveTrash
+    : sampleRequired
+      ? tips.filesSampleRun
+      : tips.filesConfirm;
+  const summary = sampleSentence(preview?.summary);
 
   return (
     <Dialog
@@ -60,14 +72,14 @@ export function FilesDialog() {
       sx={{ "& .MuiDialog-paper": { maxWidth: "42rem" } }}
     >
       <DialogTitle id="files-dialog-title" component="h2">
-        {t("files.reviewTitle")}
+        {receipt ? t("files.sampleTitle") : t("files.reviewTitle")}
       </DialogTitle>
       <DialogContent>
         <DialogContentText id="files-summary" component="p">
-          {preview?.summary || ""}
+          {summary}
         </DialogContentText>
         <DialogContentText className="dialog-note" component="p">
-          {t("files.nothingUntilConfirm")}
+          {receipt ? t("files.sampleCancelNote") : t("files.nothingUntilConfirm")}
         </DialogContentText>
         <Box
           id="files-name-label"
@@ -115,6 +127,16 @@ export function FilesDialog() {
           {(preview?.skipped || []).map((skip, index) => (
             <li key={`skip-${index}`}>{skip}</li>
           ))}
+          {(preview?.left_alone || []).map((row, index) => {
+            const name = row.file || row.from || "";
+            const reason = sampleSentence(row.reason);
+            return (
+              <li key={`left-${index}`}>{name ? `${name}: ${reason}` : reason}</li>
+            );
+          })}
+          {(preview?.remaining_count ?? 0) > 0
+            ? <li key="remaining">{t("files.sampleRemaining", { count: Number(preview?.remaining_count) })}</li>
+            : null}
           {preview?.more
             ? <li key="more">{t("files.andMore", { count: Number(preview.more) })}</li>
             : null}
@@ -150,6 +172,8 @@ export function FilesDialog() {
           id="files-confirm"
           type="button"
           ref={tooltipRef(confirmTip)}
+          hidden={receipt}
+          sx={receipt ? { display: "none" } : undefined}
           className={action === "delete" ? "danger" : undefined}
           color={action === "delete" ? "error" : "primary"}
           variant="contained"
@@ -159,6 +183,33 @@ export function FilesDialog() {
           }}
         >
           {confirmLabel}
+        </Button>
+        <Button
+          id="files-sample-accept"
+          type="button"
+          ref={tooltipRef(tips.filesSampleAccept)}
+          hidden={!receipt}
+          sx={!receipt ? { display: "none" } : undefined}
+          variant="contained"
+          disabled={!receipt || !files.writable || !preview?.sample_id}
+          onClick={() => {
+            void files.acceptSample();
+          }}
+        >
+          {t("files.sampleAccept")}
+        </Button>
+        <Button
+          id="files-sample-restore"
+          type="button"
+          ref={tooltipRef(tips.filesSampleRestore)}
+          hidden={!receipt}
+          sx={!receipt ? { display: "none" } : undefined}
+          disabled={!receipt || !preview?.sample_id}
+          onClick={() => {
+            void files.restoreSample();
+          }}
+        >
+          {t("files.sampleRestore")}
         </Button>
       </DialogActions>
     </Dialog>

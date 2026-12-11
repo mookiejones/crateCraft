@@ -2092,6 +2092,11 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/write-queue":
                 self.send_json(write_queue.listing())
                 return
+            if parsed.path == "/api/sample-run":
+                import sample_run
+
+                self.send_json(sample_run.status())
+                return
             if parsed.path == "/api/batch":
                 self.send_json(batch_run.listing())
                 return
@@ -2750,6 +2755,16 @@ class Handler(BaseHTTPRequestHandler):
                     with snapshots.own_writes(), snapshots.allow_force(payload.get("force") is True):
                         self.send_json(write_queue.action(payload))
                 return
+            if parsed.path == "/api/sample-run":
+                import sample_run
+
+                if payload.get("action") == "restore":
+                    with _lock:
+                        with snapshots.own_writes(), snapshots.allow_force(payload.get("force") is True):
+                            self.send_json(sample_run.restore(payload))
+                    return
+                self.send_json(sample_run.update(payload))
+                return
             if parsed.path == "/api/batch":
                 act = payload.get("action")
                 with _lock:
@@ -3255,7 +3270,7 @@ class Handler(BaseHTTPRequestHandler):
                         result = crate_salvage.action(dict(payload))
                     elif merging:
                         result = as_dict(_library_call("merge_duplicates", payload))
-                        if not preview:
+                        if not preview and result.get("wrote") is not False:
                             telemetry.capture(telemetry.EVENT_DUPLICATES_MERGED)
                     elif replacing:
                         result = as_dict(_library_call("replace_in_crates", payload))

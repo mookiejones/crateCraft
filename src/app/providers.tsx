@@ -88,6 +88,7 @@ import {
 } from "../lib/ui/notice-store";
 import {
   browserRows,
+  acceptSample,
   cancelFilesPick,
   closeFilesDialog,
   confirmFiles,
@@ -101,6 +102,7 @@ import {
   openBrowserRow,
   openFilesCrumb,
   refreshFiles,
+  restoreFilesSample,
   reviewFiles,
   selectedFiles,
   setDialogName,
@@ -378,6 +380,12 @@ function readFilesValue(): FilesContextValue {
       setDialogStatus(failureOf(error).message);
     }),
     confirm: () => confirmFiles().catch((error: unknown) => {
+      setDialogStatus(failureOf(error).message);
+    }),
+    acceptSample: () => acceptSample().catch((error: unknown) => {
+      setDialogStatus(failureOf(error).message);
+    }),
+    restoreSample: () => restoreFilesSample().catch((error: unknown) => {
       setDialogStatus(failureOf(error).message);
     }),
     closeDialog: closeFilesDialog,

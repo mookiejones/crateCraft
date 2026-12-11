@@ -6057,21 +6057,55 @@ def _group_members(
     return kept, removes
 
 
-def _build_merge_plan(conn: sqlite3.Connection, space: str, keep_id: int) -> dict[str, object]:
+def _build_merge_plan(
+    conn: sqlite3.Connection,
+    space: str,
+    keep_id: int,
+    only_ids: Sequence[int] | None = None,
+) -> dict[str, object]:
     """Describe a merge without writing.
+
+    A left-alone crate or folder drops that duplicate before placements,
+    field fills, cue copy, and history are planned. ``only_ids`` then keeps
+    just those remaining ids, which is how a five-item sample is limited.
 
     Args:
         conn: Open connection. A read-only connection is enough.
         space: Space the duplicate group belongs to.
         keep_id: Asset id to keep.
+        only_ids: Eligible duplicate ids to include. None keeps every
+            eligible duplicate.
 
     Returns:
         The plan, including private paths and column updates.
+        ``_left_alone`` and ``_eligible_ids`` describe the full group
+        before ``only_ids`` is applied.
 
     Raises:
         LibraryError: If the track is not in a duplicate group in that space.
     """
     kept, removes = _group_members(conn, space, keep_id)
+    import sample_run
+
+    left_rows: list[dict[str, object]] = []
+    alone: set[int] = set()
+    if sample_run.has_rules():
+        alone = sample_run.saved_crate_ids()
+        folders = sample_run.saved_folders()
+        eligible_rows: list[dict[str, object]] = []
+        for row in removes:
+            if sample_run.row_held(row, conn, alone, folders):
+                left_rows.append(row)
+            else:
+                eligible_rows.append(row)
+    else:
+        eligible_rows = list(removes)
+    eligible_ids = [int(cast(int, row["id"])) for row in eligible_rows]
+    if only_ids is None:
+        removes = eligible_rows
+    else:
+        wanted = {int(item) for item in only_ids}
+        removes = [row for row in eligible_rows if int(cast(int, row["id"])) in wanted]
     kept_raw = _resolved(kept.get("portable_id") if isinstance(kept.get("portable_id"), str) else None)
     kept_path = Path(kept_raw) if kept_raw else None
     if kept_path is not None and (kept_path.is_symlink() or not kept_path.is_file()):
@@ -6102,6 +6136,8 @@ def _build_merge_plan(conn: sqlite3.Connection, space: str, keep_id: int) -> dic
             if int(cast(int, crate["type"])) in (0, 2):
                 continue
             crate_id = int(cast(int, crate["crate_id"]))
+            if crate_id in alone:
+                continue
             order = crate["list_order"]
             current = placements.get(crate_id)
             if current is None or (
@@ -6177,6 +6213,15 @@ def _build_merge_plan(conn: sqlite3.Connection, space: str, keep_id: int) -> dic
         "_drops": drops,
         "_keep_external": kept.get("external_id"),
         "_keep_location": int(kept.get("location_id") or 0),
+        "_left_alone": [
+            {
+                "id": int(cast(int, row["id"])),
+                "file": row.get("file_name") if isinstance(row.get("file_name"), str) else "",
+                "reason": sample_run.LEFT,
+            }
+            for row in left_rows
+        ],
+        "_eligible_ids": eligible_ids,
     }
 
 
@@ -6926,97 +6971,44 @@ def _join_merge_warnings(warnings: list[str]) -> str | None:
     return " ".join(parts)
 
 
-def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
-    """Fold a duplicate group into the copy the user keeps.
-
-    The group matches ``duplicate_groups``: same space, title, artist, and
-    length within 4 seconds. The kept track is added to every normal crate
-    any duplicate was in. When the kept track is already in a crate, it stays
-    at its current position. Otherwise it takes the earliest duplicate's
-    position in that crate. Smart crates are left to their rules.
-
-    Empty text fields and an empty BPM are filled from the first duplicate
-    that has a value. Play count and rating keep the highest value. White
-    (no color) is filled from the first colored copy. Date added keeps the
-    earliest time. A beatgrid lock is copied only when the beatgrid frames
-    are copied onto the kept file. Path, file size, bitrate, sample rate,
-    and length stay with the file that was kept.
-
-    History rows are repointed when ``history_entry.asset_id`` exists. The
-    played name and file name on those rows are left as a snapshot.
-
-    Cue points live in the audio file. The merge copies the richest
-    Markers2 frame and, when the kept file has no beatgrid, the best
-    BeatGrid frame onto that file through
-    ``snapshot_frames.restore_stored_frames``. The kept audio is in the
-    pre-write snapshot. A failed rewrite leaves the file as it was and
-    returns ``cue_warning``. Frames stay in place when the containers do
-    not match.
-
-    ``preview`` true returns the plan and does not write. A real merge
-    requires ``confirm`` true. ``delete_files`` true also requires
-    ``confirm_delete_files`` true, and it is refused before any write when a
-    duplicate path is a symlink, a directory, the same file as the kept copy,
-    or anything inside the library database folder. Files that do move go to
-    the crateCraft trash for seven days after the database commit. A file
-    another DJ app still uses is not moved. The master changes
-    are one transaction. Each location database is mirrored in its own
-    transaction, the same way other writes are.
+def _run_merge(
+    space: str,
+    keep_id: int,
+    payload: Mapping[str, object],
+    delete_files: bool,
+    only_ids: Sequence[int] | None,
+) -> tuple[dict[str, object], str | None]:
+    """Write one merge through the safe-write session.
 
     Args:
-        payload: JSON object with ``keep_id`` and ``space``. ``preview``,
-            ``confirm``, ``delete_files``, and ``confirm_delete_files`` are
-            booleans.
+        space: Space the group belongs to.
+        keep_id: Asset id to keep.
+        payload: Request body. ``overwrite`` is copied onto the plan.
+        delete_files: True when the removed audio should go to the trash.
+        only_ids: Eligible ids to remove. None removes every eligible duplicate.
 
     Returns:
-        The plan. ``preview`` is true when nothing was written. ``warning``
-        is set when a drive database or a trash move was skipped.
+        The public merge body and the pre-write snapshot id.
 
     Raises:
-        LibraryError: If the request is invalid, the track is not a duplicate,
-            or a requested file move is unsafe.
+        LibraryError: If nothing eligible remains, or a trash move is unsafe.
         SeratoOpen: If Serato still has the library open.
     """
-    space = cast(str, payload.get("space") or LIBRARY_SPACE)
-    if "keep_id" not in payload or isinstance(payload.get("keep_id"), bool):
-        raise LibraryError("Choose the copy to keep.")
-    try:
-        keep_id = _as_int(payload["keep_id"])
-    except (TypeError, ValueError):
-        raise LibraryError("Choose the copy to keep.") from None
-    if keep_id <= 0:
-        raise LibraryError("Choose the copy to keep.")
-    preview = _optional_bool(payload.get("preview"), False)
-    confirm = _optional_bool(payload.get("confirm"), False)
-    delete_files = _optional_bool(payload.get("delete_files"), False)
-    confirm_delete = _optional_bool(payload.get("confirm_delete_files"), False)
-    if preview:
-        with closing(read_conn()) as conn:
-            plan = _build_merge_plan(conn, space, keep_id)
-        info = status()
-        return _public_merge(
-            plan,
-            preview=True,
-            delete_files=False,
-            writable=bool(info.get("writable")),
-            warning=None,
-            stems=_merge_stems_preview(plan),
-        )
-    if not confirm:
-        raise LibraryError("Confirm the merge before it runs.")
-    if delete_files and not confirm_delete:
-        raise LibraryError("Moving audio files to the Trash needs a separate confirmation.")
-    if other_dj.apps_open():
-        raise LibraryError(other_dj.OTHER_DJ_OPEN)
+    import sample_run
+
     with closing(read_conn()) as conn:
-        early = _build_merge_plan(conn, space, keep_id)
+        early = _build_merge_plan(conn, space, keep_id, only_ids)
+    if not early.get("remove_ids"):
+        raise LibraryError(sample_run.STALE, 409)
     if delete_files:
         _refuse_unsafe_trash(early)
         _refuse_unverified_merge_trash(early)
     import safe_write
 
+    holder: dict[str, str | None] = {}
+
     def apply(conn: sqlite3.Connection, write: safe_write.Session) -> tuple[dict[str, object], list[str | None]]:
-        """Merge the group and register the rows the check must see.
+        """Merge the chosen ids and register the rows the check must see.
 
         Args:
             conn: Open write connection.
@@ -7028,7 +7020,8 @@ def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
         Raises:
             LibraryError: If a requested file move is unsafe.
         """
-        plan = _build_merge_plan(conn, space, keep_id)
+        plan = _build_merge_plan(conn, space, keep_id, only_ids)
+        holder["snapshot_id"] = write.snapshot_id
         if "overwrite" in payload:
             plan["overwrite"] = payload.get("overwrite")
         if delete_files:
@@ -7071,15 +7064,12 @@ def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
         write.check(check)
         return plan, warnings
 
-    kept_name = "track"
     extra: list[Path] = []
     copy = early.get("_cue_copy")
     if isinstance(copy, dict) and copy.get("write"):
         dest = copy.get("dest")
         if isinstance(dest, Path):
             extra.append(dest)
-    # Serato adds back any path the Stems crate still lists, so the removed
-    # copies leave it in the same session as the merge (#528).
     removed_paths = [
         str(item["path"])
         for item in cast(list[dict[str, object]], early.get("files") or [])
@@ -7087,7 +7077,14 @@ def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
     ]
     stem_edits = stems.plan_crate_edits((), removed_paths)
     extra.extend(edit.path for edit in stem_edits)
-    plan, warnings = safe_write.run("merge_duplicates", kept_name, apply, extra_files=extra)
+    if delete_files:
+        # Trash runs after this snapshot. Capture the audio now so restore can put it back.
+        for item in cast(list[dict[str, object]], early.get("files") or []):
+            raw = item.get("path")
+            if item.get("on_disk") and not item.get("blocks_trash") and isinstance(raw, Path):
+                extra.append(raw)
+                extra.extend(stems.sidecars(raw))
+    plan, warnings = safe_write.run("merge_duplicates", "track", apply, extra_files=extra)
     trashed: list[str] = []
     trash_warning = None
     stems_trashed: list[str] = []
@@ -7095,19 +7092,273 @@ def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
         trashed, trash_warning, stems_trashed = _trash_plan_files(plan)
     if trash_warning:
         warnings.append(trash_warning)
-    warning = _join_merge_warnings(warnings)
-    return _public_merge(
+    body = _public_merge(
         plan,
         preview=False,
         delete_files=delete_files,
         trashed=trashed,
         writable=True,
-        warning=warning,
+        warning=_join_merge_warnings(warnings),
         stems={
             "trashed": stems_trashed,
             "crate_entries": sum(len(edit.removed) for edit in stem_edits),
         },
     )
+    snapshot_id = holder.get("snapshot_id")
+    return body, snapshot_id if isinstance(snapshot_id, str) else None
+
+
+def _merge_sample_fields(plan: Mapping[str, object], extra: dict[str, object]) -> None:
+    """Add left-alone and sample fields when a preview should show them.
+
+    Args:
+        plan: Full merge plan, before a sample slice.
+        extra: Public fields. Updated in place only when a rule applies.
+    """
+    import sample_run
+
+    left = plan.get("_left_alone")
+    eligible = plan.get("_eligible_ids")
+    if isinstance(left, list) and left:
+        extra["left_alone"] = left
+    if isinstance(eligible, list) and len(eligible) > sample_run.SAMPLE_SIZE:
+        extra["sample_required"] = True
+        extra["eligible"] = len(eligible)
+
+
+def _merge_left_only(keep_id: int, space: str, left: list[object]) -> dict[str, object]:
+    """Return a merge body when every duplicate is left alone.
+
+    Args:
+        keep_id: Asset id the DJ would have kept.
+        space: Space name.
+        left: Receipt rows that were not written.
+
+    Returns:
+        A body with ``wrote`` false. No snapshot is taken.
+    """
+    import sample_run
+
+    return {
+        "ok": True,
+        "wrote": False,
+        "preview": False,
+        "keep_id": keep_id,
+        "space": space,
+        "remove_ids": [],
+        "kept": {},
+        "removed": [],
+        "crates_added": [],
+        "crates_kept": [],
+        "spaces_added": [],
+        "fields": [],
+        "history_entries": 0,
+        "history_repointed": False,
+        "cue_warning": None,
+        "cue_copy": None,
+        "files": [],
+        "warning": None,
+        "summary": sample_run.NOTHING,
+        "left_alone": left,
+        "sample": False,
+        "full_locked": False,
+        "delete_files": False,
+        "trashed": [],
+        "writable": True,
+        "stems": {"trashed": [], "crate_entries": 0},
+    }
+
+
+def _accept_merge_sample(
+    payload: Mapping[str, object],
+    space: str,
+    keep_id: int,
+    delete_files: bool,
+) -> dict[str, object]:
+    """Write the rest of a merge sample.
+
+    Args:
+        payload: Confirmed body with ``sample_id`` and ``accept`` true.
+        space: Space from the request. It must match the receipt.
+        keep_id: Kept asset id. It must match the receipt.
+        delete_files: True when this accept also trashes the remaining audio.
+            The caller already required the separate trash confirm.
+
+    Returns:
+        The full-run body. ``full_locked`` is false.
+
+    Raises:
+        LibraryError: If the receipt is missing, the library changed, or
+            the remaining duplicates are no longer in the group.
+    """
+    import sample_run
+
+    sample_id = str(payload.get("sample_id") or "")
+    if not sample_id:
+        raise LibraryError(sample_run.NEEDS_ACCEPT, 409)
+    row = sample_run.get(sample_id)
+    if row is None or row.get("tool") != sample_run.MERGE_TOOL or row.get("status") != "sample":
+        raise LibraryError(sample_run.MISSING, 404)
+    if int(row.get("keep_id") or 0) != keep_id or str(row.get("space") or "") != space:
+        raise LibraryError(sample_run.STALE, 409)
+    if not sample_run.same_fingerprint(sample_run.fingerprint(), row.get("fingerprint")):
+        raise LibraryError(sample_run.STALE, 409)
+    raw_ids = row.get("remaining_ids") if isinstance(row.get("remaining_ids"), list) else []
+    remaining = [int(item) for item in raw_ids if isinstance(item, int) and not isinstance(item, bool)]
+    if not remaining:
+        sample_run.complete(sample_id, None, row.get("fingerprint"))
+        fresh = sample_run.get(sample_id) or row
+        return sample_run.held_merge(fresh)
+    body, snapshot_id = _run_merge(space, keep_id, payload, delete_files, remaining)
+    sample_run.complete(sample_id, snapshot_id, sample_run.fingerprint())
+    body["sample"] = False
+    body["full_locked"] = False
+    body["sample_id"] = sample_id
+    left = row.get("left_alone")
+    body["left_alone"] = list(left) if isinstance(left, list) else []
+    body["remaining_count"] = 0
+    return body
+
+
+def merge_duplicates(payload: Mapping[str, object]) -> dict[str, object]:
+    """Fold a duplicate group into the copy the user keeps.
+
+    The group matches ``duplicate_groups``: same space, title, artist, and
+    length within 4 seconds. The kept track is added to every normal crate
+    any duplicate was in. When the kept track is already in a crate, it stays
+    at its current position. Otherwise it takes the earliest duplicate's
+    position in that crate. Smart crates are left to their rules.
+
+    Empty text fields and an empty BPM are filled from the first duplicate
+    that has a value. Play count and rating keep the highest value. White
+    (no color) is filled from the first colored copy. Date added keeps the
+    earliest time. A beatgrid lock is copied only when the beatgrid frames
+    are copied onto the kept file. Path, file size, bitrate, sample rate,
+    and length stay with the file that was kept.
+
+    History rows are repointed when ``history_entry.asset_id`` exists. The
+    played name and file name on those rows are left as a snapshot.
+
+    Cue points live in the audio file. The merge copies the richest
+    Markers2 frame and, when the kept file has no beatgrid, the best
+    BeatGrid frame onto that file through
+    ``snapshot_frames.restore_stored_frames``. The kept audio is in the
+    pre-write snapshot. A failed rewrite leaves the file as it was and
+    returns ``cue_warning``. Frames stay in place when the containers do
+    not match.
+
+    ``preview`` true returns the plan and does not write. A real merge
+    requires ``confirm`` true. ``delete_files`` true also requires
+    ``confirm_delete_files`` true, and it is refused before any write when a
+    duplicate path is a symlink, a directory, the same file as the kept copy,
+    or anything inside the library database folder. Files that do move go to
+    the crateCraft trash for seven days after the database commit. A file
+    another DJ app still uses is not moved. The master changes
+    are one transaction. Each location database is mirrored in its own
+    transaction, the same way other writes are.
+
+    More than five eligible duplicates write five first. ``accept`` true
+    with that ``sample_id`` writes the rest. A second confirm before accept
+    returns the receipt and writes nothing. A crate or folder marked left
+    alone is listed and is not removed.
+
+    Args:
+        payload: JSON object with ``keep_id`` and ``space``. ``preview``,
+            ``confirm``, ``delete_files``, ``confirm_delete_files``, and
+            ``accept`` are booleans. ``sample_id`` names the receipt to finish.
+
+    Returns:
+        The plan. ``preview`` is true when nothing was written. ``warning``
+        is set when a drive database or a trash move was skipped.
+
+    Raises:
+        LibraryError: If the request is invalid, the track is not a duplicate,
+            or a requested file move is unsafe.
+        SeratoOpen: If Serato still has the library open.
+    """
+    space = cast(str, payload.get("space") or LIBRARY_SPACE)
+    if "keep_id" not in payload or isinstance(payload.get("keep_id"), bool):
+        raise LibraryError("Choose the copy to keep.")
+    try:
+        keep_id = _as_int(payload["keep_id"])
+    except (TypeError, ValueError):
+        raise LibraryError("Choose the copy to keep.") from None
+    if keep_id <= 0:
+        raise LibraryError("Choose the copy to keep.")
+    preview = _optional_bool(payload.get("preview"), False)
+    confirm = _optional_bool(payload.get("confirm"), False)
+    delete_files = _optional_bool(payload.get("delete_files"), False)
+    confirm_delete = _optional_bool(payload.get("confirm_delete_files"), False)
+    if preview:
+        with closing(read_conn()) as conn:
+            plan = _build_merge_plan(conn, space, keep_id)
+        info = status()
+        sample_fields: dict[str, object] = {}
+        _merge_sample_fields(plan, sample_fields)
+        return _public_merge(
+            plan,
+            preview=True,
+            delete_files=False,
+            writable=bool(info.get("writable")),
+            warning=None,
+            stems=_merge_stems_preview(plan),
+            **sample_fields,
+        )
+    if not confirm:
+        raise LibraryError("Confirm the merge before it runs.")
+    if delete_files and not confirm_delete:
+        raise LibraryError("Moving audio files to the Trash needs a separate confirmation.")
+    if other_dj.apps_open():
+        raise LibraryError(other_dj.OTHER_DJ_OPEN)
+    import sample_run
+
+    if payload.get("accept") is True:
+        return _accept_merge_sample(payload, space, keep_id, delete_files)
+    held = sample_run.open_for(sample_run.merge_request_key(space, keep_id))
+    if held is not None:
+        return sample_run.held_merge(held)
+    with closing(read_conn()) as conn:
+        full = _build_merge_plan(conn, space, keep_id)
+    left_raw = full.get("_left_alone")
+    left: list[object] = list(left_raw) if isinstance(left_raw, list) else []
+    eligible_raw = full.get("_eligible_ids")
+    eligible = (
+        [int(item) for item in eligible_raw if isinstance(item, int) and not isinstance(item, bool)]
+        if isinstance(eligible_raw, list)
+        else []
+    )
+    if not eligible:
+        if left:
+            return _merge_left_only(keep_id, space, left)
+        raise LibraryError(sample_run.STALE, 409)
+    if delete_files:
+        _refuse_unsafe_trash(full)
+        _refuse_unverified_merge_trash(full)
+    only_ids: list[int] | None = None
+    if len(eligible) > sample_run.SAMPLE_SIZE:
+        only_ids = eligible[: sample_run.SAMPLE_SIZE]
+    body, snapshot_id = _run_merge(space, keep_id, payload, delete_files, only_ids)
+    if left:
+        body["left_alone"] = left
+    if only_ids is not None and isinstance(snapshot_id, str):
+        sample_id = sample_run.remember(
+            tool=sample_run.MERGE_TOOL,
+            request_key=sample_run.merge_request_key(space, keep_id),
+            snapshot_id=snapshot_id,
+            finger=sample_run.fingerprint(),
+            changed=list(body.get("remove_ids") or []),
+            left_alone=left,
+            remaining=None,
+            remaining_ids=eligible[sample_run.SAMPLE_SIZE :],
+            keep_id=keep_id,
+            space=space,
+            delete_files=delete_files,
+        )
+        body["sample"] = True
+        body["full_locked"] = True
+        body["sample_id"] = sample_id
+        body["remaining_count"] = len(eligible) - sample_run.SAMPLE_SIZE
+    return body
 
 
 def _require_asset_id(payload: Mapping[str, object], key: str, message: str) -> int:

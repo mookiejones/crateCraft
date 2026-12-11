@@ -58,6 +58,7 @@ import { serverMessage, t } from "../i18n";
 import type { SessionFlush } from "../api-types";
 import { confirmFreshCrates } from "../session-flush";
 import { mergeStemsLines } from "../files/stems-view";
+import { knownSampleSentence, restoreSampleRun, sampleHold, sampleSentence } from "../sample-run";
 import {
   applyAppearance,
   applyCopies,
@@ -100,6 +101,7 @@ let smartRoot: Root | null = null;
 let mergePreview: MergePreview | null = null;
 let mergeToken = 0;
 let mergeLoading = false;
+let mergeSampleOverwrite = false;
 let replaceFromId: number | null = null;
 let replaceToId: number | null = null;
 let replacePreview: CratesReplacePreview | null = null;
@@ -449,8 +451,21 @@ export function renderMergePreview(preview: MergePreview | null) {
       const apps = (file.used_by ?? []).join(", ");
       item(`${file.file ?? ""}: ${t("merge.otherDjUsesFile", { apps })}`);
     } else if (file.reason) {
-      item(`${file.file}: ${file.reason}`);
+      item(`${file.file}: ${sampleSentence(file.reason)}`);
     }
+  }
+  for (const row of preview.left_alone || []) {
+    const name = row.file || row.from || "";
+    const reason = sampleSentence(row.reason);
+    item(name ? `${name}: ${reason}` : reason);
+  }
+  if ((preview.remaining_count || 0) > 0) {
+    item(t("files.sampleRemaining", { count: Number(preview.remaining_count) }));
+  }
+  if (preview.sample === true) {
+    const summary = sampleSentence(preview.summary);
+    if (summary) item(summary);
+    item(t("files.sampleCancelNote"));
   }
   const copy = preview.cue_copy;
   if (copy && (copy.markers || copy.beatgrid) && copy.status !== "failed") {
@@ -479,19 +494,38 @@ export function renderMergePreview(preview: MergePreview | null) {
  * @returns {void}
  */
 function syncTrashChoice() {
+  const receipt = mergePreview?.sample === true;
+  const sampleRequired = Boolean(mergePreview?.sample_required) && !receipt;
   const files = mergePreview?.files || [];
   const trashable = files.filter((file) => file.on_disk && !file.blocks_trash);
   const blocked = files.some((file) => file.blocks_trash);
   el("merge-trash").disabled = !mergePreview || mergeLoading || blocked || trashable.length === 0;
   if (el("merge-trash").disabled) el("merge-trash").checked = false;
   const danger = el("merge-trash").checked;
-  el("merge-confirm").classList.toggle("danger", danger);
-  el("merge-confirm").textContent = mergeLoading ? t("merge.merging") : (danger ? t("merge.confirmTrash") : t("merge.title"));
-  setTooltip(
-    el("merge-confirm"),
-    mergeLoading ? tips.merging : (danger ? tips.mergeConfirmTrash : tips.mergeConfirm),
-  );
-  el("merge-confirm").disabled = mergeLoading || !mergePreview || mergePreview.writable === false;
+  const confirm = el("merge-confirm");
+  confirm.hidden = receipt;
+  confirm.classList.toggle("danger", danger && !receipt);
+  if (mergeLoading) confirm.textContent = t("merge.merging");
+  else if (sampleRequired) confirm.textContent = t("files.sampleRun");
+  else confirm.textContent = danger ? t("merge.confirmTrash") : t("merge.title");
+  const confirmTip = mergeLoading
+    ? tips.merging
+    : sampleRequired
+      ? tips.mergeSampleRun
+      : danger
+        ? tips.mergeConfirmTrash
+        : tips.mergeConfirm;
+  setTooltip(confirm, confirmTip);
+  confirm.disabled = mergeLoading || !mergePreview || mergePreview.writable === false || receipt;
+  const accept = el("merge-sample-accept");
+  const restore = el("merge-sample-restore");
+  accept.hidden = !receipt;
+  restore.hidden = !receipt;
+  accept.disabled = mergeLoading || !receipt || mergePreview?.writable === false;
+  restore.disabled = mergeLoading || !receipt;
+  setTooltip(accept, tips.mergeSampleAccept);
+  setTooltip(restore, tips.mergeSampleRestore);
+  el("merge-title").textContent = receipt ? t("files.sampleTitle") : t("merge.title");
   const note = el("merge-file-note");
   if (!note) return;
   if (danger) note.textContent = t("merge.trashFiles", { files: trashable.map((file) => file.file).join(", ") });
@@ -512,6 +546,7 @@ async function refreshMergePreview() {
   const token = ++mergeToken;
   mergeLoading = false;
   mergePreview = null;
+  mergeSampleOverwrite = false;
   el("merge-status").textContent = "";
   renderMergePreview(null);
   syncTrashChoice();
@@ -613,47 +648,144 @@ async function openMergeDialog() {
  *
  * @returns {Promise<void>}
  */
+function mergeBody(keepId: number, extra: { accept?: boolean; sample_id?: string } = {}) {
+  const trash = el("merge-trash").checked;
+  return {
+    space: state.space,
+    keep_id: keepId,
+    confirm: true,
+    delete_files: trash,
+    confirm_delete_files: trash,
+    ...extra,
+  };
+}
+
+/**
+ * Close after a full merge. Keep the dialog open on a sample receipt.
+ *
+ * The receipt is painted again after the library reload.
+ *
+ * @param result Merge response.
+ * @param keepId Copy that stays.
+ * @returns {Promise<void>}
+ */
+async function applyMergeResult(result: MergePreview, keepId: number): Promise<void> {
+  if (result.sample === true) {
+    mergePreview = result;
+    mergeSampleOverwrite = false;
+    renderMergePreview(result);
+    state.selectedId = keepId;
+    await loadLibrary();
+    if (state.mode === "duplicates") await loadDuplicates();
+    mergePreview = result;
+    renderMergePreview(result);
+    syncTrashChoice();
+    return;
+  }
+  el("merge-dialog").close();
+  const count = (result.removed || []).length;
+  const name = result.kept?.file || t("merge.keptCopy");
+  const known = knownSampleSentence(result.summary);
+  let message = known || t("merge.merged", { count, name });
+  if (result.warning) message = `${message} ${result.warning}`;
+  const copy = result.cue_copy;
+  if (copy && (copy.markers || copy.beatgrid) && copy.status === "copied") {
+    message = `${message} ${mergeCopyLine(copy, true)}`;
+  }
+  if (result.cue_warning) message = `${message} ${result.cue_warning}`;
+  setNotice(message);
+  state.selectedId = keepId;
+  await loadLibrary();
+  if (state.mode === "duplicates") await loadDuplicates();
+  if (state.byId.has(keepId)) selectTrack(keepId);
+}
+
+function holdMerge(error: unknown): void {
+  const failure = failureOf(error);
+  el("merge-status").textContent = failure.message;
+  if (failure.status === 409 && !sampleHold(failure.payload?.code)) {
+    lockDown(error);
+    el("merge-dialog").close();
+  }
+}
+
 async function confirmMerge() {
   const keepId = selectedMergeKeepId();
   if (keepId == null || mergeLoading) return;
-  const trash = el("merge-trash").checked;
   mergeLoading = true;
   syncTrashChoice();
   el("merge-status").textContent = "";
   try {
-    const result = await postJSON("/api/duplicates/merge", {
-      space: state.space,
-      keep_id: keepId,
-      confirm: true,
-      delete_files: trash,
-      confirm_delete_files: trash,
-    });
+    const result = await postJSON<MergePreview>("/api/duplicates/merge", mergeBody(keepId));
     if (isQueuedWrite(result)) {
       el("merge-dialog").close();
       setNotice(t("gigLock.queued"));
       return;
     }
-    el("merge-dialog").close();
-    const count = (result.removed || []).length;
-    const name = result.kept?.file || t("merge.keptCopy");
-    let message = t("merge.merged", { count, name });
-    if (result.warning) message = `${message} ${result.warning}`;
-    const copy = result.cue_copy;
-    if (copy && (copy.markers || copy.beatgrid) && copy.status === "copied") {
-      message = `${message} ${mergeCopyLine(copy, true)}`;
+    await applyMergeResult(result, keepId);
+  } catch (error) {
+    holdMerge(error);
+  } finally {
+    mergeLoading = false;
+    syncTrashChoice();
+  }
+}
+
+/**
+ * Write the rest of a sample merge after the receipt is accepted.
+ *
+ * @returns {Promise<void>}
+ */
+async function acceptMergeSample(): Promise<void> {
+  const keepId = selectedMergeKeepId();
+  const sampleId = mergePreview?.sample_id;
+  if (keepId == null || !sampleId || mergeLoading) return;
+  mergeLoading = true;
+  syncTrashChoice();
+  el("merge-status").textContent = "";
+  try {
+    const result = await postJSON<MergePreview>("/api/duplicates/merge", mergeBody(keepId, {
+      accept: true,
+      sample_id: sampleId,
+    }));
+    if (isQueuedWrite(result)) {
+      el("merge-dialog").close();
+      setNotice(t("gigLock.queued"));
+      return;
     }
-    if (result.cue_warning) message = `${message} ${result.cue_warning}`;
-    setNotice(message);
-    state.selectedId = keepId;
+    await applyMergeResult(result, keepId);
+  } catch (error) {
+    holdMerge(error);
+  } finally {
+    mergeLoading = false;
+    syncTrashChoice();
+  }
+}
+
+/**
+ * Put the sample merge back. A later overwrite waits for a second click.
+ *
+ * @returns {Promise<void>}
+ */
+async function restoreMergeSample(): Promise<void> {
+  const sampleId = mergePreview?.sample_id;
+  if (!sampleId || mergeLoading) return;
+  mergeLoading = true;
+  syncTrashChoice();
+  el("merge-status").textContent = "";
+  try {
+    await restoreSampleRun(sampleId, mergeSampleOverwrite);
+    mergeSampleOverwrite = false;
+    setNotice(t("files.sampleRestored"));
+    el("merge-dialog").close();
     await loadLibrary();
     if (state.mode === "duplicates") await loadDuplicates();
-    if (state.byId.has(keepId)) selectTrack(keepId);
   } catch (error) {
-    el("merge-status").textContent = failureOf(error).message;
-    if (failureOf(error).status === 409) {
-      lockDown(error);
-      el("merge-dialog").close();
+    const failure = failureOf(error);
+    if (failure.status === 409 && failure.payload?.code === "restore_needs_overwrite") {
+      mergeSampleOverwrite = true;
     }
+    holdMerge(error);
   } finally {
     mergeLoading = false;
     syncTrashChoice();
@@ -1329,6 +1461,12 @@ export function wireDialogs(): void {
   el("merge-cancel").addEventListener("click", () => el("merge-dialog").close());
   el("merge-confirm").addEventListener("click", () => {
     confirmMerge().catch((error) => setNotice(failureOf(error).message, "error"));
+  });
+  el("merge-sample-accept").addEventListener("click", () => {
+    acceptMergeSample().catch((error) => setNotice(failureOf(error).message, "error"));
+  });
+  el("merge-sample-restore").addEventListener("click", () => {
+    restoreMergeSample().catch((error) => setNotice(failureOf(error).message, "error"));
   });
   el("merge-trash").addEventListener("change", () => syncTrashChoice());
   el("crates-replace-cancel").addEventListener("click", () => el("crates-replace-dialog").close());

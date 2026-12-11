@@ -36,6 +36,7 @@ import lan_stage
 import music_mirror
 import other_dj
 import smart_presets
+import sample_run
 import cue_edit
 import mix_compat
 import key_timeline
@@ -187,6 +188,9 @@ ERROR_CODES: dict[str, str] = {
     "The file could not be moved.": "move_skipped",
     "A later change is not overwritten until you confirm.": "restore_needs_overwrite",
     "That unfinished write is not in the list.": "unfinished_missing",
+    sample_run.MISSING: "sample_missing",
+    sample_run.STALE: "sample_stale",
+    sample_run.NEEDS_ACCEPT: "sample_needs_accept",
     "That track is not in a duplicate group.": "not_duplicate",
     other_dj.OTHER_DJ_OPEN: "other_dj_open",
     "Choose the copy to keep.": "choose_copy",

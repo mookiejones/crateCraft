@@ -12295,6 +12295,9 @@ Error generating stack: ` + x.message + `
         "crates.expand": "Expand {name}",
         "crates.find": "Find a crate",
         "crates.heading": "Crates",
+        "crates.leaveAlone": "Leave crate alone",
+        "crates.leftAloneOff": "This crate can be changed again.",
+        "crates.leftAloneOn": "This crate is left alone.",
         "crates.more": "More",
         "crates.moreActions": "More crate actions",
         "crates.moreList": "More list actions",
@@ -12677,6 +12680,9 @@ Error generating stack: ` + x.message + `
         "error.move_skipped": "The file could not be moved.",
         "error.restore_needs_overwrite": "A later change is not overwritten until you confirm.",
         "error.unfinished_missing": "That unfinished write is not in the list.",
+        "error.sample_missing": "That sample run is not in the list.",
+        "error.sample_needs_accept": "Accept the sample receipt before the rest runs.",
+        "error.sample_stale": "The library changed since the sample. Run the sample again.",
         "error.no_legacy_library": "No older Serato library was found.",
         "error.no_library": "No Serato library was found on this computer.",
         "error.not_duplicate": "That track is not in a duplicate group.",
@@ -12814,6 +12820,9 @@ Error generating stack: ` + x.message + `
           other: "{count} files"
         },
         "files.inLibrary": "In library",
+        "files.leaveFolder": "Leave folder alone",
+        "files.leftFolderOff": "This folder can be changed again.",
+        "files.leftFolderOn": "This folder is left alone.",
         "files.moveFolder": "Move this folder",
         "files.moveHere": "Move here",
         "files.moveToFolder": "Move to folder",
@@ -12842,6 +12851,18 @@ Error generating stack: ` + x.message + `
         "files.roots": "Music folders",
         "files.rootsUnreadable": "Music folders could not be read.",
         "files.runSetup": "Run setup",
+        "files.sampleAccept": "Accept full run",
+        "files.sampleCancelNote": "Cancel leaves this sample. Restore puts those files back.",
+        "files.sampleFinished": "That sample already finished.",
+        "files.sampleHeld": "The sample is already saved. Accept it before the rest runs.",
+        "files.sampleLeftAlone": "Left alone",
+        "files.sampleLeftReason": "Left alone.",
+        "files.sampleNothing": "Left alone. Nothing was written.",
+        "files.sampleRemaining": "Still waiting: {count}",
+        "files.sampleRestored": "The sample was restored.",
+        "files.sampleRestore": "Restore sample",
+        "files.sampleRun": "Run 5-item sample",
+        "files.sampleTitle": "Sample receipt",
         "files.saving": "Saving.",
         "files.searchLabel": "Search files",
         "files.searchPlaceholder": "Search files",
@@ -14473,6 +14494,7 @@ Error generating stack: ` + x.message + `
         "tooltip.localMirrorCancel": "Close without making a crate.",
         "tooltip.localMirrorCreate": "Write that local crate. Serato DJ Pro must be quit. The original crate stays as it is.",
         "tooltip.crateRenameFromTags": "Rename this crate's files to Artist - Title and keep crate paths.",
+        "tooltip.crateLeaveAlone": "Keep this crate out of bulk dedupe, relocate, and rename. The crate stays.",
         "tooltip.cratePreset": "Make a crate from a preset: tracks that mix with a key, a BPM range, or tracks not played lately.",
         "tooltip.crateTree": "Make a parent crate with a subcrate per BPM band, key, genre, or genre family. Empty subcrates are not made.",
         "tooltip.crateTreeCancel": "Close without making crates.",
@@ -14533,6 +14555,10 @@ Error generating stack: ` + x.message + `
         "tooltip.fileShortcut": "{name} is a shortcut. It cannot be opened from here.",
         "tooltip.filesCancel": "Cancel. Nothing is changed. Esc.",
         "tooltip.filesConfirm": "Save this file change.",
+        "tooltip.filesLeaveFolder": "Keep this folder out of bulk relocate and rename. The files stay.",
+        "tooltip.filesSampleAccept": "Write the rest of this change. Serato DJ Pro must be quit.",
+        "tooltip.filesSampleRestore": "Put the sample back. A later change is not overwritten until you confirm.",
+        "tooltip.filesSampleRun": "Write five items first. Accept the receipt before the rest runs.",
         "tooltip.filesDelete": "Move the selected files to the Trash.",
         "tooltip.filesElsewhere": "Browse a folder that is not one of the music folders.",
         "tooltip.filesList": "Folder list. Up arrow and Down arrow move between rows. Enter opens the row.",
@@ -14655,6 +14681,9 @@ Error generating stack: ` + x.message + `
         "tooltip.mergeCancel": "Cancel. Nothing is merged. Esc.",
         "tooltip.mergeConfirm": "Merge the copies into the one you keep.",
         "tooltip.mergeConfirmTrash": "Merge the copies and move the other audio files to the Trash.",
+        "tooltip.mergeSampleAccept": "Merge the rest of this group. Serato DJ Pro must be quit.",
+        "tooltip.mergeSampleRestore": "Put the sample merge back. A later change is not overwritten until you confirm.",
+        "tooltip.mergeSampleRun": "Merge five copies first. Accept the receipt before the rest runs.",
         "tooltip.mergeDuplicates": "Merge the selected copies into the one you keep.",
         "tooltip.relink": "Find files that moved and point missing tracks at them.",
         "tooltip.relinkAcceptHigh": "Tick every match whose confidence is high.",
@@ -15901,6 +15930,9 @@ Error generating stack: ` + x.message + `
         "crates.expand": "Expandir {name}",
         "crates.find": "Buscar una caja",
         "crates.heading": "Cajas",
+        "crates.leaveAlone": "Dejar la caja quieta",
+        "crates.leftAloneOff": "Esta caja se puede cambiar otra vez.",
+        "crates.leftAloneOn": "Esta caja se deja quieta.",
         "crates.more": "Más",
         "crates.moreActions": "Más acciones de caja",
         "crates.moreList": "Más acciones de lista",
@@ -16283,6 +16315,9 @@ Error generating stack: ` + x.message + `
         "error.move_skipped": "No se pudo mover el archivo.",
         "error.restore_needs_overwrite": "Un cambio posterior no se sobrescribe hasta que confirmes.",
         "error.unfinished_missing": "Esa escritura sin terminar no está en la lista.",
+        "error.sample_missing": "Esa muestra no está en la lista.",
+        "error.sample_needs_accept": "Acepta el recibo de la muestra antes de que siga el resto.",
+        "error.sample_stale": "La biblioteca cambió desde la muestra. Vuelve a ejecutar la muestra.",
         "error.no_legacy_library": "No se encontró ninguna biblioteca antigua de Serato.",
         "error.no_library": "No se encontró ninguna biblioteca de Serato en este equipo.",
         "error.not_duplicate": "Esa pista no está en un grupo de duplicados.",
@@ -16420,6 +16455,9 @@ Error generating stack: ` + x.message + `
           other: "{count} archivos"
         },
         "files.inLibrary": "En la biblioteca",
+        "files.leaveFolder": "Dejar la carpeta quieta",
+        "files.leftFolderOff": "Esta carpeta se puede cambiar otra vez.",
+        "files.leftFolderOn": "Esta carpeta se deja quieta.",
         "files.moveFolder": "Mover esta carpeta",
         "files.moveHere": "Mover aquí",
         "files.moveToFolder": "Mover a una carpeta",
@@ -16448,6 +16486,18 @@ Error generating stack: ` + x.message + `
         "files.roots": "Carpetas de música",
         "files.rootsUnreadable": "No se pudieron leer las carpetas de música.",
         "files.runSetup": "Iniciar configuración",
+        "files.sampleAccept": "Aceptar el resto",
+        "files.sampleCancelNote": "Cancelar deja esta muestra. Restaurar devuelve esos archivos.",
+        "files.sampleFinished": "Esa muestra ya terminó.",
+        "files.sampleHeld": "La muestra ya está guardada. Acéptala antes de que siga el resto.",
+        "files.sampleLeftAlone": "Se deja quieto",
+        "files.sampleLeftReason": "Se deja quieto.",
+        "files.sampleNothing": "Se deja quieto. No se escribió nada.",
+        "files.sampleRemaining": "Aún en espera: {count}",
+        "files.sampleRestored": "Se restauró la muestra.",
+        "files.sampleRestore": "Restaurar la muestra",
+        "files.sampleRun": "Ejecutar muestra de 5",
+        "files.sampleTitle": "Recibo de la muestra",
         "files.saving": "Guardando.",
         "files.searchLabel": "Buscar archivos",
         "files.searchPlaceholder": "Buscar archivos",
@@ -18079,6 +18129,7 @@ Error generating stack: ` + x.message + `
         "tooltip.localMirrorCancel": "Cierra sin crear una caja.",
         "tooltip.localMirrorCreate": "Escribe esa caja local. Hay que salir de Serato DJ Pro. La caja original se queda igual.",
         "tooltip.crateRenameFromTags": "Renombra los archivos de esta caja a Artista - Título y conserva las rutas de las cajas.",
+        "tooltip.crateLeaveAlone": "Deja esta caja fuera del dedupe, el traslado y el renombrado masivos. La caja sigue.",
         "tooltip.cratePreset": "Crea una caja a partir de un preajuste: pistas que mezclan con una tonalidad, un rango de BPM o pistas sin tocar últimamente.",
         "tooltip.crateTree": "Crea una caja padre con una subcaja por banda de BPM, tonalidad, género o familia de género. Las subcajas vacías no se crean.",
         "tooltip.crateTreeCancel": "Cierra sin crear cajas.",
@@ -18139,6 +18190,10 @@ Error generating stack: ` + x.message + `
         "tooltip.fileShortcut": "{name} es un acceso directo. No se puede abrir desde aquí.",
         "tooltip.filesCancel": "Cancela. No se cambia nada. Esc.",
         "tooltip.filesConfirm": "Guarda este cambio de archivo.",
+        "tooltip.filesLeaveFolder": "Deja esta carpeta fuera del traslado y el renombrado masivos. Los archivos siguen.",
+        "tooltip.filesSampleAccept": "Escribe el resto de este cambio. Serato DJ Pro tiene que estar cerrado.",
+        "tooltip.filesSampleRestore": "Devuelve la muestra. Un cambio posterior no se sobrescribe hasta que confirmes.",
+        "tooltip.filesSampleRun": "Escribe cinco elementos primero. Acepta el recibo antes de que siga el resto.",
         "tooltip.filesDelete": "Mueve los archivos seleccionados a la papelera.",
         "tooltip.filesElsewhere": "Examina una carpeta que no es una de las carpetas de música.",
         "tooltip.filesList": "Lista de carpetas. Arriba y Abajo cambian de fila. Intro abre la fila.",
@@ -18261,6 +18316,9 @@ Error generating stack: ` + x.message + `
         "tooltip.mergeCancel": "Cancela. No se fusiona nada. Esc.",
         "tooltip.mergeConfirm": "Fusiona las copias en la que conservas.",
         "tooltip.mergeConfirmTrash": "Fusiona las copias y mueve los otros archivos de audio a la papelera.",
+        "tooltip.mergeSampleAccept": "Combina el resto de este grupo. Serato DJ Pro tiene que estar cerrado.",
+        "tooltip.mergeSampleRestore": "Devuelve la combinación de muestra. Un cambio posterior no se sobrescribe hasta que confirmes.",
+        "tooltip.mergeSampleRun": "Combina cinco copias primero. Acepta el recibo antes de que siga el resto.",
         "tooltip.mergeDuplicates": "Fusiona las copias seleccionadas en la que conservas.",
         "tooltip.relink": "Busca archivos que se movieron y apunta las pistas faltantes a ellos.",
         "tooltip.relinkAcceptHigh": "Marca cada coincidencia cuya confianza es alta.",
@@ -19874,6 +19932,7 @@ Error generating stack: ` + x.message + `
       "local-mirror-create": tips.localMirrorCreate,
       "local-mirror-cancel": tips.localMirrorCancel,
       "crate-rename-from-tags": tips.crateRenameFromTags,
+      "crate-leave-alone": tips.crateLeaveAlone,
       "crate-refresh": tips.crateRefresh,
       "crate-queue-batch": tips.batchQueueCrate,
       "folder-sync-path": tips.folderSyncPath,
@@ -19919,6 +19978,7 @@ Error generating stack: ` + x.message + `
       "files-elsewhere": tips.filesElsewhere,
       "files-rename": tips.filesRename,
       "files-rename-from-tags": tips.filesRenameFromTags,
+      "files-leave-folder": tips.filesLeaveFolder,
       "files-move": tips.filesMove,
       "files-move-folder": tips.filesMoveFolder,
       "files-replace": tips.filesReplace,
@@ -20094,6 +20154,8 @@ Error generating stack: ` + x.message + `
       "merge-trash": tips.mergeTrash,
       "merge-cancel": tips.mergeCancel,
       "merge-confirm": tips.mergeConfirm,
+      "merge-sample-accept": tips.mergeSampleAccept,
+      "merge-sample-restore": tips.mergeSampleRestore,
       "crates-replace-search": tips.cratesReplaceSearch,
       "crates-replace-keep": tips.cratesReplaceKeep,
       "crates-replace-retire": tips.cratesReplaceRetire,
@@ -20117,6 +20179,8 @@ Error generating stack: ` + x.message + `
       "files-cancel": tips.filesCancel,
       "files-review": tips.filesReview,
       "files-confirm": tips.filesConfirm,
+      "files-sample-accept": tips.filesSampleAccept,
+      "files-sample-restore": tips.filesSampleRestore,
       "portable-close": tips.portableClose,
       "portable-drive": tips.portableDrive,
       "portable-check": tips.portableRun,
@@ -20335,6 +20399,7 @@ Error generating stack: ` + x.message + `
         localMirrorCreate: spec("tooltip.localMirrorCreate"),
         localMirrorCancel: spec("tooltip.localMirrorCancel"),
         crateRenameFromTags: spec("tooltip.crateRenameFromTags"),
+        crateLeaveAlone: spec("tooltip.crateLeaveAlone"),
         crateRefresh: spec("tooltip.crateRefresh"),
         folderSyncPath: spec("tooltip.folderSyncPath"),
         folderSyncSubcrates: spec("tooltip.folderSyncSubcrates"),
@@ -20417,6 +20482,10 @@ Error generating stack: ` + x.message + `
         filesMusicFolders: spec("tooltip.filesMusicFolders"),
         filesRename: spec("tooltip.filesRename"),
         filesRenameFromTags: spec("tooltip.filesRenameFromTags"),
+        filesLeaveFolder: spec("tooltip.filesLeaveFolder"),
+        filesSampleAccept: spec("tooltip.filesSampleAccept"),
+        filesSampleRestore: spec("tooltip.filesSampleRestore"),
+        filesSampleRun: spec("tooltip.filesSampleRun"),
         filesMove: spec("tooltip.filesMove"),
         filesMoveFolder: spec("tooltip.filesMoveFolder"),
         filesReplace: spec("tooltip.filesReplace"),
@@ -20493,6 +20562,9 @@ Error generating stack: ` + x.message + `
         mergeCancel: spec("tooltip.mergeCancel"),
         mergeConfirm: spec("tooltip.mergeConfirm"),
         mergeConfirmTrash: spec("tooltip.mergeConfirmTrash"),
+        mergeSampleAccept: spec("tooltip.mergeSampleAccept"),
+        mergeSampleRestore: spec("tooltip.mergeSampleRestore"),
+        mergeSampleRun: spec("tooltip.mergeSampleRun"),
         merging: spec("tooltip.merging"),
         rekordboxCancel: spec("tooltip.rekordboxCancel"),
         rekordboxDownload: spec("tooltip.rekordboxDownload"),
@@ -42164,6 +42236,77 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }
   });
 
+  // src/lib/sample-run.ts
+  function sampleSentence(text2) {
+    if (!text2) return "";
+    let key = KNOWN_SENTENCE[text2];
+    return key ? t(key) : text2;
+  }
+  function knownSampleSentence(text2) {
+    return !text2 || !KNOWN_SENTENCE[text2] ? "" : t(KNOWN_SENTENCE[text2]);
+  }
+  function sampleHold(code) {
+    return SAMPLE_HOLD.has(code || "");
+  }
+  async function loadSampleStatus() {
+    let response = await fetch("/api/sample-run"), payload = await readJSONOr(response, {});
+    if (!response.ok) {
+      let error2 = new Error(payload.error || t("error.requestFailed"));
+      throw error2.status = response.status, error2.payload = payload, error2;
+    }
+    return payload;
+  }
+  function crateIsLeftAlone(status5, crateId) {
+    return (status5.left_alone?.crates ?? []).includes(crateId);
+  }
+  function folderIsLeftAlone(status5, path) {
+    let wanted = stripSlash(path);
+    return (status5.left_alone?.folders ?? []).some((folder) => stripSlash(folder) === wanted);
+  }
+  async function setCrateLeftAlone(crateId, leave) {
+    return postJSON("/api/sample-run", {
+      action: "leave-crate",
+      crate_id: crateId,
+      leave
+    });
+  }
+  async function setFolderLeftAlone(path, leave) {
+    return postJSON("/api/sample-run", {
+      action: "leave-folder",
+      path,
+      leave
+    });
+  }
+  async function restoreSampleRun(sampleId, overwrite) {
+    let body2 = {
+      action: "restore",
+      sample_id: sampleId,
+      confirm: !0
+    };
+    return overwrite && (body2.overwrite = !0), postJSON("/api/sample-run", body2);
+  }
+  function stripSlash(path) {
+    return path.replace(/[\\/]+$/, "");
+  }
+  var SAMPLE_HOLD, KNOWN_SENTENCE, init_sample_run = __esm({
+    "src/lib/sample-run.ts"() {
+      "use strict";
+      init_api();
+      init_i18n();
+      SAMPLE_HOLD = /* @__PURE__ */ new Set([
+        "sample_stale",
+        "sample_needs_accept",
+        "sample_missing",
+        "restore_needs_overwrite"
+      ]), KNOWN_SENTENCE = {
+        "The sample is already saved. Accept it before the rest runs.": "files.sampleHeld",
+        "That sample already finished.": "files.sampleFinished",
+        "Left alone. Nothing was written.": "files.sampleNothing",
+        "Left alone.": "files.sampleLeftReason"
+      };
+    }
+  });
+
   // src/lib/files/unfinished.ts
   function notifyUnfinished() {
     window.dispatchEvent(new Event(UNFINISHED_EVENT));
@@ -42413,7 +42556,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     };
   }
   function openFilesDialog(action, trigger, scope = "paths") {
-    filesAction = action, filesDialogOpen = !0, filesTagScope = scope, filesPreview = null, filesTrigger = trigger instanceof HTMLElement ? trigger : null, dialogStatus = "";
+    filesAction = action, filesDialogOpen = !0, filesTagScope = scope, filesPreview = null, sampleOverwrite = !1, filesTrigger = trigger instanceof HTMLElement ? trigger : null, dialogStatus = "";
     let selected3 = selectedFiles();
     dialogName = action === "rename" && selected3.length === 1 ? selected3[0].name : "", dialogReplacement = "", mountFiles(), emitFiles(), action === "delete" || action === "move" || action === "move_folder" || action === "rename_from_tags" ? (document.getElementById("files-cancel")?.focus(), reviewFiles().catch((error2) => {
       dialogStatus = failureOf(error2).message, emitFiles();
@@ -42436,11 +42579,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   }
   function closeFilesDialog() {
     let trigger = filesTrigger;
-    filesTrigger = null, filesTagScope = "paths", filesDialogOpen = !1, trigger instanceof HTMLElement && trigger.focus(), emitFiles();
+    filesTrigger = null, filesTagScope = "paths", filesDialogOpen = !1, sampleOverwrite = !1, trigger instanceof HTMLElement && trigger.focus(), emitFiles();
   }
   async function confirmFiles() {
-    if (!filesPreview?.ok || !state.writable) return;
-    dialogStatus = t("files.saving"), emitFiles();
+    if (!filesPreview?.ok || !state.writable || filesBusy) return;
+    filesBusy = !0, dialogStatus = t("files.saving"), emitFiles();
     let crateScope = filesAction === "rename_from_tags" && filesTagScope === "crate";
     try {
       let payload = await postJSON("/api/files", filesBody(!0));
@@ -42448,16 +42591,65 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         closeFilesDialog(), bridge.setNotice(t("gigLock.queued"));
         return;
       }
-      payload.serato && bridge.applyStatus(payload.serato), closeFilesDialog(), state.filesPick = null, state.filesPickPaths = [], state.filesPickSource = "";
-      let message = payload.summary || t("files.updated");
-      if (payload.warning && (message = `${message} ${payload.warning}`), crateScope && state.mode !== "files") {
-        bridge.setNotice(message), await bridge.reloadLibrary(), notifyUnfinished();
+      await finishFileWrite(payload, crateScope);
+    } catch (error2) {
+      noteFileFailure(error2);
+    } finally {
+      filesBusy = !1;
+    }
+  }
+  async function acceptSample() {
+    let sampleId = filesPreview?.sample_id;
+    if (!sampleId || !state.writable || filesBusy) return;
+    filesBusy = !0, dialogStatus = t("files.saving"), emitFiles();
+    let crateScope = filesAction === "rename_from_tags" && filesTagScope === "crate";
+    try {
+      let payload = await postJSON("/api/files", {
+        ...filesBody(!0),
+        accept: !0,
+        sample_id: sampleId
+      });
+      if (isQueuedWrite(payload)) {
+        closeFilesDialog(), bridge.setNotice(t("gigLock.queued"));
         return;
       }
-      state.filesMessage = message, await loadFolder(payload.browse || state.filesPath || "", { keepMessage: !0 }), await bridge.reloadLibrary(), notifyUnfinished(), renderFiles();
+      await finishFileWrite(payload, crateScope);
     } catch (error2) {
-      failureOf(error2).status === 409 && bridge.lockDown(error2), dialogStatus = failureOf(error2).message, emitFiles();
+      noteFileFailure(error2);
+    } finally {
+      filesBusy = !1;
     }
+  }
+  async function restoreFilesSample() {
+    let sampleId = filesPreview?.sample_id;
+    if (!sampleId || filesBusy) return;
+    filesBusy = !0, dialogStatus = t("files.saving"), emitFiles();
+    let crateScope = filesAction === "rename_from_tags" && filesTagScope === "crate";
+    try {
+      await restoreSampleRun(sampleId, sampleOverwrite), sampleOverwrite = !1, bridge.setNotice(t("files.sampleRestored")), closeFilesDialog(), await bridge.reloadLibrary(), notifyUnfinished(), crateScope && state.mode !== "files" || (await loadFolder(state.filesPath || "", { keepMessage: !0 }), renderFiles());
+    } catch (error2) {
+      let failure = failureOf(error2);
+      failure.status === 409 && failure.payload?.code === "restore_needs_overwrite" && (sampleOverwrite = !0), noteFileFailure(error2);
+    } finally {
+      filesBusy = !1;
+    }
+  }
+  async function finishFileWrite(payload, crateScope) {
+    if (payload.serato && bridge.applyStatus(payload.serato), payload.sample === !0) {
+      filesPreview = payload, dialogStatus = "", sampleOverwrite = !1, filesDialogOpen = !0, emitFiles(), crateScope && state.mode !== "files" || await loadFolder(payload.browse || state.filesPath || "", { keepMessage: !0 }), await bridge.reloadLibrary(), notifyUnfinished(), filesPreview = payload, filesDialogOpen = !0, emitFiles(), crateScope && state.mode !== "files" || renderFiles();
+      return;
+    }
+    closeFilesDialog(), state.filesPick = null, state.filesPickPaths = [], state.filesPickSource = "";
+    let message = sampleSentence(payload.summary) || t("files.updated");
+    if (payload.warning && (message = `${message} ${payload.warning}`), crateScope && state.mode !== "files") {
+      bridge.setNotice(message), await bridge.reloadLibrary(), notifyUnfinished();
+      return;
+    }
+    state.filesMessage = message, await loadFolder(payload.browse || state.filesPath || "", { keepMessage: !0 }), await bridge.reloadLibrary(), notifyUnfinished(), renderFiles();
+  }
+  function noteFileFailure(error2) {
+    let failure = failureOf(error2);
+    failure.status === 409 && !sampleHold(failure.payload?.code) && bridge.lockDown(error2), dialogStatus = failure.message, emitFiles();
   }
   function filesBody(confirm) {
     let body2 = { action: filesAction };
@@ -42512,7 +42704,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   function confirmMoveHere(trigger) {
     openFilesDialog(state.filesPick === "move_folder" ? "move_folder" : "move", trigger);
   }
-  var FILES_SEARCH_MS, filesRequest, filesSearchTimer, mountHook, filesPreview, filesAction, filesDialogOpen, filesTagScope, filesTrigger, dialogName, dialogReplacement, dialogStatus, init_files = __esm({
+  var FILES_SEARCH_MS, filesRequest, filesSearchTimer, mountHook, filesPreview, sampleOverwrite, filesBusy, filesAction, filesDialogOpen, filesTagScope, filesTrigger, dialogName, dialogReplacement, dialogStatus, init_files = __esm({
     "src/lib/files/files.ts"() {
       "use strict";
       init_api();
@@ -42520,12 +42712,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       init_i18n();
       init_queue_notice();
       init_files_store();
+      init_sample_run();
       init_unfinished();
       init_state();
       init_files_store();
       FILES_SEARCH_MS = 200, filesRequest = 0, filesSearchTimer = 0, mountHook = () => {
       };
-      filesPreview = null, filesAction = "", filesDialogOpen = !1, filesTagScope = "paths", filesTrigger = null, dialogName = "", dialogReplacement = "", dialogStatus = "";
+      filesPreview = null, sampleOverwrite = !1, filesBusy = !1, filesAction = "", filesDialogOpen = !1, filesTagScope = "paths", filesTrigger = null, dialogName = "", dialogReplacement = "", dialogStatus = "";
     }
   });
 
@@ -54564,7 +54757,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       function is3(x, y) {
         return x === y && (x !== 0 || 1 / x === 1 / y) || x !== x && y !== y;
       }
-      var objectIs = typeof Object.is == "function" ? Object.is : is3, useState101 = React331.useState, useEffect104 = React331.useEffect, useLayoutEffect22 = React331.useLayoutEffect, useDebugValue4 = React331.useDebugValue;
+      var objectIs = typeof Object.is == "function" ? Object.is : is3, useState101 = React331.useState, useEffect105 = React331.useEffect, useLayoutEffect22 = React331.useLayoutEffect, useDebugValue4 = React331.useDebugValue;
       function useSyncExternalStore$2(subscribe3, getSnapshot) {
         var value = getSnapshot(), _useState = useState101({ inst: { value, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
         return useLayoutEffect22(
@@ -54572,7 +54765,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             inst.value = value, inst.getSnapshot = getSnapshot, checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           },
           [subscribe3, value, getSnapshot]
-        ), useEffect104(
+        ), useEffect105(
           function() {
             return checkIfSnapshotChanged(inst) && forceUpdate({ inst }), subscribe3(function() {
               checkIfSnapshotChanged(inst) && forceUpdate({ inst });
@@ -54615,7 +54808,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       function is3(x, y) {
         return x === y && (x !== 0 || 1 / x === 1 / y) || x !== x && y !== y;
       }
-      var objectIs = typeof Object.is == "function" ? Object.is : is3, useSyncExternalStore9 = shim.useSyncExternalStore, useRef135 = React331.useRef, useEffect104 = React331.useEffect, useMemo77 = React331.useMemo, useDebugValue4 = React331.useDebugValue;
+      var objectIs = typeof Object.is == "function" ? Object.is : is3, useSyncExternalStore9 = shim.useSyncExternalStore, useRef135 = React331.useRef, useEffect105 = React331.useEffect, useMemo77 = React331.useMemo, useDebugValue4 = React331.useDebugValue;
       exports.useSyncExternalStoreWithSelector = function(subscribe3, getSnapshot, getServerSnapshot, selector, isEqual) {
         var instRef = useRef135(null);
         if (instRef.current === null) {
@@ -54650,7 +54843,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           [getSnapshot, getServerSnapshot, selector, isEqual]
         );
         var value = useSyncExternalStore9(subscribe3, instRef[0], instRef[1]);
-        return useEffect104(
+        return useEffect105(
           function() {
             inst.hasValue = !0, inst.value = value;
           },
@@ -101102,6 +101295,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirm: () => confirmFiles().catch((error2) => {
         setDialogStatus(failureOf(error2).message);
       }),
+      acceptSample: () => acceptSample().catch((error2) => {
+        setDialogStatus(failureOf(error2).message);
+      }),
+      restoreSample: () => restoreFilesSample().catch((error2) => {
+        setDialogStatus(failureOf(error2).message);
+      }),
       closeDialog: closeFilesDialog
     };
   }
@@ -105232,7 +105431,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   function FilesDialog() {
-    let files = useFiles(), action = files.dialogAction, preview = files.dialogPreview, ready = !!(preview?.ok && files.writable && preview.needs_confirm), reviewHidden = action === "delete" || action === "move" || action === "move_folder" || action === "rename_from_tags", status5 = files.writable ? files.dialogStatus : document.getElementById("status")?.textContent ?? files.dialogStatus, confirmLabel = action === "delete" ? t("files.moveToTrash") : t("common.confirm"), confirmTip = action === "delete" ? tips.filesMoveTrash : tips.filesConfirm;
+    let files = useFiles(), action = files.dialogAction, preview = files.dialogPreview, receipt = preview?.sample === !0, sampleRequired = !!preview?.sample_required && !receipt, ready = !!(preview?.ok && files.writable && preview.needs_confirm) && !receipt, reviewHidden = action === "delete" || action === "move" || action === "move_folder" || action === "rename_from_tags", status5 = files.writable ? files.dialogStatus : document.getElementById("status")?.textContent ?? files.dialogStatus, confirmLabel = action === "delete" ? t("files.moveToTrash") : sampleRequired ? t("files.sampleRun") : t("common.confirm"), confirmTip = action === "delete" ? tips.filesMoveTrash : sampleRequired ? tips.filesSampleRun : tips.filesConfirm, summary = sampleSentence(preview?.summary);
     return /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)(
       Dialog_default,
       {
@@ -105248,10 +105447,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         maxWidth: "sm",
         sx: { "& .MuiDialog-paper": { maxWidth: "42rem" } },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(DialogTitle_default, { id: "files-dialog-title", component: "h2", children: t("files.reviewTitle") }),
+          /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(DialogTitle_default, { id: "files-dialog-title", component: "h2", children: receipt ? t("files.sampleTitle") : t("files.reviewTitle") }),
           /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(DialogContentText_default, { id: "files-summary", component: "p", children: preview?.summary || "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(DialogContentText_default, { className: "dialog-note", component: "p", children: t("files.nothingUntilConfirm") }),
+            /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(DialogContentText_default, { id: "files-summary", component: "p", children: summary }),
+            /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(DialogContentText_default, { className: "dialog-note", component: "p", children: receipt ? t("files.sampleCancelNote") : t("files.nothingUntilConfirm") }),
             /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
               Box_default,
               {
@@ -105301,6 +105500,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 return /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("li", { children: `${change.from} → ${effect4}${crates}` }, `change-${index}`);
               }),
               (preview?.skipped || []).map((skip2, index) => /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("li", { children: skip2 }, `skip-${index}`)),
+              (preview?.left_alone || []).map((row, index) => {
+                let name = row.file || row.from || "", reason = sampleSentence(row.reason);
+                return /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("li", { children: name ? `${name}: ${reason}` : reason }, `left-${index}`);
+              }),
+              (preview?.remaining_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("li", { children: t("files.sampleRemaining", { count: Number(preview?.remaining_count) }) }, "remaining") : null,
               preview?.more ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("li", { children: t("files.andMore", { count: Number(preview.more) }) }, "more") : null
             ] }),
             stemsLines(preview?.stems, preview?.changes?.some((change) => change.effect === "trash") ?? !1).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "dialog-note files-stems", children: line2 }, `stems-${index}`)),
@@ -105338,6 +105542,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 id: "files-confirm",
                 type: "button",
                 ref: tooltipRef8(confirmTip),
+                hidden: receipt,
+                sx: receipt ? { display: "none" } : void 0,
                 className: action === "delete" ? "danger" : void 0,
                 color: action === "delete" ? "error" : "primary",
                 variant: "contained",
@@ -105346,6 +105552,37 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                   files.confirm();
                 },
                 children: confirmLabel
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
+              Button_default,
+              {
+                id: "files-sample-accept",
+                type: "button",
+                ref: tooltipRef8(tips.filesSampleAccept),
+                hidden: !receipt,
+                sx: receipt ? void 0 : { display: "none" },
+                variant: "contained",
+                disabled: !receipt || !files.writable || !preview?.sample_id,
+                onClick: () => {
+                  files.acceptSample();
+                },
+                children: t("files.sampleAccept")
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
+              Button_default,
+              {
+                id: "files-sample-restore",
+                type: "button",
+                ref: tooltipRef8(tips.filesSampleRestore),
+                hidden: !receipt,
+                sx: receipt ? void 0 : { display: "none" },
+                disabled: !receipt || !preview?.sample_id,
+                onClick: () => {
+                  files.restoreSample();
+                },
+                children: t("files.sampleRestore")
               }
             )
           ] })
@@ -105367,6 +105604,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_FilesContext();
       init_stems_view();
       init_i18n();
+      init_sample_run();
       init_tooltip();
       init_tooltip_strings();
       import_jsx_runtime307 = __toESM(require_jsx_runtime(), 1);
@@ -105843,8 +106081,27 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     );
   }
+  function folderPathAbsolute(path) {
+    return path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path);
+  }
   function FilesActions() {
-    let files = useFiles(), selected3 = files.selectedEntries, locked = files.locked;
+    let files = useFiles(), selected3 = files.selectedEntries, locked = files.locked, [leftFolder, setLeftFolder] = (0, import_react97.useState)(null), [leavingFolder, setLeavingFolder] = (0, import_react97.useState)(!1);
+    (0, import_react97.useEffect)(() => {
+      setLeftFolder(null);
+    }, [files.path]);
+    async function toggleLeaveFolder() {
+      if (!(leavingFolder || !files.path || !folderPathAbsolute(files.path))) {
+        setLeavingFolder(!0);
+        try {
+          let status5 = await loadSampleStatus(), on = folderIsLeftAlone(status5, files.path), next3 = await setFolderLeftAlone(files.path, !on), now = folderIsLeftAlone(next3, files.path);
+          setLeftFolder(now), setNotice(t(now ? "files.leftFolderOn" : "files.leftFolderOff"));
+        } catch (error2) {
+          setNotice(failureOf(error2).message, "error");
+        } finally {
+          setLeavingFolder(!1);
+        }
+      }
+    }
     return /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(Box_default, { className: "files-actions", "aria-label": t("files.actionsLabel"), children: [
       /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
         Button_default,
@@ -105867,6 +106124,20 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           disabled: locked || !selected3.length,
           onClick: (event) => files.startRenameFromTags(event.currentTarget),
           children: t("files.renameFromTags")
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
+        Button_default,
+        {
+          id: "files-leave-folder",
+          type: "button",
+          ref: tooltipRef9(tips.filesLeaveFolder),
+          "aria-pressed": leftFolder === !0,
+          disabled: locked || !files.path || !folderPathAbsolute(files.path) || leavingFolder,
+          onClick: () => {
+            toggleLeaveFolder();
+          },
+          children: t("files.leaveFolder")
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
@@ -106122,7 +106393,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_TextField2();
       init_Toolbar2();
       init_Typography2();
+      init_api();
       init_bridge();
+      init_notice_store();
+      init_sample_run();
       init_UnfinishedWrites();
       init_FilesContext();
       init_i18n();
@@ -106991,7 +107265,25 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     );
   }
   function CrateActions() {
-    let crates = useCrates(), [mirrorOpen, setMirrorOpen] = (0, import_react102.useState)(!1), closeMirror = (0, import_react102.useCallback)(() => setMirrorOpen(!1), []), [autoCuesOpen, setAutoCuesOpen] = (0, import_react102.useState)(!1), closeAutoCues = (0, import_react102.useCallback)(() => setAutoCuesOpen(!1), []), [cullOpen, setCullOpen] = (0, import_react102.useState)(!1), closeCull = (0, import_react102.useCallback)(() => setCullOpen(!1), []), copiesLabel = copiesChipText(crates.copies);
+    let crates = useCrates(), [mirrorOpen, setMirrorOpen] = (0, import_react102.useState)(!1), closeMirror = (0, import_react102.useCallback)(() => setMirrorOpen(!1), []), [autoCuesOpen, setAutoCuesOpen] = (0, import_react102.useState)(!1), closeAutoCues = (0, import_react102.useCallback)(() => setAutoCuesOpen(!1), []), [cullOpen, setCullOpen] = (0, import_react102.useState)(!1), closeCull = (0, import_react102.useCallback)(() => setCullOpen(!1), []), [leftAlone, setLeftAlone] = (0, import_react102.useState)(null), [leaving, setLeaving] = (0, import_react102.useState)(!1), crateId = activeCrateId();
+    (0, import_react102.useEffect)(() => {
+      setLeftAlone(null);
+    }, [crateId]);
+    let copiesLabel = copiesChipText(crates.copies);
+    async function toggleLeaveAlone() {
+      let id = activeCrateId();
+      if (!(id === null || leaving)) {
+        setLeaving(!0);
+        try {
+          let status5 = await loadSampleStatus(), on = crateIsLeftAlone(status5, id), next3 = await setCrateLeftAlone(id, !on), now = crateIsLeftAlone(next3, id);
+          setLeftAlone(now), setNotice(t(now ? "crates.leftAloneOn" : "crates.leftAloneOff"));
+        } catch (error2) {
+          setNotice(failureOf(error2).message, "error");
+        } finally {
+          setLeaving(!1);
+        }
+      }
+    }
     return /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)(import_jsx_runtime317.Fragment, { children: [
       copiesLabel ? /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
         Chip_default,
@@ -107126,6 +107418,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               onClick: (button) => crates.renameFromTags(button)
             },
             {
+              id: "crate-leave-alone",
+              label: t("crates.leaveAlone"),
+              tip: tips.crateLeaveAlone,
+              ariaPressed: leftAlone === !0,
+              disabled: !crates.crateChosen || leaving,
+              onClick: () => {
+                toggleLeaveAlone();
+              }
+            },
+            {
               id: "crate-refresh",
               label: t("presets.refresh"),
               tip: tips.crateRefresh,
@@ -107199,6 +107501,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_local_mirror();
       init_queue_notice();
       init_i18n();
+      init_sample_run();
       init_copies_view();
       init_state();
       init_notice_store();
@@ -111236,8 +111539,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   init_i18n();
   init_session_flush();
   init_stems_view();
+  init_sample_run();
   init_settings();
-  var rekordboxXml = "", rekordboxRecordToken = "", frozenChoice = null, smartRows = [], smartRoot = null, mergePreview = null, mergeToken = 0, mergeLoading = !1, replaceFromId = null, replaceToId = null, replacePreview = null, replaceToken = 0, replaceLoading = !1, consentSettled = !1, privacySync = !1, relinkPlan = null, relinkLoading = !1, relinkChosen = /* @__PURE__ */ new Map(), relinkChecked = /* @__PURE__ */ new Set();
+  var rekordboxXml = "", rekordboxRecordToken = "", frozenChoice = null, smartRows = [], smartRoot = null, mergePreview = null, mergeToken = 0, mergeLoading = !1, mergeSampleOverwrite = !1, replaceFromId = null, replaceToId = null, replacePreview = null, replaceToken = 0, replaceLoading = !1, consentSettled = !1, privacySync = !1, relinkPlan = null, relinkLoading = !1, relinkChosen = /* @__PURE__ */ new Map(), relinkChecked = /* @__PURE__ */ new Set();
   function rekordboxExportUrl(report) {
     let crate = playlistCrate() ?? "all", memory = el("rekordbox-memory").checked ? "1" : "0", hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0", key = el("rekordbox-key").value, frozen = frozenParam(frozenChoice), previousPath = el("rekordbox-previous").value.trim(), previous2 = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "", base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&key=${encodeURIComponent(key)}${frozen}${previous2}`;
     return report ? `${base}&report=1` : base;
@@ -111378,7 +111682,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       if (file.reason_code === "other_dj") {
         let apps = (file.used_by ?? []).join(", ");
         item(`${file.file ?? ""}: ${t("merge.otherDjUsesFile", { apps })}`);
-      } else file.reason && item(`${file.file}: ${file.reason}`);
+      } else file.reason && item(`${file.file}: ${sampleSentence(file.reason)}`);
+    for (let row of preview.left_alone || []) {
+      let name = row.file || row.from || "", reason = sampleSentence(row.reason);
+      item(name ? `${name}: ${reason}` : reason);
+    }
+    if ((preview.remaining_count || 0) > 0 && item(t("files.sampleRemaining", { count: Number(preview.remaining_count) })), preview.sample === !0) {
+      let summary = sampleSentence(preview.summary);
+      summary && item(summary), item(t("files.sampleCancelNote"));
+    }
     let copy2 = preview.cue_copy;
     copy2 && (copy2.markers || copy2.beatgrid) && copy2.status !== "failed" && item(mergeCopyLine(copy2, copy2.status === "copied"));
     for (let line2 of mergeStemsLines(preview)) item(line2);
@@ -111390,19 +111702,20 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     files.id = "merge-file-note", files.className = "dialog-note", el("merge-preview").append(files);
   }
   function syncTrashChoice() {
-    let files = mergePreview?.files || [], trashable = files.filter((file) => file.on_disk && !file.blocks_trash), blocked = files.some((file) => file.blocks_trash);
+    let receipt = mergePreview?.sample === !0, sampleRequired = !!mergePreview?.sample_required && !receipt, files = mergePreview?.files || [], trashable = files.filter((file) => file.on_disk && !file.blocks_trash), blocked = files.some((file) => file.blocks_trash);
     el("merge-trash").disabled = !mergePreview || mergeLoading || blocked || trashable.length === 0, el("merge-trash").disabled && (el("merge-trash").checked = !1);
-    let danger = el("merge-trash").checked;
-    el("merge-confirm").classList.toggle("danger", danger), el("merge-confirm").textContent = mergeLoading ? t("merge.merging") : danger ? t("merge.confirmTrash") : t("merge.title"), setTooltip(
-      el("merge-confirm"),
-      mergeLoading ? tips.merging : danger ? tips.mergeConfirmTrash : tips.mergeConfirm
-    ), el("merge-confirm").disabled = mergeLoading || !mergePreview || mergePreview.writable === !1;
+    let danger = el("merge-trash").checked, confirm = el("merge-confirm");
+    confirm.hidden = receipt, confirm.classList.toggle("danger", danger && !receipt), mergeLoading ? confirm.textContent = t("merge.merging") : sampleRequired ? confirm.textContent = t("files.sampleRun") : confirm.textContent = danger ? t("merge.confirmTrash") : t("merge.title");
+    let confirmTip = mergeLoading ? tips.merging : sampleRequired ? tips.mergeSampleRun : danger ? tips.mergeConfirmTrash : tips.mergeConfirm;
+    setTooltip(confirm, confirmTip), confirm.disabled = mergeLoading || !mergePreview || mergePreview.writable === !1 || receipt;
+    let accept = el("merge-sample-accept"), restore = el("merge-sample-restore");
+    accept.hidden = !receipt, restore.hidden = !receipt, accept.disabled = mergeLoading || !receipt || mergePreview?.writable === !1, restore.disabled = mergeLoading || !receipt, setTooltip(accept, tips.mergeSampleAccept), setTooltip(restore, tips.mergeSampleRestore), el("merge-title").textContent = receipt ? t("files.sampleTitle") : t("merge.title");
     let note2 = el("merge-file-note");
     note2 && (danger ? note2.textContent = t("merge.trashFiles", { files: trashable.map((file) => file.file).join(", ") }) : note2.textContent = t("merge.filesStay"));
   }
   async function refreshMergePreview() {
     let keepId = selectedMergeKeepId(), token9 = ++mergeToken;
-    mergeLoading = !1, mergePreview = null, el("merge-status").textContent = "", renderMergePreview(null), syncTrashChoice(), el("merge-confirm").disabled = !0;
+    mergeLoading = !1, mergePreview = null, mergeSampleOverwrite = !1, el("merge-status").textContent = "", renderMergePreview(null), syncTrashChoice(), el("merge-confirm").disabled = !0;
     try {
       let preview = await postJSON("/api/duplicates/merge", {
         space: state.space,
@@ -111441,32 +111754,83 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   async function openMergeDialog() {
     !selectedDuplicateGroup() || !state.writable || typeof el("merge-dialog").showModal == "function" && (el("merge-trash").checked = !1, el("merge-status").textContent = "", renderMergeChoices(), el("merge-dialog").open || el("merge-dialog").showModal(), el("merge-cancel").focus(), await refreshMergePreview());
   }
+  function mergeBody(keepId, extra = {}) {
+    let trash = el("merge-trash").checked;
+    return {
+      space: state.space,
+      keep_id: keepId,
+      confirm: !0,
+      delete_files: trash,
+      confirm_delete_files: trash,
+      ...extra
+    };
+  }
+  async function applyMergeResult(result, keepId) {
+    if (result.sample === !0) {
+      mergePreview = result, mergeSampleOverwrite = !1, renderMergePreview(result), state.selectedId = keepId, await loadLibrary(), state.mode === "duplicates" && await loadDuplicates(), mergePreview = result, renderMergePreview(result), syncTrashChoice();
+      return;
+    }
+    el("merge-dialog").close();
+    let count = (result.removed || []).length, name = result.kept?.file || t("merge.keptCopy"), message = knownSampleSentence(result.summary) || t("merge.merged", { count, name });
+    result.warning && (message = `${message} ${result.warning}`);
+    let copy2 = result.cue_copy;
+    copy2 && (copy2.markers || copy2.beatgrid) && copy2.status === "copied" && (message = `${message} ${mergeCopyLine(copy2, !0)}`), result.cue_warning && (message = `${message} ${result.cue_warning}`), setNotice3(message), state.selectedId = keepId, await loadLibrary(), state.mode === "duplicates" && await loadDuplicates(), state.byId.has(keepId) && selectTrack(keepId);
+  }
+  function holdMerge(error2) {
+    let failure = failureOf(error2);
+    el("merge-status").textContent = failure.message, failure.status === 409 && !sampleHold(failure.payload?.code) && (lockDown(error2), el("merge-dialog").close());
+  }
   async function confirmMerge() {
     let keepId = selectedMergeKeepId();
-    if (keepId == null || mergeLoading) return;
-    let trash = el("merge-trash").checked;
-    mergeLoading = !0, syncTrashChoice(), el("merge-status").textContent = "";
-    try {
-      let result = await postJSON("/api/duplicates/merge", {
-        space: state.space,
-        keep_id: keepId,
-        confirm: !0,
-        delete_files: trash,
-        confirm_delete_files: trash
-      });
-      if (isQueuedWrite(result)) {
-        el("merge-dialog").close(), setNotice3(t("gigLock.queued"));
-        return;
+    if (!(keepId == null || mergeLoading)) {
+      mergeLoading = !0, syncTrashChoice(), el("merge-status").textContent = "";
+      try {
+        let result = await postJSON("/api/duplicates/merge", mergeBody(keepId));
+        if (isQueuedWrite(result)) {
+          el("merge-dialog").close(), setNotice3(t("gigLock.queued"));
+          return;
+        }
+        await applyMergeResult(result, keepId);
+      } catch (error2) {
+        holdMerge(error2);
+      } finally {
+        mergeLoading = !1, syncTrashChoice();
       }
-      el("merge-dialog").close();
-      let count = (result.removed || []).length, name = result.kept?.file || t("merge.keptCopy"), message = t("merge.merged", { count, name });
-      result.warning && (message = `${message} ${result.warning}`);
-      let copy2 = result.cue_copy;
-      copy2 && (copy2.markers || copy2.beatgrid) && copy2.status === "copied" && (message = `${message} ${mergeCopyLine(copy2, !0)}`), result.cue_warning && (message = `${message} ${result.cue_warning}`), setNotice3(message), state.selectedId = keepId, await loadLibrary(), state.mode === "duplicates" && await loadDuplicates(), state.byId.has(keepId) && selectTrack(keepId);
-    } catch (error2) {
-      el("merge-status").textContent = failureOf(error2).message, failureOf(error2).status === 409 && (lockDown(error2), el("merge-dialog").close());
-    } finally {
-      mergeLoading = !1, syncTrashChoice();
+    }
+  }
+  async function acceptMergeSample() {
+    let keepId = selectedMergeKeepId(), sampleId = mergePreview?.sample_id;
+    if (!(keepId == null || !sampleId || mergeLoading)) {
+      mergeLoading = !0, syncTrashChoice(), el("merge-status").textContent = "";
+      try {
+        let result = await postJSON("/api/duplicates/merge", mergeBody(keepId, {
+          accept: !0,
+          sample_id: sampleId
+        }));
+        if (isQueuedWrite(result)) {
+          el("merge-dialog").close(), setNotice3(t("gigLock.queued"));
+          return;
+        }
+        await applyMergeResult(result, keepId);
+      } catch (error2) {
+        holdMerge(error2);
+      } finally {
+        mergeLoading = !1, syncTrashChoice();
+      }
+    }
+  }
+  async function restoreMergeSample() {
+    let sampleId = mergePreview?.sample_id;
+    if (!(!sampleId || mergeLoading)) {
+      mergeLoading = !0, syncTrashChoice(), el("merge-status").textContent = "";
+      try {
+        await restoreSampleRun(sampleId, mergeSampleOverwrite), mergeSampleOverwrite = !1, setNotice3(t("files.sampleRestored")), el("merge-dialog").close(), await loadLibrary(), state.mode === "duplicates" && await loadDuplicates();
+      } catch (error2) {
+        let failure = failureOf(error2);
+        failure.status === 409 && failure.payload?.code === "restore_needs_overwrite" && (mergeSampleOverwrite = !0), holdMerge(error2);
+      } finally {
+        mergeLoading = !1, syncTrashChoice();
+      }
     }
   }
   var REPLACE_CHOICE_LIMIT = 12;
@@ -111790,6 +112154,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirmRelink().catch((error2) => setNotice3(failureOf(error2).message, "error"));
     }), el("merge-cancel").addEventListener("click", () => el("merge-dialog").close()), el("merge-confirm").addEventListener("click", () => {
       confirmMerge().catch((error2) => setNotice3(failureOf(error2).message, "error"));
+    }), el("merge-sample-accept").addEventListener("click", () => {
+      acceptMergeSample().catch((error2) => setNotice3(failureOf(error2).message, "error"));
+    }), el("merge-sample-restore").addEventListener("click", () => {
+      restoreMergeSample().catch((error2) => setNotice3(failureOf(error2).message, "error"));
     }), el("merge-trash").addEventListener("change", () => syncTrashChoice()), el("crates-replace-cancel").addEventListener("click", () => el("crates-replace-dialog").close()), el("crates-replace-confirm").addEventListener("click", () => {
       confirmReplaceInCrates().catch((error2) => setNotice3(failureOf(error2).message, "error"));
     }), el("crates-replace-search").addEventListener("input", () => {

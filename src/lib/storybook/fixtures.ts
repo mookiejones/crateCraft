@@ -274,6 +274,8 @@ export function filesValue(partial: Partial<FilesContextValue> = {}): FilesConte
     setDialogReplacement: noop,
     review: noopAsync,
     confirm: noopAsync,
+    acceptSample: noopAsync,
+    restoreSample: noopAsync,
     closeDialog: noop,
     ...partial,
   };

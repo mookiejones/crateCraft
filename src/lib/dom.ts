@@ -390,6 +390,9 @@ export interface ElementIds {
   "merge-duplicates": HTMLButtonElement;
   "merge-cancel": HTMLButtonElement;
   "merge-confirm": HTMLButtonElement;
+  "merge-sample-accept": HTMLButtonElement;
+  "merge-sample-restore": HTMLButtonElement;
+  "merge-title": HTMLHeadingElement;
   "merge-trash": HTMLInputElement;
   "duplicate-actions": HTMLDivElement;
   "merge-dialog": HTMLDialogElement;

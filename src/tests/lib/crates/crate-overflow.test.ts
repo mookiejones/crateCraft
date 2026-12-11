@@ -30,6 +30,7 @@ describe("crate overflow membership", () => {
       "crate-cull",
       "crate-pin",
       "crate-rename-from-tags",
+      "crate-leave-alone",
       "crate-refresh",
       "crate-queue-batch",
     ]);

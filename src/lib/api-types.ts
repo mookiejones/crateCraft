@@ -555,6 +555,16 @@ export interface FileChange {
   crates?: string[];
 }
 
+/** One row a bulk tool listed and did not write. */
+export interface SampleLeftAlone {
+  from?: string;
+  to?: string;
+  assets?: number[];
+  reason?: string;
+  id?: number;
+  file?: string;
+}
+
 export interface FilesPayload {
   path?: string;
   parent?: string | null;
@@ -578,6 +588,16 @@ export interface FilesPayload {
   skipped?: string[];
   /** Stems files and Stems crate entries that follow the change (#528). */
   stems?: FileStems;
+  /** True when this result is the 5-item sample and the rest stays locked. */
+  sample?: boolean;
+  full_locked?: boolean;
+  sample_id?: string;
+  /** True when the preview has more than five eligible items. */
+  sample_required?: boolean;
+  eligible?: number;
+  left_alone?: SampleLeftAlone[];
+  remaining_count?: number;
+  wrote?: boolean;
 }
 
 export interface FileStems {
@@ -598,6 +618,9 @@ export interface FilesBody {
   matches?: { id: number; path: string }[];
   crate?: number;
   space?: string;
+  /** Finish a stored sample instead of planning the paths again. */
+  accept?: boolean;
+  sample_id?: string;
 }
 
 export interface RelinkCandidate {
@@ -695,6 +718,16 @@ export interface MergePreview {
   warning?: string;
   ok?: boolean;
   preview?: boolean;
+  summary?: string;
+  wrote?: boolean;
+  sample?: boolean;
+  full_locked?: boolean;
+  sample_id?: string;
+  sample_required?: boolean;
+  eligible?: number;
+  left_alone?: SampleLeftAlone[];
+  remaining_count?: number;
+  remove_ids?: number[];
 }
 
 export interface RelatedTrack {

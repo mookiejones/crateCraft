@@ -2,7 +2,7 @@
  * Crate action buttons painted by React.
  *
  * New, Rename, and Delete stay on the row. Color, Preset, Tree, Sync folder,
- * Local copy, Auto cues, Cull, Pin, Rename from tags, Refresh, and Queue crate sit under More. Ids stay the ones the
+ * Local copy, Auto cues, Cull, Pin, Rename from tags, Leave crate alone, Refresh, and Queue crate sit under More. Ids stay the ones the
  * desktop menu and tests click. Tooltips use `tooltip.*` through
  * `setTooltip`. Outlined MUI Buttons, size small.
  */
@@ -31,6 +31,11 @@ import {
 } from "../lib/crates/local-mirror";
 import { isQueuedWrite } from "../lib/crates/queue-notice";
 import { t } from "../lib/i18n";
+import {
+  crateIsLeftAlone,
+  loadSampleStatus,
+  setCrateLeftAlone,
+} from "../lib/sample-run";
 import { copiesChipText } from "../lib/snapshots/copies-view";
 import { state } from "../lib/state";
 import { setNotice } from "../lib/ui/notice-store";
@@ -180,7 +185,31 @@ export function CrateActions() {
   const closeAutoCues = useCallback(() => setAutoCuesOpen(false), []);
   const [cullOpen, setCullOpen] = useState(false);
   const closeCull = useCallback(() => setCullOpen(false), []);
+  const [leftAlone, setLeftAlone] = useState<boolean | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const crateId = activeCrateId();
+  useEffect(() => {
+    setLeftAlone(null);
+  }, [crateId]);
   const copiesLabel = copiesChipText(crates.copies);
+
+  async function toggleLeaveAlone(): Promise<void> {
+    const id = activeCrateId();
+    if (id === null || leaving) return;
+    setLeaving(true);
+    try {
+      const status = await loadSampleStatus();
+      const on = crateIsLeftAlone(status, id);
+      const next = await setCrateLeftAlone(id, !on);
+      const now = crateIsLeftAlone(next, id);
+      setLeftAlone(now);
+      setNotice(t(now ? "crates.leftAloneOn" : "crates.leftAloneOff"));
+    } catch (error) {
+      setNotice(failureOf(error).message, "error");
+    } finally {
+      setLeaving(false);
+    }
+  }
   return (
     <>
       {copiesLabel ? (
@@ -307,6 +336,16 @@ export function CrateActions() {
             ariaHasPopup: "dialog",
             disabled: !crates.canRenameFromTags,
             onClick: (button) => crates.renameFromTags(button),
+          },
+          {
+            id: "crate-leave-alone",
+            label: t("crates.leaveAlone"),
+            tip: tips.crateLeaveAlone,
+            ariaPressed: leftAlone === true,
+            disabled: !crates.crateChosen || leaving,
+            onClick: () => {
+              void toggleLeaveAlone();
+            },
           },
           {
             id: "crate-refresh",

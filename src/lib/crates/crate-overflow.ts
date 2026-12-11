@@ -17,6 +17,7 @@ export const CRATE_RAIL_OVERFLOW_IDS = [
   "crate-cull",
   "crate-pin",
   "crate-rename-from-tags",
+  "crate-leave-alone",
   "crate-refresh",
   "crate-queue-batch",
 ] as const;
