@@ -2830,12 +2830,36 @@ class SnapshotStore:
             conn.close()
             _clear_sqlite_sidecars(master, library_dir)
 
+    def _manifest_if_complete(self, snapshot_id: str) -> dict[str, object] | None:
+        """Load one manifest, or None when that folder is not a complete snapshot.
+
+        A legacy folder has no manifest. That is not a bad live database.
+        A manifest that exists and cannot be read still raises.
+
+        Args:
+            snapshot_id: Snapshot id.
+
+        Returns:
+            The manifest, or None when the snapshot is incomplete.
+
+        Raises:
+            SnapshotError: If the manifest exists and cannot be read.
+        """
+        try:
+            return self._manifest(snapshot_id)
+        except SnapshotError as exc:
+            if exc.message == "That snapshot is incomplete.":
+                return None
+            raise
+
     def _keep_report(self, snapshot_id: str, diff: Mapping[str, object], *, strict: bool) -> _KeepPlan:
         """Find crates and tracks added after one snapshot.
 
         The live database is copied and read. Nothing is written. A missing
         master file is an empty keep. A file that cannot be read is
-        unreadable. ``strict`` raises before any drive is scanned.
+        unreadable. A legacy folder has no manifest, so there is nothing to
+        compare and the keep stays empty. ``strict`` raises before any drive
+        is scanned.
 
         Args:
             snapshot_id: Snapshot to compare.
@@ -2852,7 +2876,8 @@ class SnapshotStore:
         cues = diff.get("cues")
         if isinstance(cues, list) and cues:
             plan.cues = CUE_NOT_KEPT
-        created = _created_seconds(self._manifest(snapshot_id).get("created"))
+        manifest = self._manifest_if_complete(snapshot_id)
+        created = None if manifest is None else _created_seconds(manifest.get("created"))
         self._fill_database_keep(plan, snapshot_id, created)
         if plan.unreadable and strict:
             raise SnapshotError(KEEP_UNREADABLE)
@@ -2872,7 +2897,10 @@ class SnapshotStore:
         """
         try:
             data = self.database_bytes(snapshot_id)
-        except SnapshotError:
+        except SnapshotError as exc:
+            # A legacy folder has no manifest. That is not a bad live database.
+            if exc.message == "That snapshot is incomplete.":
+                return
             plan.unreadable = True
             return
         if data is None:
@@ -2923,7 +2951,9 @@ class SnapshotStore:
             snapshot_id: Snapshot whose crate list is the wanted set.
             created: Snapshot time in seconds, or None when it cannot be read.
         """
-        manifest = self._manifest(snapshot_id)
+        manifest = self._manifest_if_complete(snapshot_id)
+        if manifest is None:
+            return
         for record in _drive_records(manifest):
             if not record.get("present"):
                 continue
