@@ -23,7 +23,7 @@ import { codedText, messageParams, t, type MessageKey } from "../lib/i18n";
 import { JobProgress } from "../components/JobProgress";
 import { useJobs } from "../containers/JobContext";
 import { useSnapshots } from "../containers/SnapshotsContext";
-import { crateContentsText, fileName, planLineText } from "../lib/snapshots/restore-view";
+import { countPhrase, crateContentsText, fileName, keptLaterLine, planLineText } from "../lib/snapshots/restore-view";
 import { tooltipRef } from "../components/tooltip-ref";
 import { tips, type TipSpec } from "../lib/ui/tooltip-strings";
 import type { RestorePart } from "../containers/SnapshotsContext";
@@ -239,6 +239,13 @@ export function RestoreDialog() {
         <div id="snapshot-plan" aria-live="polite">
           {plan ? (
             <>
+              <p id="snapshot-kept">{keptLaterLine(plan.kept_crates, plan.kept_tracks)}</p>
+              {plan.kept_undatable === true ? (
+                <p id="snapshot-kept-undatable">{t("snapshots.keptUndatable")}</p>
+              ) : null}
+              {typeof plan.kept_cues === "string" && plan.kept_cues.length > 0 ? (
+                <p id="snapshot-kept-cues">{t("snapshots.cueNotKept")}</p>
+              ) : null}
               <PlanLine label={t("plan.cratesAdded")} rows={plan.crates?.added} />
               <PlanLine label={t("plan.cratesRemoved")} rows={plan.crates?.removed} />
               <ChangedCrates rows={plan.crates?.changed} />
@@ -304,6 +311,23 @@ export function RestoreDialog() {
           onClick={() => snapshots.closePlan()}
         >
           {t("common.cancel")}
+        </Button>
+        <Button
+          id="snapshot-exact"
+          type="button"
+          ref={tooltipRef({
+            key: "tooltip.snapshotExact",
+            params: {
+              crates: countPhrase("crate", plan?.kept_crates ?? 0),
+              tracks: countPhrase("track", plan?.kept_tracks ?? 0),
+            },
+          })}
+          disabled={confirmDisabled}
+          onClick={() => {
+            snapshots.confirmSnapshotRestore(true).catch((error) => snapshots.setSnapshotDialogStatus(failureOf(error).message));
+          }}
+        >
+          {t("snapshots.exactRewind")}
         </Button>
         <Button
           id="snapshot-confirm"

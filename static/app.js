@@ -12743,8 +12743,11 @@ Error generating stack: ` + x.message + `
         "error.smart_crate_tracks": "Smart crates choose their tracks from rules.",
         "error.smart_rules_json": "Smart crate rules need to be JSON.",
         "error.smart_rules_list": "Smart crate rules need a rules list.",
+        "error.snapshot_exact_confirm": "Confirm exact rewind before it is saved.",
         "error.snapshot_id_invalid": "That snapshot id is not valid.",
         "error.snapshot_incomplete": "That snapshot is incomplete.",
+        "error.snapshot_keep_collision": "That later crate could not be kept.",
+        "error.snapshot_keep_unreadable": "Later crates could not be read. Nothing was restored.",
         "error.snapshot_unreadable": "That snapshot could not be read.",
         "error.space_unavailable": "That space is not available here.",
         "error.spelling_not_in_group": "That spelling is not in a group.",
@@ -14287,6 +14290,19 @@ Error generating stack: ` + x.message + `
         "snapshots.partSecrets": "Saved key",
         "snapshots.includesKey": "Includes a saved key",
         "snapshots.choosePart": "Choose at least one part.",
+        "snapshots.crateCount": {
+          one: "1 crate",
+          other: "{count} crates"
+        },
+        "snapshots.trackCount": {
+          one: "1 track",
+          other: "{count} tracks"
+        },
+        "snapshots.keptLater": "Kept {crates} and {tracks} you added after this backup",
+        "snapshots.exactRemoves": "Exact rewind removes {crates} and {tracks} added after this backup",
+        "snapshots.keptUndatable": "kept, could not tell",
+        "snapshots.cueNotKept": "Cue edits were not kept. No preimage for that edit.",
+        "snapshots.exactRewind": "Exact rewind",
         "snapshots.feedbackTitle": "Anything missing or wrong?",
         "snapshots.feedbackMissing": "Something is missing or wrong",
         "snapshots.feedbackNote": "Note",
@@ -14883,7 +14899,8 @@ Error generating stack: ` + x.message + `
         "tooltip.showSearchCopies": "Show the fields that were compared.",
         "tooltip.smartRules": "Edit the smart crate rules. Nothing is saved until you press Save rules.",
         "tooltip.snapshotCancel": "Cancel. Nothing is restored. Esc.",
-        "tooltip.snapshotConfirm": "Restore this snapshot. A new snapshot is saved first.",
+        "tooltip.snapshotConfirm": "Restore this snapshot and keep crates and tracks you added after it. A new snapshot is saved first.",
+        "tooltip.snapshotExact": "Exact rewind removes {crates} and {tracks} added after this backup",
         "tooltip.snapshotsList": "Snapshot list. Up arrow and Down arrow move between rows. Enter reviews the snapshot.",
         "tooltip.snapshotsRefresh": "Refresh the snapshot list.",
         "tooltip.snapshotsRetry": "Try reading the snapshots again.",
@@ -16490,8 +16507,11 @@ Error generating stack: ` + x.message + `
         "error.smart_crate_tracks": "Las cajas inteligentes eligen sus pistas a partir de reglas.",
         "error.smart_rules_json": "Las reglas de la caja inteligente deben estar en JSON.",
         "error.smart_rules_list": "Las reglas de la caja inteligente necesitan una lista de reglas.",
+        "error.snapshot_exact_confirm": "Confirma el retroceso exacto antes de guardarlo.",
         "error.snapshot_id_invalid": "Ese identificador de instantánea no es válido.",
         "error.snapshot_incomplete": "Esa instantánea está incompleta.",
+        "error.snapshot_keep_collision": "No se pudo conservar esa caja posterior.",
+        "error.snapshot_keep_unreadable": "No se pudieron leer las cajas posteriores. No se restauró nada.",
         "error.snapshot_unreadable": "No se pudo leer esa instantánea.",
         "error.space_unavailable": "Ese espacio no está disponible aquí.",
         "error.spelling_not_in_group": "Esa grafía no está en un grupo.",
@@ -18034,6 +18054,19 @@ Error generating stack: ` + x.message + `
         "snapshots.partSecrets": "Clave guardada",
         "snapshots.includesKey": "Incluye una clave guardada",
         "snapshots.choosePart": "Elige al menos una parte.",
+        "snapshots.crateCount": {
+          one: "1 caja",
+          other: "{count} cajas"
+        },
+        "snapshots.trackCount": {
+          one: "1 pista",
+          other: "{count} pistas"
+        },
+        "snapshots.keptLater": "Se conservan {crates} y {tracks} que añadiste después de esta copia",
+        "snapshots.exactRemoves": "El retroceso exacto quita {crates} y {tracks} añadidos después de esta copia",
+        "snapshots.keptUndatable": "conservado, no se pudo saber",
+        "snapshots.cueNotKept": "Los cambios de cues no se conservaron. No hay una imagen previa de ese cambio.",
+        "snapshots.exactRewind": "Retroceso exacto",
         "snapshots.feedbackTitle": "¿Falta algo o hay un error?",
         "snapshots.feedbackMissing": "Falta algo o hay un error",
         "snapshots.feedbackNote": "Nota",
@@ -18630,7 +18663,8 @@ Error generating stack: ` + x.message + `
         "tooltip.showSearchCopies": "Muestra los campos que se compararon.",
         "tooltip.smartRules": "Edita las reglas de la caja inteligente. No se guarda nada hasta que pulses Guardar reglas.",
         "tooltip.snapshotCancel": "Cancela. No se restaura nada. Esc.",
-        "tooltip.snapshotConfirm": "Restaura esta instantánea. Antes se guarda una instantánea nueva.",
+        "tooltip.snapshotConfirm": "Restaura esta instantánea y conserva las cajas y pistas que añadiste después. Antes se guarda una instantánea nueva.",
+        "tooltip.snapshotExact": "El retroceso exacto quita {crates} y {tracks} añadidos después de esta copia",
         "tooltip.snapshotsList": "Lista de instantáneas. Arriba y Abajo cambian de fila. Intro revisa la instantánea.",
         "tooltip.snapshotsRefresh": "Actualiza la lista de instantáneas.",
         "tooltip.snapshotsRetry": "Intenta leer las instantáneas otra vez.",
@@ -98495,6 +98529,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let names = items.slice(0, 8).map((item) => item.name || item.path || item.drive_label || t("plan.item")), extra = items.length > names.length ? t("plan.andMore", { count: items.length - names.length }) : "", listed = `${names.join(", ")}${extra}`;
     return t("plan.listed", { label, count: items.length, names: listed });
   }
+  function countPhrase(kind2, count) {
+    let safe = typeof count == "number" && Number.isFinite(count) ? count : 0;
+    return t(kind2 === "crate" ? "snapshots.crateCount" : "snapshots.trackCount", { count: safe });
+  }
+  function keptLaterLine(crates, tracks) {
+    return t("snapshots.keptLater", {
+      crates: countPhrase("crate", crates ?? 0),
+      tracks: countPhrase("track", tracks ?? 0)
+    });
+  }
   function crateContentsText(row) {
     let name = row.name || fileName(row.path || "") || t("plan.item"), parts = [], added = listedNames(row.tracks_added), removed = listedNames(row.tracks_removed);
     return added && parts.push(t("plan.crateTracksAdded", { names: added })), removed && parts.push(t("plan.crateTracksRemoved", { names: removed })), parts.length ? t("plan.crateContents", { name, detail: parts.join(". ") }) : name;
@@ -98712,6 +98756,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 ) : null
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("div", { id: "snapshot-plan", "aria-live": "polite", children: plan ? /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(import_jsx_runtime279.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-kept", children: keptLaterLine(plan.kept_crates, plan.kept_tracks) }),
+                plan.kept_undatable === !0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-kept-undatable", children: t("snapshots.keptUndatable") }) : null,
+                typeof plan.kept_cues == "string" && plan.kept_cues.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-kept-cues", children: t("snapshots.cueNotKept") }) : null,
                 /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesAdded"), rows: plan.crates?.added }),
                 /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesRemoved"), rows: plan.crates?.removed }),
                 /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(ChangedCrates, { rows: plan.crates?.changed }),
@@ -98775,6 +98822,25 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                   ref: tooltipRef2(tips.snapshotCancel),
                   onClick: () => snapshots.closePlan(),
                   children: t("common.cancel")
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                Button_default,
+                {
+                  id: "snapshot-exact",
+                  type: "button",
+                  ref: tooltipRef2({
+                    key: "tooltip.snapshotExact",
+                    params: {
+                      crates: countPhrase("crate", plan?.kept_crates ?? 0),
+                      tracks: countPhrase("track", plan?.kept_tracks ?? 0)
+                    }
+                  }),
+                  disabled: confirmDisabled,
+                  onClick: () => {
+                    snapshots.confirmSnapshotRestore(!0).catch((error2) => snapshots.setSnapshotDialogStatus(failureOf(error2).message));
+                  },
+                  children: t("snapshots.exactRewind")
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
@@ -101688,7 +101754,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirmLabel: t("snapshots.trashPurge")
     }) || (await postJSON("/api/snapshots", { action: "trash-purge", id: itemId, confirm: !0 }), state.snapshotMessage = "snapshots.trashPurged", await loadSnapshots());
   }
-  async function confirmSnapshotRestore() {
+  async function confirmSnapshotRestore(exact = !1) {
     confirming = !0, planStatus = "", paint();
     try {
       if (state.snapshotUndo && state.snapshotUndo.restore_id === state.snapshotPlanId) {
@@ -101704,12 +101770,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         planStatus = t("snapshots.choosePart"), confirming = !1, paint();
         return;
       }
-      let result = await startJob({
+      let body2 = {
         kind: "snapshot_restore",
         id: state.snapshotPlanId,
         confirm: !0,
         parts
-      });
+      };
+      exact && (body2.restore_mode = "exact", body2.exact_confirm = !0);
+      let result = await startJob(body2);
       if (isQueuedWrite(result)) {
         statusOverride = t("gigLock.queued"), setNotice(t("gigLock.queued")), closePlan();
         return;
