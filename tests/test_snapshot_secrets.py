@@ -173,15 +173,31 @@ class SnapshotSecretsTests(unittest.TestCase):
             "vendor_token": TOKEN,
             "install_id": "not-a-secret",
         })
+        recorded: list[int] = []
+        real_chmod = os.chmod
+
+        def _record(path: object, file_mode: int) -> None:
+            if Path(os.fspath(path)).name == "secrets.json":
+                recorded.append(file_mode)
+            real_chmod(path, file_mode)
+
         with TempLibrary() as temp:
             _music, _serato, store = _drive(temp.root, temp.db)
-            saved = store.take("manual", "With key.", include_secrets=True)
+            with mock.patch("snapshots.os.chmod", side_effect=_record):
+                saved = store.take("manual", "With key.", include_secrets=True)
             self.assertIs(saved["contains_secrets"], True)
             folder = store._snapshot_dir(saved["id"])
             secret = folder / "secrets.json"
             self.assertTrue(secret.is_file())
             self.assertFalse(secret.is_symlink())
-            self.assertEqual(stat.S_IMODE(secret.stat().st_mode), 0o600)
+            self.assertEqual(recorded, [0o600])
+            reported = stat.S_IMODE(secret.stat().st_mode)
+            if os.name == "nt":
+                # Windows keeps a read-only bit, not an owner-only mode.
+                # 0o600 leaves that bit clear, so the file stays writable.
+                self.assertNotEqual(reported & stat.S_IWRITE, 0)
+            else:
+                self.assertEqual(reported, 0o600)
             body = secret.read_text(encoding="utf-8")
             self.assertIn(KEY, body)
             self.assertIn(TOKEN, body)
