@@ -41,7 +41,13 @@ and grid differences, including crates that registration will write,
 and writes nothing. When Serato analyzes Spotify tracks, the outside-change
 record says how many. ``plan`` leaves that BPM, key, beatgrid, and waveform
 out of the shown diff until ``include_analysis`` is true. A cue or a crate
-change stays listed. Confirm still restores the whole previous snapshot.
+change stays listed. Confirm restores the database, crates, and cue
+frames unless the request names a smaller set. A saved key is stored only
+when the snapshot was asked to include it, and it is restored only when
+that part is chosen. A saved key is copied into ``secrets.json`` inside
+that snapshot only when asked. The manifest records a hash of those bytes
+and not the key. Receipts and restore notes sit beside settings, not in
+the snapshot store. Restore does not write the note file.
 """
 
 from __future__ import annotations
@@ -115,6 +121,12 @@ _HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 _VERSION_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)*$")
 _JOURNAL_NAME = "restore-journal.json"
 _KEY_NAME = "manifest.key"
+_SECRETS_NAME = "secrets.json"
+_RECEIPTS_NAME = "restore-receipts"
+_FEEDBACK_NAME = "restore-feedback.json"
+_LIBRARY_PARTS = frozenset({"database", "drives", "frames"})
+_RESTORE_PARTS = _LIBRARY_PARTS | frozenset({"secrets"})
+_NOTE_LIMIT = 500
 _MAX_FILE = 512 * 1024 * 1024
 _LEXICON_WINDOW = 3.0
 
@@ -207,6 +219,7 @@ class SnapshotInfo(TypedDict):
     touched: list[str]
     label: str
     held: bool
+    contains_secrets: bool
 
 
 class CrateView(TypedDict):
@@ -1219,29 +1232,40 @@ class SnapshotStore:
             raise SnapshotError("A database snapshot is not a SQLite file.")
         return data
 
-    def take(self, trigger: str, reason: str, source: str | None = None) -> SnapshotInfo:
+    def take(
+        self,
+        trigger: str,
+        reason: str,
+        source: str | None = None,
+        *,
+        include_secrets: bool = False,
+    ) -> SnapshotInfo:
         """Save a snapshot of the database, crates, and Serato frames.
 
         Args:
             trigger: Why this snapshot is being saved.
             reason: A short sentence stored with it.
             source: ``Lexicon`` when an outside change was inferred, else None.
+            include_secrets: When true, copy saved keys into this snapshot.
+                When false, the saved key is not read.
 
         Returns:
             The summary row. Version and build are ``unknown`` when the app
             bundle cannot be read.
 
         Raises:
-            SnapshotError: If the trigger is unknown or a blob fails its hash.
+            SnapshotError: If the trigger is unknown, a blob fails its hash,
+                or a ticked saved key is not valid. The key text is not included.
         """
         if trigger not in TRIGGERS:
             raise SnapshotError("That snapshot trigger is not valid.")
+        secret_values = _collect_secrets() if include_secrets else {}
         install = read_install()
         previous = self._latest_manifest()
         drive_records = self._capture_drives(previous)
         track_records = self._capture_tracks(previous, drive_records)
         database = self._capture_database()
-        manifest = {
+        manifest: dict[str, object] = {
             "format": FORMAT,
             "id": _new_id(),
             "created": _now(),
@@ -1253,9 +1277,16 @@ class SnapshotStore:
             "database": database,
             "drives": drive_records,
             "tracks": track_records,
+            "contains_secrets": False,
         }
+        extra: dict[str, bytes] | None = None
+        if include_secrets and secret_values:
+            payload = _secret_bytes(secret_values)
+            manifest["contains_secrets"] = True
+            manifest["secrets_sha256"] = hashlib.sha256(payload).hexdigest()
+            extra = {_SECRETS_NAME: payload}
         self._verify(manifest)
-        self._write_manifest(manifest)
+        self._write_manifest(manifest, extra)
         if not is_complete(self._snapshot_dir(str(manifest["id"]))):
             raise SnapshotError("The snapshot was not finished.")
         self._remember_version(install)
@@ -1910,30 +1941,64 @@ class SnapshotStore:
             os.close(fd)
         return key
 
-    def restore(self, snapshot_id: str) -> dict[str, object]:
+    def restore(self, snapshot_id: str, parts: object = None) -> dict[str, object]:
         """Restore one snapshot after saving the current library.
+
+        Missing ``parts`` restores the database, crates, and cue frames.
+        A saved key is restored only when ``secrets`` is named and that
+        snapshot stored one. Secrets-only does not snapshot the library
+        and does not refuse while Serato is open.
 
         Args:
             snapshot_id: Snapshot to put back.
+            parts: Names to restore. None means the library parts.
 
         Returns:
-            The id that was restored and the snapshot that can undo it.
+            The id that was restored, the snapshot that can undo a library
+            restore, the parts, and a receipt id when one was saved.
 
         Raises:
             SnapshotBlocked: If Serato DJ is running, the Serato 5 gate
-                refuses the library, or Serato holds the database. Nothing
-                is changed, and no snapshot is saved.
-            SnapshotError: If a hash or a path is not valid, or the snapshot
-                directory is not complete. A legacy folder is checked with
-                ``verify_legacy_backup`` before the pre-restore snapshot. After
-                the files are replaced, their hashes are compared with the
-                target manifest. A mismatch puts the pre-restore snapshot back.
-                The journal is removed only after that rollback's own hash
-                check passes. A failure after the pre-restore snapshot tries
-                to put that snapshot back.
+                refuses the library, or Serato holds the database. A library
+                restore checks this gate before the completeness check, so a
+                missing snapshot still reports the block. Nothing is changed,
+                and no snapshot is saved. A secrets-only restore does not use
+                this gate.
+            SnapshotError: If a hash or a path is not valid, a part name is
+                not valid, or the snapshot directory is not complete. A
+                legacy folder is checked with ``verify_legacy_backup`` before
+                the pre-restore snapshot. After the files are replaced, their
+                hashes are compared with the target manifest. A mismatch puts
+                the pre-restore snapshot back. The journal is removed only
+                after that rollback's own hash check passes. A failure after
+                the pre-restore snapshot tries to put that snapshot back.
         """
-        self._refuse_restore()
+        selected = _parse_restore_parts(parts)
+        library_parts = selected & _LIBRARY_PARTS
         directory = self._snapshot_dir(snapshot_id)
+        # Secrets-only with no real secrets file writes nothing. A shortcut
+        # is not read. This runs before the completeness gate so a replaced
+        # secrets.json does not fail the request.
+        if (
+            "secrets" in selected
+            and not library_parts
+            and directory.is_dir()
+            and not directory.is_symlink()
+            and _secrets_file(directory) is None
+        ):
+            return _restore_result(
+                snapshot_id,
+                undo_snapshot=None,
+                changes={},
+                crates_skipped=[],
+                parts=selected,
+                ask=False,
+                receipt_id=None,
+            )
+        # Library parts use the same gate as before this argument existed.
+        # It runs before completeness so a missing id still reports the block.
+        if library_parts:
+            self._refuse_restore()
         # backup_status and is_complete are the only completeness gates.
         # A failed or partial name is rejected inside those functions.
         if backup_status(directory) == LEGACY_STATUS:
@@ -1943,6 +2008,43 @@ class SnapshotStore:
                 raise SnapshotError(exc.message) from exc
         elif not is_complete(directory):
             raise SnapshotError("That snapshot is incomplete.", 404)
+        secrets_path = _secrets_file(directory)
+        if "secrets" in selected and not library_parts and secrets_path is None:
+            return _restore_result(
+                snapshot_id,
+                undo_snapshot=None,
+                changes={},
+                crates_skipped=[],
+                parts=selected,
+                ask=False,
+                receipt_id=None,
+            )
+        restored_secrets: dict[str, str] | None = None
+        if "secrets" in selected and secrets_path is not None:
+            restored_secrets = self._load_snapshot_secrets(snapshot_id)
+        if not library_parts:
+            if restored_secrets is None:
+                return _restore_result(
+                    snapshot_id,
+                    undo_snapshot=None,
+                    changes={},
+                    crates_skipped=[],
+                    parts=selected,
+                    ask=False,
+                    receipt_id=None,
+                )
+            self._apply_restored_secrets(restored_secrets)
+            receipt_id = _new_id()
+            _write_receipt(receipt_id, selected, True, snapshot_id)
+            return _restore_result(
+                snapshot_id,
+                undo_snapshot=None,
+                changes={},
+                crates_skipped=[],
+                parts=selected,
+                ask=True,
+                receipt_id=receipt_id,
+            )
         diff = self._diff(snapshot_id)
         pre = self.take("before-restore", f"Before restoring snapshot {snapshot_id}.")
         pre_dir = self._snapshot_dir(pre["id"])
@@ -1953,12 +2055,14 @@ class SnapshotStore:
             raise SnapshotBlocked(SERATO_RUNNING_MESSAGE)
         self._write_restore_journal(snapshot_id, pre["id"])
         try:
-            self._apply(snapshot_id)
+            self._apply(snapshot_id, library_parts)
             fault = self.restore_fault
             if fault is not None and fault.after_apply is not None:
                 fault.after_apply()
             manifest = self._manifest(snapshot_id)
-            self._verify_applied(manifest)
+            self._verify_applied(manifest, library_parts)
+            if restored_secrets is not None:
+                self._apply_restored_secrets(restored_secrets)
         except BaseException as exc:
             self._fail_restore(snapshot_id, str(pre["id"]), exc)
         self._clear_restore_journal()
@@ -1974,14 +2078,17 @@ class SnapshotStore:
             rollback="not_needed",
         )
         skipped = diff.get("crates_skipped")
-        return {
-            "ok": True,
-            "dry_run": False,
-            "restored": snapshot_id,
-            "undo_snapshot": pre["id"],
-            "changes": diff,
-            "crates_skipped": skipped if isinstance(skipped, list) else [],
-        }
+        receipt_id = pre["id"]
+        _write_receipt(receipt_id, selected, True, snapshot_id)
+        return _restore_result(
+            snapshot_id,
+            undo_snapshot=pre["id"],
+            changes=diff,
+            crates_skipped=skipped if isinstance(skipped, list) else [],
+            parts=selected,
+            ask=True,
+            receipt_id=receipt_id,
+        )
 
     def _fail_restore(self, snapshot_id: str, undo_id: str, exc: BaseException) -> None:
         """Put the pre-restore snapshot back and record the outcome.
@@ -2129,6 +2236,180 @@ class SnapshotStore:
         if not isinstance(pending, dict) or not pending.get("restore_id"):
             return None
         return pending
+
+    def _load_snapshot_secrets(self, snapshot_id: str) -> dict[str, str]:
+        """Read and check ``secrets.json``. Settings are not written.
+
+        Args:
+            snapshot_id: Snapshot that stores the file.
+
+        Returns:
+            Secret names and the stored strings.
+
+        Raises:
+            SnapshotError: If the file cannot be read, its hash does not
+                match, or the saved key is not valid. The key text is omitted.
+        """
+        import acoustid
+
+        directory = self._snapshot_dir(snapshot_id)
+        path = _secrets_file(directory)
+        if path is None:
+            raise SnapshotError("That snapshot could not be read.")
+        try:
+            data = path.read_bytes()
+        except OSError as exc:
+            raise SnapshotError("That snapshot could not be read.") from exc
+        recorded = self._manifest(snapshot_id).get("secrets_sha256")
+        digest = hashlib.sha256(data).hexdigest()
+        if (
+            not isinstance(recorded, str)
+            or len(recorded) != len(digest)
+            or not hmac.compare_digest(recorded, digest)
+        ):
+            raise SnapshotError("That snapshot could not be read.")
+        try:
+            parsed = json.loads(data.decode("utf-8"))
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise SnapshotError("That snapshot could not be read.") from exc
+        if not isinstance(parsed, dict):
+            raise SnapshotError("That snapshot could not be read.")
+        values: dict[str, str] = {}
+        for name, raw in parsed.items():
+            if not isinstance(name, str) or not _is_secret_name(name):
+                continue
+            if not isinstance(raw, str) or not raw.strip():
+                continue
+            if name == "acoustid_user_key":
+                try:
+                    normalized = acoustid.normalize_user_key(raw)
+                except ValueError:
+                    raise SnapshotError("The saved key is not valid.") from None
+                if normalized:
+                    values[name] = normalized
+                continue
+            values[name] = raw
+        return values
+
+    def _apply_restored_secrets(self, values: Mapping[str, str]) -> None:
+        """Replace saved keys. Put the previous set back if that fails.
+
+        Args:
+            values: Secret names and stored strings. They are not validated.
+
+        Raises:
+            SnapshotError: If the saved key could not be restored.
+        """
+        import app_config
+
+        with app_config._settings_lock:
+            previous = _raw_secrets_unlocked()
+            try:
+                _replace_secrets_unlocked(values)
+            except BaseException:
+                try:
+                    _replace_secrets_unlocked(previous)
+                except BaseException:
+                    app_log.logger.exception("The previous saved key could not be put back.")
+                raise
+
+    def read_receipt(self, receipt_id: str) -> dict[str, object]:
+        """Return one restore receipt. Secret values are not in the file.
+
+        Args:
+            receipt_id: Receipt id.
+
+        Returns:
+            The receipt object.
+
+        Raises:
+            SnapshotError: If the receipt cannot be read. Status is 404.
+        """
+        path = _receipt_path(receipt_id)
+        if path is None or path.is_symlink() or not path.is_file():
+            raise SnapshotError("That restore receipt could not be read.", 404)
+        try:
+            parsed = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeError) as exc:
+            raise SnapshotError("That restore receipt could not be read.", 404) from exc
+        if not isinstance(parsed, dict):
+            raise SnapshotError("That restore receipt could not be read.", 404)
+        return parsed
+
+    def record_feedback(self, receipt_id: str, missing: object, note: object) -> dict[str, object]:
+        """Append a local restore note. The note file is not uploaded.
+
+        Args:
+            receipt_id: Receipt that was shown.
+            missing: True when something was missing.
+            note: Optional text. A saved key in the text is replaced.
+
+        Returns:
+            ``ok`` and ``wrote`` true.
+
+        Raises:
+            SnapshotError: If the receipt is missing, the note is not valid,
+                or the feedback file is a shortcut.
+        """
+        if not isinstance(missing, bool) or not isinstance(note, (str, type(None))):
+            raise SnapshotError("That restore note is not valid.")
+        receipt = self.read_receipt(receipt_id)
+        text = _redact_text("" if note is None else note, self._note_needles(receipt))
+        if len(text) > _NOTE_LIMIT:
+            text = text[:_NOTE_LIMIT]
+        import app_config
+
+        path = app_config.config_dir() / _FEEDBACK_NAME
+        if path.is_symlink():
+            raise SnapshotError("That restore note is not valid.")
+        rows: list[object] = []
+        if path.is_file():
+            try:
+                loaded = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError, UnicodeError):
+                loaded = None
+            if isinstance(loaded, list):
+                rows = list(loaded)
+        rows.append({"receipt_id": receipt_id, "missing": missing, "note": text})
+        payload = (json.dumps(rows, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        try:
+            _atomic_write(path, payload)
+        except OSError as exc:
+            raise SnapshotError("That restore note is not valid.") from exc
+        return {"ok": True, "wrote": True}
+
+    def _note_needles(self, receipt: Mapping[str, object]) -> list[str]:
+        """Collect secret strings that a restore note must hide.
+
+        Args:
+            receipt: Receipt object. ``restored`` names the snapshot.
+
+        Returns:
+            Secret strings of length 4 or more. A snapshot that cannot be
+            read adds nothing.
+        """
+        import app_config
+
+        needles: list[str] = []
+        with app_config._settings_lock:
+            for value in _raw_secrets_unlocked().values():
+                _remember_needle(needles, value)
+        restored = receipt.get("restored")
+        if not isinstance(restored, str):
+            return needles
+        try:
+            directory = self._snapshot_dir(restored)
+            path = _secrets_file(directory)
+            if path is None:
+                return needles
+            parsed = json.loads(path.read_text(encoding="utf-8"))
+        except (SnapshotError, OSError, json.JSONDecodeError, UnicodeError):
+            return needles
+        if isinstance(parsed, dict):
+            for value in parsed.values():
+                if isinstance(value, str):
+                    _remember_needle(needles, value)
+        return needles
 
     def check_version(self) -> SnapshotInfo | None:
         """Snapshot when the Serato version or build changes.
@@ -2407,17 +2688,20 @@ class SnapshotStore:
         diff["registration_warning_code"] = None if notice is None else notice.code
         return diff
 
-    def _apply(self, snapshot_id: str) -> None:
+    def _apply(self, snapshot_id: str, parts: frozenset[str] | None = None) -> None:
         """Put one snapshot's files back.
 
         Args:
             snapshot_id: Snapshot whose hashes have been accepted.
+            parts: Library parts to write. None writes the database, crates,
+                and cue frames. A saved key is not written here.
 
         Raises:
             SnapshotError: If a path is not safe or a hash does not match.
             FrameRewriteError: If an audio file cannot be restored.
             OSError: If a file cannot be replaced.
         """
+        selected = _LIBRARY_PARTS if parts is None else parts
         manifest = self._manifest(snapshot_id)
         self._verify(manifest)
         fault = self.restore_fault
@@ -2425,13 +2709,17 @@ class SnapshotStore:
             fault.before_apply(snapshot_id)
         self._registered_crates = []
         self._refuse_if_running()
-        self._apply_database(manifest)
-        self._refuse_if_running()
-        self._apply_drives(manifest)
-        self._refuse_if_running()
-        self._registered_crates = self._register_restored_crates(manifest)
-        self._refuse_if_running()
-        self._apply_tracks(manifest)
+        if "database" in selected:
+            self._apply_database(manifest)
+            self._refuse_if_running()
+        if "drives" in selected:
+            self._apply_drives(manifest)
+            self._refuse_if_running()
+        if "database" in selected and "drives" in selected:
+            self._registered_crates = self._register_restored_crates(manifest)
+            self._refuse_if_running()
+        if "frames" in selected:
+            self._apply_tracks(manifest)
 
     def _apply_database(self, manifest: Mapping[str, object]) -> None:
         """Replace the master and root databases.
@@ -2674,7 +2962,11 @@ class SnapshotStore:
                     restored[kind] = self._read_blob(digest)
             snapshot_frames.restore_stored_frames(path, restored)
 
-    def _verify_applied(self, manifest: Mapping[str, object]) -> None:
+    def _verify_applied(
+        self,
+        manifest: Mapping[str, object],
+        parts: frozenset[str] | None = None,
+    ) -> None:
         """Re-hash the files this restore wrote and compare them with the manifest.
 
         The check reads the files. It does not open the live database, and
@@ -2683,14 +2975,20 @@ class SnapshotStore:
 
         Args:
             manifest: Manifest whose hashes were accepted before the write.
+            parts: Library parts to check. None checks the database, crates,
+                and cue frames.
 
         Raises:
             SnapshotError: If a restored database, crate file, or Serato
                 frame does not match the manifest.
         """
-        self._verify_applied_database(manifest)
-        self._verify_applied_drives(manifest)
-        self._verify_applied_tracks(manifest)
+        selected = _LIBRARY_PARTS if parts is None else parts
+        if "database" in selected:
+            self._verify_applied_database(manifest)
+        if "drives" in selected:
+            self._verify_applied_drives(manifest)
+        if "frames" in selected:
+            self._verify_applied_tracks(manifest)
 
     def _verify_applied_database(self, manifest: Mapping[str, object]) -> None:
         """Compare restored database rows with the snapshot plus registered crates.
@@ -3322,7 +3620,11 @@ class SnapshotStore:
         """
         return self._snapshot_dir(snapshot_id)
 
-    def _write_manifest(self, manifest: dict[str, object]) -> None:
+    def _write_manifest(
+        self,
+        manifest: dict[str, object],
+        extra: Mapping[str, bytes] | None = None,
+    ) -> None:
         """Publish a manifest only after its blobs have been verified.
 
         The directory is written as ``id.partial``, ``COMPLETE`` is last, and
@@ -3331,6 +3633,8 @@ class SnapshotStore:
         Args:
             manifest: Manifest to write. Its id and sha256 change if the name
                 exists.
+            extra: More files published in the same directory. Names are one
+                path component. Secret bytes do not include the snapshot id.
 
         Raises:
             SnapshotError: If a free id cannot be created.
@@ -3346,8 +3650,11 @@ class SnapshotStore:
             manifest.pop("sha256", None)
             manifest["sha256"] = _body_digest(manifest, self._manifest_key())
             payload = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+            files: dict[str, bytes] = {"manifest.json": payload}
+            if extra:
+                files.update(extra)
             try:
-                _publish_directory(folder, {"manifest.json": payload})
+                _publish_directory(folder, files)
             except FileExistsError:
                 manifest["id"] = _new_id()
                 manifest.pop("sha256", None)
@@ -3653,6 +3960,7 @@ def _info(manifest: Mapping[str, object]) -> SnapshotInfo:
         ),
         "label": _stored_label(manifest.get("label")),
         "held": manifest.get("held") is True,
+        "contains_secrets": manifest.get("contains_secrets") is True,
     }
 
 
@@ -4122,6 +4430,7 @@ def _library_only(crates: Sequence[CrateView], snapshot_id: str) -> SnapshotCont
         "touched": [],
         "label": "",
         "held": False,
+        "contains_secrets": False,
     }
     return {
         "info": info,
@@ -5541,6 +5850,303 @@ def _body_digest_matches(manifest: Mapping[str, object], key: bytes) -> bool:
     return len(recorded) == len(expected) and hmac.compare_digest(recorded, expected)
 
 
+def _is_secret_name(name: str) -> bool:
+    """Return whether a settings key is a saved secret.
+
+    Args:
+        name: Settings key.
+
+    Returns:
+        True for the AcoustID key, ``token``, or a name ending in
+        ``_token`` or ``_secret``.
+    """
+    return (
+        name == "acoustid_user_key"
+        or name == "token"
+        or name.endswith("_token")
+        or name.endswith("_secret")
+    )
+
+
+def _read_settings_object() -> dict[str, object]:
+    """Read raw settings.json. Unknown keys stay.
+
+    Returns:
+        The object, or an empty object when the file is missing, a shortcut,
+        or not JSON.
+    """
+    import app_config
+
+    path = app_config.settings_path()
+    if path.is_symlink() or not path.is_file():
+        return {}
+    try:
+        parsed = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeError):
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+    return {key: value for key, value in parsed.items() if isinstance(key, str)}
+
+
+def _raw_secrets_unlocked() -> dict[str, str]:
+    """Return non-blank secret strings from settings. The key is not checked.
+
+    Returns:
+        Secret names and the stored text.
+    """
+    found: dict[str, str] = {}
+    for name, value in _read_settings_object().items():
+        if not _is_secret_name(name) or not isinstance(value, str) or not value.strip():
+            continue
+        found[name] = value
+    return found
+
+
+def _collect_secrets() -> dict[str, str]:
+    """Copy saved secrets. An invalid AcoustID key is refused.
+
+    Returns:
+        Secret names and stored text. A blank AcoustID key is omitted.
+
+    Raises:
+        SnapshotError: If the saved key is not valid. The key text is omitted.
+    """
+    import acoustid
+    import app_config
+
+    with app_config._settings_lock:
+        values: dict[str, str] = {}
+        for name, text in _raw_secrets_unlocked().items():
+            if name == "acoustid_user_key":
+                try:
+                    normalized = acoustid.normalize_user_key(text)
+                except ValueError:
+                    raise SnapshotError("The saved key is not valid.") from None
+                if normalized:
+                    values[name] = normalized
+            else:
+                values[name] = text
+        return values
+
+
+def _secret_bytes(values: Mapping[str, str]) -> bytes:
+    """Encode secret values the same way every time.
+
+    Args:
+        values: Secret names and stored text.
+
+    Returns:
+        Canonical JSON plus a newline, as UTF-8. The text is the values,
+        not a log line.
+    """
+    return (json.dumps(dict(values), sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def _replace_secrets_unlocked(values: Mapping[str, str]) -> None:
+    """Rewrite the secret keys in settings.json. The caller holds the lock.
+
+    Args:
+        values: Exact secret set to store. Blank values are omitted.
+
+    Raises:
+        SnapshotError: If the file is a shortcut, cannot be written, or the
+            read-back does not match. The key text is omitted.
+    """
+    import app_config
+
+    path = app_config.settings_path()
+    if path.is_symlink():
+        raise SnapshotError("The saved key could not be restored.")
+    current = _read_settings_object()
+    merged: dict[str, object] = {
+        key: value for key, value in current.items() if not _is_secret_name(key)
+    }
+    expected: dict[str, str] = {}
+    for name, text in values.items():
+        if not isinstance(name, str) or not _is_secret_name(name):
+            continue
+        if not isinstance(text, str) or not text.strip():
+            continue
+        merged[name] = text
+        expected[name] = text
+    payload = (json.dumps(merged, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    try:
+        _atomic_write(path, payload)
+    except OSError as exc:
+        raise SnapshotError("The saved key could not be restored.") from exc
+    if _raw_secrets_unlocked() != expected:
+        raise SnapshotError("The saved key could not be restored.")
+
+
+def _secrets_file(directory: Path) -> Path | None:
+    """Return secrets.json when it is a real file.
+
+    Args:
+        directory: Snapshot directory.
+
+    Returns:
+        The file, or None when it is missing or a shortcut.
+    """
+    path = directory / _SECRETS_NAME
+    if path.is_symlink() or not path.is_file():
+        return None
+    return path
+
+
+def _parse_restore_parts(parts: object) -> frozenset[str]:
+    """Turn a restore request into part names.
+
+    Args:
+        parts: None, or a list of part names. A string is not a list.
+
+    Returns:
+        The selected names. None means the database, crates, and cue frames.
+
+    Raises:
+        SnapshotError: If a name is not valid, or the list is empty.
+    """
+    if parts is None:
+        return frozenset(_LIBRARY_PARTS)
+    if isinstance(parts, (str, bytes)) or not isinstance(parts, Sequence):
+        raise SnapshotError("That restore part is not valid.")
+    chosen: set[str] = set()
+    for item in parts:
+        if not isinstance(item, str) or item not in _RESTORE_PARTS:
+            raise SnapshotError("That restore part is not valid.")
+        chosen.add(item)
+    if not chosen:
+        raise SnapshotError("Choose at least one part.")
+    return frozenset(chosen)
+
+
+def _restore_result(
+    snapshot_id: str,
+    *,
+    undo_snapshot: str | None,
+    changes: object,
+    crates_skipped: object,
+    parts: frozenset[str],
+    ask: bool,
+    receipt_id: str | None,
+) -> dict[str, object]:
+    """Build the public restore response. Secret values are omitted.
+
+    Args:
+        snapshot_id: Snapshot that was requested.
+        undo_snapshot: Snapshot that can undo a library restore.
+        changes: Diff for a library restore, or an empty object.
+        crates_skipped: Skipped crate rows.
+        parts: Parts that were requested.
+        ask: True when a receipt was saved.
+        receipt_id: Receipt id, or None.
+
+    Returns:
+        The response object.
+    """
+    return {
+        "ok": True,
+        "dry_run": False,
+        "restored": snapshot_id,
+        "undo_snapshot": undo_snapshot,
+        "changes": changes,
+        "crates_skipped": crates_skipped if isinstance(crates_skipped, list) else [],
+        "parts": sorted(parts),
+        "feedback": {"ask": ask},
+        "receipt_id": receipt_id,
+    }
+
+
+def _receipt_path(receipt_id: str) -> Path | None:
+    """Return a receipt path inside the config receipts directory.
+
+    Args:
+        receipt_id: Receipt id.
+
+    Returns:
+        The path, or None when the id is not valid, the file is a shortcut,
+        or the path leaves the receipts directory.
+    """
+    if not isinstance(receipt_id, str) or not _ID_RE.fullmatch(receipt_id):
+        return None
+    import app_config
+
+    folder = app_config.config_dir() / _RECEIPTS_NAME
+    candidate = folder / f"{receipt_id}.json"
+    if candidate.is_symlink():
+        return None
+    try:
+        if candidate.resolve().parent != folder.resolve():
+            return None
+    except OSError:
+        return None
+    return candidate
+
+
+def _write_receipt(
+    receipt_id: str,
+    parts: frozenset[str],
+    read_back: bool,
+    restored: str,
+) -> None:
+    """Save one restore receipt beside settings.
+
+    Args:
+        receipt_id: Receipt id.
+        parts: Parts that were requested.
+        read_back: True when the restore read back matched.
+        restored: Snapshot id. Not a secret.
+
+    Raises:
+        SnapshotError: If the receipt cannot be saved.
+    """
+    path = _receipt_path(receipt_id)
+    if path is None:
+        raise SnapshotError("That restore receipt could not be saved.")
+    body = {
+        "id": receipt_id,
+        "parts": sorted(parts),
+        "read_back": read_back,
+        "restored": restored,
+    }
+    payload = (json.dumps(body, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    try:
+        _atomic_write(path, payload)
+    except OSError as exc:
+        raise SnapshotError("That restore receipt could not be saved.") from exc
+
+
+def _remember_needle(needles: list[str], value: str) -> None:
+    """Remember a secret string, and its stripped form when that differs.
+
+    Args:
+        needles: Strings collected so far.
+        value: One stored secret.
+    """
+    if len(value) >= 4 and value not in needles:
+        needles.append(value)
+    stripped = value.strip()
+    if stripped != value and len(stripped) >= 4 and stripped not in needles:
+        needles.append(stripped)
+
+
+def _redact_text(note: str, needles: Sequence[str]) -> str:
+    """Replace known secret strings with ``[redacted]``.
+
+    Args:
+        note: Text the person typed.
+        needles: Secret strings. Longer ones are replaced first.
+
+    Returns:
+        The note with those strings replaced.
+    """
+    redacted = note
+    for needle in sorted(needles, key=len, reverse=True):
+        if needle:
+            redacted = redacted.replace(needle, "[redacted]")
+    return redacted
+
+
 def _publish_directory(final: Path, files: Mapping[str, bytes]) -> None:
     """Write files, then the shared COMPLETE marker, then rename into place.
 
@@ -5564,7 +6170,14 @@ def _publish_directory(final: Path, files: Mapping[str, bytes]) -> None:
         for name, data in files.items():
             if not _single_component(name) or name in {"COMPLETE", "INCOMPLETE"}:
                 raise OSError("A published file name is not a single path component.")
-            _atomic_write(_realpath_within(partial, name), data)
+            written = _realpath_within(partial, name)
+            _atomic_write(written, data)
+            if name == _SECRETS_NAME:
+                try:
+                    os.chmod(written, 0o600)
+                except OSError:
+                    if os.name != "nt":
+                        raise
         write_complete_marker(partial)
         os.replace(partial, final)
     except Exception:

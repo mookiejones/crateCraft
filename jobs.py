@@ -3,7 +3,8 @@
 Tag spelling apply and snapshot restore run on a worker thread so the
 page can poll ``GET /api/jobs``. Cancel before or during the write
 rolls the session back. After commit, cancel is a no-op. Undo restores
-the snapshot taken before that write. Recent completed jobs sit in
+the library parts of the snapshot taken before that write and does not
+put a saved key back. Recent completed jobs sit in
 ``jobs.jsonl`` beside ``settings.json``. A running job is dropped on
 load so a restart cannot look live.
 """
@@ -171,6 +172,11 @@ def start(payload: Mapping[str, object]) -> dict[str, object]:
             raise library.LibraryError(BAD_REQUEST, 400)
         label = LABEL_RESTORE
         body = {"id": snapshot_id}
+        if "parts" in payload:
+            parts = payload.get("parts")
+            if not isinstance(parts, list):
+                raise library.LibraryError("That restore part is not valid.", 400)
+            body["parts"] = parts
     job_id = uuid.uuid4().hex
     now = time.time()
     job: dict[str, Any] = {
@@ -183,6 +189,7 @@ def start(payload: Mapping[str, object]) -> dict[str, object]:
         "current": "",
         "errors": [],
         "snapshot_id": None,
+        "receipt_id": None,
         "cancelable": True,
         "created_at": now,
         "finished_at": None,
@@ -239,6 +246,8 @@ def undo(job_id: str) -> dict[str, object]:
         LibraryError: Unknown id, or the write has no snapshot.
         SnapshotError: Restore refused.
         SnapshotBlocked: Serato or Protect Library blocks the restore.
+
+    Undo restores library parts and does not put a saved key back.
     """
     _ensure_loaded()
     with _lock:
@@ -389,7 +398,17 @@ def _run_restore(job_id: str, store: snapshots.SnapshotStore) -> None:
     _wait_if_held("progress")
     if _is_cancelled(job_id):
         raise Cancelled()
-    result = store.restore(snapshot_id)
+    parts = body.get("parts")
+    if isinstance(parts, list):
+        result = store.restore(snapshot_id, parts=parts)
+    else:
+        result = store.restore(snapshot_id)
+    receipt = result.get("receipt_id")
+    if isinstance(receipt, str):
+        with _lock:
+            job = _jobs.get(job_id)
+            if job is not None:
+                job["receipt_id"] = receipt
     undo_id = result.get("undo_snapshot")
     snapshot_before = undo_id if isinstance(undo_id, str) else None
     skipped = result.get("crates_skipped")
@@ -555,6 +574,7 @@ def _public(job: Mapping[str, Any]) -> dict[str, object]:
         "current": job["current"],
         "errors": list(job["errors"]),
         "snapshot_id": job["snapshot_id"],
+        "receipt_id": job.get("receipt_id") if isinstance(job.get("receipt_id"), str) else None,
         "assets": [item for item in job["assets"] if isinstance(item, int)]
         if isinstance(job.get("assets"), list) else [],
         "field": job.get("field") if isinstance(job.get("field"), str) else "",
@@ -626,6 +646,7 @@ def _ensure_loaded() -> None:
                 "current": row.get("current") if isinstance(row.get("current"), str) else "",
                 "errors": list(row["errors"]) if isinstance(row.get("errors"), list) else [],
                 "snapshot_id": row.get("snapshot_id") if isinstance(row.get("snapshot_id"), str) else None,
+                "receipt_id": row.get("receipt_id") if isinstance(row.get("receipt_id"), str) else None,
                 "assets": [
                     item for item in row["assets"] if isinstance(item, int)
                 ] if isinstance(row.get("assets"), list) else [],

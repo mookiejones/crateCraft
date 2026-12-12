@@ -14280,6 +14280,22 @@ Error generating stack: ` + x.message + `
         "snapshots.outsideChangeLexicon": "Lexicon changed the Serato folder. A snapshot was saved after that change. Undo puts back the previous snapshot.",
         "snapshots.spotifyAnalyzed": { one: "Serato analyzed {count} Spotify track", other: "Serato analyzed {count} Spotify tracks" },
         "snapshots.includeSpotifyAnalysis": "Include Spotify analysis",
+        "snapshots.includeSecrets": "Save the saved key",
+        "snapshots.partDatabase": "Library database",
+        "snapshots.partDrives": "Drive crates",
+        "snapshots.partFrames": "Cues and beatgrids",
+        "snapshots.partSecrets": "Saved key",
+        "snapshots.includesKey": "Includes a saved key",
+        "snapshots.choosePart": "Choose at least one part.",
+        "snapshots.feedbackTitle": "Anything missing or wrong?",
+        "snapshots.feedbackMissing": "Something is missing or wrong",
+        "snapshots.feedbackNote": "Note",
+        "snapshots.viewReceipt": "View receipt",
+        "snapshots.feedbackSubmit": "Save note",
+        "snapshots.feedbackDismiss": "Dismiss",
+        "snapshots.feedbackReadOk": "The read-back matched.",
+        "snapshots.feedbackReadNo": "The read-back did not match.",
+        "snapshots.feedbackReceipt": "Parts: {parts}. Backup: {restored}.",
         "snapshots.reading": "Reading backups",
         "snapshots.readingPlan": "Reading what would change",
         "snapshots.restore": "Restore",
@@ -14876,6 +14892,16 @@ Error generating stack: ` + x.message + `
         "tooltip.snapshotStrip": "Each bar is one backup. Wider means more crate changes. A marked bar lost crates.",
         "tooltip.snapshotsUndo": "Review undoing the last outside change.",
         "tooltip.includeSpotifyAnalysis": "Show BPM, key, beatgrid, and waveform changes on Spotify tracks in this restore plan. Cues and crate changes stay listed either way. Nothing is restored until you confirm.",
+        "tooltip.includeSecrets": "Save the saved key with this backup. The key stays on this computer. Leave this off to keep the key out of the backup.",
+        "tooltip.restorePartDatabase": "Put the library database back from this backup.",
+        "tooltip.restorePartDrives": "Put the drive crates back from this backup.",
+        "tooltip.restorePartFrames": "Put cues and beatgrids back from this backup.",
+        "tooltip.restorePartSecrets": "Put the saved key back. Only this part leaves the library as it is.",
+        "tooltip.viewReceipt": "Show which parts were restored and whether the read-back matched. The saved key is not in the receipt.",
+        "tooltip.feedbackSubmit": "Save this note on this computer. It is not uploaded.",
+        "tooltip.feedbackDismiss": "Close without saving a note.",
+        "tooltip.feedbackNote": "A saved key typed here is removed before the note is stored.",
+        "tooltip.feedbackMissing": "Mark that something is missing or wrong after this restore.",
         "tooltip.sortAdded": "Sort crates by the date they were added.",
         "tooltip.sortArtist": "Sort tracks by artist.",
         "tooltip.sortBpm": "Sort tracks by tempo.",
@@ -18001,6 +18027,22 @@ Error generating stack: ` + x.message + `
         "snapshots.outsideChangeLexicon": "Lexicon cambió la carpeta de Serato. Se guardó una instantánea después de ese cambio. Deshacer restaura la instantánea anterior.",
         "snapshots.spotifyAnalyzed": { one: "Serato analizó {count} tema de Spotify", other: "Serato analizó {count} temas de Spotify" },
         "snapshots.includeSpotifyAnalysis": "Incluir el análisis de Spotify",
+        "snapshots.includeSecrets": "Guardar la clave guardada",
+        "snapshots.partDatabase": "Base de datos de la biblioteca",
+        "snapshots.partDrives": "Cajas del disco",
+        "snapshots.partFrames": "Cues y rejillas",
+        "snapshots.partSecrets": "Clave guardada",
+        "snapshots.includesKey": "Incluye una clave guardada",
+        "snapshots.choosePart": "Elige al menos una parte.",
+        "snapshots.feedbackTitle": "¿Falta algo o hay un error?",
+        "snapshots.feedbackMissing": "Falta algo o hay un error",
+        "snapshots.feedbackNote": "Nota",
+        "snapshots.viewReceipt": "Ver el recibo",
+        "snapshots.feedbackSubmit": "Guardar la nota",
+        "snapshots.feedbackDismiss": "Cerrar",
+        "snapshots.feedbackReadOk": "La lectura de comprobación coincidió.",
+        "snapshots.feedbackReadNo": "La lectura de comprobación no coincidió.",
+        "snapshots.feedbackReceipt": "Partes: {parts}. Copia: {restored}.",
         "snapshots.reading": "Leyendo copias",
         "snapshots.readingPlan": "Leyendo qué cambiaría",
         "snapshots.restore": "Restaurar",
@@ -18597,6 +18639,16 @@ Error generating stack: ` + x.message + `
         "tooltip.snapshotStrip": "Cada barra es una copia. Más ancha significa más cambios de cajas. Una barra marcada perdió cajas.",
         "tooltip.snapshotsUndo": "Revisa cómo deshacer el último cambio externo.",
         "tooltip.includeSpotifyAnalysis": "Muestra en este plan los cambios de BPM, tonalidad, rejilla y forma de onda de las pistas de Spotify. Las cues y los cambios de cajas siguen en la lista. No se restaura nada hasta que confirmes.",
+        "tooltip.includeSecrets": "Guarda la clave guardada con esta copia. La clave se queda en este ordenador. Déjalo sin marcar para dejar la clave fuera de la copia.",
+        "tooltip.restorePartDatabase": "Vuelve a poner la base de datos de la biblioteca desde esta copia.",
+        "tooltip.restorePartDrives": "Vuelve a poner las cajas del disco desde esta copia.",
+        "tooltip.restorePartFrames": "Vuelve a poner los cues y las rejillas desde esta copia.",
+        "tooltip.restorePartSecrets": "Vuelve a poner la clave guardada. Si solo marcas esto, la biblioteca no cambia.",
+        "tooltip.viewReceipt": "Muestra qué partes se restauraron y si la lectura de comprobación coincidió. La clave guardada no está en el recibo.",
+        "tooltip.feedbackSubmit": "Guarda esta nota en este ordenador. No se sube.",
+        "tooltip.feedbackDismiss": "Cierra sin guardar una nota.",
+        "tooltip.feedbackNote": "Una clave guardada escrita aquí se quita antes de guardar la nota.",
+        "tooltip.feedbackMissing": "Marca que falta algo o que hay un error después de esta restauración.",
         "tooltip.sortAdded": "Ordena las cajas por la fecha en que se añadieron.",
         "tooltip.sortArtist": "Ordena las pistas por artista.",
         "tooltip.sortBpm": "Ordena las pistas por tempo.",
@@ -20726,6 +20778,16 @@ Error generating stack: ` + x.message + `
         backupDrives: spec("tooltip.backupDrives"),
         snapshotsUndo: spec("tooltip.snapshotsUndo"),
         includeSpotifyAnalysis: spec("tooltip.includeSpotifyAnalysis"),
+        includeSecrets: spec("tooltip.includeSecrets"),
+        restorePartDatabase: spec("tooltip.restorePartDatabase"),
+        restorePartDrives: spec("tooltip.restorePartDrives"),
+        restorePartFrames: spec("tooltip.restorePartFrames"),
+        restorePartSecrets: spec("tooltip.restorePartSecrets"),
+        viewReceipt: spec("tooltip.viewReceipt"),
+        feedbackSubmit: spec("tooltip.feedbackSubmit"),
+        feedbackDismiss: spec("tooltip.feedbackDismiss"),
+        feedbackNote: spec("tooltip.feedbackNote"),
+        feedbackMissing: spec("tooltip.feedbackMissing"),
         sessionFlushContinue: spec("tooltip.sessionFlushContinue"),
         sessionFlushWait: spec("tooltip.sessionFlushWait"),
         consentDecline: spec("tooltip.consentDecline"),
@@ -98392,8 +98454,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }) : t("snapshots.sizeUnknown");
   }
   function snapshotStatusText(item) {
-    let trigger = item.trigger || t("snapshots.trigger"), check = item.integrity === "failed" ? t("snapshots.statusFailed") : t("snapshots.statusOk"), version3 = item.serato_version && item.serato_version !== "unknown" ? t("snapshots.seratoVersion", { version: item.serato_version, build: String(item.serato_build ?? "") }) : t("snapshots.seratoUnknown"), drives2 = (item.unavailable_drives || []).length ? t("snapshots.unavailableDrives", { drives: formatList(item.unavailable_drives || []) }) : "", held = item.held ? t("snapshots.held") : "";
-    return [trigger, check, version3, item.reason || "", held, drives2].filter(Boolean).join(". ");
+    let trigger = item.trigger || t("snapshots.trigger"), check = item.integrity === "failed" ? t("snapshots.statusFailed") : t("snapshots.statusOk"), version3 = item.serato_version && item.serato_version !== "unknown" ? t("snapshots.seratoVersion", { version: item.serato_version, build: String(item.serato_build ?? "") }) : t("snapshots.seratoUnknown"), drives2 = (item.unavailable_drives || []).length ? t("snapshots.unavailableDrives", { drives: formatList(item.unavailable_drives || []) }) : "", held = item.held ? t("snapshots.held") : "", keyed = item.contains_secrets ? t("snapshots.includesKey") : "";
+    return [trigger, check, version3, item.reason || "", held, keyed, drives2].filter(Boolean).join(". ");
+  }
+  function receiptSummaryText(receipt) {
+    let parts = Array.isArray(receipt.parts) ? receipt.parts.filter((part) => typeof part == "string").join(", ") : "", restored = typeof receipt.restored == "string" ? receipt.restored : "", read2 = receipt.read_back === !0 ? t("snapshots.feedbackReadOk") : receipt.read_back === !1 ? t("snapshots.feedbackReadNo") : "";
+    return [t("snapshots.feedbackReceipt", { parts, restored }), read2].filter(Boolean).join(" ");
   }
   function compareCrateCounts(diff) {
     return {
@@ -98544,115 +98610,286 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       items.slice(0, 12).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { children: fileName(item.path || "") }, `${item.path ?? ""}:${index}`))
     ] }) : /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { children: t("plan.none", { label }) });
   }
+  function PartCheck({
+    id,
+    part,
+    checked,
+    labelKey,
+    tip,
+    onChange
+  }) {
+    let label = t(labelKey);
+    return /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+      FormControlLabel_default,
+      {
+        control: /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+          Checkbox_default,
+          {
+            checked,
+            onChange: (event) => onChange(part, event.target.checked),
+            slotProps: {
+              input: {
+                id,
+                "aria-label": label,
+                ref: tooltipRef2(tip)
+              }
+            }
+          }
+        ),
+        label
+      }
+    );
+  }
   function RestoreDialog() {
     let snapshots = useSnapshots(), jobs2 = useJobs(), restoreJob = jobs2.running?.kind === "snapshot_restore" ? jobs2.running : null, plan = snapshots.plan, blocked = plan?.restore_blocked ? codedText(
       plan.restore_blocked,
       plan.restore_blocked_code,
       messageParams(plan.restore_blocked_params)
-    ) : "", reading = snapshots.planOpen && !plan, confirmDisabled = snapshots.confirming || reading || !!plan?.restore_blocked, blockText = reading ? t("snapshots.readingPlan") : blocked || (plan != null && plan.dry_run ? t("plan.nothingChanged") : ""), touched = (snapshots.snapshots.find((row) => row.id === snapshots.snapshotPlanId)?.touched ?? []).filter((name) => name.length > 0), touchedLine = touched.length ? t("snapshots.whatChanged", { files: touched.join(", ") }) : "";
-    return /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(
-      Dialog_default,
-      {
-        open: snapshots.planOpen,
-        onClose: () => {
-          snapshots.confirming || snapshots.closePlan();
-        },
-        "aria-labelledby": "snapshot-title",
-        "aria-describedby": "snapshot-intro",
-        scroll: "paper",
-        maxWidth: "md",
-        fullWidth: !0,
-        slotProps: { paper: { id: "snapshot-dialog" } },
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(DialogTitle_default, { id: "snapshot-title", component: "h2", children: t("snapshots.restoreTitle") }),
-          /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(DialogContentText_default, { id: "snapshot-intro", children: t("snapshots.restoreIntro") }),
-            touchedLine ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-touched", children: touchedLine }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("div", { id: "snapshot-plan", "aria-live": "polite", children: plan ? /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(import_jsx_runtime279.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesAdded"), rows: plan.crates?.added }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesRemoved"), rows: plan.crates?.removed }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(ChangedCrates, { rows: plan.crates?.changed }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesUnavailable"), rows: plan.crates?.unavailable }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesRegistered"), rows: plan.crates_registered }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesSkipped"), rows: plan.crates_skipped }),
-              plan.registration_warning ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { children: codedText(plan.registration_warning, plan.registration_warning_code) }) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.tracksAdded"), rows: plan.tracks?.added }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.tracksRemoved"), rows: plan.tracks?.removed }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.tracksUnavailable"), rows: plan.tracks?.unavailable }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(CueDiffs, { label: t("plan.cueChanges"), rows: plan.cues }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(FrameDiffs, { label: t("plan.gridChanges"), rows: plan.grids }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedCrates"), rows: plan.deleted?.crates }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedTracks"), rows: plan.deleted?.tracks }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedCues"), rows: plan.deleted?.cues }),
-              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids }),
-              (plan.analysis ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { children: row.path }, `${row.id ?? ""}-${row.path ?? ""}`)),
-              (plan.spotify_analysis_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+    ) : "", reading = snapshots.planOpen && !plan, item = snapshots.snapshots.find((row) => row.id === snapshots.snapshotPlanId), secretsAllowed2 = item?.contains_secrets === !0, selectedCount = Number(snapshots.restoreDatabase) + Number(snapshots.restoreDrives) + Number(snapshots.restoreFrames) + Number(secretsAllowed2 && snapshots.restoreSecrets), confirmDisabled = snapshots.confirming || reading || !!plan?.restore_blocked || selectedCount === 0, blockText = reading ? t("snapshots.readingPlan") : blocked || (plan != null && plan.dry_run ? t("plan.nothingChanged") : ""), touched = (item?.touched ?? []).filter((name) => name.length > 0), touchedLine = touched.length ? t("snapshots.whatChanged", { files: touched.join(", ") }) : "";
+    return /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(import_jsx_runtime279.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(
+        Dialog_default,
+        {
+          open: snapshots.planOpen,
+          onClose: () => {
+            snapshots.confirming || snapshots.closePlan();
+          },
+          "aria-labelledby": "snapshot-title",
+          "aria-describedby": "snapshot-intro",
+          scroll: "paper",
+          maxWidth: "md",
+          fullWidth: !0,
+          slotProps: { paper: { id: "snapshot-dialog" } },
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(DialogTitle_default, { id: "snapshot-title", component: "h2", children: t("snapshots.restoreTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(DialogContent_default, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(DialogContentText_default, { id: "snapshot-intro", children: t("snapshots.restoreIntro") }),
+              touchedLine ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-touched", children: touchedLine }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("div", { id: "snapshot-parts", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                  PartCheck,
+                  {
+                    id: "restore-part-database",
+                    part: "database",
+                    checked: snapshots.restoreDatabase,
+                    labelKey: "snapshots.partDatabase",
+                    tip: tips.restorePartDatabase,
+                    onChange: snapshots.setRestorePart
+                  }
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                  PartCheck,
+                  {
+                    id: "restore-part-drives",
+                    part: "drives",
+                    checked: snapshots.restoreDrives,
+                    labelKey: "snapshots.partDrives",
+                    tip: tips.restorePartDrives,
+                    onChange: snapshots.setRestorePart
+                  }
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                  PartCheck,
+                  {
+                    id: "restore-part-frames",
+                    part: "frames",
+                    checked: snapshots.restoreFrames,
+                    labelKey: "snapshots.partFrames",
+                    tip: tips.restorePartFrames,
+                    onChange: snapshots.setRestorePart
+                  }
+                ),
+                secretsAllowed2 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                  PartCheck,
+                  {
+                    id: "restore-part-secrets",
+                    part: "secrets",
+                    checked: snapshots.restoreSecrets,
+                    labelKey: "snapshots.partSecrets",
+                    tip: tips.restorePartSecrets,
+                    onChange: snapshots.setRestorePart
+                  }
+                ) : null
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("div", { id: "snapshot-plan", "aria-live": "polite", children: plan ? /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(import_jsx_runtime279.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesAdded"), rows: plan.crates?.added }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesRemoved"), rows: plan.crates?.removed }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(ChangedCrates, { rows: plan.crates?.changed }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesUnavailable"), rows: plan.crates?.unavailable }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesRegistered"), rows: plan.crates_registered }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.cratesSkipped"), rows: plan.crates_skipped }),
+                plan.registration_warning ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { children: codedText(plan.registration_warning, plan.registration_warning_code) }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.tracksAdded"), rows: plan.tracks?.added }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.tracksRemoved"), rows: plan.tracks?.removed }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.tracksUnavailable"), rows: plan.tracks?.unavailable }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(CueDiffs, { label: t("plan.cueChanges"), rows: plan.cues }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(FrameDiffs, { label: t("plan.gridChanges"), rows: plan.grids }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedCrates"), rows: plan.deleted?.crates }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedTracks"), rows: plan.deleted?.tracks }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedCues"), rows: plan.deleted?.cues }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids }),
+                (plan.analysis ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { children: row.path }, `${row.id ?? ""}-${row.path ?? ""}`)),
+                (plan.spotify_analysis_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                  FormControlLabel_default,
+                  {
+                    control: /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                      Checkbox_default,
+                      {
+                        checked: snapshots.includeSpotifyAnalysis,
+                        onChange: (event) => {
+                          snapshots.setIncludeSpotifyAnalysis(event.target.checked).catch((error2) => {
+                            snapshots.setSnapshotDialogStatus(failureOf(error2).message);
+                          });
+                        },
+                        slotProps: {
+                          input: {
+                            id: "include-spotify-analysis",
+                            "aria-label": t("snapshots.includeSpotifyAnalysis"),
+                            ref: tooltipRef2(tips.includeSpotifyAnalysis)
+                          }
+                        }
+                      }
+                    ),
+                    label: t("snapshots.includeSpotifyAnalysis")
+                  }
+                ) : null
+              ] }) : null }),
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-block", className: "dialog-note", role: "status", children: blockText }),
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-status", className: "dialog-status", role: "status", "aria-live": "polite", children: snapshots.planStatus }),
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                JobProgress,
+                {
+                  job: restoreJob,
+                  onCancel: restoreJob ? () => {
+                    jobs2.cancelJob(restoreJob.id);
+                  } : void 0
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                Button_default,
+                {
+                  id: "snapshot-cancel",
+                  type: "button",
+                  ref: tooltipRef2(tips.snapshotCancel),
+                  onClick: () => snapshots.closePlan(),
+                  children: t("common.cancel")
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                Button_default,
+                {
+                  id: "snapshot-confirm",
+                  type: "button",
+                  variant: "contained",
+                  ref: tooltipRef2(tips.snapshotConfirm),
+                  disabled: confirmDisabled,
+                  startIcon: snapshots.confirming ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
+                  onClick: () => {
+                    snapshots.confirmSnapshotRestore().catch((error2) => snapshots.setSnapshotDialogStatus(failureOf(error2).message));
+                  },
+                  children: snapshots.confirming ? t("snapshots.restoring") : t("snapshots.restore")
+                }
+              )
+            ] })
+          ]
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(
+        Dialog_default,
+        {
+          open: snapshots.feedbackOpen,
+          onClose: () => {
+            snapshots.feedbackBusy || snapshots.dismissRestoreFeedback();
+          },
+          "aria-labelledby": "restore-feedback-title",
+          scroll: "paper",
+          maxWidth: "sm",
+          fullWidth: !0,
+          slotProps: { paper: { id: "restore-feedback-dialog" } },
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(DialogTitle_default, { id: "restore-feedback-title", component: "h2", children: t("snapshots.feedbackTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(DialogContent_default, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
                 FormControlLabel_default,
                 {
                   control: /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
                     Checkbox_default,
                     {
-                      checked: snapshots.includeSpotifyAnalysis,
-                      onChange: (event) => {
-                        snapshots.setIncludeSpotifyAnalysis(event.target.checked).catch((error2) => {
-                          snapshots.setSnapshotDialogStatus(failureOf(error2).message);
-                        });
-                      },
+                      checked: snapshots.feedbackMissing,
+                      onChange: (event) => snapshots.setFeedbackMissing(event.target.checked),
                       slotProps: {
                         input: {
-                          id: "include-spotify-analysis",
-                          "aria-label": t("snapshots.includeSpotifyAnalysis"),
-                          ref: tooltipRef2(tips.includeSpotifyAnalysis)
+                          id: "restore-feedback-missing",
+                          "aria-label": t("snapshots.feedbackMissing"),
+                          ref: tooltipRef2(tips.feedbackMissing)
                         }
                       }
                     }
                   ),
-                  label: t("snapshots.includeSpotifyAnalysis")
+                  label: t("snapshots.feedbackMissing")
                 }
-              ) : null
-            ] }) : null }),
-            /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-block", className: "dialog-note", role: "status", children: blockText }),
-            /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "snapshot-status", className: "dialog-status", role: "status", "aria-live": "polite", children: snapshots.planStatus }),
-            /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
-              JobProgress,
-              {
-                job: restoreJob,
-                onCancel: restoreJob ? () => {
-                  jobs2.cancelJob(restoreJob.id);
-                } : void 0
-              }
-            )
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
-              Button_default,
-              {
-                id: "snapshot-cancel",
-                type: "button",
-                ref: tooltipRef2(tips.snapshotCancel),
-                onClick: () => snapshots.closePlan(),
-                children: t("common.cancel")
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
-              Button_default,
-              {
-                id: "snapshot-confirm",
-                type: "button",
-                variant: "contained",
-                ref: tooltipRef2(tips.snapshotConfirm),
-                disabled: confirmDisabled,
-                startIcon: snapshots.confirming ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
-                onClick: () => {
-                  snapshots.confirmSnapshotRestore().catch((error2) => snapshots.setSnapshotDialogStatus(failureOf(error2).message));
-                },
-                children: snapshots.confirming ? t("snapshots.restoring") : t("snapshots.restore")
-              }
-            )
-          ] })
-        ]
-      }
-    );
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                TextField_default,
+                {
+                  id: "restore-feedback-note",
+                  label: t("snapshots.feedbackNote"),
+                  fullWidth: !0,
+                  autoComplete: "off",
+                  value: snapshots.feedbackNote,
+                  inputRef: tooltipRef2(tips.feedbackNote),
+                  onInput: (event) => snapshots.setFeedbackNote(event.target.value)
+                }
+              ),
+              snapshots.feedbackReceiptSummary ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "restore-receipt-text", children: snapshots.feedbackReceiptSummary }) : null,
+              snapshots.feedbackStatus ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "restore-feedback-status", className: "dialog-status", role: "status", children: snapshots.feedbackStatus }) : null
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                Button_default,
+                {
+                  id: "restore-view-receipt",
+                  type: "button",
+                  ref: tooltipRef2(tips.viewReceipt),
+                  disabled: snapshots.feedbackBusy,
+                  onClick: () => {
+                    snapshots.viewRestoreReceipt().catch((error2) => snapshots.setSnapshotDialogStatus(failureOf(error2).message));
+                  },
+                  children: t("snapshots.viewReceipt")
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                Button_default,
+                {
+                  id: "restore-feedback-dismiss",
+                  type: "button",
+                  ref: tooltipRef2(tips.feedbackDismiss),
+                  disabled: snapshots.feedbackBusy,
+                  onClick: () => snapshots.dismissRestoreFeedback(),
+                  children: t("snapshots.feedbackDismiss")
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+                Button_default,
+                {
+                  id: "restore-feedback-submit",
+                  type: "button",
+                  variant: "contained",
+                  ref: tooltipRef2(tips.feedbackSubmit),
+                  disabled: snapshots.feedbackBusy,
+                  onClick: () => {
+                    snapshots.submitRestoreFeedback().catch((error2) => snapshots.setSnapshotDialogStatus(failureOf(error2).message));
+                  },
+                  children: t("snapshots.feedbackSubmit")
+                }
+              )
+            ] })
+          ]
+        }
+      )
+    ] });
   }
   var import_jsx_runtime279, init_RestoreDialog = __esm({
     "src/pages/RestoreDialog.tsx"() {
@@ -98666,6 +98903,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DialogContent2();
       init_DialogContentText2();
       init_DialogTitle2();
+      init_TextField2();
       init_api();
       init_cue_view();
       init_i18n();
@@ -100799,6 +101037,26 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
+          FormControlLabel_default,
+          {
+            control: /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
+              Checkbox_default,
+              {
+                checked: snapshots.includeSecrets,
+                onChange: (event) => snapshots.setIncludeSecrets(event.target.checked),
+                slotProps: {
+                  input: {
+                    id: "snapshots-include-secrets",
+                    "aria-label": t("snapshots.includeSecrets"),
+                    ref: tooltipRef2(tips.includeSecrets)
+                  }
+                }
+              }
+            ),
+            label: t("snapshots.includeSecrets")
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
           Button_default,
           {
             id: "snapshots-drives",
@@ -100962,6 +101220,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       "use strict";
       import_react73 = __toESM(require_react(), 1);
       init_Button2();
+      init_Checkbox2();
+      init_FormControlLabel2();
       init_List2();
       init_ListItem2();
       init_ListItemText2();
@@ -101153,6 +101413,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       plan: lastPlan,
       planOpen,
       includeSpotifyAnalysis,
+      includeSecrets,
+      restoreDatabase,
+      restoreDrives,
+      restoreFrames,
+      restoreSecrets,
+      feedbackOpen,
+      feedbackReceiptId,
+      feedbackMissing,
+      feedbackNote,
+      feedbackReceiptSummary,
+      feedbackStatus,
+      feedbackBusy,
       planStatus,
       taking,
       backingDrives,
@@ -101218,7 +101490,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     paint();
   }
   async function openSnapshotPlan(snapshotId6) {
-    state.snapshotPlanId = snapshotId6, lastPlan = null, planOpen = !0, includeSpotifyAnalysis = !1, planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", {
+    state.snapshotPlanId = snapshotId6, lastPlan = null, planOpen = !0, includeSpotifyAnalysis = !1, resetRestoreParts(), planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", {
       action: "plan",
       id: snapshotId6,
       include_analysis: !1
@@ -101249,8 +101521,67 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function setSnapshotDialogStatus(message) {
     planStatus = message, paint();
   }
+  function resetRestoreParts() {
+    restoreDatabase = !0, restoreDrives = !0, restoreFrames = !0, restoreSecrets = !1;
+  }
+  function setIncludeSecrets(include) {
+    includeSecrets = include, paint();
+  }
+  function setRestorePart(part, on) {
+    part === "database" ? restoreDatabase = on : part === "drives" ? restoreDrives = on : part === "frames" ? restoreFrames = on : restoreSecrets = on, paint();
+  }
+  function secretsAllowed() {
+    return state.snapshots.find((item) => item.id === state.snapshotPlanId)?.contains_secrets === !0;
+  }
+  function selectedRestoreParts() {
+    let parts = [];
+    return restoreDatabase && parts.push("database"), restoreDrives && parts.push("drives"), restoreFrames && parts.push("frames"), restoreSecrets && secretsAllowed() && parts.push("secrets"), parts;
+  }
+  function setFeedbackMissing(missing) {
+    feedbackMissing = missing, paint();
+  }
+  function setFeedbackNote(note2) {
+    feedbackNote = note2, paint();
+  }
+  function dismissRestoreFeedback() {
+    feedbackOpen = !1, feedbackReceiptId = "", feedbackNote = "", feedbackMissing = !1, feedbackReceiptSummary = "", feedbackStatus = "", feedbackBusy = !1, paint();
+  }
+  function openRestoreFeedback(receiptId) {
+    feedbackOpen = !0, feedbackReceiptId = receiptId, feedbackNote = "", feedbackMissing = !1, feedbackReceiptSummary = "", feedbackStatus = "", feedbackBusy = !1;
+  }
+  async function viewRestoreReceipt() {
+    if (feedbackReceiptId) {
+      feedbackBusy = !0, feedbackStatus = "", paint();
+      try {
+        let receipt = await postJSON(
+          "/api/snapshots",
+          { action: "restore-receipt", id: feedbackReceiptId }
+        );
+        feedbackReceiptSummary = receiptSummaryText(receipt);
+      } catch (error2) {
+        feedbackStatus = failureOf(error2).message;
+      } finally {
+        feedbackBusy = !1, paint();
+      }
+    }
+  }
+  async function submitRestoreFeedback() {
+    if (feedbackReceiptId) {
+      feedbackBusy = !0, feedbackStatus = "", paint();
+      try {
+        await postJSON("/api/snapshots", {
+          action: "restore-feedback",
+          id: feedbackReceiptId,
+          missing: feedbackMissing,
+          note: feedbackNote
+        }), dismissRestoreFeedback();
+      } catch (error2) {
+        feedbackStatus = failureOf(error2).message, feedbackBusy = !1, paint();
+      }
+    }
+  }
   function closePlan() {
-    planOpen = !1, includeSpotifyAnalysis = !1, paint();
+    planOpen = !1, includeSpotifyAnalysis = !1, resetRestoreParts(), paint();
   }
   async function takeSnapshot() {
     if (!(state.seratoRunning && await confirmFreshCrates() === "cancel")) {
@@ -101258,7 +101589,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       try {
         let saved = await postJSON(
           "/api/snapshots",
-          { action: "create" }
+          { action: "create", include_secrets: includeSecrets }
         );
         state.snapshotMessage = saved.session_flush?.crates_pending_flush ? "sessionFlush.savedMayMiss" : "snapshots.saved", await loadSnapshots();
       } finally {
@@ -101368,10 +101699,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
         return;
       }
+      let parts = selectedRestoreParts();
+      if (parts.length === 0) {
+        planStatus = t("snapshots.choosePart"), confirming = !1, paint();
+        return;
+      }
       let result = await startJob({
         kind: "snapshot_restore",
         id: state.snapshotPlanId,
-        confirm: !0
+        confirm: !0,
+        parts
       });
       if (isQueuedWrite(result)) {
         statusOverride = t("gigLock.queued"), setNotice(t("gigLock.queued")), closePlan();
@@ -101382,8 +101719,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         planStatus = toastText(job), confirming = !1, await loadOperations(), paint();
         return;
       }
-      let skipped = job.errors;
-      if (closePlan(), state.snapshotMessage = skipped.length ? "" : "snapshots.restored", await loadSnapshots(), await reloadLibrary(), skipped.length) {
+      let skipped = job.errors, receiptId = typeof job.receipt_id == "string" ? job.receipt_id : "";
+      if (closePlan(), receiptId && openRestoreFeedback(receiptId), state.snapshotMessage = skipped.length ? "" : "snapshots.restored", await loadSnapshots(), await reloadLibrary(), skipped.length) {
         let names = skipped.join(", ");
         statusOverride = t("snapshots.skippedCrates", { count: skipped.length, names }), paint();
       }
@@ -101393,7 +101730,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirming = !1, paint();
     }
   }
-  var import_react74, reloadLibrary, hosts, listeners21, lastPlan, planOpen, includeSpotifyAnalysis, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, compareAnchor, home, init_restore = __esm({
+  var import_react74, reloadLibrary, hosts, listeners21, lastPlan, planOpen, includeSpotifyAnalysis, includeSecrets, restoreDatabase, restoreDrives, restoreFrames, restoreSecrets, feedbackOpen, feedbackReceiptId, feedbackMissing, feedbackNote, feedbackReceiptSummary, feedbackStatus, feedbackBusy, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, compareAnchor, home, init_restore = __esm({
     "src/lib/snapshots/restore.ts"() {
       "use strict";
       import_react74 = __toESM(require_react(), 1);
@@ -101412,7 +101749,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_session_flush();
       reloadLibrary = async () => {
       };
-      hosts = /* @__PURE__ */ new WeakMap(), listeners21 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, includeSpotifyAnalysis = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "", compareAnchor = "", home = emptyRestoreHome();
+      hosts = /* @__PURE__ */ new WeakMap(), listeners21 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, includeSpotifyAnalysis = !1, includeSecrets = !1, restoreDatabase = !0, restoreDrives = !0, restoreFrames = !0, restoreSecrets = !1, feedbackOpen = !1, feedbackReceiptId = "", feedbackMissing = !1, feedbackNote = "", feedbackReceiptSummary = "", feedbackStatus = "", feedbackBusy = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "", compareAnchor = "", home = emptyRestoreHome();
     }
   });
 
@@ -101694,6 +102031,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       backupDriveCrates,
       openSnapshotPlan,
       setIncludeSpotifyAnalysis,
+      setIncludeSecrets,
+      setRestorePart,
+      setFeedbackMissing,
+      setFeedbackNote,
+      viewRestoreReceipt,
+      submitRestoreFeedback,
+      dismissRestoreFeedback,
       confirmSnapshotRestore,
       restoreCrate,
       closePlan,

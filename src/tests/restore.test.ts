@@ -18,7 +18,7 @@ vi.mock("../lib/ui/shared-dialog", async () => {
 import { applyStatic, setLocale, t } from "../lib/i18n";
 import { el } from "../lib/dom";
 import { crateContentsText } from "../lib/snapshots/restore-view";
-import { backupDriveCrates, cancelTrash, closePlan, confirmSnapshotRestore, openSnapshotPlan, pruneSnapshot, purgeTrash, renderOperations, renderSnapshots, repaintSnapshotPlan, restoreTrash, unmountSnapshots } from "../lib/snapshots/restore";
+import { backupDriveCrates, cancelTrash, closePlan, confirmSnapshotRestore, dismissRestoreFeedback, getSnapshotsState, openSnapshotPlan, pruneSnapshot, purgeTrash, renderOperations, renderSnapshots, repaintSnapshotPlan, restoreTrash, setFeedbackMissing, setFeedbackNote, setIncludeSecrets, setRestorePart, submitRestoreFeedback, unmountSnapshots, viewRestoreReceipt } from "../lib/snapshots/restore";
 import { applyStaticTooltips } from "../lib/ui/tooltip";
 import type { Job, RestorePlan } from "../lib/api-types";
 import { state } from "../lib/state";
@@ -83,6 +83,12 @@ function snapshotResponse(): Response {
 describe("restore", () => {
   beforeEach(() => {
     installPage();
+    setIncludeSecrets(false);
+    setRestorePart("database", true);
+    setRestorePart("drives", true);
+    setRestorePart("frames", true);
+    setRestorePart("secrets", false);
+    dismissRestoreFeedback();
     state.snapshotPlanId = "snap-9";
     state.trash = [];
     state.snapshotUndo = null;
@@ -232,6 +238,7 @@ describe("restore", () => {
       kind: "snapshot_restore",
       id: "snap-9",
       confirm: true,
+      parts: ["database", "drives", "frames"],
     });
 
     state.snapshotUndo = { restore_id: "snap-9" };
@@ -241,6 +248,69 @@ describe("restore", () => {
       action: "undo",
       confirm: true,
     });
+  });
+
+  it("keeps the saved-key choice after the plan closes and refuses an empty part list", async () => {
+    setIncludeSecrets(true);
+    setRestorePart("secrets", true);
+    closePlan();
+    expect(getSnapshotsState().includeSecrets).toBe(true);
+    expect(getSnapshotsState().restoreDatabase).toBe(true);
+    expect(getSnapshotsState().restoreSecrets).toBe(false);
+
+    setRestorePart("database", false);
+    setRestorePart("drives", false);
+    setRestorePart("frames", false);
+    postJSON.mockClear();
+    await confirmSnapshotRestore();
+    expect(postJSON).not.toHaveBeenCalled();
+    expect(getSnapshotsState().planStatus).toBe(t("snapshots.choosePart"));
+  });
+
+  it("opens a receipt question after restore and dismiss does not post", async () => {
+    postJSON.mockResolvedValue({ ...restoreJob, receipt_id: "rcpt-1" });
+    await confirmSnapshotRestore();
+    expect(getSnapshotsState().feedbackOpen).toBe(true);
+    expect(getSnapshotsState().feedbackReceiptId).toBe("rcpt-1");
+    expect(getSnapshotsState().planOpen).toBe(false);
+    postJSON.mockClear();
+    dismissRestoreFeedback();
+    expect(postJSON).not.toHaveBeenCalled();
+    expect(getSnapshotsState().feedbackOpen).toBe(false);
+  });
+
+  it("saves a restore note and shows a receipt without the key", async () => {
+    postJSON.mockResolvedValueOnce({ ...restoreJob, receipt_id: "rcpt-2" });
+    await confirmSnapshotRestore();
+    setFeedbackMissing(true);
+    setFeedbackNote("cues gone");
+    postJSON.mockResolvedValueOnce({ ok: true, wrote: true });
+    await submitRestoreFeedback();
+    expect(postJSON).toHaveBeenLastCalledWith("/api/snapshots", {
+      action: "restore-feedback",
+      id: "rcpt-2",
+      missing: true,
+      note: "cues gone",
+    });
+    expect(getSnapshotsState().feedbackOpen).toBe(false);
+
+    postJSON.mockResolvedValueOnce({ ...restoreJob, receipt_id: "rcpt-3" });
+    await confirmSnapshotRestore();
+    postJSON.mockResolvedValueOnce({
+      parts: ["database", "frames"],
+      read_back: true,
+      restored: "snap-9",
+    });
+    await viewRestoreReceipt();
+    expect(postJSON).toHaveBeenLastCalledWith("/api/snapshots", {
+      action: "restore-receipt",
+      id: "rcpt-3",
+    });
+    const summary = getSnapshotsState().feedbackReceiptSummary;
+    expect(summary).toContain("database, frames");
+    expect(summary).toContain("snap-9");
+    expect(summary).toContain(t("snapshots.feedbackReadOk"));
+    expect(summary).not.toMatch(/key|token|secret/i);
   });
 
   it("shows the files this snapshot's write changed", async () => {

@@ -7,6 +7,8 @@
 
 import { useLayoutEffect, useMemo, useRef } from "react";
 import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
@@ -144,6 +146,22 @@ export function SnapshotsPanel() {
         >
           {snapshots.taking ? t("snapshots.saving") : t("snapshots.take")}
         </Button>
+        <FormControlLabel
+          control={(
+            <Checkbox
+              checked={snapshots.includeSecrets}
+              onChange={(event) => snapshots.setIncludeSecrets(event.target.checked)}
+              slotProps={{
+                input: {
+                  id: "snapshots-include-secrets",
+                  "aria-label": t("snapshots.includeSecrets"),
+                  ref: tooltipRef(tips.includeSecrets),
+                },
+              }}
+            />
+          )}
+          label={t("snapshots.includeSecrets")}
+        />
         <Button
           id="snapshots-drives"
           type="button"

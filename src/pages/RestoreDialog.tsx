@@ -15,16 +15,18 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
+import TextField from "@mui/material/TextField";
 import { failureOf } from "../lib/api";
 import type { ChangedCrate, FrameDiff, Marker, PlanName } from "../lib/api-types";
 import { cueDiffRows, cueSummary, slotColor, type CueDiff } from "../lib/ui/cue-view";
-import { codedText, messageParams, t } from "../lib/i18n";
+import { codedText, messageParams, t, type MessageKey } from "../lib/i18n";
 import { JobProgress } from "../components/JobProgress";
 import { useJobs } from "../containers/JobContext";
 import { useSnapshots } from "../containers/SnapshotsContext";
 import { crateContentsText, fileName, planLineText } from "../lib/snapshots/restore-view";
 import { tooltipRef } from "../components/tooltip-ref";
-import { tips } from "../lib/ui/tooltip-strings";
+import { tips, type TipSpec } from "../lib/ui/tooltip-strings";
+import type { RestorePart } from "../containers/SnapshotsContext";
 
 function CueSide({ cue, slot }: { cue: Marker | null; slot: number }) {
   const color = slotColor(slot, cue?.color);
@@ -102,8 +104,47 @@ function FrameDiffs({ label, rows }: { label: string; rows: FrameDiff[] | undefi
   );
 }
 
+function PartCheck({
+  id,
+  part,
+  checked,
+  labelKey,
+  tip,
+  onChange,
+}: {
+  id: string;
+  part: RestorePart;
+  checked: boolean;
+  labelKey: MessageKey;
+  tip: TipSpec;
+  onChange: (part: RestorePart, on: boolean) => void;
+}) {
+  const label = t(labelKey);
+  return (
+    <FormControlLabel
+      control={(
+        <Checkbox
+          checked={checked}
+          onChange={(event) => onChange(part, event.target.checked)}
+          slotProps={{
+            input: {
+              id,
+              "aria-label": label,
+              ref: tooltipRef(tip),
+            },
+          }}
+        />
+      )}
+      label={label}
+    />
+  );
+}
+
 /**
  * Restore dialog. Open state is `planOpen` from the snapshots engine.
+ *
+ * A second dialog asks what was missing after a restore that wrote a receipt.
+ * Dismiss closes that question and does not post.
  */
 export function RestoreDialog() {
   const snapshots = useSnapshots();
@@ -118,17 +159,26 @@ export function RestoreDialog() {
       )
     : "";
   const reading = snapshots.planOpen && !plan;
-  const confirmDisabled = snapshots.confirming || reading || Boolean(plan?.restore_blocked);
+  const item = snapshots.snapshots.find((row) => row.id === snapshots.snapshotPlanId);
+  const secretsAllowed = item?.contains_secrets === true;
+  const selectedCount = Number(snapshots.restoreDatabase)
+    + Number(snapshots.restoreDrives)
+    + Number(snapshots.restoreFrames)
+    + Number(secretsAllowed && snapshots.restoreSecrets);
+  const confirmDisabled = snapshots.confirming
+    || reading
+    || Boolean(plan?.restore_blocked)
+    || selectedCount === 0;
   const blockText = reading
     ? t("snapshots.readingPlan")
     : blocked || (plan != null && plan.dry_run ? t("plan.nothingChanged") : "");
-  const item = snapshots.snapshots.find((row) => row.id === snapshots.snapshotPlanId);
   const touched = (item?.touched ?? []).filter((name) => name.length > 0);
   const touchedLine = touched.length
     ? t("snapshots.whatChanged", { files: touched.join(", ") })
     : "";
 
   return (
+    <>
     <Dialog
       open={snapshots.planOpen}
       onClose={() => {
@@ -150,6 +200,42 @@ export function RestoreDialog() {
           {t("snapshots.restoreIntro")}
         </DialogContentText>
         {touchedLine ? <p id="snapshot-touched">{touchedLine}</p> : null}
+        <div id="snapshot-parts">
+          <PartCheck
+            id="restore-part-database"
+            part="database"
+            checked={snapshots.restoreDatabase}
+            labelKey="snapshots.partDatabase"
+            tip={tips.restorePartDatabase}
+            onChange={snapshots.setRestorePart}
+          />
+          <PartCheck
+            id="restore-part-drives"
+            part="drives"
+            checked={snapshots.restoreDrives}
+            labelKey="snapshots.partDrives"
+            tip={tips.restorePartDrives}
+            onChange={snapshots.setRestorePart}
+          />
+          <PartCheck
+            id="restore-part-frames"
+            part="frames"
+            checked={snapshots.restoreFrames}
+            labelKey="snapshots.partFrames"
+            tip={tips.restorePartFrames}
+            onChange={snapshots.setRestorePart}
+          />
+          {secretsAllowed ? (
+            <PartCheck
+              id="restore-part-secrets"
+              part="secrets"
+              checked={snapshots.restoreSecrets}
+              labelKey="snapshots.partSecrets"
+              tip={tips.restorePartSecrets}
+              onChange={snapshots.setRestorePart}
+            />
+          ) : null}
+        </div>
         <div id="snapshot-plan" aria-live="polite">
           {plan ? (
             <>
@@ -234,5 +320,91 @@ export function RestoreDialog() {
         </Button>
       </DialogActions>
     </Dialog>
+    <Dialog
+      open={snapshots.feedbackOpen}
+      onClose={() => {
+        if (snapshots.feedbackBusy) return;
+        snapshots.dismissRestoreFeedback();
+      }}
+      aria-labelledby="restore-feedback-title"
+      scroll="paper"
+      maxWidth="sm"
+      fullWidth
+      slotProps={{ paper: { id: "restore-feedback-dialog" } }}
+    >
+      <DialogTitle id="restore-feedback-title" component="h2">
+        {t("snapshots.feedbackTitle")}
+      </DialogTitle>
+      <DialogContent>
+        <FormControlLabel
+          control={(
+            <Checkbox
+              checked={snapshots.feedbackMissing}
+              onChange={(event) => snapshots.setFeedbackMissing(event.target.checked)}
+              slotProps={{
+                input: {
+                  id: "restore-feedback-missing",
+                  "aria-label": t("snapshots.feedbackMissing"),
+                  ref: tooltipRef(tips.feedbackMissing),
+                },
+              }}
+            />
+          )}
+          label={t("snapshots.feedbackMissing")}
+        />
+        <TextField
+          id="restore-feedback-note"
+          label={t("snapshots.feedbackNote")}
+          fullWidth
+          autoComplete="off"
+          value={snapshots.feedbackNote}
+          inputRef={tooltipRef(tips.feedbackNote)}
+          onInput={(event) => snapshots.setFeedbackNote((event.target as HTMLInputElement).value)}
+        />
+        {snapshots.feedbackReceiptSummary ? (
+          <p id="restore-receipt-text">{snapshots.feedbackReceiptSummary}</p>
+        ) : null}
+        {snapshots.feedbackStatus ? (
+          <p id="restore-feedback-status" className="dialog-status" role="status">
+            {snapshots.feedbackStatus}
+          </p>
+        ) : null}
+      </DialogContent>
+      <DialogActions className="dialog-actions">
+        <Button
+          id="restore-view-receipt"
+          type="button"
+          ref={tooltipRef(tips.viewReceipt)}
+          disabled={snapshots.feedbackBusy}
+          onClick={() => {
+            snapshots.viewRestoreReceipt().catch((error) => snapshots.setSnapshotDialogStatus(failureOf(error).message));
+          }}
+        >
+          {t("snapshots.viewReceipt")}
+        </Button>
+        <Button
+          id="restore-feedback-dismiss"
+          type="button"
+          ref={tooltipRef(tips.feedbackDismiss)}
+          disabled={snapshots.feedbackBusy}
+          onClick={() => snapshots.dismissRestoreFeedback()}
+        >
+          {t("snapshots.feedbackDismiss")}
+        </Button>
+        <Button
+          id="restore-feedback-submit"
+          type="button"
+          variant="contained"
+          ref={tooltipRef(tips.feedbackSubmit)}
+          disabled={snapshots.feedbackBusy}
+          onClick={() => {
+            snapshots.submitRestoreFeedback().catch((error) => snapshots.setSnapshotDialogStatus(failureOf(error).message));
+          }}
+        >
+          {t("snapshots.feedbackSubmit")}
+        </Button>
+      </DialogActions>
+    </Dialog>
+    </>
   );
 }
