@@ -24,7 +24,7 @@ vi.mock("../../lib/ui/shared-dialog", async () => {
 
 import { AppProviders } from "../../app/providers";
 import { t } from "../../lib/i18n";
-import { loadSnapshots, setRestoreHome, unmountSnapshots } from "../../lib/snapshots/restore";
+import { loadSnapshots, setIncludeSecrets, setRestoreHome, unmountSnapshots } from "../../lib/snapshots/restore";
 import { state } from "../../lib/state";
 import { drainReactScheduler, installPage } from "../test-page";
 import { SnapshotsPanel } from "../../pages/SnapshotsPanel";
@@ -52,6 +52,7 @@ describe("SnapshotsPanel context", () => {
     postJSON.mockReset();
     openConfirm.mockReset();
     openConfirm.mockResolvedValue(false);
+    setIncludeSecrets(false);
     setRestoreHome(null);
     vi.stubGlobal("fetch", vi.fn(async () => snapshotResponse()));
     state.snapshotLoading = false;
@@ -197,7 +198,28 @@ describe("SnapshotsPanel context", () => {
     });
     host.querySelector<HTMLButtonElement>("#snapshots-take")?.click();
     await vi.waitFor(() => {
-      expect(postJSON).toHaveBeenCalledWith("/api/snapshots", { action: "create" });
+      expect(postJSON).toHaveBeenCalledWith("/api/snapshots", {
+        action: "create",
+        include_secrets: false,
+      });
+    });
+  });
+
+  it("posts include_secrets when Save the saved key is checked", async () => {
+    postJSON.mockResolvedValue({ ok: true });
+    const host = document.createElement("div");
+    document.body.append(host);
+    panelRoot = createRoot(host);
+    flushSync(() => {
+      panelRoot!.render(createElement(AppProviders, { children: createElement(SnapshotsPanel) }));
+    });
+    host.querySelector<HTMLInputElement>("#snapshots-include-secrets")?.click();
+    host.querySelector<HTMLButtonElement>("#snapshots-take")?.click();
+    await vi.waitFor(() => {
+      expect(postJSON).toHaveBeenCalledWith("/api/snapshots", {
+        action: "create",
+        include_secrets: true,
+      });
     });
   });
 
@@ -217,6 +239,47 @@ describe("SnapshotsPanel context", () => {
       expect(document.getElementById("snapshot-dialog")?.getAttribute("role")).toBe("dialog");
       expect(document.getElementById("snapshot-block")?.textContent).toBe("Quit Serato before restoring.");
       expect((document.getElementById("snapshot-confirm") as HTMLButtonElement).disabled).toBe(true);
+    });
+  });
+
+  it("shows restore parts and the saved key only when that backup has one", async () => {
+    postJSON.mockResolvedValue({
+      dry_run: true,
+      restore_blocked: null,
+      crates: { added: [], removed: [], changed: [] },
+    });
+    const first = state.snapshots[0];
+    if (!first) throw new Error("fixture row missing");
+    state.snapshots = [{ ...first, contains_secrets: true }];
+    const host = document.createElement("div");
+    document.body.append(host);
+    panelRoot = createRoot(host);
+    flushSync(() => {
+      panelRoot!.render(createElement(AppProviders, {
+        children: createElement("div", null, createElement(SnapshotsPanel), createElement(RestoreDialog)),
+      }));
+    });
+    host.querySelector<HTMLButtonElement>('#snapshots-list .MuiDataGrid-cell[data-field="restore"] button')?.click();
+    await vi.waitFor(() => {
+      expect(document.getElementById("restore-part-database")).not.toBeNull();
+      expect(document.getElementById("restore-part-secrets")).not.toBeNull();
+    });
+    const database = document.getElementById("restore-part-database") as HTMLInputElement;
+    const drives = document.getElementById("restore-part-drives") as HTMLInputElement;
+    const frames = document.getElementById("restore-part-frames") as HTMLInputElement;
+    const secrets = document.getElementById("restore-part-secrets") as HTMLInputElement;
+    expect(database.checked).toBe(true);
+    expect(drives.checked).toBe(true);
+    expect(frames.checked).toBe(true);
+    expect(secrets.checked).toBe(false);
+    expect(database.getAttribute("data-tooltip")).toBe(t("tooltip.restorePartDatabase"));
+    expect(secrets.getAttribute("data-tooltip")).toBe(t("tooltip.restorePartSecrets"));
+    database.click();
+    drives.click();
+    frames.click();
+    await vi.waitFor(() => {
+      expect((document.getElementById("snapshot-confirm") as HTMLButtonElement).disabled).toBe(true);
+      expect(document.getElementById("snapshot-status")?.textContent).toBe("");
     });
   });
 

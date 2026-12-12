@@ -114,7 +114,31 @@ export function snapshotStatusText(item: SnapshotInfo): string {
     ? t("snapshots.unavailableDrives", { drives: formatList(item.unavailable_drives || []) })
     : "";
   const held = item.held ? t("snapshots.held") : "";
-  return [trigger, check, version, item.reason || "", held, drives].filter(Boolean).join(". ");
+  const keyed = item.contains_secrets ? t("snapshots.includesKey") : "";
+  return [trigger, check, version, item.reason || "", held, keyed, drives].filter(Boolean).join(". ");
+}
+
+/**
+ * One line for a restore receipt. Secret values are not in the receipt.
+ *
+ * @param receipt Object from POST /api/snapshots action restore-receipt.
+ * @returns Parts, the backup id, and whether the read-back matched.
+ */
+export function receiptSummaryText(receipt: {
+  parts?: unknown;
+  read_back?: unknown;
+  restored?: unknown;
+}): string {
+  const parts = Array.isArray(receipt.parts)
+    ? receipt.parts.filter((part): part is string => typeof part === "string").join(", ")
+    : "";
+  const restored = typeof receipt.restored === "string" ? receipt.restored : "";
+  const read = receipt.read_back === true
+    ? t("snapshots.feedbackReadOk")
+    : receipt.read_back === false
+      ? t("snapshots.feedbackReadNo")
+      : "";
+  return [t("snapshots.feedbackReceipt", { parts, restored }), read].filter(Boolean).join(" ");
 }
 
 /**

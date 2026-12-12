@@ -4004,10 +4004,12 @@ class Handler(BaseHTTPRequestHandler):
 
         Args:
             payload: JSON body with ``action`` of ``create``, ``plan``,
-                ``restore``, ``restore-crate``, ``prune``, ``undo``,
+                ``restore``, ``restore-crate``, ``restore-receipt``,
+                ``restore-feedback``, ``prune``, ``undo``,
                 ``backup-drives``, ``trash-restore``, ``trash-cancel``, or
                 ``trash-purge``. ``restore`` also needs ``id`` and
-                ``confirm`` true. ``restore-crate`` needs ``snapshot_id``
+                ``confirm`` true. ``confirm`` not true writes nothing even
+                when ``parts`` is present. ``restore-crate`` needs ``snapshot_id``
                 and ``path``. ``confirm`` not true returns a preview and
                 writes nothing.
                 ``prune`` needs ``id``; ``confirm`` true holds that
@@ -4029,7 +4031,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         if action == "create":
             flush = session_flush.read_now()
-            info = store.take("manual", "Snapshot taken in the app.")
+            info = store.take(
+                "manual",
+                "Snapshot taken in the app.",
+                include_secrets=payload.get("include_secrets") is True,
+            )
             self.send_json({"ok": True, "snapshot": info, "session_flush": flush})
             return
         if action == "plan":
@@ -4056,7 +4062,32 @@ class Handler(BaseHTTPRequestHandler):
             if payload.get("confirm") is not True:
                 self.send_json(store.plan(snapshot_id))
                 return
+            if "parts" in payload:
+                parts = payload.get("parts")
+                if not isinstance(parts, list):
+                    raise snapshots.SnapshotError("That restore part is not valid.")
+                self.send_json(store.restore(snapshot_id, parts=parts))
+                return
             self.send_json(store.restore(snapshot_id))
+            return
+        if action == "restore-receipt":
+            receipt_id = payload.get("id")
+            if not isinstance(receipt_id, str) or not receipt_id:
+                raise snapshots.SnapshotError("That restore receipt could not be read.", 404)
+            self.send_json(store.read_receipt(receipt_id))
+            return
+        if action == "restore-feedback":
+            if payload.get("dismiss") is True:
+                self.send_json({"ok": True, "wrote": False})
+                return
+            receipt_id = payload.get("id")
+            if not isinstance(receipt_id, str) or not receipt_id:
+                raise snapshots.SnapshotError("That restore receipt could not be read.", 404)
+            self.send_json(store.record_feedback(
+                receipt_id,
+                payload.get("missing"),
+                payload.get("note"),
+            ))
             return
         if action == "prune":
             snapshot_id = str(payload.get("id") or "")

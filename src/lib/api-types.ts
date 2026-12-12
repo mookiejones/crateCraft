@@ -1018,6 +1018,8 @@ export interface SnapshotInfo {
   label?: string;
   /** True when prune must leave this snapshot in place. */
   held?: boolean;
+  /** True when this snapshot stored a saved key. The key itself is not sent. */
+  contains_secrets?: boolean;
 }
 
 export interface PendingUndo {
@@ -1779,6 +1781,8 @@ export interface Job {
   current: string;
   errors: string[];
   snapshot_id: string | null;
+  /** Restore receipt id when this job wrote one. Null when there is no receipt. */
+  receipt_id?: string | null;
   cancelable: boolean;
   created_at: number;
   finished_at: number | null;

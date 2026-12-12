@@ -30,7 +30,7 @@ The choice, the skipped version, and the last answer are stored in `updates.json
 
 ## AcoustID key
 
-**Your AcoustID key** in Settings is optional. It stays in `settings.json` on this computer. The page can say that a key is saved. It does not show the key, and `GET /api/settings` does not return it.
+**Your AcoustID key** in Settings is optional. It stays in `settings.json` on this computer. The page can say that a key is saved. It does not show the key, and `GET /api/settings` does not return it. **Save the saved key** on Backups starts off. When you check it, that backup also stores the key on this computer. A restore receipt and a restore note do not include the key. A key typed into the note is removed before the note is stored. Those files stay beside settings. They are not uploaded.
 
 A lookup sends that key to AcoustID (`https://api.acoustid.org`) only after you confirm. The request also sends a fingerprint string you already have, and a duration when one was supplied. No audio is uploaded. Crash reports and anonymous stats do not include the key. Recording ids from a confirmed lookup stay in `acoustid-cache.json` beside settings. They are not a usage report. There is no paid AcoustID plan.
 

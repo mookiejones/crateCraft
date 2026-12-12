@@ -112,6 +112,8 @@ describe("snapshot hold", () => {
     if (!held || !open) throw new Error("fixture rows missing");
     expect(snapshotStatusText(held)).toContain(t("snapshots.held"));
     expect(snapshotStatusText(open)).not.toContain(t("snapshots.held"));
+    expect(snapshotStatusText({ ...held, contains_secrets: true })).toContain(t("snapshots.includesKey"));
+    expect(snapshotStatusText(open)).not.toContain(t("snapshots.includesKey"));
   });
 
   it("shows the label, Hold or Release, and the same-drive line", () => {

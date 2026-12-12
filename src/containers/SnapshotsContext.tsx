@@ -18,6 +18,8 @@ import type {
 } from "../lib/api-types";
 import type { MessageKey } from "../lib/i18n";
 
+export type RestorePart = "database" | "drives" | "frames" | "secrets";
+
 export type SnapshotsSnapshot = {
   snapshots: readonly SnapshotInfo[];
   trash: readonly TrashItem[];
@@ -37,6 +39,18 @@ export type SnapshotsSnapshot = {
   plan: RestorePlan | null;
   planOpen: boolean;
   includeSpotifyAnalysis: boolean;
+  includeSecrets: boolean;
+  restoreDatabase: boolean;
+  restoreDrives: boolean;
+  restoreFrames: boolean;
+  restoreSecrets: boolean;
+  feedbackOpen: boolean;
+  feedbackReceiptId: string;
+  feedbackMissing: boolean;
+  feedbackNote: string;
+  feedbackReceiptSummary: string;
+  feedbackStatus: string;
+  feedbackBusy: boolean;
   planStatus: string;
   taking: boolean;
   backingDrives: boolean;
@@ -60,6 +74,13 @@ export type SnapshotsContextValue = SnapshotsSnapshot & {
   backupDriveCrates: () => Promise<void>;
   openSnapshotPlan: (snapshotId: string) => Promise<void>;
   setIncludeSpotifyAnalysis: (include: boolean) => Promise<void>;
+  setIncludeSecrets: (include: boolean) => void;
+  setRestorePart: (part: RestorePart, on: boolean) => void;
+  setFeedbackMissing: (missing: boolean) => void;
+  setFeedbackNote: (note: string) => void;
+  viewRestoreReceipt: () => Promise<void>;
+  submitRestoreFeedback: () => Promise<void>;
+  dismissRestoreFeedback: () => void;
   confirmSnapshotRestore: () => Promise<void>;
   restoreCrate: (snapshotId: string, path: string, name: string) => Promise<void>;
   closePlan: () => void;

@@ -27,11 +27,11 @@ import { setNotice } from "../ui/notice-store";
 import { mountIsland, type IslandRoot } from "../../app/mount";
 import { RestoreDialog } from "../../pages/RestoreDialog";
 import { SnapshotsPanel } from "../../pages/SnapshotsPanel";
-import type { SnapshotsSnapshot } from "../../containers/SnapshotsContext";
+import type { RestorePart, SnapshotsSnapshot } from "../../containers/SnapshotsContext";
 import { messageParams, serverMessage, t } from "../i18n";
 import { state } from "../state";
 import { openConfirm, openCratePrompt } from "../ui/shared-dialog";
-import { compareCrateCounts } from "./restore-view";
+import { compareCrateCounts, receiptSummaryText } from "./restore-view";
 import { confirmFreshCrates } from "../session-flush";
 
 let reloadLibrary: () => Promise<void> = async () => {};
@@ -45,6 +45,18 @@ const listeners = new Set<() => void>();
 let lastPlan: RestorePlan | null = null;
 let planOpen = false;
 let includeSpotifyAnalysis = false;
+let includeSecrets = false;
+let restoreDatabase = true;
+let restoreDrives = true;
+let restoreFrames = true;
+let restoreSecrets = false;
+let feedbackOpen = false;
+let feedbackReceiptId = "";
+let feedbackMissing = false;
+let feedbackNote = "";
+let feedbackReceiptSummary = "";
+let feedbackStatus = "";
+let feedbackBusy = false;
 let planStatus = "";
 let taking = false;
 let backingDrives = false;
@@ -193,6 +205,18 @@ export function getSnapshotsState(): SnapshotsSnapshot {
     plan: lastPlan,
     planOpen,
     includeSpotifyAnalysis,
+    includeSecrets,
+    restoreDatabase,
+    restoreDrives,
+    restoreFrames,
+    restoreSecrets,
+    feedbackOpen,
+    feedbackReceiptId,
+    feedbackMissing,
+    feedbackNote,
+    feedbackReceiptSummary,
+    feedbackStatus,
+    feedbackBusy,
     planStatus,
     taking,
     backingDrives,
@@ -385,6 +409,7 @@ export async function openSnapshotPlan(snapshotId: string) {
   lastPlan = null;
   planOpen = true;
   includeSpotifyAnalysis = false;
+  resetRestoreParts();
   planStatus = "";
   paint();
   const plan = await postJSON<RestorePlan>("/api/snapshots", {
@@ -471,9 +496,160 @@ export function setSnapshotDialogStatus(message: string) {
  *
  * @returns {void}
  */
+function resetRestoreParts(): void {
+  restoreDatabase = true;
+  restoreDrives = true;
+  restoreFrames = true;
+  restoreSecrets = false;
+}
+
+/**
+ * Remember whether the next manual backup should store the saved key.
+ *
+ * The choice stays after the restore dialog closes. Take reads it.
+ *
+ * @param include True copies the saved key into that backup.
+ * @returns {void}
+ */
+export function setIncludeSecrets(include: boolean): void {
+  includeSecrets = include;
+  paint();
+}
+
+/**
+ * Turn one restore part on or off in the open plan.
+ *
+ * @param part Database, drive crates, cues and beatgrids, or the saved key.
+ * @param on True includes that part when confirm runs.
+ * @returns {void}
+ */
+export function setRestorePart(part: RestorePart, on: boolean): void {
+  if (part === "database") restoreDatabase = on;
+  else if (part === "drives") restoreDrives = on;
+  else if (part === "frames") restoreFrames = on;
+  else restoreSecrets = on;
+  paint();
+}
+
+function secretsAllowed(): boolean {
+  const row = state.snapshots.find((item) => item.id === state.snapshotPlanId);
+  return row?.contains_secrets === true;
+}
+
+function selectedRestoreParts(): string[] {
+  const parts: string[] = [];
+  if (restoreDatabase) parts.push("database");
+  if (restoreDrives) parts.push("drives");
+  if (restoreFrames) parts.push("frames");
+  if (restoreSecrets && secretsAllowed()) parts.push("secrets");
+  return parts;
+}
+
+/**
+ * Remember whether the open restore note says something was missing.
+ *
+ * @param missing True when the note is about a gap.
+ * @returns {void}
+ */
+export function setFeedbackMissing(missing: boolean): void {
+  feedbackMissing = missing;
+  paint();
+}
+
+/**
+ * Remember the open restore note. Submit sends it.
+ *
+ * @param note Text the person typed. A saved key is removed on the server.
+ * @returns {void}
+ */
+export function setFeedbackNote(note: string): void {
+  feedbackNote = note;
+  paint();
+}
+
+/**
+ * Close the restore question without saving a note.
+ *
+ * @returns {void}
+ */
+export function dismissRestoreFeedback(): void {
+  feedbackOpen = false;
+  feedbackReceiptId = "";
+  feedbackNote = "";
+  feedbackMissing = false;
+  feedbackReceiptSummary = "";
+  feedbackStatus = "";
+  feedbackBusy = false;
+  paint();
+}
+
+function openRestoreFeedback(receiptId: string): void {
+  feedbackOpen = true;
+  feedbackReceiptId = receiptId;
+  feedbackNote = "";
+  feedbackMissing = false;
+  feedbackReceiptSummary = "";
+  feedbackStatus = "";
+  feedbackBusy = false;
+}
+
+/**
+ * Load the receipt for the open restore question.
+ *
+ * The receipt names the parts and the backup. It does not contain the key.
+ *
+ * @returns {Promise<void>}
+ */
+export async function viewRestoreReceipt(): Promise<void> {
+  if (!feedbackReceiptId) return;
+  feedbackBusy = true;
+  feedbackStatus = "";
+  paint();
+  try {
+    const receipt = await postJSON<{ parts?: unknown; read_back?: unknown; restored?: unknown }>(
+      "/api/snapshots",
+      { action: "restore-receipt", id: feedbackReceiptId },
+    );
+    feedbackReceiptSummary = receiptSummaryText(receipt);
+  } catch (error) {
+    feedbackStatus = failureOf(error).message;
+  } finally {
+    feedbackBusy = false;
+    paint();
+  }
+}
+
+/**
+ * Save the open restore note on this computer.
+ *
+ * Dismiss does not call this. The server does not upload the note.
+ *
+ * @returns {Promise<void>}
+ */
+export async function submitRestoreFeedback(): Promise<void> {
+  if (!feedbackReceiptId) return;
+  feedbackBusy = true;
+  feedbackStatus = "";
+  paint();
+  try {
+    await postJSON("/api/snapshots", {
+      action: "restore-feedback",
+      id: feedbackReceiptId,
+      missing: feedbackMissing,
+      note: feedbackNote,
+    });
+    dismissRestoreFeedback();
+  } catch (error) {
+    feedbackStatus = failureOf(error).message;
+    feedbackBusy = false;
+    paint();
+  }
+}
+
 export function closePlan(): void {
   planOpen = false;
   includeSpotifyAnalysis = false;
+  resetRestoreParts();
   paint();
 }
 
@@ -492,7 +668,7 @@ export async function takeSnapshot() {
   try {
     const saved = await postJSON<{ session_flush?: { crates_pending_flush?: boolean } }>(
       "/api/snapshots",
-      { action: "create" },
+      { action: "create", include_secrets: includeSecrets },
     );
     state.snapshotMessage = saved.session_flush?.crates_pending_flush
       ? "sessionFlush.savedMayMiss"
@@ -754,10 +930,18 @@ export async function confirmSnapshotRestore() {
       }
       return;
     }
+    const parts = selectedRestoreParts();
+    if (parts.length === 0) {
+      planStatus = t("snapshots.choosePart");
+      confirming = false;
+      paint();
+      return;
+    }
     const result = await startJob({
       kind: "snapshot_restore",
       id: state.snapshotPlanId,
       confirm: true,
+      parts,
     });
     if (isQueuedWrite(result)) {
       statusOverride = t("gigLock.queued");
@@ -774,7 +958,9 @@ export async function confirmSnapshotRestore() {
       return;
     }
     const skipped = job.errors;
+    const receiptId = typeof job.receipt_id === "string" ? job.receipt_id : "";
     closePlan();
+    if (receiptId) openRestoreFeedback(receiptId);
     state.snapshotMessage = skipped.length ? "" : "snapshots.restored";
     await loadSnapshots();
     await reloadLibrary();
