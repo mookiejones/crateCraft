@@ -21,7 +21,7 @@
 
 **Unknown** means this check cannot say the combo is safe. Unknown does not turn **✕ Not ready** on by itself. When no connected hardware is listed, the answer stays Unknown.
 
-When Serato has a newer version that crateCraft has not checked yet, the answer is Unknown and the line names it. Serato 5.2.0 is that version today. If you update, crateCraft stays read-only until it has checked a 5.2.0 library. Your crates and cues are not changed by that.
+When Serato has a newer version that crateCraft has not checked yet, the answer is Unknown and the line names it. Serato 5.2.0 has been checked. Its library header is the same user_version 203 as Serato 5.1.0, and writes stay on when Protect Library is off. A later release that has not been checked still makes the answer Unknown and names that version. If you update to one of those, crateCraft stays read-only until that library has been checked. Your crates and cues are not changed by that.
 
 A line can also say a Serato or system release came out in the last 7 days. That warning can show even when the answer is Yes. Wait until after the gig.
 

@@ -913,9 +913,11 @@ export async function purgeTrash(itemId: string) {
  * existing exact put-back and does not send a restore mode.
  *
  * @param exact True when the person chose exact rewind.
+ * @param confirmDifferent True when the person confirmed a backup that
+ * shares no tracks with this library.
  * @returns {Promise<void>}
  */
-export async function confirmSnapshotRestore(exact = false) {
+export async function confirmSnapshotRestore(exact = false, confirmDifferent = false) {
   confirming = true;
   planStatus = "";
   paint();
@@ -952,6 +954,7 @@ export async function confirmSnapshotRestore(exact = false) {
       body.restore_mode = "exact";
       body.exact_confirm = true;
     }
+    if (confirmDifferent) body.confirm_different_library = true;
     const result = await startJob(body);
     if (isQueuedWrite(result)) {
       statusOverride = t("gigLock.queued");

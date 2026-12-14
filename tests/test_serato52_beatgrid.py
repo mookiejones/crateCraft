@@ -4,8 +4,9 @@ Serato 5.2.0 fixed two bugs that can change a stored grid: a Flexible grid
 applied while Beatgrid Mode was Fixed, and a Warp Marker before Grid Start
 that blocked setting a new grid. These payloads are synthetic and
 spec-derived, built with ``tests/fixtures/build_fixtures.beatgrid_payload``.
-They are not captured from a 5.2.0 library, which has not been probed. The
-cases read bytes only. They do not open a live Serato library.
+A 5.2.0 library was probed on 2026-12-13 (issue #548). These payloads were
+not captured from that library. The cases read bytes only. They do not open
+a live Serato library.
 """
 
 from __future__ import annotations

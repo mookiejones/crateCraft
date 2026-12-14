@@ -368,6 +368,7 @@ ERROR_CODES: dict[str, str] = {
     "That write cannot be undone.": "job_cannot_undo",
     "Confirm the restore before it is saved.": "job_restore_confirm",
     "Confirm exact rewind before it is saved.": "snapshot_exact_confirm",
+    "This backup looks like it's from a different library or drive": "snapshot_different_library",
     "That later crate could not be kept.": "snapshot_keep_collision",
     "Later crates could not be read. Nothing was restored.": "snapshot_keep_unreadable",
     smart_presets.BAD_KEY: "preset_bad_key",
