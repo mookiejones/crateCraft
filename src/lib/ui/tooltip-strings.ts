@@ -538,6 +538,8 @@ export const tips = {
   libraryGuardConfirmFolder: spec("tooltip.libraryGuardConfirmFolder"),
   libraryGuardRetry: spec("tooltip.libraryGuardRetry"),
   libraryGuardDismiss: spec("tooltip.libraryGuardDismiss"),
+  libraryGuardRecreate: spec("tooltip.libraryGuardRecreate"),
+  libraryGuardConfirmRecreate: spec("tooltip.libraryGuardConfirmRecreate"),
   brokenRefresh: spec("tooltip.brokenRefresh"),
   brokenRepair: spec("tooltip.brokenRepair"),
   brokenUndo: spec("tooltip.brokenUndo"),

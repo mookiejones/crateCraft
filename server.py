@@ -2752,7 +2752,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if (
                     isinstance(payload, dict)
-                    and payload.get("action") == "restore"
+                    and payload.get("action") in {"restore", "recreate-parents"}
                     and payload.get("confirm") is True
                 ):
                     with _lock:

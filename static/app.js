@@ -13313,6 +13313,10 @@ Error generating stack: ` + x.message + `
         "libraryGuard.hits": "Folders that look like a Serato library",
         "libraryGuard.noneFound": "No other library folder was found.",
         "libraryGuard.noSnapshot": "There is no snapshot to compare.",
+        "libraryGuard.recreate": "Recreate parent (empty)",
+        "libraryGuard.confirmRecreate": "Confirm empty parents",
+        "libraryGuard.orphans": "Hidden subcrates",
+        "libraryGuard.orphanRow": "{name} is hidden in Serato.",
         "list.label": "Tracks",
         "list.noMatches": "No tracks match.",
         "list.readingDuplicates": "Reading duplicates",
@@ -15455,6 +15459,8 @@ Error generating stack: ` + x.message + `
         "tooltip.libraryGuardConfirmFolder": "Remember this folder. The files stay where they are.",
         "tooltip.libraryGuardRetry": "Check the library again. Nothing is written.",
         "tooltip.libraryGuardDismiss": "Close this warning. Nothing is written.",
+        "tooltip.libraryGuardRecreate": "Create the missing empty parent crates so Serato can show the subcrate. Nothing is written until you confirm.",
+        "tooltip.libraryGuardConfirmRecreate": "Write only the missing empty parent crates, after a snapshot. The child crate is not changed. Quit Serato first.",
         "view.streams": "Streaming repair",
         "streams.heading": "Streaming repair",
         "streams.intro": "Greyed-out Beatport and Beatsource tracks can be pointed at a local file with the same artist and title. The library row stays, so its colour and its place in each crate stay. Cue points already in the file are left as they are. Quit Serato first.",
@@ -15915,6 +15921,7 @@ Error generating stack: ` + x.message + `
         "merge.stemsTrash": { one: "With Move to Trash, {count} stems file beside a removed copy goes too.", other: "With Move to Trash, {count} stems files beside the removed copies go too." },
         "merge.stemsCrate": { one: "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.", other: "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back." },
         "gig.orphanedStems": { one: "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", other: "{count} stems files or Stems crate entries have no track: {names}. This does not change the score." },
+        "gig.hiddenSubcrates": "A subcrate is hidden in Serato because its parent crate file is missing. This does not change the ready score.",
         "error.rekordbox_collection_outside": "Choose a rekordbox collection .xml file in your user folder."
       };
     }
@@ -17103,6 +17110,10 @@ Error generating stack: ` + x.message + `
         "libraryGuard.hits": "Carpetas que parecen una biblioteca de Serato",
         "libraryGuard.noneFound": "No se encontró otra carpeta de biblioteca.",
         "libraryGuard.noSnapshot": "No hay una instantánea para comparar.",
+        "libraryGuard.recreate": "Recrear la caja padre (vacía)",
+        "libraryGuard.confirmRecreate": "Confirmar padres vacíos",
+        "libraryGuard.orphans": "Subcajas ocultas",
+        "libraryGuard.orphanRow": "{name} está oculta en Serato.",
         "list.label": "Pistas",
         "list.noMatches": "Ninguna pista coincide.",
         "list.readingDuplicates": "Leyendo duplicados",
@@ -19245,6 +19256,8 @@ Error generating stack: ` + x.message + `
         "tooltip.libraryGuardConfirmFolder": "Recuerda esta carpeta. Los archivos se quedan donde están.",
         "tooltip.libraryGuardRetry": "Vuelve a comprobar la biblioteca. No se escribe nada.",
         "tooltip.libraryGuardDismiss": "Cierra este aviso. No se escribe nada.",
+        "tooltip.libraryGuardRecreate": "Crea las cajas padre vacías que faltan para que Serato muestre la subcaja. No se escribe nada hasta que confirmes.",
+        "tooltip.libraryGuardConfirmRecreate": "Escribe solo las cajas padre vacías que faltan, después de una copia. La caja hija no cambia. Cierra Serato primero.",
         "view.streams": "Reparar streaming",
         "streams.heading": "Reparar streaming",
         "streams.intro": "Las pistas grises de Beatport y Beatsource pueden apuntar a un archivo local con el mismo artista y título. La fila de la biblioteca se queda, así que su color y su lugar en cada caja se quedan. Los cues que ya están en el archivo se dejan como están. Cierra Serato primero.",
@@ -19705,6 +19718,7 @@ Error generating stack: ` + x.message + `
         "merge.stemsTrash": { one: "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.", other: "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van." },
         "merge.stemsCrate": { one: "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.", other: "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar." },
         "gig.orphanedStems": { one: "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", other: "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación." },
+        "gig.hiddenSubcrates": "Una subcaja está oculta en Serato porque falta el archivo de su caja padre. Esto no cambia la puntuación de listo.",
         "error.rekordbox_collection_outside": "Elige un archivo .xml de colección de rekordbox dentro de tu carpeta de usuario."
       };
     }
@@ -21152,6 +21166,8 @@ Error generating stack: ` + x.message + `
         libraryGuardConfirmFolder: spec("tooltip.libraryGuardConfirmFolder"),
         libraryGuardRetry: spec("tooltip.libraryGuardRetry"),
         libraryGuardDismiss: spec("tooltip.libraryGuardDismiss"),
+        libraryGuardRecreate: spec("tooltip.libraryGuardRecreate"),
+        libraryGuardConfirmRecreate: spec("tooltip.libraryGuardConfirmRecreate"),
         brokenRefresh: spec("tooltip.brokenRefresh"),
         brokenRepair: spec("tooltip.brokenRepair"),
         brokenUndo: spec("tooltip.brokenUndo"),
@@ -102883,6 +102899,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       payload.session_flush?.crates_pending_flush ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "gig-session-flush", className: "gig-note", role: "status", children: t("sessionFlush.mayMiss") }) : null,
       freezeText ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "gig-deck-freeze", className: "gig-note", role: "status", children: freezeText }) : null,
       orphanedStemsText(payload) ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "gig-orphaned-stems", className: "gig-note", role: "status", children: orphanedStemsText(payload) }) : null,
+      (payload.holding_it_back || []).some((item) => item.code === "hidden_subcrates") ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "gig-hidden-subcrates", className: "gig-note", role: "status", children: t("gig.hiddenSubcrates") }) : null,
       payload.loudness ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(GigLoudness, { loudness: payload.loudness }) : null,
       done ? /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)(import_jsx_runtime296.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t("gig.done") }),
@@ -113472,11 +113489,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     report,
     error: error2 = "",
     onRestore,
+    onRecreate,
     onUseFolder,
     onRetry,
     onDismiss
   }) {
-    let [armed, setArmed] = (0, import_react117.useState)(null), snapshot5 = report.snapshot, showRestore = report.status === "empty" && snapshot5 !== null;
+    let [armed, setArmed] = (0, import_react117.useState)(null), snapshot5 = report.snapshot, showRestore = report.status === "empty" && snapshot5 !== null, showRecreate = (report.orphans?.stubs ?? []).length > 0;
     return (0, import_react117.useEffect)(() => {
       setArmed(null);
     }, [report]), /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(
@@ -113495,6 +113513,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             showRestore && snapshot5 ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(DialogContentText_default, { children: t("libraryGuard.snapshot", { label: snapshot5.label }) }) : null,
             armed !== null ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(DialogContentText_default, { children: t("libraryGuard.preview") }) : null,
             error2 ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(DialogContentText_default, { id: "library-guard-error", role: "alert", children: error2 }) : null,
+            showRecreate ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("ul", { id: "library-guard-orphans", "aria-label": t("libraryGuard.orphans"), children: (report.orphans?.orphans ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("li", { children: t("libraryGuard.orphanRow", { name: row.name }) }, row.path)) }) : null,
             report.status === "empty" ? report.hits.length ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("ul", { "aria-label": t("libraryGuard.hits"), children: report.hits.map((hit, index) => /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("li", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { children: hit.path }),
               hit.different_library ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { children: t("libraryGuard.different") }) : /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(import_jsx_runtime339.Fragment, { children: [
@@ -113527,6 +113546,30 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             ] }, hit.path)) }) : /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(DialogContentText_default, { children: t("libraryGuard.noneFound") }) : null
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(DialogActions_default, { children: [
+            showRecreate ? armed === "recreate" ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
+              Button_default,
+              {
+                id: "library-guard-confirm-recreate",
+                type: "button",
+                variant: "contained",
+                sx: BUTTON_SX30,
+                "aria-label": t("libraryGuard.confirmRecreate"),
+                ref: tooltipRef2(tips.libraryGuardConfirmRecreate),
+                onClick: onRecreate,
+                children: t("libraryGuard.confirmRecreate")
+              }
+            ) : /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
+              Button_default,
+              {
+                id: "library-guard-recreate",
+                type: "button",
+                sx: BUTTON_SX30,
+                "aria-label": t("libraryGuard.recreate"),
+                ref: tooltipRef2(tips.libraryGuardRecreate),
+                onClick: () => setArmed("recreate"),
+                children: t("libraryGuard.recreate")
+              }
+            ) : null,
             showRestore && snapshot5 ? armed === "restore" ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
               Button_default,
               {
@@ -113615,6 +113658,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         error: error2,
         onRestore: (snapshotId6) => {
           postAction({ action: "restore", confirm: !0, snapshot_id: snapshotId6 });
+        },
+        onRecreate: () => {
+          postAction({ action: "recreate-parents", confirm: !0 });
         },
         onUseFolder: (path) => {
           postAction({ action: "use-folder", confirm: !0, path });

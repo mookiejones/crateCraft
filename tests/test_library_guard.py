@@ -1057,3 +1057,42 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(calls, [snap_id])
         self.assertTrue(body["written"])
+
+    def test_post_recreate_parents_runs_inside_own_writes(self) -> None:
+        """Confirming empty parents runs inside the same write lock as restore.
+
+        Returns:
+            None. A confirm outside that lock, or a preview that writes, fails.
+        """
+        calls: list[object] = []
+
+        def fake(payload: object, _master: object = None, **_kwargs: object) -> dict[str, object]:
+            confirm = isinstance(payload, dict) and payload.get("confirm") is True
+            if confirm:
+                live = snapshots.current_store()
+                if live._depth <= 0:
+                    raise AssertionError("outside own_writes")
+            calls.append(confirm)
+            return {
+                "status": "ok",
+                "written": confirm,
+                "message": "ok",
+                "snapshot": None,
+                "live": {},
+                "hits": [],
+            }
+
+        with patch("library_guard.action", fake):
+            held, preview = self.request("/api/library-guard", {
+                "action": "recreate-parents",
+                "confirm": False,
+            })
+            self.assertEqual(held, 200)
+            self.assertFalse(preview["written"])
+            status, body = self.request("/api/library-guard", {
+                "action": "recreate-parents",
+                "confirm": True,
+            })
+        self.assertEqual(status, 200)
+        self.assertEqual(calls, [False, True])
+        self.assertTrue(body["written"])

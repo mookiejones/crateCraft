@@ -14,6 +14,7 @@ returns a warning. It does not raise, so the library save can stay.
 from __future__ import annotations
 
 import struct
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -601,3 +602,140 @@ def _replace(path: Path, data: bytes) -> None:
     temporary = path.with_suffix(path.suffix + ".cratecraft-tmp")
     temporary.write_bytes(data)
     xattr_publish.replace_keeping_xattrs(temporary, path)
+
+
+class CratePlaceError(Exception):
+    """Raised when a crate file cannot be placed.
+
+    Attributes:
+        message: Text safe to show. It does not include a file path.
+    """
+
+    def __init__(self, message: str):
+        """Store the message.
+
+        Args:
+            message: Text safe to show.
+        """
+        super().__init__(message)
+        self.message = message
+
+
+def _subcrate_rel(rel: str) -> str:
+    """Return one ``Subcrates`` crate path, or refuse it.
+
+    Args:
+        rel: Relative path using ``/``.
+
+    Returns:
+        The same path with ``\\`` normalized.
+
+    Raises:
+        CratePlaceError: The path leaves ``Subcrates`` or is not a ``.crate`` file.
+    """
+    text = rel.replace("\\", "/")
+    path = Path(text)
+    if path.is_absolute() or ".." in path.parts or len(path.parts) != 2:
+        raise CratePlaceError("A crate path is not valid.")
+    if path.parts[0].casefold() != "subcrates":
+        raise CratePlaceError("A crate path is not valid.")
+    folded = path.name.casefold()
+    if not folded.endswith(".crate") or folded.endswith(".scrate"):
+        raise CratePlaceError("A crate path is not valid.")
+    return text
+
+
+def write_empty_stubs(serato: Path, rels: Sequence[str]) -> None:
+    """Write empty parent crates that do not exist yet.
+
+    Every path is checked before the first write. A file or a shortcut
+    already at that path refuses the whole call, and nothing is written.
+
+    Args:
+        serato: The ``_Serato_`` folder.
+        rels: Relative parent paths under ``Subcrates``.
+
+    Raises:
+        CratePlaceError: A path is not a crate file, or that parent already exists.
+    """
+    targets: list[Path] = []
+    for rel in rels:
+        safe = _subcrate_rel(rel)
+        target = serato / safe
+        if target.exists() or target.is_symlink():
+            raise CratePlaceError("That parent crate already exists, so it was not replaced.")
+        targets.append(target)
+    empty = _crate_bytes([])
+    for target in targets:
+        _replace(target, empty)
+
+
+def place_imported(serato: Path, files: Mapping[str, bytes]) -> list[str]:
+    """Write missing parent stubs, then the crate files.
+
+    A destination that already exists, or is a shortcut, refuses the whole
+    call before any byte is written. A parent file that already exists is
+    left as it is. The child is still written when the child path is free.
+
+    Args:
+        serato: The ``_Serato_`` folder.
+        files: Relative ``Subcrates`` paths and the bytes to store.
+
+    Returns:
+        Relative paths in the order they were written. Parent stubs come
+        before the crate files. Crate files are parent-first.
+
+    Raises:
+        CratePlaceError: A path is not valid, or a destination already exists.
+    """
+    import orphan_parents
+
+    ordered: list[tuple[str, bytes]] = []
+    for rel, data in files.items():
+        safe = _subcrate_rel(rel)
+        target = serato / safe
+        if target.exists() or target.is_symlink():
+            raise CratePlaceError("That crate file already exists, so nothing was written.")
+        ordered.append((safe, data))
+    present = _present_crates(serato / "Subcrates")
+    incoming = [rel for rel, _data in ordered]
+    written: list[str] = []
+    for stub in orphan_parents.missing_stub_rels({item.casefold() for item in present}, [*present, *incoming]):
+        target = serato / stub
+        if target.exists() or target.is_symlink():
+            continue
+        _replace(target, _crate_bytes([]))
+        written.append(stub)
+    for rel, data in sorted(ordered, key=lambda item: (item[0].count("%%"), item[0].casefold())):
+        _replace(serato / rel, data)
+        written.append(rel)
+    return written
+
+
+def _present_crates(folder: Path) -> list[str]:
+    """Return crate paths already in ``Subcrates``.
+
+    Args:
+        folder: The ``Subcrates`` directory. A missing folder returns nothing.
+
+    Returns:
+        Relative paths. Shortcuts and ``.scrate`` files are skipped.
+    """
+    found: list[str] = []
+    try:
+        if folder.is_symlink() or not folder.is_dir():
+            return found
+        entries = list(folder.iterdir())
+    except OSError:
+        return found
+    for entry in entries:
+        folded = entry.name.casefold()
+        if not folded.endswith(".crate") or folded.endswith(".scrate"):
+            continue
+        try:
+            if entry.is_symlink() or not entry.is_file():
+                continue
+        except OSError:
+            continue
+        found.append(f"Subcrates/{entry.name}")
+    return found
