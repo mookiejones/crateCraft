@@ -51,6 +51,7 @@ const meta = {
   args: {
     report: empty,
     onRestore: quiet,
+    onRecreate: quiet,
     onUseFolder: quiet,
     onRetry: quiet,
     onDismiss: quiet,

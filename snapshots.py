@@ -3020,6 +3020,9 @@ class SnapshotStore:
         Raises:
             SnapshotError: If a relative path is excluded or escapes the drive.
         """
+        import drive_crates
+        import orphan_parents
+
         for record in _drive_records(manifest):
             if not record.get("present"):
                 continue
@@ -3027,6 +3030,7 @@ class SnapshotStore:
             if root is None:
                 continue
             wanted: set[str] = set()
+            pending: list[tuple[str, bytes]] = []
             for item in record.get("files") or []:
                 if not isinstance(item, dict):
                     continue
@@ -3047,6 +3051,17 @@ class SnapshotStore:
                         wanted.add(rel)
                         continue
                     raise
+                pending.append((rel, data))
+            present = [rel for rel, _path in _iter_serato_files(root)]
+            incoming = [*present, *[rel for rel, _data in pending]]
+            stubs = orphan_parents.missing_stub_rels({rel.casefold() for rel in present}, incoming)
+            for stub in stubs:
+                target = _join(root, stub)
+                if target.exists() or target.is_symlink():
+                    continue
+                _atomic_write(target, drive_crates._crate_bytes([]))
+                wanted.add(stub)
+            for rel, data in sorted(pending, key=lambda item: (item[0].count("%%"), item[0].casefold())):
                 target = _join(root, rel)
                 _atomic_write(target, data)
                 wanted.add(rel)
@@ -3371,9 +3386,25 @@ class SnapshotStore:
                 if path.is_symlink() or not path.is_file() or _sha256_file(path) != digest:
                     raise SnapshotError("A restored crate file does not match the snapshot.")
             kept_rels = keep.rels_for(record.get("drive_id")) if keep is not None else set()
-            for rel, _path in _iter_serato_files(root):
-                if rel not in wanted and rel not in skipped and rel not in kept_rels:
-                    raise SnapshotError("A restored crate file does not match the snapshot.")
+            import drive_crates
+            import orphan_parents
+
+            allowed = {
+                rel.casefold()
+                for rel in orphan_parents.missing_stub_rels(set(), [*wanted, *skipped])
+            }
+            empty = drive_crates._crate_bytes([])
+            for rel, path in _iter_serato_files(root):
+                if rel in wanted or rel in skipped or rel in kept_rels:
+                    continue
+                if (
+                    rel.casefold() in allowed
+                    and path.is_file()
+                    and not path.is_symlink()
+                    and path.read_bytes() == empty
+                ):
+                    continue
+                raise SnapshotError("A restored crate file does not match the snapshot.")
 
     def _blob_readable(self, digest: str) -> bool:
         """Return whether a snapshot blob can be read and matches its hash.

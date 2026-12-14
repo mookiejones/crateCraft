@@ -1688,6 +1688,16 @@ def run_gig_check(
             )
             score = max(0, score - spent)
             ready = (not hard) and score >= READY_AT
+    if _hidden_subcrates(path):
+        lines = (
+            *lines,
+            Deduction(
+                "hidden_subcrates",
+                0,
+                False,
+                "A subcrate is hidden in Serato because its parent crate file is missing.",
+            ),
+        )
     # A check of some other database must not read this computer's app or logs.
     serato_for_safety = safety_serato
     if serato_for_safety is None and path.resolve() != Path(library.LIVE_MASTER).resolve():
@@ -1728,6 +1738,31 @@ def run_gig_check(
         crate_loudness,
         tuple(stems.orphans(classified.present_paths.values())),
     )
+
+
+def _hidden_subcrates(database: Path) -> bool:
+    """Return whether a subcrate file beside this database has no parent file.
+
+    Args:
+        database: ``master.sqlite``. The ``Subcrates`` folder is its parent
+            when the database lives in ``_Serato_``. A database that is not
+            beside ``Subcrates`` is not flagged.
+
+    Returns:
+        True when at least one empty parent file is missing. The check does
+        not write. Whether ``master.sqlite`` hides the child the same way
+        is unverified.
+    """
+    import orphan_parents
+
+    folder = database.parent
+    sub = folder / "Subcrates"
+    try:
+        if sub.is_symlink() or not sub.is_dir():
+            return False
+    except OSError:
+        return False
+    return bool(orphan_parents.scan(folder)["stubs"])
 
 
 def _crate_loudness(

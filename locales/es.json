@@ -1177,6 +1177,10 @@
   "libraryGuard.hits": "Carpetas que parecen una biblioteca de Serato",
   "libraryGuard.noneFound": "No se encontró otra carpeta de biblioteca.",
   "libraryGuard.noSnapshot": "No hay una instantánea para comparar.",
+  "libraryGuard.recreate": "Recrear la caja padre (vacía)",
+  "libraryGuard.confirmRecreate": "Confirmar padres vacíos",
+  "libraryGuard.orphans": "Subcajas ocultas",
+  "libraryGuard.orphanRow": "{name} está oculta en Serato.",
   "list.label": "Pistas",
   "list.noMatches": "Ninguna pista coincide.",
   "list.readingDuplicates": "Leyendo duplicados",
@@ -3294,6 +3298,8 @@
   "tooltip.libraryGuardConfirmFolder": "Recuerda esta carpeta. Los archivos se quedan donde están.",
   "tooltip.libraryGuardRetry": "Vuelve a comprobar la biblioteca. No se escribe nada.",
   "tooltip.libraryGuardDismiss": "Cierra este aviso. No se escribe nada.",
+  "tooltip.libraryGuardRecreate": "Crea las cajas padre vacías que faltan para que Serato muestre la subcaja. No se escribe nada hasta que confirmes.",
+  "tooltip.libraryGuardConfirmRecreate": "Escribe solo las cajas padre vacías que faltan, después de una copia. La caja hija no cambia. Cierra Serato primero.",
   "view.streams": "Reparar streaming",
   "streams.heading": "Reparar streaming",
   "streams.intro": "Las pistas grises de Beatport y Beatsource pueden apuntar a un archivo local con el mismo artista y título. La fila de la biblioteca se queda, así que su color y su lugar en cada caja se quedan. Los cues que ya están en el archivo se dejan como están. Cierra Serato primero.",
@@ -3754,5 +3760,6 @@
   "merge.stemsTrash": {"one": "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.", "other": "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van."},
   "merge.stemsCrate": {"one": "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.", "other": "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar."},
   "gig.orphanedStems": {"one": "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", "other": "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación."},
+  "gig.hiddenSubcrates": "Una subcaja está oculta en Serato porque falta el archivo de su caja padre. Esto no cambia la puntuación de listo.",
   "error.rekordbox_collection_outside": "Elige un archivo .xml de colección de rekordbox dentro de tu carpeta de usuario."
 }

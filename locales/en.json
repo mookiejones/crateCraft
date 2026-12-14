@@ -1177,6 +1177,10 @@
   "libraryGuard.hits": "Folders that look like a Serato library",
   "libraryGuard.noneFound": "No other library folder was found.",
   "libraryGuard.noSnapshot": "There is no snapshot to compare.",
+  "libraryGuard.recreate": "Recreate parent (empty)",
+  "libraryGuard.confirmRecreate": "Confirm empty parents",
+  "libraryGuard.orphans": "Hidden subcrates",
+  "libraryGuard.orphanRow": "{name} is hidden in Serato.",
   "list.label": "Tracks",
   "list.noMatches": "No tracks match.",
   "list.readingDuplicates": "Reading duplicates",
@@ -3294,6 +3298,8 @@
   "tooltip.libraryGuardConfirmFolder": "Remember this folder. The files stay where they are.",
   "tooltip.libraryGuardRetry": "Check the library again. Nothing is written.",
   "tooltip.libraryGuardDismiss": "Close this warning. Nothing is written.",
+  "tooltip.libraryGuardRecreate": "Create the missing empty parent crates so Serato can show the subcrate. Nothing is written until you confirm.",
+  "tooltip.libraryGuardConfirmRecreate": "Write only the missing empty parent crates, after a snapshot. The child crate is not changed. Quit Serato first.",
   "view.streams": "Streaming repair",
   "streams.heading": "Streaming repair",
   "streams.intro": "Greyed-out Beatport and Beatsource tracks can be pointed at a local file with the same artist and title. The library row stays, so its colour and its place in each crate stay. Cue points already in the file are left as they are. Quit Serato first.",
@@ -3754,5 +3760,6 @@
   "merge.stemsTrash": {"one": "With Move to Trash, {count} stems file beside a removed copy goes too.", "other": "With Move to Trash, {count} stems files beside the removed copies go too."},
   "merge.stemsCrate": {"one": "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.", "other": "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back."},
   "gig.orphanedStems": {"one": "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", "other": "{count} stems files or Stems crate entries have no track: {names}. This does not change the score."},
+  "gig.hiddenSubcrates": "A subcrate is hidden in Serato because its parent crate file is missing. This does not change the ready score.",
   "error.rekordbox_collection_outside": "Choose a rekordbox collection .xml file in your user folder."
 }

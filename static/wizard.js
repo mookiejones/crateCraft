@@ -22244,6 +22244,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "libraryGuard.hits": "Folders that look like a Serato library",
     "libraryGuard.noneFound": "No other library folder was found.",
     "libraryGuard.noSnapshot": "There is no snapshot to compare.",
+    "libraryGuard.recreate": "Recreate parent (empty)",
+    "libraryGuard.confirmRecreate": "Confirm empty parents",
+    "libraryGuard.orphans": "Hidden subcrates",
+    "libraryGuard.orphanRow": "{name} is hidden in Serato.",
     "list.label": "Tracks",
     "list.noMatches": "No tracks match.",
     "list.readingDuplicates": "Reading duplicates",
@@ -24361,6 +24365,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "tooltip.libraryGuardConfirmFolder": "Remember this folder. The files stay where they are.",
     "tooltip.libraryGuardRetry": "Check the library again. Nothing is written.",
     "tooltip.libraryGuardDismiss": "Close this warning. Nothing is written.",
+    "tooltip.libraryGuardRecreate": "Create the missing empty parent crates so Serato can show the subcrate. Nothing is written until you confirm.",
+    "tooltip.libraryGuardConfirmRecreate": "Write only the missing empty parent crates, after a snapshot. The child crate is not changed. Quit Serato first.",
     "view.streams": "Streaming repair",
     "streams.heading": "Streaming repair",
     "streams.intro": "Greyed-out Beatport and Beatsource tracks can be pointed at a local file with the same artist and title. The library row stays, so its colour and its place in each crate stay. Cue points already in the file are left as they are. Quit Serato first.",
@@ -24821,6 +24827,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "merge.stemsTrash": { one: "With Move to Trash, {count} stems file beside a removed copy goes too.", other: "With Move to Trash, {count} stems files beside the removed copies go too." },
     "merge.stemsCrate": { one: "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.", other: "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back." },
     "gig.orphanedStems": { one: "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", other: "{count} stems files or Stems crate entries have no track: {names}. This does not change the score." },
+    "gig.hiddenSubcrates": "A subcrate is hidden in Serato because its parent crate file is missing. This does not change the ready score.",
     "error.rekordbox_collection_outside": "Choose a rekordbox collection .xml file in your user folder."
   };
 
@@ -26004,6 +26011,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "libraryGuard.hits": "Carpetas que parecen una biblioteca de Serato",
     "libraryGuard.noneFound": "No se encontró otra carpeta de biblioteca.",
     "libraryGuard.noSnapshot": "No hay una instantánea para comparar.",
+    "libraryGuard.recreate": "Recrear la caja padre (vacía)",
+    "libraryGuard.confirmRecreate": "Confirmar padres vacíos",
+    "libraryGuard.orphans": "Subcajas ocultas",
+    "libraryGuard.orphanRow": "{name} está oculta en Serato.",
     "list.label": "Pistas",
     "list.noMatches": "Ninguna pista coincide.",
     "list.readingDuplicates": "Leyendo duplicados",
@@ -28121,6 +28132,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "tooltip.libraryGuardConfirmFolder": "Recuerda esta carpeta. Los archivos se quedan donde están.",
     "tooltip.libraryGuardRetry": "Vuelve a comprobar la biblioteca. No se escribe nada.",
     "tooltip.libraryGuardDismiss": "Cierra este aviso. No se escribe nada.",
+    "tooltip.libraryGuardRecreate": "Crea las cajas padre vacías que faltan para que Serato muestre la subcaja. No se escribe nada hasta que confirmes.",
+    "tooltip.libraryGuardConfirmRecreate": "Escribe solo las cajas padre vacías que faltan, después de una copia. La caja hija no cambia. Cierra Serato primero.",
     "view.streams": "Reparar streaming",
     "streams.heading": "Reparar streaming",
     "streams.intro": "Las pistas grises de Beatport y Beatsource pueden apuntar a un archivo local con el mismo artista y título. La fila de la biblioteca se queda, así que su color y su lugar en cada caja se quedan. Los cues que ya están en el archivo se dejan como están. Cierra Serato primero.",
@@ -28581,6 +28594,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "merge.stemsTrash": { one: "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.", other: "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van." },
     "merge.stemsCrate": { one: "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.", other: "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar." },
     "gig.orphanedStems": { one: "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", other: "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación." },
+    "gig.hiddenSubcrates": "Una subcaja está oculta en Serato porque falta el archivo de su caja padre. Esto no cambia la puntuación de listo.",
     "error.rekordbox_collection_outside": "Elige un archivo .xml de colección de rekordbox dentro de tu carpeta de usuario."
   };
 
@@ -29436,6 +29450,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     libraryGuardConfirmFolder: spec("tooltip.libraryGuardConfirmFolder"),
     libraryGuardRetry: spec("tooltip.libraryGuardRetry"),
     libraryGuardDismiss: spec("tooltip.libraryGuardDismiss"),
+    libraryGuardRecreate: spec("tooltip.libraryGuardRecreate"),
+    libraryGuardConfirmRecreate: spec("tooltip.libraryGuardConfirmRecreate"),
     brokenRefresh: spec("tooltip.brokenRefresh"),
     brokenRepair: spec("tooltip.brokenRepair"),
     brokenUndo: spec("tooltip.brokenUndo"),
