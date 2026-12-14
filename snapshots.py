@@ -145,6 +145,7 @@ SNAPSHOT_HELD = "This backup is held. Release the hold before pruning it."
 SNAPSHOT_LABEL_NEWLINE = "A backup label cannot contain a new line."
 _LABEL_LIMIT = 80
 EXACT_REWIND_CONFIRM = "Confirm exact rewind before it is saved."
+DIFFERENT_LIBRARY = "This backup looks like it's from a different library or drive"
 KEEP_COLLISION = "That later crate could not be kept."
 KEEP_UNREADABLE = "Later crates could not be read. Nothing was restored."
 CUE_NOT_KEPT = "Cue edits were not kept. No preimage for that edit."
@@ -1551,8 +1552,10 @@ class SnapshotStore:
         Returns:
             Crate, track, crate membership, cue, and grid differences.
             ``dry_run`` is true.
-            ``restore_blocked`` is the refusal text when a real restore
-            would be refused, and None when it would be allowed.
+            ``overlap`` counts snapshot tracks that are already in this
+            library. ``restore_blocked`` is the refusal text when a real
+            restore would be refused, and None when it would be allowed.
+            Overlap does not set ``restore_blocked``.
             ``analysis`` and ``analysis_hidden`` are the BPM, key, beatgrid,
             and waveform rows. ``spotify_analysis_count`` stays set when
             those Spotify rows are included.
@@ -1958,6 +1961,7 @@ class SnapshotStore:
         *,
         exact: bool = False,
         exact_confirm: bool = False,
+        confirm_different_library: bool = False,
     ) -> dict[str, object]:
         """Restore one snapshot after saving the current library.
 
@@ -1975,6 +1979,9 @@ class SnapshotStore:
                 crates or tracks. The default keeps them.
             exact_confirm: Must be true when ``exact`` is true. Any other
                 value writes nothing.
+            confirm_different_library: Must be true when none of the
+                snapshot's tracks are in this library. Any other value
+                raises before the pre-restore snapshot and writes nothing.
 
         Returns:
             The id that was restored, the snapshot that can undo a library
@@ -1990,7 +1997,11 @@ class SnapshotStore:
             SnapshotError: If a hash or a path is not valid, a part name is
                 not valid, or the snapshot directory is not complete. Exact
                 rewind without ``exact_confirm`` true raises before any write,
-                including while Serato is open. An unreadable live database
+                including while Serato is open. A snapshot whose tracks are
+                all absent from this library raises
+                ``DIFFERENT_LIBRARY`` before the pre-restore snapshot unless
+                ``confirm_different_library`` is true. That check writes
+                nothing and records no removal. An unreadable live database
                 raises before the pre-restore snapshot, so nothing is saved.
                 A legacy folder is checked with ``verify_legacy_backup`` before
                 the pre-restore snapshot. After the files are replaced, their
@@ -2074,6 +2085,13 @@ class SnapshotStore:
                 receipt_id=receipt_id,
             )
         diff = self._diff(snapshot_id)
+        overlap = diff.get("overlap")
+        if (
+            isinstance(overlap, dict)
+            and overlap.get("level") == "none"
+            and confirm_different_library is not True
+        ):
+            raise SnapshotError(DIFFERENT_LIBRARY)
         keep = self._keep_report(snapshot_id, diff, strict=True)
         _attach_keep(diff, keep)
         chosen = None if exact or not keep.active_for(library_parts) else keep
@@ -4512,6 +4530,51 @@ def _query_sqlite_crates(master: Path) -> list[CrateView]:
     return crates
 
 
+def _track_file_remains(track: Mapping[str, object]) -> bool:
+    """Return whether this snapshot track's audio file is still on disk.
+
+    A file that is still at the snapshotted path is this library, even when
+    its Serato tags no longer parse. A symlink does not count.
+
+    Args:
+        track: One row from ``_track_views``.
+
+    Returns:
+        True when the path is a regular file.
+    """
+    raw = track.get("path")
+    if not isinstance(raw, str) or not raw:
+        return False
+    path = Path(raw)
+    try:
+        return path.is_file() and not path.is_symlink()
+    except OSError:
+        return False
+
+
+def overlap_level(snapshot_tracks: int, in_library: int) -> str:
+    """Classify how many snapshot tracks are already in this library.
+
+    Args:
+        snapshot_tracks: Tracks in the snapshot on drives that are present.
+            Zero is an empty snapshot.
+        in_library: How many of those tracks are in the live library.
+
+    Returns:
+        ``normal`` when the snapshot has no tracks, or at least one percent
+        of them are in this library. ``none`` when the snapshot has tracks
+        and none of them are here. ``low`` when some are here and that
+        share is under one percent.
+    """
+    if snapshot_tracks <= 0:
+        return "normal"
+    if in_library <= 0:
+        return "none"
+    if in_library * 100 < snapshot_tracks:
+        return "low"
+    return "normal"
+
+
 def _diff_contents(
     current: SnapshotContents,
     target: SnapshotContents,
@@ -4526,8 +4589,9 @@ def _diff_contents(
 
     Returns:
         Added, removed, and changed crates and tracks, plus per-file cue
-        and grid differences. An unavailable drive is listed as unavailable
-        and is not listed as removed.
+        and grid differences. ``overlap`` counts snapshot tracks on present
+        drives that are already in this library. An unavailable drive is
+        listed as unavailable and is not listed as removed.
     """
     unavailable = {
         crate["drive_id"]
@@ -4591,6 +4655,16 @@ def _diff_contents(
         for key in current_tracks
         if key not in target_tracks
     ]
+    snapshot_tracks = len(target_tracks)
+    in_library = sum(
+        1 for key, track in target_tracks.items()
+        if key in current_tracks or _track_file_remains(track)
+    )
+    overlap = {
+        "snapshot_tracks": snapshot_tracks,
+        "in_library": in_library,
+        "level": overlap_level(snapshot_tracks, in_library),
+    }
     unavailable_crates = [_public_crate(crate) for crate in target["crates"] if not crate["present"]]
     unavailable_tracks = [
         {"path": track["path"], "drive_id": track["drive_id"]}
@@ -4612,6 +4686,7 @@ def _diff_contents(
         },
         "cues": cue_diffs,
         "grids": grid_diffs,
+        "overlap": overlap,
         "deleted": {
             "crates": removed,
             "tracks": track_removed,

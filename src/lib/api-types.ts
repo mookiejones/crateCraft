@@ -992,6 +992,15 @@ export interface RestorePlan {
   kept_undatable?: boolean;
   /** English note when cue edits have no preimage. The page uses its own catalog sentence. */
   kept_cues?: string | null;
+  /**
+   * Snapshot tracks on present drives, how many are already in this
+   * library, and whether that share is normal, low, or none.
+   */
+  overlap?: {
+    snapshot_tracks: number;
+    in_library: number;
+    level: "none" | "low" | "normal";
+  };
   restore_blocked?: string | null;
   /** Catalog code for `restore_blocked` when that sentence can be translated. */
   restore_blocked_code?: string;

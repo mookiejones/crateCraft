@@ -184,6 +184,7 @@ def start(payload: Mapping[str, object]) -> dict[str, object]:
         if mode == "exact" and payload.get("exact_confirm") is not True:
             raise library.LibraryError(EXACT_NEEDS_CONFIRM, 400)
         body["exact"] = mode == "exact"
+        body["confirm_different_library"] = payload.get("confirm_different_library") is True
     job_id = uuid.uuid4().hex
     now = time.time()
     job: dict[str, Any] = {
@@ -409,12 +410,22 @@ def _run_restore(job_id: str, store: snapshots.SnapshotStore) -> None:
         raise Cancelled()
     parts = body.get("parts")
     exact = body.get("exact") is True
+    allow_different = body.get("confirm_different_library") is True
     if isinstance(parts, list):
         result = store.restore(
-            snapshot_id, parts=parts, exact=exact, exact_confirm=exact,
+            snapshot_id,
+            parts=parts,
+            exact=exact,
+            exact_confirm=exact,
+            confirm_different_library=allow_different,
         )
     else:
-        result = store.restore(snapshot_id, exact=exact, exact_confirm=exact)
+        result = store.restore(
+            snapshot_id,
+            exact=exact,
+            exact_confirm=exact,
+            confirm_different_library=allow_different,
+        )
     receipt = result.get("receipt_id")
     if isinstance(receipt, str):
         with _lock:
