@@ -4009,7 +4009,10 @@ class Handler(BaseHTTPRequestHandler):
                 ``backup-drives``, ``trash-restore``, ``trash-cancel``, or
                 ``trash-purge``. ``restore`` also needs ``id`` and
                 ``confirm`` true. ``confirm`` not true writes nothing even
-                when ``parts`` is present. ``restore-crate`` needs ``snapshot_id``
+                when ``parts`` is present. ``confirm_different_library``
+                true is required only when the snapshot shares no tracks
+                with this library. Any other value is refused before the
+                pre-restore snapshot. ``restore-crate`` needs ``snapshot_id``
                 and ``path``. ``confirm`` not true returns a preview and
                 writes nothing.
                 ``prune`` needs ``id``; ``confirm`` true holds that
@@ -4073,12 +4076,22 @@ class Handler(BaseHTTPRequestHandler):
             exact = mode == "exact"
             if exact and payload.get("exact_confirm") is not True:
                 raise snapshots.SnapshotError(snapshots.EXACT_REWIND_CONFIRM)
+            allow_different = payload.get("confirm_different_library") is True
             if parts is not None:
                 self.send_json(store.restore(
-                    snapshot_id, parts=parts, exact=exact, exact_confirm=exact,
+                    snapshot_id,
+                    parts=parts,
+                    exact=exact,
+                    exact_confirm=exact,
+                    confirm_different_library=allow_different,
                 ))
                 return
-            self.send_json(store.restore(snapshot_id, exact=exact, exact_confirm=exact))
+            self.send_json(store.restore(
+                snapshot_id,
+                exact=exact,
+                exact_confirm=exact,
+                confirm_different_library=allow_different,
+            ))
             return
         if action == "restore-receipt":
             receipt_id = payload.get("id")
