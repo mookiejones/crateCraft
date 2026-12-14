@@ -370,6 +370,7 @@ ERROR_CODES: dict[str, str] = {
     "Confirm exact rewind before it is saved.": "snapshot_exact_confirm",
     "That later crate could not be kept.": "snapshot_keep_collision",
     "Later crates could not be read. Nothing was restored.": "snapshot_keep_unreadable",
+    "This backup looks like it's from a different library or drive": "snapshot_overlap_foreign",
     smart_presets.BAD_KEY: "preset_bad_key",
     smart_presets.BAD_BPM: "preset_bad_bpm",
     smart_presets.BAD_MONTHS: "preset_bad_months",

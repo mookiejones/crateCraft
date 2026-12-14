@@ -613,6 +613,7 @@
   "error.snapshot_incomplete": "That snapshot is incomplete.",
   "error.snapshot_keep_collision": "That later crate could not be kept.",
   "error.snapshot_keep_unreadable": "Later crates could not be read. Nothing was restored.",
+  "error.snapshot_overlap_foreign": "This backup looks like it's from a different library or drive",
   "error.snapshot_unreadable": "That snapshot could not be read.",
   "error.space_unavailable": "That space is not available here.",
   "error.spelling_not_in_group": "That spelling is not in a group.",
@@ -2167,6 +2168,11 @@
   "snapshots.exactRemoves": "Exact rewind removes {crates} and {tracks} added after this backup",
   "snapshots.keptUndatable": "kept, could not tell",
   "snapshots.cueNotKept": "Cue edits were not kept. No preimage for that edit.",
+  "snapshots.overlapCount": {
+    "one": "{matched} of {count} snapshot track is in this library",
+    "other": "{matched} of {count} snapshot tracks are in this library"
+  },
+  "snapshots.overlapConfirm": "Restore this backup anyway",
   "snapshots.exactRewind": "Exact rewind",
   "snapshots.feedbackTitle": "Anything missing or wrong?",
   "snapshots.feedbackMissing": "Something is missing or wrong",
@@ -2766,6 +2772,7 @@
   "tooltip.snapshotCancel": "Cancel. Nothing is restored. Esc.",
   "tooltip.snapshotConfirm": "Restore this snapshot and keep crates and tracks you added after it. A new snapshot is saved first.",
   "tooltip.snapshotExact": "Exact rewind removes {crates} and {tracks} added after this backup",
+  "tooltip.snapshotOverlap": "This backup shares no tracks with this library. Check this to restore it anyway. A new snapshot is saved first.",
   "tooltip.snapshotsList": "Snapshot list. Up arrow and Down arrow move between rows. Enter reviews the snapshot.",
   "tooltip.snapshotsRefresh": "Refresh the snapshot list.",
   "tooltip.snapshotsRetry": "Try reading the snapshots again.",

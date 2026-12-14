@@ -133,7 +133,7 @@ class _FakeRestore:
 
     def __init__(self) -> None:
         """Start with no calls."""
-        self.calls: list[tuple[object, object, bool, bool]] = []
+        self.calls: list[tuple[object, object, bool, bool, bool]] = []
 
     def restore(
         self,
@@ -142,6 +142,7 @@ class _FakeRestore:
         *,
         exact: bool = False,
         exact_confirm: bool = False,
+        overlap_confirm: bool = False,
     ) -> dict[str, object]:
         """Record one restore and return a receipt.
 
@@ -150,11 +151,12 @@ class _FakeRestore:
             parts: Selected parts, or None.
             exact: Exact rewind.
             exact_confirm: Confirm flag.
+            overlap_confirm: Second confirm for a backup with no shared tracks.
 
         Returns:
             A receipt ``_finish`` can store.
         """
-        self.calls.append((snapshot_id, parts, exact, exact_confirm))
+        self.calls.append((snapshot_id, parts, exact, exact_confirm, overlap_confirm))
         return {"receipt_id": "r", "undo_snapshot": "u", "crates_skipped": []}
 
 
@@ -543,6 +545,10 @@ class KeepLaterTests(unittest.TestCase):
             count = len(store.list_snapshots())
             plan = store.plan(saved["id"])
             self.assertIs(plan["kept_undatable"], True)
+            self.assertNotIn("overlap_matched", plan)
+            self.assertNotIn("overlap_total", plan)
+            self.assertNotIn("overlap_level", plan)
+            self.assertNotIn("overlap_note", plan)
             self.assertEqual(len(store.list_snapshots()), count)
             for exact in (False, True):
                 with self.assertRaises(snapshots.SnapshotError) as caught:
@@ -626,12 +632,56 @@ class KeepLaterTests(unittest.TestCase):
         plain = _FakeRestore()
         _seed_job("plain", {"id": "snap", "exact": True})
         jobs._run_restore("plain", plain)  # type: ignore[arg-type]
-        self.assertEqual(plain.calls, [("snap", None, True, True)])
+        self.assertEqual(plain.calls, [("snap", None, True, True, False)])
         listed = _FakeRestore()
         _seed_job("listed", {"id": "snap", "exact": True, "parts": ["database"]})
         jobs._run_restore("listed", listed)  # type: ignore[arg-type]
-        self.assertEqual(listed.calls, [("snap", ["database"], True, True)])
+        self.assertEqual(listed.calls, [("snap", ["database"], True, True, False)])
         keep = _FakeRestore()
         _seed_job("keep", {"id": "snap"})
         jobs._run_restore("keep", keep)  # type: ignore[arg-type]
-        self.assertEqual(keep.calls, [("snap", None, False, False)])
+        self.assertEqual(keep.calls, [("snap", None, False, False, False)])
+
+    def test_run_restore_forwards_overlap_confirm_only_when_true(self) -> None:
+        """Forward boolean true. A number or the string true stays off.
+
+        Returns:
+            None.
+        """
+        flagged = _FakeRestore()
+        _seed_job("flagged", {"id": "snap", "overlap_confirm": True})
+        jobs._run_restore("flagged", flagged)  # type: ignore[arg-type]
+        self.assertEqual(flagged.calls, [("snap", None, False, False, True)])
+        number = _FakeRestore()
+        _seed_job("number", {"id": "snap", "overlap_confirm": 1})
+        jobs._run_restore("number", number)  # type: ignore[arg-type]
+        self.assertEqual(number.calls, [("snap", None, False, False, False)])
+        text = _FakeRestore()
+        _seed_job("text", {"id": "snap", "overlap_confirm": "true"})
+        jobs._run_restore("text", text)  # type: ignore[arg-type]
+        self.assertEqual(text.calls, [("snap", None, False, False, False)])
+
+    def test_jobs_start_stores_overlap_confirm_only_when_true(self) -> None:
+        """Keep the second confirm on the job only when it is boolean true.
+
+        Returns:
+            None. Opening the library from the worker fails this test.
+        """
+        with mock.patch("jobs._worker", lambda _job_id: None):
+            started = jobs.start({
+                "kind": "snapshot_restore",
+                "confirm": True,
+                "id": "snap",
+                "overlap_confirm": True,
+            })
+            body = jobs._jobs[str(started["id"])]["_body"]
+            self.assertIs(body["overlap_confirm"], True)
+            for flag in (1, "true", False):
+                started = jobs.start({
+                    "kind": "snapshot_restore",
+                    "confirm": True,
+                    "id": "snap",
+                    "overlap_confirm": flag,
+                })
+                body = jobs._jobs[str(started["id"])]["_body"]
+                self.assertNotIn("overlap_confirm", body)

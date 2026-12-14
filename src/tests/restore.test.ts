@@ -17,7 +17,7 @@ vi.mock("../lib/ui/shared-dialog", async () => {
 
 import { applyStatic, setLocale, t } from "../lib/i18n";
 import { el } from "../lib/dom";
-import { crateContentsText, exactRewindLine, keptLaterLine } from "../lib/snapshots/restore-view";
+import { crateContentsText, exactRewindLine, keptLaterLine, overlapLine } from "../lib/snapshots/restore-view";
 import { backupDriveCrates, cancelTrash, closePlan, confirmSnapshotRestore, dismissRestoreFeedback, getSnapshotsState, openSnapshotPlan, pruneSnapshot, purgeTrash, renderOperations, renderSnapshots, repaintSnapshotPlan, restoreTrash, setFeedbackMissing, setFeedbackNote, setIncludeSecrets, setRestorePart, submitRestoreFeedback, unmountSnapshots, viewRestoreReceipt } from "../lib/snapshots/restore";
 import { applyStaticTooltips } from "../lib/ui/tooltip";
 import type { Job, RestorePlan } from "../lib/api-types";
@@ -452,7 +452,108 @@ describe("restore", () => {
     expect(exactRewindLine(3, 41)).toBe(
       "El retroceso exacto quita 3 cajas y 41 pistas añadidos después de esta copia",
     );
+    expect(overlapLine(undefined, 2)).toBe("");
+    expect(overlapLine(1, Number.NaN)).toBe("");
+    expect(overlapLine(1, 1)).toBe("1 de 1 pista de la copia está en esta biblioteca");
     setLocale("en");
+    expect(overlapLine(1, 1)).toBe("1 of 1 snapshot track is in this library");
+    expect(overlapLine(0, 0)).toBe("0 of 0 snapshot tracks are in this library");
+    expect(overlapLine(2, 4810)).toBe("2 of 4,810 snapshot tracks are in this library");
+  });
+
+  it("stops a backup with no shared tracks until the box is checked", async () => {
+    postJSON.mockResolvedValue({
+      ...plan,
+      overlap_matched: 0,
+      overlap_total: 4,
+      overlap_level: "none",
+      overlap_note: "SERVER NOTE",
+    });
+    await openSnapshotPlan("snap-9");
+    expect(document.getElementById("snapshot-overlap-foreign")?.textContent).toBe(
+      "This backup looks like it's from a different library or drive",
+    );
+    expect(document.getElementById("snapshot-overlap-count")?.textContent).toBe(
+      "0 of 4 snapshot tracks are in this library",
+    );
+    expect(document.getElementById("snapshot-plan")?.textContent).not.toContain("SERVER NOTE");
+    const exact = document.getElementById("snapshot-exact") as HTMLButtonElement;
+    const confirm = document.getElementById("snapshot-confirm") as HTMLButtonElement;
+    expect(exact.disabled).toBe(true);
+    expect(confirm.disabled).toBe(true);
+
+    (document.getElementById("snapshot-overlap") as HTMLInputElement).click();
+    await drainReactScheduler();
+    expect(exact.disabled).toBe(false);
+    expect(confirm.disabled).toBe(false);
+
+    postJSON.mockClear();
+    postJSON.mockResolvedValue(restoreJob);
+    confirm.click();
+    await vi.waitFor(() => {
+      expect(postJSON).toHaveBeenCalledWith("/api/jobs", {
+        kind: "snapshot_restore",
+        id: "snap-9",
+        confirm: true,
+        parts: ["database", "drives", "frames"],
+        overlap_confirm: true,
+      });
+    });
+
+    postJSON.mockClear();
+    postJSON.mockResolvedValue({
+      ...plan,
+      overlap_matched: 0,
+      overlap_total: 4,
+      overlap_level: "none",
+      overlap_note: "SERVER NOTE",
+    });
+    await openSnapshotPlan("snap-9");
+    (document.getElementById("snapshot-overlap") as HTMLInputElement).click();
+    await drainReactScheduler();
+    document.getElementById("snapshot-exact")?.click();
+    await vi.waitFor(() => {
+      expect(postJSON).toHaveBeenCalledWith("/api/jobs", {
+        kind: "snapshot_restore",
+        id: "snap-9",
+        confirm: true,
+        parts: ["database", "drives", "frames"],
+        restore_mode: "exact",
+        exact_confirm: true,
+        overlap_confirm: true,
+      });
+    });
+  });
+
+  it("names a small overlap and does not ask for a second confirm", async () => {
+    postJSON.mockResolvedValue({
+      ...plan,
+      overlap_matched: 2,
+      overlap_total: 4810,
+      overlap_level: "low",
+      overlap_note: "2 of 4810 snapshot tracks are in this library",
+    });
+    await openSnapshotPlan("snap-9");
+    const count = document.getElementById("snapshot-overlap-count");
+    expect(count?.getAttribute("role")).toBe("status");
+    expect(count?.textContent).toBe("2 of 4,810 snapshot tracks are in this library");
+    expect(document.getElementById("snapshot-overlap")).toBeNull();
+    expect(document.getElementById("snapshot-plan")?.textContent).not.toContain(
+      "2 of 4810 snapshot tracks are in this library",
+    );
+    expect((document.getElementById("snapshot-confirm") as HTMLButtonElement).disabled).toBe(false);
+
+    postJSON.mockClear();
+    postJSON.mockResolvedValue(restoreJob);
+    document.getElementById("snapshot-confirm")?.click();
+    await vi.waitFor(() => {
+      expect(postJSON).toHaveBeenCalledWith("/api/jobs", {
+        kind: "snapshot_restore",
+        id: "snap-9",
+        confirm: true,
+        parts: ["database", "drives", "frames"],
+      });
+    });
   });
 
   it("translates an unknown Serato version on the snapshot note and the plan", async () => {

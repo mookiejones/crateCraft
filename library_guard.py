@@ -1,9 +1,10 @@
 """Warn when the Serato library looks empty or moved.
 
-The check reads a 16-byte header and the newest snapshot manifest. It does
-not open the database. Restore and choosing a folder go through the
-existing snapshot restore and the remembered library path, and only after
-confirm.
+The check reads a 16-byte header and the newest snapshot manifest. When the
+library looks empty, it also counts Serato Library tracks in that snapshot
+against the live library. That count writes nothing. Other statuses do not
+open the database. Restore and choosing a folder go through the existing
+snapshot restore and the remembered library path, and only after confirm.
 """
 
 from __future__ import annotations
@@ -104,6 +105,8 @@ def report(
         Status ``offline``, ``unreadable``, ``no_snapshot``, ``empty``, or
         ``ok``, plus the snapshot, the live sizes, and any folders found.
         ``written`` is false. A folder search runs only for ``empty``.
+        An empty library also includes the track overlap counts when they
+        can be read. That count writes nothing.
     """
     master_path = _master_path(master)
     offline = _offline_volume(master_path)
@@ -137,7 +140,7 @@ def report(
     if status == "empty":
         snap_size = 0 if facts is None else int(facts["database_size"])
         hits = _search(home, volumes, snap_size)
-    return _body(
+    body = _body(
         status,
         message,
         _snapshot_json(facts),
@@ -147,6 +150,9 @@ def report(
         None,
         hits,
     )
+    if status == "empty":
+        _attach_empty_overlap(body, master_path)
+    return body
 
 
 def action(
@@ -161,7 +167,9 @@ def action(
     Args:
         payload: ``action`` is ``restore`` or ``use-folder``. ``confirm``
             must be true before either change. ``snapshot_id`` selects the
-            snapshot. ``path`` is the ``_Serato_`` folder to remember.
+            snapshot. ``overlap_confirm`` true is the second confirm when
+            that snapshot shares no tracks with this library. ``path`` is
+            the ``_Serato_`` folder to remember.
         master: Open library file. Defaults to the process library.
         home: Search root passed through to :func:`report`.
         volumes: Volume roots passed through to :func:`report`.
@@ -186,7 +194,13 @@ def action(
     if kind == "restore":
         if payload.get("confirm") is not True:
             return _needs_confirm(master, home=home, volumes=volumes)
-        return _restore(payload.get("snapshot_id"), master, home=home, volumes=volumes)
+        return _restore(
+            payload.get("snapshot_id"),
+            master,
+            home=home,
+            volumes=volumes,
+            overlap_confirm=payload.get("overlap_confirm") is True,
+        )
     _fail(UNAVAILABLE)
     raise AssertionError("unreachable")
 
@@ -219,6 +233,7 @@ def _restore(
     *,
     home: Path | None,
     volumes: Sequence[Path] | None,
+    overlap_confirm: bool = False,
 ) -> dict[str, object]:
     """Put the newest snapshot back when the library looks empty.
 
@@ -227,13 +242,16 @@ def _restore(
         master: Open library file.
         home: Search root.
         volumes: Volume roots.
+        overlap_confirm: Only boolean true lets a snapshot with no shared
+            tracks replace this library. A low overlap does not need it.
 
     Returns:
         The restore result with ``written`` true.
 
     Raises:
         LibraryError: The drive is offline, the id is not the newest
-            snapshot, or the library does not look empty.
+            snapshot, the library does not look empty, or the snapshot
+            shares no tracks and the second confirm is missing.
     """
     import snapshots
 
@@ -250,8 +268,13 @@ def _restore(
         _fail(NOT_LATEST)
     if body["status"] != "empty":
         _fail(UNAVAILABLE)
+    if body.get("overlap_level") == "none" and overlap_confirm is not True:
+        _fail(snapshots.OVERLAP_FOREIGN)
     try:
-        result = store.restore(snapshot_id)
+        if overlap_confirm is True:
+            result = store.restore(snapshot_id, overlap_confirm=True)
+        else:
+            result = store.restore(snapshot_id)
     except snapshots.SnapshotError as exc:
         _fail(exc.message, exc.status)
     if not isinstance(result, dict):
@@ -260,6 +283,36 @@ def _restore(
         result = dict(result)
     result["written"] = True
     return result
+
+
+def _attach_empty_overlap(body: dict[str, object], master: Path) -> None:
+    """Add track overlap to an empty-library report. Writes nothing.
+
+    The snapshot is read first. A snapshot that is not a Serato library
+    stays unknown and does not open the live file.
+
+    Args:
+        body: Guard report whose status is ``empty``.
+        master: Live ``master.sqlite`` path. It may be missing.
+    """
+    snapshot = body.get("snapshot")
+    if not isinstance(snapshot, dict):
+        return
+    snapshot_id = snapshot.get("id")
+    if not isinstance(snapshot_id, str) or not snapshot_id:
+        return
+    import snapshots
+
+    try:
+        store = snapshots.SnapshotStore(master, recover=False)
+        found = store.track_overlap(snapshot_id)
+    except (OSError, snapshots.SnapshotError):
+        return
+    if not isinstance(found, dict):
+        return
+    for key in ("overlap_matched", "overlap_total", "overlap_level", "overlap_note"):
+        if key in found:
+            body[key] = found[key]
 
 
 def _use_folder(folder: Path, master: Path) -> dict[str, object]:

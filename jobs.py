@@ -184,6 +184,8 @@ def start(payload: Mapping[str, object]) -> dict[str, object]:
         if mode == "exact" and payload.get("exact_confirm") is not True:
             raise library.LibraryError(EXACT_NEEDS_CONFIRM, 400)
         body["exact"] = mode == "exact"
+        if payload.get("overlap_confirm") is True:
+            body["overlap_confirm"] = True
     job_id = uuid.uuid4().hex
     now = time.time()
     job: dict[str, Any] = {
@@ -271,7 +273,7 @@ def undo(job_id: str) -> dict[str, object]:
             str(job.get("field")),
         )
     return snapshots.current_store().restore(
-        snapshot_id, exact=True, exact_confirm=True,
+        snapshot_id, exact=True, exact_confirm=True, overlap_confirm=True,
     )
 
 
@@ -409,12 +411,22 @@ def _run_restore(job_id: str, store: snapshots.SnapshotStore) -> None:
         raise Cancelled()
     parts = body.get("parts")
     exact = body.get("exact") is True
+    overlap_confirm = body.get("overlap_confirm") is True
     if isinstance(parts, list):
         result = store.restore(
-            snapshot_id, parts=parts, exact=exact, exact_confirm=exact,
+            snapshot_id,
+            parts=parts,
+            exact=exact,
+            exact_confirm=exact,
+            overlap_confirm=overlap_confirm,
         )
     else:
-        result = store.restore(snapshot_id, exact=exact, exact_confirm=exact)
+        result = store.restore(
+            snapshot_id,
+            exact=exact,
+            exact_confirm=exact,
+            overlap_confirm=overlap_confirm,
+        )
     receipt = result.get("receipt_id")
     if isinstance(receipt, str):
         with _lock:

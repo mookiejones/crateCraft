@@ -128,6 +128,61 @@ describe("library guard", () => {
     expect(postJSON).not.toHaveBeenCalled();
   });
 
+  it("names a backup with no shared tracks before confirm", async () => {
+    await open({
+      ...emptyReport,
+      overlap_matched: 0,
+      overlap_total: 2,
+      overlap_level: "none",
+      overlap_note: "SERVER NOTE",
+    });
+    expect(document.getElementById("library-guard-overlap")?.textContent).toBe(
+      "This backup looks like it's from a different library or drive",
+    );
+    expect(document.getElementById("library-guard-overlap-count")?.textContent).toBe(
+      "0 of 2 snapshot tracks are in this library",
+    );
+    expect(document.body.textContent).not.toContain("SERVER NOTE");
+    expect(postJSON).not.toHaveBeenCalled();
+    document.getElementById("library-guard-restore")!.click();
+    await drainReactScheduler();
+    expect(document.getElementById("library-guard-overlap")?.textContent).toBe(
+      "This backup looks like it's from a different library or drive",
+    );
+    document.getElementById("library-guard-confirm-restore")!.click();
+    await drainReactScheduler();
+    expect(postJSON).toHaveBeenCalledWith("/api/library-guard", {
+      action: "restore",
+      confirm: true,
+      snapshot_id: "snap-1",
+      overlap_confirm: true,
+    });
+  });
+
+  it("names a matching backup and does not send a second confirm", async () => {
+    await open({
+      ...emptyReport,
+      overlap_matched: 2,
+      overlap_total: 2,
+      overlap_level: "same",
+      overlap_note: "SERVER NOTE",
+    });
+    expect(document.getElementById("library-guard-overlap")).toBeNull();
+    expect(document.getElementById("library-guard-overlap-count")?.textContent).toBe(
+      "2 of 2 snapshot tracks are in this library",
+    );
+    expect(document.body.textContent).not.toContain("SERVER NOTE");
+    document.getElementById("library-guard-restore")!.click();
+    await drainReactScheduler();
+    document.getElementById("library-guard-confirm-restore")!.click();
+    await drainReactScheduler();
+    expect(postJSON).toHaveBeenCalledWith("/api/library-guard", {
+      action: "restore",
+      confirm: true,
+      snapshot_id: "snap-1",
+    });
+  });
+
   it("remembers a folder only after confirm", async () => {
     await open(emptyReport);
     document.getElementById("library-guard-use-0")!.click();

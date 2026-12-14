@@ -4073,12 +4073,22 @@ class Handler(BaseHTTPRequestHandler):
             exact = mode == "exact"
             if exact and payload.get("exact_confirm") is not True:
                 raise snapshots.SnapshotError(snapshots.EXACT_REWIND_CONFIRM)
+            overlap_confirm = payload.get("overlap_confirm") is True
             if parts is not None:
                 self.send_json(store.restore(
-                    snapshot_id, parts=parts, exact=exact, exact_confirm=exact,
+                    snapshot_id,
+                    parts=parts,
+                    exact=exact,
+                    exact_confirm=exact,
+                    overlap_confirm=overlap_confirm,
                 ))
                 return
-            self.send_json(store.restore(snapshot_id, exact=exact, exact_confirm=exact))
+            self.send_json(store.restore(
+                snapshot_id,
+                exact=exact,
+                exact_confirm=exact,
+                overlap_confirm=overlap_confirm,
+            ))
             return
         if action == "restore-receipt":
             receipt_id = payload.get("id")

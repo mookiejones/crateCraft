@@ -8,7 +8,7 @@ The check writes nothing. It is not a menu item under Health.
 
 The dialog names the last good copy when a snapshot exists.
 
-**Restore this copy** shows the plan. Nothing is written until you confirm. Quit Serato first.
+**Restore this copy** shows the plan. Nothing is written until you confirm. Quit Serato first. When that copy shares no tracks with this library, the dialog says so before you confirm.
 
 **Confirm restore** puts that last good copy back. Restore can rewrite the Serato tags (cue points, beatgrid, autotags) inside each audio file, and removes Serato tags the snapshot didn't have. The audio stream is hash-checked before and after; if it would change, the file is left as it was.
 

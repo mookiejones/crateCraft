@@ -14,6 +14,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import { tooltipRef } from "./tooltip-ref";
 import type { LibraryGuardReport } from "../lib/library-guard";
+import { overlapLine } from "../lib/snapshots/restore-view";
 import { t } from "../lib/i18n";
 import { tips } from "../lib/ui/tooltip-strings";
 
@@ -53,6 +54,8 @@ export function LibraryGuardDialog({
   const [armed, setArmed] = useState<null | "restore" | number>(null);
   const snapshot = report.snapshot;
   const showRestore = report.status === "empty" && snapshot !== null;
+  const overlapText = overlapLine(report.overlap_matched, report.overlap_total);
+  const overlapNone = report.overlap_level === "none";
 
   useEffect(() => {
     setArmed(null);
@@ -73,6 +76,16 @@ export function LibraryGuardDialog({
       <DialogContent>
         {showRestore && snapshot ? (
           <DialogContentText>{t("libraryGuard.snapshot", { label: snapshot.label })}</DialogContentText>
+        ) : null}
+        {overlapNone ? (
+          <DialogContentText id="library-guard-overlap" role="alert">
+            {t("error.snapshot_overlap_foreign")}
+          </DialogContentText>
+        ) : null}
+        {overlapText ? (
+          <DialogContentText id="library-guard-overlap-count" role="status">
+            {overlapText}
+          </DialogContentText>
         ) : null}
         {armed !== null ? <DialogContentText>{t("libraryGuard.preview")}</DialogContentText> : null}
         {error ? (

@@ -23,6 +23,9 @@ touch those bytes. Snapshots stay available. A restore also refuses while
 a Serato DJ process is running.
 
 Restoring writes a snapshot first, so the restore itself can be undone.
+A snapshot whose tracks are not in this library stops before that snapshot
+until a second confirm. Fewer than one matching track in a hundred is named
+and does not stop.
 Serato 4 and 5 delete a ``.crate`` or ``.scrate`` the database has never
 heard of the next time they launch. After the crate files are put back,
 restore registers those files through the same write guards as a crate
@@ -70,7 +73,7 @@ import tempfile
 import threading
 import time
 from collections import Counter
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -147,7 +150,17 @@ EXACT_REWIND_CONFIRM = "Confirm exact rewind before it is saved."
 KEEP_COLLISION = "That later crate could not be kept."
 KEEP_UNREADABLE = "Later crates could not be read. Nothing was restored."
 CUE_NOT_KEPT = "Cue edits were not kept. No preimage for that edit."
+# Fewer than one matching track in a hundred is low. One in a hundred is not.
+OVERLAP_LOW_RATIO = 0.01
+OVERLAP_FOREIGN = "This backup looks like it's from a different library or drive"
 _KEEP_TABLES = ("container", "asset", "container_asset")
+_PORTABLE_SQL = """
+SELECT asset.portable_id
+FROM asset
+JOIN space_asset ON space_asset.asset_id = asset.id
+JOIN space ON space.id = space_asset.space_id
+WHERE space.name = ?
+"""
 _UNIX_SECONDS = 1_000_000_000
 _UNIX_MILLIS = 10_000_000_000
 
@@ -1239,6 +1252,73 @@ class SnapshotStore:
             raise SnapshotError("A database snapshot is not a SQLite file.")
         return data
 
+    def track_overlap(self, snapshot_id: str) -> dict[str, object] | None:
+        """Compare snapshot tracks with this library. Writes nothing.
+
+        Args:
+            snapshot_id: Snapshot whose Serato Library tracks are counted.
+
+        Returns:
+            Matched and total counts, the level, and the English note.
+            None when the snapshot or the live database cannot be compared.
+            A snapshot with no tracks is the same library, not a foreign one.
+            A missing live file with snapshot tracks is a foreign library.
+
+        Raises:
+            SnapshotError: If the snapshot manifest or blob cannot be read,
+                other than an incomplete folder, which returns None.
+        """
+        return self._track_overlap(snapshot_id, keep_unreadable=False)
+
+    def _track_overlap(
+        self,
+        snapshot_id: str,
+        *,
+        keep_unreadable: bool,
+    ) -> dict[str, object] | None:
+        """Count portable ids shared by one snapshot and the live library.
+
+        The snapshot bytes are read first. A database that is not a Serato
+        library returns None before the live file is opened. A missing live
+        file is an empty set. A shortcut, or a file that cannot be copied
+        and read, is unknown.
+
+        Args:
+            snapshot_id: Snapshot to compare.
+            keep_unreadable: When true, the live database already failed the
+                keep read. Overlap stays unknown and does not read it again.
+
+        Returns:
+            The overlap body, or None when the comparison cannot be made.
+
+        Raises:
+            SnapshotError: If the snapshot cannot be read for a reason other
+                than an incomplete folder.
+        """
+        if keep_unreadable:
+            return None
+        if self._manifest_if_complete(snapshot_id) is None:
+            return None
+        try:
+            data = self.database_bytes(snapshot_id)
+        except SnapshotError as exc:
+            if exc.message == "That snapshot is incomplete.":
+                return None
+            raise
+        if data is None:
+            return _overlap_body(0, 0)
+        found = _portable_counts_from_bytes(data)
+        if found is None:
+            return None
+        snap_keys, blanks = found
+        live = _live_portable_keys(self.master)
+        if live is None:
+            return None
+        live_keys, _live_blanks = live
+        matched = sum(1 for key in snap_keys if key in live_keys)
+        total = len(snap_keys) + blanks
+        return _overlap_body(matched, total)
+
     def take(
         self,
         trigger: str,
@@ -1559,7 +1639,12 @@ class SnapshotStore:
             SnapshotError: If the snapshot cannot be read. Nothing is written.
         """
         diff = self._diff(snapshot_id)
-        _attach_keep(diff, self._keep_report(snapshot_id, diff, strict=False))
+        keep = self._keep_report(snapshot_id, diff, strict=False)
+        _attach_keep(diff, keep)
+        _attach_overlap(
+            diff,
+            self._track_overlap(snapshot_id, keep_unreadable=keep.unreadable),
+        )
         blocked = None
         if self.serato_running():
             blocked = SERATO_RUNNING_MESSAGE
@@ -1684,7 +1769,12 @@ class SnapshotStore:
         crate_id = int(created["id"])
         read_name, read_tracks = _read_back_crate(self.master, crate_id)
         if read_name != restore_name or read_tracks != kept:
-            self.restore(str(pre["id"]), exact=True, exact_confirm=True)
+            self.restore(
+                str(pre["id"]),
+                exact=True,
+                exact_confirm=True,
+                overlap_confirm=True,
+            )
             raise SnapshotError(CRATE_RESTORE_MISMATCH)
         return {
             "ok": True,
@@ -1956,13 +2046,16 @@ class SnapshotStore:
         *,
         exact: bool = False,
         exact_confirm: bool = False,
+        overlap_confirm: bool = False,
     ) -> dict[str, object]:
         """Restore one snapshot after saving the current library.
 
         Missing ``parts`` restores the database, crates, and cue frames.
         The default keeps crates and tracks added after the snapshot.
         ``exact`` removes those later rows, and only when ``exact_confirm``
-        is true. A saved key is restored only when ``secrets`` is named and
+        is true. A snapshot with tracks and no shared portable id stops
+        before the pre-restore snapshot until ``overlap_confirm`` is true.
+        A saved key is restored only when ``secrets`` is named and
         that snapshot stored one. Secrets-only does not snapshot the library
         and does not refuse while Serato is open.
 
@@ -1973,6 +2066,9 @@ class SnapshotStore:
                 crates or tracks. The default keeps them.
             exact_confirm: Must be true when ``exact`` is true. Any other
                 value writes nothing.
+            overlap_confirm: Must be true when no snapshot track is in this
+                library. Only boolean true counts. Any other value writes
+                nothing. A low overlap does not need this flag.
 
         Returns:
             The id that was restored, the snapshot that can undo a library
@@ -1988,8 +2084,10 @@ class SnapshotStore:
             SnapshotError: If a hash or a path is not valid, a part name is
                 not valid, or the snapshot directory is not complete. Exact
                 rewind without ``exact_confirm`` true raises before any write,
-                including while Serato is open. An unreadable live database
-                raises before the pre-restore snapshot, so nothing is saved.
+                including while Serato is open. A backup with no matching
+                tracks raises before the pre-restore snapshot, so nothing is
+                saved. An unreadable live database raises before that
+                snapshot too, so nothing is saved.
                 A legacy folder is checked with ``verify_legacy_backup`` before
                 the pre-restore snapshot. After the files are replaced, their
                 hashes are compared with the target manifest. A mismatch puts
@@ -2074,6 +2172,14 @@ class SnapshotStore:
         diff = self._diff(snapshot_id)
         keep = self._keep_report(snapshot_id, diff, strict=True)
         _attach_keep(diff, keep)
+        overlap = self._track_overlap(snapshot_id, keep_unreadable=keep.unreadable)
+        _attach_overlap(diff, overlap)
+        if (
+            isinstance(overlap, dict)
+            and overlap.get("overlap_level") == "none"
+            and overlap_confirm is not True
+        ):
+            raise SnapshotError(OVERLAP_FOREIGN)
         chosen = None if exact or not keep.active_for(library_parts) else keep
         pre = self.take("before-restore", f"Before restoring snapshot {snapshot_id}.")
         pre_dir = self._snapshot_dir(pre["id"])
@@ -2247,7 +2353,12 @@ class SnapshotStore:
         pending = self.pending_undo()
         if pending is None:
             raise SnapshotError("There is no outside change to undo.")
-        result = self.restore(str(pending["restore_id"]), exact=True, exact_confirm=True)
+        result = self.restore(
+            str(pending["restore_id"]),
+            exact=True,
+            exact_confirm=True,
+            overlap_confirm=True,
+        )
         state = self._load_state()
         state["pending_undo"] = None
         state["fingerprint"] = self.fingerprint()
@@ -5880,6 +5991,225 @@ def _attach_keep(diff: dict[str, object], plan: _KeepPlan) -> None:
     diff["exact_note"] = _exact_sentence(plan.crates, plan.tracks)
     diff["kept_undatable"] = plan.undatable
     diff["kept_cues"] = plan.cues
+
+
+def overlap_level(matched: int, total: int) -> str:
+    """Classify how many snapshot tracks are already in this library.
+
+    Args:
+        matched: Snapshot tracks whose portable id is in the live library.
+        total: Snapshot tracks counted, including blank portable ids.
+
+    Returns:
+        ``same`` when there is nothing to compare, or at least one match in
+        a hundred. ``low`` when the share is below that and not zero.
+        ``none`` when the snapshot has tracks and none of them match.
+    """
+    if total <= 0:
+        return "same"
+    if matched <= 0:
+        return "none"
+    if matched / total < OVERLAP_LOW_RATIO:
+        return "low"
+    return "same"
+
+
+def overlap_note(matched: int, total: int) -> str:
+    """Return the English overlap sentence.
+
+    Args:
+        matched: Snapshot tracks found in this library.
+        total: Snapshot tracks counted.
+
+    Returns:
+        The sentence. One track uses ``is``. Every other total uses ``are``,
+        including zero.
+    """
+    if total == 1:
+        return f"{matched} of 1 snapshot track is in this library"
+    return f"{matched} of {total} snapshot tracks are in this library"
+
+
+def _overlap_body(matched: int, total: int) -> dict[str, object]:
+    """Build the overlap fields for a plan.
+
+    Args:
+        matched: Snapshot tracks found in this library.
+        total: Snapshot tracks counted.
+
+    Returns:
+        Counts, level, and the English note.
+    """
+    return {
+        "overlap_matched": matched,
+        "overlap_total": total,
+        "overlap_level": overlap_level(matched, total),
+        "overlap_note": overlap_note(matched, total),
+    }
+
+
+def _attach_overlap(diff: dict[str, object], found: dict[str, object] | None) -> None:
+    """Copy overlap fields onto a diff. Unknown overlap adds nothing.
+
+    Args:
+        diff: Diff to update.
+        found: Overlap body, or None when the comparison cannot be made.
+    """
+    if not isinstance(found, dict):
+        return
+    for key in ("overlap_matched", "overlap_total", "overlap_level", "overlap_note"):
+        if key in found:
+            diff[key] = found[key]
+
+
+def portable_key_counts(
+    values: object,
+    *,
+    fold_case: bool | None = None,
+) -> tuple[set[str], int]:
+    """Group portable ids. Blank, NUL, and non-strings stay ungrouped.
+
+    Args:
+        values: Portable ids. A string, bytes, or None is refused so one
+            path is not walked character by character.
+        fold_case: Passed to ``form_key``. None follows the platform.
+
+    Returns:
+        Unique non-blank keys, and how many rows had no key.
+
+    Raises:
+        TypeError: If ``values`` is a string, bytes, or None.
+    """
+    import path_forms
+
+    if values is None or isinstance(values, (str, bytes)):
+        raise TypeError("portable ids are a sequence of values, not one string")
+    if not isinstance(values, Iterable):
+        raise TypeError("portable ids are a sequence of values, not one string")
+    keys: set[str] = set()
+    blanks = 0
+    for value in values:
+        key = path_forms.form_key(value, fold_case=fold_case)
+        if not key:
+            blanks += 1
+            continue
+        keys.add(key)
+    return keys, blanks
+
+
+def _query_portable(conn: sqlite3.Connection) -> tuple[set[str], int] | None:
+    """Read Serato Library portable ids from an open database.
+
+    Args:
+        conn: Database connection. It is not closed.
+
+    Returns:
+        Unique keys and the blank-row count, or None when the Serato tables
+        are not there. None is unknown, not zero tracks.
+    """
+    import library
+
+    try:
+        rows = conn.execute(_PORTABLE_SQL, (library.LIBRARY_SPACE,)).fetchall()
+    except sqlite3.Error:
+        return None
+    return portable_key_counts(row[0] for row in rows)
+
+
+def _portable_counts_from_bytes(data: bytes) -> tuple[set[str], int] | None:
+    """Count Serato Library portable ids in snapshot database bytes.
+
+    The bytes are loaded in memory. A temp file is used only when that load
+    is unavailable, and that file is not written beside the library. A
+    database that is not a Serato library is unknown and does not fall
+    through to another read.
+
+    Args:
+        data: SQLite bytes from one snapshot.
+
+    Returns:
+        Unique keys and the blank-row count, or None when the tables cannot
+        be queried.
+    """
+    conn = sqlite3.connect(":memory:", isolation_level=None)
+    opened = True
+    try:
+        try:
+            deserialize = getattr(conn, "deserialize", None)
+            if not callable(deserialize):
+                raise sqlite3.Error("deserialize unavailable")
+            deserialize(data)
+        except sqlite3.Error:
+            conn.close()
+            opened = False
+            return _portable_counts_from_temp(data)
+        return _query_portable(conn)
+    finally:
+        if opened:
+            conn.close()
+
+
+def _portable_counts_from_temp(data: bytes) -> tuple[set[str], int] | None:
+    """Count portable ids from snapshot bytes in a system temp file.
+
+    Args:
+        data: SQLite bytes from one snapshot.
+
+    Returns:
+        Unique keys and the blank-row count, or None when the file cannot
+        be queried. The temp file is removed either way.
+    """
+    handle = tempfile.NamedTemporaryFile(suffix=".sqlite", delete=False)
+    name = handle.name
+    try:
+        handle.write(data)
+        handle.close()
+        uri = Path(name).resolve().as_uri() + "?mode=ro"
+        try:
+            conn = sqlite3.connect(uri, uri=True, isolation_level=None)
+        except sqlite3.Error:
+            return None
+        try:
+            return _query_portable(conn)
+        finally:
+            conn.close()
+    finally:
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            try:
+                os.unlink(name + suffix)
+            except OSError:
+                pass
+
+
+def _live_portable_keys(master: Path) -> tuple[set[str], int] | None:
+    """Return live Serato Library keys.
+
+    A missing file is an empty set. A shortcut, or any other path that is
+    not a regular file, is unknown. The original folder is not opened as a
+    database.
+
+    Args:
+        master: ``master.sqlite`` path.
+
+    Returns:
+        Unique keys and the blank-row count, or None when the file cannot
+        be read.
+    """
+    import library
+
+    path = Path(master)
+    if path.is_symlink():
+        return None
+    if not path.exists():
+        return set(), 0
+    if not path.is_file():
+        return None
+    try:
+        with library.copied_read_conn(path) as conn:
+            found = _query_portable(conn)
+    except (OSError, sqlite3.Error, library.LibraryError):
+        return None
+    return found
 
 
 def _snap_container_names(

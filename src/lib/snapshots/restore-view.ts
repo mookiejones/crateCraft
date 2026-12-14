@@ -285,6 +285,25 @@ export function exactRewindLine(
 }
 
 /**
+ * Count of snapshot tracks that are also in this library.
+ *
+ * Missing or non-finite counts stay blank so an unknown compare is not
+ * shown as zero of zero.
+ *
+ * @param matched Tracks in both the snapshot and this library.
+ * @param total Snapshot tracks that were compared.
+ * @returns The count sentence, or an empty string when either count is missing.
+ */
+export function overlapLine(
+  matched: number | null | undefined,
+  total: number | null | undefined,
+): string {
+  if (typeof matched !== "number" || !Number.isFinite(matched)) return "";
+  if (typeof total !== "number" || !Number.isFinite(total)) return "";
+  return t("snapshots.overlapCount", { matched, count: total });
+}
+
+/**
  * Tracks a restore would add or remove inside one crate.
  *
  * @param row Changed crate from POST /api/snapshots action plan.

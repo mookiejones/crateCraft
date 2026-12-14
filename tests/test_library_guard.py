@@ -1,7 +1,9 @@
 """Launch guard: empty or moved library, newest snapshot, nearby folders.
 
-The checks read a header and a snapshot manifest. They do not open the
-live database. Restore and choosing a folder stay behind confirm.
+The checks read a header and a snapshot manifest. When the library looks
+empty, they also count tracks and still write nothing. Other statuses do
+not open the live database. Restore and choosing a folder stay behind
+confirm.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ import library
 import library_guard
 import server
 import snapshots
+from tests.fixture import build_database
 
 MAGIC = library_guard.SQLITE_MAGIC
 
@@ -922,6 +925,75 @@ class GuardTests(unittest.TestCase):
         with self.assertRaises(library.LibraryError) as raw:
             self.act(["restore"])
         self.assertEqual(raw.exception.message, library_guard.UNAVAILABLE)
+
+    def test_empty_real_library_blocks_until_overlap_confirm(self) -> None:
+        """A wiped Serato library needs the second confirm. A pad file does not.
+
+        Returns:
+            None. Restoring without boolean true, or calling restore with
+            the flag when the confirm is a number, fails this test.
+        """
+        build_database(self.master)
+        store = snapshots.SnapshotStore(self.master, drives=[], recover=False)
+        store.serato_running = lambda: False
+        saved = store.take("manual", "Two library tracks.")
+        snapshot_id = saved["id"]
+        self.master.unlink()
+        body = self.report(self.master)
+        self.assertEqual(body["status"], "empty")
+        self.assertEqual(body["overlap_matched"], 0)
+        self.assertEqual(body["overlap_total"], 2)
+        self.assertEqual(body["overlap_level"], "none")
+        self.assertEqual(
+            body["overlap_note"],
+            "0 of 2 snapshot tracks are in this library",
+        )
+        calls: list[tuple[str, bool]] = []
+
+        def fake(
+            restore_store: snapshots.SnapshotStore,
+            asked: str,
+            overlap_confirm: bool = False,
+        ) -> dict[str, object]:
+            if restore_store is None:
+                raise AssertionError("store")
+            calls.append((asked, overlap_confirm))
+            return {"ok": True}
+
+        with patch.object(snapshots.SnapshotStore, "restore", fake):
+            with self.assertRaises(library.LibraryError) as blocked:
+                self.act({
+                    "action": "restore",
+                    "confirm": True,
+                    "snapshot_id": snapshot_id,
+                })
+            self.assertEqual(blocked.exception.message, snapshots.OVERLAP_FOREIGN)
+            self.assertEqual(calls, [])
+            with self.assertRaises(library.LibraryError) as number:
+                self.act({
+                    "action": "restore",
+                    "confirm": True,
+                    "snapshot_id": snapshot_id,
+                    "overlap_confirm": 1,
+                })
+            self.assertEqual(number.exception.message, snapshots.OVERLAP_FOREIGN)
+            self.assertEqual(calls, [])
+            preview = self.act({
+                "action": "restore",
+                "confirm": False,
+                "snapshot_id": snapshot_id,
+            })
+            self.assertFalse(preview["written"])
+            self.assertEqual(preview["overlap_level"], "none")
+            self.assertEqual(calls, [])
+            restored = self.act({
+                "action": "restore",
+                "confirm": True,
+                "snapshot_id": snapshot_id,
+                "overlap_confirm": True,
+            })
+        self.assertEqual(calls, [(snapshot_id, True)])
+        self.assertTrue(restored["written"])
 
 
 class HttpTests(unittest.TestCase):

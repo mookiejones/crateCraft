@@ -613,6 +613,7 @@
   "error.snapshot_incomplete": "Esa instantánea está incompleta.",
   "error.snapshot_keep_collision": "No se pudo conservar esa caja posterior.",
   "error.snapshot_keep_unreadable": "No se pudieron leer las cajas posteriores. No se restauró nada.",
+  "error.snapshot_overlap_foreign": "Esta copia parece de otra biblioteca o de otra unidad.",
   "error.snapshot_unreadable": "No se pudo leer esa instantánea.",
   "error.space_unavailable": "Ese espacio no está disponible aquí.",
   "error.spelling_not_in_group": "Esa grafía no está en un grupo.",
@@ -2167,6 +2168,11 @@
   "snapshots.exactRemoves": "El retroceso exacto quita {crates} y {tracks} añadidos después de esta copia",
   "snapshots.keptUndatable": "conservado, no se pudo saber",
   "snapshots.cueNotKept": "Los cambios de cues no se conservaron. No hay una imagen previa de ese cambio.",
+  "snapshots.overlapCount": {
+    "one": "{matched} de {count} pista de la copia está en esta biblioteca",
+    "other": "{matched} de {count} pistas de la copia están en esta biblioteca"
+  },
+  "snapshots.overlapConfirm": "Restaurar esta copia de todos modos",
   "snapshots.exactRewind": "Retroceso exacto",
   "snapshots.feedbackTitle": "¿Falta algo o hay un error?",
   "snapshots.feedbackMissing": "Falta algo o hay un error",
@@ -2766,6 +2772,7 @@
   "tooltip.snapshotCancel": "Cancela. No se restaura nada. Esc.",
   "tooltip.snapshotConfirm": "Restaura esta instantánea y conserva las cajas y pistas que añadiste después. Antes se guarda una instantánea nueva.",
   "tooltip.snapshotExact": "El retroceso exacto quita {crates} y {tracks} añadidos después de esta copia",
+  "tooltip.snapshotOverlap": "Esta copia no comparte pistas con esta biblioteca. Márcalo para restaurarla de todos modos. Se guarda una copia nueva antes.",
   "tooltip.snapshotsList": "Lista de instantáneas. Arriba y Abajo cambian de fila. Intro revisa la instantánea.",
   "tooltip.snapshotsRefresh": "Actualiza la lista de instantáneas.",
   "tooltip.snapshotsRetry": "Intenta leer las instantáneas otra vez.",
