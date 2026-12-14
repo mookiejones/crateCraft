@@ -889,18 +889,18 @@ class SnapshotTests(unittest.TestCase):
             self.assertTrue(snapshots.write_block_message(found))
 
     def test_510_is_known_unprobed_and_later_builds_stay_unknown(self) -> None:
-        """Allow probed 5.1.0 when Protect Library is off.
+        """Allow probed 5.1.0 and 5.2.0 when Protect Library is off.
 
         4.x and probed 5.0.0 with Protect Library off stay writable.
-        5.1.0 with Protect off is writable. 5.1.0 with Protect on stays
-        read-only. 5.1.1, 5.2.0, and 6.0.0 stay unknown. An explicit
+        5.1.0 and 5.2.0 with Protect off are writable. 5.1.0 with Protect on
+        stays read-only. 5.1.1, 5.3.0, and 6.0.0 stay unknown. An explicit
         install does not read the library header, so this case does not
         open a database.
 
         Returns:
-            None. The test fails if 5.1.0 with Protect off is blocked, if
-            Protect on is allowed, or if a later unlisted build is treated
-            as Serato 5.
+            None. The test fails if 5.1.0 or 5.2.0 with Protect off is
+            blocked, if Protect on is allowed, or if a later unlisted build
+            is treated as Serato 5.
         """
         self.assertIsNone(
             snapshots.write_block_notice(
@@ -922,9 +922,16 @@ class SnapshotTests(unittest.TestCase):
                 snapshots.SeratoInstall("5.1.0", "51025", "off")
             )
         )
+        self.assertIsNone(
+            snapshots.write_block_notice(
+                snapshots.SeratoInstall("5.2.0", "5.2.0.646", "off")
+            )
+        )
         self.assertIn("5.1.0", snapshots.PROBED_SERATO_5_VERSIONS)
+        self.assertIn("5.2.0", snapshots.PROBED_SERATO_5_VERSIONS)
         self.assertNotIn("5.1.0", snapshots.KNOWN_UNPROBED_VERSIONS)
         self.assertEqual(serato_schema.PROBED_USER_VERSIONS["5.1.0"], 203)
+        self.assertEqual(serato_schema.PROBED_USER_VERSIONS["5.2.0"], 203)
         protected = snapshots.write_block_notice(
             snapshots.SeratoInstall("5.1.0", "51025", "on")
         )
@@ -933,7 +940,7 @@ class SnapshotTests(unittest.TestCase):
         self.assertIn("Protect Library is on", protected.text)
         for version, build in (
             ("5.1.1", "5.1.1.1"),
-            ("5.2.0", "5.2.0.1"),
+            ("5.3.0", "5.3.0.1"),
             ("6.0.0", "6.0.0.1"),
         ):
             with self.subTest(version=version):
@@ -944,7 +951,7 @@ class SnapshotTests(unittest.TestCase):
                 self.assertEqual(blocked.code, "serato_version_unknown")
 
     def test_mismatched_user_version_blocks_510_writes(self) -> None:
-        """Keep 5.1.0 read-only when the library header is not 203.
+        """Keep 5.1.0 and 5.2.0 read-only when the library header is not 203.
 
         The live gate reads 64 bytes of ``master.sqlite``. It does not open
         the file with sqlite. A matching header with Protect Library off is
@@ -988,6 +995,26 @@ class SnapshotTests(unittest.TestCase):
             _plist(prefs, {"library_protect": 0})
             with _env(CRATECRAFT_APP_INFO=str(info), CRATECRAFT_PREFERENCES=str(prefs)):
                 self.assertIsNone(snapshots.write_block_notice())
+            _plist(
+                info,
+                {"CFBundleShortVersionString": "5.2.0", "CFBundleVersion": "5.2.0.646"},
+            )
+            _set_user_version(temp.db, 204)
+            with _env(CRATECRAFT_APP_INFO=str(info), CRATECRAFT_PREFERENCES=str(prefs)):
+                mismatch_520 = snapshots.write_block_notice()
+            assert mismatch_520 is not None
+            self.assertEqual(mismatch_520.code, "serato_schema_mismatch")
+            self.assertEqual(
+                mismatch_520.params,
+                {"version": "5.2.0", "build": "5.2.0.646", "expected": "203", "found": "204"},
+            )
+            _set_user_version(temp.db, 203)
+            with _env(CRATECRAFT_APP_INFO=str(info), CRATECRAFT_PREFERENCES=str(prefs)):
+                self.assertIsNone(snapshots.write_block_notice())
+            _plist(
+                info,
+                {"CFBundleShortVersionString": "5.1.0", "CFBundleVersion": "51025"},
+            )
             _plist(prefs, {"library_protect": 1})
             with _env(CRATECRAFT_APP_INFO=str(info), CRATECRAFT_PREFERENCES=str(prefs)):
                 protect = snapshots.write_block_notice()
