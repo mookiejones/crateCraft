@@ -11,11 +11,12 @@ A change Lexicon makes to the Serato files outside that folder is an outside
 change: the snapshot is taken after the write, the log names Lexicon when
 that can be inferred, and undo restores the previous snapshot.
 
-Probed Serato 5.0.0 and 5.1.0 writes and restores run when Protect Library
-is off. Protect Library is the plist key ``library_protect`` (1 on, 0 off).
-A missing or unreadable value is unknown and blocks. 5.1.0 also stays
-read-only when ``master.sqlite`` ``user_version`` is not 203, the value
-recorded from a copied 5.1.0 library. An unlisted dotted version is unknown
+Probed Serato 5.0.0, 5.1.0, and 5.2.0 writes and restores run when Protect
+Library is off. Protect Library is the plist key ``library_protect`` (1 on,
+0 off). A missing or unreadable value is unknown and blocks. 5.1.0 and 5.2.0
+also stay read-only when ``master.sqlite`` ``user_version`` is not 203, the
+value recorded from copied 5.1.0 and 5.2.0 libraries. An unlisted dotted
+version is unknown
 and blocks. A listed version with no recorded probe stays read-only. Lucid and Flexible beatgrid storage has no confirmed
 layout, so it is not parsed or written. Pioneer ``export.pdb`` is not a
 Serato file and is not parsed. Crate and database writes do not
@@ -366,20 +367,21 @@ def write_block_notice(install: SeratoInstall | None = None) -> CodedNotice | No
     and the build, so the page can translate it. A session log that does not
     name a dotted version uses that same notice. A listed version whose
     schema has not been probed blocks with ``serato_version_unprobed``.
-    Probed Serato 5.0.0 and 5.1.0 block when Protect Library is on or
-    unknown. 5.1.0 also blocks when the library header ``user_version`` is
-    not 203. Protect Library off allows crate and database writes through
-    the same verify-and-rollback path as Serato 4. Those sentences stay
-    English. An explicit ``install`` is judged on its own. It does not read
-    the session logs or the library header.
+    Probed Serato 5.0.0, 5.1.0, and 5.2.0 block when Protect Library is on or
+    unknown. 5.1.0 and 5.2.0 also block when the library header
+    ``user_version`` is not 203. Protect Library off allows crate and
+    database writes through the same verify-and-rollback path as Serato 4.
+    Those sentences stay English. An explicit ``install`` is judged on its
+    own. It does not read the session logs or the library header.
 
     Args:
         install: Version to judge. None reads the install and the session logs.
 
     Returns:
-        The refusal, or None when a probed Serato 4, or probed 5.0.0 or
-        5.1.0 with Protect Library off and a matching ``user_version``, may
-        be written. An explicit install does not read ``user_version``.
+        The refusal, or None when a probed Serato 4, or probed 5.0.0,
+        5.1.0, or 5.2.0 with Protect Library off and a matching
+        ``user_version``, may be written. An explicit install does not read
+        ``user_version``.
     """
     notice, _generation = library_gate(install)
     return notice
@@ -396,10 +398,10 @@ def library_gate(
     log folder leaves the installed version in place. The log can only make
     the gate stricter. An installed version that is not a dotted number stays
     ``serato_version_unknown`` no matter what the log says. Probed Serato
-    5.0.0 and 5.1.0, from the log or from the installed app, write when
-    Protect Library is off. 5.1.0 also needs ``user_version`` 203 when this
-    call reads the library. A log that names a database other than this
-    ``master.sqlite`` refuses a write.
+    5.0.0, 5.1.0, and 5.2.0, from the log or from the installed app, write
+    when Protect Library is off. 5.1.0 and 5.2.0 also need ``user_version``
+    203 when this call reads the library. A log that names a database other
+    than this ``master.sqlite`` refuses a write.
 
     Args:
         install: Version to judge. None reads the install and the logs.
@@ -597,9 +599,9 @@ def _notice_for(
 
     Returns:
         The refusal, or None when a probed Serato may be written and the log
-        names this library file. Probed Serato 5.0.0 and 5.1.0 also need
-        Protect Library off. 5.1.0 needs ``user_version`` 203 when
-        ``check_schema`` is True.
+        names this library file. Probed Serato 5.0.0, 5.1.0, and 5.2.0 also
+        need Protect Library off. 5.1.0 and 5.2.0 need ``user_version`` 203
+        when ``check_schema`` is True.
     """
     version = str(generation.get("version") or "unknown")
     build = str(generation.get("build") or "unknown")
@@ -7744,7 +7746,10 @@ def _load_plist(path: Path) -> object | None:
 
 # 4.x is probed as a family. 5.0.0 was probed on a live install (issue #40).
 # 5.1.0 was probed from a copied master.sqlite, user_version 203 (issue #471).
-PROBED_SERATO_5_VERSIONS: frozenset[str] = frozenset({"5.0.0", "5.1.0"})
+# 5.2.0 was probed from a copied master.sqlite on 2026-12-13, user_version
+# 203 (issue #548). Touched columns match the 5.1.0 dump. database V2 and
+# crate chunks round-trip. schema_version is a session cookie and is not gated.
+PROBED_SERATO_5_VERSIONS: frozenset[str] = frozenset({"5.0.0", "5.1.0", "5.2.0"})
 # A dotted version listed here is known and stays read-only until its schema
 # probe is recorded. Empty until the next Serato release.
 KNOWN_UNPROBED_VERSIONS: frozenset[str] = frozenset()
@@ -7757,8 +7762,8 @@ def _write_gate_kind(version: str) -> str:
         version: CFBundleShortVersionString, or ``unknown``.
 
     Returns:
-        ``probed`` when writes may proceed (Serato 4, or 5.0.0 or 5.1.0
-        with Protect Library and ``user_version`` checked later),
+        ``probed`` when writes may proceed (Serato 4, or 5.0.0, 5.1.0, or
+        5.2.0 with Protect Library and ``user_version`` checked later),
         ``unprobed`` when the version is listed but its schema has not been
         probed, or ``unknown``.
     """

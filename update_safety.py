@@ -16,10 +16,11 @@ Facts were read on 2026-11-26 from Serato's own pages, not from Lexicon:
 * https://serato.com/dj/pro/downloads/archive (Serato DJ Pro 5.1.0, 2026-11-10)
 * https://serato.com/dj/pro/downloads (Serato DJ Pro 5.2.0, 2026-12-02)
 
-A Serato release newer than the installed one whose library crateCraft has
-not probed is the ``serato_newer_unprobed`` reason (issue #548). After that
-update, crateCraft stays read-only until the probe is recorded, so the
-verdict is ``unknown``, never ``yes``. It is not ``not_cleared``.
+Serato 5.2.0 was probed on 2026-12-13 (``user_version`` 203, issue #548)
+and is in the default probed set. A later Serato release that is not in
+that set is the ``serato_newer_unprobed`` reason. After that update,
+crateCraft stays read-only until the probe is recorded, so the verdict is
+``unknown``, never ``yes``. It is not ``not_cleared``.
 
 Lexicon may be linked by the page. This module does not read it.
 """
@@ -44,8 +45,8 @@ FRESH_DAYS = 7
 MACOS_27_MAJOR = 27
 MIN_SERATO_MACOS_27 = "5.1.0"
 SERATO_510_PUBLISHED = date(2026, 11, 10)
-# Serato DJ Pro 5.2.0 and Serato DJ for iOS 5.2.0 (issue #548). The notes
-# name no library format change. Its library is not probed yet.
+# Serato DJ Pro 5.2.0 and Serato DJ for iOS 5.2.0 (issue #548). Probed
+# 2026-12-13: user_version 203. Columns crateCraft reads or writes match 5.1.0.
 SERATO_520 = "5.2.0"
 SERATO_520_PUBLISHED = date(2026, 12, 2)
 

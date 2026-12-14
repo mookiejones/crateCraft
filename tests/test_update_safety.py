@@ -289,8 +289,9 @@ class SeratoNewerUnprobedTests(unittest.TestCase):
             os_version="27.0",
             hardware=["Rane ONE"],
             today=date(2026, 12, 5),
+            probed=frozenset({"5.0.0", "5.1.0"}),
         )
-        self.assertNotIn("5.2.0", update_safety._probed_versions())
+        self.assertIn("5.2.0", update_safety._probed_versions())
         self.assertEqual(result.verdict, "unknown")
         self.assertEqual(_codes(result), {"serato_newer_unprobed"})
         reason = result.reasons[0]
@@ -370,17 +371,24 @@ class SeratoNewerUnprobedTests(unittest.TestCase):
         self.assertIn("serato_unknown", _codes(result))
         self.assertNotIn("serato_newer_unprobed", _codes(result))
 
-    def test_520_stays_read_only_until_probed(self) -> None:
-        """The write gate keeps 5.2.0 read-only while it is not probed (#471 rule).
+    def test_520_writes_after_its_probe(self) -> None:
+        """The write gate allows probed 5.2.0 when Protect Library is off.
+
+        A later unlisted release stays read-only.
 
         Returns:
-            None. The test fails if 5.2.0 can write before its probe.
+            None. The test fails if 5.2.0 is blocked or 5.3.0 can write.
         """
         import snapshots
 
-        self.assertNotIn("5.2.0", snapshots.PROBED_SERATO_5_VERSIONS)
+        self.assertIn("5.2.0", snapshots.PROBED_SERATO_5_VERSIONS)
+        self.assertIsNone(
+            snapshots.write_block_notice(
+                snapshots.SeratoInstall("5.2.0", "5.2.0.646", "off")
+            )
+        )
         blocked = snapshots.write_block_notice(
-            snapshots.SeratoInstall("5.2.0", "52000", "off")
+            snapshots.SeratoInstall("5.3.0", "53000", "off")
         )
         assert blocked is not None
         self.assertEqual(blocked.code, "serato_version_unknown")
