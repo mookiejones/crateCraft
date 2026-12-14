@@ -1315,8 +1315,8 @@ class SnapshotTests(unittest.TestCase):
                 conn.execute("UPDATE asset SET name = ? WHERE id = 1", ("Changed",))
             crates_done = {"value": False}
 
-            def drives(manifest: dict[str, object]) -> None:
-                SnapshotStore._apply_drives(store, manifest)
+            def drives(manifest: dict[str, object], keep: object = None) -> None:
+                SnapshotStore._apply_drives(store, manifest, keep=keep)  # type: ignore[arg-type]
                 crates_done["value"] = True
 
             def running() -> bool:
@@ -1345,7 +1345,8 @@ class SnapshotTests(unittest.TestCase):
             saved = store.take("manual", "Original database.")
             with open_database(temp.db) as conn:
                 conn.execute("UPDATE asset SET name = ? WHERE id = 1", ("Changed",))
-            def boom(manifest: dict[str, object]) -> None:
+            def boom(manifest: dict[str, object], keep: object = None) -> None:
+                del keep
                 store._apply_drives = SnapshotStore._apply_drives.__get__(store, SnapshotStore)
                 raise KeyboardInterrupt()
 

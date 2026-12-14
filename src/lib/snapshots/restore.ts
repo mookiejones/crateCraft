@@ -908,9 +908,14 @@ export async function purgeTrash(itemId: string) {
 /**
  * Confirm the open restore after the dry run.
  *
+ * The default keeps crates and tracks added after the snapshot and omits
+ * the exact fields. Exact rewind posts those fields. Undo stays the
+ * existing exact put-back and does not send a restore mode.
+ *
+ * @param exact True when the person chose exact rewind.
  * @returns {Promise<void>}
  */
-export async function confirmSnapshotRestore() {
+export async function confirmSnapshotRestore(exact = false) {
   confirming = true;
   planStatus = "";
   paint();
@@ -937,12 +942,17 @@ export async function confirmSnapshotRestore() {
       paint();
       return;
     }
-    const result = await startJob({
+    const body: Record<string, unknown> = {
       kind: "snapshot_restore",
       id: state.snapshotPlanId,
       confirm: true,
       parts,
-    });
+    };
+    if (exact) {
+      body.restore_mode = "exact";
+      body.exact_confirm = true;
+    }
+    const result = await startJob(body);
     if (isQueuedWrite(result)) {
       statusOverride = t("gigLock.queued");
       setNotice(t("gigLock.queued"));

@@ -144,6 +144,13 @@ APP_UPGRADE_WRITE_BLOCK = (
 SNAPSHOT_HELD = "This backup is held. Release the hold before pruning it."
 SNAPSHOT_LABEL_NEWLINE = "A backup label cannot contain a new line."
 _LABEL_LIMIT = 80
+EXACT_REWIND_CONFIRM = "Confirm exact rewind before it is saved."
+KEEP_COLLISION = "That later crate could not be kept."
+KEEP_UNREADABLE = "Later crates could not be read. Nothing was restored."
+CUE_NOT_KEPT = "Cue edits were not kept. No preimage for that edit."
+_KEEP_TABLES = ("container", "asset", "container_asset")
+_UNIX_SECONDS = 1_000_000_000
+_UNIX_MILLIS = 10_000_000_000
 
 _library_write_block: str | None = None
 _library_write_block_code: str | None = None
@@ -1554,6 +1561,7 @@ class SnapshotStore:
             SnapshotError: If the snapshot cannot be read. Nothing is written.
         """
         diff = self._diff(snapshot_id)
+        _attach_keep(diff, self._keep_report(snapshot_id, diff, strict=False))
         blocked = None
         if self.serato_running():
             blocked = SERATO_RUNNING_MESSAGE
@@ -1678,7 +1686,7 @@ class SnapshotStore:
         crate_id = int(created["id"])
         read_name, read_tracks = _read_back_crate(self.master, crate_id)
         if read_name != restore_name or read_tracks != kept:
-            self.restore(str(pre["id"]))
+            self.restore(str(pre["id"]), exact=True, exact_confirm=True)
             raise SnapshotError(CRATE_RESTORE_MISMATCH)
         return {
             "ok": True,
@@ -1943,17 +1951,30 @@ class SnapshotStore:
             os.close(fd)
         return key
 
-    def restore(self, snapshot_id: str, parts: object = None) -> dict[str, object]:
+    def restore(
+        self,
+        snapshot_id: str,
+        parts: object = None,
+        *,
+        exact: bool = False,
+        exact_confirm: bool = False,
+    ) -> dict[str, object]:
         """Restore one snapshot after saving the current library.
 
         Missing ``parts`` restores the database, crates, and cue frames.
-        A saved key is restored only when ``secrets`` is named and that
-        snapshot stored one. Secrets-only does not snapshot the library
+        The default keeps crates and tracks added after the snapshot.
+        ``exact`` removes those later rows, and only when ``exact_confirm``
+        is true. A saved key is restored only when ``secrets`` is named and
+        that snapshot stored one. Secrets-only does not snapshot the library
         and does not refuse while Serato is open.
 
         Args:
             snapshot_id: Snapshot to put back.
             parts: Names to restore. None means the library parts.
+            exact: When true, put the snapshot back without keeping later
+                crates or tracks. The default keeps them.
+            exact_confirm: Must be true when ``exact`` is true. Any other
+                value writes nothing.
 
         Returns:
             The id that was restored, the snapshot that can undo a library
@@ -1967,8 +1988,11 @@ class SnapshotStore:
                 and no snapshot is saved. A secrets-only restore does not use
                 this gate.
             SnapshotError: If a hash or a path is not valid, a part name is
-                not valid, or the snapshot directory is not complete. A
-                legacy folder is checked with ``verify_legacy_backup`` before
+                not valid, or the snapshot directory is not complete. Exact
+                rewind without ``exact_confirm`` true raises before any write,
+                including while Serato is open. An unreadable live database
+                raises before the pre-restore snapshot, so nothing is saved.
+                A legacy folder is checked with ``verify_legacy_backup`` before
                 the pre-restore snapshot. After the files are replaced, their
                 hashes are compared with the target manifest. A mismatch puts
                 the pre-restore snapshot back. The journal is removed only
@@ -1976,6 +2000,8 @@ class SnapshotStore:
                 the pre-restore snapshot tries to put that snapshot back.
         """
         selected = _parse_restore_parts(parts)
+        if exact and exact_confirm is not True:
+            raise SnapshotError(EXACT_REWIND_CONFIRM)
         library_parts = selected & _LIBRARY_PARTS
         directory = self._snapshot_dir(snapshot_id)
         # Secrets-only with no real secrets file writes nothing. A shortcut
@@ -2048,6 +2074,9 @@ class SnapshotStore:
                 receipt_id=receipt_id,
             )
         diff = self._diff(snapshot_id)
+        keep = self._keep_report(snapshot_id, diff, strict=True)
+        _attach_keep(diff, keep)
+        chosen = None if exact or not keep.active_for(library_parts) else keep
         pre = self.take("before-restore", f"Before restoring snapshot {snapshot_id}.")
         pre_dir = self._snapshot_dir(pre["id"])
         if not is_complete(pre_dir):
@@ -2057,12 +2086,12 @@ class SnapshotStore:
             raise SnapshotBlocked(SERATO_RUNNING_MESSAGE)
         self._write_restore_journal(snapshot_id, pre["id"])
         try:
-            self._apply(snapshot_id, library_parts)
+            self._apply(snapshot_id, library_parts, keep=chosen)
             fault = self.restore_fault
             if fault is not None and fault.after_apply is not None:
                 fault.after_apply()
             manifest = self._manifest(snapshot_id)
-            self._verify_applied(manifest, library_parts)
+            self._verify_applied(manifest, library_parts, keep=chosen)
             if restored_secrets is not None:
                 self._apply_restored_secrets(restored_secrets)
         except BaseException as exc:
@@ -2220,7 +2249,7 @@ class SnapshotStore:
         pending = self.pending_undo()
         if pending is None:
             raise SnapshotError("There is no outside change to undo.")
-        result = self.restore(str(pending["restore_id"]))
+        result = self.restore(str(pending["restore_id"]), exact=True, exact_confirm=True)
         state = self._load_state()
         state["pending_undo"] = None
         state["fingerprint"] = self.fingerprint()
@@ -2690,16 +2719,26 @@ class SnapshotStore:
         diff["registration_warning_code"] = None if notice is None else notice.code
         return diff
 
-    def _apply(self, snapshot_id: str, parts: frozenset[str] | None = None) -> None:
+    def _apply(
+        self,
+        snapshot_id: str,
+        parts: frozenset[str] | None = None,
+        *,
+        keep: _KeepPlan | None = None,
+    ) -> None:
         """Put one snapshot's files back.
 
         Args:
             snapshot_id: Snapshot whose hashes have been accepted.
             parts: Library parts to write. None writes the database, crates,
                 and cue frames. A saved key is not written here.
+            keep: Later crates and tracks to put back after the database
+                replace. None is a full replace. Ignored for parts the plan
+                does not cover.
 
         Raises:
-            SnapshotError: If a path is not safe or a hash does not match.
+            SnapshotError: If a path is not safe, a hash does not match, or
+                a later row cannot be kept.
             FrameRewriteError: If an audio file cannot be restored.
             OSError: If a file cannot be replaced.
         """
@@ -2713,9 +2752,11 @@ class SnapshotStore:
         self._refuse_if_running()
         if "database" in selected:
             self._apply_database(manifest)
+            if keep is not None and keep.keeps_database():
+                self._reinsert_kept(keep)
             self._refuse_if_running()
         if "drives" in selected:
-            self._apply_drives(manifest)
+            self._apply_drives(manifest, keep=keep)
             self._refuse_if_running()
         if "database" in selected and "drives" in selected:
             self._registered_crates = self._register_restored_crates(manifest)
@@ -2740,11 +2781,241 @@ class SnapshotStore:
         if isinstance(root, dict) and isinstance(root.get("sha256"), str):
             _replace_database(library_dir / "root.sqlite", self._read_blob(root["sha256"]), library_dir)
 
-    def _apply_drives(self, manifest: Mapping[str, object]) -> None:
+    def _reinsert_kept(self, keep: _KeepPlan) -> None:
+        """Put later rows back into the database this restore just wrote.
+
+        Args:
+            keep: Rows read from the library before the snapshot replaced it.
+
+        Raises:
+            SnapshotError: If the database is not the library file, or a
+                later row collides with a row the snapshot already has.
+        """
+        if self.master.is_symlink():
+            raise SnapshotError("Refusing to restore a database outside the library folder.")
+        resolved = self.master.resolve()
+        if not resolved.is_file() or resolved.is_symlink():
+            raise SnapshotError("Refusing to restore a database outside the library folder.")
+        library_dir = self.master.parent
+        master = resolved.parent / "master.sqlite"
+        if not _contained(master, library_dir):
+            raise SnapshotError("Refusing to restore a database outside the library folder.")
+        conn = sqlite3.connect(master)
+        try:
+            try:
+                for table in _KEEP_TABLES:
+                    rows = keep.rows.get(table) or []
+                    if not rows:
+                        continue
+                    snap_cols = keep.snap_columns.get(table) or []
+                    live_cols = keep.live_columns.get(table) or []
+                    shared = [column for column in snap_cols if column in live_cols]
+                    if "id" not in shared:
+                        raise SnapshotError(KEEP_COLLISION)
+                    live_index = {name: index for index, name in enumerate(live_cols)}
+                    quoted = ", ".join(_ident(column) for column in shared)
+                    placeholders = ", ".join("?" for _column in shared)
+                    statement = (
+                        f"INSERT OR ABORT INTO {_ident(table)} ({quoted}) VALUES ({placeholders})"
+                    )
+                    for row in rows:
+                        conn.execute(statement, tuple(row[live_index[column]] for column in shared))
+                conn.commit()
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            except sqlite3.IntegrityError:
+                conn.rollback()
+                raise SnapshotError(KEEP_COLLISION) from None
+            except BaseException:
+                conn.rollback()
+                raise
+        finally:
+            conn.close()
+            _clear_sqlite_sidecars(master, library_dir)
+
+    def _manifest_if_complete(self, snapshot_id: str) -> dict[str, object] | None:
+        """Load one manifest, or None when that folder is not a complete snapshot.
+
+        A legacy folder has no manifest. That is not a bad live database.
+        A manifest that exists and cannot be read still raises.
+
+        Args:
+            snapshot_id: Snapshot id.
+
+        Returns:
+            The manifest, or None when the snapshot is incomplete.
+
+        Raises:
+            SnapshotError: If the manifest exists and cannot be read.
+        """
+        try:
+            return self._manifest(snapshot_id)
+        except SnapshotError as exc:
+            if exc.message == "That snapshot is incomplete.":
+                return None
+            raise
+
+    def _keep_report(self, snapshot_id: str, diff: Mapping[str, object], *, strict: bool) -> _KeepPlan:
+        """Find crates and tracks added after one snapshot.
+
+        The live database is copied and read. Nothing is written. A missing
+        master file is an empty keep. A file that cannot be read is
+        unreadable. A legacy folder has no manifest, so there is nothing to
+        compare and the keep stays empty. ``strict`` raises before any drive
+        is scanned.
+
+        Args:
+            snapshot_id: Snapshot to compare.
+            diff: Diff whose ``cues`` list may name cue edits.
+            strict: When true, an unreadable live database raises.
+
+        Returns:
+            The keep plan. Counts include a file-only later crate.
+
+        Raises:
+            SnapshotError: If ``strict`` is true and later crates cannot be read.
+        """
+        plan = _KeepPlan()
+        cues = diff.get("cues")
+        if isinstance(cues, list) and cues:
+            plan.cues = CUE_NOT_KEPT
+        manifest = self._manifest_if_complete(snapshot_id)
+        created = None if manifest is None else _created_seconds(manifest.get("created"))
+        self._fill_database_keep(plan, snapshot_id, created)
+        if plan.unreadable and strict:
+            raise SnapshotError(KEEP_UNREADABLE)
+        if plan.unreadable:
+            plan.undatable = True
+        self._fill_drive_keep(plan, snapshot_id, created)
+        return plan
+
+    def _fill_database_keep(self, plan: _KeepPlan, snapshot_id: str, created: float | None) -> None:
+        """Fill ``plan`` with later database rows.
+
+        Args:
+            plan: Plan to fill. An unreadable database sets ``unreadable``
+                and does not copy rows.
+            snapshot_id: Snapshot whose master bytes are the old rows.
+            created: Snapshot time in seconds, or None when it cannot be read.
+        """
+        try:
+            data = self.database_bytes(snapshot_id)
+        except SnapshotError as exc:
+            # A legacy folder has no manifest. That is not a bad live database.
+            if exc.message == "That snapshot is incomplete.":
+                return
+            plan.unreadable = True
+            return
+        if data is None:
+            return
+        snap_tables = _read_keep_bytes(data)
+        if snap_tables is None:
+            plan.unreadable = True
+            return
+        names = _snap_container_names(snap_tables)
+        master = self.master
+        if master.is_symlink() or (master.exists() and not master.is_file()):
+            plan.snap_names = names
+            plan.unreadable = True
+            return
+        if not master.exists():
+            plan.snap_names = names
+            return
+        live_tables = _read_keep_tables(master)
+        if live_tables is None:
+            plan.snap_names = names
+            plan.unreadable = True
+            return
+        unreadable, snap_names, payload = _select_kept_rows(snap_tables, live_tables, created)
+        plan.snap_names = snap_names
+        if unreadable or payload is None:
+            plan.unreadable = True
+            return
+        plan.crates += payload.crates
+        plan.tracks += payload.tracks
+        plan.undatable = plan.undatable or payload.undatable
+        plan.container_ids = set(payload.container_ids)
+        plan.asset_ids = set(payload.asset_ids)
+        plan.membership_ids = set(payload.membership_ids)
+        plan.rows = {table: list(rows) for table, rows in payload.rows.items()}
+        plan.live_columns = dict(payload.live_columns)
+        plan.snap_columns = dict(payload.snap_columns)
+        plan.kept_names = set(payload.kept_names)
+
+    def _fill_drive_keep(self, plan: _KeepPlan, snapshot_id: str, created: float | None) -> None:
+        """Count later crate files on drives this restore would write.
+
+        A file whose name is a snapshot crate is left for the replace to
+        remove. A file whose name is a crate already counted from the
+        database is kept and is not counted again.
+
+        Args:
+            plan: Plan to fill.
+            snapshot_id: Snapshot whose crate list is the wanted set.
+            created: Snapshot time in seconds, or None when it cannot be read.
+        """
+        manifest = self._manifest_if_complete(snapshot_id)
+        if manifest is None:
+            return
+        for record in _drive_records(manifest):
+            if not record.get("present"):
+                continue
+            root = _present_root(record, self._drive_specs())
+            if root is None:
+                continue
+            wanted: set[str] = set()
+            for item in record.get("files") or []:
+                if not isinstance(item, dict):
+                    continue
+                raw = item.get("path")
+                if not isinstance(raw, str):
+                    continue
+                try:
+                    wanted.add(_safe_relative(raw))
+                except SnapshotError:
+                    continue
+            kept: set[str] = set()
+            for rel, path in _iter_serato_files(root):
+                if rel in wanted:
+                    continue
+                name = Path(rel).name
+                if not _is_crate_filename(name):
+                    continue
+                if _file_name_known(name, plan.snap_names):
+                    continue
+                if _file_name_known(name, plan.kept_names):
+                    kept.add(rel)
+                    continue
+                try:
+                    modified = path.stat().st_mtime
+                except OSError:
+                    kept.add(rel)
+                    plan.crates += 1
+                    plan.undatable = True
+                    continue
+                keep_file, undatable = _later_than(modified, created)
+                if not keep_file:
+                    continue
+                kept.add(rel)
+                plan.crates += 1
+                if undatable:
+                    plan.undatable = True
+            if kept:
+                drive_id = record.get("drive_id")
+                key = "" if drive_id is None else str(drive_id)
+                plan.drive_rels[key] = kept
+
+    def _apply_drives(
+        self,
+        manifest: Mapping[str, object],
+        *,
+        keep: _KeepPlan | None = None,
+    ) -> None:
         """Replace crate files on drives that are present.
 
         Args:
             manifest: Verified snapshot.
+            keep: Later crate files to leave in place. None removes every
+                file the snapshot does not list.
 
         Raises:
             SnapshotError: If a relative path is excluded or escapes the drive.
@@ -2779,11 +3050,13 @@ class SnapshotStore:
                 target = _join(root, rel)
                 _atomic_write(target, data)
                 wanted.add(rel)
+            kept_rels = keep.rels_for(record.get("drive_id")) if keep is not None else set()
             for rel, path in _iter_serato_files(root):
-                if rel not in wanted:
-                    if path.is_symlink():
-                        raise SnapshotError("Refusing to remove a shortcut in the Serato folder.")
-                    path.unlink()
+                if rel in wanted or rel in kept_rels:
+                    continue
+                if path.is_symlink():
+                    raise SnapshotError("Refusing to remove a shortcut in the Serato folder.")
+                path.unlink()
 
     def _register_restored_crates(self, manifest: Mapping[str, object]) -> list[dict[str, object]]:
         """Write restored crate files into the database so Serato keeps them.
@@ -2968,6 +3241,8 @@ class SnapshotStore:
         self,
         manifest: Mapping[str, object],
         parts: frozenset[str] | None = None,
+        *,
+        keep: _KeepPlan | None = None,
     ) -> None:
         """Re-hash the files this restore wrote and compare them with the manifest.
 
@@ -2979,6 +3254,7 @@ class SnapshotStore:
             manifest: Manifest whose hashes were accepted before the write.
             parts: Library parts to check. None checks the database, crates,
                 and cue frames.
+            keep: Later rows and crate files that may differ from the snapshot.
 
         Raises:
             SnapshotError: If a restored database, crate file, or Serato
@@ -2986,13 +3262,18 @@ class SnapshotStore:
         """
         selected = _LIBRARY_PARTS if parts is None else parts
         if "database" in selected:
-            self._verify_applied_database(manifest)
+            self._verify_applied_database(manifest, keep=keep)
         if "drives" in selected:
-            self._verify_applied_drives(manifest)
+            self._verify_applied_drives(manifest, keep=keep)
         if "frames" in selected:
             self._verify_applied_tracks(manifest)
 
-    def _verify_applied_database(self, manifest: Mapping[str, object]) -> None:
+    def _verify_applied_database(
+        self,
+        manifest: Mapping[str, object],
+        *,
+        keep: _KeepPlan | None = None,
+    ) -> None:
         """Compare restored database rows with the snapshot plus registered crates.
 
         When no crate was registered, the file bytes must match the snapshot.
@@ -3001,11 +3282,13 @@ class SnapshotStore:
 
         Args:
             manifest: Verified snapshot.
+            keep: Later database rows that may remain. None expects the
+                snapshot bytes unless crates were registered.
 
         Raises:
             SnapshotError: If a database file is missing, its bytes differ
                 when nothing was registered, or its rows are not the snapshot
-                plus the registered crates.
+                plus the registered crates and the kept rows.
         """
         database = manifest.get("database")
         if not isinstance(database, dict):
@@ -3015,6 +3298,7 @@ class SnapshotStore:
         for item in getattr(self, "_registered_crates", []) or []:
             if isinstance(item, dict) and isinstance(item.get("filename"), str):
                 family |= _crate_family(item["filename"])
+        keep_db = keep is not None and keep.keeps_database()
         names = {"master": "master.sqlite", "root": "root.sqlite"}
         for key, filename in names.items():
             record = database.get(key)
@@ -3026,14 +3310,30 @@ class SnapshotStore:
             path = library_dir / filename
             if path.is_symlink() or not path.is_file():
                 raise SnapshotError("The restored database does not match the snapshot.")
-            if not family:
+            use_rows = bool(family) or (key == "master" and keep_db)
+            if not use_rows:
                 if _sha256_file(path) != digest:
                     raise SnapshotError("The restored database does not match the snapshot.")
                 continue
-            if not _database_rows_match(self._read_blob(digest), path, family):
+            kept_containers = keep.container_ids if keep_db and key == "master" and keep is not None else set()
+            kept_assets = keep.asset_ids if keep_db and key == "master" and keep is not None else set()
+            kept_memberships = keep.membership_ids if keep_db and key == "master" and keep is not None else set()
+            if not _database_rows_match(
+                self._read_blob(digest),
+                path,
+                family,
+                kept_containers=kept_containers,
+                kept_assets=kept_assets,
+                kept_memberships=kept_memberships,
+            ):
                 raise SnapshotError("The restored database does not match the snapshot.")
 
-    def _verify_applied_drives(self, manifest: Mapping[str, object]) -> None:
+    def _verify_applied_drives(
+        self,
+        manifest: Mapping[str, object],
+        *,
+        keep: _KeepPlan | None = None,
+    ) -> None:
         """Compare restored crate files with the manifest hashes.
 
         A crate whose snapshot copy has no hash or cannot be read is left
@@ -3041,6 +3341,7 @@ class SnapshotStore:
 
         Args:
             manifest: Verified snapshot.
+            keep: Later crate files that may remain beside the snapshot files.
 
         Raises:
             SnapshotError: If a crate file is missing, extra, or different.
@@ -3069,8 +3370,9 @@ class SnapshotStore:
                 path = _join(root, rel)
                 if path.is_symlink() or not path.is_file() or _sha256_file(path) != digest:
                     raise SnapshotError("A restored crate file does not match the snapshot.")
+            kept_rels = keep.rels_for(record.get("drive_id")) if keep is not None else set()
             for rel, _path in _iter_serato_files(root):
-                if rel not in wanted and rel not in skipped:
+                if rel not in wanted and rel not in skipped and rel not in kept_rels:
                     raise SnapshotError("A restored crate file does not match the snapshot.")
 
     def _blob_readable(self, digest: str) -> bool:
@@ -3382,14 +3684,17 @@ class SnapshotStore:
             if snap_db is None:
                 diff.update(empty)
                 return
-            spotify_outside.apply_restore_filter(
-                diff,
-                self.master,
-                snap_db,
-                live_frames,
-                snap_frames,
-                include_analysis,
-            )
+            try:
+                spotify_outside.apply_restore_filter(
+                    diff,
+                    self.master,
+                    snap_db,
+                    live_frames,
+                    snap_frames,
+                    include_analysis,
+                )
+            except sqlite3.Error:
+                diff.update(empty)
 
     def _lexicon_inferred(self) -> bool:
         """Return whether the outside change looks like Lexicon.
@@ -5329,10 +5634,465 @@ def _read_database(
     return found, schema, len(checked) == 1 and checked[0][0] == "ok"
 
 
+class _KeepPlan:
+    """Later crates and tracks a default restore puts back.
+
+    Counts are the sentence the plan shows before the write. Rows are the
+    database lines to insert after the snapshot file is in place. Drive
+    paths are crate files the replace must not delete.
+    """
+
+    def __init__(self) -> None:
+        """Start an empty plan."""
+        self.crates = 0
+        self.tracks = 0
+        self.undatable = False
+        self.unreadable = False
+        self.container_ids: set[int] = set()
+        self.asset_ids: set[int] = set()
+        self.membership_ids: set[int] = set()
+        self.rows: dict[str, list[tuple[object, ...]]] = {}
+        self.live_columns: dict[str, list[str]] = {}
+        self.snap_columns: dict[str, list[str]] = {}
+        self.drive_rels: dict[str, set[str]] = {}
+        self.cues: str | None = None
+        self.snap_names: set[str] = set()
+        self.kept_names: set[str] = set()
+
+    def keeps_database(self) -> bool:
+        """Return whether any later database row should be written back.
+
+        Returns:
+            True when a container, asset, or membership row was kept.
+        """
+        return any(self.rows.get(table) for table in _KEEP_TABLES)
+
+    def rels_for(self, drive_id: object) -> set[str]:
+        """Return later crate paths for one drive.
+
+        Args:
+            drive_id: Drive id from the manifest. None is the empty key.
+
+        Returns:
+            A copy of the relative paths to leave in place.
+        """
+        key = "" if drive_id is None else str(drive_id)
+        return set(self.drive_rels.get(key, ()))
+
+    def active_for(self, parts: frozenset[str]) -> bool:
+        """Return whether this plan changes one of the selected parts.
+
+        Args:
+            parts: Library parts the restore will write.
+
+        Returns:
+            True when a selected database or drive part has something to keep.
+            Cue text does not count. Frames do not count.
+        """
+        if "database" in parts and self.keeps_database():
+            return True
+        if "drives" in parts and any(self.drive_rels.values()):
+            return True
+        return False
+
+
+class _DbKeep:
+    """Later rows from one pair of databases, before they are copied onto a plan."""
+
+    def __init__(self) -> None:
+        """Start an empty database keep."""
+        self.crates = 0
+        self.tracks = 0
+        self.undatable = False
+        self.container_ids: set[int] = set()
+        self.asset_ids: set[int] = set()
+        self.membership_ids: set[int] = set()
+        self.rows: dict[str, list[tuple[object, ...]]] = {}
+        self.live_columns: dict[str, list[str]] = {}
+        self.snap_columns: dict[str, list[str]] = {}
+        self.kept_names: set[str] = set()
+
+
+def _created_seconds(value: object) -> float | None:
+    """Parse a snapshot ``created`` timestamp.
+
+    Args:
+        value: Manifest timestamp. Anything that is not text is ignored.
+
+    Returns:
+        Seconds since the Unix epoch, or None when the text cannot be parsed.
+    """
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.timestamp()
+
+
+def _epoch_seconds(value: object) -> float | None:
+    """Read a Serato ``time_added`` value as Unix seconds.
+
+    Args:
+        value: Stored time. Booleans are rejected. A value above
+            ``_UNIX_MILLIS`` is treated as milliseconds.
+
+    Returns:
+        Seconds, or None when the value is too small to be a real time.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    if number > _UNIX_MILLIS:
+        number = number / 1000.0
+    if number < _UNIX_SECONDS:
+        return None
+    return number
+
+
+def _later_than(epoch: float | None, created: float | None) -> tuple[bool, bool]:
+    """Decide whether one time is after the snapshot.
+
+    Args:
+        epoch: Item time in seconds, or None when it cannot be read.
+        created: Snapshot time in seconds, or None when it cannot be read.
+
+    Returns:
+        ``(keep, undatable)``. A missing time is kept because the age
+        cannot be told. An equal time is not after the snapshot.
+    """
+    if epoch is None or created is None:
+        return True, True
+    if epoch > created:
+        return True, False
+    return False, False
+
+
+def _as_id(value: object) -> int | None:
+    """Return an integer id, rejecting booleans.
+
+    Args:
+        value: Column value.
+
+    Returns:
+        The int, or None when the value is not an int.
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+def _remember_name(names: set[str], value: object) -> None:
+    """Store one crate name in both slash and ``%%`` spellings.
+
+    Args:
+        names: Casefolded names already seen.
+        value: Container name. Non-text is ignored.
+    """
+    if not isinstance(value, str) or not value:
+        return
+    folded = value.casefold()
+    names.add(folded)
+    names.add(folded.replace(" / ", "%%"))
+
+
+def _file_name_known(filename: str, names: set[str]) -> bool:
+    """Return whether a crate file name matches a stored container name.
+
+    Args:
+        filename: File name, not a directory.
+        names: Casefolded container names, including the ``%%`` spelling.
+
+    Returns:
+        True when the stem matches either spelling.
+    """
+    stem = Path(filename).stem.casefold()
+    if stem in names:
+        return True
+    return stem.replace("%%", " / ") in names
+
+
+def _count_phrase(count: int, one: str, many: str) -> str:
+    """Return ``1 crate`` or ``0 crates``.
+
+    Args:
+        count: How many.
+        one: Singular noun.
+        many: Plural noun.
+
+    Returns:
+        The count and the matching noun.
+    """
+    if count == 1:
+        return f"1 {one}"
+    return f"{count} {many}"
+
+
+def _kept_sentence(crates: int, tracks: int) -> str:
+    """Return the default-restore sentence.
+
+    Args:
+        crates: Later crates.
+        tracks: Later tracks.
+
+    Returns:
+        The sentence, including zero.
+    """
+    return (
+        f"Kept {_count_phrase(crates, 'crate', 'crates')} and "
+        f"{_count_phrase(tracks, 'track', 'tracks')} you added after this backup"
+    )
+
+
+def _exact_sentence(crates: int, tracks: int) -> str:
+    """Return the exact-rewind sentence.
+
+    Args:
+        crates: Crates the rewind removes.
+        tracks: Tracks the rewind removes.
+
+    Returns:
+        The sentence, including zero. The counts match ``_kept_sentence``.
+    """
+    return (
+        f"Exact rewind removes {_count_phrase(crates, 'crate', 'crates')} and "
+        f"{_count_phrase(tracks, 'track', 'tracks')} added after this backup"
+    )
+
+
+def _attach_keep(diff: dict[str, object], plan: _KeepPlan) -> None:
+    """Copy keep counts onto a diff.
+
+    The page builds its own sentence from the counts. The English sentences
+    stay on the diff for the API.
+
+    Args:
+        diff: Diff to update.
+        plan: Keep plan for this snapshot.
+    """
+    diff["kept_crates"] = plan.crates
+    diff["kept_tracks"] = plan.tracks
+    diff["kept_note"] = _kept_sentence(plan.crates, plan.tracks)
+    diff["exact_note"] = _exact_sentence(plan.crates, plan.tracks)
+    diff["kept_undatable"] = plan.undatable
+    diff["kept_cues"] = plan.cues
+
+
+def _snap_container_names(
+    tables: Mapping[str, tuple[list[str], list[tuple[object, ...]]]],
+) -> set[str]:
+    """Return casefolded container names from a snapshot database.
+
+    Args:
+        tables: Keep tables read from the snapshot.
+
+    Returns:
+        Names in both slash and ``%%`` spellings. A missing table is empty.
+    """
+    names: set[str] = set()
+    table = tables.get("container")
+    if table is None or "name" not in table[0]:
+        return names
+    name_at = table[0].index("name")
+    for row in table[1]:
+        _remember_name(names, row[name_at])
+    return names
+
+
+def _read_keep_tables(
+    path: Path,
+) -> dict[str, tuple[list[str], list[tuple[object, ...]]]] | None:
+    """Read the keep tables from a copy of one database.
+
+    Args:
+        path: Database file. A shortcut is not opened.
+
+    Returns:
+        Table name to ``(columns, rows)``, or None when the file cannot be
+        read as SQLite. A database with none of the keep tables is an empty
+        dict, not None. A bad identifier is not swallowed.
+
+    Raises:
+        SnapshotError: If a table or column name is not a plain identifier.
+    """
+    import library
+
+    try:
+        with library.copied_read_conn(path) as conn:
+            try:
+                conn.execute("SELECT name FROM sqlite_master LIMIT 1").fetchone()
+            except sqlite3.Error:
+                return None
+            found: dict[str, tuple[list[str], list[tuple[object, ...]]]] = {}
+            for table in _KEEP_TABLES:
+                info = list(conn.execute(f"PRAGMA table_info({_ident(table)})"))
+                if not info:
+                    continue
+                cols = [str(row[1]) for row in info]
+                quoted = ", ".join(_ident(column) for column in cols)
+                rows = conn.execute(f"SELECT {quoted} FROM {_ident(table)}").fetchall()
+                found[table] = (cols, [tuple(row) for row in rows])
+            return found
+    except SnapshotError:
+        raise
+    except (library.LibraryError, OSError, sqlite3.Error):
+        return None
+
+
+def _read_keep_bytes(
+    data: bytes,
+) -> dict[str, tuple[list[str], list[tuple[object, ...]]]] | None:
+    """Read keep tables from database bytes.
+
+    Args:
+        data: Snapshot ``master.sqlite`` bytes.
+
+    Returns:
+        The same mapping as ``_read_keep_tables``, or None when the bytes
+        are not a readable database. The temporary file is removed.
+    """
+    fd, name = tempfile.mkstemp(prefix="serato-keep-", suffix=".sqlite")
+    os.close(fd)
+    path = Path(name)
+    try:
+        path.write_bytes(data)
+        return _read_keep_tables(path)
+    finally:
+        path.unlink(missing_ok=True)
+        for suffix in ("-wal", "-shm", "-journal"):
+            Path(str(path) + suffix).unlink(missing_ok=True)
+
+
+def _select_kept_rows(
+    snap: Mapping[str, tuple[list[str], list[tuple[object, ...]]]],
+    live: Mapping[str, tuple[list[str], list[tuple[object, ...]]]],
+    created: float | None,
+) -> tuple[bool, set[str], _DbKeep | None]:
+    """Choose later rows from the live database.
+
+    A table missing on either side is skipped. A non-integer id marks the
+    whole database unreadable before any row is kept. Membership is kept
+    only when its crate or its track is a later row.
+
+    Args:
+        snap: Keep tables from the snapshot.
+        live: Keep tables from the library now.
+        created: Snapshot time in seconds, or None.
+
+    Returns:
+        ``(unreadable, snapshot crate names, rows)``. ``rows`` is None when
+        the database cannot be compared.
+    """
+    snap_names = _snap_container_names(snap)
+    chosen: dict[str, list[tuple[object, ...]]] = {}
+    columns: dict[str, tuple[list[str], list[str]]] = {}
+    for table in _KEEP_TABLES:
+        snap_table = snap.get(table)
+        live_table = live.get(table)
+        if snap_table is None or live_table is None:
+            continue
+        snap_cols, snap_rows = snap_table
+        live_cols, live_rows = live_table
+        if "id" not in snap_cols or "id" not in live_cols:
+            return True, snap_names, None
+        snap_at = snap_cols.index("id")
+        live_at = live_cols.index("id")
+        snap_ids: set[int] = set()
+        for row in snap_rows:
+            ident = _as_id(row[snap_at])
+            if ident is None:
+                return True, snap_names, None
+            snap_ids.add(ident)
+        later: list[tuple[object, ...]] = []
+        for row in live_rows:
+            ident = _as_id(row[live_at])
+            if ident is None:
+                return True, snap_names, None
+            if ident not in snap_ids:
+                later.append(row)
+        chosen[table] = later
+        columns[table] = (list(snap_cols), list(live_cols))
+    payload = _DbKeep()
+    if "container" in columns:
+        snap_cols, live_cols = columns["container"]
+        payload.snap_columns["container"] = snap_cols
+        payload.live_columns["container"] = live_cols
+        id_at = live_cols.index("id")
+        time_at = live_cols.index("time_added") if "time_added" in live_cols else None
+        name_at = live_cols.index("name") if "name" in live_cols else None
+        for row in chosen["container"]:
+            ident = _as_id(row[id_at])
+            if ident is None:
+                return True, snap_names, None
+            epoch = _epoch_seconds(row[time_at]) if time_at is not None else None
+            keep, undatable = _later_than(epoch, created)
+            if not keep:
+                continue
+            payload.container_ids.add(ident)
+            payload.rows.setdefault("container", []).append(row)
+            payload.crates += 1
+            if undatable:
+                payload.undatable = True
+            if name_at is not None:
+                _remember_name(payload.kept_names, row[name_at])
+    if "asset" in columns:
+        snap_cols, live_cols = columns["asset"]
+        payload.snap_columns["asset"] = snap_cols
+        payload.live_columns["asset"] = live_cols
+        id_at = live_cols.index("id")
+        time_at = live_cols.index("time_added") if "time_added" in live_cols else None
+        for row in chosen["asset"]:
+            ident = _as_id(row[id_at])
+            if ident is None:
+                return True, snap_names, None
+            epoch = _epoch_seconds(row[time_at]) if time_at is not None else None
+            keep, undatable = _later_than(epoch, created)
+            if not keep:
+                continue
+            payload.asset_ids.add(ident)
+            payload.rows.setdefault("asset", []).append(row)
+            payload.tracks += 1
+            if undatable:
+                payload.undatable = True
+    if "container_asset" in columns:
+        snap_cols, live_cols = columns["container_asset"]
+        payload.snap_columns["container_asset"] = snap_cols
+        payload.live_columns["container_asset"] = live_cols
+        id_at = live_cols.index("id")
+        container_at = live_cols.index("container_id") if "container_id" in live_cols else None
+        asset_at = live_cols.index("asset_id") if "asset_id" in live_cols else None
+        for row in chosen["container_asset"]:
+            ident = _as_id(row[id_at])
+            if ident is None:
+                return True, snap_names, None
+            linked = False
+            if container_at is not None:
+                crate_id = _as_id(row[container_at])
+                if crate_id is not None and crate_id in payload.container_ids:
+                    linked = True
+            if asset_at is not None:
+                asset_id = _as_id(row[asset_at])
+                if asset_id is not None and asset_id in payload.asset_ids:
+                    linked = True
+            if not linked:
+                continue
+            payload.membership_ids.add(ident)
+            payload.rows.setdefault("container_asset", []).append(row)
+    return False, snap_names, payload
+
+
 def _allowed_container_ids(
     snap: dict[str, tuple[list[str], Counter[tuple[object, ...]]]],
     live: dict[str, tuple[list[str], Counter[tuple[object, ...]]]],
     family: set[str],
+    *,
+    kept_containers: set[int] | None = None,
 ) -> set[int] | None:
     """Return container ids the registered crates may add or change.
 
@@ -5341,11 +6101,16 @@ def _allowed_container_ids(
         live: Rows from the restored database.
         family: Casefolded crate file names that registration may write,
             including parent crates.
+        kept_containers: Container ids added after the snapshot. They are
+            allowed when this function reaches the new-id check. None is
+            an empty set. A missing metadata table still returns the same
+            value it did when nothing was kept.
 
     Returns:
         Those ids, or None when a new container is not one of those crates.
         An empty family allows no new containers.
     """
+    kept = set(kept_containers or ())
     meta = live.get("dj_container_metadata")
     containers = live.get("container")
     if meta is None or containers is None:
@@ -5355,7 +6120,7 @@ def _allowed_container_ids(
         return set() if not family else None
     id_at = cols.index("container_id")
     name_at = cols.index("filename")
-    allowed: set[int] = set()
+    allowed: set[int] = set(kept)
     for row in rows:
         filename = row[name_at]
         if isinstance(filename, str) and filename.casefold() in family:
@@ -5371,7 +6136,17 @@ def _allowed_container_ids(
     return allowed
 
 
-def _row_belongs(table: str, cols: list[str], row: tuple[object, ...], allowed: set[int], locations: set[int]) -> bool:
+def _row_belongs(
+    table: str,
+    cols: list[str],
+    row: tuple[object, ...],
+    allowed: set[int],
+    locations: set[int],
+    *,
+    kept_containers: set[int] | None = None,
+    kept_assets: set[int] | None = None,
+    kept_memberships: set[int] | None = None,
+) -> bool:
     """Return whether one changed row belongs to a registered crate.
 
     Args:
@@ -5380,12 +6155,28 @@ def _row_belongs(table: str, cols: list[str], row: tuple[object, ...], allowed: 
         row: One row.
         allowed: Container ids registration may change.
         locations: ``location_container`` ids for those containers.
+        kept_containers: Container ids added after the snapshot.
+        kept_assets: Asset ids added after the snapshot.
+        kept_memberships: Membership ids added after the snapshot.
 
     Returns:
-        True when the row is one of those crates or their membership.
-        A ``serato`` row is not covered here. Only its revision may differ,
-        and that comparison is done by the caller.
+        True when the row is one of those crates or their membership, or
+        a later row this restore kept. A ``serato`` row is not covered
+        here. Only its revision may differ, and that comparison is done
+        by the caller.
     """
+    containers = set(kept_containers or ())
+    assets = set(kept_assets or ())
+    memberships = set(kept_memberships or ())
+    if "id" in cols:
+        ident = _as_id(row[cols.index("id")])
+        if ident is not None:
+            if table == "container" and ident in containers:
+                return True
+            if table == "asset" and ident in assets:
+                return True
+            if table == "container_asset" and ident in memberships:
+                return True
     if table == "container" and "id" in cols:
         return int(row[cols.index("id")]) in allowed
     if "container_id" in cols and row[cols.index("container_id")] is not None:
@@ -5395,21 +6186,33 @@ def _row_belongs(table: str, cols: list[str], row: tuple[object, ...], allowed: 
     return False
 
 
-def _database_rows_match(snapshot: bytes, live: Path, family: set[str]) -> bool:
+def _database_rows_match(
+    snapshot: bytes,
+    live: Path,
+    family: set[str],
+    *,
+    kept_containers: set[int] | None = None,
+    kept_assets: set[int] | None = None,
+    kept_memberships: set[int] | None = None,
+) -> bool:
     """Return whether the live database is the snapshot plus registered crates.
 
     Args:
         snapshot: Snapshot database bytes.
         live: Restored database, including its WAL.
         family: Casefolded crate filenames registration may have written.
+        kept_containers: Container ids added after the snapshot. None means
+            none were kept.
+        kept_assets: Asset ids added after the snapshot.
+        kept_memberships: Membership ids added after the snapshot.
 
     Returns:
         True when every snapshot row is still there, or was replaced only
-        for a registered crate, and every extra row belongs to those crates.
-        Counts must match, including a repeated row. Columns must match
-        even when a table is empty. Indexes, triggers, and views must
-        match, and ``PRAGMA integrity_check`` must be ok. In ``serato``,
-        only ``revision`` may differ.
+        for a registered crate or a kept later row, and every extra row
+        belongs to those crates. Counts must match, including a repeated
+        row. Columns must match even when a table is empty. Indexes,
+        triggers, and views must match, and ``PRAGMA integrity_check``
+        must be ok. In ``serato``, only ``revision`` may differ.
     """
     fd, name = tempfile.mkstemp(prefix="serato-rowcheck-", suffix=".sqlite")
     os.close(fd)
@@ -5424,7 +6227,7 @@ def _database_rows_match(snapshot: bytes, live: Path, family: set[str]) -> bool:
     current, live_schema, live_ok = _read_database(live)
     if not snap_ok or not live_ok or snap_schema != live_schema:
         return False
-    allowed = _allowed_container_ids(snap, current, family)
+    allowed = _allowed_container_ids(snap, current, family, kept_containers=kept_containers)
     if allowed is None:
         return False
     locations: set[int] = set()
@@ -5450,7 +6253,16 @@ def _database_rows_match(snapshot: bytes, live: Path, family: set[str]) -> bool:
                 return False
             continue
         for row in set(snap_rows) | set(live_rows):
-            if snap_rows[row] != live_rows[row] and not _row_belongs(table, snap_cols, row, allowed, locations):
+            if snap_rows[row] != live_rows[row] and not _row_belongs(
+                table,
+                snap_cols,
+                row,
+                allowed,
+                locations,
+                kept_containers=kept_containers,
+                kept_assets=kept_assets,
+                kept_memberships=kept_memberships,
+            ):
                 return False
     return True
 
@@ -6945,6 +7757,10 @@ def _library_status() -> dict[str, object]:
     try:
         return library.status()
     except library.LibraryError:
+        return {"open": False, "writable": True, "message": ""}
+    except sqlite3.DatabaseError:
+        # A file that is not a database has no lock row. The keep report
+        # names that case. Do not treat it as Serato holding the file.
         return {"open": False, "writable": True, "message": ""}
 
 
