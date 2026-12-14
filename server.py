@@ -87,6 +87,7 @@ import setup_flow
 import smart_presets
 import smart_rules
 import snapshots
+import checkpoints
 import cue_edit
 import auto_cues
 import stick_backup
@@ -4131,6 +4132,9 @@ class Handler(BaseHTTPRequestHandler):
                 str(payload.get("path") or ""),
                 confirm=payload.get("confirm") is True,
             ))
+            return
+        if action in {"checkpoint", "checkpoint-changes", "checkpoint-put"}:
+            self.send_json(checkpoints.handle_post(store, payload))
             return
         self.send_json({"error": "That action is not available."}, status=404)
 
