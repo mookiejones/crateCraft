@@ -256,6 +256,7 @@ export const tips = {
   snapshotsUndo: spec("tooltip.snapshotsUndo"),
   includeSpotifyAnalysis: spec("tooltip.includeSpotifyAnalysis"),
   includeSecrets: spec("tooltip.includeSecrets"),
+  confirmDifferentLibrary: spec("tooltip.confirmDifferentLibrary"),
   restorePartDatabase: spec("tooltip.restorePartDatabase"),
   restorePartDrives: spec("tooltip.restorePartDrives"),
   restorePartFrames: spec("tooltip.restorePartFrames"),
