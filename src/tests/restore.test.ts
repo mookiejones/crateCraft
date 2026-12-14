@@ -499,6 +499,11 @@ describe("restore", () => {
         overlap_confirm: true,
       });
     });
+    await vi.waitFor(() => {
+      const snap = getSnapshotsState();
+      expect(snap.confirming).toBe(false);
+      expect(snap.planOpen).toBe(false);
+    });
 
     postJSON.mockClear();
     postJSON.mockResolvedValue({
@@ -509,8 +514,11 @@ describe("restore", () => {
       overlap_note: "SERVER NOTE",
     });
     await openSnapshotPlan("snap-9");
+    expect((document.getElementById("snapshot-exact") as HTMLButtonElement).disabled).toBe(true);
     (document.getElementById("snapshot-overlap") as HTMLInputElement).click();
-    await drainReactScheduler();
+    await vi.waitFor(() => {
+      expect((document.getElementById("snapshot-exact") as HTMLButtonElement).disabled).toBe(false);
+    });
     document.getElementById("snapshot-exact")?.click();
     await vi.waitFor(() => {
       expect(postJSON).toHaveBeenCalledWith("/api/jobs", {
