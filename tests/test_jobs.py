@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import tempfile
 import threading
 import time
@@ -229,7 +230,13 @@ class JobsHttpTests(unittest.TestCase):
         self.assertEqual(body["code"], "job_restore_confirm")
 
     def test_restore_job_succeeds(self) -> None:
-        """Confirm restore runs as a job and finishes."""
+        """Confirm restore runs as a job and finishes.
+
+        Blank portable ids share no identity, so the overlap check would
+        stop this restore. These two tracks get paths first.
+        """
+        with sqlite3.connect(self.library.db) as conn:
+            conn.execute("UPDATE asset SET portable_id = 'Music/' || id || '.mp3'")
         info = snapshots.current_store().take("manual", "test snapshot")
         status, started = self.request(
             "/api/jobs",
