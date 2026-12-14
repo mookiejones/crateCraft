@@ -236,6 +236,55 @@ export function planLineText(
 }
 
 /**
+ * Plural crate or track phrase for a restore count.
+ *
+ * A non-finite count is zero so the sentence still names both sides.
+ *
+ * @param kind Which noun to pluralize.
+ * @param count Raw count from the plan.
+ * @returns The phrase in the active locale.
+ */
+export function countPhrase(kind: "crate" | "track", count: number): string {
+  const safe = typeof count === "number" && Number.isFinite(count) ? count : 0;
+  const key = kind === "crate" ? "snapshots.crateCount" : "snapshots.trackCount";
+  return t(key, { count: safe });
+}
+
+/**
+ * Sentence for crates and tracks a default restore keeps.
+ *
+ * @param crates Later crate count, or missing.
+ * @param tracks Later track count, or missing.
+ * @returns The kept sentence, including zero and zero.
+ */
+export function keptLaterLine(
+  crates: number | null | undefined,
+  tracks: number | null | undefined,
+): string {
+  return t("snapshots.keptLater", {
+    crates: countPhrase("crate", crates ?? 0),
+    tracks: countPhrase("track", tracks ?? 0),
+  });
+}
+
+/**
+ * Sentence for what exact rewind would remove.
+ *
+ * @param crates Later crate count, or missing.
+ * @param tracks Later track count, or missing.
+ * @returns The removal sentence, including zero and zero.
+ */
+export function exactRewindLine(
+  crates: number | null | undefined,
+  tracks: number | null | undefined,
+): string {
+  return t("snapshots.exactRemoves", {
+    crates: countPhrase("crate", crates ?? 0),
+    tracks: countPhrase("track", tracks ?? 0),
+  });
+}
+
+/**
  * Tracks a restore would add or remove inside one crate.
  *
  * @param row Changed crate from POST /api/snapshots action plan.

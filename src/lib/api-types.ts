@@ -984,6 +984,14 @@ export interface RestorePlan {
   /** Catalog code for `registration_warning`. */
   registration_warning_code?: string | null;
   dry_run?: boolean;
+  /** Crates added after this snapshot that a default restore keeps. */
+  kept_crates?: number;
+  /** Tracks added after this snapshot that a default restore keeps. */
+  kept_tracks?: number;
+  /** True when a later row had no readable time and was kept. */
+  kept_undatable?: boolean;
+  /** English note when cue edits have no preimage. The page uses its own catalog sentence. */
+  kept_cues?: string | null;
   restore_blocked?: string | null;
   /** Catalog code for `restore_blocked` when that sentence can be translated. */
   restore_blocked_code?: string;

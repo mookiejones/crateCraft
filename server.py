@@ -4062,13 +4062,23 @@ class Handler(BaseHTTPRequestHandler):
             if payload.get("confirm") is not True:
                 self.send_json(store.plan(snapshot_id))
                 return
+            parts = None
             if "parts" in payload:
                 parts = payload.get("parts")
                 if not isinstance(parts, list):
                     raise snapshots.SnapshotError("That restore part is not valid.")
-                self.send_json(store.restore(snapshot_id, parts=parts))
+            mode = payload.get("restore_mode", "keep")
+            if mode not in ("keep", "exact"):
+                raise snapshots.SnapshotError("That request is not valid.")
+            exact = mode == "exact"
+            if exact and payload.get("exact_confirm") is not True:
+                raise snapshots.SnapshotError(snapshots.EXACT_REWIND_CONFIRM)
+            if parts is not None:
+                self.send_json(store.restore(
+                    snapshot_id, parts=parts, exact=exact, exact_confirm=exact,
+                ))
                 return
-            self.send_json(store.restore(snapshot_id))
+            self.send_json(store.restore(snapshot_id, exact=exact, exact_confirm=exact))
             return
         if action == "restore-receipt":
             receipt_id = payload.get("id")

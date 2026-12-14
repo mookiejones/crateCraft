@@ -41,6 +41,7 @@ TERMINAL = frozenset({SUCCESS, PARTIAL, FAILED, CANCELLED})
 UNKNOWN_JOB = "That job is not in the list."
 CANNOT_UNDO = "That write cannot be undone."
 CONFIRM_RESTORE = "Confirm the restore before it is saved."
+EXACT_NEEDS_CONFIRM = "Confirm exact rewind before it is saved."
 BAD_REQUEST = "That request is not valid."
 UNKNOWN_ACTION = "That action is not available."
 LABEL_TAG = "Fixing spellings"
@@ -177,6 +178,12 @@ def start(payload: Mapping[str, object]) -> dict[str, object]:
             if not isinstance(parts, list):
                 raise library.LibraryError("That restore part is not valid.", 400)
             body["parts"] = parts
+        mode = payload.get("restore_mode", "keep")
+        if mode not in ("keep", "exact"):
+            raise library.LibraryError(BAD_REQUEST, 400)
+        if mode == "exact" and payload.get("exact_confirm") is not True:
+            raise library.LibraryError(EXACT_NEEDS_CONFIRM, 400)
+        body["exact"] = mode == "exact"
     job_id = uuid.uuid4().hex
     now = time.time()
     job: dict[str, Any] = {
@@ -263,7 +270,9 @@ def undo(job_id: str) -> dict[str, object]:
             assets if isinstance(assets, list) else [],
             str(job.get("field")),
         )
-    return snapshots.current_store().restore(snapshot_id)
+    return snapshots.current_store().restore(
+        snapshot_id, exact=True, exact_confirm=True,
+    )
 
 
 def _maybe_queue_tag(payload: Mapping[str, object]) -> dict[str, object] | None:
@@ -399,10 +408,13 @@ def _run_restore(job_id: str, store: snapshots.SnapshotStore) -> None:
     if _is_cancelled(job_id):
         raise Cancelled()
     parts = body.get("parts")
+    exact = body.get("exact") is True
     if isinstance(parts, list):
-        result = store.restore(snapshot_id, parts=parts)
+        result = store.restore(
+            snapshot_id, parts=parts, exact=exact, exact_confirm=exact,
+        )
     else:
-        result = store.restore(snapshot_id)
+        result = store.restore(snapshot_id, exact=exact, exact_confirm=exact)
     receipt = result.get("receipt_id")
     if isinstance(receipt, str):
         with _lock:

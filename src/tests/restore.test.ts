@@ -17,7 +17,7 @@ vi.mock("../lib/ui/shared-dialog", async () => {
 
 import { applyStatic, setLocale, t } from "../lib/i18n";
 import { el } from "../lib/dom";
-import { crateContentsText } from "../lib/snapshots/restore-view";
+import { crateContentsText, exactRewindLine, keptLaterLine } from "../lib/snapshots/restore-view";
 import { backupDriveCrates, cancelTrash, closePlan, confirmSnapshotRestore, dismissRestoreFeedback, getSnapshotsState, openSnapshotPlan, pruneSnapshot, purgeTrash, renderOperations, renderSnapshots, repaintSnapshotPlan, restoreTrash, setFeedbackMissing, setFeedbackNote, setIncludeSecrets, setRestorePart, submitRestoreFeedback, unmountSnapshots, viewRestoreReceipt } from "../lib/snapshots/restore";
 import { applyStaticTooltips } from "../lib/ui/tooltip";
 import type { Job, RestorePlan } from "../lib/api-types";
@@ -331,6 +331,9 @@ describe("restore", () => {
     postJSON.mockResolvedValue(plan);
     await openSnapshotPlan("snap-9");
     const text = document.getElementById("snapshot-plan")?.textContent ?? "";
+    expect(text).toContain("Kept 0 crates and 0 tracks you added after this backup");
+    expect(document.getElementById("snapshot-kept-undatable")).toBeNull();
+    expect(document.getElementById("snapshot-kept-cues")).toBeNull();
     expect(text).toContain("Crates added: 1. House");
     expect(text).toContain("Crates changed: 1. House");
     expect(text).toContain("House: tracks added track.mp3. tracks removed other.mp3");
@@ -380,6 +383,76 @@ describe("restore", () => {
     await openSnapshotPlan("snap-9");
     expect(document.getElementById("snapshot-block")?.textContent).toBe("Quit Serato before restoring.");
     expect((document.getElementById("snapshot-confirm") as HTMLButtonElement).disabled).toBe(true);
+    expect((document.getElementById("snapshot-exact") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("names later crates from counts and posts exact rewind only from that button", async () => {
+    const serverCue = "Cue edits were not kept. No preimage for that edit.";
+    postJSON.mockResolvedValue({
+      ...plan,
+      kept_crates: 1,
+      kept_tracks: 0,
+      kept_undatable: true,
+      kept_cues: serverCue,
+      kept_note: "server kept note",
+    });
+    await openSnapshotPlan("snap-9");
+    const kept = document.getElementById("snapshot-kept")?.textContent ?? "";
+    expect(kept).toBe("Kept 1 crate and 0 tracks you added after this backup");
+    expect(document.getElementById("snapshot-kept-undatable")?.textContent).toBe("kept, could not tell");
+    expect(document.getElementById("snapshot-kept-cues")?.textContent).toBe(t("snapshots.cueNotKept"));
+    expect(document.getElementById("snapshot-plan")?.textContent).not.toContain("server kept note");
+    expect(document.getElementById("snapshot-exact")?.dataset.tooltip).toBe(
+      "Exact rewind removes 1 crate and 0 tracks added after this backup",
+    );
+    expect(document.getElementById("snapshot-confirm")?.dataset.tooltip).toContain("keep crates and tracks");
+
+    setLocale("es");
+    repaintSnapshotPlan();
+    expect(document.getElementById("snapshot-kept")?.textContent).toBe(
+      "Se conservan 1 caja y 0 pistas que añadiste después de esta copia",
+    );
+    expect(document.getElementById("snapshot-kept-undatable")?.textContent).toBe("conservado, no se pudo saber");
+    expect(document.getElementById("snapshot-kept-cues")?.textContent).toBe(
+      "Los cambios de cues no se conservaron. No hay una imagen previa de ese cambio.",
+    );
+    setLocale("en");
+    repaintSnapshotPlan();
+
+    postJSON.mockClear();
+    postJSON.mockResolvedValue(restoreJob);
+    document.getElementById("snapshot-exact")?.click();
+    await vi.waitFor(() => {
+      expect(postJSON).toHaveBeenCalledWith("/api/jobs", {
+        kind: "snapshot_restore",
+        id: "snap-9",
+        confirm: true,
+        parts: ["database", "drives", "frames"],
+        restore_mode: "exact",
+        exact_confirm: true,
+      });
+    });
+  });
+
+  it("builds keep sentences from counts in both languages", () => {
+    expect(keptLaterLine(undefined, undefined)).toBe(
+      "Kept 0 crates and 0 tracks you added after this backup",
+    );
+    expect(keptLaterLine(1, 0)).toBe("Kept 1 crate and 0 tracks you added after this backup");
+    expect(exactRewindLine(1, 0)).toBe(
+      "Exact rewind removes 1 crate and 0 tracks added after this backup",
+    );
+    expect(keptLaterLine(Number.NaN, 2)).toBe(
+      "Kept 0 crates and 2 tracks you added after this backup",
+    );
+    setLocale("es");
+    expect(keptLaterLine(1, 0)).toBe(
+      "Se conservan 1 caja y 0 pistas que añadiste después de esta copia",
+    );
+    expect(exactRewindLine(3, 41)).toBe(
+      "El retroceso exacto quita 3 cajas y 41 pistas añadidos después de esta copia",
+    );
+    setLocale("en");
   });
 
   it("translates an unknown Serato version on the snapshot note and the plan", async () => {
