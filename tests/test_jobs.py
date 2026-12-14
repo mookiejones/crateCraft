@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import sqlite3
 import tempfile
 import threading
 import time
@@ -20,7 +19,7 @@ import jobs
 import library
 import server
 import snapshots
-from tests.fixture import TempLibrary
+from tests.fixture import TempLibrary, open_database
 from tests.test_tag_cleanup import _tracks
 
 
@@ -233,10 +232,13 @@ class JobsHttpTests(unittest.TestCase):
         """Confirm restore runs as a job and finishes.
 
         Blank portable ids share no identity, so the overlap check would
-        stop this restore. These two tracks get paths first.
+        stop this restore. These two tracks get paths first. The connection
+        is closed before the snapshot so teardown can remove the library.
         """
-        with sqlite3.connect(self.library.db) as conn:
-            conn.execute("UPDATE asset SET portable_id = 'Music/' || id || '.mp3'")
+        with open_database(self.library.db) as conn:
+            conn.execute(
+                "UPDATE asset SET portable_id = 'Music/' || id || '.mp3'"
+            )
         info = snapshots.current_store().take("manual", "test snapshot")
         status, started = self.request(
             "/api/jobs",
