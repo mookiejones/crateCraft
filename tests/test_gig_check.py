@@ -790,6 +790,48 @@ class GigCheckTests(unittest.TestCase):
             self.assertIn(gig_check.EMPTY_CRATE_WARNING, text)
             self.assertIn("Holding it back", text)
 
+    def test_missing_parent_is_hidden_in_serato_and_writes_nothing(self) -> None:
+        """A subcrate with no parent file is flagged and does not change the score.
+
+        Returns:
+            None. The test fails if the ready score changes, the phrase is
+            missing, or a hash changes.
+        """
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+
+            def setup(conn: sqlite3.Connection) -> None:
+                _add_crate(conn, 5, "Friday")
+                _add_track(conn, 1, str(root / "song.mp3"), title="Song", crate_id=5)
+
+            (root / "song.mp3").write_bytes(b"bytes")
+            database = _write_db(root, setup)
+            before = gig_check.run_gig_check(database, now=NOW)
+            sub = root / "Subcrates"
+            sub.mkdir()
+            child = sub / "Parent%%Child.crate"
+            child.write_bytes(b"child")
+            before_db = _digest(database)
+            before_child = _digest(child)
+            before_names = _names(root)
+            report = gig_check.run_gig_check(database, now=NOW)
+            self.assertEqual(_digest(database), before_db)
+            self.assertEqual(_digest(child), before_child)
+            self.assertEqual(_names(root), before_names)
+            self.assertEqual(report.score, before.score)
+            self.assertEqual(report.ready, before.ready)
+            hidden = [line for line in report.holding_it_back if line.code == "hidden_subcrates"]
+            self.assertEqual(len(hidden), 1)
+            self.assertEqual(hidden[0].points, 0)
+            self.assertFalse(hidden[0].hard_red)
+            self.assertIn("hidden in Serato", hidden[0].summary)
+            self.assertIn("hidden in Serato", gig_check.format_report(report))
+            (sub / "Parent.crate").write_bytes(b"parent")
+            clear = gig_check.run_gig_check(database, now=NOW)
+            self.assertFalse(any(line.code == "hidden_subcrates" for line in clear.holding_it_back))
+            self.assertEqual(clear.score, before.score)
+            self.assertEqual(clear.ready, before.ready)
+
     def test_check_hashes_are_unchanged_when_files_are_missing(self) -> None:
         """Missing files do not cause the check to create or rewrite anything.
 

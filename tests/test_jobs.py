@@ -19,7 +19,7 @@ import jobs
 import library
 import server
 import snapshots
-from tests.fixture import TempLibrary, open_database
+from tests.fixture import TempLibrary
 from tests.test_tag_cleanup import _tracks
 
 
@@ -229,16 +229,7 @@ class JobsHttpTests(unittest.TestCase):
         self.assertEqual(body["code"], "job_restore_confirm")
 
     def test_restore_job_succeeds(self) -> None:
-        """Confirm restore runs as a job and finishes.
-
-        Blank portable ids share no identity, so the overlap check would
-        stop this restore. These two tracks get paths first. The connection
-        is closed before the snapshot so teardown can remove the library.
-        """
-        with open_database(self.library.db) as conn:
-            conn.execute(
-                "UPDATE asset SET portable_id = 'Music/' || id || '.mp3'"
-            )
+        """Confirm restore runs as a job and finishes."""
         info = snapshots.current_store().take("manual", "test snapshot")
         status, started = self.request(
             "/api/jobs",

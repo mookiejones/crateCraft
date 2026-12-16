@@ -33,6 +33,19 @@ export type LibraryGuardLive = {
   offline_drive: string | null;
 };
 
+export type LibraryGuardOrphan = {
+  path: string;
+  name: string;
+  missing: string[];
+};
+
+export type LibraryGuardOrphans = {
+  orphans: LibraryGuardOrphan[];
+  stubs: string[];
+  wrote: boolean;
+  sqlite_hiding: string;
+};
+
 export type LibraryGuardReport = {
   status: string;
   message: string;
@@ -40,14 +53,7 @@ export type LibraryGuardReport = {
   live: LibraryGuardLive;
   hits: LibraryGuardHit[];
   written: boolean;
-  /** Snapshot tracks also in this library. Present on an empty report when the count could be read. */
-  overlap_matched?: number;
-  /** Snapshot tracks compared. Present on an empty report when the count could be read. */
-  overlap_total?: number;
-  /** none, low, or same. Omitted when the compare could not be read. */
-  overlap_level?: "none" | "low" | "same";
-  /** English count sentence. The page builds its own from the numbers. */
-  overlap_note?: string;
+  orphans?: LibraryGuardOrphans;
 };
 
 const OPENS = new Set(["empty", "unreadable", "offline"]);
@@ -103,14 +109,10 @@ function show(report: LibraryGuardReport, error: string): void {
       report,
       error,
       onRestore: (snapshotId: string) => {
-        const body: {
-          action: "restore";
-          confirm: true;
-          snapshot_id: string;
-          overlap_confirm?: true;
-        } = { action: "restore", confirm: true, snapshot_id: snapshotId };
-        if (report.overlap_level === "none") body.overlap_confirm = true;
-        void postAction(body);
+        void postAction({ action: "restore", confirm: true, snapshot_id: snapshotId });
+      },
+      onRecreate: () => {
+        void postAction({ action: "recreate-parents", confirm: true });
       },
       onUseFolder: (path: string) => {
         void postAction({ action: "use-folder", confirm: true, path });
@@ -129,13 +131,7 @@ function show(report: LibraryGuardReport, error: string): void {
 /**
  * Post a confirmed action. A failure stays on the dialog.
  */
-async function postAction(body: {
-  action: string;
-  confirm: true;
-  snapshot_id?: string;
-  path?: string;
-  overlap_confirm?: true;
-}): Promise<void> {
+async function postAction(body: { action: string; confirm: true; snapshot_id?: string; path?: string }): Promise<void> {
   try {
     await postJSON("/api/library-guard", body);
     unmountLibraryGuard();

@@ -30,6 +30,7 @@ import { MusicMirrorPanel } from "../components/MusicMirrorPanel";
 import { TrashHeldList } from "../components/TrashHeldList";
 import { GigLockPanel } from "../components/GigLockPanel";
 import { BatchPanel } from "../components/BatchPanel";
+import { CheckpointPanel } from "../components/CheckpointPanel";
 import { CrateSalvagePanel } from "../components/CrateSalvagePanel";
 import { RestoreHome } from "../components/RestoreHome";
 
@@ -175,6 +176,7 @@ export function SnapshotsPanel() {
           {t("snapshots.backupDrives")}
         </Button>
       </div>
+      <CheckpointPanel />
       <p id="snapshots-same-drive" className="notice" ref={tooltipRef(tips.snapshotsSameDrive)}>
         {t("snapshots.sameDrive")}
       </p>

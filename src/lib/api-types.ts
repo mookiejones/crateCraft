@@ -992,14 +992,15 @@ export interface RestorePlan {
   kept_undatable?: boolean;
   /** English note when cue edits have no preimage. The page uses its own catalog sentence. */
   kept_cues?: string | null;
-  /** Snapshot tracks that also exist in this library. Omitted when unknown. */
-  overlap_matched?: number;
-  /** Snapshot tracks compared. Omitted when unknown. */
-  overlap_total?: number;
-  /** none, low, or same. Omitted when the compare could not be read. */
-  overlap_level?: "none" | "low" | "same" | null;
-  /** English count sentence. The page builds its own from the numbers. */
-  overlap_note?: string | null;
+  /**
+   * Snapshot tracks on present drives, how many are already in this
+   * library, and whether that share is normal, low, or none.
+   */
+  overlap?: {
+    snapshot_tracks: number;
+    in_library: number;
+    level: "none" | "low" | "normal";
+  };
   restore_blocked?: string | null;
   /** Catalog code for `restore_blocked` when that sentence can be translated. */
   restore_blocked_code?: string;

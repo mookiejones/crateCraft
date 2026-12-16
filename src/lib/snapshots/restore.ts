@@ -909,15 +909,15 @@ export async function purgeTrash(itemId: string) {
  * Confirm the open restore after the dry run.
  *
  * The default keeps crates and tracks added after the snapshot and omits
- * the exact fields. Exact rewind posts those fields. A backup with no
- * shared tracks posts overlap_confirm only after the second confirm.
- * Undo stays the existing exact put-back and does not send a restore mode.
+ * the exact fields. Exact rewind posts those fields. Undo stays the
+ * existing exact put-back and does not send a restore mode.
  *
  * @param exact True when the person chose exact rewind.
- * @param overlapConfirm True when a backup with no shared tracks was confirmed again.
+ * @param confirmDifferent True when the person confirmed a backup that
+ * shares no tracks with this library.
  * @returns {Promise<void>}
  */
-export async function confirmSnapshotRestore(exact = false, overlapConfirm = false) {
+export async function confirmSnapshotRestore(exact = false, confirmDifferent = false) {
   confirming = true;
   planStatus = "";
   paint();
@@ -954,7 +954,7 @@ export async function confirmSnapshotRestore(exact = false, overlapConfirm = fal
       body.restore_mode = "exact";
       body.exact_confirm = true;
     }
-    if (overlapConfirm) body.overlap_confirm = true;
+    if (confirmDifferent) body.confirm_different_library = true;
     const result = await startJob(body);
     if (isQueuedWrite(result)) {
       statusOverride = t("gigLock.queued");

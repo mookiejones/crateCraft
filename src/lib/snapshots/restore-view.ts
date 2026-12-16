@@ -16,6 +16,19 @@ import { formatDate, formatList, formatNumber, t, type MessageKey } from "../i18
  * @param undo Pending undo from the snapshot list, if one is open.
  * @returns The sentence for the active locale.
  */
+/**
+ * Count line for snapshot tracks already in this library.
+ *
+ * @param overlap Counts from the dry-run plan.
+ * @returns The sentence for the active locale. Numbers are grouped.
+ */
+export function overlapCountText(overlap: { snapshot_tracks: number; in_library: number }): string {
+  return t("snapshots.overlapCount", {
+    in_library: overlap.in_library,
+    snapshot_tracks: overlap.snapshot_tracks,
+  });
+}
+
 export function outsideChangeText(undo: PendingUndo | null | undefined): string {
   if (
     undo?.kind === "spotify-analysis"
@@ -282,25 +295,6 @@ export function exactRewindLine(
     crates: countPhrase("crate", crates ?? 0),
     tracks: countPhrase("track", tracks ?? 0),
   });
-}
-
-/**
- * Count of snapshot tracks that are also in this library.
- *
- * Missing or non-finite counts stay blank so an unknown compare is not
- * shown as zero of zero.
- *
- * @param matched Tracks in both the snapshot and this library.
- * @param total Snapshot tracks that were compared.
- * @returns The count sentence, or an empty string when either count is missing.
- */
-export function overlapLine(
-  matched: number | null | undefined,
-  total: number | null | undefined,
-): string {
-  if (typeof matched !== "number" || !Number.isFinite(matched)) return "";
-  if (typeof total !== "number" || !Number.isFinite(total)) return "";
-  return t("snapshots.overlapCount", { matched, count: total });
 }
 
 /**

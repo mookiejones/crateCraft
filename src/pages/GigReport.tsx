@@ -212,6 +212,9 @@ export function GigReport() {
       {orphanedStemsText(payload)
         ? <p id="gig-orphaned-stems" className="gig-note" role="status">{orphanedStemsText(payload)}</p>
         : null}
+      {(payload.holding_it_back || []).some((item) => item.code === "hidden_subcrates")
+        ? <p id="gig-hidden-subcrates" className="gig-note" role="status">{t("gig.hiddenSubcrates")}</p>
+        : null}
       {payload.loudness ? <GigLoudness loudness={payload.loudness} /> : null}
       {done
         ? (

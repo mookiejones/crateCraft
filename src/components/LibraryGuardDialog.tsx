@@ -14,7 +14,6 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import { tooltipRef } from "./tooltip-ref";
 import type { LibraryGuardReport } from "../lib/library-guard";
-import { overlapLine } from "../lib/snapshots/restore-view";
 import { t } from "../lib/i18n";
 import { tips } from "../lib/ui/tooltip-strings";
 
@@ -24,6 +23,7 @@ export type LibraryGuardDialogProps = {
   report: LibraryGuardReport;
   error?: string;
   onRestore: (snapshotId: string) => void;
+  onRecreate: () => void;
   onUseFolder: (path: string) => void;
   onRetry: () => void;
   onDismiss: () => void;
@@ -47,15 +47,16 @@ export function LibraryGuardDialog({
   report,
   error = "",
   onRestore,
+  onRecreate,
   onUseFolder,
   onRetry,
   onDismiss,
 }: LibraryGuardDialogProps) {
-  const [armed, setArmed] = useState<null | "restore" | number>(null);
+  const [armed, setArmed] = useState<null | "restore" | "recreate" | number>(null);
   const snapshot = report.snapshot;
   const showRestore = report.status === "empty" && snapshot !== null;
-  const overlapText = overlapLine(report.overlap_matched, report.overlap_total);
-  const overlapNone = report.overlap_level === "none";
+  const stubs = report.orphans?.stubs ?? [];
+  const showRecreate = stubs.length > 0;
 
   useEffect(() => {
     setArmed(null);
@@ -77,21 +78,18 @@ export function LibraryGuardDialog({
         {showRestore && snapshot ? (
           <DialogContentText>{t("libraryGuard.snapshot", { label: snapshot.label })}</DialogContentText>
         ) : null}
-        {overlapNone ? (
-          <DialogContentText id="library-guard-overlap" role="alert">
-            {t("error.snapshot_overlap_foreign")}
-          </DialogContentText>
-        ) : null}
-        {overlapText ? (
-          <DialogContentText id="library-guard-overlap-count" role="status">
-            {overlapText}
-          </DialogContentText>
-        ) : null}
         {armed !== null ? <DialogContentText>{t("libraryGuard.preview")}</DialogContentText> : null}
         {error ? (
           <DialogContentText id="library-guard-error" role="alert">
             {error}
           </DialogContentText>
+        ) : null}
+        {showRecreate ? (
+          <ul id="library-guard-orphans" aria-label={t("libraryGuard.orphans")}>
+            {(report.orphans?.orphans ?? []).map((row) => (
+              <li key={row.path}>{t("libraryGuard.orphanRow", { name: row.name })}</li>
+            ))}
+          </ul>
         ) : null}
         {report.status === "empty" ? (
           report.hits.length ? (
@@ -137,6 +135,32 @@ export function LibraryGuardDialog({
         ) : null}
       </DialogContent>
       <DialogActions>
+        {showRecreate ? (
+          armed === "recreate" ? (
+            <Button
+              id="library-guard-confirm-recreate"
+              type="button"
+              variant="contained"
+              sx={BUTTON_SX}
+              aria-label={t("libraryGuard.confirmRecreate")}
+              ref={tooltipRef(tips.libraryGuardConfirmRecreate)}
+              onClick={onRecreate}
+            >
+              {t("libraryGuard.confirmRecreate")}
+            </Button>
+          ) : (
+            <Button
+              id="library-guard-recreate"
+              type="button"
+              sx={BUTTON_SX}
+              aria-label={t("libraryGuard.recreate")}
+              ref={tooltipRef(tips.libraryGuardRecreate)}
+              onClick={() => setArmed("recreate")}
+            >
+              {t("libraryGuard.recreate")}
+            </Button>
+          )
+        ) : null}
         {showRestore && snapshot ? (
           armed === "restore" ? (
             <Button

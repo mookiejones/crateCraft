@@ -1,10 +1,9 @@
 """Warn when the Serato library looks empty or moved.
 
-The check reads a 16-byte header and the newest snapshot manifest. When the
-library looks empty, it also counts Serato Library tracks in that snapshot
-against the live library. That count writes nothing. Other statuses do not
-open the database. Restore and choosing a folder go through the existing
-snapshot restore and the remembered library path, and only after confirm.
+The check reads a 16-byte header and the newest snapshot manifest. It does
+not open the database. Restore and choosing a folder go through the
+existing snapshot restore and the remembered library path, and only after
+confirm.
 """
 
 from __future__ import annotations
@@ -105,21 +104,22 @@ def report(
         Status ``offline``, ``unreadable``, ``no_snapshot``, ``empty``, or
         ``ok``, plus the snapshot, the live sizes, and any folders found.
         ``written`` is false. A folder search runs only for ``empty``.
-        An empty library also includes the track overlap counts when they
-        can be read. That count writes nothing.
     """
     master_path = _master_path(master)
     offline = _offline_volume(master_path)
     if offline is not None:
-        return _body(
-            "offline",
-            f"The drive {offline.name} is not connected.",
+        return _attach(
+            _body(
+                "offline",
+                f"The drive {offline.name} is not connected.",
+                None,
+                0,
+                0,
+                None,
+                offline.name,
+                [],
+            ),
             None,
-            0,
-            0,
-            None,
-            offline.name,
-            [],
         )
     kind, size = _read_header(master_path)
     facts = _snapshot_facts(master_path)
@@ -140,19 +140,19 @@ def report(
     if status == "empty":
         snap_size = 0 if facts is None else int(facts["database_size"])
         hits = _search(home, volumes, snap_size)
-    body = _body(
-        status,
-        message,
-        _snapshot_json(facts),
-        0 if kind == "missing" else size,
-        crates,
-        mtime,
-        None,
-        hits,
+    return _attach(
+        _body(
+            status,
+            message,
+            _snapshot_json(facts),
+            0 if kind == "missing" else size,
+            crates,
+            mtime,
+            None,
+            hits,
+        ),
+        folder,
     )
-    if status == "empty":
-        _attach_empty_overlap(body, master_path)
-    return body
 
 
 def action(
@@ -161,27 +161,34 @@ def action(
     *,
     home: Path | None = None,
     volumes: Sequence[Path] | None = None,
+    serato: Path | None = None,
+    store: object | None = None,
 ) -> dict[str, object]:
-    """Restore the newest snapshot, or remember another library folder.
+    """Restore the newest snapshot, remember a folder, or recreate parents.
 
     Args:
-        payload: ``action`` is ``restore`` or ``use-folder``. ``confirm``
-            must be true before either change. ``snapshot_id`` selects the
-            snapshot. ``overlap_confirm`` true is the second confirm when
-            that snapshot shares no tracks with this library. ``path`` is
-            the ``_Serato_`` folder to remember.
+        payload: ``action`` is ``restore``, ``use-folder``, or
+            ``recreate-parents``. ``confirm`` must be true before a change.
+            ``snapshot_id`` selects the snapshot. ``path`` is the
+            ``_Serato_`` folder to remember.
         master: Open library file. Defaults to the process library.
         home: Search root passed through to :func:`report`.
         volumes: Volume roots passed through to :func:`report`.
+        serato: ``_Serato_`` folder to scan and repair. None uses the folder
+            that holds ``master`` when that folder is a Serato library.
+        store: Snapshot store to use. None opens one drive for ``serato``.
+            Tests pass a store whose process check is quiet.
 
     Returns:
         The report with ``written`` false until confirm. After confirm, a
-        restore result with ``written`` true, or the remembered path.
+        restore result with ``written`` true, the remembered path, or the
+        parent-crate result.
 
     Raises:
         LibraryError: The action is unknown, the folder shape is wrong,
             confirm would restore over a library that is not empty, the
-            snapshot is not the newest, or the folder is not this library.
+            snapshot is not the newest, the folder is not this library,
+            Serato is open, or a parent file already exists.
     """
     if not isinstance(payload, dict):
         _fail(UNAVAILABLE)
@@ -194,12 +201,20 @@ def action(
     if kind == "restore":
         if payload.get("confirm") is not True:
             return _needs_confirm(master, home=home, volumes=volumes)
-        return _restore(
-            payload.get("snapshot_id"),
+        return _restore(payload.get("snapshot_id"), master, home=home, volumes=volumes)
+    if kind == "recreate-parents":
+        if payload.get("confirm") is not True:
+            body = report(master, home=home, volumes=volumes)
+            if serato is not None:
+                body["orphans"] = _scan_folder(serato)
+            body["written"] = False
+            return body
+        return _recreate_parents(
             master,
             home=home,
             volumes=volumes,
-            overlap_confirm=payload.get("overlap_confirm") is True,
+            serato=serato,
+            store=store,
         )
     _fail(UNAVAILABLE)
     raise AssertionError("unreachable")
@@ -233,7 +248,6 @@ def _restore(
     *,
     home: Path | None,
     volumes: Sequence[Path] | None,
-    overlap_confirm: bool = False,
 ) -> dict[str, object]:
     """Put the newest snapshot back when the library looks empty.
 
@@ -242,16 +256,13 @@ def _restore(
         master: Open library file.
         home: Search root.
         volumes: Volume roots.
-        overlap_confirm: Only boolean true lets a snapshot with no shared
-            tracks replace this library. A low overlap does not need it.
 
     Returns:
         The restore result with ``written`` true.
 
     Raises:
         LibraryError: The drive is offline, the id is not the newest
-            snapshot, the library does not look empty, or the snapshot
-            shares no tracks and the second confirm is missing.
+            snapshot, or the library does not look empty.
     """
     import snapshots
 
@@ -268,13 +279,8 @@ def _restore(
         _fail(NOT_LATEST)
     if body["status"] != "empty":
         _fail(UNAVAILABLE)
-    if body.get("overlap_level") == "none" and overlap_confirm is not True:
-        _fail(snapshots.OVERLAP_FOREIGN)
     try:
-        if overlap_confirm is True:
-            result = store.restore(snapshot_id, overlap_confirm=True)
-        else:
-            result = store.restore(snapshot_id)
+        result = store.restore(snapshot_id)
     except snapshots.SnapshotError as exc:
         _fail(exc.message, exc.status)
     if not isinstance(result, dict):
@@ -283,36 +289,6 @@ def _restore(
         result = dict(result)
     result["written"] = True
     return result
-
-
-def _attach_empty_overlap(body: dict[str, object], master: Path) -> None:
-    """Add track overlap to an empty-library report. Writes nothing.
-
-    The snapshot is read first. A snapshot that is not a Serato library
-    stays unknown and does not open the live file.
-
-    Args:
-        body: Guard report whose status is ``empty``.
-        master: Live ``master.sqlite`` path. It may be missing.
-    """
-    snapshot = body.get("snapshot")
-    if not isinstance(snapshot, dict):
-        return
-    snapshot_id = snapshot.get("id")
-    if not isinstance(snapshot_id, str) or not snapshot_id:
-        return
-    import snapshots
-
-    try:
-        store = snapshots.SnapshotStore(master, recover=False)
-        found = store.track_overlap(snapshot_id)
-    except (OSError, snapshots.SnapshotError):
-        return
-    if not isinstance(found, dict):
-        return
-    for key in ("overlap_matched", "overlap_total", "overlap_level", "overlap_note"):
-        if key in found:
-            body[key] = found[key]
 
 
 def _use_folder(folder: Path, master: Path) -> dict[str, object]:
@@ -909,6 +885,236 @@ def _is_crate_filename(name: str) -> bool:
     """
     folded = name.casefold()
     return folded.endswith(".scrate") or folded.endswith(".crate")
+
+
+def _attach(body: dict[str, object], folder: Path | None) -> dict[str, object]:
+    """Add the orphan scan to a report.
+
+    Args:
+        body: Guard report. ``written`` is left as it is.
+        folder: Live ``_Serato_`` folder. None, a shortcut, or a missing
+            folder records an empty scan.
+
+    Returns:
+        The same report with ``orphans``.
+    """
+    body["orphans"] = _scan_folder(folder)
+    return body
+
+
+def _scan_folder(folder: Path | None) -> dict[str, object]:
+    """Scan one folder for hidden subcrates.
+
+    Args:
+        folder: ``_Serato_`` folder, or None.
+
+    Returns:
+        The scan. A folder that cannot be read is an empty scan.
+    """
+    import orphan_parents
+
+    if folder is None:
+        return orphan_parents.empty()
+    try:
+        if folder.is_symlink() or not folder.is_dir():
+            return orphan_parents.empty()
+    except OSError:
+        return orphan_parents.empty()
+    return orphan_parents.scan(folder)
+
+
+def _write_root(master: Path, serato: Path | None) -> Path:
+    """Return the ``_Serato_`` folder a parent repair may write.
+
+    Args:
+        master: Library file.
+        serato: Explicit folder. None derives it from ``master``.
+
+    Returns:
+        The folder. A test library that is not inside ``_Serato_`` and does
+        not pass ``serato`` is refused, so the home library is not written.
+
+    Raises:
+        LibraryError: The folder cannot be chosen.
+    """
+    if serato is not None:
+        return Path(serato)
+    parent = master.parent
+    try:
+        if parent.name.casefold() == "_serato_" or (parent / "Subcrates").is_dir():
+            return parent
+    except OSError:
+        pass
+    import library
+
+    try:
+        if master.resolve() == Path(library.MASTER).resolve():
+            return _live_folder()
+    except OSError:
+        pass
+    _fail("That folder has no Subcrates directory to repair.")
+    raise AssertionError("unreachable")
+
+
+def _orphan_store(master: Path, folder: Path) -> object:
+    """Open a snapshot store for the one folder being repaired.
+
+    Args:
+        master: Library file. The snapshot directory is beside this file,
+            not inside ``folder`` unless ``master`` already lives there.
+        folder: ``_Serato_`` folder whose crate files the snapshot must include.
+
+    Returns:
+        A store that recovers nothing on open.
+    """
+    import snapshots
+
+    spec = snapshots.DriveSpec(
+        drive_id="orphan-parents",
+        label="Library",
+        serato_root=folder,
+        music_root=folder.parent,
+        role="internal",
+        present=True,
+    )
+    return snapshots.SnapshotStore(master, [spec], recover=False)
+
+
+def _undo_exact(store: object, snapshot_id: str) -> None:
+    """Put the pre-fix snapshot back, including removal of new files.
+
+    Args:
+        store: Store that saved ``snapshot_id``.
+        snapshot_id: Snapshot taken before the parent files were written.
+
+    Raises:
+        LibraryError: The exact restore failed.
+    """
+    import snapshots
+
+    try:
+        store.restore(snapshot_id, exact=True, exact_confirm=True)  # type: ignore[attr-defined]
+    except snapshots.SnapshotError as exc:
+        raise library_error(exc.message, exc.status) from exc
+
+
+def library_error(message: str, status: int = 400) -> BaseException:
+    """Build a library error without importing ``library`` at module load.
+
+    Args:
+        message: Sentence the page shows.
+        status: HTTP status.
+
+    Returns:
+        The error. Callers raise it.
+    """
+    import library
+
+    return library.LibraryError(message, status)
+
+
+def _recreate_parents(
+    master: Path | None,
+    *,
+    home: Path | None,
+    volumes: Sequence[Path] | None,
+    serato: Path | None,
+    store: object | None,
+) -> dict[str, object]:
+    """Write missing empty parent crates after a snapshot.
+
+    A parent that already exists, including a shortcut, is refused before
+    the snapshot. Serato must be quit. The child file is not changed. A
+    read-back that does not match undoes the write with an exact restore,
+    because a keep-later restore would leave the new file.
+
+    Args:
+        master: Open library file.
+        home: Search root for the report.
+        volumes: Volume roots for the report.
+        serato: Folder to repair. None derives it from ``master``.
+        store: Snapshot store. None opens one for this folder.
+
+    Returns:
+        The report. ``written`` is true only after the new files read back.
+        ``snapshot_id`` is the snapshot taken before the write.
+
+    Raises:
+        LibraryError: Serato is open, a parent already exists, or the
+            read-back failed. A failed read-back is raised after the undo.
+    """
+    import drive_crates
+    import library
+    import orphan_parents
+    import snapshots
+
+    master_path = _master_path(master)
+    folder = _write_root(master_path, serato)
+    found = orphan_parents.scan(folder)
+    stubs = found["stubs"]
+    if not isinstance(stubs, list) or not stubs:
+        body = report(master, home=home, volumes=volumes)
+        body["orphans"] = found
+        body["written"] = False
+        return body
+    for rel in stubs:
+        if not isinstance(rel, str):
+            _fail(orphan_parents.PARENT_EXISTS)
+        target = folder / rel
+        try:
+            if target.exists() or target.is_symlink():
+                _fail(orphan_parents.PARENT_EXISTS)
+        except OSError as exc:
+            raise library_error(orphan_parents.PARENT_EXISTS) from exc
+    children: dict[str, bytes] = {}
+    rows = found["orphans"]
+    if isinstance(rows, list):
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            rel = row.get("path")
+            if not isinstance(rel, str):
+                continue
+            path = folder / rel
+            try:
+                if path.is_symlink() or not path.is_file():
+                    continue
+                children[rel] = path.read_bytes()
+            except OSError as exc:
+                raise library_error("That crate file could not be read, so nothing was written.") from exc
+    owned = store if store is not None else _orphan_store(master_path, folder)
+    try:
+        running = bool(owned.serato_running())  # type: ignore[attr-defined]
+    except Exception as exc:
+        raise library_error("Could not tell whether Serato is open, so nothing was written.") from exc
+    if running:
+        _fail(snapshots.SERATO_RUNNING_MESSAGE)
+    try:
+        info = owned.take("manual", "Checkpoint before recreating parent crates.")  # type: ignore[attr-defined]
+    except snapshots.SnapshotError as exc:
+        raise library_error(exc.message, exc.status) from exc
+    pre_id = str(info["id"])
+    try:
+        drive_crates.write_empty_stubs(folder, [rel for rel in stubs if isinstance(rel, str)])
+        expected = drive_crates._crate_bytes([])
+        for rel in stubs:
+            if not isinstance(rel, str) or (folder / rel).read_bytes() != expected:
+                raise library_error(orphan_parents.READBACK)
+        for rel, before in children.items():
+            if (folder / rel).read_bytes() != before:
+                raise library_error(orphan_parents.READBACK)
+    except library.LibraryError:
+        _undo_exact(owned, pre_id)
+        raise
+    except (OSError, drive_crates.CratePlaceError) as exc:
+        _undo_exact(owned, pre_id)
+        message = exc.message if isinstance(exc, drive_crates.CratePlaceError) else orphan_parents.READBACK
+        raise library_error(message) from exc
+    body = report(master, home=home, volumes=volumes)
+    body["orphans"] = orphan_parents.scan(folder)
+    body["written"] = True
+    body["snapshot_id"] = pre_id
+    return body
 
 
 def _fail(message: str, status: int = 400) -> None:

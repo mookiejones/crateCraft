@@ -21,7 +21,9 @@ Example data.
 | Last good copy: before the gig | A snapshot exists |
 | The drive GIGSTICK is not connected | The library drive is unplugged |
 
-**Restore this copy** shows the plan. Nothing is written until **Confirm restore**. Quit Serato first. When that copy shares no tracks with this library, the dialog says so before **Confirm restore**.
+A subcrate whose parent crate file is missing is listed as hidden in Serato. **Recreate parent (empty)** is the first choice, before **Restore this copy**. It writes only the missing empty parent files after a snapshot and does not change the child.
+
+**Restore this copy** shows the plan. Nothing is written until **Confirm restore**. Quit Serato first.
 
 Restore can rewrite the Serato tags (cue points, beatgrid, autotags) inside each audio file, and removes Serato tags the snapshot didn't have. The audio stream is hash-checked before and after; if it would change, the file is left as it was.
 
