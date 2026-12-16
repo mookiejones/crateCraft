@@ -16,6 +16,19 @@ import { formatDate, formatList, formatNumber, t, type MessageKey } from "../i18
  * @param undo Pending undo from the snapshot list, if one is open.
  * @returns The sentence for the active locale.
  */
+/**
+ * Count line for snapshot tracks already in this library.
+ *
+ * @param overlap Counts from the dry-run plan.
+ * @returns The sentence for the active locale. Numbers are grouped.
+ */
+export function overlapCountText(overlap: { snapshot_tracks: number; in_library: number }): string {
+  return t("snapshots.overlapCount", {
+    in_library: overlap.in_library,
+    snapshot_tracks: overlap.snapshot_tracks,
+  });
+}
+
 export function outsideChangeText(undo: PendingUndo | null | undefined): string {
   if (
     undo?.kind === "spotify-analysis"

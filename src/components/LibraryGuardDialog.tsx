@@ -23,6 +23,7 @@ export type LibraryGuardDialogProps = {
   report: LibraryGuardReport;
   error?: string;
   onRestore: (snapshotId: string) => void;
+  onRecreate: () => void;
   onUseFolder: (path: string) => void;
   onRetry: () => void;
   onDismiss: () => void;
@@ -46,13 +47,16 @@ export function LibraryGuardDialog({
   report,
   error = "",
   onRestore,
+  onRecreate,
   onUseFolder,
   onRetry,
   onDismiss,
 }: LibraryGuardDialogProps) {
-  const [armed, setArmed] = useState<null | "restore" | number>(null);
+  const [armed, setArmed] = useState<null | "restore" | "recreate" | number>(null);
   const snapshot = report.snapshot;
   const showRestore = report.status === "empty" && snapshot !== null;
+  const stubs = report.orphans?.stubs ?? [];
+  const showRecreate = stubs.length > 0;
 
   useEffect(() => {
     setArmed(null);
@@ -79,6 +83,13 @@ export function LibraryGuardDialog({
           <DialogContentText id="library-guard-error" role="alert">
             {error}
           </DialogContentText>
+        ) : null}
+        {showRecreate ? (
+          <ul id="library-guard-orphans" aria-label={t("libraryGuard.orphans")}>
+            {(report.orphans?.orphans ?? []).map((row) => (
+              <li key={row.path}>{t("libraryGuard.orphanRow", { name: row.name })}</li>
+            ))}
+          </ul>
         ) : null}
         {report.status === "empty" ? (
           report.hits.length ? (
@@ -124,6 +135,32 @@ export function LibraryGuardDialog({
         ) : null}
       </DialogContent>
       <DialogActions>
+        {showRecreate ? (
+          armed === "recreate" ? (
+            <Button
+              id="library-guard-confirm-recreate"
+              type="button"
+              variant="contained"
+              sx={BUTTON_SX}
+              aria-label={t("libraryGuard.confirmRecreate")}
+              ref={tooltipRef(tips.libraryGuardConfirmRecreate)}
+              onClick={onRecreate}
+            >
+              {t("libraryGuard.confirmRecreate")}
+            </Button>
+          ) : (
+            <Button
+              id="library-guard-recreate"
+              type="button"
+              sx={BUTTON_SX}
+              aria-label={t("libraryGuard.recreate")}
+              ref={tooltipRef(tips.libraryGuardRecreate)}
+              onClick={() => setArmed("recreate")}
+            >
+              {t("libraryGuard.recreate")}
+            </Button>
+          )
+        ) : null}
         {showRestore && snapshot ? (
           armed === "restore" ? (
             <Button

@@ -386,6 +386,45 @@ describe("restore", () => {
     expect((document.getElementById("snapshot-exact") as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it("shows overlap counts and requires a second confirm when none match", async () => {
+    postJSON.mockResolvedValue({
+      ...plan,
+      overlap: { snapshot_tracks: 4810, in_library: 2, level: "low" },
+    });
+    await openSnapshotPlan("snap-9");
+    expect(document.getElementById("snapshot-overlap")?.textContent).toBe(
+      "2 of 4,810 snapshot tracks are in this library",
+    );
+    expect(document.getElementById("snapshot-different")).toBeNull();
+    expect((document.getElementById("snapshot-confirm") as HTMLButtonElement).disabled).toBe(false);
+
+    postJSON.mockResolvedValue({
+      ...plan,
+      overlap: { snapshot_tracks: 4, in_library: 0, level: "none" },
+    });
+    await openSnapshotPlan("snap-9");
+    expect(document.getElementById("snapshot-overlap")?.textContent).toBe(
+      "0 of 4 snapshot tracks are in this library",
+    );
+    const sentence = "This backup looks like it's from a different library or drive";
+    expect(document.body.textContent).toContain(sentence);
+    const box = document.getElementById("snapshot-different") as HTMLInputElement;
+    expect(box.getAttribute("data-tooltip")).toBe(t("tooltip.confirmDifferentLibrary"));
+    expect((document.getElementById("snapshot-confirm") as HTMLButtonElement).disabled).toBe(true);
+    box.click();
+    await drainReactScheduler();
+    expect((document.getElementById("snapshot-confirm") as HTMLButtonElement).disabled).toBe(false);
+    postJSON.mockResolvedValue(restoreJob);
+    await confirmSnapshotRestore(false, true);
+    expect(postJSON).toHaveBeenCalledWith("/api/jobs", {
+      kind: "snapshot_restore",
+      id: "snap-9",
+      confirm: true,
+      parts: ["database", "drives", "frames"],
+      confirm_different_library: true,
+    });
+  });
+
   it("names later crates from counts and posts exact rewind only from that button", async () => {
     const serverCue = "Cue edits were not kept. No preimage for that edit.";
     postJSON.mockResolvedValue({

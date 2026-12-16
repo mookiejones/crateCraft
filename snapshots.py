@@ -11,11 +11,12 @@ A change Lexicon makes to the Serato files outside that folder is an outside
 change: the snapshot is taken after the write, the log names Lexicon when
 that can be inferred, and undo restores the previous snapshot.
 
-Probed Serato 5.0.0 and 5.1.0 writes and restores run when Protect Library
-is off. Protect Library is the plist key ``library_protect`` (1 on, 0 off).
-A missing or unreadable value is unknown and blocks. 5.1.0 also stays
-read-only when ``master.sqlite`` ``user_version`` is not 203, the value
-recorded from a copied 5.1.0 library. An unlisted dotted version is unknown
+Probed Serato 5.0.0, 5.1.0, and 5.2.0 writes and restores run when Protect
+Library is off. Protect Library is the plist key ``library_protect`` (1 on,
+0 off). A missing or unreadable value is unknown and blocks. 5.1.0 and 5.2.0
+also stay read-only when ``master.sqlite`` ``user_version`` is not 203, the
+value recorded from copied 5.1.0 and 5.2.0 libraries. An unlisted dotted
+version is unknown
 and blocks. A listed version with no recorded probe stays read-only. Lucid and Flexible beatgrid storage has no confirmed
 layout, so it is not parsed or written. Pioneer ``export.pdb`` is not a
 Serato file and is not parsed. Crate and database writes do not
@@ -144,6 +145,7 @@ SNAPSHOT_HELD = "This backup is held. Release the hold before pruning it."
 SNAPSHOT_LABEL_NEWLINE = "A backup label cannot contain a new line."
 _LABEL_LIMIT = 80
 EXACT_REWIND_CONFIRM = "Confirm exact rewind before it is saved."
+DIFFERENT_LIBRARY = "This backup looks like it's from a different library or drive"
 KEEP_COLLISION = "That later crate could not be kept."
 KEEP_UNREADABLE = "Later crates could not be read. Nothing was restored."
 CUE_NOT_KEPT = "Cue edits were not kept. No preimage for that edit."
@@ -365,20 +367,21 @@ def write_block_notice(install: SeratoInstall | None = None) -> CodedNotice | No
     and the build, so the page can translate it. A session log that does not
     name a dotted version uses that same notice. A listed version whose
     schema has not been probed blocks with ``serato_version_unprobed``.
-    Probed Serato 5.0.0 and 5.1.0 block when Protect Library is on or
-    unknown. 5.1.0 also blocks when the library header ``user_version`` is
-    not 203. Protect Library off allows crate and database writes through
-    the same verify-and-rollback path as Serato 4. Those sentences stay
-    English. An explicit ``install`` is judged on its own. It does not read
-    the session logs or the library header.
+    Probed Serato 5.0.0, 5.1.0, and 5.2.0 block when Protect Library is on or
+    unknown. 5.1.0 and 5.2.0 also block when the library header
+    ``user_version`` is not 203. Protect Library off allows crate and
+    database writes through the same verify-and-rollback path as Serato 4.
+    Those sentences stay English. An explicit ``install`` is judged on its
+    own. It does not read the session logs or the library header.
 
     Args:
         install: Version to judge. None reads the install and the session logs.
 
     Returns:
-        The refusal, or None when a probed Serato 4, or probed 5.0.0 or
-        5.1.0 with Protect Library off and a matching ``user_version``, may
-        be written. An explicit install does not read ``user_version``.
+        The refusal, or None when a probed Serato 4, or probed 5.0.0,
+        5.1.0, or 5.2.0 with Protect Library off and a matching
+        ``user_version``, may be written. An explicit install does not read
+        ``user_version``.
     """
     notice, _generation = library_gate(install)
     return notice
@@ -395,10 +398,10 @@ def library_gate(
     log folder leaves the installed version in place. The log can only make
     the gate stricter. An installed version that is not a dotted number stays
     ``serato_version_unknown`` no matter what the log says. Probed Serato
-    5.0.0 and 5.1.0, from the log or from the installed app, write when
-    Protect Library is off. 5.1.0 also needs ``user_version`` 203 when this
-    call reads the library. A log that names a database other than this
-    ``master.sqlite`` refuses a write.
+    5.0.0, 5.1.0, and 5.2.0, from the log or from the installed app, write
+    when Protect Library is off. 5.1.0 and 5.2.0 also need ``user_version``
+    203 when this call reads the library. A log that names a database other
+    than this ``master.sqlite`` refuses a write.
 
     Args:
         install: Version to judge. None reads the install and the logs.
@@ -596,9 +599,9 @@ def _notice_for(
 
     Returns:
         The refusal, or None when a probed Serato may be written and the log
-        names this library file. Probed Serato 5.0.0 and 5.1.0 also need
-        Protect Library off. 5.1.0 needs ``user_version`` 203 when
-        ``check_schema`` is True.
+        names this library file. Probed Serato 5.0.0, 5.1.0, and 5.2.0 also
+        need Protect Library off. 5.1.0 and 5.2.0 need ``user_version`` 203
+        when ``check_schema`` is True.
     """
     version = str(generation.get("version") or "unknown")
     build = str(generation.get("build") or "unknown")
@@ -1549,8 +1552,10 @@ class SnapshotStore:
         Returns:
             Crate, track, crate membership, cue, and grid differences.
             ``dry_run`` is true.
-            ``restore_blocked`` is the refusal text when a real restore
-            would be refused, and None when it would be allowed.
+            ``overlap`` counts snapshot tracks that are already in this
+            library. ``restore_blocked`` is the refusal text when a real
+            restore would be refused, and None when it would be allowed.
+            Overlap does not set ``restore_blocked``.
             ``analysis`` and ``analysis_hidden`` are the BPM, key, beatgrid,
             and waveform rows. ``spotify_analysis_count`` stays set when
             those Spotify rows are included.
@@ -1956,6 +1961,7 @@ class SnapshotStore:
         *,
         exact: bool = False,
         exact_confirm: bool = False,
+        confirm_different_library: bool = False,
     ) -> dict[str, object]:
         """Restore one snapshot after saving the current library.
 
@@ -1973,6 +1979,9 @@ class SnapshotStore:
                 crates or tracks. The default keeps them.
             exact_confirm: Must be true when ``exact`` is true. Any other
                 value writes nothing.
+            confirm_different_library: Must be true when none of the
+                snapshot's tracks are in this library. Any other value
+                raises before the pre-restore snapshot and writes nothing.
 
         Returns:
             The id that was restored, the snapshot that can undo a library
@@ -1988,7 +1997,11 @@ class SnapshotStore:
             SnapshotError: If a hash or a path is not valid, a part name is
                 not valid, or the snapshot directory is not complete. Exact
                 rewind without ``exact_confirm`` true raises before any write,
-                including while Serato is open. An unreadable live database
+                including while Serato is open. A snapshot whose tracks are
+                all absent from this library raises
+                ``DIFFERENT_LIBRARY`` before the pre-restore snapshot unless
+                ``confirm_different_library`` is true. That check writes
+                nothing and records no removal. An unreadable live database
                 raises before the pre-restore snapshot, so nothing is saved.
                 A legacy folder is checked with ``verify_legacy_backup`` before
                 the pre-restore snapshot. After the files are replaced, their
@@ -2072,6 +2085,13 @@ class SnapshotStore:
                 receipt_id=receipt_id,
             )
         diff = self._diff(snapshot_id)
+        overlap = diff.get("overlap")
+        if (
+            isinstance(overlap, dict)
+            and overlap.get("level") == "none"
+            and confirm_different_library is not True
+        ):
+            raise SnapshotError(DIFFERENT_LIBRARY)
         keep = self._keep_report(snapshot_id, diff, strict=True)
         _attach_keep(diff, keep)
         chosen = None if exact or not keep.active_for(library_parts) else keep
@@ -3018,6 +3038,9 @@ class SnapshotStore:
         Raises:
             SnapshotError: If a relative path is excluded or escapes the drive.
         """
+        import drive_crates
+        import orphan_parents
+
         for record in _drive_records(manifest):
             if not record.get("present"):
                 continue
@@ -3025,6 +3048,7 @@ class SnapshotStore:
             if root is None:
                 continue
             wanted: set[str] = set()
+            pending: list[tuple[str, bytes]] = []
             for item in record.get("files") or []:
                 if not isinstance(item, dict):
                     continue
@@ -3045,6 +3069,17 @@ class SnapshotStore:
                         wanted.add(rel)
                         continue
                     raise
+                pending.append((rel, data))
+            present = [rel for rel, _path in _iter_serato_files(root)]
+            incoming = [*present, *[rel for rel, _data in pending]]
+            stubs = orphan_parents.missing_stub_rels({rel.casefold() for rel in present}, incoming)
+            for stub in stubs:
+                target = _join(root, stub)
+                if target.exists() or target.is_symlink():
+                    continue
+                _atomic_write(target, drive_crates._crate_bytes([]))
+                wanted.add(stub)
+            for rel, data in sorted(pending, key=lambda item: (item[0].count("%%"), item[0].casefold())):
                 target = _join(root, rel)
                 _atomic_write(target, data)
                 wanted.add(rel)
@@ -3369,9 +3404,25 @@ class SnapshotStore:
                 if path.is_symlink() or not path.is_file() or _sha256_file(path) != digest:
                     raise SnapshotError("A restored crate file does not match the snapshot.")
             kept_rels = keep.rels_for(record.get("drive_id")) if keep is not None else set()
-            for rel, _path in _iter_serato_files(root):
-                if rel not in wanted and rel not in skipped and rel not in kept_rels:
-                    raise SnapshotError("A restored crate file does not match the snapshot.")
+            import drive_crates
+            import orphan_parents
+
+            allowed = {
+                rel.casefold()
+                for rel in orphan_parents.missing_stub_rels(set(), [*wanted, *skipped])
+            }
+            empty = drive_crates._crate_bytes([])
+            for rel, path in _iter_serato_files(root):
+                if rel in wanted or rel in skipped or rel in kept_rels:
+                    continue
+                if (
+                    rel.casefold() in allowed
+                    and path.is_file()
+                    and not path.is_symlink()
+                    and path.read_bytes() == empty
+                ):
+                    continue
+                raise SnapshotError("A restored crate file does not match the snapshot.")
 
     def _blob_readable(self, digest: str) -> bool:
         """Return whether a snapshot blob can be read and matches its hash.
@@ -4510,6 +4561,51 @@ def _query_sqlite_crates(master: Path) -> list[CrateView]:
     return crates
 
 
+def _track_file_remains(track: Mapping[str, object]) -> bool:
+    """Return whether this snapshot track's audio file is still on disk.
+
+    A file that is still at the snapshotted path is this library, even when
+    its Serato tags no longer parse. A symlink does not count.
+
+    Args:
+        track: One row from ``_track_views``.
+
+    Returns:
+        True when the path is a regular file.
+    """
+    raw = track.get("path")
+    if not isinstance(raw, str) or not raw:
+        return False
+    path = Path(raw)
+    try:
+        return path.is_file() and not path.is_symlink()
+    except OSError:
+        return False
+
+
+def overlap_level(snapshot_tracks: int, in_library: int) -> str:
+    """Classify how many snapshot tracks are already in this library.
+
+    Args:
+        snapshot_tracks: Tracks in the snapshot on drives that are present.
+            Zero is an empty snapshot.
+        in_library: How many of those tracks are in the live library.
+
+    Returns:
+        ``normal`` when the snapshot has no tracks, or at least one percent
+        of them are in this library. ``none`` when the snapshot has tracks
+        and none of them are here. ``low`` when some are here and that
+        share is under one percent.
+    """
+    if snapshot_tracks <= 0:
+        return "normal"
+    if in_library <= 0:
+        return "none"
+    if in_library * 100 < snapshot_tracks:
+        return "low"
+    return "normal"
+
+
 def _diff_contents(
     current: SnapshotContents,
     target: SnapshotContents,
@@ -4524,8 +4620,9 @@ def _diff_contents(
 
     Returns:
         Added, removed, and changed crates and tracks, plus per-file cue
-        and grid differences. An unavailable drive is listed as unavailable
-        and is not listed as removed.
+        and grid differences. ``overlap`` counts snapshot tracks on present
+        drives that are already in this library. An unavailable drive is
+        listed as unavailable and is not listed as removed.
     """
     unavailable = {
         crate["drive_id"]
@@ -4589,6 +4686,16 @@ def _diff_contents(
         for key in current_tracks
         if key not in target_tracks
     ]
+    snapshot_tracks = len(target_tracks)
+    in_library = sum(
+        1 for key, track in target_tracks.items()
+        if key in current_tracks or _track_file_remains(track)
+    )
+    overlap = {
+        "snapshot_tracks": snapshot_tracks,
+        "in_library": in_library,
+        "level": overlap_level(snapshot_tracks, in_library),
+    }
     unavailable_crates = [_public_crate(crate) for crate in target["crates"] if not crate["present"]]
     unavailable_tracks = [
         {"path": track["path"], "drive_id": track["drive_id"]}
@@ -4610,6 +4717,7 @@ def _diff_contents(
         },
         "cues": cue_diffs,
         "grids": grid_diffs,
+        "overlap": overlap,
         "deleted": {
             "crates": removed,
             "tracks": track_removed,
@@ -7669,7 +7777,10 @@ def _load_plist(path: Path) -> object | None:
 
 # 4.x is probed as a family. 5.0.0 was probed on a live install (issue #40).
 # 5.1.0 was probed from a copied master.sqlite, user_version 203 (issue #471).
-PROBED_SERATO_5_VERSIONS: frozenset[str] = frozenset({"5.0.0", "5.1.0"})
+# 5.2.0 was probed from a copied master.sqlite on 2026-12-13, user_version
+# 203 (issue #548). Touched columns match the 5.1.0 dump. database V2 and
+# crate chunks round-trip. schema_version is a session cookie and is not gated.
+PROBED_SERATO_5_VERSIONS: frozenset[str] = frozenset({"5.0.0", "5.1.0", "5.2.0"})
 # A dotted version listed here is known and stays read-only until its schema
 # probe is recorded. Empty until the next Serato release.
 KNOWN_UNPROBED_VERSIONS: frozenset[str] = frozenset()
@@ -7682,8 +7793,8 @@ def _write_gate_kind(version: str) -> str:
         version: CFBundleShortVersionString, or ``unknown``.
 
     Returns:
-        ``probed`` when writes may proceed (Serato 4, or 5.0.0 or 5.1.0
-        with Protect Library and ``user_version`` checked later),
+        ``probed`` when writes may proceed (Serato 4, or 5.0.0, 5.1.0, or
+        5.2.0 with Protect Library and ``user_version`` checked later),
         ``unprobed`` when the version is listed but its schema has not been
         probed, or ``unknown``.
     """
