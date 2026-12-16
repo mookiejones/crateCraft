@@ -33,6 +33,19 @@ export type LibraryGuardLive = {
   offline_drive: string | null;
 };
 
+export type LibraryGuardOrphan = {
+  path: string;
+  name: string;
+  missing: string[];
+};
+
+export type LibraryGuardOrphans = {
+  orphans: LibraryGuardOrphan[];
+  stubs: string[];
+  wrote: boolean;
+  sqlite_hiding: string;
+};
+
 export type LibraryGuardReport = {
   status: string;
   message: string;
@@ -40,6 +53,7 @@ export type LibraryGuardReport = {
   live: LibraryGuardLive;
   hits: LibraryGuardHit[];
   written: boolean;
+  orphans?: LibraryGuardOrphans;
 };
 
 const OPENS = new Set(["empty", "unreadable", "offline"]);
@@ -96,6 +110,9 @@ function show(report: LibraryGuardReport, error: string): void {
       error,
       onRestore: (snapshotId: string) => {
         void postAction({ action: "restore", confirm: true, snapshot_id: snapshotId });
+      },
+      onRecreate: () => {
+        void postAction({ action: "recreate-parents", confirm: true });
       },
       onUseFolder: (path: string) => {
         void postAction({ action: "use-folder", confirm: true, path });

@@ -16,4 +16,4 @@ The dialog names the last good copy when a snapshot exists.
 
 **Retry** checks again. **Close** writes nothing.
 
-An unplugged drive is named. Close and Retry are the only buttons for that warning, and for a file that cannot be read.
+An unplugged drive is named. Close and Retry are the only buttons for that warning, and for a file that cannot be read, unless a subcrate is hidden because its parent file is missing. Then **Recreate parent (empty)** is the first choice. It writes only the missing empty parent files after a snapshot and does not change the child.

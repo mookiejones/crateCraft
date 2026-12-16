@@ -486,14 +486,14 @@ class SpotifyOutsideDocsTests(unittest.TestCase):
     """The wiki and the guide name the restore checkbox."""
 
     def test_wiki_and_guide_name_include_spotify_analysis(self) -> None:
-        """Both DJ pages say Include Spotify analysis.
+        """Both DJ pages say Include Spotify analysis and name probed 5.2.0.
 
         Returns:
-            None. The test fails when either page drops that phrase.
+            None. The test fails when either page drops that phrase or 5.2.0.
         """
         wiki = WIKI.read_text(encoding="utf-8")
         guide = GUIDE.read_text(encoding="utf-8")
         self.assertIn("Include Spotify analysis", wiki)
         self.assertIn("Include Spotify analysis", guide)
-        self.assertNotIn("5.2.0", wiki)
-        self.assertNotIn("5.2.0", guide)
+        self.assertIn("5.2.0", wiki)
+        self.assertIn("5.2.0", guide)

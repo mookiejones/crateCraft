@@ -6,6 +6,7 @@
  * close without restoring.
  */
 
+import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -23,7 +24,7 @@ import { codedText, messageParams, t, type MessageKey } from "../lib/i18n";
 import { JobProgress } from "../components/JobProgress";
 import { useJobs } from "../containers/JobContext";
 import { useSnapshots } from "../containers/SnapshotsContext";
-import { countPhrase, crateContentsText, fileName, keptLaterLine, planLineText } from "../lib/snapshots/restore-view";
+import { countPhrase, crateContentsText, fileName, keptLaterLine, overlapCountText, planLineText } from "../lib/snapshots/restore-view";
 import { tooltipRef } from "../components/tooltip-ref";
 import { tips, type TipSpec } from "../lib/ui/tooltip-strings";
 import type { RestorePart } from "../containers/SnapshotsContext";
@@ -165,10 +166,17 @@ export function RestoreDialog() {
     + Number(snapshots.restoreDrives)
     + Number(snapshots.restoreFrames)
     + Number(secretsAllowed && snapshots.restoreSecrets);
+  const overlap = plan?.overlap;
+  const overlapNone = overlap?.level === "none";
+  const [differentOk, setDifferentOk] = useState(false);
+  useEffect(() => {
+    setDifferentOk(false);
+  }, [snapshots.snapshotPlanId, overlap?.level]);
   const confirmDisabled = snapshots.confirming
     || reading
     || Boolean(plan?.restore_blocked)
-    || selectedCount === 0;
+    || selectedCount === 0
+    || (overlapNone && !differentOk);
   const blockText = reading
     ? t("snapshots.readingPlan")
     : blocked || (plan != null && plan.dry_run ? t("plan.nothingChanged") : "");
@@ -240,6 +248,33 @@ export function RestoreDialog() {
           {plan ? (
             <>
               <p id="snapshot-kept">{keptLaterLine(plan.kept_crates, plan.kept_tracks)}</p>
+              {overlap && overlap.snapshot_tracks > 0 ? (
+                <p
+                  id="snapshot-overlap"
+                  className={overlap.level === "normal" ? undefined : "dialog-note"}
+                  role="status"
+                >
+                  {overlapCountText(overlap)}
+                </p>
+              ) : null}
+              {overlapNone ? (
+                <FormControlLabel
+                  control={(
+                    <Checkbox
+                      checked={differentOk}
+                      onChange={(event) => setDifferentOk(event.target.checked)}
+                      slotProps={{
+                        input: {
+                          id: "snapshot-different",
+                          "aria-label": t("snapshots.differentLibrary"),
+                          ref: tooltipRef(tips.confirmDifferentLibrary),
+                        },
+                      }}
+                    />
+                  )}
+                  label={t("snapshots.differentLibrary")}
+                />
+              ) : null}
               {plan.kept_undatable === true ? (
                 <p id="snapshot-kept-undatable">{t("snapshots.keptUndatable")}</p>
               ) : null}
@@ -324,7 +359,7 @@ export function RestoreDialog() {
           })}
           disabled={confirmDisabled}
           onClick={() => {
-            snapshots.confirmSnapshotRestore(true).catch((error) => snapshots.setSnapshotDialogStatus(failureOf(error).message));
+            snapshots.confirmSnapshotRestore(true, differentOk).catch((error) => snapshots.setSnapshotDialogStatus(failureOf(error).message));
           }}
         >
           {t("snapshots.exactRewind")}
@@ -337,7 +372,7 @@ export function RestoreDialog() {
           disabled={confirmDisabled}
           startIcon={snapshots.confirming ? <CircularProgress size={16} color="inherit" /> : undefined}
           onClick={() => {
-            snapshots.confirmSnapshotRestore().catch((error) => snapshots.setSnapshotDialogStatus(failureOf(error).message));
+            snapshots.confirmSnapshotRestore(false, differentOk).catch((error) => snapshots.setSnapshotDialogStatus(failureOf(error).message));
           }}
         >
           {snapshots.confirming ? t("snapshots.restoring") : t("snapshots.restore")}

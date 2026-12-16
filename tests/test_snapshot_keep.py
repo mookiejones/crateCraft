@@ -133,7 +133,7 @@ class _FakeRestore:
 
     def __init__(self) -> None:
         """Start with no calls."""
-        self.calls: list[tuple[object, object, bool, bool]] = []
+        self.calls: list[tuple[object, object, bool, bool, bool]] = []
 
     def restore(
         self,
@@ -142,6 +142,7 @@ class _FakeRestore:
         *,
         exact: bool = False,
         exact_confirm: bool = False,
+        confirm_different_library: bool = False,
     ) -> dict[str, object]:
         """Record one restore and return a receipt.
 
@@ -150,11 +151,19 @@ class _FakeRestore:
             parts: Selected parts, or None.
             exact: Exact rewind.
             exact_confirm: Confirm flag.
+            confirm_different_library: Second confirm for a snapshot that
+                shares no tracks.
 
         Returns:
             A receipt ``_finish`` can store.
         """
-        self.calls.append((snapshot_id, parts, exact, exact_confirm))
+        self.calls.append((
+            snapshot_id,
+            parts,
+            exact,
+            exact_confirm,
+            confirm_different_library,
+        ))
         return {"receipt_id": "r", "undo_snapshot": "u", "crates_skipped": []}
 
 
@@ -626,12 +635,16 @@ class KeepLaterTests(unittest.TestCase):
         plain = _FakeRestore()
         _seed_job("plain", {"id": "snap", "exact": True})
         jobs._run_restore("plain", plain)  # type: ignore[arg-type]
-        self.assertEqual(plain.calls, [("snap", None, True, True)])
+        self.assertEqual(plain.calls, [("snap", None, True, True, False)])
         listed = _FakeRestore()
         _seed_job("listed", {"id": "snap", "exact": True, "parts": ["database"]})
         jobs._run_restore("listed", listed)  # type: ignore[arg-type]
-        self.assertEqual(listed.calls, [("snap", ["database"], True, True)])
+        self.assertEqual(listed.calls, [("snap", ["database"], True, True, False)])
         keep = _FakeRestore()
         _seed_job("keep", {"id": "snap"})
         jobs._run_restore("keep", keep)  # type: ignore[arg-type]
-        self.assertEqual(keep.calls, [("snap", None, False, False)])
+        self.assertEqual(keep.calls, [("snap", None, False, False, False)])
+        flagged = _FakeRestore()
+        _seed_job("flagged", {"id": "snap", "confirm_different_library": True})
+        jobs._run_restore("flagged", flagged)  # type: ignore[arg-type]
+        self.assertEqual(flagged.calls, [("snap", None, False, False, True)])

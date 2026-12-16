@@ -23,7 +23,9 @@ from urllib.parse import quote
 # 5.0.0's recorded probe is the path note in docs/serato-5-macos.md.
 # That note did not include this number, so 5.0.0 is not checked here.
 # 5.1.0 was read from a copied library (issue #471).
-PROBED_USER_VERSIONS: dict[str, int] = {"5.1.0": 203}
+# 5.2.0 was read from a copied library on 2026-12-13 (issue #548).
+# Both headers are 203. Columns crateCraft reads or writes match the 5.1.0 dump.
+PROBED_USER_VERSIONS: dict[str, int] = {"5.1.0": 203, "5.2.0": 203}
 
 SQLITE_MAGIC = b"SQLite format 3\x00"
 _USER_VERSION_OFFSET = 60

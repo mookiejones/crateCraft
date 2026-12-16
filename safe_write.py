@@ -1150,8 +1150,8 @@ def _refuse_rollback() -> None:
 
     Raises:
         LibraryError: If an unknown or unprobed version, a probed Serato 5
-            library whose schema does not match, probed Serato 5.0.0 or 5.1.0
-            with Protect Library on or unread, or a running Serato DJ process
+            library whose schema does not match, probed Serato 5.0.0, 5.1.0,
+            or 5.2.0 with Protect Library on or unread, or a running Serato DJ process
             blocks the write. Nothing has been replaced yet.
     """
     import library
