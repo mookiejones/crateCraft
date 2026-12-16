@@ -512,10 +512,19 @@ export class WaveformEngine implements WaveformController {
   private pointerDown(event: PointerEvent): void {
     if (event.button !== 0 || !this.overviewHit) return;
     this.dragging = true;
-    if (typeof this.overviewHit.setPointerCapture === "function") {
-      this.overviewHit.setPointerCapture(event.pointerId);
-    }
     this.seekOverview(event);
+    this.captureOverviewPointer(event);
+  }
+
+  private captureOverviewPointer(event: PointerEvent): void {
+    const hit = this.overviewHit;
+    if (!hit || typeof hit.setPointerCapture !== "function") return;
+    try {
+      hit.setPointerCapture(event.pointerId);
+    } catch {
+      // jsdom 31.1 throws NotFoundError when the pointer id is not active.
+      // A real browser still captures. The seek above already ran.
+    }
   }
 
   private pointerMove(event: PointerEvent): void {
