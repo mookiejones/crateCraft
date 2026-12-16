@@ -92,6 +92,24 @@ describe("gig", () => {
     document.getElementById("gig-panel")!.hidden = false;
   });
 
+  it("shows a hidden subcrate without changing the sentence into a write", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => reply({
+      ...report,
+      holding_it_back: [
+        ...(report.holding_it_back || []),
+        {
+          code: "hidden_subcrates",
+          points: 0,
+          hard_red: false,
+          summary: "A subcrate is hidden in Serato because its parent crate file is missing.",
+        },
+      ],
+    })));
+    await loadGigCheck();
+    expect(document.getElementById("gig-hidden-subcrates")!.textContent).toContain("hidden in Serato");
+    expect(document.getElementById("gig-hidden-subcrates")!.textContent).toContain("ready score");
+  });
+
   it("asks for the selected crate and paints the verdict, missing files, and changes", async () => {
     const fetchMock = vi.fn(async () => reply(report));
     vi.stubGlobal("fetch", fetchMock);

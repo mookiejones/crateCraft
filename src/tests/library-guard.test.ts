@@ -128,6 +128,31 @@ describe("library guard", () => {
     expect(postJSON).not.toHaveBeenCalled();
   });
 
+  it("recreates an empty parent only after confirm, and before restore", async () => {
+    await open({
+      ...emptyReport,
+      orphans: {
+        orphans: [{ path: "Subcrates/Parent%%Child.crate", name: "Child", missing: ["Subcrates/Parent.crate"] }],
+        stubs: ["Subcrates/Parent.crate"],
+        wrote: false,
+        sqlite_hiding: "unverified",
+      },
+    });
+    const recreate = document.getElementById("library-guard-recreate")!;
+    const restore = document.getElementById("library-guard-restore")!;
+    expect(recreate.compareDocumentPosition(restore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.body.textContent).toContain("Child is hidden in Serato.");
+    recreate.click();
+    await drainReactScheduler();
+    expect(postJSON).not.toHaveBeenCalled();
+    document.getElementById("library-guard-confirm-recreate")!.click();
+    await drainReactScheduler();
+    expect(postJSON).toHaveBeenCalledWith("/api/library-guard", {
+      action: "recreate-parents",
+      confirm: true,
+    });
+  });
+
   it("remembers a folder only after confirm", async () => {
     await open(emptyReport);
     document.getElementById("library-guard-use-0")!.click();

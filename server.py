@@ -87,6 +87,7 @@ import setup_flow
 import smart_presets
 import smart_rules
 import snapshots
+import checkpoints
 import cue_edit
 import auto_cues
 import stick_backup
@@ -2751,7 +2752,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if (
                     isinstance(payload, dict)
-                    and payload.get("action") == "restore"
+                    and payload.get("action") in {"restore", "recreate-parents"}
                     and payload.get("confirm") is True
                 ):
                     with _lock:
@@ -4009,7 +4010,10 @@ class Handler(BaseHTTPRequestHandler):
                 ``backup-drives``, ``trash-restore``, ``trash-cancel``, or
                 ``trash-purge``. ``restore`` also needs ``id`` and
                 ``confirm`` true. ``confirm`` not true writes nothing even
-                when ``parts`` is present. ``restore-crate`` needs ``snapshot_id``
+                when ``parts`` is present. ``confirm_different_library``
+                true is required only when the snapshot shares no tracks
+                with this library. Any other value is refused before the
+                pre-restore snapshot. ``restore-crate`` needs ``snapshot_id``
                 and ``path``. ``confirm`` not true returns a preview and
                 writes nothing.
                 ``prune`` needs ``id``; ``confirm`` true holds that
@@ -4073,12 +4077,22 @@ class Handler(BaseHTTPRequestHandler):
             exact = mode == "exact"
             if exact and payload.get("exact_confirm") is not True:
                 raise snapshots.SnapshotError(snapshots.EXACT_REWIND_CONFIRM)
+            allow_different = payload.get("confirm_different_library") is True
             if parts is not None:
                 self.send_json(store.restore(
-                    snapshot_id, parts=parts, exact=exact, exact_confirm=exact,
+                    snapshot_id,
+                    parts=parts,
+                    exact=exact,
+                    exact_confirm=exact,
+                    confirm_different_library=allow_different,
                 ))
                 return
-            self.send_json(store.restore(snapshot_id, exact=exact, exact_confirm=exact))
+            self.send_json(store.restore(
+                snapshot_id,
+                exact=exact,
+                exact_confirm=exact,
+                confirm_different_library=allow_different,
+            ))
             return
         if action == "restore-receipt":
             receipt_id = payload.get("id")
@@ -4131,6 +4145,9 @@ class Handler(BaseHTTPRequestHandler):
                 str(payload.get("path") or ""),
                 confirm=payload.get("confirm") is True,
             ))
+            return
+        if action in {"checkpoint", "checkpoint-changes", "checkpoint-put"}:
+            self.send_json(checkpoints.handle_post(store, payload))
             return
         self.send_json({"error": "That action is not available."}, status=404)
 
