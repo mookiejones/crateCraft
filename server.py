@@ -52,6 +52,7 @@ import crate_pins
 import gig_check
 import help_report
 import history_stats
+import dj_wrapped
 import jobs
 import legacy_library
 import audio_changed
@@ -2323,6 +2324,12 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(body)
                     return
                 self.send_json(report)
+                return
+            if parsed.path == "/api/wrapped":
+                self.send_json(dj_wrapped.report(
+                    Path(library.MASTER),
+                    dj_wrapped.parse_year(query_text(query, "year")),
+                ))
                 return
             if parsed.path == "/api/bitrate-check":
                 space = require_space(query_text(query, "space"))

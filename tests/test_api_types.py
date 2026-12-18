@@ -483,6 +483,7 @@ class LiveApiShapeTests(unittest.TestCase):
         self.assert_shape("/api/duplicates", "DuplicatePayload")
         self.assert_shape("/api/history", "HistoryPayload")
         self.assert_shape("/api/history?session=1", "HistoryPayload")
+        self.assert_shape("/api/wrapped", "WrappedReport")
         self.assert_shape("/api/files", "FilesPayload")
         self.assert_shape("/api/operations", "OperationList")
         self.assert_shape("/api/snapshots", "SnapshotList")

@@ -244,6 +244,10 @@ export interface ElementIds {
   "stats-report": HTMLDivElement;
   "stats-refresh": HTMLButtonElement;
   "stats-csv": HTMLButtonElement;
+  "wrapped-year": HTMLInputElement;
+  "wrapped-open": HTMLButtonElement;
+  "wrapped-status": HTMLParagraphElement;
+  "wrapped-host": HTMLDivElement;
   "compare-panel": HTMLElement;
   "compare-scope": HTMLParagraphElement;
   "compare-a": HTMLSelectElement;

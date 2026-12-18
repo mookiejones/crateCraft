@@ -491,6 +491,59 @@ export interface HistoryStatsReport {
   code?: string;
 }
 
+export interface WrappedTrack {
+  title: string;
+  artist: string;
+  plays: number;
+}
+
+export interface WrappedArtist {
+  artist: string;
+  plays: number;
+}
+
+export interface WrappedGenre {
+  genre: string;
+  plays: number;
+}
+
+export interface WrappedKey {
+  key: string;
+  plays: number;
+}
+
+export interface WrappedPlay {
+  title: string;
+  artist: string;
+}
+
+export interface WrappedOldest {
+  title: string;
+  artist: string;
+  field: "year" | "time_added";
+  value: string;
+}
+
+/** Read-only year card from GET /api/wrapped. No paths or library ids. */
+export interface WrappedReport {
+  year: number;
+  plays: number;
+  played_seconds: number;
+  played_time_known: number;
+  played_time_fields: string[];
+  gigs: number;
+  top_tracks: WrappedTrack[];
+  top_artists: WrappedArtist[];
+  top_genres: WrappedGenre[];
+  usual_tempo: number | null;
+  usual_keys: WrappedKey[];
+  first_time_plays: number;
+  first_plays: WrappedPlay[];
+  oldest: WrappedOldest | null;
+  new_adds: number;
+  new_adds_played: number;
+}
+
 export interface HistoryIdleCrate {
   preview?: boolean;
   written?: boolean;
