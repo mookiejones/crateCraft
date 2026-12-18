@@ -12,7 +12,7 @@ import argparse
 import re
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +27,7 @@ class PreparePlan:
     base_tag: str
     next_tag: str
     subjects: tuple[str, ...]
+    changed_paths: tuple[str, ...] | None = ()
 
 
 def parse_final_tag(tag: str) -> tuple[int, int, int] | None:
@@ -163,6 +164,182 @@ def git_subjects(cwd: Path, since_tag: str) -> list[str]:
     return [line.strip() for line in output.splitlines() if line.strip()]
 
 
+# Writers that can change crates or audio. Settings JSON, temp probes, and
+# caches are not in this list. Order is the order of the safety line.
+# Each path is the repo-relative module named in write_policy.py.
+CRATE_AUDIO_CHANGES: tuple[tuple[str, str], ...] = (
+    ("library.py", "the Serato library database"),
+    ("files.py", "audio file names and locations"),
+    ("tags.py", "tags, covers, and cue data inside audio files"),
+    ("snapshot_frames.py", "cues and beatgrids inside audio files"),
+    ("drive_crates.py", "crates on a removable drive"),
+    ("portable_smart.py", "smart crates on a stick"),
+    ("stems.py", "the Stems crate"),
+    ("stick_masters.py", "lossless audio copies on a stick"),
+    ("music_mirror.py", "copied audio files"),
+    ("laptop_sync.py", "copied audio files on the backup"),
+    ("lan_stage.py", "staged audio files"),
+    ("stick_backup.py", "a stick backup"),
+    ("drive_roles.py", "files copied onto a gig or backup drive"),
+)
+NOTHING_CHANGES = "Nothing in this build changes your crates or audio."
+UNCHECKED_CHANGES = (
+    "This build could not list changed files, so it does not claim "
+    "your crates and audio are unchanged."
+)
+
+
+def final_tags_ascending(tags: list[str]) -> list[str]:
+    """Return final version tags from lowest to highest.
+
+    Args:
+        tags: Tag names from ``git tag --list``.
+
+    Returns:
+        Final ``vMAJOR.MINOR.PATCH`` names. Prerelease tags are dropped.
+        A repeated triple is kept once.
+    """
+    ranked: dict[tuple[int, int, int], str] = {}
+    for tag in tags:
+        parsed = parse_final_tag(tag)
+        if parsed is not None:
+            ranked[parsed] = f"v{parsed[0]}.{parsed[1]}.{parsed[2]}"
+    return [ranked[key] for key in sorted(ranked)]
+
+
+def decoration_has_tag(decoration: str, tag: str) -> bool:
+    """Return whether ``decoration`` names ``tag`` as a git tag.
+
+    Args:
+        decoration: ``git log -1 --format=%D`` text for HEAD.
+        tag: A final version tag, such as ``v1.2.0``.
+
+    Returns:
+        True when a comma-separated piece is exactly ``tag: v1.2.0``.
+    """
+    needle = f"tag: {tag}"
+    return any(part.strip() == needle for part in decoration.split(","))
+
+
+def safety_since_tag(tags: list[str], head_decoration: str) -> str | None:
+    """Return the exclusive base tag for the data-safety line.
+
+    Prepare time on ``main`` uses the latest final tag, because HEAD is
+    not that tag. Publish time checks out the new tag, so HEAD is the
+    latest final tag and the previous final tag is the base. A range of
+    ``latest..HEAD`` is empty on the tag that was just created.
+
+    Args:
+        tags: Tag names from the repository.
+        head_decoration: Decoration line for HEAD.
+
+    Returns:
+        The tag that starts the range, or ``None`` when no final tag
+        exists or HEAD is the only final tag. ``None`` must not become
+        a claim that nothing changed.
+    """
+    finals = final_tags_ascending(tags)
+    if not finals:
+        return None
+    latest = finals[-1]
+    if decoration_has_tag(head_decoration, latest):
+        if len(finals) < 2:
+            return None
+        return finals[-2]
+    return latest
+
+
+def data_safety_line(paths: tuple[str, ...] | None) -> str:
+    """Return the one-line data-safety statement for ``paths``.
+
+    Args:
+        paths: Repo-relative files changed in the release range. ``None``
+            means the range could not be listed. An empty tuple means
+            the range was listed and no crate or audio writer changed.
+
+    Returns:
+        ``NOTHING_CHANGES`` when the listed paths miss
+        :data:`CRATE_AUDIO_CHANGES`. One sentence naming those writers
+        when any of them changed. :data:`UNCHECKED_CHANGES` when
+        ``paths`` is ``None``.
+    """
+    if paths is None:
+        return UNCHECKED_CHANGES
+    normalized = {path.replace("\\", "/") for path in paths}
+    phrases: list[str] = []
+    seen: set[str] = set()
+    for module, phrase in CRATE_AUDIO_CHANGES:
+        if module in normalized and phrase not in seen:
+            seen.add(phrase)
+            phrases.append(phrase)
+    if not phrases:
+        return NOTHING_CHANGES
+    return "This build changes " + "; ".join(phrases) + "."
+
+
+def git_changed_paths(cwd: Path, since_tag: str) -> tuple[str, ...]:
+    """Return files changed after ``since_tag``, in first-seen order.
+
+    Args:
+        cwd: Git repository root.
+        since_tag: Exclusive starting tag.
+
+    Returns:
+        Repo-relative paths. A path is listed once. An empty range
+        returns an empty tuple, which is a completed check.
+
+    Raises:
+        SystemExit: If git cannot read the log.
+    """
+    output = _run_git(
+        ["log", f"{since_tag}..HEAD", "--name-only", "--pretty=format:"],
+        cwd,
+    )
+    seen: list[str] = []
+    found: set[str] = set()
+    for line in output.splitlines():
+        path = line.strip().replace("\\", "/")
+        if path and path not in found:
+            found.add(path)
+            seen.append(path)
+    return tuple(seen)
+
+
+def head_decoration(cwd: Path) -> str:
+    """Return the decoration line for HEAD.
+
+    Args:
+        cwd: Git repository root.
+
+    Returns:
+        ``git log HEAD -1 --format=%D`` text. The revision comes before
+        the format flag so the read-only git guard accepts it.
+
+    Raises:
+        SystemExit: If git cannot read HEAD.
+    """
+    return _run_git(["log", "HEAD", "-1", "--format=%D"], cwd)
+
+
+def safety_line_for(cwd: Path) -> str:
+    """Return the data-safety line for the checkout at ``cwd``.
+
+    Args:
+        cwd: Git repository root.
+
+    Returns:
+        The one line for this HEAD. A missing base tag returns the
+        unchecked sentence.
+
+    Raises:
+        SystemExit: If a git read fails.
+    """
+    since = safety_since_tag(git_tags(cwd), head_decoration(cwd))
+    if since is None:
+        return data_safety_line(None)
+    return data_safety_line(git_changed_paths(cwd, since))
+
+
 def plan_release(tags: list[str], subjects: list[str]) -> PreparePlan | None:
     """Build a prepare plan, or skip when there is nothing to ship.
 
@@ -218,6 +395,8 @@ def render_notes(plan: PreparePlan) -> str:
         "\n"
         "GitHub does not run workflows from tags created by `GITHUB_TOKEN` "
         "in another workflow. Preparation never creates that tag.\n"
+        "\n"
+        f"{data_safety_line(plan.changed_paths)}\n"
     )
 
 
@@ -237,7 +416,10 @@ def prepare(cwd: Path) -> PreparePlan | None:
     base = latest_final_tag(tags)
     if base is None:
         return None
-    return plan_release(tags, git_subjects(cwd, base))
+    plan = plan_release(tags, git_subjects(cwd, base))
+    if plan is None:
+        return None
+    return replace(plan, changed_paths=git_changed_paths(cwd, plan.base_tag))
 
 
 def write_notes(path: Path, text: str) -> None:
@@ -284,7 +466,15 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Write the draft to this path. Skip leaves the path unwritten.",
     )
+    parser.add_argument(
+        "--safety-line",
+        action="store_true",
+        help="Print the one data-safety line for HEAD and exit.",
+    )
     args = parser.parse_args(argv)
+    if args.safety_line:
+        print(safety_line_for(args.root))
+        return 0
     tags = git_tags(args.root)
     base = latest_final_tag(tags)
     plan = prepare(args.root)
