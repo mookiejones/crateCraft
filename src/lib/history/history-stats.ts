@@ -12,7 +12,8 @@
 import { createElement } from "react";
 import { failureOf, postJSON, readJSON } from "../api";
 import { isQueuedWrite } from "../crates/queue-notice";
-import type { HistoryIdleCrate, HistoryStatsReport } from "../api-types";
+import type { HistoryIdleCrate, HistoryStatsReport, WrappedReport } from "../api-types";
+import { WrappedDialog } from "../../components/WrappedDialog";
 import { mountIsland, type IslandRoot } from "../../app/mount";
 import { bridge } from "../bridge";
 import type { StatsContextValue } from "../../containers/StatsContext";
@@ -29,6 +30,7 @@ import {
   statsQuery,
   type StatsPeriod,
 } from "./history-stats-view";
+import { parseWrappedYear } from "./wrapped-cards";
 
 type StatsListener = () => void;
 
@@ -38,6 +40,70 @@ let latest: HistoryStatsReport | null = null;
 let crateBusy = false;
 let panelRoot: IslandRoot | undefined;
 let reportHost: HTMLElement | null = null;
+let wrappedRoot: IslandRoot | undefined;
+let wrappedHost: HTMLElement | null = null;
+let wrappedToken = 0;
+
+function closeWrapped(): void {
+  if (!wrappedRoot) return;
+  try {
+    wrappedRoot.unmount();
+  } catch {
+    // installPage replaces the body; the host is already gone.
+  }
+  wrappedRoot = undefined;
+}
+
+/**
+ * Load one year and draw the cards. A bad year stays in the status line.
+ *
+ * A newer open ignores a late reply. Save and copy stay in the dialog.
+ */
+async function openWrapped(): Promise<void> {
+  const year = parseWrappedYear(el("wrapped-year").value);
+  const status = el("wrapped-status");
+  if (year === null) {
+    status.textContent = t("wrapped.badYear");
+    el("wrapped-year").focus();
+    return;
+  }
+  const token = ++wrappedToken;
+  const button = el("wrapped-open");
+  button.disabled = true;
+  status.textContent = t("wrapped.checking");
+  try {
+    const response = await fetch(`/api/wrapped?year=${year}`);
+    const payload = await readJSON<WrappedReport & { error?: string; code?: string }>(response).catch(
+      (): null => null,
+    );
+    if (token !== wrappedToken) return;
+    if (!response.ok || payload === null) {
+      status.textContent = serverMessage(payload, t("wrapped.unreadable"));
+      return;
+    }
+    const host = el("wrapped-host");
+    if (!host.isConnected) return;
+    status.textContent = "";
+    wrappedRoot = mountIsland(
+      host,
+      createElement(WrappedDialog, {
+        report: payload,
+        onClose: () => {
+          closeWrapped();
+          const opener = document.getElementById("wrapped-open");
+          if (opener instanceof HTMLButtonElement) opener.focus();
+        },
+      }),
+      wrappedRoot,
+    );
+  } catch {
+    if (token !== wrappedToken) return;
+    status.textContent = t("wrapped.unreachable");
+  } finally {
+    if (token !== wrappedToken) return;
+    button.disabled = false;
+  }
+}
 
 function emit(): void {
   for (const listener of [...listeners]) listener();
@@ -70,7 +136,7 @@ export function subscribeStats(listener: StatsListener): () => void {
 }
 
 /**
- * Attach Show, period, CSV, and mount the React report.
+ * Attach Show, period, CSV, DJ Wrapped, and mount the React report.
  *
  * Called once at startup. A later call remounts the same host.
  *
@@ -79,6 +145,12 @@ export function subscribeStats(listener: StatsListener): () => void {
 export function wireHistoryStats(): void {
   const panel = el("stats-panel");
   const report = el("stats-report");
+  const nextWrapped = el("wrapped-host");
+  if (wrappedHost && wrappedHost !== nextWrapped) {
+    closeWrapped();
+    wrappedToken += 1;
+  }
+  wrappedHost = nextWrapped;
   if (panelRoot && reportHost !== report) {
     try {
       panelRoot.unmount();
@@ -103,6 +175,11 @@ export function wireHistoryStats(): void {
       link.href = csvHref(currentQuery());
       link.download = "play-stats.csv";
       link.click();
+    });
+    const yearBox = el("wrapped-year");
+    if (yearBox.value === "") yearBox.value = String(new Date().getFullYear());
+    el("wrapped-open").addEventListener("click", () => {
+      void openWrapped();
     });
     syncPeriodFields();
   }

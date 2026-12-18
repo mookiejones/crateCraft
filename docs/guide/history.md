@@ -32,3 +32,23 @@ Use this when a session disappeared after an upgrade or an accidental delete, or
 4. Check the sessions to restore or rebuild. Each row shows the session id, the name, and whether it is only in the source, only in live history, or the two sides disagree. Only-source and disagree rows can be selected.
 5. Prefer **Rebuild as crates**. Quit Serato first. Dated crates land under **History rescue (crateCraft)** and do not overwrite a crate you already made.
 6. **Restore sessions** writes the checked sessions back into live history only when this Serato version's history schema is checked. A session that is already in live history is skipped, so restoring the same session again does not duplicate it. A refused restore says to rebuild as crates instead. Restore takes a snapshot first and reads the sessions back; a failed verify rolls back.
+
+## Play stats
+
+Play stats is under Music. It lists the most played tracks and artists in a period, and tracks that have not been played for a number of days. The report does not change the library until you confirm an idle crate. Quit Serato before that crate is written.
+
+## DJ Wrapped
+
+DJ Wrapped is on Play stats. It reads Serato history for one local calendar year and draws story-size cards in the window.
+
+1. Open Music, then Play stats.
+2. Set Year. The box starts on this year.
+3. Click DJ Wrapped.
+
+The cards show plays, played time when the history stored a length, gigs, top tracks, artists, and genres, the usual tempo, the usual keys, first-time plays, the oldest track played, and how many tracks added that year were played. A year with no history shows an empty card. The library and History stay as they are. The cards stay on this computer. Save card or Copy card is your choice. Nothing is posted. The cards show titles, artists, counts, keys, and tempo.
+
+## Example data
+
+| Card | What it shows |
+| --- | --- |
+| Year | Night Drive, 128 BPM, key 8A |
