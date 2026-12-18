@@ -84,7 +84,7 @@ The job name is `require a release-notes label`. It runs on every pull request, 
 
 A push to `main` (after the usual branch-protection merges) drafts the next version. `python scripts/prepare_release.py` reads the latest final `vMAJOR.MINOR.PATCH` tag, ignores `-rcN` / `-betaN` tags, and bumps the patch. It lists non-merge commit subjects since that tag. With no final tag, or with no commits since it, the script prints a skip reason, writes no file, and does not open or edit an issue. That skip is the no-backfill path: the first run does not invent historical tags.
 
-When there is something to ship, the job writes `next-release.md`, uploads it as the `next-release` artifact, and updates the open GitHub issue titled **Next release**. If that issue is missing, the job creates one. If more than one is open, it edits the lowest number and does not open another. The issue body is the draft notes plus the reminder that publish is a tag push. A rolling pull request from `GITHUB_TOKEN` would not run CI, so the draft is that issue and the artifact. Merging this workflow, a dry-run, and `workflow_dispatch` never create a `v*.*.*` tag or a GitHub Release. The job token is `contents: read` plus `issues: write`.
+When there is something to ship, the job writes `next-release.md`, uploads it as the `next-release` artifact, and updates the open GitHub issue titled **Next release**. If that issue is missing, the job creates one. If more than one is open, it edits the lowest number and does not open another. The issue body is the draft notes plus the reminder that publish is a tag push. The draft ends with one data-safety line. That line says nothing in the range changes crates or audio, or it names the library and audio writers that changed. A range that cannot be listed does not claim that nothing changed. A rolling pull request from `GITHUB_TOKEN` would not run CI, so the draft is that issue and the artifact. Merging this workflow, a dry-run, and `workflow_dispatch` never create a `v*.*.*` tag or a GitHub Release. The job token is `contents: read` plus `issues: write`.
 
 GitHub does not run workflows from tags created by `GITHUB_TOKEN` in another workflow. Preparation never creates that tag. Charles (@mookiejones) publishes by pushing the tag locally, which is the step `release.yml` already listens to.
 
@@ -180,7 +180,7 @@ git tag -a v1.0.0 -m "Release v1.0.0."
 git push origin v1.0.0
 ```
 
-Use the next `vMAJOR.MINOR.PATCH` tag from the **Next release** issue. Push the tag only when `main` is the commit you want to ship.
+Use the next `vMAJOR.MINOR.PATCH` tag from the **Next release** issue. Push the tag only when `main` is the commit you want to ship. Published notes keep GitHub's generated notes, then the install footer, then the same data-safety line as the last line. `python3 scripts/prepare_release.py --safety-line` prints that line. When HEAD is the newest final tag, the line covers commits since the previous final tag.
 
 To build without publishing, open Actions, choose Release, and run the workflow. Download the artifacts from that run. Those files are the same shape as a release, and they carry attestations, but they are not attached to a GitHub Release. `SHA256SUMS` is written by the publish job, so a manual run has the disk images, the installer, and the zip, and does not have the checksum file.
 
@@ -235,3 +235,5 @@ Every agent (Claude, Cursor, and others) finishes each issue with the completion
 - **Next:** what is needed from Charles (@mookiejones) or QA (`mookiejones-qa`)
 
 Saying "done", without the issue link, the pull request link, the commit SHA, and the test output, does not count. Never claim work you did not push.
+
+A "verified" or "done" claim without the captured output of the test command, the typecheck, and the lint command does not count. That pull request is unverified.
