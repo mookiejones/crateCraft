@@ -235,3 +235,5 @@ Every agent (Claude, Cursor, and others) finishes each issue with the completion
 - **Next:** what is needed from Charles (@mookiejones) or QA (`mookiejones-qa`)
 
 Saying "done", without the issue link, the pull request link, the commit SHA, and the test output, does not count. Never claim work you did not push.
+
+A "verified" or "done" claim without the captured output of the test command, the typecheck, and the lint command does not count. That pull request is unverified.
