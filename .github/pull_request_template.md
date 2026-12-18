@@ -8,6 +8,8 @@ Every agent (Claude, Cursor, and others) fills this in. The report stays in this
 
 Saying "done", without the issue link, the pull request link, the commit SHA, and the test output, does not count. Never claim work you did not push. The SHA is a commit on the remote branch, and each test line is a command you ran on that commit.
 
+A "verified" or "done" claim without the captured output of the test command, the typecheck, and the lint command does not count. That pull request is unverified.
+
 - **Issue:** link
 - **PR and commit:** link and SHA
 - **What changed:** up to 3 bullets
