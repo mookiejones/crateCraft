@@ -7832,6 +7832,7 @@ def export_m3u(space: str, crate_id: int | None) -> str:
                     streaming_notes.append(local_mirrors.m3u_omit_line(source, service))
             member_ids = [asset_id for asset_id in member_ids if asset_id not in services]
         rows = [row for row in rows if int(row["id"]) not in services]
+    import cloud_files
     import path_forms
 
     rows = path_forms.rows_for_m3u(rows, member_ids)
@@ -7844,6 +7845,9 @@ def export_m3u(space: str, crate_id: int | None) -> str:
         path = _resolved(row["portable_id"])
         if path is None:
             lines.append(f"# omitted, no path: {label}")
+            continue
+        if cloud_files.is_placeholder(path):
+            lines.append(f"# omitted, cloud-only: {label}")
             continue
         length = row["length_ms"]
         seconds = -1 if length is None else int(length) // 1000

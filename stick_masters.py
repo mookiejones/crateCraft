@@ -715,6 +715,10 @@ def _skip_reason(source: Path) -> str | None:
             return "missing"
     except OSError:
         return "missing"
+    import cloud_files
+
+    if cloud_files.is_placeholder(source):
+        return "cloud"
     if not is_lossless(source):
         return "not_lossless"
     return None

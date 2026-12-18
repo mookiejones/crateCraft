@@ -93,7 +93,10 @@ UNKNOWN_CAP = 16
 CLOUD_LIBRARY_POINTS = 20
 CLOUD_MUSIC_POINTS = 10
 CLOUD_MUSIC_CAP = 20
-CLOUD_GUIDANCE = "Download them before the gig. This check does not download them."
+CLOUD_GUIDANCE = (
+    "Download them before the gig. Press Download to read each file until it is "
+    "on this computer. This check does not download them until you confirm."
+)
 READ_MODE = "rb"
 
 # One documented case: an XDJ-1000MK2 froze around 14,100 tracks because
@@ -1896,6 +1899,7 @@ def report_to_dict(report: GigReport) -> dict[str, object]:
         "unknown_files": [_cloud_track_dict(item) for item in report.unknown_tracks],
         "cloud_locations": [_cloud_location_dict(item) for item in report.cloud_locations],
         "counts": _cloud_counts(report),
+        "optimize_warning": _optimize_warning(),
         "snapshot_note": report.snapshot_note,
         "snapshot_id": report.snapshot_id,
         "changes": changes,
@@ -2004,6 +2008,7 @@ def cloud_section(report: GigReport) -> dict[str, object]:
         "cloud_files": [_cloud_track_dict(item) for item in report.cloud_tracks],
         "unknown_files": [_cloud_track_dict(item) for item in report.unknown_tracks],
         "cloud_locations": [_cloud_location_dict(item) for item in report.cloud_locations],
+        "optimize_warning": _optimize_warning(),
         "scope": {
             "space": report.scope_space,
             "crate_id": report.scope_crate_id,
@@ -2049,12 +2054,23 @@ def cloud_report(
         "cloud_files": [_cloud_track_dict(item) for item in classified.cloud],
         "unknown_files": [_cloud_track_dict(item) for item in classified.unknown],
         "cloud_locations": [_cloud_location_dict(item) for item in classified.locations],
+        "optimize_warning": _optimize_warning(),
         "scope": {
             "space": space,
             "crate_id": crate_id,
             "crate_name": loaded.scope_crate,
         },
     }
+
+
+def _optimize_warning() -> bool:
+    """True only when Optimize Mac Storage is on and the note is not dismissed.
+
+    Returns:
+        False when the flag is off, missing, or already dismissed. This
+        does not write the warning file or the Serato library.
+    """
+    return cloud_files.optimize_warning_due(cloud_files.optimize_mac_storage_enabled())
 
 
 def _section(title: str, lines: Sequence[str]) -> list[str]:

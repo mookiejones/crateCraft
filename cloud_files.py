@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""Tell a local file from a cloud placeholder without downloading it.
+"""Tell a local file from a cloud placeholder without downloading it to scan.
 
 Scanning uses ``os.stat`` only. On Windows the cloud bits come from
 ``st_file_attributes`` (the same values ``GetFileAttributes`` reports).
-Nothing here opens a file, reads bytes, changes pinning, or writes the
+A scan does not open a file, read bytes, change pinning, or write the
 Serato database.
+
+A confirmed download may ask ``brctl download`` and then reads that same
+file to the end. The bytes are discarded. The read does not write a second
+copy, and it does not move, rename, or retag the file. ``brctl`` finishing
+is not completion. Completion is a full read followed by a stat that is
+local. A download without confirm does not read file bytes.
 
 Apple's technote TN3150 says ``SF_DATALESS`` in ``stat.st_flags`` marks a
 dataless file, and that ``stat`` does not materialize that file. The same
-note says ``stat`` can materialize a dataless parent folder. This module
+note says ``stat`` can materialize a dataless parent folder. A scan
 still does not read audio. Microsoft's cloud-files guidance says
 ``FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`` means the bytes are not fully
-local and a read can hydrate them, so those files are not opened.
+local and a read can hydrate them, so a scan does not open those files.
+A confirmed download is the read that waits until the file is local.
 
 ``optimize-storage`` in ``~/Library/Preferences/com.apple.bird.plist`` is
 the iCloud "Optimize Mac Storage" switch (``defaults read com.apple.bird
@@ -26,7 +33,7 @@ import os
 import plistlib
 import stat
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,6 +50,10 @@ SUPPORTED_PROVIDERS = frozenset({"icloud", "dropbox", "onedrive"})
 STATUSES = frozenset({"local", "cloud", "missing", "unknown"})
 
 _INFO_LIMIT = 1_000_000
+WARNING_NAME = "icloud-optimize-warning.json"
+CHUNK = 1 << 20
+_PATH_CAP = 2000
+_PATH_LEN = 4096
 
 
 @dataclass(frozen=True, slots=True)
@@ -698,3 +709,326 @@ def location_summary(location: CloudLocation) -> str:
     if location.optimize_storage is True:
         text += " Optimize Mac Storage is on, so macOS can remove local copies."
     return text
+
+
+class PlaceholderSkip(Exception):
+    """A copy stopped because the source is still only in the cloud."""
+
+
+def _invalid() -> None:
+    """Raise the shared invalid-request error.
+
+    Raises:
+        library.LibraryError: Always. The import stays inside the function
+            so this module can be imported from ``library``.
+    """
+    from library import LibraryError
+
+    raise LibraryError("That request is not valid.")
+
+
+def _under_serato(folder: Path) -> bool:
+    """Return whether a folder is inside a ``_Serato_`` directory.
+
+    Args:
+        folder: Directory that would hold the warning file.
+
+    Returns:
+        True when ``_Serato_`` is a path component. The check does not
+        create the folder.
+    """
+    if "_Serato_" in folder.parts:
+        return True
+    try:
+        resolved = folder.resolve()
+    except OSError:
+        return False
+    return "_Serato_" in resolved.parts
+
+
+def _config_folder() -> Path:
+    """Return the settings directory.
+
+    Returns:
+        The folder beside ``settings.json``.
+    """
+    import app_config
+
+    return app_config.config_dir()
+
+
+def _warning_file(folder: Path) -> Path:
+    """Return the dismiss file for one settings folder.
+
+    Args:
+        folder: Directory beside ``settings.json``.
+
+    Returns:
+        ``icloud-optimize-warning.json`` in that folder.
+    """
+    return folder / WARNING_NAME
+
+
+def is_placeholder(path: str | Path) -> bool:
+    """Return whether a path is still only in the cloud.
+
+    Args:
+        path: Audio path. A missing file is not a placeholder.
+
+    Returns:
+        True when ``classify`` says ``cloud``. The check uses ``stat``
+        and does not open the file. Dataless, an ``.icloud`` stub, and
+        Windows recall bits count with an empty provider.
+    """
+    text = str(path)
+    if not text or "\x00" in text:
+        return False
+    return classify(probe_path(Path(text)), "").status == "cloud"
+
+
+def export_copy_plan(items: Sequence[object]) -> dict[str, object]:
+    """Name cloud placeholders and missing files a copy must skip.
+
+    Args:
+        items: Paths a stick or export folder might copy.
+
+    Returns:
+        ``copy`` (local and unknown paths), ``skipped`` (cloud and
+        missing, each with ``path``, ``name``, and ``reason``), and
+        ``read`` false. This stats only. It does not open or copy.
+    """
+    copy: list[str] = []
+    skipped: list[dict[str, str]] = []
+    for raw in items:
+        if not isinstance(raw, str) or not raw.strip() or "\x00" in raw:
+            skipped.append({"path": raw if isinstance(raw, str) else "", "name": "", "reason": "missing"})
+            continue
+        status = classify(probe_path(Path(raw)), "").status
+        if status == "cloud":
+            skipped.append({"path": raw, "name": Path(raw).name, "reason": "cloud"})
+        elif status == "missing":
+            skipped.append({"path": raw, "name": Path(raw).name, "reason": "missing"})
+        else:
+            copy.append(raw)
+    return {"copy": copy, "skipped": skipped, "read": False}
+
+
+def _warning_dismissed(folder: Path) -> bool:
+    """Return whether the one-time warning was dismissed.
+
+    Args:
+        folder: Settings directory. A ``_Serato_`` folder is not read.
+
+    Returns:
+        True only when the json says ``dismissed`` is true.
+    """
+    if _under_serato(folder):
+        return False
+    try:
+        loaded = json.loads(_warning_file(folder).read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return False
+    return isinstance(loaded, dict) and loaded.get("dismissed") is True
+
+
+def optimize_warning_due(enabled: bool | None, folder: Path | None = None) -> bool:
+    """Return whether to warn that Optimize Mac Storage is on.
+
+    Args:
+        enabled: True only when the plist switch was read as on. False
+            and None are not on.
+        folder: Settings directory. None uses :func:`app_config.config_dir`.
+
+    Returns:
+        True once, only when ``enabled`` is True and the warning has not
+        been dismissed. This does not write the file.
+    """
+    if enabled is not True:
+        return False
+    target = _config_folder() if folder is None else folder
+    if _under_serato(target):
+        return True
+    return not _warning_dismissed(target)
+
+
+def dismiss_optimize_warning(folder: Path | None = None) -> dict[str, object]:
+    """Remember that the Optimize Mac Storage warning was dismissed.
+
+    Args:
+        folder: Settings directory. None uses :func:`app_config.config_dir`.
+
+    Returns:
+        ``dismissed`` true. The file is ``icloud-optimize-warning.json``
+        beside settings. The Serato library is not written.
+
+    Raises:
+        library.LibraryError: When the folder is inside ``_Serato_``.
+    """
+    target = _config_folder() if folder is None else folder
+    if _under_serato(target):
+        _invalid()
+    target.mkdir(parents=True, exist_ok=True)
+    _warning_file(target).write_text(
+        json.dumps({"dismissed": True}) + "\n",
+        encoding="utf-8",
+    )
+    return {"dismissed": True, "read": False}
+
+
+def _ask_brctl(path: str) -> None:
+    """Ask macOS to fetch one file. The exit code is not completion.
+
+    Args:
+        path: Audio path passed to ``brctl download``.
+    """
+    if sys.platform != "darwin":
+        return
+    import subprocess
+
+    try:
+        subprocess.run(
+            ["brctl", "download", path],
+            check=False,
+            capture_output=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return
+
+
+def _read_to_end(path: Path, chunk_size: int) -> None:
+    """Read a file to the end and discard the bytes.
+
+    Args:
+        path: Existing file. This does not write beside it.
+        chunk_size: Maximum bytes kept from one read.
+
+    Raises:
+        OSError: When the file cannot be read through to the end.
+    """
+    with path.open("rb") as handle:
+        while handle.read(chunk_size):
+            pass
+
+
+def download_plan(
+    paths: Sequence[object],
+    *,
+    confirm: bool,
+    ask: Callable[[str], object] | None = None,
+    chunk_size: int = CHUNK,
+) -> dict[str, object]:
+    """Plan or run a download of cloud-only paths.
+
+    Args:
+        paths: Audio paths from the cloud report.
+        confirm: True reads each cloud target to the end. Any other value
+            classifies only.
+        ask: Called with a cloud path before the read. None uses
+            ``brctl download`` on macOS. The call is not completion.
+        chunk_size: Bytes discarded per read. Values below 1 use ``CHUNK``.
+
+    Returns:
+        ``read`` (true only after a file was opened), ``done``, ``total``
+        (cloud targets), ``succeeded``, ``skipped``, and ``failures``.
+        A local or unknown path is skipped and is not a target. A missing
+        path fails with ``not_found`` and is not opened. A read that raises
+        stays ``read_failed`` and is not restatted into success. After a
+        finished read, a file that is still not local is ``still_cloud``.
+
+    Raises:
+        library.LibraryError: When more than 2000 paths are passed.
+    """
+    if len(paths) > _PATH_CAP:
+        _invalid()
+    size = CHUNK if chunk_size < 1 else chunk_size
+    skipped: list[dict[str, str]] = []
+    failures: list[dict[str, str]] = []
+    targets: list[str] = []
+    for raw in paths:
+        if not isinstance(raw, str) or not raw.strip() or "\x00" in raw or len(raw) > _PATH_LEN:
+            text = raw if isinstance(raw, str) else ""
+            failures.append({"path": text, "name": "", "reason": "not_found"})
+            continue
+        status = classify(probe_path(Path(raw)), "").status
+        row = {"path": raw, "name": Path(raw).name, "reason": status}
+        if status == "cloud":
+            targets.append(raw)
+        elif status == "missing":
+            row["reason"] = "not_found"
+            failures.append(row)
+        else:
+            skipped.append(row)
+    total = len(targets)
+    if confirm is not True:
+        return {
+            "read": False,
+            "done": 0,
+            "total": total,
+            "succeeded": 0,
+            "skipped": skipped,
+            "failures": failures,
+            "targets": targets,
+        }
+    asker = _ask_brctl if ask is None else ask
+    succeeded = 0
+    read_any = False
+    for text in targets:
+        asker(text)
+        try:
+            _read_to_end(Path(text), size)
+        except OSError:
+            failures.append({"path": text, "name": Path(text).name, "reason": "read_failed"})
+            continue
+        read_any = True
+        again = classify(probe_path(Path(text)), "").status
+        if again == "local":
+            succeeded += 1
+        else:
+            failures.append({"path": text, "name": Path(text).name, "reason": "still_cloud"})
+    return {
+        "read": read_any,
+        "done": total,
+        "total": total,
+        "succeeded": succeeded,
+        "skipped": skipped,
+        "failures": failures,
+        "targets": targets,
+    }
+
+
+def action(payload: Mapping[str, object] | object) -> dict[str, object]:
+    """Preview, download, or dismiss the Optimize Mac Storage warning.
+
+    Args:
+        payload: ``action`` is ``preview``, ``download``, or ``dismiss``.
+            ``download`` reads bytes only when ``confirm`` is true.
+            ``paths`` is the list to classify.
+
+    Returns:
+        The plan, or the dismiss result. ``preview`` never reads, even
+        when ``confirm`` is true. Dismiss writes only the warning json.
+
+    Raises:
+        library.LibraryError: When the action or the path list is not valid.
+    """
+    if not isinstance(payload, Mapping):
+        _invalid()
+    kind = payload.get("action")
+    if kind == "dismiss":
+        result = dismiss_optimize_warning()
+        result["action"] = "dismiss"
+        return result
+    if kind not in {"preview", "download"}:
+        _invalid()
+    raw_paths = payload.get("paths", [])
+    if raw_paths is None:
+        raw_paths = []
+    if not isinstance(raw_paths, list):
+        _invalid()
+    if kind == "preview":
+        plan = download_plan(raw_paths, confirm=False)
+    else:
+        plan = download_plan(raw_paths, confirm=payload.get("confirm") is True)
+    plan["action"] = kind
+    return plan

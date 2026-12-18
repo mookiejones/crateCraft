@@ -121,6 +121,24 @@ describe("cloud", () => {
     expect(text).toContain("iCloud Drive");
     expect(text).not.toContain("Optimize Mac Storage");
     expect(text).toContain("does not download them");
+    expect(document.getElementById("cloud-icloud-count")!.textContent).toBe("1 track is only in iCloud");
+    const download = document.getElementById("cloud-download")!;
+    expect(download.textContent).toBe("Download");
+    expect(download.dataset.tooltipKey).toBe("tooltip.cloudDownload");
+  });
+
+  it("uses the plural when two tracks are only in iCloud", async () => {
+    const two: CloudFilesReport = {
+      ...report,
+      counts: { local: 4, cloud: 2, missing: 1, unknown: 1, offline: 2 },
+      cloud_files: [
+        report.cloud_files![0]!,
+        { ...report.cloud_files![0]!, path: "/Music/cloud-b.mp3" },
+      ],
+    };
+    vi.stubGlobal("fetch", vi.fn(async () => reply(two)));
+    await loadCloud();
+    expect(document.getElementById("cloud-icloud-count")!.textContent).toBe("2 tracks are only in iCloud");
   });
 
   it("says when nothing is cloud-only and can check the whole space", async () => {
@@ -131,6 +149,7 @@ describe("cloud", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/cloud-files?space=Serato%20Library&crate=all");
     expect(reportText()).toContain("No tracks in this scope are cloud-only.");
     expect(reportText()).toContain("On this computer (3)");
+    expect(document.getElementById("cloud-download")).toBeNull();
   });
 
   it("does not download when the check fails, and keeps the last report", async () => {
@@ -154,6 +173,50 @@ describe("cloud", () => {
     expect(reportText()).toContain("Solo en la nube (1)");
     expect(reportText()).toContain("En este equipo (4)");
     expect(reportText()).not.toContain("On this computer");
+    expect(reportText()).toContain("pista está solo en iCloud");
+    expect(document.getElementById("cloud-download")!.textContent).toBe("Descargar");
+  });
+
+  it("previews without reading, then shows progress and a failed file", async () => {
+    const bodies: unknown[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as { confirm?: boolean };
+        bodies.push(body);
+        if (body.confirm === true) {
+          return reply({
+            read: true,
+            done: 1,
+            total: 1,
+            failures: [{ path: "/Music/cloud.mp3", reason: "still_cloud" }],
+          });
+        }
+        return reply({ read: false, done: 0, total: 1, failures: [] });
+      }
+      return reply(report);
+    }));
+    await loadCloud();
+    document.getElementById("cloud-download")!.click();
+    await drainReactScheduler();
+    await drainReactScheduler();
+    expect(bodies[0]).toEqual({
+      action: "download",
+      confirm: false,
+      paths: ["/Music/cloud.mp3"],
+    });
+    expect(document.getElementById("cloud-download-progress")).toBeNull();
+    document.getElementById("cloud-download-confirm")!.click();
+    await drainReactScheduler();
+    await drainReactScheduler();
+    expect(bodies[1]).toEqual({
+      action: "download",
+      confirm: true,
+      paths: ["/Music/cloud.mp3"],
+    });
+    expect(document.getElementById("cloud-download-progress")!.textContent).toContain("1 / 1");
+    const failed = document.getElementById("cloud-download-failures")!.textContent || "";
+    expect(failed).toContain("/Music/cloud.mp3");
+    expect(failed).toContain("still only in the cloud");
   });
 
   it("gives the view and Check again distinct tooltips", () => {

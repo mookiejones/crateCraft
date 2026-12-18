@@ -272,7 +272,10 @@ def _scan(dest: Path, space: str) -> dict[str, object]:
         relink: list[dict[str, object]] = []
         skip_newer: list[dict[str, object]] = []
         mismatch: list[dict[str, object]] = []
+        cloud_skipped: list[dict[str, object]] = []
         skip_count = 0
+        import cloud_files
+
         for raw in rows:
             stored = raw["portable_id"]
             if not isinstance(stored, str) or not stored:
@@ -289,6 +292,9 @@ def _scan(dest: Path, space: str) -> dict[str, object]:
             offline = volumes.absent_volume(stored) is not None
             item = _row(int(raw["id"]), raw["name"], raw["artist"], raw["file_name"], laptop, mapped)
             if present:
+                if cloud_files.is_placeholder(laptop):
+                    cloud_skipped.append(item)
+                    continue
                 source_hash = _hash_file(laptop)
                 source_size = _size(laptop)
                 if source_hash is None or source_size is None:
@@ -343,6 +349,8 @@ def _scan(dest: Path, space: str) -> dict[str, object]:
         "mismatch_count": len(mismatch),
         "relink": relink,
         "relink_count": len(relink),
+        "cloud_skipped": cloud_skipped,
+        "cloud_skipped_count": len(cloud_skipped),
         "name": CRATE_NAME,
         "saved": None,
         "copied": 0,
@@ -352,7 +360,7 @@ def _scan(dest: Path, space: str) -> dict[str, object]:
 def _cap_lists(report: dict[str, object]) -> dict[str, object]:
     """Trim listed rows. Skip rows stay omitted."""
     capped = dict(report)
-    for key in ("copy", "only_laptop", "restore", "skip_newer", "mismatch", "relink"):
+    for key in ("copy", "only_laptop", "restore", "skip_newer", "mismatch", "relink", "cloud_skipped"):
         rows = capped.get(key)
         if isinstance(rows, list):
             capped[key] = rows[:ROW_CAP]
@@ -400,8 +408,12 @@ def _copy_one(source: Path, dest_path: Path) -> str:
     """Copy one file and verify hashes.
 
     Returns:
-        ``copied``, ``skip``, or ``mismatch``.
+        ``copied``, ``skip``, ``cloud``, or ``mismatch``.
     """
+    import cloud_files
+
+    if cloud_files.is_placeholder(source):
+        return "cloud"
     before = _hash_file(source)
     source_size = _size(source)
     if before is None or source_size is None:
@@ -451,6 +463,7 @@ def copy_files(dest: object, space: str) -> dict[str, object]:
     copied = 0
     mismatch = list(scan["mismatch"]) if isinstance(scan["mismatch"], list) else []
     remaining: list[dict[str, object]] = []
+    cloud_named: list[dict[str, object]] = []
     for item in scan["copy"] if isinstance(scan["copy"], list) else []:
         if not isinstance(item, dict):
             continue
@@ -459,12 +472,20 @@ def copy_files(dest: object, space: str) -> dict[str, object]:
         result = _copy_one(source, dest_path)
         if result == "copied":
             copied += 1
+        elif result == "cloud":
+            cloud_named.append(item)
         elif result == "mismatch":
             mismatch.append(item)
             remaining.append(item)
         else:
             remaining.append(item)
     after = _scan(path, space)
+    named = list(after["cloud_skipped"]) if isinstance(after.get("cloud_skipped"), list) else []
+    for item in cloud_named:
+        if item not in named:
+            named.append(item)
+    after["cloud_skipped"] = named
+    after["cloud_skipped_count"] = len(named)
     after["mismatch"] = mismatch
     after["mismatch_count"] = len(mismatch)
     after["copy"] = remaining

@@ -2763,6 +2763,12 @@ class Handler(BaseHTTPRequestHandler):
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return
+        if parsed.path == "/api/cloud-files":
+            try:
+                self.send_json(cloud_files.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
         if parsed.path not in LEGACY_ALLOWED_POSTS and setup_flow.legacy_folder() is not None:
             self.send_json({"error": legacy_library.WRITE_BLOCKED, "read_only": True}, status=409)
             return

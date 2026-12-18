@@ -84,6 +84,7 @@ REASONS = {
     "changed": "The file changed since the preview.",
     "mismatch": "The file did not match.",
     "not_in_library": "This library does not have this file yet.",
+    "cloud": "This file is still only in the cloud.",
 }
 
 _lock = threading.Lock()
@@ -283,6 +284,10 @@ def _hash_file(path: Path) -> str | None:
     Returns:
         Lowercase hex, or None on an OS error.
     """
+    import cloud_files
+
+    if cloud_files.is_placeholder(path):
+        return None
     digest = hashlib.sha256()
     try:
         with path.open("rb") as handle:
@@ -473,6 +478,10 @@ def _classify_file(stored: str, display: str) -> dict[str, object]:
             return {"ok": False, "file": display or path.name, "source": stored, **_reason("shortcut")}
         if not path.is_file():
             return {"ok": False, "file": display or file_name_of(stored), "source": stored, **_reason("missing")}
+        import cloud_files
+
+        if cloud_files.is_placeholder(path):
+            return {"ok": False, "file": display or path.name, "source": stored, **_reason("cloud")}
         stat = path.stat()
     except OSError:
         return {"ok": False, "file": display or file_name_of(stored), "source": stored, **_reason("unreadable")}
@@ -836,6 +845,10 @@ def _put_file(
         OSError: If the file or the connection fails.
         LibraryError: If the listener does not answer with JSON.
     """
+    import cloud_files
+
+    if cloud_files.is_placeholder(path):
+        raise LibraryError("This file is still only in the cloud.")
     timeout = max(60, size // (256 * 1024) + 30)
     conn = http.client.HTTPConnection(_url_host(host), port, timeout=timeout)
     try:
@@ -1944,6 +1957,8 @@ def _library_hashes(conn: sqlite3.Connection, space: str, sizes: set[int]) -> di
         """,
         (space,),
     )
+    import cloud_files
+
     found: dict[tuple[int, str], int] = {}
     for row in rows:
         stored = row["portable_id"] if isinstance(row["portable_id"], str) else ""
@@ -1958,6 +1973,8 @@ def _library_hashes(conn: sqlite3.Connection, space: str, sizes: set[int]) -> di
         except OSError:
             continue
         if size not in sizes:
+            continue
+        if cloud_files.is_placeholder(path):
             continue
         digest = _hash_file(path)
         if digest is None:

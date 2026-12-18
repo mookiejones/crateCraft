@@ -1198,6 +1198,8 @@ export interface CloudFilesReport {
   cloud_files?: CloudTrack[];
   unknown_files?: CloudTrack[];
   cloud_locations?: CloudLocation[];
+  /** True only when Optimize Mac Storage is on and the note is not dismissed. */
+  optimize_warning?: boolean;
   scope?: { space: string; crate_id: number | null; crate_name: string | null };
   error?: string;
 }
@@ -1284,6 +1286,8 @@ export interface GigReport {
   unknown_files?: CloudTrack[];
   cloud_locations?: CloudLocation[];
   counts?: CloudCounts;
+  /** True only when Optimize Mac Storage is on and the note is not dismissed. */
+  optimize_warning?: boolean;
   snapshot_note?: string;
   snapshot_id?: string;
   changes?: GigChanges | null;

@@ -26,6 +26,7 @@ import { openSnapshotPlan } from "../lib/snapshots/restore";
 import { state } from "../lib/state";
 import { setTooltip } from "../lib/ui/tooltip";
 import { tips, type TipSpec } from "../lib/ui/tooltip-strings";
+import { CloudDownloadControls } from "../components/CloudDownloadControls";
 import { GigDetailsGroup } from "./GigDetailsGroup";
 import { GigLoudness } from "../components/GigLoudness";
 import { orphanedStemsText } from "../lib/files/stems-view";
@@ -239,7 +240,17 @@ export function GigReport() {
             <p className="gig-kicker">{t("gig.stepOf", { index: gig.stepIndex + 1, total: GIG_STEP_COUNT })}</p>
             <h3 id="gig-step-heading" tabIndex={-1}>{t(step!.title)}</h3>
             {step?.title === "gig.cloud"
-              ? <p className="gig-note">{t("gig.cloudGuidance")}</p>
+              ? (
+                <>
+                  <p className="gig-note">{t("gig.cloudGuidance")}</p>
+                  <CloudDownloadControls
+                    idPrefix="gig-cloud"
+                    count={payload.counts?.cloud ?? 0}
+                    paths={(payload.cloud_files || []).map((row) => row.path)}
+                    optimizeWarning={payload.optimize_warning === true}
+                  />
+                </>
+              )
               : null}
             {gig.stepIndex === GIG_STEP_COUNT - 1
               ? <GigSince payload={payload} />
