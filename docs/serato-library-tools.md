@@ -75,6 +75,8 @@ There is no single best tool. Cleanup, conversion, and phone prep are different 
 
 **Lexicon** — https://www.lexicondj.com/
 
+The internal row list for work after gig readiness is `docs/PARITY.md`. That note stays off the DJ site.
+
 One library, synced out to Serato, Rekordbox (5/6/7), Traktor Pro (3/4), VirtualDJ, Engine DJ, djay Pro, and iTunes. Mac, Windows, iOS, Android.
 
 Serato 4 support since 1.10 (March 2026): import and export of the new database, Spotify and Beatport streaming tracks inside Serato, smart crates, external and network drives, playlist color, and crate order. Serato 3 and Serato 4 are separate sync targets. Syncing to the wrong one writes a database that the app you actually run will not read.

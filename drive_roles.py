@@ -254,10 +254,17 @@ def sync_trees(source: Path, dest: Path, dest_role: str) -> dict[str, object]:
     ambiguous: list[str] = []
     plans: list[tuple[Path, Path, str]] = []
     skipped = 0
+    cloud_skipped: list[str] = []
+    import cloud_files
+
     names = sorted(set(source_files) | set(dest_files))
     for rel in names:
         src = source_files.get(rel)
         dst = dest_files.get(rel)
+        if src is not None and cloud_files.is_placeholder(src):
+            cloud_skipped.append(rel)
+            skipped += 1
+            continue
         if src is not None and dst is not None:
             if _digest(src) == _digest(dst):
                 skipped += 1
@@ -293,7 +300,12 @@ def sync_trees(source: Path, dest: Path, dest_role: str) -> dict[str, object]:
         for partial, _dst in staged:
             partial.unlink(missing_ok=True)
         raise
-    return {"copied": len(plans), "skipped": skipped, "written": True}
+    return {
+        "copied": len(plans),
+        "skipped": skipped,
+        "written": True,
+        "cloud_skipped": cloud_skipped,
+    }
 
 
 def prep(

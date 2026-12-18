@@ -1,13 +1,15 @@
-"""Cloud-only file detection. No test opens a placeholder or writes a library.
+"""Cloud-only file detection.
 
-Probes are built in memory for macOS and Windows bits. The files this
-process stats are synthetic and live in a temporary directory.
+Scan tests do not open a placeholder or write a library. Confirmed-download
+tests open a synthetic file, discard the bytes, and do not write a library
+or a second copy.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import plistlib
 import sqlite3
 import tempfile
@@ -20,6 +22,7 @@ from unittest import mock
 
 import cloud_files
 import gig_check
+import library
 import server
 import unplayable
 from tests.fixture import TempLibrary, open_database
@@ -547,6 +550,437 @@ class CloudFilesApiTests(unittest.TestCase):
             self.assertEqual(payload["counts"]["missing"], 0)
             self.assertEqual(payload["scope"]["crate_id"], 5)
             self.assertEqual(payload["scope"]["crate_name"], "Friday")
+            self.assertIsInstance(payload["optimize_warning"], bool)
             self.assertEqual(_digest(library_fixture.db), before)
         finally:
             library_fixture.__exit__(None, None, None)
+
+    def test_post_without_confirm_does_not_read_or_write(self) -> None:
+        """A download without confirm leaves the file and the database alone.
+
+        Returns:
+            None. The test fails if bytes change or ``read`` is true.
+        """
+        library_fixture = TempLibrary()
+        library_fixture.__enter__()
+        try:
+            track = library_fixture.root / "song.mp3"
+            track.write_bytes(b"song-bytes")
+            with open_database(library_fixture.db) as conn:
+                _add_track(conn, 10, str(track), title="Song")
+            before = _digest(library_fixture.db)
+            httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+            thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            thread.start()
+            host, port = httpd.server_address
+            try:
+                preview = urllib.request.Request(
+                    f"http://{host}:{port}/api/cloud-files",
+                    data=json.dumps({
+                        "action": "download",
+                        "confirm": False,
+                        "paths": [str(track)],
+                    }).encode("utf-8"),
+                    method="POST",
+                )
+                with urllib.request.urlopen(preview) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                dismiss = urllib.request.Request(
+                    f"http://{host}:{port}/api/cloud-files",
+                    data=json.dumps({"action": "dismiss"}).encode("utf-8"),
+                    method="POST",
+                )
+                with urllib.request.urlopen(dismiss) as response:
+                    dismissed = json.loads(response.read().decode("utf-8"))
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+                thread.join(timeout=5)
+            self.assertEqual(payload["read"], False)
+            self.assertEqual(payload["done"], 0)
+            self.assertEqual(track.read_bytes(), b"song-bytes")
+            self.assertEqual(dismissed["action"], "dismiss")
+            self.assertEqual(_digest(library_fixture.db), before)
+            self.assertFalse((library_fixture.root / "_Serato_").exists())
+        finally:
+            library_fixture.__exit__(None, None, None)
+
+
+def _dataless_stat(path: Path) -> object:
+    """Return a stat stand-in whose macOS flags say the file is dataless.
+
+    Args:
+        path: Synthetic file whose mode is copied.
+
+    Returns:
+        An object ``probe_path`` can read without opening the file.
+    """
+    info = os.stat(path)
+
+    class _Stat:
+        st_mode = info.st_mode
+        st_flags = cloud_files.SF_DATALESS
+        st_file_attributes = None
+
+    return _Stat()
+
+
+class DownloadTests(unittest.TestCase):
+    """Download waits for a full read. A scan and a preview do not read."""
+
+    def test_dataless_file_is_cloud_and_is_not_read_during_scan(self) -> None:
+        """A dataless file is cloud. Scan, plan, and preview do not open it.
+
+        Returns:
+            None. The test fails if the file is opened or offered as local.
+        """
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "song.mp3"
+            payload = b"synthetic-audio-not-a-real-track"
+            path.write_bytes(payload)
+            opened: list[str] = []
+            real_open = Path.open
+
+            def guard(self: Path, *args: object, **kwargs: object) -> object:
+                opened.append(self.name)
+                return real_open(self, *args, **kwargs)
+
+            with mock.patch("cloud_files.os.stat", return_value=_dataless_stat(path)):
+                with mock.patch.object(Path, "open", guard):
+                    self.assertTrue(cloud_files.is_placeholder(path))
+                    plan = cloud_files.export_copy_plan([str(path)])
+                    preview = cloud_files.download_plan([str(path)], confirm=False)
+                    forced = cloud_files.action(
+                        {"action": "preview", "confirm": True, "paths": [str(path)]}
+                    )
+            self.assertEqual(opened, [])
+            self.assertEqual(path.read_bytes(), payload)
+            self.assertEqual(plan["read"], False)
+            self.assertEqual(plan["copy"], [])
+            skipped = plan["skipped"]
+            assert isinstance(skipped, list)
+            self.assertEqual(skipped[0]["reason"], "cloud")
+            self.assertEqual(skipped[0]["name"], "song.mp3")
+            self.assertEqual(preview["read"], False)
+            self.assertEqual(preview["total"], 1)
+            self.assertEqual(preview["done"], 0)
+            self.assertEqual(preview["targets"], [str(path)])
+            self.assertEqual(forced["read"], False)
+
+    def test_local_file_is_not_a_download_target(self) -> None:
+        """A file that is already local is skipped and is not read.
+
+        Returns:
+            None. The test fails if confirm opens it or lists it as a target.
+        """
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "local.mp3"
+            payload = b"local-bytes"
+            path.write_bytes(payload)
+            opened: list[str] = []
+            asked: list[str] = []
+            real_open = Path.open
+
+            def guard(self: Path, *args: object, **kwargs: object) -> object:
+                opened.append(self.name)
+                return real_open(self, *args, **kwargs)
+
+            with mock.patch.object(Path, "open", guard):
+                result = cloud_files.download_plan(
+                    [str(path)],
+                    confirm=True,
+                    ask=asked.append,
+                )
+            self.assertEqual(opened, [])
+            self.assertEqual(asked, [])
+            self.assertEqual(result["read"], False)
+            self.assertEqual(result["total"], 0)
+            self.assertEqual(result["targets"], [])
+            skipped = result["skipped"]
+            assert isinstance(skipped, list)
+            self.assertEqual(skipped[0]["reason"], "local")
+            self.assertEqual(path.read_bytes(), payload)
+
+    def test_failed_read_stays_failed(self) -> None:
+        """A read that raises is a failure even when a later stat would be local.
+
+        Returns:
+            None. The test fails if the plan claims success or restats.
+        """
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "stuck.mp3"
+            path.write_bytes(b"stuck")
+            seen = {"n": 0}
+            dataless = _probe(
+                kind="file", platform="darwin", flags_known=True, dataless=True
+            )
+            local = _probe(
+                kind="file", platform="darwin", flags_known=True, dataless=False
+            )
+
+            def probes(_path: Path) -> cloud_files.Probe:
+                seen["n"] += 1
+                return dataless if seen["n"] == 1 else local
+
+            def boom(self: Path, *args: object, **kwargs: object) -> object:
+                raise OSError("unreadable")
+
+            asked: list[str] = []
+            with mock.patch.object(cloud_files, "probe_path", side_effect=probes):
+                with mock.patch.object(Path, "open", boom):
+                    result = cloud_files.download_plan(
+                        [str(path)],
+                        confirm=True,
+                        ask=asked.append,
+                        chunk_size=4,
+                    )
+            self.assertEqual(seen["n"], 1)
+            self.assertEqual(asked, [str(path)])
+            self.assertEqual(result["succeeded"], 0)
+            self.assertEqual(result["read"], False)
+            failures = result["failures"]
+            assert isinstance(failures, list)
+            self.assertEqual(failures[0]["reason"], "read_failed")
+            self.assertNotEqual(result["succeeded"], 1)
+
+    def test_full_read_then_local_stat_succeeds_without_a_second_copy(self) -> None:
+        """Completion is a chunked read plus a local stat. brctl is not enough.
+
+        Returns:
+            None. The test fails if a sibling appears, the bytes change,
+            or a still-dataless file is called a success.
+        """
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            path = folder / "hydrate.mp3"
+            payload = b"0123456789abcdefghij"
+            path.write_bytes(payload)
+            before = sorted(item.name for item in folder.iterdir())
+            dataless = _probe(
+                kind="file", platform="darwin", flags_known=True, dataless=True
+            )
+            local = _probe(
+                kind="file", platform="darwin", flags_known=True, dataless=False
+            )
+            sequence = {"n": 0}
+            real_probe = cloud_files.probe_path
+
+            def probes_real(target: Path) -> cloud_files.Probe:
+                sequence["n"] += 1
+                if sequence["n"] == 1:
+                    return dataless
+                return real_probe(target)
+
+            sizes: list[int] = []
+            real_open = Path.open
+
+            def counting(self: Path, *args: object, **kwargs: object) -> object:
+                handle = real_open(self, *args, **kwargs)
+                if self == path:
+                    original = handle.read
+
+                    def _read(n: int = -1) -> bytes:
+                        data = original(n)
+                        sizes.append(len(data))
+                        return data
+
+                    handle.read = _read  # type: ignore[method-assign]
+                return handle
+
+            asked: list[str] = []
+            sequence["n"] = 0
+            with mock.patch.object(cloud_files, "probe_path", side_effect=probes_real):
+                with mock.patch.object(Path, "open", counting):
+                    result = cloud_files.download_plan(
+                        [str(path)],
+                        confirm=True,
+                        ask=asked.append,
+                        chunk_size=4,
+                    )
+            self.assertEqual(asked, [str(path)])
+            self.assertEqual(result["succeeded"], 1)
+            self.assertEqual(result["read"], True)
+            self.assertEqual(result["done"], 1)
+            self.assertEqual(result["total"], 1)
+            self.assertGreater(len(sizes), 1)
+            self.assertTrue(all(size <= 4 for size in sizes))
+            self.assertEqual(sum(size for size in sizes if size), len(payload))
+            self.assertEqual(path.read_bytes(), payload)
+            self.assertEqual(sorted(item.name for item in folder.iterdir()), before)
+            self.assertFalse((folder / "_Serato_").exists())
+
+            sequence["n"] = 0
+
+            def stay_dataless(target: Path) -> cloud_files.Probe:
+                sequence["n"] += 1
+                return dataless
+
+            with mock.patch.object(cloud_files, "probe_path", side_effect=stay_dataless):
+                stuck = cloud_files.download_plan(
+                    [str(path)],
+                    confirm=True,
+                    ask=asked.append,
+                    chunk_size=4,
+                )
+            self.assertEqual(stuck["succeeded"], 0)
+            self.assertEqual(stuck["read"], True)
+            stuck_failures = stuck["failures"]
+            assert isinstance(stuck_failures, list)
+            self.assertEqual(stuck_failures[0]["reason"], "still_cloud")
+            self.assertEqual(sorted(item.name for item in folder.iterdir()), before)
+
+    def test_export_plan_skips_placeholders_and_names_them(self) -> None:
+        """A copy plan keeps a local file and names a cloud file and a missing file.
+
+        Returns:
+            None. The test fails if a placeholder is copied or a name is omitted.
+        """
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            local = folder / "here.mp3"
+            local.write_bytes(b"here")
+            cloud = folder / "away.mp3"
+            cloud.write_bytes(b"away")
+            missing = folder / "gone.mp3"
+            opened: list[str] = []
+            real_open = Path.open
+
+            def guard(self: Path, *args: object, **kwargs: object) -> object:
+                opened.append(self.name)
+                return real_open(self, *args, **kwargs)
+
+            real_stat = os.stat
+
+            def stat_one(target: object, *args: object, **kwargs: object) -> object:
+                text = str(target)
+                if text == str(cloud):
+                    info = real_stat(cloud)
+
+                    class _Stat:
+                        st_mode = info.st_mode
+                        st_flags = cloud_files.SF_DATALESS
+                        st_file_attributes = None
+
+                    return _Stat()
+                return real_stat(target, *args, **kwargs)  # type: ignore[arg-type]
+
+            with mock.patch("cloud_files.os.stat", side_effect=stat_one):
+                with mock.patch.object(Path, "open", guard):
+                    plan = cloud_files.export_copy_plan(
+                        [str(local), str(cloud), str(missing)]
+                    )
+            self.assertEqual(opened, [])
+            self.assertEqual(plan["read"], False)
+            self.assertEqual(plan["copy"], [str(local)])
+            skipped = plan["skipped"]
+            assert isinstance(skipped, list)
+            self.assertEqual(
+                [(row["name"], row["reason"]) for row in skipped],
+                [("away.mp3", "cloud"), ("gone.mp3", "missing")],
+            )
+
+    def test_optimize_warning_once_when_on_and_never_when_unknown(self) -> None:
+        """The warning is due once when the flag is true, and never when it is unknown.
+
+        Returns:
+            None. The test fails if None or False creates the file, or if
+            a second check after dismiss is still due.
+        """
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            warning = folder / cloud_files.WARNING_NAME
+            self.assertFalse(cloud_files.optimize_warning_due(None, folder))
+            self.assertFalse(cloud_files.optimize_warning_due(False, folder))
+            self.assertFalse(warning.exists())
+            self.assertTrue(cloud_files.optimize_warning_due(True, folder))
+            self.assertFalse(warning.exists())
+            cloud_files.dismiss_optimize_warning(folder)
+            self.assertEqual(json.loads(warning.read_text(encoding="utf-8")), {"dismissed": True})
+            self.assertFalse(cloud_files.optimize_warning_due(True, folder))
+            self.assertNotIn("_Serato_", folder.parts)
+            serato = folder / "_Serato_"
+            serato.mkdir()
+            with self.assertRaises(library.LibraryError):
+                cloud_files.dismiss_optimize_warning(serato)
+            self.assertFalse((serato / cloud_files.WARNING_NAME).exists())
+
+    def test_windows_path_and_missing_file_stay_safe(self) -> None:
+        """A Windows path and a missing file fail closed and are not created.
+
+        Returns:
+            None. The test fails if the path is opened or a file appears.
+        """
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            windows = r"C:\Music\track.mp3"
+            missing = str(folder / "nope.mp3")
+            before = sorted(item.name for item in folder.iterdir())
+            opened: list[str] = []
+
+            def boom(self: Path, *args: object, **kwargs: object) -> object:
+                opened.append(str(self))
+                raise AssertionError("missing file was opened")
+
+            with mock.patch.object(Path, "open", boom):
+                result = cloud_files.download_plan(
+                    [windows, missing],
+                    confirm=True,
+                    ask=lambda _path: (_ for _ in ()).throw(AssertionError("ask")),
+                )
+                plan = cloud_files.export_copy_plan([windows, missing])
+            self.assertEqual(opened, [])
+            self.assertEqual(result["read"], False)
+            self.assertEqual(result["succeeded"], 0)
+            self.assertEqual(result["targets"], [])
+            failures = result["failures"]
+            assert isinstance(failures, list)
+            self.assertEqual([row["reason"] for row in failures], ["not_found", "not_found"])
+            self.assertFalse((folder / windows).exists())
+            self.assertEqual(sorted(item.name for item in folder.iterdir()), before)
+            skipped = plan["skipped"]
+            assert isinstance(skipped, list)
+            self.assertEqual([row["reason"] for row in skipped], ["missing", "missing"])
+
+    def test_export_and_sync_skip_placeholders_and_name_them(self) -> None:
+        """M3U, rekordbox, and a drive sync leave a placeholder unread and named.
+
+        Returns:
+            None. The test fails if a placeholder path is copied or omitted silently.
+        """
+        import drive_roles
+        import rekordbox
+
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            source = root / "src"
+            dest = root / "dst"
+            source.mkdir()
+            dest.mkdir()
+            audio = source / "song.mp3"
+            payload = b"local-bytes"
+            audio.write_bytes(payload)
+            with mock.patch("cloud_files.is_placeholder", return_value=True):
+                synced = drive_roles.sync_trees(source, dest, "backup")
+            self.assertFalse((dest / "song.mp3").exists())
+            self.assertEqual(synced["copied"], 0)
+            self.assertEqual(synced["cloud_skipped"], ["song.mp3"])
+            self.assertEqual(audio.read_bytes(), payload)
+
+        with tempfile.TemporaryDirectory() as home_name:
+            home = Path(home_name)
+            music = home / "Music"
+            music.mkdir()
+            (music / "same-a.mp3").write_bytes(b"same-a")
+            (music / "same-b.mp3").write_bytes(b"same-b")
+            with TempLibrary():
+                with (
+                    mock.patch("library.Path.home", return_value=home),
+                    mock.patch("cloud_files.is_placeholder", return_value=True),
+                ):
+                    playlist = library.export_m3u("Serato Library", None)
+                    xml_text, report = rekordbox.export_rekordbox("Serato Library", None)
+        self.assertIn("# omitted, cloud-only:", playlist)
+        self.assertNotIn("#EXTINF:", playlist)
+        self.assertNotIn("same-a.mp3", playlist)
+        self.assertIn("cloud-only tracks were left out", " ".join(report))
+        self.assertNotIn("same-a.mp3", xml_text)

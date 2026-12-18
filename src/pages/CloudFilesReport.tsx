@@ -2,9 +2,10 @@
  * Cloud-only report painted by React.
  *
  * Counts explain local, cloud, missing, unknown, and unplugged. The
- * lists name the tracks. Nothing here downloads a file.
+ * lists name the tracks. Download reads a file only after confirm.
  */
 
+import { CloudDownloadControls } from "../components/CloudDownloadControls";
 import { useGig } from "../containers/GigContext";
 import { cloudLocationText, cloudTrackLine } from "../lib/gig/cloud-files-view";
 import { t } from "../lib/i18n";
@@ -24,6 +25,12 @@ export function CloudFilesReport() {
   return (
     <>
       <p className="gig-note">{t("cloud.download")}</p>
+      <CloudDownloadControls
+        idPrefix="cloud"
+        count={counts?.cloud ?? 0}
+        paths={(payload.cloud_files || []).map((row) => row.path)}
+        optimizeWarning={payload.optimize_warning === true}
+      />
       <ul className="cloud-legend">
         <li>{t("cloud.legend.local", { count: counts?.local ?? 0 })}</li>
         <li>{t("cloud.legend.cloud", { count: counts?.cloud ?? 0 })}</li>
