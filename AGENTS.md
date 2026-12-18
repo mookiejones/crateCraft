@@ -186,6 +186,8 @@ Every agent (Claude, Cursor, and others) finishes each issue with a completion r
 
 Saying "done", without the issue link, the pull request link, the commit SHA, and the test output, does not count. Never claim work you did not push. The SHA is a commit on the remote branch, and each test line is a command you ran on that commit.
 
+A "verified" or "done" claim without the captured output of the test command, the typecheck, and the lint command does not count. That pull request is unverified.
+
 **What changed** is at most three bullets. **Proof** uses the exact commands in [After a change](#after-a-change). Each command that prints a pass count includes that count. Each other command includes pass or fail. Proof names the CI status of every check in [Merge rules](#merge-rules) and includes a screenshot when the change is visible in the page. A change with no page UI says there is no screenshot. **Next** says what is needed from Charles (@mookiejones) or QA (`mookiejones-qa`). Merge only when [Merge rules](#merge-rules) allow it.
 
 - **Issue:** link
