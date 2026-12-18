@@ -17,6 +17,7 @@ exclude_docs: |
   serato-library-tools.md
   onelibrary.md
   djay-probe.md
+  PARITY.md
   wiki/*.md
   agents/*.md
 

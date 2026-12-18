@@ -325,6 +325,7 @@ COMPLETION_RULES = (
     "When the work has an issue, the same report is the final comment on that issue.",
     'Saying "done", without the issue link, the pull request link, the commit SHA, and the test output, does not count.',
     "Never claim work you did not push.",
+    'A "verified" or "done" claim without the captured output of the test command, the typecheck, and the lint command does not count. That pull request is unverified.',
 )
 
 PRE_PR_COMMANDS = """\
