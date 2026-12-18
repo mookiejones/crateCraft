@@ -612,6 +612,7 @@ def export_rekordbox(
     grid_notes: list[str] = []
     deduped_names: list[str] = []
     trimmed_names: list[str] = []
+    cloud_names: list[str] = []
     folder_cache: dict[str, dict[str, str]] = {}
     stems_cache: dict[Path, list[str]] = {}
     for row in tracks:
@@ -629,6 +630,7 @@ def export_rekordbox(
             deduped_names=deduped_names,
             trimmed_names=trimmed_names,
             stems_cache=stems_cache,
+            cloud_names=cloud_names,
         )
         if element is None:
             continue
@@ -682,6 +684,7 @@ def export_rekordbox(
         trimmed_names,
         smart_lines,
         streaming_names,
+        cloud_names,
     )
     report.extend(rekordbox_resync.report_lines(resync, theirs is not None))
     if codes_out is not None:
@@ -1447,6 +1450,7 @@ def _loss_report(
     trimmed_names: Sequence[str] = (),
     smart_lines: Sequence[str] = (),
     streaming_names: Sequence[str] = (),
+    cloud_names: Sequence[str] = (),
 ) -> list[str]:
     """Build the lines that say what this export cannot carry into Rekordbox.
 
@@ -1466,6 +1470,7 @@ def _loss_report(
         smart_lines: Per-crate smart-rule lines. They follow the sentence
             that says smart-crate rules are not copied.
         streaming_names: Streaming tracks left out of this export.
+        cloud_names: Cloud-only tracks left out of this export.
 
     Returns:
         One sentence per line. The import warning is always first.
@@ -1481,6 +1486,9 @@ def _loss_report(
     if streaming_names:
         shown, extra = _name_list(streaming_names)
         lines.append(f"{len(streaming_names)} streaming tracks were left out: {shown}{extra}.")
+    if cloud_names:
+        shown, extra = _name_list(cloud_names)
+        lines.append(f"{len(cloud_names)} cloud-only tracks were left out: {shown}{extra}.")
     missing = stats.get("missing_file", 0)
     if missing:
         lines.append(f"{missing} tracks were not on disk, so the path spelling was left as Serato stored it.")
@@ -2244,6 +2252,7 @@ def _track_element(
     grid_notes: list[str] | None = None,
     deduped_names: list[str] | None = None,
     trimmed_names: list[str] | None = None,
+    cloud_names: list[str] | None = None,
 ) -> ElementTree.Element | None:
     """Build one TRACK element, including tempo and position marks.
 
@@ -2265,6 +2274,8 @@ def _track_element(
             millisecond. None discards those names.
         trimmed_names: Memory cues left out by the memory-cue cap. None
             discards those names.
+        cloud_names: Cloud-only files left out before any audio read. None
+            still omits the track and discards the name.
 
     Returns:
         The element, or None when the track has no path or the path cannot be encoded.
@@ -2277,6 +2288,8 @@ def _track_element(
         deduped_names = []
     if trimmed_names is None:
         trimmed_names = []
+    if cloud_names is None:
+        cloud_names = []
     portable = _cell(row, "portable_id")
     if not isinstance(portable, str) or not portable.strip():
         _note(stats, "omitted")
@@ -2330,6 +2343,12 @@ def _track_element(
         )
     elif not on_disk:
         _note(stats, "missing_file")
+    if on_disk and not null_path:
+        import cloud_files
+
+        if cloud_files.is_placeholder(spelled):
+            cloud_names.append(_file_label(portable))
+            return None
     # Serato stems are not part of a rekordbox export; the loss report says
     # so. A stored stems flag or a .serato-stems file beside the track counts.
     stored_stems = row.get("stems")

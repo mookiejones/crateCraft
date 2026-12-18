@@ -635,14 +635,24 @@ def _commit_drive(root: Path, report: dict[str, object], *, verify: bool) -> Non
         report: Plan from :func:`_plan_to_drive`. Updated in place.
         verify: True reads each published file back.
     """
+    import cloud_files
+
     shuttle = root / SHUTTLE_DIR
     failed: list[dict[str, str]] = []
+    cloud_skipped: list[dict[str, str]] = []
     published: list[dict[str, object]] = []
     for item in [*_rows(report, "new"), *_rows(report, "changed")]:
         if item.get("kind") == "library":
             continue
         try:
             _publish(Path(str(item["source"])), Path(str(item["dest"])), verify=verify)
+        except cloud_files.PlaceholderSkip:
+            cloud_skipped.append({
+                "rel": str(item["rel"]),
+                "file": Path(str(item["rel"])).name,
+                "reason": "cloud",
+            })
+            continue
         except (LibraryError, OSError):
             failed.append({
                 "rel": str(item["rel"]),
@@ -651,6 +661,8 @@ def _commit_drive(root: Path, report: dict[str, object], *, verify: bool) -> Non
             })
             continue
         published.append(item)
+    report["cloud_skipped"] = cloud_skipped
+    report["cloud_skipped_count"] = len(cloud_skipped)
     if failed:
         report["failed"] = failed
         report["failed_count"] = len(failed)
@@ -707,9 +719,12 @@ def _commit_mac(report: dict[str, object], *, verify: bool) -> None:
         report: Plan from :func:`_plan_to_mac`. Updated in place.
         verify: True reads each published file back.
     """
+    import cloud_files
+
     created: list[Path] = []
     published: list[Path] = []
     parked: list[dict[str, str]] = []
+    cloud_skipped: list[dict[str, str]] = []
     try:
         rewrites = _rows(report, "rewrites")
         snapshot_id = ""
@@ -717,12 +732,33 @@ def _commit_mac(report: dict[str, object], *, verify: bool) -> None:
         if report.get("library_present") is True and not rewrites:
             snapshot_id = _hold_snapshot()
         for item in [*_rows(report, "new"), *_rows(report, "changed")]:
+            source = Path(str(item["source"]))
             dest = Path(str(item["dest"]))
+            if cloud_files.is_placeholder(source):
+                cloud_skipped.append({
+                    "rel": str(item.get("rel") or source.name),
+                    "file": source.name,
+                    "reason": "cloud",
+                })
+                continue
             existed = dest.is_file() and not dest.is_symlink()
+            parked_one: dict[str, str] | None = None
             if existed and not _copied_by_us(dest):
-                parked.append(_park(dest))
+                parked_one = _park(dest)
+                parked.append(parked_one)
                 existed = False
-            _publish(Path(str(item["source"])), dest, verify=verify)
+            try:
+                _publish(source, dest, verify=verify)
+            except cloud_files.PlaceholderSkip:
+                if parked_one is not None:
+                    _restore_parked([parked_one])
+                    parked.remove(parked_one)
+                cloud_skipped.append({
+                    "rel": str(item.get("rel") or source.name),
+                    "file": source.name,
+                    "reason": "cloud",
+                })
+                continue
             published.append(dest)
             if not existed:
                 created.append(dest)
@@ -746,6 +782,8 @@ def _commit_mac(report: dict[str, object], *, verify: bool) -> None:
             for item in trash_failed
         ]
         report["failed_count"] = len(trash_failed)
+        report["cloud_skipped"] = cloud_skipped
+        report["cloud_skipped_count"] = len(cloud_skipped)
         report["written"] = True
     except (LibraryError, OSError):
         _restore_parked(parked)
@@ -1232,7 +1270,13 @@ def _publish(src: Path, dest: Path, *, verify: bool) -> None:
     Raises:
         LibraryError: When the hash does not match. The previous ``dest``
             is left in place, or put back when verify already replaced it.
+        cloud_files.PlaceholderSkip: When ``src`` is still only in the
+            cloud. Nothing is created.
     """
+    import cloud_files
+
+    if cloud_files.is_placeholder(src):
+        raise cloud_files.PlaceholderSkip(str(src))
     if src.is_symlink() or not src.is_file():
         raise LibraryError(LIBRARY_COPY, 500)
     if dest.is_symlink() or (dest.exists() and not dest.is_file()):

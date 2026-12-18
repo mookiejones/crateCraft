@@ -2,7 +2,8 @@
  * Read-only cloud-only report engine.
  *
  * Typed against the fields GET /api/cloud-files returns. The request
- * does not write and does not download audio. A newer selection ignores
+ * does not write and does not download audio. Download is a separate
+ * confirm on the report. A newer selection ignores
  * a late response. The report is painted by `CloudFilesReport` on
  * `GigContext`.
  *

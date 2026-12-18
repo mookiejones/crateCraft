@@ -9,7 +9,7 @@
 3. In Rekordbox 6 and 7 the import control is at **Preferences**, **Advanced**, **Database**, **rekordbox xml**. Since Rekordbox 5.6.1, importing that file leaves a track that is already in the collection unchanged. To replace its cues, beatgrid, and tags, open the **rekordbox xml** list, select all, right-click, choose **Import to Collection**, and answer **Yes** to **load information from imported library**. That replaces what Rekordbox already stored. A cue that exists only in Rekordbox is removed.
 4. To play on CDJs, export the USB from Rekordbox. This export does not write a USB drive, Device Library Plus, OneLibrary, or `master.db`.
 
-The page shows a loss report before the download. `python3 rekordbox.py -o rekordbox.xml` prints the same lines. The report is a list of sentences for the whole export. It names a file when the path cannot be encoded, when the file cannot be opened, or when the path contains a null character.
+The page shows a loss report before the download. `python3 rekordbox.py -o rekordbox.xml` prints the same lines. The report is a list of sentences for the whole export. It names a file when the path cannot be encoded, when the file cannot be opened, when the path contains a null character, or when the file is still only in the cloud. A still-cloud file is left out of the XML. The placeholder is not copied.
 
 The steps in the app are on the [Playlists](guide/playlists.md) page.
 
@@ -33,6 +33,7 @@ The steps in the app are on the [Playlists](guide/playlists.md) page.
 
 - **Cue timing on some MP3s.** The LAME/Xing header is read per file. No Xing header, and a LAME tag whose CRC matches, keep the cue time Serato stored. Xing or Info without a LAME tag, and a LAME tag whose CRC is missing or does not match, move cues, loops, and the beatgrid start 26 ms earlier. AAC, WAV, AIFF, and FLAC are not shifted. A time that would fall before the start is written at 0. The loss report counts each of these.
 - **A file that cannot be opened.** The track stays in the XML without its cue points. The loss report names the file, and the rest of the export continues.
+- **A file that is still only in the cloud.** The track is left out of the XML, and the loss report names it. The placeholder is not copied onto a stick or into an export folder. The rest of the export continues.
 - **A path containing a null character.** The track is exported as a missing file, without cue points. The loss report names it, a warning is logged, and the rest of the export continues.
 - **Flips.** Rekordbox has no flip markers, so flips are left out. The loss report counts them.
 - Rekordbox does not write this file back into Serato, so the export is one-way.
