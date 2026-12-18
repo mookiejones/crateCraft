@@ -181,6 +181,47 @@ class PlanTests(unittest.TestCase):
         self.assertIn("does not create a tag or a GitHub Release", notes)
         self.assertIn("workflow_dispatch", notes)
         self.assertNotIn("gh release create", notes)
+        self.assertEqual(
+            notes.rstrip().splitlines()[-1],
+            prepare_release.NOTHING_CHANGES,
+        )
+
+    def test_safety_line_names_writers_in_map_order(self) -> None:
+        """Name crate and audio writers, once, in the map order.
+
+        Returns:
+            None. The test fails if a settings file is treated as a
+            crate change, if a nested path matches, or if the order
+            follows the path list.
+        """
+        line = prepare_release.data_safety_line(
+            ("stick_backup.py", "library.py", "library.py", "notes.md")
+        )
+        self.assertEqual(
+            line,
+            "This build changes the Serato library database; a stick backup.",
+        )
+        self.assertEqual(
+            prepare_release.data_safety_line(("app_config.py", "pkg/library.py")),
+            prepare_release.NOTHING_CHANGES,
+        )
+        self.assertNotIn(
+            "Nothing in this build",
+            prepare_release.data_safety_line(None),
+        )
+
+    def test_safety_modules_are_on_the_write_allowlist(self) -> None:
+        """Every named writer is a module write_policy.py already allows.
+
+        Reads ``write_policy.py``. Does not change the allowlist.
+
+        Returns:
+            None. The test fails if the safety line names a file the
+            write policy does not list.
+        """
+        text = (ROOT / "write_policy.py").read_text(encoding="utf-8")
+        for module, _phrase in prepare_release.CRATE_AUDIO_CHANGES:
+            self.assertIn(f'("{module}"', text)
 
 
 class GitReadTests(unittest.TestCase):
@@ -271,6 +312,84 @@ class GitReadTests(unittest.TestCase):
             text = dest.read_text(encoding="utf-8")
             self.assertIn("# Next release: v0.1.1", text)
             self.assertIn("- Fix a crash", text)
+            self.assertEqual(
+                text.rstrip().splitlines()[-1],
+                prepare_release.NOTHING_CHANGES,
+            )
+
+    def test_safety_line_names_library_after_the_previous_tag(self) -> None:
+        """On a published tag, cover commits since the previous final tag.
+
+        Writes a temporary git repository and two tags. Does not push.
+
+        Returns:
+            None. The test fails if the line uses latest..HEAD (empty
+            on the new tag) or ignores library.py.
+        """
+        with _repo() as tmp:
+            root = Path(tmp)
+            _commit(root, "readme.txt", "Initial")
+            _git(root, "tag", "v1.0.0")
+            _commit(root, "library.py", "Edit the database writer")
+            _git(root, "tag", "v1.0.1")
+            line = prepare_release.safety_line_for(root)
+            self.assertIn("the Serato library database", line)
+            self.assertNotIn("Nothing in this build", line)
+
+    def test_safety_line_says_nothing_when_the_range_has_no_writer(self) -> None:
+        """Say nothing changed when the listed files are not writers.
+
+        Writes a temporary git repository. Does not push.
+
+        Returns:
+            None. The test fails if a readme commit is described as a
+            database change.
+        """
+        with _repo() as tmp:
+            root = Path(tmp)
+            _commit(root, "library.py", "Old writer")
+            _git(root, "tag", "v1.0.0")
+            _commit(root, "readme.txt", "Docs only")
+            _git(root, "tag", "v1.0.1")
+            self.assertEqual(
+                prepare_release.safety_line_for(root),
+                prepare_release.NOTHING_CHANGES,
+            )
+
+    def test_safety_line_on_main_uses_the_latest_final_tag(self) -> None:
+        """Before publish, cover commits since the latest final tag.
+
+        Writes a temporary git repository and leaves HEAD untagged.
+
+        Returns:
+            None. The test fails if an untagged library.py commit is
+            omitted.
+        """
+        with _repo() as tmp:
+            root = Path(tmp)
+            _commit(root, "readme.txt", "Initial")
+            _git(root, "tag", "v1.0.0")
+            _commit(root, "library.py", "Edit the database writer")
+            line = prepare_release.safety_line_for(root)
+            self.assertIn("the Serato library database", line)
+
+    def test_only_final_tag_does_not_claim_nothing(self) -> None:
+        """A checkout with no previous final tag does not claim nothing.
+
+        Writes a temporary git repository with one tag. Does not push.
+
+        Returns:
+            None. The test fails if the unchecked range says crates and
+            audio are unchanged.
+        """
+        with _repo() as tmp:
+            root = Path(tmp)
+            _commit(root, "library.py", "Edit the database writer")
+            _git(root, "tag", "v1.0.0")
+            line = prepare_release.safety_line_for(root)
+            self.assertNotIn("Nothing in this build", line)
+            code = prepare_release.main(["--root", str(root), "--safety-line"])
+            self.assertEqual(code, 0)
 
     def test_git_helper_refuses_a_tag_create(self) -> None:
         """Reject argv that would create a tag.
@@ -349,16 +468,30 @@ class SourceGuardTests(unittest.TestCase):
         """A notes-script change must not start the macOS release builds.
 
         Reads ``.github/workflows/release.yml``. ``scripts/release_*``
-        is the pack path. ``scripts/prepare_release.py`` is outside it.
+        is the pack path. The pull-request path list stays free of
+        ``prepare_release.py``. The publish job may append the safety
+        line, and it keeps its existing permissions.
 
         Returns:
             None. The test fails if prepare_release is in the release
-            pull_request path list.
+            pull_request path list, or if the safety line is appended
+            before the footer.
         """
         text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
         self.assertIn("scripts/release_*", text)
-        self.assertNotIn("prepare_release", text)
+        paths = text.split("pull_request:", 1)[1].split("permissions:", 1)[0]
+        self.assertNotIn("prepare_release", paths)
         self.assertNotIn("prepare-release.yml", text)
+        publish = text.split("  publish:\n", 1)[1]
+        perms = publish.split("permissions:", 1)[1].split("steps:", 1)[0]
+        self.assertIn("contents: write", perms)
+        self.assertNotIn("pull-requests:", perms)
+        self.assertNotIn("issues:", perms)
+        footer = publish.split("cat notes-footer.md", 1)[1]
+        before_edit, _edit = footer.split("gh release edit", 1)
+        self.assertIn("prepare_release.py --safety-line", before_edit)
+        checkout = publish.split("actions/checkout@", 1)[1].split("Set up Python", 1)[0]
+        self.assertIn("fetch-depth: 0", checkout)
 
 
 if __name__ == "__main__":
