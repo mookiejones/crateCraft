@@ -64,6 +64,11 @@ MEMORY_CUE_CAP = 32
 # millisecond are one position. Pads one millisecond apart stay, so a
 # hot cue at 1.000 s and another at 1.005 s are both written.
 CUE_DEDUPE_MS = 0
+# Unverified until probed against real Mixed In Key files (#567).
+# Name only. Color is not used. A cue whose name does not match stays.
+_THIRD_PARTY_CUE = re.compile(
+    r"^(?:energy(?: level)?(?: (?:[1-9]|10|x))?|mixed in key|mik)$"
+)
 _KEY_NOTATIONS = ("asis", "camelot", "classical")
 _CAMELOT_CLASSICAL = {
     "1A": "Abm",
@@ -177,6 +182,51 @@ def location_uri(path: str) -> str:
     encoded = quote(rest, safe="/")
     prefix = f"/{drive}" if drive else ""
     return "file://localhost" + prefix + encoded
+
+
+def identified_third_party_cue(name: str) -> bool:
+    """Return whether a cue name matches the unverified third-party pattern.
+
+    Mixed In Key cue names and colors have not been probed against real
+    files. This check uses the cue name only. Color is ignored. A blank
+    name, a hand-prepped name, and any other spelling return False so the
+    cue stays in the export.
+
+    Args:
+        name: Cue name from Markers2.
+
+    Returns:
+        True only for a conservative name match. False leaves the cue.
+    """
+    text = " ".join(name.split()).casefold()
+    return bool(text) and _THIRD_PARTY_CUE.fullmatch(text) is not None
+
+
+def without_third_party_cues(
+    parsed: tags.SeratoTags,
+    omitted_names: list[str] | None = None,
+) -> tags.SeratoTags:
+    """Return a copy of the markers with identified third-party cues removed.
+
+    Loops, flips, and the beatgrid stay. An unidentified cue stays. The
+    source dict is not mutated. Nothing is written to disk.
+
+    Args:
+        parsed: Result of tags.read_serato_tags.
+        omitted_names: Names of cues left out. None discards those names.
+
+    Returns:
+        The same markers with only the identified cues removed.
+    """
+    kept: list[tags.Cue] = []
+    for cue in parsed["cues"]:
+        if identified_third_party_cue(cue["name"]):
+            _remember(omitted_names, _cue_label(cue["name"]))
+            continue
+        kept.append(cue)
+    filtered = dict(parsed)
+    filtered["cues"] = kept
+    return filtered  # type: ignore[return-value]
 
 
 def position_marks(
@@ -516,6 +566,7 @@ def export_rekordbox(
     *,
     memory_cues: bool = True,
     hot_loops: bool = False,
+    omit_third_party_cues: bool = False,
     key_notation: str = "asis",
     frozen: frozenset[int] | None = None,
     summary: list[dict[str, object]] | None = None,
@@ -541,6 +592,9 @@ def export_rekordbox(
         crate_id: Crate to export, including subcrates. None exports the space.
         memory_cues: Whether hot cues were duplicated as memory cues.
         hot_loops: Whether loops were allowed onto free hot cue pads.
+        omit_third_party_cues: True leaves identified third-party cues
+            out of the XML. False keeps every cue. Default is False.
+            The name match is unverified. Unidentified cues stay.
         key_notation: ``asis``, ``camelot``, or ``classical``.
         frozen: Smart-crate ids to freeze. None freezes every smart crate
             in this export.
@@ -612,6 +666,7 @@ def export_rekordbox(
     grid_notes: list[str] = []
     deduped_names: list[str] = []
     trimmed_names: list[str] = []
+    omitted_third_party: list[str] = []
     cloud_names: list[str] = []
     folder_cache: dict[str, dict[str, str]] = {}
     stems_cache: dict[Path, list[str]] = {}
@@ -620,6 +675,7 @@ def export_rekordbox(
             row,
             memory_cues=memory_cues,
             hot_loops=hot_loops,
+            omit_third_party_cues=omit_third_party_cues,
             key_notation=key_notation,
             stats=stats,
             unicode_names=unicode_names,
@@ -629,6 +685,7 @@ def export_rekordbox(
             grid_notes=grid_notes,
             deduped_names=deduped_names,
             trimmed_names=trimmed_names,
+            omitted_third_party=omitted_third_party,
             stems_cache=stems_cache,
             cloud_names=cloud_names,
         )
@@ -685,6 +742,8 @@ def export_rekordbox(
         smart_lines,
         streaming_names,
         cloud_names,
+        omit_third_party_cues,
+        omitted_third_party,
     )
     report.extend(rekordbox_resync.report_lines(resync, theirs is not None))
     if codes_out is not None:
@@ -844,6 +903,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Put a saved loop on a free hot cue pad. Otherwise loops are memory loops.",
     )
     parser.add_argument(
+        "--omit-third-party-cues",
+        action="store_true",
+        help="Leave identified third-party cues out of the XML. Off by default. "
+        "The name match is unverified. Unidentified cues stay. "
+        "The library and the audio files are not changed.",
+    )
+    parser.add_argument(
         "--key",
         default="asis",
         choices=_KEY_NOTATIONS,
@@ -885,6 +951,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             crate_id,
             memory_cues=bool(args.memory_cues),
             hot_loops=bool(args.hot_loops),
+            omit_third_party_cues=bool(args.omit_third_party_cues),
             key_notation=str(args.key),
             frozen=frozen,
             previous=None if args.previous is None else str(args.previous),
@@ -1451,6 +1518,8 @@ def _loss_report(
     smart_lines: Sequence[str] = (),
     streaming_names: Sequence[str] = (),
     cloud_names: Sequence[str] = (),
+    omit_third_party_cues: bool = False,
+    omitted_third_party: Sequence[str] = (),
 ) -> list[str]:
     """Build the lines that say what this export cannot carry into Rekordbox.
 
@@ -1471,6 +1540,9 @@ def _loss_report(
             that says smart-crate rules are not copied.
         streaming_names: Streaming tracks left out of this export.
         cloud_names: Cloud-only tracks left out of this export.
+        omit_third_party_cues: True when identified third-party cues were
+            left out of the XML. False leaves the report as it was.
+        omitted_third_party: Names of cues left out by that option.
 
     Returns:
         One sentence per line. The import warning is always first.
@@ -1489,6 +1561,18 @@ def _loss_report(
     if cloud_names:
         shown, extra = _name_list(cloud_names)
         lines.append(f"{len(cloud_names)} cloud-only tracks were left out: {shown}{extra}.")
+    if omit_third_party_cues:
+        lines.append(
+            "Leave third-party cues out is on. Identification by cue name is unverified. "
+            "A cue whose name does not match stays in the file. "
+            "The library and the audio files were not changed."
+        )
+        if omitted_third_party:
+            shown, extra = _name_list(omitted_third_party)
+            lines.append(
+                f"{len(omitted_third_party)} third-party cues were left out of this export: "
+                f"{shown}{extra}."
+            )
     missing = stats.get("missing_file", 0)
     if missing:
         lines.append(f"{missing} tracks were not on disk, so the path spelling was left as Serato stored it.")
@@ -2253,6 +2337,8 @@ def _track_element(
     deduped_names: list[str] | None = None,
     trimmed_names: list[str] | None = None,
     cloud_names: list[str] | None = None,
+    omit_third_party_cues: bool = False,
+    omitted_third_party: list[str] | None = None,
 ) -> ElementTree.Element | None:
     """Build one TRACK element, including tempo and position marks.
 
@@ -2260,6 +2346,9 @@ def _track_element(
         row: Asset columns.
         memory_cues: True also writes each hot cue as a memory cue.
         hot_loops: True puts a saved loop on a free hot cue pad.
+        omit_third_party_cues: True leaves identified third-party cues
+            out of this track. False keeps every cue.
+        omitted_third_party: Names of cues left out. None discards them.
         key_notation: ``asis``, ``camelot``, or ``classical``.
         stats: Loss-report counters for this export.
         unicode_names: File names whose paths could not be encoded.
@@ -2416,8 +2505,11 @@ def _track_element(
         grid_notes=grid_notes,
     ):
         element.append(ElementTree.Element("TEMPO", tempo))
+    markers = parsed
+    if omit_third_party_cues:
+        markers = without_third_party_cues(parsed, omitted_third_party)
     marks = position_marks(
-        parsed,
+        markers,
         shift,
         memory_cues=memory_cues,
         hot_loops=hot_loops,

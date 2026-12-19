@@ -2550,6 +2550,11 @@ class Handler(BaseHTTPRequestHandler):
                 hot_loops = export_option(
                     query_text(query, "hot_loops", "0") or "0", default=False, name="hot_loops"
                 )
+                omit_third_party = export_option(
+                    query_text(query, "omit_third_party", "0") or "0",
+                    default=False,
+                    name="omit_third_party",
+                )
                 key_notation = query_text(query, "key", "asis") or "asis"
                 # Default parse_qs drops frozen=. Keep the blank so an empty value is 400.
                 frozen = rekordbox.parse_frozen(
@@ -2563,6 +2568,7 @@ class Handler(BaseHTTPRequestHandler):
                     crate_id,
                     memory_cues=memory,
                     hot_loops=hot_loops,
+                    omit_third_party_cues=omit_third_party,
                     key_notation=key_notation,
                     frozen=frozen,
                     summary=smart_crates,
@@ -3445,7 +3451,8 @@ class Handler(BaseHTTPRequestHandler):
                 Unknown layout keys are a 400. Otherwise
                 ``telemetry_consent`` must be a boolean when it is present,
                 and ``rekordbox`` must be an object whose fields are
-                ``hot_loops``, ``memory_cues``, and ``key_notation``.
+                ``hot_loops``, ``memory_cues``, ``key_notation``, and
+                ``omit_third_party_cues``.
                 Booleans reject integers. ``key_notation`` must be
                 ``asis``, ``camelot``, or ``classical``. Any other shape is
                 a 400, and the file is left unchanged.
@@ -3634,10 +3641,20 @@ class Handler(BaseHTTPRequestHandler):
                 hot_loops = changes["hot_loops"] if "hot_loops" in changes else None
                 memory_cues = changes["memory_cues"] if "memory_cues" in changes else None
                 key_notation = changes["key_notation"] if "key_notation" in changes else None
+                omit_third_party_cues = (
+                    changes["omit_third_party_cues"]
+                    if "omit_third_party_cues" in changes
+                    else None
+                )
                 app_config.update_rekordbox(
                     hot_loops=hot_loops if isinstance(hot_loops, bool) else None,
                     memory_cues=memory_cues if isinstance(memory_cues, bool) else None,
                     key_notation=key_notation if isinstance(key_notation, str) else None,
+                    omit_third_party_cues=(
+                        omit_third_party_cues
+                        if isinstance(omit_third_party_cues, bool)
+                        else None
+                    ),
                 )
             if isinstance(consent, bool):
                 self.send_json(telemetry.set_consent(consent))

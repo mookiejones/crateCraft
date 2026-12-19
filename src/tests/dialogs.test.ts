@@ -25,13 +25,18 @@ describe("rekordboxExportUrl", () => {
     hotLoops.checked = false;
     key.value = "camelot";
     expect(rekordboxExportUrl(false)).toBe(
-      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&key=camelot",
+      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&omit_third_party=0&key=camelot",
     );
     expect(rekordboxExportUrl(true)).toBe(
-      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&key=camelot&report=1",
+      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&omit_third_party=0&key=camelot&report=1",
     );
     hotLoops.checked = true;
     expect(rekordboxExportUrl(false)).toContain("hot_loops=1");
+    const omit = document.getElementById("rekordbox-omit-third-party") as HTMLInputElement;
+    expect(omit.checked).toBe(false);
+    expect(rekordboxExportUrl(false)).toContain("omit_third_party=0");
+    omit.checked = true;
+    expect(rekordboxExportUrl(false)).toContain("omit_third_party=1");
     state.mode = "history";
     state.activeCrate = 4;
     memory.checked = false;
@@ -151,6 +156,8 @@ describe("playlist export chrome", () => {
     const dialog = el("rekordbox-dialog");
     expect(dialog.contains(el("rekordbox-memory"))).toBe(true);
     expect(dialog.contains(el("rekordbox-hot-loops"))).toBe(true);
+    expect(dialog.contains(el("rekordbox-omit-third-party"))).toBe(true);
+    expect(el("rekordbox-omit-third-party").checked).toBe(false);
     expect(dialog.contains(el("rekordbox-key"))).toBe(true);
     const bar = document.querySelector(".browser-bar");
     expect(bar?.contains(el("rekordbox-memory"))).toBe(false);
@@ -288,6 +295,24 @@ describe("Rekordbox export settings", () => {
     expect(rekordboxExportUrl(false)).toContain("hot_loops=1");
     expect(rekordboxExportUrl(false)).toContain("memory=0");
     expect(rekordboxExportUrl(false)).toContain("key=classical");
+    expect(el("rekordbox-omit-third-party").checked).toBe(false);
+  });
+
+  it("restores leave third-party cues out only when the saved choice is true", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockResolvedValue(settingsResponse({
+      telemetry_consent: false,
+      needs_consent_prompt: false,
+      rekordbox: {
+        hot_loops: false,
+        memory_cues: true,
+        key_notation: "camelot",
+        omit_third_party_cues: true,
+      },
+    }));
+    await loadPrivacy();
+    expect(el("rekordbox-omit-third-party").checked).toBe(true);
+    expect(rekordboxExportUrl(false)).toContain("omit_third_party=1");
   });
 
   it("posts the three controls when one of them changes", async () => {
@@ -312,7 +337,12 @@ describe("Rekordbox export settings", () => {
     const init = call?.[1];
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toEqual({
-      rekordbox: { hot_loops: true, memory_cues: false, key_notation: "camelot" },
+      rekordbox: {
+        hot_loops: true,
+        memory_cues: false,
+        omit_third_party_cues: false,
+        key_notation: "camelot",
+      },
     });
   });
 

@@ -1004,7 +1004,8 @@ button:disabled { cursor: default; }
   font: inherit;
 }
 
-.rekordbox-hot-loops {
+.rekordbox-hot-loops,
+.rekordbox-omit-third-party {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-1);
