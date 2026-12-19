@@ -1,12 +1,12 @@
 /**
- * Library still readable panel on Gig Ready (#562).
+ * Parse-problem panel on Gig Ready (#562).
  *
  * Lists each parse problem once, with Show. Restore opens the existing
  * snapshot plan. No dialog is opened per problem. The check does not write.
  */
 
 import type { LibraryReadableReport } from "../lib/api-types";
-import { t } from "../lib/i18n";
+import { t, type MessageKey } from "../lib/i18n";
 import { openSnapshotPlan } from "../lib/snapshots/restore";
 import { selectCrate, selectTrack, setMode } from "../lib/ui/views";
 import { tooltipRef } from "../lib/ui/tooltip";
@@ -17,10 +17,29 @@ export type LibraryReadablePanelProps = {
   report: LibraryReadableReport;
 };
 
-function problemLine(kind: string, name: string, issue: string): string {
-  if (kind === "database") return t("gig.readableDatabase", { issue });
-  if (kind === "crate") return t("gig.readableCrate", { name, issue });
-  return t("gig.readableTag", { name, issue });
+const ISSUE_KEYS: Record<string, MessageKey> = {
+  "truncated-header": "gig.readableIssue.truncatedHeader",
+  "truncated-body": "gig.readableIssue.truncatedBody",
+  unreadable: "gig.readableIssue.unreadable",
+  beatgrid: "gig.readableIssue.beatgrid",
+  markers: "gig.readableIssue.markers",
+};
+
+function issueText(issue: string): string {
+  const key = ISSUE_KEYS[issue];
+  return key ? t(key) : t("gig.readableIssue.unreadable");
+}
+
+function problemLine(kind: string, name: string, issue: string, drive?: string): string {
+  const phrase = issueText(issue);
+  const label = drive ? `${name} (${drive})` : name;
+  if (kind === "database") {
+    return drive
+      ? t("gig.readableDatabase", { issue: phrase, drive })
+      : t("gig.readableDatabaseBare", { issue: phrase });
+  }
+  if (kind === "crate") return t("gig.readableCrate", { name: label, issue: phrase });
+  return t("gig.readableTag", { name: label, issue: phrase });
 }
 
 function showProblem(problem: { kind?: string; name?: string; crate_id?: number; asset_id?: number }): void {
@@ -68,9 +87,10 @@ export function LibraryReadablePanel({ report }: LibraryReadablePanelProps) {
           const name = problem.name || t("gig.readableUnknown");
           const issue = problem.issue || "unreadable";
           const kind = problem.kind || "crate";
+          const drive = problem.drive;
           return (
-            <li key={`${kind}:${name}`}>
-              <span>{problemLine(kind, name, issue)}</span>
+            <li key={`${kind}:${name}:${drive || ""}`}>
+              <span>{problemLine(kind, name, issue, drive)}</span>
               {" "}
               <button
                 type="button"
@@ -87,16 +107,21 @@ export function LibraryReadablePanel({ report }: LibraryReadablePanelProps) {
       </ul>
       {good?.id
         ? (
-          <button
-            type="button"
-            ref={tooltipRef(tips.gigReadableRestore)}
-            aria-label={t("gig.readableRestore")}
-            data-gig-action="readable-restore"
-            disabled={restoreBlocked}
-            onClick={() => { void openSnapshotPlan(good.id as string); }}
-          >
-            {t("gig.readableRestore")}
-          </button>
+          <>
+            {good.label
+              ? <p className="gig-note">{t("gig.readableSnapshot", { label: good.label })}</p>
+              : null}
+            <button
+              type="button"
+              ref={tooltipRef(tips.gigReadableRestore)}
+              aria-label={t("gig.readableRestore")}
+              data-gig-action="readable-restore"
+              disabled={restoreBlocked}
+              onClick={() => { void openSnapshotPlan(good.id as string); }}
+            >
+              {t("gig.readableRestore")}
+            </button>
+          </>
         )
         : (
           <>

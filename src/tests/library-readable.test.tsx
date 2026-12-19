@@ -58,8 +58,12 @@ describe("LibraryReadablePanel", () => {
         },
       }));
     });
-    expect(host.textContent).toContain(t("gig.readableCrate", { name: "House", issue: "truncated-body" }));
-    expect(host.textContent).toContain(t("gig.readableDatabase", { issue: "truncated-header" }));
+    expect(host.textContent).toContain(t("gig.readableCrate", { name: "House", issue: t("gig.readableIssue.truncatedBody") }));
+    expect(host.textContent).toContain(t("gig.readableDatabaseBare", { issue: t("gig.readableIssue.truncatedHeader") }));
+    expect(host.textContent).not.toContain("truncated-body");
+    expect(host.textContent).toContain(t("gig.readableHeading"));
+    expect(host.textContent).toContain(t("gig.readableSnapshot", { label: "Before" }));
+    expect(host.textContent).not.toContain("Library still readable");
     const shows = [...host.querySelectorAll("button")].filter(
       (button) => button.getAttribute("aria-label") === t("gig.readableShow", { name: "House" }),
     );

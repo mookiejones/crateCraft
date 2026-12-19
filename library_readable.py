@@ -27,7 +27,6 @@ SALVAGE_HINT = (
 )
 
 _CRATE_SUFFIXES = frozenset({".crate", ".scrate"})
-_EXCLUDED = frozenset({"export backups", "lexicon"})
 
 
 def check(
@@ -53,7 +52,7 @@ def check(
     """
     path = Path(library.MASTER) if master is None else Path(master)
     problems: list[dict[str, object]] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, str]] = set()
     roots = _serato_roots(path, drives)
     names = _crate_ids(path, space)
     tracks = _track_ids(path, space)
@@ -92,7 +91,9 @@ def action(
         space: Space whose tracks are sampled.
 
     Returns:
-        The check. Restore adds the restore result and ``written`` true.
+        The check. Restore adds the restore result, ``written`` true, and
+        the parse check run again. Default restore keeps a crate added
+        after the snapshot, so a later broken crate can still be named.
 
     Raises:
         library.LibraryError: The action is unknown, confirm is missing,
@@ -126,9 +127,12 @@ def action(
     except snapshots.SnapshotError as exc:
         raise library.LibraryError(exc.message, exc.status) from exc
     body = dict(result) if isinstance(result, dict) else {"ok": True}
+    after = check(path, drives=drives, store=opened, space=space)
+    body["problems"] = after["problems"]
+    body["problem_count"] = after["problem_count"]
     body["written"] = True
     body["preview"] = False
-    body["good_snapshot"] = good
+    body["good_snapshot"] = after["good_snapshot"]
     return body
 
 
@@ -204,7 +208,7 @@ def _scan_folder(
     root: Path,
     names: Mapping[str, int],
     problems: list[dict[str, object]],
-    seen: set[tuple[str, str]],
+    seen: set[tuple[str, str, str]],
 ) -> None:
     """Parse ``database V2`` and crate files under one ``_Serato_`` folder.
 
@@ -214,6 +218,7 @@ def _scan_folder(
         problems: Rows collected so far.
         seen: Problem keys already recorded.
     """
+    drive = root.parent.name or str(root)
     database = root / "database V2"
     if database.is_file() and not database.is_symlink():
         issue = _read_issue(database)
@@ -224,6 +229,7 @@ def _scan_folder(
                 kind="database",
                 name="database V2",
                 issue=issue,
+                drive=drive,
             )
     for folder_name in ("Subcrates", "SmartCrates"):
         folder = root / folder_name
@@ -238,8 +244,6 @@ def _scan_folder(
                 continue
             if path.is_symlink() or not path.is_file():
                 continue
-            if path.parent.name.casefold() in _EXCLUDED:
-                continue
             issue = _read_issue(path)
             if not issue:
                 continue
@@ -252,6 +256,7 @@ def _scan_folder(
                 name=label,
                 issue=issue,
                 crate_id=crate_id,
+                drive=drive,
             )
 
 
@@ -276,7 +281,7 @@ def _sample_tags(
     space: str,
     tracks: Mapping[str, int],
     problems: list[dict[str, object]],
-    seen: set[tuple[str, str]],
+    seen: set[tuple[str, str, str]],
 ) -> int:
     """Read a sample of local Serato tags. Audio bytes are not written.
 
@@ -315,8 +320,11 @@ def _sample_tags(
         stored = row["portable_id"] if row["portable_id"] is not None else ""
         if not isinstance(stored, str) or not stored or stored.startswith("streaming"):
             continue
-        audio = Path(stored)
-        if not audio.is_absolute():
+        resolved = library.resolved_path(stored)
+        if not resolved:
+            continue
+        audio = Path(resolved)
+        if not audio.is_file():
             continue
         try:
             probe = cloud_files.probe_path(audio)
@@ -602,13 +610,14 @@ def _open_store(
 
 def _add(
     problems: list[dict[str, object]],
-    seen: set[tuple[str, str]],
+    seen: set[tuple[str, str, str]],
     *,
     kind: str,
     name: str,
     issue: str,
     crate_id: int | None = None,
     asset_id: int | None = None,
+    drive: str = "",
 ) -> None:
     """Record one problem once.
 
@@ -620,12 +629,16 @@ def _add(
         issue: Parse token.
         crate_id: Crate to show, when known.
         asset_id: Track to show, when known.
+        drive: Drive folder name, so the same crate name on two drives
+            stays two problems.
     """
-    key = (kind, name)
+    key = (kind, name, drive)
     if key in seen:
         return
     seen.add(key)
     row: dict[str, object] = {"kind": kind, "name": name, "issue": issue}
+    if drive:
+        row["drive"] = drive
     if crate_id is not None:
         row["crate_id"] = crate_id
     if asset_id is not None:

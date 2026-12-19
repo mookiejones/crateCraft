@@ -12972,17 +12972,24 @@ Error generating stack: ` + x.message + `
         "gig.loudnessUnmeasured": { one: "1 track is not measured yet. It is not flagged.", other: "{count} tracks are not measured yet. They are not flagged." },
         "gig.loudnessUnreadable": { one: "1 track could not be measured.", other: "{count} tracks could not be measured." },
         "gig.measureLoudness": "Measure loudness",
-        "gig.readableCrate": "Crate {name} did not parse ({issue}).",
-        "gig.readableDatabase": "database V2 did not parse ({issue}).",
-        "gig.readableHeading": "Library still readable",
+        "gig.readableCrate": "Crate {name}: {issue}.",
+        "gig.readableDatabaseBare": "database V2: {issue}.",
+        "gig.readableDatabase": "database V2 on {drive}: {issue}.",
+        "gig.readableHeading": "Parse problems",
         "gig.readableLead": "Each crate, database V2, or track that did not parse is listed once.",
         "gig.readableNoSnapshot": "There is no good snapshot to restore.",
         "gig.readableOpenSalvage": "Open Salvage",
         "gig.readableRestore": "Restore last good snapshot",
         "gig.readableSalvage": "Salvage can rebuild a partly readable file if you want that instead of restoring.",
         "gig.readableShow": "Show {name}",
-        "gig.readableTag": "Track {name} has a Serato tag that did not parse ({issue}).",
+        "gig.readableTag": "Track {name}: {issue}.",
         "gig.readableUnknown": "this item",
+        "gig.readableIssue.beatgrid": "the beatgrid is out of spec",
+        "gig.readableIssue.markers": "the cue markers are out of spec",
+        "gig.readableIssue.truncatedBody": "the file is cut off",
+        "gig.readableIssue.truncatedHeader": "a record header is cut off",
+        "gig.readableIssue.unreadable": "the file could not be read",
+        "gig.readableSnapshot": "Last good snapshot: {label}",
         "gig.missing": "Missing files",
         "gig.missingAction": "Locate missing files",
         "gig.missingEmpty": "No files are missing.",
@@ -16844,17 +16851,24 @@ Error generating stack: ` + x.message + `
         "gig.loudnessUnmeasured": { one: "1 pista aún no está medida. No se marca.", other: "{count} pistas aún no están medidas. No se marcan." },
         "gig.loudnessUnreadable": { one: "1 pista no se pudo medir.", other: "{count} pistas no se pudieron medir." },
         "gig.measureLoudness": "Medir volumen",
-        "gig.readableCrate": "La caja {name} no se pudo leer ({issue}).",
-        "gig.readableDatabase": "database V2 no se pudo leer ({issue}).",
-        "gig.readableHeading": "La biblioteca aún se puede leer",
+        "gig.readableCrate": "Caja {name}: {issue}.",
+        "gig.readableDatabaseBare": "database V2: {issue}.",
+        "gig.readableDatabase": "database V2 en {drive}: {issue}.",
+        "gig.readableHeading": "Problemas de lectura",
         "gig.readableLead": "Cada caja, database V2 o pista que no se pudo leer aparece una sola vez.",
         "gig.readableNoSnapshot": "No hay una copia buena que restaurar.",
         "gig.readableOpenSalvage": "Abrir Salvamento",
         "gig.readableRestore": "Restaurar la última copia buena",
         "gig.readableSalvage": "Salvamento puede reconstruir un archivo que aún se lee en parte si prefieres eso a restaurar.",
         "gig.readableShow": "Mostrar {name}",
-        "gig.readableTag": "La pista {name} tiene una etiqueta de Serato que no se pudo leer ({issue}).",
+        "gig.readableTag": "Pista {name}: {issue}.",
         "gig.readableUnknown": "este elemento",
+        "gig.readableIssue.beatgrid": "el beatgrid no cumple la especificación",
+        "gig.readableIssue.markers": "los marcadores de cue no cumplen la especificación",
+        "gig.readableIssue.truncatedBody": "el archivo está cortado",
+        "gig.readableIssue.truncatedHeader": "la cabecera de un registro está cortada",
+        "gig.readableIssue.unreadable": "no se pudo leer el archivo",
+        "gig.readableSnapshot": "Última copia buena: {label}",
         "gig.missing": "Archivos que faltan",
         "gig.missingAction": "Buscar archivos que faltan",
         "gig.missingEmpty": "No falta ningún archivo.",
@@ -105516,8 +105530,13 @@ ${card.lines.join(`
   });
 
   // src/components/LibraryReadablePanel.tsx
-  function problemLine(kind2, name, issue) {
-    return kind2 === "database" ? t("gig.readableDatabase", { issue }) : kind2 === "crate" ? t("gig.readableCrate", { name, issue }) : t("gig.readableTag", { name, issue });
+  function issueText(issue) {
+    let key = ISSUE_KEYS[issue];
+    return key ? t(key) : t("gig.readableIssue.unreadable");
+  }
+  function problemLine(kind2, name, issue, drive) {
+    let phrase = issueText(issue), label = drive ? `${name} (${drive})` : name;
+    return kind2 === "database" ? drive ? t("gig.readableDatabase", { issue: phrase, drive }) : t("gig.readableDatabaseBare", { issue: phrase }) : kind2 === "crate" ? t("gig.readableCrate", { name: label, issue: phrase }) : t("gig.readableTag", { name: label, issue: phrase });
   }
   function showProblem(problem) {
     if (typeof problem.crate_id == "number") {
@@ -105551,9 +105570,9 @@ ${card.lines.join(`
       /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("h4", { id: "gig-readable-heading", className: "detail-kicker", children: t("gig.readableHeading") }),
       /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", role: "status", children: t("gig.readableLead") }),
       /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("ul", { className: "gig-readable-list", children: problems.map((problem) => {
-        let name = problem.name || t("gig.readableUnknown"), issue = problem.issue || "unreadable", kind2 = problem.kind || "crate";
+        let name = problem.name || t("gig.readableUnknown"), issue = problem.issue || "unreadable", kind2 = problem.kind || "crate", drive = problem.drive;
         return /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)("li", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("span", { children: problemLine(kind2, name, issue) }),
+          /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("span", { children: problemLine(kind2, name, issue, drive) }),
           " ",
           /* @__PURE__ */ (0, import_jsx_runtime299.jsx)(
             "button",
@@ -105566,22 +105585,25 @@ ${card.lines.join(`
               children: t("gig.readableShow", { name })
             }
           )
-        ] }, `${kind2}:${name}`);
+        ] }, `${kind2}:${name}:${drive || ""}`);
       }) }),
-      good?.id ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)(
-        "button",
-        {
-          type: "button",
-          ref: tooltipRef(tips.gigReadableRestore),
-          "aria-label": t("gig.readableRestore"),
-          "data-gig-action": "readable-restore",
-          disabled: restoreBlocked,
-          onClick: () => {
-            openSnapshotPlan(good.id);
-          },
-          children: t("gig.readableRestore")
-        }
-      ) : /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)(import_jsx_runtime299.Fragment, { children: [
+      good?.id ? /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)(import_jsx_runtime299.Fragment, { children: [
+        good.label ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("gig.readableSnapshot", { label: good.label }) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime299.jsx)(
+          "button",
+          {
+            type: "button",
+            ref: tooltipRef(tips.gigReadableRestore),
+            "aria-label": t("gig.readableRestore"),
+            "data-gig-action": "readable-restore",
+            disabled: restoreBlocked,
+            onClick: () => {
+              openSnapshotPlan(good.id);
+            },
+            children: t("gig.readableRestore")
+          }
+        )
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)(import_jsx_runtime299.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", role: "status", children: t("gig.readableNoSnapshot") }),
         /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("gig.readableSalvage") }),
         /* @__PURE__ */ (0, import_jsx_runtime299.jsx)(
@@ -105598,7 +105620,7 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_jsx_runtime299, init_LibraryReadablePanel = __esm({
+  var import_jsx_runtime299, ISSUE_KEYS, init_LibraryReadablePanel = __esm({
     "src/components/LibraryReadablePanel.tsx"() {
       "use strict";
       init_i18n();
@@ -105607,7 +105629,13 @@ ${card.lines.join(`
       init_tooltip();
       init_tooltip_strings();
       init_state();
-      import_jsx_runtime299 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime299 = __toESM(require_jsx_runtime(), 1), ISSUE_KEYS = {
+        "truncated-header": "gig.readableIssue.truncatedHeader",
+        "truncated-body": "gig.readableIssue.truncatedBody",
+        unreadable: "gig.readableIssue.unreadable",
+        beatgrid: "gig.readableIssue.beatgrid",
+        markers: "gig.readableIssue.markers"
+      };
     }
   });
 

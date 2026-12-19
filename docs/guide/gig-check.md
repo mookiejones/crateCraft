@@ -51,9 +51,9 @@ python3 gig_check.py
 
 ## Library still readable
 
-Ready re-parses `database V2`, the crate files, and a sample of Serato tags. A file that does not parse is listed once under **Library still readable**, with the crate name, `database V2`, or the track. **Show** opens that crate or track. The check does not repair the file and does not change the audio.
+Ready re-parses `database V2`, the crate files, and a sample of Serato tags. A file that does not parse is listed once under **Parse problems**, with the crate name, `database V2`, or the track. A track stored relative to your home folder is included in that sample. **Show** opens that crate or track. The check does not repair the file and does not change the audio.
 
-**Restore last good snapshot** opens the usual restore plan for the newest snapshot that still parses. Quit Serato first. Nothing is written until you confirm. A snapshot is saved before the restore, and the restore can be undone.
+**Restore last good snapshot** opens the usual restore plan for the newest snapshot that still parses. Quit Serato first. Nothing is written until you confirm. A snapshot is saved before the restore, and the restore can be undone. The usual restore keeps a crate added after that snapshot. If that crate still does not parse, Ready names it again.
 
 If there is no good snapshot, Ready says so and does not write. **Open Salvage** goes to Backups if you want to rebuild a partly readable file instead of restoring.
 

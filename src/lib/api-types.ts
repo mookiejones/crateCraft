@@ -1315,6 +1315,7 @@ export interface LibraryReadableProblem {
   issue?: string;
   crate_id?: number;
   asset_id?: number;
+  drive?: string;
 }
 
 /** Read-only parse check after an outside change (#562). */
