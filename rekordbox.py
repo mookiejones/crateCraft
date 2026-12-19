@@ -765,13 +765,21 @@ def parse_rekordbox(xml_text: str) -> dict[str, object]:
 
 
 IMPORT_FIXTURE_YES = (
-    "The fixture records Import to Collection = Yes: the key and the comment "
-    "update, and cues, grids, and playlists stay."
+    "Our test file shows that when rekordbox asks Import to Collection = Yes, "
+    "the key and the comment update and cues, grids, and playlists stay."
 )
-IMPORT_FIXTURE_NO = "The fixture records Import to Collection = No: nothing changes."
+IMPORT_FIXTURE_NO = (
+    "Our test file shows that Import to Collection = No changes nothing. "
+    "That result is from a test file, not a live rekordbox run."
+)
 CHANGES_ONLY_NO_BASELINE = (
     "Changes only: no previous export is recorded. Download the full export first. "
     "This file lists no tracks."
+)
+CHANGES_ONLY_SCOPE = (
+    "Changes only compares track fields, cues, and the beatgrid. "
+    "Adding or removing a track in a crate, or renaming a crate, is not a track-field change. "
+    "A deleted track is left out of the file."
 )
 
 
@@ -785,8 +793,8 @@ def _keep_changed_tracks(document: ElementTree.Element) -> list[str]:
         Report lines for this changes-only file. The full export is not
         modified by this function when it is not called.
     """
-    lines = [IMPORT_FIXTURE_YES, IMPORT_FIXTURE_NO]
-    base = last_written.rekordbox_record()
+    lines = [IMPORT_FIXTURE_YES, IMPORT_FIXTURE_NO, CHANGES_ONLY_SCOPE]
+    base = last_written.rekordbox_baseline()
     collection = document.find("COLLECTION")
     if collection is None:
         lines.append(CHANGES_ONLY_NO_BASELINE)
@@ -920,6 +928,23 @@ def _undo_dir(destination: Path) -> Path:
     return app_config.config_dir() / "rekordbox-xml-undo" / digest
 
 
+def _copy_bytes_preserving(source: Path, destination: Path) -> None:
+    """Copy one file's bytes without treating the copy as an audio write.
+
+    Latin-1 round-trips every byte, so CRLF and a non-UTF-8 file stay as
+    they were. The write is text, which this module is allowed to do.
+
+    Args:
+        source: File to read.
+        destination: File to replace.
+    """
+    destination.write_text(
+        source.read_bytes().decode("latin-1"),
+        encoding="latin-1",
+        newline="",
+    )
+
+
 def undo_export(path: Path) -> None:
     """Put back the XML file a previous write replaced, or remove a new file.
 
@@ -940,8 +965,8 @@ def undo_export(path: Path) -> None:
     if meta.get("existed") is True:
         if not previous.is_file():
             raise library.LibraryError("There is no rekordbox export to undo.")
-        destination.write_text(previous.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
-        if destination.read_text(encoding="utf-8") != previous.read_text(encoding="utf-8"):
+        _copy_bytes_preserving(previous, destination)
+        if destination.read_bytes() != previous.read_bytes():
             raise library.LibraryError("The rekordbox export undo did not read back.")
         return
     if destination.is_file():
@@ -986,7 +1011,7 @@ def write_export(path: Path, xml_text: str) -> None:
     existed = destination.is_file()
     previous = folder / "previous.xml"
     if existed:
-        previous.write_text(destination.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        _copy_bytes_preserving(destination, previous)
     else:
         previous.unlink(missing_ok=True)
     (folder / "meta.json").write_text(
@@ -1007,8 +1032,7 @@ def write_export(path: Path, xml_text: str) -> None:
         handle.write(xml_text)
         handle.close()
         os.replace(temporary, destination)
-        written = destination.read_text(encoding="utf-8")
-        if written != xml_text:
+        if destination.read_bytes() != xml_text.encode("utf-8"):
             undo_export(destination)
             raise library.LibraryError("The rekordbox export did not read back.")
     except Exception:
@@ -1094,17 +1118,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Put back the XML file the last write of --output replaced.",
     )
     args = parser.parse_args(list(argv) if argv is not None else None)
-    if args.undo:
-        try:
-            undo_export(Path(str(args.output)))
-        except library.LibraryError as exc:
-            print(exc.message, file=sys.stderr)
-            return 1
-        print(args.output)
-        return 0
     output = str(args.output)
     if args.changes_only and output == "rekordbox.xml":
         output = "rekordbox-changes.xml"
+    if args.undo:
+        try:
+            undo_export(Path(output))
+        except library.LibraryError as exc:
+            print(exc.message, file=sys.stderr)
+            return 1
+        print(output)
+        return 0
     crate_text = str(args.crate)
     if crate_text in {"", "all"}:
         crate_id = None

@@ -495,18 +495,35 @@ def remember_rekordbox(record: ExportRecord) -> None:
     )
 
 
+def rekordbox_baseline() -> ExportRecord | None:
+    """Return the last full Rekordbox export, or None when there is no baseline.
+
+    An empty record is not a baseline. A first changes-only download must
+    not make the next changes-only export treat every track as changed.
+
+    Returns:
+        The record when it names at least one track or fingerprint.
+    """
+    record = rekordbox_record()
+    if record is None:
+        return None
+    if not record.tracks and not record.prints:
+        return None
+    return record
+
+
 def merge_rekordbox(record: ExportRecord) -> None:
     """Update the Rekordbox record for tracks a changes-only export carried.
 
     Playlist membership from the last full export stays. A changes-only
     file does not replace that baseline with a partial playlist list.
+    With no full-export baseline, nothing is saved.
 
     Args:
         record: Tracks this changes-only export carried.
     """
-    current = rekordbox_record()
+    current = rekordbox_baseline()
     if current is None:
-        remember_rekordbox(record)
         return
     current.tracks.update(record.tracks)
     current.prints.update(record.prints)

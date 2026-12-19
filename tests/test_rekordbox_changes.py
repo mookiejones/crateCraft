@@ -64,6 +64,49 @@ class RekordboxChangesTests(unittest.TestCase):
         self.assertIn(rekordbox.CHANGES_ONLY_NO_BASELINE, report)
         self.assertIn(rekordbox.IMPORT_FIXTURE_YES, report)
         self.assertIn(rekordbox.IMPORT_FIXTURE_NO, report)
+        self.assertIn(rekordbox.CHANGES_ONLY_SCOPE, report)
+
+    def test_recording_a_first_changes_only_file_does_not_become_the_baseline(self) -> None:
+        """A first changes-only download must not make the next one export every track."""
+        with TempLibrary():
+            first, _report = rekordbox.export_rekordbox(
+                "Serato Library", None, changes_only=True
+            )
+            rekordbox_resync.remember(first, changes_only=True)
+            self.assertIsNone(last_written.rekordbox_baseline())
+            second, report = rekordbox.export_rekordbox(
+                "Serato Library", None, changes_only=True
+            )
+            full, _full_report = rekordbox.export_rekordbox("Serato Library", None)
+        self.assertEqual(_names(first), [])
+        self.assertEqual(_names(second), [])
+        self.assertIn(rekordbox.CHANGES_ONLY_NO_BASELINE, report)
+        self.assertEqual(_names(full), ["Same", "Same"])
+
+    def test_changes_only_does_not_clobber_an_existing_full_baseline(self) -> None:
+        """A later changes-only download keeps the full-export baseline."""
+        with TempLibrary() as temp:
+            full, _report = rekordbox.export_rekordbox("Serato Library", None)
+            rekordbox_resync.remember(full)
+            before = last_written.rekordbox_baseline()
+            self.assertIsNotNone(before)
+            assert before is not None
+            track_count = len(before.tracks)
+            changed, _changed_report = rekordbox.export_rekordbox(
+                "Serato Library", None, changes_only=True
+            )
+            rekordbox_resync.remember(changed, changes_only=True)
+            after = last_written.rekordbox_baseline()
+            self.assertIsNotNone(after)
+            assert after is not None
+            self.assertEqual(len(after.tracks), track_count)
+            with open_database(temp.db) as conn:
+                conn.execute("UPDATE asset SET key = ? WHERE id = ?", ("9A", 1))
+            again, report = rekordbox.export_rekordbox(
+                "Serato Library", None, changes_only=True
+            )
+        self.assertEqual(len(_names(again)), 1)
+        self.assertIn("1 tracks changed", " ".join(report))
 
     def test_changed_track_is_included_and_unchanged_track_is_omitted(self) -> None:
         """After a full export, only the track whose key changed is listed."""
@@ -146,6 +189,13 @@ class RekordboxChangesTests(unittest.TestCase):
             with mock.patch("snapshots.serato_dj_running", return_value=False):
                 rekordbox.undo_export(output)
             self.assertEqual(output.read_text(encoding="utf-8"), xml_text)
+            crlf = temp.root / "rekordbox-crlf.xml"
+            crlf.write_bytes(b"<?xml version=\"1.0\"?>\r\n<DJ_PLAYLISTS/>\r\n")
+            before = crlf.read_bytes()
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                rekordbox.write_export(crlf, xml_text)
+                rekordbox.undo_export(crlf)
+            self.assertEqual(crlf.read_bytes(), before)
 
     def test_page_keeps_the_full_download_beside_changes_only(self) -> None:
         """The dialog still has the full Download button and a changes-only button."""
@@ -153,5 +203,6 @@ class RekordboxChangesTests(unittest.TestCase):
         self.assertIn('id="rekordbox-download"', html)
         self.assertIn('id="rekordbox-download-changes"', html)
         self.assertIn("Download changes only", html)
-        self.assertIn("The fixture records Import to Collection", html)
-        self.assertIn("does not claim more than that fixture recorded", html)
+        self.assertIn("Our test file shows that when rekordbox asks Import to Collection = Yes", html)
+        self.assertIn("not a live rekordbox run", html)
+        self.assertIn("Adding or removing a track in a crate", html)

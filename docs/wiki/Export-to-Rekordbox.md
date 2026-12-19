@@ -27,9 +27,9 @@ The dialog names a crate that uses an emoji or a non-Latin script, a beatgrid ma
 4. In the dialog, leave **Memory cues** on if CDJ screens should see those cues. **Hot loops** starts off. The help line reads **Uses a free hot-cue pad.**
 5. Leave **Key as stored**, or choose **Camelot key** or **Classical key**.
 6. Read the dialog **Download rekordbox.xml?**
-7. Click **Download** for the full `rekordbox.xml`. **Download changes only** saves `rekordbox-changes.xml` with the tracks whose fields changed since the last export. **Cancel** writes nothing. The full download stays available. With no earlier export, the changes-only file lists no tracks.
+7. Click **Download** for the full `rekordbox.xml`. **Download changes only** first shows that report. Click it again to save `rekordbox-changes.xml` with the tracks whose fields changed since the last export. **Cancel** writes nothing. The full download stays available. With no earlier export, the changes-only file lists no tracks.
 
-The dialog states what the recorded fixture shows for Import to Collection. Yes: the key and the comment update, and cues, grids, and playlists stay. No: nothing changes. That sentence does not claim more than the fixture recorded.
+Changes only compares track fields, cues, and the beatgrid. Adding or removing a track in a crate, or renaming a crate, is not a track-field change. The dialog says that our test file shows Import to Collection = Yes updates the key and the comment and keeps cues, grids, and playlists. No changes nothing. That sentence is from a test file, not a live rekordbox run.
 
 Subcrates become nested playlist folders. A crate that has tracks and subcrates becomes a folder, and its own tracks are a playlist of the same name inside that folder. Smart crates become ordinary playlists. Their rules are not copied. The dialog names each rule **Exact**, **Approximate**, or **Impossible**. **Location contains** is **Impossible** and is not rewritten as filename contains. **Freeze today's tracks** writes the tracks Serato had stored. Clear that box and the playlist is empty. A difference between the stored count and the tracks in that playlist is named. That count is not from Rekordbox.
 
