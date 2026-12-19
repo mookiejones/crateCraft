@@ -30,6 +30,7 @@
 [Library guard](Library-Guard)
 [Broken smart crates](Broken-Smart-Crates)
 [Live Update](Live-Update)
+[Engine crates](Engine-Crates)
 [Streaming repair](Streaming-Repair)
 [BPM check](BPM-Check)
 [Loudness flags](Loudness-Flags)

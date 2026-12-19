@@ -367,6 +367,15 @@ export interface ElementIds {
   "live-status": HTMLParagraphElement;
   "live-report": HTMLDivElement;
   "live-heading": HTMLHeadingElement;
+  "engine-panel": HTMLElement;
+  "engine-scope": HTMLParagraphElement;
+  "engine-hint": HTMLParagraphElement;
+  "engine-refresh": HTMLButtonElement;
+  "engine-repair": HTMLButtonElement;
+  "engine-undo": HTMLButtonElement;
+  "engine-status": HTMLParagraphElement;
+  "engine-report": HTMLDivElement;
+  "engine-heading": HTMLHeadingElement;
   "streams-panel": HTMLElement;
   "streams-scope": HTMLParagraphElement;
   "streams-hint": HTMLParagraphElement;
