@@ -2603,6 +2603,77 @@ dialog .settings-field select {
   margin-top: var(--space-3);
 }
 
+#session-list {
+  flex: 0 1 auto;
+  min-height: 2.75rem;
+  max-height: 28%;
+}
+
+#venue-tag-host {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+#history-rescue-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.venue-tag {
+  margin: var(--space-2) var(--space-1) 0;
+  color: var(--color-rail-text);
+}
+
+.venue-tag-form,
+.venue-repeat-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.venue-tag input,
+.venue-tag select,
+.venue-repeat-field input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-control-edge);
+  border-radius: 4px;
+}
+
+.venue-tag input,
+.venue-tag select {
+  background: var(--color-bg);
+  color: var(--color-rail-text);
+}
+
+.venue-repeat-field input {
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.venue-tag-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.venue-tag-actions button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-control-edge);
+  border-radius: 4px;
+  color: var(--color-rail-text);
+}
+
+.venue-tag-actions button:disabled {
+  opacity: 0.55;
+}
+
 .history-rescue-sessions {
   margin-top: var(--space-2);
 }

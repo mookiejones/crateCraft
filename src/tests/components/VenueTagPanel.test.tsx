@@ -84,6 +84,29 @@ describe("venue tag panel", () => {
     unmount();
   });
 
+  it("asks for a session once when none is open", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ sessions: [], venues: [], bookings: [] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+    const { host, unmount } = mount(
+      createElement(HistoryProvider, {
+        value: value({ historyId: null, sessions: [] }),
+        children: createElement(VenueTagPanel),
+      }),
+    );
+    await vi.waitFor(() => {
+      expect(host.querySelector("#venue-tag-status")?.textContent).toBe("Choose a session.");
+    });
+    expect(host.textContent?.split("Choose a session.").length).toBe(2);
+    unmount();
+  });
+
   it("posts a typed venue for the open session", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo, init?: RequestInit) => {
       if (typeof input === "string" && input.startsWith("/api/venue-repeat") && !init) {

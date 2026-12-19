@@ -111203,8 +111203,8 @@ ${card.lines.join(`
       /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(DialogContent_default, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(DialogContentText_default, { children: t("venueRepeat.help") }),
         crate === null ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { children: t("venueRepeat.needsCrate") }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("label", { htmlFor: "venue-repeat-venue", children: [
-          t("venueRepeat.venueLabel"),
+        /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-venue", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { children: t("venueRepeat.venueLabel") }),
           /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
             "input",
             {
@@ -111220,8 +111220,8 @@ ${card.lines.join(`
           )
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("datalist", { id: "venue-repeat-venues", children: venues.map((name) => /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("option", { value: name }, name)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("label", { htmlFor: "venue-repeat-days", children: [
-          t("venueRepeat.daysLabel"),
+        /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-days", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { children: t("venueRepeat.daysLabel") }),
           /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
             "input",
             {
@@ -111256,6 +111256,7 @@ ${card.lines.join(`
             id: "venue-repeat-build",
             type: "button",
             disabled: busy11 || crate === null || !venue.trim() || (report?.fresh_count ?? 0) === 0,
+            "aria-label": t("venueRepeat.build"),
             ref: tooltipRef2(tips.venueRepeatBuild),
             onClick: () => {
               build();
@@ -111269,6 +111270,7 @@ ${card.lines.join(`
             id: "venue-repeat-undo",
             type: "button",
             disabled: busy11 || !snapshot5,
+            "aria-label": t("venueRepeat.undo"),
             ref: tooltipRef2(tips.venueRepeatUndo),
             onClick: () => {
               undo();
@@ -111281,6 +111283,7 @@ ${card.lines.join(`
           {
             id: "venue-repeat-close",
             type: "button",
+            "aria-label": t("common.close"),
             ref: tooltipRef2(tips.venueRepeatClose),
             onClick: onClose,
             children: t("common.close")
@@ -112496,15 +112499,15 @@ ${card.lines.join(`
       }
     }
     let bookings = report?.bookings ?? [], status5 = current5 ? venueSessionLabel(current5) : t("venueRepeat.chooseSession");
-    return /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("section", { id: "venue-tag", className: "venue-tag", "aria-labelledby": "venue-tag-heading", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("section", { id: "venue-tag", className: "venue-tag operations", "aria-labelledby": "venue-tag-heading", children: [
       /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("h2", { id: "venue-tag-heading", className: "operations-heading", children: t("venueRepeat.tagHeading") }),
       /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("p", { id: "venue-tag-status", children: status5 }),
       error2 ? /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("p", { role: "alert", children: error2 }) : null,
-      sessionId === null ? /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("p", { children: t("venueRepeat.chooseSession") }) : /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("form", { onSubmit: (event) => {
+      sessionId === null ? null : /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("form", { className: "venue-tag-form", onSubmit: (event) => {
         save3(event);
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("label", { htmlFor: "venue-tag-name", children: [
-          t("venueRepeat.venueLabel"),
+        /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-name", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { children: t("venueRepeat.venueLabel") }),
           /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
             "input",
             {
@@ -112519,8 +112522,8 @@ ${card.lines.join(`
             }
           )
         ] }),
-        bookings.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("label", { htmlFor: "venue-tag-booking", children: [
-          t("venueRepeat.bookingLabel"),
+        bookings.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-booking", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { children: t("venueRepeat.bookingLabel") }),
           /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)(
             "select",
             {
@@ -112539,31 +112542,33 @@ ${card.lines.join(`
           )
         ] }) : null,
         current5?.suggested_venue && !current5.tagged ? /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("p", { children: t("venueRepeat.suggested", { venue: current5.suggested_venue }) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
-          "button",
-          {
-            id: "venue-tag-save",
-            type: "submit",
-            disabled: busy11 || !venue.trim(),
-            "aria-label": t("venueRepeat.save"),
-            ref: tooltipRef2(tips.venueRepeatSave),
-            children: t("venueRepeat.save")
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
-          "button",
-          {
-            id: "venue-tag-clear",
-            type: "button",
-            disabled: busy11 || !current5?.tagged,
-            "aria-label": t("venueRepeat.clear"),
-            ref: tooltipRef2(tips.venueRepeatClear),
-            onClick: () => {
-              clear();
-            },
-            children: t("venueRepeat.clear")
-          }
-        )
+        /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("div", { className: "venue-tag-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
+            "button",
+            {
+              id: "venue-tag-save",
+              type: "submit",
+              disabled: busy11 || !venue.trim(),
+              "aria-label": t("venueRepeat.save"),
+              ref: tooltipRef2(tips.venueRepeatSave),
+              children: t("venueRepeat.save")
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
+            "button",
+            {
+              id: "venue-tag-clear",
+              type: "button",
+              disabled: busy11 || !current5?.tagged,
+              "aria-label": t("venueRepeat.clear"),
+              ref: tooltipRef2(tips.venueRepeatClear),
+              onClick: () => {
+                clear();
+              },
+              children: t("venueRepeat.clear")
+            }
+          )
+        ] })
       ] })
     ] });
   }

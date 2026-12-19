@@ -94,18 +94,16 @@ export function VenueTagPanel(): JSX.Element {
   const status = current ? venueSessionLabel(current) : t("venueRepeat.chooseSession");
 
   return (
-    <section id="venue-tag" className="venue-tag" aria-labelledby="venue-tag-heading">
+    <section id="venue-tag" className="venue-tag operations" aria-labelledby="venue-tag-heading">
       <h2 id="venue-tag-heading" className="operations-heading">
         {t("venueRepeat.tagHeading")}
       </h2>
       <p id="venue-tag-status">{status}</p>
       {error ? <p role="alert">{error}</p> : null}
-      {sessionId === null ? (
-        <p>{t("venueRepeat.chooseSession")}</p>
-      ) : (
-        <form onSubmit={(event) => void save(event)}>
-          <label htmlFor="venue-tag-name">
-            {t("venueRepeat.venueLabel")}
+      {sessionId === null ? null : (
+        <form className="venue-tag-form" onSubmit={(event) => void save(event)}>
+          <label className="venue-tag-field" htmlFor="venue-tag-name">
+            <span>{t("venueRepeat.venueLabel")}</span>
             <input
               id="venue-tag-name"
               type="text"
@@ -118,8 +116,8 @@ export function VenueTagPanel(): JSX.Element {
             />
           </label>
           {bookings.length > 0 ? (
-            <label htmlFor="venue-tag-booking">
-              {t("venueRepeat.bookingLabel")}
+            <label className="venue-tag-field" htmlFor="venue-tag-booking">
+              <span>{t("venueRepeat.bookingLabel")}</span>
               <select
                 id="venue-tag-booking"
                 aria-label={t("venueRepeat.bookingLabel")}
@@ -141,25 +139,27 @@ export function VenueTagPanel(): JSX.Element {
           {current?.suggested_venue && !current.tagged ? (
             <p>{t("venueRepeat.suggested", { venue: current.suggested_venue })}</p>
           ) : null}
-          <button
-            id="venue-tag-save"
-            type="submit"
-            disabled={busy || !venue.trim()}
-            aria-label={t("venueRepeat.save")}
-            ref={tooltipRef(tips.venueRepeatSave)}
-          >
-            {t("venueRepeat.save")}
-          </button>
-          <button
-            id="venue-tag-clear"
-            type="button"
-            disabled={busy || !current?.tagged}
-            aria-label={t("venueRepeat.clear")}
-            ref={tooltipRef(tips.venueRepeatClear)}
-            onClick={() => void clear()}
-          >
-            {t("venueRepeat.clear")}
-          </button>
+          <div className="venue-tag-actions">
+            <button
+              id="venue-tag-save"
+              type="submit"
+              disabled={busy || !venue.trim()}
+              aria-label={t("venueRepeat.save")}
+              ref={tooltipRef(tips.venueRepeatSave)}
+            >
+              {t("venueRepeat.save")}
+            </button>
+            <button
+              id="venue-tag-clear"
+              type="button"
+              disabled={busy || !current?.tagged}
+              aria-label={t("venueRepeat.clear")}
+              ref={tooltipRef(tips.venueRepeatClear)}
+              onClick={() => void clear()}
+            >
+              {t("venueRepeat.clear")}
+            </button>
+          </div>
         </form>
       )}
     </section>

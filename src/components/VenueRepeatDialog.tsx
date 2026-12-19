@@ -166,8 +166,8 @@ export function VenueRepeatDialog({
       <DialogContent>
         <DialogContentText>{t("venueRepeat.help")}</DialogContentText>
         {crate === null ? <p>{t("venueRepeat.needsCrate")}</p> : null}
-        <label htmlFor="venue-repeat-venue">
-          {t("venueRepeat.venueLabel")}
+        <label className="venue-repeat-field" htmlFor="venue-repeat-venue">
+          <span>{t("venueRepeat.venueLabel")}</span>
           <input
             id="venue-repeat-venue"
             type="text"
@@ -184,8 +184,8 @@ export function VenueRepeatDialog({
             <option key={name} value={name} />
           ))}
         </datalist>
-        <label htmlFor="venue-repeat-days">
-          {t("venueRepeat.daysLabel")}
+        <label className="venue-repeat-field" htmlFor="venue-repeat-days">
+          <span>{t("venueRepeat.daysLabel")}</span>
           <input
             id="venue-repeat-days"
             type="number"
@@ -237,6 +237,7 @@ export function VenueRepeatDialog({
           id="venue-repeat-build"
           type="button"
           disabled={busy || crate === null || !venue.trim() || (report?.fresh_count ?? 0) === 0}
+          aria-label={t("venueRepeat.build")}
           ref={tooltipRef(tips.venueRepeatBuild)}
           onClick={() => void build()}
         >
@@ -246,6 +247,7 @@ export function VenueRepeatDialog({
           id="venue-repeat-undo"
           type="button"
           disabled={busy || !snapshot}
+          aria-label={t("venueRepeat.undo")}
           ref={tooltipRef(tips.venueRepeatUndo)}
           onClick={() => void undo()}
         >
@@ -254,6 +256,7 @@ export function VenueRepeatDialog({
         <Button
           id="venue-repeat-close"
           type="button"
+          aria-label={t("common.close")}
           ref={tooltipRef(tips.venueRepeatClose)}
           onClick={onClose}
         >
