@@ -1,0 +1,33 @@
+{
+  "note": "Modeled Import To Collection fixture for issue 599. This is not a live rekordbox run.",
+  "before": {
+    "tracks": {
+      "file://localhost/Music/a.mp3": {
+        "Tonality": "8A",
+        "Comments": "old comment",
+        "cues": [{"Num": "0", "Start": "1.000", "Name": "Intro"}],
+        "tempos": [{"Inizio": "0.000", "Bpm": "120.00", "Metro": "4/4", "Battito": "1"}],
+        "playlists": ["Warmup"]
+      }
+    }
+  },
+  "incoming": {
+    "tracks": {
+      "file://localhost/Music/a.mp3": {
+        "Tonality": "9A",
+        "Comments": "new comment",
+        "cues": [{"Num": "1", "Start": "9.000", "Name": "Drop"}],
+        "tempos": [{"Inizio": "0.500", "Bpm": "128.00", "Metro": "4/4", "Battito": "1"}]
+      }
+    },
+    "playlists": {"Other": ["file://localhost/Music/a.mp3"]}
+  },
+  "yes": {
+    "Tonality": "9A",
+    "Comments": "new comment",
+    "cues": [{"Num": "0", "Start": "1.000", "Name": "Intro"}],
+    "tempos": [{"Inizio": "0.000", "Bpm": "120.00", "Metro": "4/4", "Battito": "1"}],
+    "playlists": ["Warmup"]
+  },
+  "no": "unchanged"
+}

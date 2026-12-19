@@ -441,10 +441,14 @@ class ExportRecord:
         playlists: Playlist path (names joined with ``/``) to track
             location keys.
         tracks: Location key to ``{"attrs": {...}, "cues": {num: start}}``.
+        prints: Location key to a fingerprint of the exported track.
+            A changes-only export compares these. An older record with no
+            fingerprints treats every track as changed.
     """
 
     playlists: dict[str, list[str]] = field(default_factory=dict)
     tracks: dict[str, dict[str, dict[str, str]]] = field(default_factory=dict)
+    prints: dict[str, str] = field(default_factory=dict)
 
 
 def rekordbox_record() -> ExportRecord | None:
@@ -459,6 +463,11 @@ def rekordbox_record() -> ExportRecord | None:
     if not isinstance(playlists, dict) or not isinstance(tracks, dict):
         return None
     record = ExportRecord()
+    prints = section.get("prints")
+    if isinstance(prints, dict):
+        record.prints = {
+            str(key): str(value) for key, value in prints.items() if isinstance(value, str)
+        }
     for name, items in playlists.items():
         if isinstance(items, list):
             record.playlists[str(name)] = [str(item) for item in items if isinstance(item, str)]
@@ -480,4 +489,25 @@ def remember_rekordbox(record: ExportRecord) -> None:
     Args:
         record: What this export carried.
     """
-    _update("rekordbox", {"playlists": record.playlists, "tracks": record.tracks})
+    _update(
+        "rekordbox",
+        {"playlists": record.playlists, "tracks": record.tracks, "prints": record.prints},
+    )
+
+
+def merge_rekordbox(record: ExportRecord) -> None:
+    """Update the Rekordbox record for tracks a changes-only export carried.
+
+    Playlist membership from the last full export stays. A changes-only
+    file does not replace that baseline with a partial playlist list.
+
+    Args:
+        record: Tracks this changes-only export carried.
+    """
+    current = rekordbox_record()
+    if current is None:
+        remember_rekordbox(record)
+        return
+    current.tracks.update(record.tracks)
+    current.prints.update(record.prints)
+    remember_rekordbox(current)

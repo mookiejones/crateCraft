@@ -49,6 +49,13 @@ describe("rekordboxExportUrl", () => {
     previous.value = "/Users/dj/rekordbox export.xml";
     expect(rekordboxExportUrl(true)).toContain("&previous=%2FUsers%2Fdj%2Frekordbox%20export.xml&report=1");
   });
+
+  it("asks for the changes-only file only when that export is requested (#599)", () => {
+    expect(rekordboxExportUrl(true)).not.toContain("changes=1");
+    expect(rekordboxExportUrl(true, true)).toContain("&changes=1&report=1");
+    expect(rekordboxExportUrl(false, true)).toContain("changes=1");
+    expect(rekordboxExportUrl(false)).not.toContain("changes=1");
+  });
 });
 
 describe("rekordbox download records the export (#529)", () => {

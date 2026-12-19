@@ -20,6 +20,8 @@ collection XML is only read.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -176,20 +178,48 @@ def record(document: ElementTree.Element) -> last_written.ExportRecord:
         hot, memory = _cues(track)
         cues = {num: _start(mark.get("Start")) for num, mark in hot.items()}
         cues.update({f"m{start}": start for start in memory})
-        out.tracks[last_written.path_key(location)] = {
+        key = last_written.path_key(location)
+        out.tracks[key] = {
             "attrs": {name: track.get(name) or "" for name in TEXT_FIELDS},
             "cues": cues,
         }
+        out.prints[key] = track_fingerprint(track)
     return out
 
 
-def remember(xml_text: str) -> None:
+def track_fingerprint(track: ElementTree.Element) -> str:
+    """Hash one exported track's fields, cues, and beatgrid.
+
+    Args:
+        track: A ``COLLECTION/TRACK`` element.
+
+    Returns:
+        Lowercase SHA-256 hex. Two tracks with the same attributes,
+        ``TEMPO`` markers, and ``POSITION_MARK`` rows share a fingerprint.
+    """
+    payload = {
+        "attrs": sorted(track.attrib.items()),
+        "tempos": [sorted(item.attrib.items()) for item in track.findall("TEMPO")],
+        "marks": [sorted(item.attrib.items()) for item in track.findall("POSITION_MARK")],
+    }
+    blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def remember(xml_text: str, *, changes_only: bool = False) -> None:
     """Record a confirmed export so the next one can compare.
 
     Args:
         xml_text: The exported document.
+        changes_only: True merges the carried tracks into the last full
+            export. False replaces the record, which is what a full
+            export does.
     """
-    last_written.remember_rekordbox(record(ElementTree.fromstring(xml_text.encode("utf-8"))))
+    held = record(ElementTree.fromstring(xml_text.encode("utf-8")))
+    if changes_only:
+        last_written.merge_rekordbox(held)
+        return
+    last_written.remember_rekordbox(held)
 
 
 def read_collection(path: str, home: str | None = None) -> ElementTree.Element:

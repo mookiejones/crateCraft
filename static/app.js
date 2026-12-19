@@ -13948,11 +13948,13 @@ Error generating stack: ` + x.message + `
         },
         "rekordbox.dialogTitle": "Download rekordbox.xml?",
         "rekordbox.download": "Download",
+        "rekordbox.downloadChanges": "Download changes only",
         "rekordbox.downloadTitle": "Download rekordbox.xml",
         "rekordbox.failed": "The Rekordbox export failed.",
         "rekordbox.hotLoops": "Hot loops",
         "rekordbox.hotLoopsHelp": "Uses a free hot-cue pad",
         "rekordbox.intro": "These items are not copied into Rekordbox. The file downloads after you confirm.",
+        "rekordbox.importFixture": "The fixture records Import to Collection = Yes: the key and the comment update, and cues, grids, and playlists stay. Import to Collection = No: nothing changes. This dialog does not claim more than that fixture recorded.",
         "rekordbox.keyAsis": "Key as stored",
         "rekordbox.keyCamelot": "Camelot key",
         "rekordbox.keyClassical": "Classical key",
@@ -14924,6 +14926,7 @@ Error generating stack: ` + x.message + `
         "tooltip.quickOpenRetry": "Search files again.",
         "tooltip.rekordboxCancel": "Cancel. The file is not downloaded. Esc.",
         "tooltip.rekordboxDownload": "Download the Rekordbox file.",
+        "tooltip.rekordboxDownloadChanges": "Download only tracks whose fields changed since the last export. The full rekordbox.xml download stays available.",
         "tooltip.rekordboxKey": "Choose how keys are written in the Rekordbox file.",
         "tooltip.rekordboxSmartFreeze": "Export the tracks Serato has stored for {name} as a static playlist. Leave this off and the playlist stays empty. The rule is not rewritten as another field.",
         "tooltip.relatedCrateOnly": "Limit mix suggestions to the open crate.",
@@ -17804,11 +17807,13 @@ Error generating stack: ` + x.message + `
         },
         "rekordbox.dialogTitle": "¿Descargar rekordbox.xml?",
         "rekordbox.download": "Descargar",
+        "rekordbox.downloadChanges": "Descargar solo los cambios",
         "rekordbox.downloadTitle": "Descargar rekordbox.xml",
         "rekordbox.failed": "La exportación a Rekordbox falló.",
         "rekordbox.hotLoops": "Bucles de hot cue",
         "rekordbox.hotLoopsHelp": "Usa un pad de hot cue libre",
         "rekordbox.intro": "Estos elementos no se copian a Rekordbox. El archivo se descarga cuando confirmes.",
+        "rekordbox.importFixture": "El fixture registra Importar a la colección = Sí: se actualizan el tono y el comentario, y se conservan los cues, las rejillas y las listas. Importar a la colección = No: no cambia nada. Este diálogo no afirma más de lo que registró ese fixture.",
         "rekordbox.keyAsis": "Tono tal como está guardado",
         "rekordbox.keyCamelot": "Tono Camelot",
         "rekordbox.keyClassical": "Tono clásico",
@@ -18780,6 +18785,7 @@ Error generating stack: ` + x.message + `
         "tooltip.quickOpenRetry": "Vuelve a buscar archivos.",
         "tooltip.rekordboxCancel": "Cancela. El archivo no se descarga. Esc.",
         "tooltip.rekordboxDownload": "Descarga el archivo de Rekordbox.",
+        "tooltip.rekordboxDownloadChanges": "Descarga solo las pistas cuyos campos cambiaron desde la última exportación. La descarga completa de rekordbox.xml sigue disponible.",
         "tooltip.rekordboxKey": "Elige cómo se escriben las tonalidades en el archivo de Rekordbox.",
         "tooltip.rekordboxSmartFreeze": "Exporta las pistas que Serato tiene guardadas para {name} como una lista estática. Si lo dejas sin marcar, la lista queda vacía. La regla no se reescribe en otro campo.",
         "tooltip.relatedCrateOnly": "Limita las sugerencias de mezcla a la caja abierta.",
@@ -20630,6 +20636,7 @@ Error generating stack: ` + x.message + `
       "confirm-confirm": tips.confirmAction,
       "rekordbox-cancel": tips.rekordboxCancel,
       "rekordbox-download": tips.rekordboxDownload,
+      "rekordbox-download-changes": tips.rekordboxDownloadChanges,
       "files-name": tips.filesName,
       "files-replacement": tips.filesReplacement,
       "files-cancel": tips.filesCancel,
@@ -21041,6 +21048,7 @@ Error generating stack: ` + x.message + `
         merging: spec("tooltip.merging"),
         rekordboxCancel: spec("tooltip.rekordboxCancel"),
         rekordboxDownload: spec("tooltip.rekordboxDownload"),
+        rekordboxDownloadChanges: spec("tooltip.rekordboxDownloadChanges"),
         filesName: spec("tooltip.filesName"),
         filesReplacement: spec("tooltip.filesReplacement"),
         filesCancel: spec("tooltip.filesCancel"),
@@ -115480,9 +115488,9 @@ ${card.lines.join(`
   init_stems_view();
   init_sample_run();
   init_settings();
-  var rekordboxXml = "", rekordboxRecordToken = "", frozenChoice = null, smartRows = [], smartRoot = null, mergePreview = null, mergeToken = 0, mergeLoading = !1, mergeSampleOverwrite = !1, replaceFromId = null, replaceToId = null, replacePreview = null, replaceToken = 0, replaceLoading = !1, consentSettled = !1, privacySync = !1, relinkPlan = null, relinkLoading = !1, relinkChosen = /* @__PURE__ */ new Map(), relinkChecked = /* @__PURE__ */ new Set();
-  function rekordboxExportUrl(report) {
-    let crate = playlistCrate() ?? "all", memory = el("rekordbox-memory").checked ? "1" : "0", hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0", key = el("rekordbox-key").value, frozen = frozenParam(frozenChoice), previousPath = el("rekordbox-previous").value.trim(), previous2 = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "", base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&key=${encodeURIComponent(key)}${frozen}${previous2}`;
+  var rekordboxXml = "", rekordboxRecordToken = "", rekordboxFilename = "rekordbox.xml", frozenChoice = null, smartRows = [], smartRoot = null, mergePreview = null, mergeToken = 0, mergeLoading = !1, mergeSampleOverwrite = !1, replaceFromId = null, replaceToId = null, replacePreview = null, replaceToken = 0, replaceLoading = !1, consentSettled = !1, privacySync = !1, relinkPlan = null, relinkLoading = !1, relinkChosen = /* @__PURE__ */ new Map(), relinkChecked = /* @__PURE__ */ new Set();
+  function rekordboxExportUrl(report, changes = !1) {
+    let crate = playlistCrate() ?? "all", memory = el("rekordbox-memory").checked ? "1" : "0", hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0", key = el("rekordbox-key").value, frozen = frozenParam(frozenChoice), previousPath = el("rekordbox-previous").value.trim(), previous2 = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "", only = changes ? "&changes=1" : "", base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&key=${encodeURIComponent(key)}${frozen}${previous2}${only}`;
     return report ? `${base}&report=1` : base;
   }
   function paintRekordboxSmart() {
@@ -115541,14 +115549,14 @@ ${card.lines.join(`
   }
   function fetchRekordboxReport() {
     let token9 = ++rekordboxReportToken;
-    rekordboxXml = "", fetch(rekordboxExportUrl(!0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
+    rekordboxXml = "", rekordboxFilename = "rekordbox.xml", fetch(rekordboxExportUrl(!0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
       if (token9 !== rekordboxReportToken) return;
       if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
         let message = serverMessage(body2, t("rekordbox.failed"));
         el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
         return;
       }
-      rekordboxXml = body2.xml, rekordboxRecordToken = typeof body2.record_token == "string" ? body2.record_token : "", fillRekordboxReport(body2.report || []), smartRows = readSmartCrates(body2), paintRekordboxSmart();
+      rekordboxXml = body2.xml, rekordboxRecordToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxFilename = typeof body2.filename == "string" && body2.filename ? body2.filename : "rekordbox.xml", fillRekordboxReport(body2.report || []), smartRows = readSmartCrates(body2), paintRekordboxSmart();
       let flush = body2.session_flush;
       el("rekordbox-status").textContent = flush?.crates_pending_flush ? t("sessionFlush.mayMiss") : "", el("rekordbox-dialog").open || el("rekordbox-dialog").showModal();
     }).catch((error2) => {
@@ -116071,13 +116079,30 @@ ${card.lines.join(`
       playlistCrate() != null && (frozenChoice = null, smartRows = [], paintRekordboxSmart(), requestRekordboxReport());
     }), el("rekordbox-cancel").addEventListener("click", () => {
       rekordboxXml = "", el("rekordbox-dialog").close();
-    }), el("rekordbox-download").addEventListener("click", () => {
+    });
+    let downloadHeld = () => {
       if (!rekordboxXml.startsWith("<?xml")) {
         el("rekordbox-status").textContent = t("rekordbox.notXml");
         return;
       }
       let blob = new Blob([rekordboxXml], { type: "application/xml" }), url = URL.createObjectURL(blob), link = document.createElement("a");
-      link.href = url, link.download = "rekordbox.xml", link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), recordRekordboxExport(rekordboxRecordToken), rekordboxRecordToken = "", rekordboxXml = "", el("rekordbox-dialog").close();
+      link.href = url, link.download = rekordboxFilename, link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), recordRekordboxExport(rekordboxRecordToken), rekordboxRecordToken = "", rekordboxXml = "", rekordboxFilename = "rekordbox.xml", el("rekordbox-dialog").close();
+    };
+    el("rekordbox-download").addEventListener("click", () => {
+      downloadHeld();
+    }), el("rekordbox-download-changes").addEventListener("click", () => {
+      let token9 = ++rekordboxReportToken;
+      fetch(rekordboxExportUrl(!0, !0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
+        if (token9 === rekordboxReportToken) {
+          if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
+            el("rekordbox-status").textContent = serverMessage(body2, t("rekordbox.failed"));
+            return;
+          }
+          rekordboxXml = body2.xml, rekordboxRecordToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxFilename = typeof body2.filename == "string" && body2.filename ? body2.filename : "rekordbox-changes.xml", fillRekordboxReport(body2.report || []), downloadHeld();
+        }
+      }).catch((error2) => {
+        token9 === rekordboxReportToken && (el("rekordbox-status").textContent = failureOf(error2).message);
+      });
     }), el("health-list-chrome").addEventListener("click", (event) => {
       let button = event.target.closest("button");
       if (button?.id === "merge-duplicates") {

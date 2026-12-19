@@ -115,6 +115,7 @@ import write_queue
 
 
 _REKORDBOX_HELD: dict[str, str] = {}
+_REKORDBOX_CHANGES: dict[str, bool] = {}
 _REKORDBOX_HELD_MAX = 4
 
 
@@ -130,8 +131,25 @@ def _hold_rekordbox(xml_text: str) -> str:
     """
     token = secrets.token_hex(16)
     while len(_REKORDBOX_HELD) >= _REKORDBOX_HELD_MAX:
-        _REKORDBOX_HELD.pop(next(iter(_REKORDBOX_HELD)))
+        stale = next(iter(_REKORDBOX_HELD))
+        _REKORDBOX_HELD.pop(stale)
+        _REKORDBOX_CHANGES.pop(stale, None)
     _REKORDBOX_HELD[token] = xml_text
+    return token
+
+
+def _hold_rekordbox_changes(xml_text: str, changes_only: bool) -> str:
+    """Keep a preview and remember whether it was the changes-only file.
+
+    Args:
+        xml_text: The previewed document.
+        changes_only: True when this preview is the changes-only export.
+
+    Returns:
+        A token for ``POST /api/rekordbox-record``.
+    """
+    token = _hold_rekordbox(xml_text)
+    _REKORDBOX_CHANGES[token] = changes_only
     return token
 
 
@@ -149,9 +167,10 @@ def _record_rekordbox(payload: dict[str, object]) -> dict[str, object]:
     """
     token = payload.get("token")
     xml_text = _REKORDBOX_HELD.pop(token, None) if isinstance(token, str) else None
+    changes_only = _REKORDBOX_CHANGES.pop(token, False) if isinstance(token, str) else False
     if xml_text is None:
         raise library.LibraryError("That export preview is no longer open. Export again.")
-    rekordbox_resync.remember(xml_text)
+    rekordbox_resync.remember(xml_text, changes_only=changes_only)
     return {"ok": True}
 
 class _WaveformFlight:
@@ -2551,6 +2570,9 @@ class Handler(BaseHTTPRequestHandler):
                     query_text(query, "hot_loops", "0") or "0", default=False, name="hot_loops"
                 )
                 key_notation = query_text(query, "key", "asis") or "asis"
+                changes_only = export_option(
+                    query_text(query, "changes", "0") or "0", default=False, name="changes"
+                )
                 # Default parse_qs drops frozen=. Keep the blank so an empty value is 400.
                 frozen = rekordbox.parse_frozen(
                     query_text(parse_qs(parsed.query, keep_blank_values=True), "frozen")
@@ -2568,14 +2590,16 @@ class Handler(BaseHTTPRequestHandler):
                     summary=smart_crates,
                     codes_out=loss,
                     previous=query_text(query, "previous", "") or None,
+                    changes_only=changes_only,
                 )
+                filename = "rekordbox-changes.xml" if changes_only else "rekordbox.xml"
                 if (query_text(query, "report", "") or "") == "1":
                     self.send_json(
                         {
                             "report": report,
-                            "record_token": _hold_rekordbox(xml_text),
+                            "record_token": _hold_rekordbox_changes(xml_text, changes_only),
                             "xml": xml_text,
-                            "filename": "rekordbox.xml",
+                            "filename": filename,
                             "smart_crates": smart_crates,
                             "session_flush": flush,
                             "loss_codes": loss,
@@ -2584,13 +2608,13 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 # The confirmed download is what the next re-export compares
                 # against (#529). The report preview above records nothing.
-                rekordbox_resync.remember(xml_text)
+                rekordbox_resync.remember(xml_text, changes_only=changes_only)
                 body = xml_text.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "application/xml; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header(
-                    "Content-Disposition", "attachment; filename=rekordbox.xml"
+                    "Content-Disposition", f"attachment; filename={filename}"
                 )
                 self.send_header("Cache-Control", "no-store")
                 if flush.get("crates_pending_flush"):
