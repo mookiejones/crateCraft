@@ -103,6 +103,7 @@ import telemetry
 import tonight_crates
 import review_crates
 import played_tonight
+import venue_repeat
 import local_mirrors
 import reanalyze
 import update_check
@@ -2506,6 +2507,17 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 self.send_json(played_tonight.report(space))
                 return
+            if parsed.path == "/api/venue-repeat":
+                space = require_space(query_text(query, "space"))
+                self.send_json(
+                    venue_repeat.get_report(
+                        space,
+                        crate=query_text(query, "crate"),
+                        venue=query_text(query, "venue"),
+                        days=query_text(query, "days"),
+                    )
+                )
+                return
             if parsed.path == "/api/tonight":
                 space = require_space(query_text(query, "space"))
                 number = history_stats.number
@@ -2866,6 +2878,7 @@ class Handler(BaseHTTPRequestHandler):
                     salvaging = parsed.path == "/api/crate-salvage"
                     versioning = parsed.path == "/api/version-family"
                     played_mark = parsed.path == "/api/played-tonight"
+                    venue_guard = parsed.path == "/api/venue-repeat"
                     preview = (
                         (merging and payload.get("preview") is True)
                         or (replacing and payload.get("preview") is True)
@@ -3023,6 +3036,13 @@ class Handler(BaseHTTPRequestHandler):
                         )
                         or (
                             played_mark
+                            and (
+                                payload.get("action") not in ("create", "undo")
+                                or payload.get("confirm") is not True
+                            )
+                        )
+                        or (
+                            venue_guard
                             and (
                                 payload.get("action") not in ("create", "undo")
                                 or payload.get("confirm") is not True
@@ -3247,6 +3267,16 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = bpm_sanity.action(request)
+                    elif venue_guard:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = venue_repeat.action(request)
+                        if (
+                            request.get("action") == "create"
+                            and request.get("confirm") is True
+                            and result.get("written")
+                        ):
+                            telemetry.capture(telemetry.EVENT_CRATE_CREATED)
                     elif played_mark:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))

@@ -95,6 +95,7 @@ import { PinnedCrates } from "../../pages/PinnedCrates";
 import { HistoryDetail } from "../../pages/HistoryDetail";
 import { HistorySessions } from "../../pages/HistorySessions";
 import { HistoryRescuePanel } from "../../components/HistoryRescuePanel";
+import { VenueTagPanel } from "../../components/VenueTagPanel";
 import { PlayButton } from "../../components/PlayButton";
 import { TrackDetailPane } from "../../components/TrackDetail";
 import { bindCrateActions, emitCrates } from "../crates/crate-store";
@@ -170,6 +171,8 @@ let sessionRoot: IslandRoot | null = null;
 let sessionHost: HTMLElement | null = null;
 let historyRescueRoot: IslandRoot | null = null;
 let historyRescueHost: HTMLElement | null = null;
+let venueTagRoot: IslandRoot | null = null;
+let venueTagHost: HTMLElement | null = null;
 
 function clearDetailIslands(): void {
   detailRoot?.unmount();
@@ -604,14 +607,20 @@ export function renderShell() {
   el("export-rekordbox").hidden = !cratesMode;
   el("import-m3u").hidden = !cratesMode;
   el("session-list").hidden = !historyMode;
+  const venueHost = document.getElementById("venue-tag-host");
+  if (venueHost instanceof HTMLElement) {
+    venueHost.hidden = !historyMode;
+  }
   const rescueHost = document.getElementById("history-rescue-host");
   if (rescueHost instanceof HTMLElement) {
     rescueHost.hidden = !historyMode;
   }
   el("mode-note").hidden = cratesMode || historyMode;
   if (historyMode) {
+    renderVenueTag();
     renderHistoryRescue();
   } else {
+    unmountVenueTag();
     unmountHistoryRescue();
   }
   const filesMode = state.mode === "files";
@@ -2621,7 +2630,35 @@ export function renderSessions() {
     root: sessionRoot,
   });
   sessionHost = host;
+  renderVenueTag();
   renderHistoryRescue();
+}
+
+/**
+ * Mount the venue tag panel under the session list.
+ */
+export function renderVenueTag() {
+  const node = document.getElementById("venue-tag-host");
+  if (!(node instanceof HTMLElement)) return;
+  venueTagRoot = remountIsland(node, createElement(VenueTagPanel), {
+    host: venueTagHost,
+    root: venueTagRoot,
+  });
+  venueTagHost = node;
+}
+
+/**
+ * Unmount the venue tag island.
+ */
+export function unmountVenueTag(): void {
+  if (!venueTagRoot) return;
+  try {
+    venueTagRoot.unmount();
+  } catch {
+    // Host may already be gone.
+  }
+  venueTagRoot = null;
+  venueTagHost = null;
 }
 
 /**
@@ -2644,6 +2681,7 @@ export function renderHistoryRescue() {
  * refs do not run after jsdom drops the host.
  */
 export function unmountHistoryRescue(): void {
+  unmountVenueTag();
   if (!historyRescueRoot) return;
   try {
     historyRescueRoot.unmount();

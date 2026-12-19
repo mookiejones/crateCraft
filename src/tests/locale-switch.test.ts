@@ -49,7 +49,15 @@ describe("switching the language", () => {
     history.replaceState(null, "", "/");
     vi.stubGlobal("navigator", { languages: ["en-US"], language: "en-US" });
     fetchMock.mockReset();
-    fetchMock.mockImplementation(() => {
+    fetchMock.mockImplementation((input: RequestInfo) => {
+      if (String(input).startsWith("/api/venue-repeat")) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ sessions: [], venues: [], bookings: [] }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        );
+      }
       throw new Error("a language change must not fetch");
     });
     installPage();
@@ -112,7 +120,9 @@ describe("switching the language", () => {
     expect(view()).toBe("Abrir en la biblioteca");
     expect(el("count").textContent).toBe("1 reproducción");
     expect(document.querySelector("#list .row")?.textContent).toContain("Sí");
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      fetchMock.mock.calls.every((call) => String(call[0]).startsWith("/api/venue-repeat")),
+    ).toBe(true);
   });
 
   it("listens only once when wired twice", () => {

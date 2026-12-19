@@ -21,6 +21,7 @@
 [Organizing files](Organizing-Files)
 [Related tracks](Related-Tracks)
 [Played tonight](Played-Tonight)
+[Venue repeat guard](Venue-Repeat-Guard)
 [DJ Wrapped](DJ-Wrapped)
 [Re-analyze](Re-analyze)
 [Spreadsheet tags](Spreadsheet-Tags)
