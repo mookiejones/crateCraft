@@ -49,6 +49,14 @@ python3 gig_check.py
 
 `--crate` is a crate id, or `all`. `--space` selects the space. The default space is Serato Library. `--target` is a player id, or `unknown`. The default is `unknown`. `xdj-1000mk2` is the only id that can show the older-deck warning. The command prints the report. It does not write a file.
 
+## Library still readable
+
+Ready re-parses `database V2`, the crate files, and a sample of Serato tags. A file that does not parse is listed once under **Library still readable**, with the crate name, `database V2`, or the track. **Show** opens that crate or track. The check does not repair the file and does not change the audio.
+
+**Restore last good snapshot** opens the usual restore plan for the newest snapshot that still parses. Quit Serato first. Nothing is written until you confirm. A snapshot is saved before the restore, and the restore can be undone.
+
+If there is no good snapshot, Ready says so and does not write. **Open Salvage** goes to Backups if you want to rebuild a partly readable file instead of restoring.
+
 ## Holding it back
 
 The list under **Holding it back** is each reason the score is not 100.

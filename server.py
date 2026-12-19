@@ -65,6 +65,7 @@ import lost_tags
 import sheet_tags
 import library
 import library_guard
+import library_readable
 import library_health
 import history_rescue
 import crate_salvage
@@ -2462,6 +2463,10 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/library-guard":
                 self.send_json(library_guard.report())
                 return
+            if parsed.path == "/api/library-readable":
+                space = require_space(query_text(query, "space"))
+                self.send_json(library_readable.check(space=space))
+                return
             if parsed.path == "/api/streaming-swap":
                 space = require_space(query_text(query, "space"))
                 roots = streaming_swap._parse_roots(query.get("root"))
@@ -2767,6 +2772,21 @@ class Handler(BaseHTTPRequestHandler):
                             self.send_json(library_guard.action(payload))
                 else:
                     self.send_json(library_guard.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/library-readable":
+            try:
+                if (
+                    isinstance(payload, dict)
+                    and payload.get("action") == "restore"
+                    and payload.get("confirm") is True
+                ):
+                    with _lock:
+                        with snapshots.own_writes(), snapshots.allow_force(payload.get("force") is True):
+                            self.send_json(library_readable.action(payload))
+                else:
+                    self.send_json(library_readable.action(payload if isinstance(payload, dict) else {}))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return

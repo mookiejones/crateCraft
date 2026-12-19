@@ -29,6 +29,7 @@ import { tips, type TipSpec } from "../lib/ui/tooltip-strings";
 import { CloudDownloadControls } from "../components/CloudDownloadControls";
 import { GigDetailsGroup } from "./GigDetailsGroup";
 import { GigLoudness } from "../components/GigLoudness";
+import { LibraryReadablePanel } from "../components/LibraryReadablePanel";
 import { orphanedStemsText } from "../lib/files/stems-view";
 
 function tooltipRef(spec: TipSpec) {
@@ -217,6 +218,7 @@ export function GigReport() {
         ? <p id="gig-hidden-subcrates" className="gig-note" role="status">{t("gig.hiddenSubcrates")}</p>
         : null}
       {payload.loudness ? <GigLoudness loudness={payload.loudness} /> : null}
+      {payload.library_readable ? <LibraryReadablePanel report={payload.library_readable} /> : null}
       {done
         ? (
           <>
