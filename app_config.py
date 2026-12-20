@@ -187,7 +187,7 @@ DETAIL_SECTION_IDS = ("related", "markers", "crates", "copies", "fields")
 # keep a hand-edited file from storing a width no screen could show.
 TRACK_LIST_MIN_WIDTH = 240
 TRACK_LIST_MAX_WIDTH = 8192
-REKORDBOX_KEYS = ("hot_loops", "memory_cues", "key_notation")
+REKORDBOX_KEYS = ("hot_loops", "memory_cues", "key_notation", "omit_third_party_cues")
 # The same three words rekordbox.py accepts for --key.
 REKORDBOX_KEY_NOTATIONS = ("asis", "camelot", "classical")
 WINDOW_FIELDS = ("x", "y", "width", "height")
@@ -237,23 +237,27 @@ class RekordboxSettings:
         hot_loops: True puts a saved loop on its own free hot-cue pad.
         memory_cues: True also writes each hot cue as a memory cue.
         key_notation: ``asis``, ``camelot``, or ``classical``.
+        omit_third_party_cues: True leaves identified third-party cues
+            out of the Rekordbox file. Missing means False.
     """
 
     hot_loops: bool
     memory_cues: bool
     key_notation: str
+    omit_third_party_cues: bool = False
 
     def as_json(self) -> dict[str, object]:
         """Return the three export fields.
 
         Returns:
-            ``hot_loops``, ``memory_cues``, and ``key_notation``. ``False``
-            is written as false.
+            ``hot_loops``, ``memory_cues``, ``key_notation``, and
+            ``omit_third_party_cues``. ``False`` is written as false.
         """
         return {
             "hot_loops": self.hot_loops,
             "memory_cues": self.memory_cues,
             "key_notation": self.key_notation,
+            "omit_third_party_cues": self.omit_third_party_cues,
         }
 
 
@@ -261,9 +265,15 @@ def default_rekordbox() -> RekordboxSettings:
     """Return the export bar the page shows before a choice is saved.
 
     Returns:
-        Hot loops off, memory cues on, and Camelot key notation.
+        Hot loops off, memory cues on, Camelot key notation, and
+        third-party cues kept.
     """
-    return RekordboxSettings(hot_loops=False, memory_cues=True, key_notation="camelot")
+    return RekordboxSettings(
+        hot_loops=False,
+        memory_cues=True,
+        key_notation="camelot",
+        omit_third_party_cues=False,
+    )
 
 
 @dataclass(frozen=True)
@@ -1122,10 +1132,17 @@ def _parse_rekordbox(value: object) -> RekordboxSettings:
     hot_loops = defaults.hot_loops
     memory_cues = defaults.memory_cues
     key_notation = defaults.key_notation
+    omit_third_party_cues = defaults.omit_third_party_cues
     if "hot_loops" in value:
         hot_loops = _parse_bool(value.get("hot_loops"), "rekordbox.hot_loops", defaults.hot_loops)
     if "memory_cues" in value:
         memory_cues = _parse_bool(value.get("memory_cues"), "rekordbox.memory_cues", defaults.memory_cues)
+    if "omit_third_party_cues" in value:
+        omit_third_party_cues = _parse_bool(
+            value.get("omit_third_party_cues"),
+            "rekordbox.omit_third_party_cues",
+            defaults.omit_third_party_cues,
+        )
     if "key_notation" in value:
         raw_key = value.get("key_notation")
         if isinstance(raw_key, str) and raw_key in REKORDBOX_KEY_NOTATIONS:
@@ -1136,6 +1153,7 @@ def _parse_rekordbox(value: object) -> RekordboxSettings:
         hot_loops=hot_loops,
         memory_cues=memory_cues,
         key_notation=key_notation,
+        omit_third_party_cues=omit_third_party_cues,
     )
 
 
@@ -1170,6 +1188,11 @@ def rekordbox_changes(section: object) -> dict[str, bool | str]:
         if not isinstance(raw_memory, bool):
             raise ValueError("rekordbox.memory_cues must be a boolean.")
         changes["memory_cues"] = raw_memory
+    if "omit_third_party_cues" in section:
+        raw_omit = section.get("omit_third_party_cues")
+        if not isinstance(raw_omit, bool):
+            raise ValueError("rekordbox.omit_third_party_cues must be a boolean.")
+        changes["omit_third_party_cues"] = raw_omit
     if "key_notation" in section:
         raw_key = section.get("key_notation")
         if not isinstance(raw_key, str) or raw_key not in REKORDBOX_KEY_NOTATIONS:
@@ -1353,6 +1376,7 @@ def update_rekordbox(
     hot_loops: bool | None = None,
     memory_cues: bool | None = None,
     key_notation: str | None = None,
+    omit_third_party_cues: bool | None = None,
 ) -> Settings:
     """Merge export-bar fields into the settings file.
 
@@ -1362,6 +1386,8 @@ def update_rekordbox(
             ``False`` is stored.
         key_notation: ``asis``, ``camelot``, or ``classical``. None leaves
             the saved value.
+        omit_third_party_cues: New omit choice. None leaves the saved
+            value. ``False`` is stored. Missing stays off.
 
     Returns:
         The settings that were written. A sharing choice that was already
@@ -1376,11 +1402,18 @@ def update_rekordbox(
         raise ValueError("rekordbox.hot_loops must be a boolean.")
     if memory_cues is not None and not isinstance(memory_cues, bool):
         raise ValueError("rekordbox.memory_cues must be a boolean.")
+    if omit_third_party_cues is not None and not isinstance(omit_third_party_cues, bool):
+        raise ValueError("rekordbox.omit_third_party_cues must be a boolean.")
     if key_notation is not None and (
         not isinstance(key_notation, str) or key_notation not in REKORDBOX_KEY_NOTATIONS
     ):
         raise ValueError("rekordbox.key_notation must be asis, camelot, or classical.")
-    if hot_loops is None and memory_cues is None and key_notation is None:
+    if (
+        hot_loops is None
+        and memory_cues is None
+        and key_notation is None
+        and omit_third_party_cues is None
+    ):
         raise ValueError("rekordbox has no fields to save.")
     with _settings_lock:
         current = load_settings()
@@ -1399,6 +1432,11 @@ def update_rekordbox(
                 hot_loops=box.hot_loops if hot_loops is None else hot_loops,
                 memory_cues=box.memory_cues if memory_cues is None else memory_cues,
                 key_notation=box.key_notation if key_notation is None else key_notation,
+                omit_third_party_cues=(
+                    box.omit_third_party_cues
+                    if omit_third_party_cues is None
+                    else omit_third_party_cues
+                ),
             ),
         )
         save_settings(updated)

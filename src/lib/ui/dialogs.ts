@@ -132,6 +132,8 @@ const relinkChecked = new Set<number>();
  * XML download, which starts only after the dialog is confirmed.
  * Hot loops sends ``hot_loops=1`` while the box is checked and
  * ``hot_loops=0`` while it is clear. The box starts clear.
+ * Leave third-party cues out sends ``omit_third_party=1`` while checked
+ * and ``omit_third_party=0`` while clear. The box starts clear.
  * ``frozen`` is omitted until a freeze box changes. Omitted freezes every
  * smart crate. ``frozen=none`` freezes none.
  * wireDialogs loads the saved dialog options before the person exports.
@@ -144,12 +146,13 @@ export function rekordboxExportUrl(report: boolean, changes = false) {
   const crate = playlistCrate() ?? "all";
   const memory = el("rekordbox-memory").checked ? "1" : "0";
   const hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0";
+  const omitThirdParty = el("rekordbox-omit-third-party").checked ? "1" : "0";
   const key = el("rekordbox-key").value;
   const frozen = frozenParam(frozenChoice);
   const previousPath = el("rekordbox-previous").value.trim();
   const previous = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "";
   const only = changes ? "&changes=1" : "";
-  const base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&key=${encodeURIComponent(key)}${frozen}${previous}${only}`;
+  const base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&omit_third_party=${omitThirdParty}&key=${encodeURIComponent(key)}${frozen}${previous}${only}`;
   return report ? `${base}&report=1` : base;
 }
 
@@ -217,6 +220,9 @@ export function applyRekordboxExport(payload: SettingsPayload): void {
   if (typeof section.memory_cues === "boolean") {
     el("rekordbox-memory").checked = section.memory_cues;
   }
+  if (typeof section.omit_third_party_cues === "boolean") {
+    el("rekordbox-omit-third-party").checked = section.omit_third_party_cues;
+  }
   if (
     section.key_notation === "asis"
     || section.key_notation === "camelot"
@@ -243,6 +249,7 @@ export async function saveRekordboxExport(): Promise<void> {
       rekordbox: {
         hot_loops: el("rekordbox-hot-loops").checked,
         memory_cues: el("rekordbox-memory").checked,
+        omit_third_party_cues: el("rekordbox-omit-third-party").checked,
         key_notation: notation,
       },
     });
@@ -1422,6 +1429,7 @@ export function wireDialogs(): void {
   };
   el("rekordbox-hot-loops").addEventListener("change", saveExportBar);
   el("rekordbox-memory").addEventListener("change", saveExportBar);
+  el("rekordbox-omit-third-party").addEventListener("change", saveExportBar);
   el("rekordbox-key").addEventListener("change", saveExportBar);
   el("rekordbox-previous").addEventListener("change", () => {
     if (el("rekordbox-dialog").open) requestRekordboxReport();

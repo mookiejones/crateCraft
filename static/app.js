@@ -13961,6 +13961,8 @@ Error generating stack: ` + x.message + `
         "rekordbox.keyClassical": "Classical key",
         "rekordbox.keyNotation": "Rekordbox key notation",
         "rekordbox.memoryCues": "Memory cues",
+        "rekordbox.omitThirdParty": "Leave third-party cues out",
+        "rekordbox.omitThirdPartyHelp": "Unverified name match. Unrecognized cues stay. Originals stay.",
         "rekordbox.notXml": "The export did not produce an XML file.",
         "rekordbox.reportLabel": "What is not copied",
         "rekordbox.smartApproximate": "Approximate",
@@ -14814,6 +14816,7 @@ Error generating stack: ` + x.message + `
         "tooltip.energyRefresh": "Check energy again for the selected crate.",
         "tooltip.membership": "Add this track to {name}, or take it out.",
         "tooltip.memoryCues": "Include memory cues in the Rekordbox file.",
+        "tooltip.omitThirdPartyCues": "Leave identified third-party cues, such as Mixed In Key energy cues, out of the Rekordbox file. The name match is unverified. A cue whose name does not match stays. The library and the audio files are not changed.",
         "tooltip.mergeCancel": "Cancel. Nothing is merged. Esc.",
         "tooltip.mergeConfirm": "Merge the copies into the one you keep.",
         "tooltip.mergeConfirmTrash": "Merge the copies and move the other audio files to the Trash.",
@@ -17821,6 +17824,8 @@ Error generating stack: ` + x.message + `
         "rekordbox.keyClassical": "Tono clásico",
         "rekordbox.keyNotation": "Notación de tono para Rekordbox",
         "rekordbox.memoryCues": "Cues de memoria",
+        "rekordbox.omitThirdParty": "Dejar fuera los cues de terceros",
+        "rekordbox.omitThirdPartyHelp": "Coincidencia de nombre no verificada. Los cues no reconocidos se quedan. Los originales se quedan.",
         "rekordbox.notXml": "La exportación no generó un archivo XML.",
         "rekordbox.reportLabel": "Lo que no se copia",
         "rekordbox.smartApproximate": "Aproximada",
@@ -18674,6 +18679,7 @@ Error generating stack: ` + x.message + `
         "tooltip.energyRefresh": "Comprueba de nuevo la energía de la caja seleccionada.",
         "tooltip.membership": "Añade esta pista a {name}, o quítala.",
         "tooltip.memoryCues": "Incluye los cues de memoria en el archivo de Rekordbox.",
+        "tooltip.omitThirdPartyCues": "Deja fuera del archivo de Rekordbox los cues de terceros identificados, como los cues de energía de Mixed In Key. La coincidencia de nombre no está verificada. Un cue cuyo nombre no coincide se queda. La biblioteca y los archivos de audio no cambian.",
         "tooltip.mergeCancel": "Cancela. No se fusiona nada. Esc.",
         "tooltip.mergeConfirm": "Fusiona las copias en la que conservas.",
         "tooltip.mergeConfirmTrash": "Fusiona las copias y mueve los otros archivos de audio a la papelera.",
@@ -20418,6 +20424,7 @@ Error generating stack: ` + x.message + `
       "export-rekordbox": tips.exportRekordbox,
       "rekordbox-memory": tips.memoryCues,
       "rekordbox-hot-loops": tips.hotLoops,
+      "rekordbox-omit-third-party": tips.omitThirdPartyCues,
       "rekordbox-key": tips.rekordboxKey,
       "rekordbox-previous": tips.rekordboxPrevious,
       "import-m3u": tips.importM3u,
@@ -20931,6 +20938,7 @@ Error generating stack: ` + x.message + `
         fieldEditWriteFiles: spec("tooltip.fieldEditWriteFiles"),
         memoryCues: spec("tooltip.memoryCues"),
         hotLoops: spec("tooltip.hotLoops"),
+        omitThirdPartyCues: spec("tooltip.omitThirdPartyCues"),
         rekordboxKey: spec("tooltip.rekordboxKey"),
         rekordboxPrevious: spec("tooltip.rekordboxPrevious"),
         importM3u: spec("tooltip.importM3u"),
@@ -115492,7 +115500,7 @@ ${card.lines.join(`
   init_settings();
   var rekordboxXml = "", rekordboxRecordToken = "", rekordboxFilename = "rekordbox.xml", rekordboxFullXml = "", rekordboxFullToken = "", rekordboxChangesXml = "", rekordboxChangesToken = "", rekordboxChangesShown = !1, frozenChoice = null, smartRows = [], smartRoot = null, mergePreview = null, mergeToken = 0, mergeLoading = !1, mergeSampleOverwrite = !1, replaceFromId = null, replaceToId = null, replacePreview = null, replaceToken = 0, replaceLoading = !1, consentSettled = !1, privacySync = !1, relinkPlan = null, relinkLoading = !1, relinkChosen = /* @__PURE__ */ new Map(), relinkChecked = /* @__PURE__ */ new Set();
   function rekordboxExportUrl(report, changes = !1) {
-    let crate = playlistCrate() ?? "all", memory = el("rekordbox-memory").checked ? "1" : "0", hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0", key = el("rekordbox-key").value, frozen = frozenParam(frozenChoice), previousPath = el("rekordbox-previous").value.trim(), previous2 = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "", only = changes ? "&changes=1" : "", base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&key=${encodeURIComponent(key)}${frozen}${previous2}${only}`;
+    let crate = playlistCrate() ?? "all", memory = el("rekordbox-memory").checked ? "1" : "0", hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0", omitThirdParty = el("rekordbox-omit-third-party").checked ? "1" : "0", key = el("rekordbox-key").value, frozen = frozenParam(frozenChoice), previousPath = el("rekordbox-previous").value.trim(), previous2 = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "", only = changes ? "&changes=1" : "", base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&omit_third_party=${omitThirdParty}&key=${encodeURIComponent(key)}${frozen}${previous2}${only}`;
     return report ? `${base}&report=1` : base;
   }
   function paintRekordboxSmart() {
@@ -115512,7 +115520,7 @@ ${card.lines.join(`
   var rekordboxToken = 0, rekordboxReportToken = 0;
   function applyRekordboxExport(payload) {
     let section2 = payload.rekordbox;
-    section2 != null && (typeof section2.hot_loops == "boolean" && (el("rekordbox-hot-loops").checked = section2.hot_loops), typeof section2.memory_cues == "boolean" && (el("rekordbox-memory").checked = section2.memory_cues), (section2.key_notation === "asis" || section2.key_notation === "camelot" || section2.key_notation === "classical") && (el("rekordbox-key").value = section2.key_notation));
+    section2 != null && (typeof section2.hot_loops == "boolean" && (el("rekordbox-hot-loops").checked = section2.hot_loops), typeof section2.memory_cues == "boolean" && (el("rekordbox-memory").checked = section2.memory_cues), typeof section2.omit_third_party_cues == "boolean" && (el("rekordbox-omit-third-party").checked = section2.omit_third_party_cues), (section2.key_notation === "asis" || section2.key_notation === "camelot" || section2.key_notation === "classical") && (el("rekordbox-key").value = section2.key_notation));
   }
   async function saveRekordboxExport() {
     let key = el("rekordbox-key").value, notation = key === "camelot" || key === "classical" ? key : "asis", token9 = ++rekordboxToken;
@@ -115521,6 +115529,7 @@ ${card.lines.join(`
         rekordbox: {
           hot_loops: el("rekordbox-hot-loops").checked,
           memory_cues: el("rekordbox-memory").checked,
+          omit_third_party_cues: el("rekordbox-omit-third-party").checked,
           key_notation: notation
         }
       });
@@ -116073,7 +116082,7 @@ ${card.lines.join(`
       saveRekordboxExport().catch(() => {
       }), el("rekordbox-dialog").open && requestRekordboxReport();
     };
-    el("rekordbox-hot-loops").addEventListener("change", saveExportBar), el("rekordbox-memory").addEventListener("change", saveExportBar), el("rekordbox-key").addEventListener("change", saveExportBar), el("rekordbox-previous").addEventListener("change", () => {
+    el("rekordbox-hot-loops").addEventListener("change", saveExportBar), el("rekordbox-memory").addEventListener("change", saveExportBar), el("rekordbox-omit-third-party").addEventListener("change", saveExportBar), el("rekordbox-key").addEventListener("change", saveExportBar), el("rekordbox-previous").addEventListener("change", () => {
       el("rekordbox-dialog").open && requestRekordboxReport();
     }), loadPrivacy().catch((error2) => {
       setNotice3(failureOf(error2).message || t("sharing.loadFailedOff"), "error");

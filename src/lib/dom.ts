@@ -380,6 +380,7 @@ export interface ElementIds {
   "export-m3u": HTMLButtonElement;
   "rekordbox-memory": HTMLInputElement;
   "rekordbox-hot-loops": HTMLInputElement;
+  "rekordbox-omit-third-party": HTMLInputElement;
   "rekordbox-key": HTMLSelectElement;
   "rekordbox-previous": HTMLInputElement;
   "rekordbox-report": HTMLUListElement;

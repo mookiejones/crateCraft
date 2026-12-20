@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import hashlib
 import io
 import json
 import struct
@@ -2197,3 +2198,146 @@ class SmartCrateExportTests(unittest.TestCase):
             with self.subTest(raw=raw):
                 with self.assertRaises(library.LibraryError):
                     rekordbox.parse_frozen(raw)
+
+
+def _sha256(path: Path) -> str:
+    """Return the SHA-256 hex digest of one file.
+
+    Args:
+        path: File to hash.
+
+    Returns:
+        The digest. The file is only read.
+    """
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class ThirdPartyCueOmitTests(unittest.TestCase):
+    """Leave identified third-party cues out of the Rekordbox file (#567).
+
+    The name match is unverified. These cases use synthetic Markers2
+    names. They do not open a real Mixed In Key file.
+    """
+
+    def test_name_match_is_conservative_and_ignores_color(self) -> None:
+        """Identify only the unverified name spellings.
+
+        Color is not an argument. A hand-prepped name stays unidentified.
+
+        Returns:
+            None. The test fails if a hand cue matches or a listed name does not.
+        """
+        for name in ("Energy 7", "ENERGY 1", "energy", "Energy Level 4", "Mixed In Key", "MIK"):
+            with self.subTest(name=name):
+                self.assertTrue(rekordbox.identified_third_party_cue(name))
+        for name in ("Drop", "Energy drop", "Intro", "", "Cue 1", "7"):
+            with self.subTest(name=name):
+                self.assertFalse(rekordbox.identified_third_party_cue(name))
+
+    def test_omit_on_leaves_identified_cues_out_and_keeps_originals(self) -> None:
+        """Omit Energy 7, keep Drop, list the omitted cue, and leave bytes.
+
+        Returns:
+            None. The test fails if Energy 7 is exported, Drop is missing,
+            the report omits the name, or a source file changes.
+        """
+        with TempLibrary() as temp:
+            audio = temp.root / "omit.wav"
+            _write_audio(
+                audio,
+                _cue_payload(
+                    [
+                        (0, 1000, b"\xCC\x00\x00", "Drop"),
+                        (1, 2000, b"\x00\xCC\x00", "Energy 7"),
+                        (2, 3000, b"\x00\x00\xCC", "Energy drop"),
+                    ]
+                ),
+            )
+            with open_database(temp.db) as conn:
+                conn.execute(
+                    """
+                    UPDATE asset
+                    SET name = 'Omit', portable_id = ?, file_name = 'omit.wav'
+                    WHERE id = 1
+                    """,
+                    (str(audio),),
+                )
+            before_audio = _sha256(audio)
+            before_db = _sha256(temp.db)
+            xml, report = rekordbox.export_rekordbox(
+                "Serato Library",
+                None,
+                omit_third_party_cues=True,
+            )
+            marks = _position_mark_attributes(xml, "Omit")
+            names = [mark.get("Name") for mark in marks]
+            self.assertIn("Drop", names)
+            self.assertIn("Energy drop", names)
+            self.assertNotIn("Energy 7", names)
+            self.assertTrue(any("Energy 7" in line for line in report))
+            self.assertTrue(any("unverified" in line.lower() for line in report))
+            self.assertEqual(_sha256(audio), before_audio)
+            self.assertEqual(_sha256(temp.db), before_db)
+
+    def test_omit_off_keeps_every_cue(self) -> None:
+        """Leave the export unchanged when the option is off.
+
+        Returns:
+            None. The test fails if Energy 7 is missing or the report
+            mentions third-party omission.
+        """
+        with TempLibrary() as temp:
+            audio = temp.root / "keep.wav"
+            _write_audio(
+                audio,
+                _cue_payload(
+                    [
+                        (0, 1000, b"\xCC\x00\x00", "Drop"),
+                        (1, 2000, b"\x00\xCC\x00", "Energy 7"),
+                    ]
+                ),
+            )
+            with open_database(temp.db) as conn:
+                conn.execute(
+                    """
+                    UPDATE asset
+                    SET name = 'Keep', portable_id = ?, file_name = 'keep.wav'
+                    WHERE id = 1
+                    """,
+                    (str(audio),),
+                )
+            xml, report = rekordbox.export_rekordbox("Serato Library", None)
+            names = [mark.get("Name") for mark in _position_mark_attributes(xml, "Keep")]
+            self.assertIn("Drop", names)
+            self.assertIn("Energy 7", names)
+            self.assertFalse(any("third-party" in line.lower() for line in report))
+
+    def test_unidentified_cue_stays_when_omit_is_on(self) -> None:
+        """Keep a cue whose name does not match the unverified pattern.
+
+        Returns:
+            None. The test fails if the unidentified cue is left out.
+        """
+        with TempLibrary() as temp:
+            audio = temp.root / "hand.wav"
+            _write_audio(
+                audio,
+                _cue_payload([(0, 1500, b"\xCC\x00\x00", "Drop & go")]),
+            )
+            with open_database(temp.db) as conn:
+                conn.execute(
+                    """
+                    UPDATE asset
+                    SET name = 'Hand', portable_id = ?, file_name = 'hand.wav'
+                    WHERE id = 1
+                    """,
+                    (str(audio),),
+                )
+            xml, report = rekordbox.export_rekordbox(
+                "Serato Library",
+                None,
+                omit_third_party_cues=True,
+            )
+            names = [mark.get("Name") for mark in _position_mark_attributes(xml, "Hand")]
+            self.assertEqual(names.count("Drop & go"), 2)
+            self.assertFalse(any("were left out of this export" in line for line in report))

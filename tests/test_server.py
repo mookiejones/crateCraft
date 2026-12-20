@@ -623,6 +623,44 @@ class ApiTests(unittest.TestCase):
         self.assertRegex(page, r'id="rekordbox-hot-loops"[^>]*type="checkbox"')
         self.assertNotRegex(page, r'id="rekordbox-hot-loops"[^>]*\bchecked\b')
 
+    def test_omit_third_party_reaches_the_export(self) -> None:
+        """Pass omit-third-party through, defaulting off.
+
+        A missing parameter is off. ``1`` is on. The export function is
+        replaced, so the fixture audio is not read.
+
+        Returns:
+            None. The test fails if the boolean passed to the export differs.
+        """
+        sentinel = ('<?xml version="1.0" encoding="UTF-8"?>\n<DJ_PLAYLISTS/>', [])
+        cases = (
+            ("", False),
+            ("&omit_third_party=0", False),
+            ("&omit_third_party=1", True),
+        )
+        with unittest.mock.patch.object(server.rekordbox, "export_rekordbox", return_value=sentinel) as export:
+            for query, expected in cases:
+                with self.subTest(query=query or "missing"):
+                    status, _body = self.request(
+                        "/api/export.rekordbox.xml?crate=all&report=1" + query
+                    )
+                    self.assertEqual(status, 200)
+                    self.assertIs(export.call_args.kwargs["omit_third_party_cues"], expected)
+
+    def test_served_page_renders_omit_third_party(self) -> None:
+        """Serve the omit checkbox unchecked, with its help line.
+
+        Returns:
+            None. The test fails if the control is missing or starts on.
+        """
+        status, page = self.request("/")
+        self.assertEqual(status, 200)
+        self.assertIsInstance(page, str)
+        assert isinstance(page, str)
+        self.assertIn("Leave third-party cues out", page)
+        self.assertRegex(page, r'id="rekordbox-omit-third-party"[^>]*type="checkbox"')
+        self.assertNotRegex(page, r'id="rekordbox-omit-third-party"[^>]*\bchecked\b')
+
     def test_merge_preview_and_confirm(self) -> None:
         """Preview a duplicate merge, then confirm it over HTTP.
 

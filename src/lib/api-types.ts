@@ -868,6 +868,7 @@ export interface RekordboxSettings {
   hot_loops?: boolean;
   memory_cues?: boolean;
   key_notation?: string;
+  omit_third_party_cues?: boolean;
 }
 
 export interface IconApplyResult {

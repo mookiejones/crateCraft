@@ -10,7 +10,7 @@
 ```mermaid
 flowchart TD
   crates["Select Crates, then a crate or All tracks"] --> button["Rekordbox"]
-  button --> boxes["Memory cues, Hot loops, key notation in the dialog"]
+  button --> boxes["Memory cues, Hot loops, Leave third-party cues out, key notation in the dialog"]
   boxes --> report["Loss report in the dialog"]
   report --> download["Download rekordbox.xml"]
   download --> rb["Rekordbox: Preferences, Advanced, Database, rekordbox xml"]
@@ -24,7 +24,7 @@ The dialog names a crate that uses an emoji or a non-Latin script, a beatgrid ma
 1. Select **Crates**.
 2. Select the crate, or **All tracks** for the whole space.
 3. Click **Rekordbox**.
-4. In the dialog, leave **Memory cues** on if CDJ screens should see those cues. **Hot loops** starts off. The help line reads **Uses a free hot-cue pad.**
+4. In the dialog, leave **Memory cues** on if CDJ screens should see those cues. **Hot loops** starts off. The help line reads **Uses a free hot-cue pad.** **Leave third-party cues out** starts off. Turn it on to leave identified third-party cues, such as Mixed In Key energy cues, out of `rekordbox.xml`. The name match is unverified. A cue whose name does not match stays. The dialog names each cue left out. Your library and audio files stay as they are.
 5. Leave **Key as stored**, or choose **Camelot key** or **Classical key**.
 6. Read the dialog **Download rekordbox.xml?**
 7. Click **Download** for the full `rekordbox.xml`. **Download changes only** first shows that report. Click it again to save `rekordbox-changes.xml` with the tracks whose fields changed since the last export. **Cancel** writes nothing. The full download stays available. With no earlier export, the changes-only file lists no tracks.
