@@ -9,10 +9,10 @@
  * _Serato_, PIONEER, and the chosen music folder.
  */
 
-import { failureOf, postJSON, readJSON } from "../api";
+import { failureOf, postJSON, readJSON, seratoFrom } from "../api";
 import { bridge } from "../bridge";
 import { el } from "../dom";
-import { serverMessage, t } from "../i18n";
+import { hasKey, serverMessage, t } from "../i18n";
 import { state } from "../state";
 import { openConfirm } from "../ui/shared-dialog";
 import { setNotice } from "../ui/notice-store";
@@ -307,12 +307,17 @@ function chosen(): { stick: string; id: string } | null {
   return { stick, id };
 }
 
+function noteText(code: string): string {
+  const key = `usbPreset.note.${code}`;
+  return hasKey(key) ? t(key) : code;
+}
+
 function paintPlan(plan: Plan): void {
   const report = el("usb-preset-report");
   report.replaceChildren();
   const lines = [
     ...(plan.existing_playlists ?? []).map((row) => t("usbPreset.existing", { name: row.name })),
-    ...(plan.notes ?? []),
+    ...(plan.notes ?? []).map((code) => noteText(code)),
     ...(plan.writes ?? []).map((row) => row.rel || ""),
   ].filter(Boolean);
   for (const line of lines) {
@@ -329,12 +334,13 @@ async function previewPreset(): Promise<void> {
   busy = true;
   paintLocks();
   try {
+    const wantsClear = el("usb-preset-clear").checked;
     const plan = await postJSON<Plan>("/api/usb-presets", {
       action: "preview",
       stick: pair.stick,
       id: pair.id,
-      clear_playlists: el("usb-preset-clear").checked,
-      confirm_clear: false,
+      clear_playlists: wantsClear,
+      confirm_clear: wantsClear,
     });
     paintPlan(plan);
     el("usb-preset-status").textContent = t("usbPreset.previewed");
@@ -354,27 +360,37 @@ async function applyPreset(): Promise<void> {
   paintLocks();
   try {
     const wantsClear = el("usb-preset-clear").checked;
-    const plan = await postJSON<Plan>("/api/usb-presets", {
+    let plan = await postJSON<Plan>("/api/usb-presets", {
       action: "preview",
       stick: pair.stick,
       id: pair.id,
-      clear_playlists: wantsClear,
+      clear_playlists: false,
       confirm_clear: false,
     });
     paintPlan(plan);
     const existing = plan.existing_playlists ?? [];
     let confirmClear = false;
-    if (existing.length) {
+    if (existing.length && wantsClear) {
       confirmClear = await openConfirm({
         title: t("usbPreset.clearTitle"),
         message: t("usbPreset.clearAsk", { count: existing.length }),
         confirmLabel: t("usbPreset.clearConfirm"),
         cancelLabel: t("usbPreset.clearKeep"),
       });
-      if (!confirmClear && plan.conflict) {
-        el("usb-preset-status").textContent = t("usbPreset.kept");
-        return;
-      }
+    }
+    if (!confirmClear && plan.conflict) {
+      el("usb-preset-status").textContent = t("usbPreset.kept");
+      return;
+    }
+    if (confirmClear) {
+      plan = await postJSON<Plan>("/api/usb-presets", {
+        action: "preview",
+        stick: pair.stick,
+        id: pair.id,
+        clear_playlists: true,
+        confirm_clear: true,
+      });
+      paintPlan(plan);
     }
     if (!(await openConfirm({
       title: t("usbPreset.apply"),
@@ -439,7 +455,7 @@ async function undoPreset(): Promise<void> {
 
 function handle(error: unknown): void {
   const failed = failureOf(error);
-  if (failed.status === 409) {
+  if (failed.status === 409 && seratoFrom(error)) {
     bridge.lockDown(error);
     el("usb-preset-status").textContent = failed.message;
     return;

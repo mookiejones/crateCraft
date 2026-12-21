@@ -16164,7 +16164,10 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_undo_changed": "The stick changed after the preset write. Nothing was written.",
         "error.usb_preset_verify": "The stick write did not match. The stick was put back.",
         "error.usb_preset_empty": "Nothing to write for this USB preset.",
-        "usbPreset.cratesLabel": "Crates in this USB preset"
+        "usbPreset.cratesLabel": "Crates in this USB preset",
+        "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
+        "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
+        "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written."
       };
     }
   });
@@ -20203,7 +20206,10 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_undo_changed": "El USB cambió después de la escritura. No se escribió nada.",
         "error.usb_preset_verify": "La escritura del USB no coincidió. El USB se devolvió.",
         "error.usb_preset_empty": "No hay nada que escribir para este preajuste USB.",
-        "usbPreset.cratesLabel": "Cajas de este preajuste USB"
+        "usbPreset.cratesLabel": "Cajas de este preajuste USB",
+        "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
+        "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
+        "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada."
       };
     }
   });
@@ -20533,6 +20539,9 @@ Error generating stack: ` + x.message + `
   }
   function failureOf(error2) {
     return error2 instanceof Error ? error2 : new Error(typeof error2 == "string" ? error2 : t("error.requestFailed"));
+  }
+  function seratoFrom(error2) {
+    return failureOf(error2).payload?.serato ?? null;
   }
   function isLibraryRoot(value) {
     if (!value || typeof value != "object") return !1;
@@ -106609,12 +106618,16 @@ ${card.lines.join(`
     let stick = el("usb-preset-stick").value, id = el("usb-preset-select").value;
     return stick ? id ? { stick, id } : (fail2(t("usbPreset.needPreset")), null) : (fail2(t("usbPreset.noStick")), null);
   }
+  function noteText2(code) {
+    let key = `usbPreset.note.${code}`;
+    return hasKey(key) ? t(key) : code;
+  }
   function paintPlan(plan) {
     let report = el("usb-preset-report");
     report.replaceChildren();
     let lines = [
       ...(plan.existing_playlists ?? []).map((row) => t("usbPreset.existing", { name: row.name })),
-      ...plan.notes ?? [],
+      ...(plan.notes ?? []).map((code) => noteText2(code)),
       ...(plan.writes ?? []).map((row) => row.rel || "")
     ].filter(Boolean);
     for (let line2 of lines) {
@@ -106628,12 +106641,12 @@ ${card.lines.join(`
     if (pair2) {
       busy9 = !0, paintLocks();
       try {
-        let plan = await postJSON("/api/usb-presets", {
+        let wantsClear = el("usb-preset-clear").checked, plan = await postJSON("/api/usb-presets", {
           action: "preview",
           stick: pair2.stick,
           id: pair2.id,
-          clear_playlists: el("usb-preset-clear").checked,
-          confirm_clear: !1
+          clear_playlists: wantsClear,
+          confirm_clear: wantsClear
         });
         paintPlan(plan), el("usb-preset-status").textContent = t("usbPreset.previewed");
       } catch (error2) {
@@ -106653,21 +106666,27 @@ ${card.lines.join(`
           action: "preview",
           stick: pair2.stick,
           id: pair2.id,
-          clear_playlists: wantsClear,
+          clear_playlists: !1,
           confirm_clear: !1
         });
         paintPlan(plan);
         let existing = plan.existing_playlists ?? [], confirmClear = !1;
-        if (existing.length && (confirmClear = await openConfirm({
+        if (existing.length && wantsClear && (confirmClear = await openConfirm({
           title: t("usbPreset.clearTitle"),
           message: t("usbPreset.clearAsk", { count: existing.length }),
           confirmLabel: t("usbPreset.clearConfirm"),
           cancelLabel: t("usbPreset.clearKeep")
-        }), !confirmClear && plan.conflict)) {
+        })), !confirmClear && plan.conflict) {
           el("usb-preset-status").textContent = t("usbPreset.kept");
           return;
         }
-        if (!await openConfirm({
+        if (confirmClear && (plan = await postJSON("/api/usb-presets", {
+          action: "preview",
+          stick: pair2.stick,
+          id: pair2.id,
+          clear_playlists: !0,
+          confirm_clear: !0
+        }), paintPlan(plan)), !await openConfirm({
           title: t("usbPreset.apply"),
           message: t("usbPreset.applyConfirm"),
           confirmLabel: t("usbPreset.apply")
@@ -106721,7 +106740,7 @@ ${card.lines.join(`
   }
   function handle(error2) {
     let failed = failureOf(error2);
-    if (failed.status === 409) {
+    if (failed.status === 409 && seratoFrom(error2)) {
       bridge.lockDown(error2), el("usb-preset-status").textContent = failed.message;
       return;
     }

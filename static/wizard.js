@@ -25096,7 +25096,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.usb_preset_undo_changed": "The stick changed after the preset write. Nothing was written.",
     "error.usb_preset_verify": "The stick write did not match. The stick was put back.",
     "error.usb_preset_empty": "Nothing to write for this USB preset.",
-    "usbPreset.cratesLabel": "Crates in this USB preset"
+    "usbPreset.cratesLabel": "Crates in this USB preset",
+    "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
+    "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
+    "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written."
   };
 
   // locales/es.json
@@ -29131,7 +29134,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.usb_preset_undo_changed": "El USB cambió después de la escritura. No se escribió nada.",
     "error.usb_preset_verify": "La escritura del USB no coincidió. El USB se devolvió.",
     "error.usb_preset_empty": "No hay nada que escribir para este preajuste USB.",
-    "usbPreset.cratesLabel": "Cajas de este preajuste USB"
+    "usbPreset.cratesLabel": "Cajas de este preajuste USB",
+    "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
+    "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
+    "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada."
   };
 
   // src/lib/i18n.ts

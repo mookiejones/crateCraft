@@ -4029,5 +4029,8 @@
   "error.usb_preset_undo_changed": "El USB cambió después de la escritura. No se escribió nada.",
   "error.usb_preset_verify": "La escritura del USB no coincidió. El USB se devolvió.",
   "error.usb_preset_empty": "No hay nada que escribir para este preajuste USB.",
-  "usbPreset.cratesLabel": "Cajas de este preajuste USB"
+  "usbPreset.cratesLabel": "Cajas de este preajuste USB",
+  "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
+  "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
+  "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada."
 }

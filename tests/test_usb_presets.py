@@ -290,6 +290,104 @@ class UsbPresetTests(unittest.TestCase):
         with self.assertRaises(LibraryError):
             self._save(music_folder="_Serato_")
 
+    def test_ui_clear_confirm_uses_a_fresh_fingerprint(self) -> None:
+        """The page previews without confirm_clear, then again after confirm."""
+        stick, music, _config = self._world()
+        self._library(music)
+        existing = stick / "_Serato_" / "Subcrates" / "Friday.crate"
+        _touch(existing, "old-friday")
+        preset_id = str(self._save()["preset"]["id"])
+        first = usb_presets.action({
+            "action": "preview",
+            "stick": str(stick),
+            "id": preset_id,
+            "clear_playlists": True,
+            "confirm_clear": False,
+        })
+        self.assertIs(first["clear_playlists"], False)
+        with self.assertRaises(LibraryError) as stale:
+            usb_presets.apply_preset(
+                stick,
+                preset_id,
+                confirm=True,
+                fingerprint=str(first["fingerprint"]),
+                clear_playlists=True,
+                confirm_clear=True,
+                serato_running=lambda: False,
+                rekordbox_open=lambda: False,
+                take=lambda: "lib-snap",
+            )
+        self.assertEqual(stale.exception.message, usb_presets.FINGERPRINT)
+        self.assertEqual(existing.read_text(encoding="utf-8"), "old-friday")
+        fresh = usb_presets.action({
+            "action": "preview",
+            "stick": str(stick),
+            "id": preset_id,
+            "clear_playlists": True,
+            "confirm_clear": True,
+        })
+        self.assertIs(fresh["clear_playlists"], True)
+        written = usb_presets.apply_preset(
+            stick,
+            preset_id,
+            confirm=True,
+            fingerprint=str(fresh["fingerprint"]),
+            clear_playlists=True,
+            confirm_clear=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+        )
+        self.assertIs(written["written"], True)
+        self.assertFalse(existing.exists())
+
+    def test_music_folder_symlink_to_another_stick_folder_is_refused(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        notes_audio = stick / "Notes" / "same-a.mp3"
+        _touch(notes_audio, "MY NOTES AUDIO")
+        (stick / "Music").symlink_to(stick / "Notes")
+        preset_id = str(self._save()["preset"]["id"])
+        with self.assertRaises(LibraryError) as caught:
+            usb_presets.preview(stick, preset_id)
+        self.assertEqual(caught.exception.message, usb_presets.MUSIC_LINK)
+        self.assertEqual(notes_audio.read_text(encoding="utf-8"), "MY NOTES AUDIO")
+        self.assertFalse((stick / "_Serato_").exists())
+
+    def test_pioneer_symlink_is_not_scanned_for_playlists(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        outside = stick / "Notes" / "Playlists"
+        _touch(outside / "Hidden.m3u", "#EXTM3U\n")
+        (stick / "PIONEER").symlink_to(stick / "Notes")
+        preset_id = str(self._save()["preset"]["id"])
+        with self.assertRaises(LibraryError) as caught:
+            usb_presets.preview(stick, preset_id)
+        self.assertEqual(caught.exception.message, usb_presets.PIONEER_LINK)
+        plan_names = [row["name"] for row in usb_presets._existing_playlists(stick)]
+        self.assertNotIn("Hidden", plan_names)
+
+    def test_preview_notes_are_codes(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        _touch(stick / "PIONEER" / "rekordbox" / "export.pdb", "pdb")
+        preset_id = str(self._save()["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertEqual(plan["notes"], ["settings_kept", "pdb_kept"])
+
+    def test_corrupt_store_is_backed_up_before_the_next_save(self) -> None:
+        _stick, music, config = self._world()
+        self._library(music)
+        store = config / "usb-presets.json"
+        store.write_text("{not json", encoding="utf-8")
+        self.assertEqual(usb_presets.listing()["presets"], [])
+        backups = list(config.glob("usb-presets.json.corrupt-*"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_text(encoding="utf-8"), "{not json")
+        self._save("Black tie")
+        self.assertEqual(backups[0].read_text(encoding="utf-8"), "{not json")
+        self.assertEqual(usb_presets.listing()["presets"][0]["name"], "Black tie")
+
     def test_symlink_out_of_the_stick_is_not_an_allowed_write(self) -> None:
         stick, music, _config = self._world()
         outside = stick.parent / "outside"

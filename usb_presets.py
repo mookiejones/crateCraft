@@ -62,8 +62,8 @@ PRESET_MISSING = "That USB preset is not saved."
 CHOOSE_STICK = "Choose a gig or backup stick."
 CHOOSE_CRATES = "Choose at least one crate for this USB preset."
 MUSIC_BAD = "That music folder is not allowed on the stick. Nothing was written."
+MUSIC_LINK = "That music folder is a shortcut. Nothing was written."
 OUTSIDE = "That write would leave the DJ folders and the chosen music folder. Nothing was written."
-CLEAR_NEEDED = "Playlists already on the stick stay until you confirm clearing them."
 CONFLICT = "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written."
 FINGERPRINT = "The stick plan changed. Review it again. Nothing was written."
 SERATO_LINK = "That _Serato_ folder is a shortcut. Nothing was written."
@@ -74,9 +74,8 @@ UNDO_CHANGED = "The stick changed after the preset write. Nothing was written."
 VERIFY = "The stick write did not match. The stick was put back."
 SNAPSHOT_FAILED = "The safety snapshot could not be saved. Nothing was written."
 REKORDBOX = "Quit rekordbox first. Nothing was changed."
-EMPTY_PLAN = "Nothing to write for this USB preset."
-PDB_KEPT = "The rekordbox USB database stays. crateCraft does not rewrite it."
-SETTINGS_KEPT = "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are."
+NOTE_SETTINGS = "settings_kept"
+NOTE_PDB = "pdb_kept"
 
 RunningFn = Callable[[], bool]
 TakeFn = Callable[[], str]
@@ -400,9 +399,8 @@ def action(payload: Mapping[str, object]) -> dict[str, object]:
 def allowed_write(stick: Path, dest: Path, music_folder: str) -> bool:
     """Return whether ``dest`` sits in a folder this write may touch.
 
-    Classification uses the resolved path. A sibling whose name only
-    starts with ``_Serato_`` is outside. A shortcut that resolves outside
-    the stick is outside.
+    A sibling whose name only starts with ``_Serato_`` is outside. A
+    shortcut on the path, including the chosen music folder, is outside.
 
     Args:
         stick: Stick root.
@@ -415,18 +413,22 @@ def allowed_write(stick: Path, dest: Path, music_folder: str) -> bool:
     """
     try:
         root = stick.resolve()
+        if _symlink_on_path(stick, dest):
+            return False
         target = dest.resolve()
     except OSError:
         return False
     if target != root and root not in target.parents:
         return False
-    allowed = (
-        (root / SERATO_DIR).resolve(),
-        (root / PIONEER_DIR).resolve(),
-        (root / music_folder).resolve(),
-    )
+    allowed = (root / SERATO_DIR, root / PIONEER_DIR, root / music_folder)
     for folder in allowed:
-        if target == folder or folder in target.parents:
+        try:
+            if folder.is_symlink():
+                continue
+            resolved = folder.resolve()
+        except OSError:
+            continue
+        if target == resolved or resolved in target.parents:
             return True
     return False
 
@@ -438,6 +440,7 @@ def _plan(root: Path, preset: Mapping[str, object], *, clear_playlists: bool) ->
         raise LibraryError(INVALID, 400)
     music = str(layout.get("music_folder") or DEFAULT_MUSIC)
     _require_music_folder(music)
+    _require_plain_folder(root, music)
     existing = _existing_playlists(root)
     crates = _crate_payloads(preset)
     writes: list[dict[str, object]] = []
@@ -511,9 +514,11 @@ def _plan(root: Path, preset: Mapping[str, object], *, clear_playlists: bool) ->
                 current_text = dest.read_text(encoding="utf-8")
                 if current_text != str(planned.get("text") or ""):
                     conflict = True
-    notes = [SETTINGS_KEPT]
-    if (root / PIONEER_DIR / "rekordbox" / "export.pdb").is_file():
-        notes.append(PDB_KEPT)
+    notes = [NOTE_SETTINGS]
+    pioneer = root / PIONEER_DIR
+    pdb = pioneer / "rekordbox" / "export.pdb"
+    if not pioneer.is_symlink() and pdb.is_file() and not pdb.is_symlink():
+        notes.append(NOTE_PDB)
     fingerprint = _fingerprint(root, preset, writes, deletes, clear_playlists, conflict)
     return {
         "writes": writes,
@@ -747,7 +752,7 @@ def _existing_playlists(root: Path) -> list[dict[str, str]]:
                 })
     pioneer = root / PIONEER_DIR
     playlists = pioneer / "Playlists"
-    if playlists.is_dir() and not playlists.is_symlink():
+    if pioneer.is_dir() and not pioneer.is_symlink() and playlists.is_dir() and not playlists.is_symlink():
         for child in sorted(playlists.iterdir()):
             if child.is_symlink() or not child.is_file():
                 continue
@@ -838,6 +843,31 @@ def _optional_id(raw: object) -> str | None:
     return text
 
 
+def _symlink_on_path(stick: Path, dest: Path) -> bool:
+    """Return True when ``dest`` or a parent inside the stick is a shortcut."""
+    try:
+        current = dest
+        root = stick
+        while True:
+            if current.is_symlink():
+                return True
+            if current == root or current.parent == current:
+                return False
+            current = current.parent
+    except OSError:
+        return True
+
+
+def _require_plain_folder(root: Path, music_folder: str) -> None:
+    """Refuse a music folder that is a shortcut on the stick."""
+    folder = root / music_folder
+    try:
+        if folder.is_symlink() or _symlink_on_path(root, folder):
+            raise LibraryError(MUSIC_LINK, 400)
+    except OSError as exc:
+        raise LibraryError(MUSIC_LINK, 400) from exc
+
+
 def _require_music_folder(name: str) -> str:
     """Return a single folder name that cannot escape the stick."""
     cleaned = name.strip()
@@ -888,8 +918,9 @@ def _require_stick(stick: Path) -> Path:
 
 def _assert_allowed(root: Path, dest: Path, music_folder: str) -> None:
     """Refuse a destination outside the DJ folders and the music folder."""
-    if dest.is_symlink():
+    if dest.is_symlink() or _symlink_on_path(root, dest):
         raise LibraryError(STICK_SHORTCUT, 400)
+    _require_plain_folder(root, music_folder)
     if not allowed_write(root, dest, music_folder):
         raise LibraryError(OUTSIDE, 400)
 
@@ -949,19 +980,33 @@ def _public(preset: Mapping[str, object]) -> dict[str, object]:
     }
 
 
+def _backup_corrupt(path: Path) -> None:
+    """Copy a damaged sidecar aside before a later save replaces it."""
+    try:
+        stamp = str(int(path.stat().st_mtime))
+        backup = path.with_name(f"{path.name}.corrupt-{stamp}")
+        if not backup.exists():
+            shutil.copyfile(path, backup)
+    except OSError:
+        return
+
+
 def _load() -> list[dict[str, object]]:
-    """Read saved presets. A missing or damaged file is empty."""
+    """Read saved presets. A missing file is empty. A damaged file is backed up."""
     path = store_path()
     if not path.is_file():
         return []
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError, UnicodeError):
+        _backup_corrupt(path)
         return []
     if not isinstance(payload, dict):
+        _backup_corrupt(path)
         return []
     rows = payload.get("presets")
     if not isinstance(rows, list):
+        _backup_corrupt(path)
         return []
     found: list[dict[str, object]] = []
     for item in rows:

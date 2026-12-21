@@ -3,8 +3,16 @@
  * Apply stays off while Serato is open. Save stays on.
  */
 
+const openConfirm = vi.hoisted(() => vi.fn());
+
+vi.mock("../lib/ui/shared-dialog", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../lib/ui/shared-dialog")>();
+  return { ...actual, openConfirm };
+});
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { bridge } from "../lib/bridge";
 import { el } from "../lib/dom";
 import { loadUsbPresets, unmountUsbPresets, wireUsbPresets } from "../lib/gig/usb-presets";
 import { t } from "../lib/i18n";
@@ -33,6 +41,8 @@ beforeEach(() => {
   applyStaticTooltips(document);
   state.writable = true;
   state.space = "Serato Library";
+  openConfirm.mockReset();
+  openConfirm.mockResolvedValue(true);
   wireUsbPresets();
 });
 
@@ -106,5 +116,58 @@ describe("usb stick presets", () => {
   it("uses translated strings", () => {
     expect(t("usbPreset.heading")).toBe("USB stick presets");
     expect(t("tooltip.usbPresetClear").length).toBeGreaterThan(10);
+    expect(t("usbPreset.note.settings_kept").length).toBeGreaterThan(10);
+  });
+
+  it("re-previews after a confirmed clear and does not lock on a plan 409", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const lock = vi.fn();
+    bridge.lockDown = lock;
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+      if (String(input).startsWith("/api/usb-presets") && init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+        bodies.push(body);
+        if (body.action === "preview" && body.confirm_clear === true) {
+          return jsonResponse({
+            preview: true,
+            written: false,
+            fingerprint: "clear-plan",
+            existing_playlists: [{ name: "Friday", rel: "_Serato_/Subcrates/Friday.crate" }],
+            writes: [],
+            notes: ["settings_kept"],
+          });
+        }
+        if (body.action === "preview") {
+          return jsonResponse({
+            preview: true,
+            written: false,
+            fingerprint: "keep-plan",
+            existing_playlists: [{ name: "Friday", rel: "_Serato_/Subcrates/Friday.crate" }],
+            writes: [],
+            notes: ["settings_kept"],
+            conflict: false,
+          });
+        }
+        return jsonResponse({ preview: false, written: true, snapshot_id: "snap", notes: ["settings_kept"] });
+      }
+      return jsonResponse(listing);
+    }));
+    await loadUsbPresets();
+    el("usb-preset-select").value = "abc";
+    el("usb-preset-stick").value = "/Volumes/GIG";
+    el("usb-preset-clear").checked = true;
+    el("usb-preset-apply").click();
+    await vi.waitFor(() => expect(bodies.some((body) => body.action === "apply")).toBe(true));
+    expect(bodies[0]).toMatchObject({ action: "preview", clear_playlists: false, confirm_clear: false });
+    expect(bodies[1]).toMatchObject({ action: "preview", clear_playlists: true, confirm_clear: true });
+    expect(bodies[2]).toMatchObject({
+      action: "apply",
+      confirm: true,
+      fingerprint: "clear-plan",
+      clear_playlists: true,
+      confirm_clear: true,
+    });
+    expect(lock).not.toHaveBeenCalled();
+    expect(el("usb-preset-report").textContent).toContain(t("usbPreset.note.settings_kept"));
   });
 });
