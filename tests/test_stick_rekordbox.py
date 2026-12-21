@@ -140,6 +140,15 @@ class SnapshotTests(unittest.TestCase):
             stick_rekordbox.snapshot(str(link))
         self.assertEqual(_stamp(real), before)
 
+    def test_null_byte_and_escape_paths_are_refused(self) -> None:
+        report = stick_rekordbox.status("stick\x00/PIONEER", premerge=self.root / "none")
+        self.assertEqual(report["status"], "not_connected")
+        self.assertFalse(report["written"])
+        with self.assertRaises(LibraryError):
+            stick_rekordbox.snapshot("stick\x00/PIONEER")
+        escaped = stick_rekordbox.status(str(self.root / "GIG" / ".." / "GIG"), premerge=self.root / "none")
+        self.assertIn(escaped["status"], {"ready", "not_connected", "no_rekordbox"})
+
     def test_before_write_skips_a_stick_with_no_rekordbox_files(self) -> None:
         stick = self.root / "serato-only"
         (stick / "_Serato_").mkdir(parents=True)
@@ -290,6 +299,19 @@ class RestoreTests(unittest.TestCase):
         )
         self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-new")
         self.assertEqual((self.folder / "exportSyncCore.db").read_bytes(), b"sync-new")
+
+    def test_snapshot_id_cannot_leave_the_snapshot_folder(self) -> None:
+        before = _stamp(self.stick)
+        with self.assertRaises(LibraryError):
+            stick_rekordbox.restore(
+                str(self.stick),
+                confirm=True,
+                snapshot_id="../outside",
+                serato_running=lambda: False,
+                rekordbox_open=lambda: False,
+                take=lambda: "lib-snap",
+            )
+        self.assertEqual(_stamp(self.stick), before)
 
     def test_restore_refuses_while_serato_or_rekordbox_is_open(self) -> None:
         before = _stamp(self.stick)

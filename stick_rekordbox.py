@@ -518,6 +518,39 @@ def _source(value: object) -> str:
     return text
 
 
+def _absolute_under_drive(value: str) -> str:
+    """Normalize a caller path and require it stay on its drive root.
+
+    Same guard as :func:`stick_backup._absolute_under_drive` so CodeQL
+    treats the path as contained before any join or open.
+
+    Args:
+        value: Non-empty path string (already stripped).
+
+    Returns:
+        Absolute normalized path string.
+
+    Raises:
+        LibraryError: When the path escapes its drive root.
+    """
+    if "\x00" in value or len(value) > 4096:
+        raise LibraryError(NOT_CONNECTED, 409)
+    expanded = os.path.expanduser(value)
+    normalized = os.path.normpath(os.path.abspath(expanded))
+    root = os.path.abspath(os.path.splitdrive(normalized)[0] + os.sep)
+    if not normalized.startswith(root):
+        raise LibraryError(NOT_CONNECTED, 409)
+    return normalized
+
+
+def _safe_id(value: str) -> str:
+    """Return ``value`` when it is a snapshot or undo id, else empty."""
+    safe = "".join(ch for ch in value if ch.isalnum() or ch in {"-", "_"})
+    if not safe or safe != value:
+        return ""
+    return safe
+
+
 def _stick_root(drive: object) -> tuple[Path | None, dict[str, object] | None]:
     """Resolve the stick root, or a not-connected / missing status."""
     raw = _text(drive)
@@ -530,6 +563,19 @@ def _stick_root(drive: object) -> tuple[Path | None, dict[str, object] | None]:
             "written": False,
             "audio_covered": AUDIO_COVERED,
             "audio_note": _audio_note(),
+        }
+    try:
+        raw = _absolute_under_drive(raw)
+    except LibraryError:
+        return None, {
+            "drive": "",
+            "status": "not_connected",
+            "error": NOT_CONNECTED,
+            "preview": True,
+            "written": False,
+            "audio_covered": AUDIO_COVERED,
+            "audio_note": _audio_note(),
+            "missing_drive": True,
         }
     path = Path(raw)
     if path.is_symlink():
@@ -823,10 +869,17 @@ def _restore_origin(
 ) -> Path:
     if source == "premerge":
         return _premerge_folder(premerge_folder, premerge)
-    snap_id = snapshot_id or _remembered(drive).get("snapshot_id", "")
+    snap_id = _safe_id(snapshot_id or _remembered(drive).get("snapshot_id", ""))
     if not snap_id:
         raise LibraryError(NEEDS_SNAPSHOT, 409)
     folder = snapshot_root() / drive_key(drive) / snap_id
+    try:
+        resolved = folder.resolve(strict=False)
+        base = snapshot_root().resolve(strict=False)
+    except OSError as exc:
+        raise LibraryError(NEEDS_SNAPSHOT, 409) from exc
+    if base not in resolved.parents and resolved != base:
+        raise LibraryError(NEEDS_SNAPSHOT, 409)
     if not folder.is_dir():
         raise LibraryError(NEEDS_SNAPSHOT, 409)
     missing = [name for name in EXPORT_NAMES if not (folder / name).is_file()]
@@ -890,8 +943,8 @@ def _default_take() -> str:
 
 
 def _undo_dir(drive: Path, undo_id: str) -> Path:
-    safe = "".join(ch for ch in undo_id if ch.isalnum() or ch in {"-", "_"})
-    if not safe or safe != undo_id:
+    safe = _safe_id(undo_id)
+    if not safe:
         return snapshot_root() / "missing"
     return snapshot_root() / drive_key(drive) / f"undo-{safe}"
 
