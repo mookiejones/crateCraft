@@ -365,6 +365,19 @@ class RestoreTests(unittest.TestCase):
         self.assertNotEqual(caught.exception.message, stick_rekordbox.NEEDS_SNAPSHOT)
         self.assertEqual(_stamp(self.stick), before)
 
+    def test_restore_reads_a_snapshot_when_config_dir_is_a_symlink(self) -> None:
+        real = self.root / "real-config"
+        real.mkdir()
+        link = self.root / "config-link"
+        link.symlink_to(real)
+        with mock.patch.object(app_config, "config_dir", return_value=link):
+            stick_rekordbox.snapshot(str(self.stick))
+            preview = stick_rekordbox.preview_restore(str(self.stick))
+            self.assertTrue(preview["ready"])
+            report = self._restore()
+        self.assertTrue(report["written"])
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-new")
+
     def test_same_second_snapshots_get_distinct_ids(self) -> None:
         first = stick_rekordbox.snapshot(str(self.stick))
         second = stick_rekordbox.snapshot(str(self.stick))

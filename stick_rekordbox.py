@@ -659,10 +659,11 @@ def _rekordbox_dir(root: Path) -> Path | None:
         if rekordbox is None or rekordbox.is_symlink() or not rekordbox.is_dir():
             continue
         try:
+            base = root.resolve(strict=True)
             resolved = rekordbox.resolve(strict=True)
         except OSError:
             continue
-        if root not in resolved.parents and resolved != root:
+        if base not in resolved.parents and resolved != base:
             continue
         return resolved
     return None
@@ -682,10 +683,11 @@ def _present_file(folder: Path, name: str) -> Path | None:
     if path.is_symlink() or not path.is_file():
         return None
     try:
+        base = folder.resolve(strict=True)
         resolved = path.resolve(strict=True)
     except OSError:
         return None
-    if folder not in resolved.parents:
+    if base not in resolved.parents:
         return None
     return resolved
 
