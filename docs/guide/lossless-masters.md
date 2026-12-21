@@ -1,6 +1,6 @@
 # Lossless masters
 
-**Lossless masters** writes WAV or AIFF copies of FLAC, WAV, AIFF, and ALAC masters onto a gig or backup stick. Cue points, the beatgrid, colours, and a crate are carried onto the copy. The masters stay in the library.
+**Lossless masters** writes WAV or AIFF copies of FLAC, WAV, AIFF, and ALAC masters onto a gig or backup stick. Cue points, the beatgrid, colours, and a crate are carried onto the copy. The masters stay in the library. An AIFF copy of a WAV master also carries the library key, so rekordbox can read that key from the copy. The WAV master is not rewritten.
 
 The note under the heading says **Writes WAV or AIFF copies of lossless masters onto this stick, with cues, grids, colours, and a crate. The masters stay in the library.**
 
