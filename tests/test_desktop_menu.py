@@ -57,6 +57,7 @@ RAIL_KEYS = (
     "view.djay",
     "view.prep",
     "view.stale",
+    "view.usbdrift",
     "view.checklist",
 )
 
@@ -343,6 +344,7 @@ class DesktopMenuTests(unittest.TestCase):
                     catalog["view.djay"],
                     catalog["view.prep"],
                     catalog["view.stale"],
+                    catalog["view.usbdrift"],
                     catalog["view.checklist"],
                 ],
             )

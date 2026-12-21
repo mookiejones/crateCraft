@@ -200,6 +200,11 @@ export interface ElementIds {
   "stale-run": HTMLButtonElement;
   "stale-status": HTMLParagraphElement;
   "stale-report": HTMLDivElement;
+  "usbdrift-panel": HTMLElement;
+  "usbdrift-drive": HTMLInputElement;
+  "usbdrift-run": HTMLButtonElement;
+  "usbdrift-status": HTMLParagraphElement;
+  "usbdrift-report": HTMLDivElement;
   "checklist-panel": HTMLElement;
   "checklist-stick": HTMLInputElement;
   "checklist-second": HTMLInputElement;

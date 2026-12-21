@@ -88,6 +88,7 @@
           <button type="button" id="djay-tab" data-view="djay" role="tab" hidden aria-controls="djay-panel" data-i18n="view.djay">djay view</button>
           <button type="button" id="prep-tab" data-view="prep" role="tab" hidden aria-controls="prep-panel" data-i18n="view.prep">Prep for gig</button>
           <button type="button" id="stale-tab" data-view="stale" role="tab" hidden aria-controls="stale-panel" data-i18n="view.stale">Stale stick</button>
+          <button type="button" id="usbdrift-tab" data-view="usbdrift" role="tab" hidden aria-controls="usbdrift-panel" data-i18n="view.usbdrift">Playlist drift</button>
           <button type="button" id="checklist-tab" data-view="checklist" role="tab" hidden aria-controls="checklist-panel" data-i18n="view.checklist">Checklist</button>
         </div>
         <button type="button" data-nav="files" role="tab" data-i18n="view.files">Organize files</button>
@@ -442,6 +443,20 @@
         <p id="stale-intro" class="gig-note" data-i18n="stale.intro">Compares this stick with the current crates. Checks export.pdb, OneLibrary, and _Serato_. A format that is not on the stick is not checked and does not pass. Nothing on the stick or in the library is written.</p>
         <p id="stale-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="stale-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="usbdrift-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="usbdrift-heading" aria-busy="false">
+        <h2 id="usbdrift-heading" class="visually-hidden" data-i18n="view.usbdrift">Playlist drift</h2>
+        <div class="browser-bar">
+          <label class="stats-field">
+            <span data-i18n="usbdrift.drive">Stick</span>
+            <input id="usbdrift-drive" type="text" aria-label="Stick to compare" data-i18n-attr="aria-label:usbdrift.driveLabel" autocomplete="off">
+          </label>
+          <button id="usbdrift-run" type="button" data-i18n="usbdrift.run">Compare playlists</button>
+        </div>
+        <p id="usbdrift-intro" class="gig-note" data-i18n="usbdrift.intro">Compares Device Library (export.pdb) with OneLibrary (exportLibrary.db). A playlist that exists in only one library, or whose tracks differ, is named. Plug this stick into rekordbox 7.3 before the gig. crateCraft does not sync or rewrite the stick.</p>
+        <p id="usbdrift-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="usbdrift-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="checklist-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="checklist-heading" aria-busy="false">

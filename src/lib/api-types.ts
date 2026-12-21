@@ -366,6 +366,32 @@ export interface StaleStickReport {
   error?: string;
 }
 
+/** GET /api/usb-playlist-drift. Read-only compare of the two stick libraries. */
+export interface UsbPlaylistDriftFinding {
+  kind?: string;
+  name?: string;
+  path?: string;
+  library?: string;
+  detail?: string;
+  device_tracks?: string[];
+  onelibrary_tracks?: string[];
+}
+
+export interface UsbPlaylistDriftReport {
+  writes?: boolean;
+  merge?: boolean;
+  stick?: string;
+  device_library?: string;
+  onelibrary?: string;
+  in_sync?: boolean;
+  findings?: UsbPlaylistDriftFinding[];
+  fix?: string;
+  export_hunch?: string;
+  export_hunch_verified?: boolean;
+  unchanged?: boolean;
+  error?: string;
+}
+
 /** One crate djay leaves out or shows empty. */
 export interface DjayCrateRow {
   id: number;

@@ -190,6 +190,7 @@ def build_menu(dispatch: Dispatch, language: str | None) -> list[object]:
                         item("view.djay", "view-djay"),
                         item("view.prep", "view-prep"),
                         item("view.stale", "view-stale"),
+                        item("view.usbdrift", "view-usbdrift"),
                         item("view.checklist", "view-checklist"),
                     ],
                 ),

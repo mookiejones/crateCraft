@@ -98,6 +98,7 @@ import stick_cues
 import stick_health
 import stick_masters
 import stale_stick
+import usb_playlist_drift
 import suspicious_cues
 import tag_cleanup
 import tempo_drift
@@ -2098,6 +2099,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if parsed.path == "/api/stick-health":
                 self._get_stick_health(query)
+                return
+            if parsed.path == "/api/usb-playlist-drift":
+                drive = query_text(query, "drive", "") or ""
+                self.send_json(usb_playlist_drift.check(drive))
                 return
             if parsed.path == "/api/gig-checklist":
                 self.send_json(

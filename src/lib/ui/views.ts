@@ -37,6 +37,7 @@ import { loadOctave, showOctaveFailure } from "../gig/octave";
 import { loadPlayers, showPlayersFailure } from "../gig/players";
 import { loadPrep, paintPrepLocks, showPrepFailure } from "../gig/prep";
 import { loadStale, showStaleFailure } from "../gig/stale";
+import { loadUsbDrift, showUsbDriftFailure } from "../gig/usb-drift";
 import { loadDjay, showDjayFailure } from "../gig/djay";
 import { loadChecklist, showChecklistFailure } from "../gig/checklist";
 import { loadHealth, mountHealthListChrome, showHealthFailure } from "../health/health";
@@ -581,6 +582,7 @@ export function renderShell() {
   const djayMode = state.mode === "djay";
   const prepMode = state.mode === "prep";
   const staleMode = state.mode === "stale";
+  const usbdriftMode = state.mode === "usbdrift";
   const checklistMode = state.mode === "checklist";
   const healthMode = state.mode === "health";
   const statsMode = state.mode === "stats";
@@ -627,7 +629,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || engineMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || engineMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -643,6 +645,7 @@ export function renderShell() {
   el("djay-panel").hidden = !djayMode;
   el("prep-panel").hidden = !prepMode;
   el("stale-panel").hidden = !staleMode;
+  el("usbdrift-panel").hidden = !usbdriftMode;
   el("checklist-panel").hidden = !checklistMode;
   paintPrepLocks();
   el("health-panel").hidden = !healthMode;
@@ -703,6 +706,10 @@ export function renderShell() {
   }
   if (staleMode) {
     el("mode-note").textContent = t("mode.stale");
+    document.querySelector(".rules")?.remove();
+  }
+  if (usbdriftMode) {
+    el("mode-note").textContent = t("mode.usbdrift");
     document.querySelector(".rules")?.remove();
   }
   if (checklistMode) {
@@ -2864,6 +2871,7 @@ export function setMode(mode: string) {
   if (mode === "djay") loadDjay().catch(showDjayFailure);
   if (mode === "prep") loadPrep().catch(showPrepFailure);
   if (mode === "stale") loadStale().catch(showStaleFailure);
+  if (mode === "usbdrift") loadUsbDrift().catch(showUsbDriftFailure);
   if (mode === "checklist") loadChecklist().catch(showChecklistFailure);
   if (mode === "health") loadHealth().catch(showHealthFailure);
   if (mode === "stats") loadHistoryStats().catch(showHistoryStatsFailure);
@@ -3079,6 +3087,7 @@ export function wireLibrary(): void {
     if (state.mode === "djay") jobs.push(loadDjay().catch(showDjayFailure));
     if (state.mode === "prep") jobs.push(loadPrep().catch(showPrepFailure));
     if (state.mode === "stale") jobs.push(loadStale().catch(showStaleFailure));
+    if (state.mode === "usbdrift") jobs.push(loadUsbDrift().catch(showUsbDriftFailure));
     if (state.mode === "checklist") jobs.push(loadChecklist().catch(showChecklistFailure));
     if (state.mode === "health") jobs.push(loadHealth().catch(showHealthFailure));
     if (state.mode === "stats") jobs.push(loadHistoryStats().catch(showHistoryStatsFailure));
@@ -3136,6 +3145,7 @@ export function wireLibrary(): void {
       if (state.mode === "djay") return loadDjay().catch(showDjayFailure);
       if (state.mode === "prep") return loadPrep().catch(showPrepFailure);
       if (state.mode === "stale") return loadStale().catch(showStaleFailure);
+      if (state.mode === "usbdrift") return loadUsbDrift().catch(showUsbDriftFailure);
       if (state.mode === "checklist") return loadChecklist().catch(showChecklistFailure);
       if (state.mode === "health") return loadHealth().catch(showHealthFailure);
       if (state.mode === "stats") return loadHistoryStats().catch(showHistoryStatsFailure);

@@ -42,6 +42,7 @@
 [djay view](Djay-View)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
+[Playlist drift](Playlist-Drift)
 [Gig checklist](Gig-Checklist)
 [Library still readable](Library-Readable)
 
