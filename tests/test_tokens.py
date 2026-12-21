@@ -738,6 +738,7 @@ _TEXT: tuple[tuple[str, tuple[str, ...], float, int], ...] = (
     ("#copy-logs", ("--color-card",), 15, 400),
     ("#copy-version", ("--color-card",), 15, 400),
     ("#rekordbox-download", ("--color-text",), 15, 400),
+    ("#rekordbox-download-changes", ("--color-text",), 15, 400),
     ("#rekordbox-cancel", ("--color-card",), 15, 400),
     (".merge-meta", ("--color-card",), 15, 400),
     (".merge-warning", ("--color-card",), 15, 400),
