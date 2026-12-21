@@ -128,12 +128,23 @@ def _sqlite_with_reserve(path: Path) -> None:
     lib.sqlite3_close(db)
 
 
-def build_onelibrary(path: Path, playlists: list[tuple[str, list[str]]], *, encrypted: bool) -> None:
+def build_onelibrary(
+    path: Path,
+    playlists: list[tuple[str, list[str]]],
+    *,
+    encrypted: bool,
+    wal_mode: bool = False,
+    keep_wal: bool = False,
+) -> None:
     """Write a synthetic exportLibrary.db. Encrypted files use the OneLibrary layout."""
     if encrypted:
         _sqlite_with_reserve(path)
     conn = sqlite3.connect(path)
     conn.execute("PRAGMA page_size=4096")
+    if wal_mode:
+        conn.execute("PRAGMA journal_mode=WAL")
+        if keep_wal:
+            conn.execute("PRAGMA wal_autocheckpoint=0")
     conn.execute(
         "CREATE TABLE playlist(playlist_id integer primary key, sequenceNo integer, "
         "name varchar, image_id integer, attribute integer, playlist_id_parent integer)"
@@ -162,7 +173,17 @@ def build_onelibrary(path: Path, playlists: list[tuple[str, list[str]]], *, encr
                 (playlist_id, content_ids[track], order),
             )
     conn.commit()
-    conn.close()
+    if keep_wal:
+        # Last close checkpoints WAL. Copy the live files while the writer is open.
+        live = path.read_bytes()
+        wal_file = Path(str(path) + "-wal")
+        wal_bytes = wal_file.read_bytes() if wal_file.is_file() else b""
+        conn.close()
+        path.write_bytes(live)
+        if wal_bytes:
+            wal_file.write_bytes(wal_bytes)
+    else:
+        conn.close()
     if encrypted:
         raw = path.read_bytes()
         if len(raw) % usb_playlist_drift.PAGE_SIZE:
@@ -177,13 +198,21 @@ def write_stick(
     *,
     encrypted: bool = True,
     folder: str = "PIONEER/rekordbox",
+    wal_mode: bool = False,
+    keep_wal: bool = False,
 ) -> None:
     dest = root.joinpath(*folder.split("/"))
     dest.mkdir(parents=True, exist_ok=True)
     if pdb is not None:
         (dest / "export.pdb").write_bytes(build_pdb(pdb))
     if library_rows is not None:
-        build_onelibrary(dest / "exportLibrary.db", library_rows, encrypted=encrypted)
+        build_onelibrary(
+            dest / "exportLibrary.db",
+            library_rows,
+            encrypted=encrypted,
+            wal_mode=wal_mode,
+            keep_wal=keep_wal,
+        )
 
 
 class PlaylistDriftTests(unittest.TestCase):
@@ -221,6 +250,64 @@ class PlaylistDriftTests(unittest.TestCase):
         self.assertEqual(kinds, {("only_device", "Saturday"), ("only_onelibrary", "Sunday")})
         self.assertFalse(report["in_sync"])
         self.assertIn("rekordbox 7.3", str(report["fix"]))
+
+    def test_duplicate_playlist_names_with_different_tracks_are_not_in_sync(self) -> None:
+        write_stick(
+            self.stick,
+            [("Friday", ["/Contents/a.mp3"]), ("Friday", ["/Contents/b.mp3"])],
+            [("Friday", ["/Contents/b.mp3"]), ("Friday", ["/Contents/b.mp3"])],
+        )
+        report = usb_playlist_drift.check(str(self.stick))
+        self.assertFalse(report["in_sync"])
+        self.assertTrue(report["findings"])
+        kinds = {row["kind"] for row in report["findings"]}
+        self.assertTrue(kinds & {"tracks_differ", "only_device", "only_onelibrary"})
+        device_tracks = [
+            tuple(row.get("device_tracks") or [])
+            for row in report["findings"]
+            if row.get("name") == "Friday"
+        ]
+        self.assertTrue(any("/contents/a.mp3" in tracks for tracks in device_tracks))
+
+    def test_duplicate_playlist_count_mismatch_is_not_in_sync(self) -> None:
+        write_stick(
+            self.stick,
+            [("Friday", ["/Contents/a.mp3"]), ("Friday", ["/Contents/b.mp3"])],
+            [("Friday", ["/Contents/b.mp3"])],
+        )
+        report = usb_playlist_drift.check(str(self.stick))
+        self.assertFalse(report["in_sync"])
+        kinds = {(row["kind"], row["name"]) for row in report["findings"]}
+        self.assertIn(("only_device", "Friday"), kinds)
+        leftover = next(row for row in report["findings"] if row["kind"] == "only_device")
+        self.assertEqual(leftover["device_tracks"], ["/contents/a.mp3"])
+
+    def test_wal_mode_onelibrary_is_read(self) -> None:
+        rows = [("Friday", ["/Contents/a.mp3"])]
+        write_stick(self.stick, rows, rows, encrypted=False, wal_mode=True)
+        header = (self.stick / "PIONEER" / "rekordbox" / "exportLibrary.db").read_bytes()
+        self.assertEqual(header[18:20], b"\x02\x02")
+        report = usb_playlist_drift.check(str(self.stick))
+        self.assertEqual(report["onelibrary"], "checked")
+        self.assertTrue(report["in_sync"])
+        self.assertEqual(report["findings"], [])
+
+    def test_wal_mode_with_pending_frames_is_read(self) -> None:
+        rows = [("Friday", ["/Contents/a.mp3"])]
+        write_stick(self.stick, rows, rows, encrypted=False, wal_mode=True, keep_wal=True)
+        wal = self.stick / "PIONEER" / "rekordbox" / "exportLibrary.db-wal"
+        self.assertTrue(wal.is_file())
+        self.assertGreater(wal.stat().st_size, 32)
+        report = usb_playlist_drift.check(str(self.stick))
+        self.assertEqual(report["onelibrary"], "checked")
+        self.assertTrue(report["in_sync"])
+
+    def test_encrypted_wal_mode_onelibrary_is_read(self) -> None:
+        rows = [("Friday", ["/Contents/a.mp3"])]
+        write_stick(self.stick, rows, rows, encrypted=True, wal_mode=True)
+        report = usb_playlist_drift.check(str(self.stick))
+        self.assertEqual(report["onelibrary"], "checked")
+        self.assertTrue(report["in_sync"])
 
     def test_same_name_with_different_tracks_is_named(self) -> None:
         write_stick(

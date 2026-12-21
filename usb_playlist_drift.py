@@ -156,7 +156,7 @@ def read_playlists_onelibrary(data: bytes, wal: bytes | None = None) -> list[dic
             log = _decrypt_wal(wal, data[:_SALT_LEN])
     if log:
         image = _apply_wal(image, log)
-    return _query_onelibrary(image)
+    return _query_onelibrary(_rollback_header(image))
 
 
 def decrypt_library(data: bytes, passphrase: str = _LIBRARY_PASSPHRASE) -> bytes:
@@ -324,10 +324,10 @@ def _read_pdb(path: str | None) -> tuple[str, list[dict[str, object]]]:
 def _read_onelibrary(path: str | None) -> tuple[str, list[dict[str, object]]]:
     if path is None:
         return "missing", []
-    wal_path = path + "-wal"
+    wal_path = _sidecar(path, "-wal")
     try:
         data = Path(path).read_bytes()
-        wal = Path(wal_path).read_bytes() if os.path.isfile(wal_path) else None
+        wal = Path(wal_path).read_bytes() if wal_path and os.path.isfile(wal_path) else None
         if wal == b"":
             wal = None
         return "checked", read_playlists_onelibrary(data, wal)
@@ -359,41 +359,69 @@ def _compare(
             })
         if pdb_status != "checked" and lib_status != "checked":
             return findings
-    pdb_map = {_playlist_key(row): row for row in pdb_playlists}
-    lib_map = {_playlist_key(row): row for row in lib_playlists}
-    if pdb_status == "checked":
-        for key, row in pdb_map.items():
-            if key not in lib_map:
-                findings.append({
-                    "kind": "only_device",
-                    "name": row["name"],
-                    "path": row["path"],
-                    "device_tracks": row["tracks"],
-                    "onelibrary_tracks": [],
-                })
-    if lib_status == "checked":
-        for key, row in lib_map.items():
-            if key not in pdb_map:
-                findings.append({
-                    "kind": "only_onelibrary",
-                    "name": row["name"],
-                    "path": row["path"],
-                    "device_tracks": [],
-                    "onelibrary_tracks": row["tracks"],
-                })
-    if pdb_status == "checked" and lib_status == "checked":
-        for key, row in pdb_map.items():
-            other = lib_map.get(key)
-            if other is None:
+    pdb_groups = _group_playlists(pdb_playlists if pdb_status == "checked" else [])
+    lib_groups = _group_playlists(lib_playlists if lib_status == "checked" else [])
+    keys = list(dict.fromkeys([*pdb_groups, *lib_groups]))
+    for key in keys:
+        findings.extend(_compare_group(pdb_groups.get(key, []), lib_groups.get(key, [])))
+    return findings
+
+
+def _group_playlists(rows: list[dict[str, object]]) -> dict[str, list[dict[str, object]]]:
+    """Keep every playlist that shares a path. A dict would drop duplicates."""
+    grouped: dict[str, list[dict[str, object]]] = {}
+    for row in rows:
+        grouped.setdefault(_playlist_key(row), []).append(row)
+    return grouped
+
+
+def _compare_group(
+    left: list[dict[str, object]],
+    right: list[dict[str, object]],
+) -> list[dict[str, object]]:
+    """Compare two same-path playlist lists as multisets of track lists."""
+    used = [False] * len(right)
+    unmatched_left: list[dict[str, object]] = []
+    for row in left:
+        matched = False
+        for index, other in enumerate(right):
+            if used[index]:
                 continue
-            if list(row["tracks"]) != list(other["tracks"]):
-                findings.append({
-                    "kind": "tracks_differ",
-                    "name": row["name"],
-                    "path": row["path"],
-                    "device_tracks": row["tracks"],
-                    "onelibrary_tracks": other["tracks"],
-                })
+            if list(row["tracks"]) == list(other["tracks"]):
+                used[index] = True
+                matched = True
+                break
+        if not matched:
+            unmatched_left.append(row)
+    unmatched_right = [right[index] for index, taken in enumerate(used) if not taken]
+    findings: list[dict[str, object]] = []
+    paired = min(len(unmatched_left), len(unmatched_right))
+    for index in range(paired):
+        row = unmatched_left[index]
+        other = unmatched_right[index]
+        findings.append({
+            "kind": "tracks_differ",
+            "name": row["name"],
+            "path": row["path"],
+            "device_tracks": row["tracks"],
+            "onelibrary_tracks": other["tracks"],
+        })
+    for row in unmatched_left[paired:]:
+        findings.append({
+            "kind": "only_device",
+            "name": row["name"],
+            "path": row["path"],
+            "device_tracks": row["tracks"],
+            "onelibrary_tracks": [],
+        })
+    for row in unmatched_right[paired:]:
+        findings.append({
+            "kind": "only_onelibrary",
+            "name": row["name"],
+            "path": row["path"],
+            "device_tracks": [],
+            "onelibrary_tracks": row["tracks"],
+        })
     return findings
 
 
@@ -558,6 +586,39 @@ def _device_sql_string(row: bytes, offset: int) -> str:
 def _norm_track(path: str) -> str:
     text = unicodedata.normalize("NFC", path.replace("\\", "/")).strip()
     return text.casefold()
+
+
+def _sidecar(path: str, suffix: str) -> str | None:
+    """Find ``path + suffix`` beside the database, ignoring ASCII case."""
+    folder = os.path.dirname(path)
+    wanted = (os.path.basename(path) + suffix).casefold()
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return None
+    for name in names:
+        if name.casefold() == wanted:
+            candidate = os.path.join(folder, name)
+            if os.path.isfile(candidate):
+                return candidate
+    return None
+
+
+def _rollback_header(image: bytes) -> bytes:
+    """Return a copy whose header is rollback-journal mode.
+
+    ``sqlite3.Connection.deserialize`` refuses a WAL-mode image
+    (header bytes 18 and 19 are 2). WAL frames are already applied
+    in memory, so the bytes can be read as a rollback-journal database.
+    """
+    if len(image) < 20:
+        return image
+    if image[18] == 1 and image[19] == 1:
+        return image
+    fixed = bytearray(image)
+    fixed[18] = 1
+    fixed[19] = 1
+    return bytes(fixed)
 
 
 def _query_onelibrary(image: bytes) -> list[dict[str, object]]:
