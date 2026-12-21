@@ -40,6 +40,7 @@
 [Lossless masters](Lossless-Masters)
 [Won't play](Wont-Play)
 [djay view](Djay-View)
+[USB stick presets](USB-Stick-Presets)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
 [Gig checklist](Gig-Checklist)

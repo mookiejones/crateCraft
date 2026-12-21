@@ -31,6 +31,7 @@ import { clickPane, paintDualChrome } from "../crates/dual-crate-view";
 import { colorHex, compare, durationLabel, isNumericSort, sizeLabel } from "../format";
 import { bindSoundSort, dropSoundSort, restoreSort, sortBySound, soundSortActive } from "../tracks/sound-sort";
 import { loadGigCheck, showGigFailure } from "../gig/gig";
+import { loadUsbPresets, paintUsbPresetLocks } from "../gig/usb-presets";
 import { loadCloud, showCloudFailure } from "../gig/cloud";
 import { loadDrift, showDriftFailure } from "../gig/drift";
 import { loadOctave, showOctaveFailure } from "../gig/octave";
@@ -645,6 +646,7 @@ export function renderShell() {
   el("stale-panel").hidden = !staleMode;
   el("checklist-panel").hidden = !checklistMode;
   paintPrepLocks();
+  paintUsbPresetLocks();
   el("health-panel").hidden = !healthMode;
   el("stats-panel").hidden = !statsMode;
   el("compare-panel").hidden = !compareMode;
@@ -2854,7 +2856,10 @@ export function setMode(mode: string) {
   if (mode === "snapshots") {
     loadSnapshots().catch((error) => failSnapshots(error));
   }
-  if (mode === "gig") loadGigCheck().catch(showGigFailure);
+  if (mode === "gig") {
+    loadGigCheck().catch(showGigFailure);
+    loadUsbPresets().catch(() => undefined);
+  }
   if (mode === "cloud") loadCloud().catch(showCloudFailure);
   if (mode === "portable") loadPortableView().catch(showPortableFailure);
   if (mode === "stick") loadStickView().catch(showStickFailure);
@@ -3069,7 +3074,10 @@ export function wireLibrary(): void {
     const jobs = [loadLibrary()];
     if (state.mode === "history") jobs.push(loadHistory());
     if (state.mode === "duplicates") jobs.push(loadDuplicates());
-    if (state.mode === "gig") jobs.push(loadGigCheck().catch(showGigFailure));
+    if (state.mode === "gig") {
+      jobs.push(loadGigCheck().catch(showGigFailure));
+      jobs.push(loadUsbPresets().catch(() => undefined));
+    }
     if (state.mode === "cloud") jobs.push(loadCloud().catch(showCloudFailure));
     if (state.mode === "portable") jobs.push(loadPortableView().catch(showPortableFailure));
     if (state.mode === "stick") jobs.push(loadStickView().catch(showStickFailure));
@@ -3126,7 +3134,12 @@ export function wireLibrary(): void {
     syncHash();
     loadLibrary().then(() => {
       if (state.mode === "duplicates") return loadDuplicates();
-      if (state.mode === "gig") return loadGigCheck().catch(showGigFailure);
+      if (state.mode === "gig") {
+        return Promise.all([
+          loadGigCheck().catch(showGigFailure),
+          loadUsbPresets().catch(() => undefined),
+        ]).then(() => undefined);
+      }
       if (state.mode === "cloud") return loadCloud().catch(showCloudFailure);
       if (state.mode === "portable") return loadPortableView().catch(showPortableFailure);
       if (state.mode === "stick") return loadStickView().catch(showStickFailure);

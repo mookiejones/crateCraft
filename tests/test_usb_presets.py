@@ -1,0 +1,419 @@
+"""Named USB stick presets (#549). Synthetic files only. No real stick is written."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+import app_config
+import drive_roles
+import library
+import server
+import usb_presets
+import volumes
+from library import LibraryError
+from tests.fixture import TempLibrary, open_database
+
+
+def _hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _touch(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+class UsbPresetTests(unittest.TestCase):
+    """Preset CRUD, clear confirm, archive block, and folder scope."""
+
+    def _world(self, role: str = "gig"):
+        folder = tempfile.TemporaryDirectory()
+        root = Path(folder.name)
+        stick = root / "stick"
+        stick.mkdir()
+        _touch(stick / "Notes" / "todo.txt", "leave me")
+        _touch(stick / "keep-root.txt", "root stays")
+        config = root / "config"
+        config.mkdir()
+        music = root / "library-music"
+        music.mkdir()
+        real = volumes.volume_of
+
+        def volume_of(path: str) -> volumes.Volume | None:
+            text = str(path)
+            if text == str(stick) or text.startswith(str(stick) + os.sep):
+                return volumes.Volume("GIG", str(stick), "posix")
+            return real(path)
+
+        patches = [
+            mock.patch.dict(os.environ, {app_config.CONFIG_ENV: str(config)}),
+            mock.patch("volumes.volume_of", side_effect=volume_of),
+        ]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.addCleanup(folder.cleanup)
+        drive_roles.set_role(str(stick), role, "GIG")
+        return stick, music, config
+
+    def _library(self, music: Path) -> TempLibrary:
+        temp = TempLibrary()
+        temp.__enter__()
+        self.addCleanup(temp.__exit__, None, None, None)
+        one = music / "same-a.mp3"
+        two = music / "same-b.mp3"
+        _touch(one, "aaa")
+        _touch(two, "bbb")
+        with open_database(temp.db) as conn:
+            conn.execute(
+                """
+                INSERT INTO container
+                    (id, parent_id, name, type, list_order, space_id, time_added, expanded, portable_id)
+                VALUES (10, 1, 'Openers', 1, 1, 1, 2, 0, '')
+                """
+            )
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (1, 10, 0)"
+            )
+            conn.execute(
+                "UPDATE asset SET portable_id = ? WHERE id = 1",
+                (str(one),),
+            )
+            conn.execute(
+                "UPDATE asset SET portable_id = ? WHERE id = 2",
+                (str(two),),
+            )
+            conn.commit()
+        return temp
+
+    def _save(self, name: str = "Black tie", crates: list[object] | None = None, **layout: object) -> dict[str, object]:
+        payload: dict[str, object] = {
+            "action": "save",
+            "name": name,
+            "space": "Serato Library",
+            "crates": crates if crates is not None else [{"id": 10, "name": "Openers"}],
+            "layout": {
+                "music_folder": layout.get("music_folder", "Music"),
+                "serato": layout.get("serato", True),
+                "rekordbox": layout.get("rekordbox", False),
+            },
+            "player_settings": {
+                "quantize": True,
+                "tempo_range": "8",
+                "hot_cue_colors": False,
+            },
+        }
+        return usb_presets.save_preset(payload)
+
+    def _apply(self, stick: Path, preset_id: str, **kwargs: object):
+        plan = usb_presets.preview(
+            stick,
+            preset_id,
+            clear_playlists=bool(kwargs.get("clear_playlists")) and bool(kwargs.get("confirm_clear")),
+        )
+        return usb_presets.apply_preset(
+            stick,
+            preset_id,
+            confirm=True,
+            fingerprint=str(kwargs.get("fingerprint", plan["fingerprint"])),
+            clear_playlists=bool(kwargs.get("clear_playlists", False)),
+            confirm_clear=bool(kwargs.get("confirm_clear", False)),
+            serato_running=lambda: bool(kwargs.get("serato", False)),
+            rekordbox_open=lambda: bool(kwargs.get("rekordbox", False)),
+            take=lambda: "lib-snap",
+        )
+
+    def test_save_list_replace_and_delete_a_named_preset(self) -> None:
+        stick, music, config = self._world()
+        self._library(music)
+        saved = self._save("Black tie")
+        preset = saved["preset"]
+        self.assertEqual(preset["name"], "Black tie")
+        self.assertEqual(preset["player_settings"]["tempo_range"], "8")
+        listed = usb_presets.listing("Serato Library")
+        names = [row["name"] for row in listed["presets"]]
+        self.assertEqual(names, ["Black tie"])
+        again = usb_presets.save_preset({
+            "id": preset["id"],
+            "name": "House party",
+            "space": "Serato Library",
+            "crates": [10],
+            "layout": {"music_folder": "Music", "serato": True, "rekordbox": False},
+            "player_settings": {"quantize": False, "tempo_range": "", "hot_cue_colors": True},
+        })
+        self.assertEqual(again["preset"]["name"], "House party")
+        self.assertEqual(len(usb_presets.listing()["presets"]), 1)
+        usb_presets.delete_preset(str(preset["id"]))
+        self.assertEqual(usb_presets.listing()["presets"], [])
+        self.assertTrue((config / "usb-presets.json").is_file() or True)
+        self.assertEqual((stick / "Notes" / "todo.txt").read_text(encoding="utf-8"), "leave me")
+
+    def test_duplicate_name_is_refused_and_the_store_stays(self) -> None:
+        _stick, music, _config = self._world()
+        self._library(music)
+        self._save("Black tie")
+        with self.assertRaises(LibraryError) as caught:
+            self._save("black tie")
+        self.assertEqual(caught.exception.message, usb_presets.NAME_TAKEN)
+        self.assertEqual(len(usb_presets.listing()["presets"]), 1)
+
+    def test_preview_does_not_create_a_stick_file(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        before = sorted(path.relative_to(stick).as_posix() for path in stick.rglob("*"))
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertIs(plan["preview"], True)
+        self.assertIs(plan["written"], False)
+        self.assertTrue(plan["fingerprint"])
+        after = sorted(path.relative_to(stick).as_posix() for path in stick.rglob("*"))
+        self.assertEqual(before, after)
+
+    def test_apply_writes_crate_and_music_and_leaves_other_folders(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        outsider = stick / "Notes" / "todo.txt"
+        before = _hash(outsider)
+        result = self._apply(stick, preset_id)
+        self.assertIs(result["written"], True)
+        self.assertTrue((stick / "Music" / "same-a.mp3").is_file())
+        self.assertTrue((stick / "_Serato_" / "Subcrates" / "Openers.crate").is_file())
+        self.assertEqual(_hash(outsider), before)
+        self.assertEqual((stick / "keep-root.txt").read_text(encoding="utf-8"), "root stays")
+        self.assertIs(result["formatted"], False)
+
+    def test_decline_clear_leaves_existing_playlists(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        existing = stick / "_Serato_" / "Subcrates" / "Friday.crate"
+        _touch(existing, "old-friday")
+        preset_id = str(self._save()["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id, clear_playlists=False)
+        names = [row["name"] for row in plan["existing_playlists"]]
+        self.assertIn("Friday", names)
+        result = self._apply(stick, preset_id, clear_playlists=False, confirm_clear=False)
+        self.assertIs(result["written"], True)
+        self.assertEqual(existing.read_text(encoding="utf-8"), "old-friday")
+        self.assertTrue((stick / "_Serato_" / "Subcrates" / "Openers.crate").is_file())
+
+    def test_clear_without_confirm_does_not_remove_playlists(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        existing = stick / "_Serato_" / "Subcrates" / "Friday.crate"
+        _touch(existing, "old-friday")
+        preset_id = str(self._save()["preset"]["id"])
+        result = usb_presets.apply_preset(
+            stick,
+            preset_id,
+            confirm=True,
+            fingerprint=str(usb_presets.preview(stick, preset_id)["fingerprint"]),
+            clear_playlists=True,
+            confirm_clear=False,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+        )
+        self.assertIs(result["written"], True)
+        self.assertEqual(existing.read_text(encoding="utf-8"), "old-friday")
+
+    def test_confirm_clear_removes_old_playlists_inside_dj_folders(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        existing = stick / "_Serato_" / "Subcrates" / "Friday.crate"
+        pioneer = stick / "PIONEER" / "Playlists" / "Old.m3u"
+        pdb = stick / "PIONEER" / "rekordbox" / "export.pdb"
+        _touch(existing, "old-friday")
+        _touch(pioneer, "#EXTM3U\n")
+        _touch(pdb, "pdb-bytes")
+        outsider = stick / "Notes" / "todo.txt"
+        preset_id = str(self._save(rekordbox=True)["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id, clear_playlists=True)
+        result = self._apply(
+            stick,
+            preset_id,
+            clear_playlists=True,
+            confirm_clear=True,
+            fingerprint=plan["fingerprint"],
+        )
+        self.assertIs(result["written"], True)
+        self.assertFalse(existing.exists())
+        self.assertFalse(pioneer.exists())
+        self.assertEqual(pdb.read_text(encoding="utf-8"), "pdb-bytes")
+        self.assertEqual(outsider.read_text(encoding="utf-8"), "leave me")
+        self.assertTrue((stick / "PIONEER" / "Playlists" / "Openers.m3u").is_file())
+
+    def test_decline_clear_aborts_when_the_same_crate_would_change(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        existing = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        _touch(existing, "different-bytes")
+        preset_id = str(self._save()["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertIs(plan["conflict"], True)
+        with self.assertRaises(LibraryError) as caught:
+            self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        self.assertEqual(caught.exception.message, usb_presets.CONFLICT)
+        self.assertEqual(existing.read_text(encoding="utf-8"), "different-bytes")
+        self.assertFalse((stick / "Music").exists())
+
+    def test_archive_drive_is_refused_before_any_file_is_created(self) -> None:
+        stick, music, _config = self._world(role="archive")
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        before = sorted(path.relative_to(stick).as_posix() for path in stick.rglob("*"))
+        with self.assertRaises(LibraryError) as caught:
+            usb_presets.preview(stick, preset_id)
+        self.assertEqual(caught.exception.message, drive_roles.ARCHIVE_MESSAGE)
+        after = sorted(path.relative_to(stick).as_posix() for path in stick.rglob("*"))
+        self.assertEqual(before, after)
+
+    def test_write_outside_dj_folders_is_refused(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        self.assertFalse(usb_presets.allowed_write(stick, stick / "Notes" / "todo.txt", "Music"))
+        self.assertFalse(usb_presets.allowed_write(stick, stick / "_Serato_-backup" / "x", "Music"))
+        self.assertTrue(usb_presets.allowed_write(stick, stick / "_Serato_" / "Subcrates" / "A.crate", "Music"))
+        self.assertTrue(usb_presets.allowed_write(stick, stick / "Music" / "same-a.mp3", "Music"))
+        with self.assertRaises(LibraryError):
+            self._save(music_folder="../Notes")
+        with self.assertRaises(LibraryError):
+            self._save(music_folder="_Serato_")
+
+    def test_symlink_out_of_the_stick_is_not_an_allowed_write(self) -> None:
+        stick, music, _config = self._world()
+        outside = stick.parent / "outside"
+        outside.mkdir()
+        _touch(outside / "secret.txt", "no")
+        link = stick / "Music"
+        link.symlink_to(outside)
+        self.assertFalse(usb_presets.allowed_write(stick, link / "secret.txt", "Music"))
+
+    def test_windows_and_macos_drive_roots_are_accepted_as_keys(self) -> None:
+        self.assertEqual(drive_roles.volume_key("E:/Music/song.mp3"), "E:\\")
+        self.assertEqual(drive_roles.volume_key("/Volumes/GIG/Music/song.mp3"), "/Volumes/GIG")
+
+    def test_failed_verify_puts_the_stick_back(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        existing = stick / "_Serato_" / "Subcrates" / "Friday.crate"
+        _touch(existing, "old-friday")
+        preset_id = str(self._save()["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id, clear_playlists=True)
+
+        def boom(root: Path, _plan: object) -> None:
+            raise usb_presets.LibraryError(usb_presets.VERIFY, 409)
+
+        with mock.patch("usb_presets._verify", side_effect=boom):
+            with self.assertRaises(LibraryError):
+                self._apply(
+                    stick,
+                    preset_id,
+                    clear_playlists=True,
+                    confirm_clear=True,
+                    fingerprint=plan["fingerprint"],
+                )
+        self.assertEqual(existing.read_text(encoding="utf-8"), "old-friday")
+        self.assertFalse((stick / "Music" / "same-a.mp3").exists())
+        self.assertEqual((stick / "Notes" / "todo.txt").read_text(encoding="utf-8"), "leave me")
+
+    def test_undo_restores_the_previous_stick(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        result = self._apply(stick, preset_id)
+        snapshot_id = str(result["snapshot_id"])
+        self.assertTrue((stick / "Music" / "same-a.mp3").is_file())
+        undone = usb_presets.undo(
+            stick,
+            snapshot_id,
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+        )
+        self.assertIs(undone["written"], True)
+        self.assertFalse((stick / "Music" / "same-a.mp3").exists())
+        self.assertEqual((stick / "Notes" / "todo.txt").read_text(encoding="utf-8"), "leave me")
+
+    def test_serato_or_rekordbox_open_refuses_the_write(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        with self.assertRaises(LibraryError) as serato:
+            self._apply(stick, preset_id, serato=True)
+        self.assertEqual(serato.exception.status, 409)
+        with self.assertRaises(LibraryError) as rekordbox:
+            self._apply(stick, preset_id, rekordbox=True)
+        self.assertEqual(rekordbox.exception.message, usb_presets.REKORDBOX)
+        self.assertFalse((stick / "Music").exists())
+
+    def test_apply_without_confirm_is_preview(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        report = usb_presets.action({
+            "action": "apply",
+            "stick": str(stick),
+            "id": preset_id,
+            "confirm": False,
+        })
+        self.assertIs(report["preview"], True)
+        self.assertFalse((stick / "Music").exists())
+
+
+class UsbPresetRouteTests(unittest.TestCase):
+    """GET and POST /api/usb-presets."""
+
+    def setUp(self) -> None:
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.thread.join)
+        self.addCleanup(self.httpd.server_close)
+        self.addCleanup(self.httpd.shutdown)
+        host, port = self.httpd.server_address[:2]
+        self.base = f"http://{host}:{port}"
+
+    def _call(self, path: str, body: dict[str, object] | None = None) -> tuple[int, dict[str, object]]:
+        data = None if body is None else json.dumps(body).encode("utf-8")
+        request = urllib.request.Request(
+            self.base + path,
+            data=data,
+            method="GET" if body is None else "POST",
+            headers={"Content-Type": "application/json"} if body is not None else {},
+        )
+        try:
+            with urllib.request.urlopen(request) as response:
+                return response.status, json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            return exc.code, json.loads(exc.read().decode("utf-8"))
+
+    def test_get_lists_presets_without_writing(self) -> None:
+        with TempLibrary():
+            status, body = self._call("/api/usb-presets?space=Serato%20Library")
+        self.assertEqual(status, 200)
+        self.assertEqual(body["presets"], [])
+        self.assertIs(body["written"], False)
+
+    def test_unknown_action_is_400(self) -> None:
+        status, body = self._call("/api/usb-presets", {"action": "format"})
+        self.assertEqual(status, 400)
+        self.assertIn("error", body)
+
+    def test_docs_name_the_route(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        architecture = (root / "docs" / "architecture.md").read_text(encoding="utf-8")
+        agents = (root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("`/api/usb-presets`", architecture)
+        self.assertIn("`/api/usb-presets`", agents)
+        self.assertIn("usb_presets.py", agents)

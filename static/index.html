@@ -278,6 +278,52 @@
           <button id="tonight-build" type="button" data-i18n="gig.tonight">Tonight crates</button>
           <button id="tonight-undo" type="button" data-i18n="gig.tonightUndo">Undo tonight crates</button>
         </div>
+        <section id="usb-preset-panel" class="gig-note" aria-labelledby="usb-preset-heading">
+          <h3 id="usb-preset-heading" data-i18n="usbPreset.heading">USB stick presets</h3>
+          <p id="usb-preset-intro" data-i18n="usbPreset.intro">Save a named pack of crates and a stick layout. Preview first. Clearing playlists already on the stick stays off until you confirm. Writes stay inside _Serato_, PIONEER, and the music folder you chose. An archive drive is refused. The stick is never formatted.</p>
+          <div class="browser-bar">
+            <label class="stats-field">
+              <span data-i18n="usbPreset.name">Preset name</span>
+              <input id="usb-preset-name" type="text" maxlength="80" aria-label="USB preset name" data-i18n-attr="aria-label:usbPreset.nameLabel">
+            </label>
+            <label class="stats-field">
+              <span data-i18n="usbPreset.saved">Saved preset</span>
+              <select id="usb-preset-select" aria-label="Saved USB preset" data-i18n-attr="aria-label:usbPreset.savedLabel"></select>
+            </label>
+            <label class="stats-field">
+              <span data-i18n="usbPreset.stick">Gig or backup stick</span>
+              <select id="usb-preset-stick" aria-label="Stick for this USB preset" data-i18n-attr="aria-label:usbPreset.stickLabel"></select>
+            </label>
+            <label class="stats-field">
+              <span data-i18n="usbPreset.music">Music folder</span>
+              <input id="usb-preset-music" type="text" value="Music" aria-label="Music folder on the stick" data-i18n-attr="aria-label:usbPreset.musicLabel">
+            </label>
+          </div>
+          <label class="stats-field">
+            <span data-i18n="usbPreset.crates">Crates in this pack</span>
+            <select id="usb-preset-crates" multiple aria-label="Crates in this USB preset" data-i18n-attr="aria-label:usbPreset.cratesLabel"></select>
+          </label>
+          <div class="browser-bar">
+            <label><input id="usb-preset-serato" type="checkbox" checked> <span data-i18n="usbPreset.serato">Write Serato crates</span></label>
+            <label><input id="usb-preset-rekordbox" type="checkbox"> <span data-i18n="usbPreset.rekordbox">Write rekordbox playlists</span></label>
+            <label><input id="usb-preset-quantize" type="checkbox"> <span data-i18n="usbPreset.quantize">Quantize</span></label>
+            <label class="stats-field">
+              <span data-i18n="usbPreset.tempo">Tempo range</span>
+              <input id="usb-preset-tempo" type="text" maxlength="16" aria-label="Player tempo range" data-i18n-attr="aria-label:usbPreset.tempoLabel">
+            </label>
+            <label><input id="usb-preset-hotcues" type="checkbox"> <span data-i18n="usbPreset.hotcues">Hot cue colors</span></label>
+            <label><input id="usb-preset-clear" type="checkbox"> <span data-i18n="usbPreset.clear">Clear playlists already on the stick</span></label>
+          </div>
+          <div class="browser-bar">
+            <button id="usb-preset-save" type="button" data-i18n="usbPreset.save">Save preset</button>
+            <button id="usb-preset-delete" type="button" data-i18n="usbPreset.delete">Delete preset</button>
+            <button id="usb-preset-preview" type="button" data-i18n="usbPreset.preview">Preview stick write</button>
+            <button id="usb-preset-apply" type="button" data-i18n="usbPreset.apply">Apply preset</button>
+            <button id="usb-preset-undo" type="button" data-i18n="usbPreset.undo">Undo preset write</button>
+          </div>
+          <p id="usb-preset-status" class="gig-status" role="status" aria-live="polite"></p>
+          <div id="usb-preset-report" class="gig-report" tabindex="-1"></div>
+        </section>
         <p id="gig-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="gig-report" class="gig-report"></div>
       </section>
