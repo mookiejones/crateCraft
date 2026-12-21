@@ -11,6 +11,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+import wave
 from contextlib import closing
 from pathlib import Path
 from unittest import mock
@@ -74,6 +75,15 @@ def _row(db: Path, asset_id: int) -> sqlite3.Row:
         ).fetchone()
     assert row is not None
     return row
+
+
+def _wav(path: Path) -> None:
+    """Write a short silent WAV. The bytes start with RIFF."""
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(8000)
+        handle.writeframes(b"\x00\x00" * 80)
 
 
 def _collection(
@@ -502,3 +512,181 @@ class CarryFillTests(unittest.TestCase):
             source = Path(carried_tags.__file__).read_text(encoding="utf-8")
             self.assertNotIn("serato5", source)
             self.assertNotIn("Serato 5", source)
+
+    def test_wav_cues_are_skipped_and_the_file_stays(self) -> None:
+        """A WAV is not given cues. Apply leaves the RIFF bytes as they were."""
+        with TempLibrary() as temp:
+            audio = temp.root / "Music" / "same-a.wav"
+            audio.parent.mkdir(parents=True, exist_ok=True)
+            _wav(audio)
+            before = audio.read_bytes()
+            self.assertTrue(before.startswith(b"RIFF"))
+            _set_track(
+                temp.db,
+                1,
+                name="Night Drive",
+                artist="Ada",
+                clear_bpm=True,
+                clear_key=True,
+                length_ms=180000,
+                portable=str(audio),
+            )
+            collection = _collection(
+                self.home,
+                [{
+                    "path": str(audio),
+                    "name": "Night Drive",
+                    "artist": "Ada",
+                    "bpm": "128",
+                    "key": "8A",
+                    "length": "180",
+                    "marks": [{"num": 0, "start": "1.5", "name": "Intro"}],
+                }],
+            )
+            report = carried_tags.scan(SPACE, str(collection), home=str(self.home))
+            fills = report["tracks"][0]["fills"]
+            self.assertEqual([item["field"] for item in fills], ["bpm", "key"])
+            self.assertEqual(report["skipped"][0]["reason"], "wav")
+            self.assertIn("WAV files are not filled", " ".join(report["lines"]))
+            preview = carried_tags.action({
+                "action": "apply",
+                "confirm": False,
+                "space": SPACE,
+                "collection": str(collection),
+                "ids": [1],
+            })
+            self.assertFalse(preview["written"])
+            self.assertEqual(audio.read_bytes(), before)
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                applied = carried_tags.apply(
+                    SPACE,
+                    str(collection),
+                    [1],
+                    home=str(self.home),
+                    rekordbox_open=lambda: False,
+                )
+            self.assertTrue(applied["written"])
+            self.assertEqual(carried_tags._bpm_text(_row(temp.db, 1)["bpm"]), "128")
+            self.assertEqual(_row(temp.db, 1)["key"], "8A")
+            after = audio.read_bytes()
+            self.assertEqual(after, before)
+            self.assertTrue(after.startswith(b"RIFF"))
+            self.assertFalse(after.startswith(b"ID3"))
+            stored = carried_tags._records()["1"]["fields"]
+            self.assertNotIn("cues", stored)
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                carried_tags.restore(SPACE, [1], rekordbox_open=lambda: False)
+            self.assertEqual(audio.read_bytes(), before)
+
+    def test_second_apply_keeps_earlier_field_provenance(self) -> None:
+        """Filling cues later keeps the BPM and key records restore needs."""
+        with TempLibrary() as temp:
+            audio, _ignored = self._ready(temp)
+            first = _collection(
+                self.home,
+                [{
+                    "path": str(audio),
+                    "name": "Night Drive",
+                    "artist": "Ada",
+                    "bpm": "128",
+                    "key": "8A",
+                    "length": "180",
+                    "marks": [],
+                }],
+                name="first.xml",
+            )
+            second = _collection(
+                self.home,
+                [{
+                    "path": str(audio),
+                    "name": "Night Drive",
+                    "artist": "Ada",
+                    "bpm": "128",
+                    "key": "8A",
+                    "length": "180",
+                    "marks": [{"num": 0, "start": "1.5", "name": "Intro"}],
+                }],
+                name="second.xml",
+            )
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                carried_tags.apply(
+                    SPACE,
+                    str(first),
+                    [1],
+                    home=str(self.home),
+                    rekordbox_open=lambda: False,
+                )
+                carried_tags.apply(
+                    SPACE,
+                    str(second),
+                    [1],
+                    home=str(self.home),
+                    rekordbox_open=lambda: False,
+                )
+            fields = carried_tags._records()["1"]["fields"]
+            self.assertEqual(fields["bpm"]["value"], "128")
+            self.assertEqual(fields["key"]["value"], "8A")
+            self.assertIn("cues", fields)
+            stored = carried_tags.stored_report(SPACE)
+            names = {item["field"] for item in stored["tracks"][0]["fills"]}
+            self.assertEqual(names, {"bpm", "key", "cues"})
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                carried_tags.restore(SPACE, [1], rekordbox_open=lambda: False)
+            row = _row(temp.db, 1)
+            self.assertIsNone(row["bpm"])
+            self.assertIn(row["key"], (None, ""))
+            self.assertEqual(tags.read_serato_tags(str(audio))["cues"], [])
+
+    def test_undo_apply_puts_provenance_back(self) -> None:
+        """Undo of apply clears carried-tags.json so a later restore stays off."""
+        with TempLibrary() as temp:
+            _audio, collection = self._ready(temp)
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                applied = carried_tags.apply(
+                    SPACE,
+                    str(collection),
+                    [1],
+                    home=str(self.home),
+                    rekordbox_open=lambda: False,
+                )
+                self.assertTrue(carried_tags.store_path().is_file())
+                snapshot_id = str(applied["snapshot_id"])
+                carried_tags.undo(snapshot_id)
+            self.assertIsNone(_row(temp.db, 1)["bpm"])
+            self.assertFalse(carried_tags.store_path().exists())
+            self.assertEqual(carried_tags.stored_report(SPACE)["tracks"], [])
+            _set_track(temp.db, 1, bpm=99)
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                restored = carried_tags.restore(SPACE, [1], rekordbox_open=lambda: False)
+            self.assertFalse(restored["written"])
+            self.assertEqual(carried_tags._bpm_text(_row(temp.db, 1)["bpm"]), "99")
+
+    def test_undo_restore_puts_provenance_back(self) -> None:
+        """Undo of restore brings the filled values and their records back."""
+        with TempLibrary() as temp:
+            audio, collection = self._ready(temp)
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                carried_tags.apply(
+                    SPACE,
+                    str(collection),
+                    [1],
+                    home=str(self.home),
+                    rekordbox_open=lambda: False,
+                )
+                restored = carried_tags.restore(
+                    SPACE,
+                    [1],
+                    rekordbox_open=lambda: False,
+                )
+                self.assertTrue(restored["written"])
+                self.assertEqual(carried_tags.stored_report(SPACE)["tracks"], [])
+                carried_tags.undo(str(restored["snapshot_id"]))
+            self.assertEqual(carried_tags._bpm_text(_row(temp.db, 1)["bpm"]), "128")
+            self.assertEqual(_row(temp.db, 1)["key"], "8A")
+            fields = carried_tags._records()["1"]["fields"]
+            self.assertEqual(fields["bpm"]["value"], "128")
+            self.assertEqual(fields["key"]["value"], "8A")
+            self.assertIn("cues", fields)
+            stored = carried_tags.stored_report(SPACE)
+            self.assertTrue(stored["tracks"][0]["restorable"])
+            self.assertEqual(tags.read_serato_tags(str(audio))["cues"][0]["start_ms"], 1500)

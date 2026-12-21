@@ -85,8 +85,23 @@ describe("carried tags", () => {
     );
     const text = document.getElementById("carried-report")!.textContent || "";
     expect(text).toContain("filled from rekordbox.xml (path)");
+    expect(text).toContain("Night Drive BPM 128");
     expect(text).toContain("weak match");
     expect(postJSON).not.toHaveBeenCalled();
+  });
+
+  it("shows Spanish provenance lines and field names", async () => {
+    setLocale("es");
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(reply(report))));
+    (document.getElementById("carried-collection") as HTMLInputElement).value = "/Users/dj/rekordbox.xml";
+    await loadCarriedTags();
+    await drainReactScheduler();
+    const text = document.getElementById("carried-report")!.textContent || "";
+    expect(text).toContain("rellenado desde rekordbox.xml (ruta)");
+    expect(text).toContain("Night Drive BPM 128");
+    expect(text).toContain("tonalidad");
+    expect(text).not.toContain("filled from");
+    expect(text).not.toMatch(/\bkey 8A\b/);
   });
 
   it("gives every new control a tooltip distinct from its name", () => {

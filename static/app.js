@@ -16127,6 +16127,12 @@ Error generating stack: ` + x.message + `
           one: "{count} cue",
           other: "{count} cues"
         },
+        "carried.field.bpm": "BPM",
+        "carried.field.key": "key",
+        "carried.field.cues": "cues",
+        "carried.line.filled": "filled from {source} ({method}): {track} {field} {value}",
+        "carried.line.skippedWav": "{track}: cues were left alone because the file is a WAV.",
+        "carried.trackFallback": "track",
         "carried.summary": {
           one: "{checked} tracks checked. {count} track can be filled.",
           other: "{checked} tracks checked. {count} tracks can be filled."
@@ -20160,6 +20166,12 @@ Error generating stack: ` + x.message + `
           one: "{count} cue",
           other: "{count} cues"
         },
+        "carried.field.bpm": "BPM",
+        "carried.field.key": "tonalidad",
+        "carried.field.cues": "cues",
+        "carried.line.filled": "rellenado desde {source} ({method}): {track} {field} {value}",
+        "carried.line.skippedWav": "{track}: los cues se dejaron como estaban porque el archivo es un WAV.",
+        "carried.trackFallback": "pista",
         "carried.summary": {
           one: "{checked} pistas comprobadas. {count} pista se puede rellenar.",
           other: "{checked} pistas comprobadas. {count} pistas se pueden rellenar."
@@ -108840,8 +108852,30 @@ ${card.lines.join(`
   function methodLabel(method) {
     return method === "path" ? t("carried.method.path") : method === "path_tail" ? t("carried.method.tail") : method === "artist_title_length" ? t("carried.method.weak") : method;
   }
+  function fieldLabel(field2) {
+    return field2 === "bpm" ? t("carried.field.bpm") : field2 === "key" ? t("carried.field.key") : field2 === "cues" ? t("carried.field.cues") : field2;
+  }
+  function fillValueLabel(item) {
+    return item.field === "cues" && Array.isArray(item.value) ? t("carried.fill.cues", { count: item.value.length }) : String(item.value ?? "");
+  }
   function fillSummary(row) {
-    return row.fills.map((item) => item.field === "cues" && Array.isArray(item.value) ? t("carried.fill.cues", { count: item.value.length }) : `${item.field} ${String(item.value ?? "")}`).join(", ");
+    return row.fills.map((item) => `${fieldLabel(item.field)} ${fillValueLabel(item)}`).join(", ");
+  }
+  function provenanceLine(row, item) {
+    let title2 = row.title.trim();
+    return t("carried.line.filled", {
+      source: row.source,
+      method: methodLabel(row.method),
+      track: title2 || t("carried.trackFallback"),
+      field: fieldLabel(item.field),
+      value: fillValueLabel(item)
+    });
+  }
+  function provenanceLines(tracks) {
+    let lines = [];
+    for (let row of tracks)
+      for (let item of row.fills) lines.push(provenanceLine(row, item));
+    return lines;
   }
   function CarriedTagsPanel({
     payload,
@@ -108901,7 +108935,8 @@ ${card.lines.join(`
     ], [accepted4, onToggle2, picked]);
     return /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: tracks.length ? t("carried.summary", { checked: payload.checked, count: tracks.length }) : t("carried.summaryClear", { checked: payload.checked }) }),
-      (payload.lines || []).map((line2) => /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: line2 }, line2)),
+      provenanceLines(tracks).map((line2) => /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: line2 }, line2)),
+      (payload.skipped || []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("carried.line.skippedWav", { track: item.title.trim() || t("carried.trackFallback") }) }, `skip-${item.id}`)),
       confirmApply2 && chosen3.length ? /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("carried.previewApply", { count: chosen3.length }) }),
         /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(

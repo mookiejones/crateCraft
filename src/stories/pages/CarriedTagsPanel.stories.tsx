@@ -8,6 +8,7 @@ const report: CarriedTagsReport = {
   preview: true,
   note: "Fill a blank BPM, key, or cue list from a rekordbox collection.",
   lines: ["filled from rekordbox.xml (path): Night Drive bpm 128"],
+  skipped: [],
   tracks: [
     {
       id: 7,

@@ -23,10 +23,12 @@ Name the rekordbox collection XML in your user folder, then **Check again**. A p
 
 A weak artist + title + length match is labelled. It is not applied unless **Include weak matches** is on and that row is included.
 
-**Apply fills** shows the plan. Nothing is written until **Confirm apply**. Quit Serato and rekordbox first. A BPM, key, or cue list Serato already has stays.
+**Apply fills** shows the plan. Nothing is written until **Confirm apply**. Quit Serato and rekordbox first. A BPM, key, or cue list Serato already has stays. A WAV file is not given cues. The report says those cues were left alone, and the file stays as it was.
+
+A later apply on the same track keeps the earlier filled BPM, key, or cues on the record.
 
 **Restore filled values** puts back only the values crateCraft filled. A value you changed afterwards stays. Original Serato values stay.
 
-**Undo last write** puts that snapshot back.
+**Undo last write** puts that snapshot back, including the record of what was filled.
 
 The Rekordbox export loss report also says **filled from** the collection for a value that is still the one crateCraft carried.

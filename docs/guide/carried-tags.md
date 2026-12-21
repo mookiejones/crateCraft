@@ -17,11 +17,13 @@ This view covers the whole space. Checking the list does not write anything.
 7. Click **Apply fills**. The page shows the plan. Nothing is written until you confirm.
 8. Click **Confirm apply**. Quit Serato and rekordbox first.
 
-crateCraft saves a snapshot, writes only blank fields, and reads them back. If a value does not read back, the snapshot is put back and the page says so. A BPM, key, or cue list Serato already has stays.
+crateCraft saves a snapshot, writes only blank fields, and reads them back. If a value does not read back, the snapshot is put back and the page says so. A BPM, key, or cue list Serato already has stays. A WAV file is not given cues. The report says those cues were left alone, and the file stays as it was.
+
+A later apply on the same track keeps the earlier filled BPM, key, or cues on the record.
 
 **Restore filled values** puts back only the values crateCraft filled. Quit Serato first. A value you changed afterwards stays. Original Serato values stay.
 
-**Undo last write** puts that snapshot back.
+**Undo last write** puts that snapshot back, including the record of what was filled.
 
 The Rekordbox export loss report also says **filled from** the collection for a carried value that is still in the library.
 

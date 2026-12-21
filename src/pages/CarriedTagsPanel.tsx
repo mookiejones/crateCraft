@@ -9,7 +9,7 @@
 import { useMemo } from "react";
 import type { GridColDef } from "@mui/x-data-grid";
 import Button from "@mui/material/Button";
-import type { CarriedTagsReport, CarriedTagsTrack } from "../lib/api-types";
+import type { CarriedTagsFill, CarriedTagsReport, CarriedTagsTrack } from "../lib/api-types";
 import { HealthDataGrid, type HealthGridRow } from "../components/HealthDataGrid";
 import { tooltipRef } from "../components/tooltip-ref";
 import { t } from "../lib/i18n";
@@ -33,15 +33,43 @@ function methodLabel(method: string): string {
   return method;
 }
 
+function fieldLabel(field: string): string {
+  if (field === "bpm") return t("carried.field.bpm");
+  if (field === "key") return t("carried.field.key");
+  if (field === "cues") return t("carried.field.cues");
+  return field;
+}
+
+function fillValueLabel(item: CarriedTagsFill): string {
+  if (item.field === "cues" && Array.isArray(item.value)) {
+    return t("carried.fill.cues", { count: item.value.length });
+  }
+  return String(item.value ?? "");
+}
+
 function fillSummary(row: CarriedTagsTrack): string {
   return row.fills
-    .map((item) => {
-      if (item.field === "cues" && Array.isArray(item.value)) {
-        return t("carried.fill.cues", { count: item.value.length });
-      }
-      return `${item.field} ${String(item.value ?? "")}`;
-    })
+    .map((item) => `${fieldLabel(item.field)} ${fillValueLabel(item)}`)
     .join(", ");
+}
+
+function provenanceLine(row: CarriedTagsTrack, item: CarriedTagsFill): string {
+  const title = row.title.trim();
+  return t("carried.line.filled", {
+    source: row.source,
+    method: methodLabel(row.method),
+    track: title || t("carried.trackFallback"),
+    field: fieldLabel(item.field),
+    value: fillValueLabel(item),
+  });
+}
+
+function provenanceLines(tracks: readonly CarriedTagsTrack[]): string[] {
+  const lines: string[] = [];
+  for (const row of tracks) {
+    for (const item of row.fills) lines.push(provenanceLine(row, item));
+  }
+  return lines;
 }
 
 /**
@@ -122,8 +150,13 @@ export function CarriedTagsPanel({
           ? t("carried.summary", { checked: payload.checked, count: tracks.length })
           : t("carried.summaryClear", { checked: payload.checked })}
       </p>
-      {(payload.lines || []).map((line) => (
+      {provenanceLines(tracks).map((line) => (
         <p className="gig-note" key={line}>{line}</p>
+      ))}
+      {(payload.skipped || []).map((item) => (
+        <p className="gig-note" key={`skip-${item.id}`}>
+          {t("carried.line.skippedWav", { track: item.title.trim() || t("carried.trackFallback") })}
+        </p>
       ))}
       {confirmApply && chosen.length
         ? (

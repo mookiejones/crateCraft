@@ -25059,6 +25059,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       one: "{count} cue",
       other: "{count} cues"
     },
+    "carried.field.bpm": "BPM",
+    "carried.field.key": "key",
+    "carried.field.cues": "cues",
+    "carried.line.filled": "filled from {source} ({method}): {track} {field} {value}",
+    "carried.line.skippedWav": "{track}: cues were left alone because the file is a WAV.",
+    "carried.trackFallback": "track",
     "carried.summary": {
       one: "{checked} tracks checked. {count} track can be filled.",
       other: "{checked} tracks checked. {count} tracks can be filled."
@@ -29088,6 +29094,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       one: "{count} cue",
       other: "{count} cues"
     },
+    "carried.field.bpm": "BPM",
+    "carried.field.key": "tonalidad",
+    "carried.field.cues": "cues",
+    "carried.line.filled": "rellenado desde {source} ({method}): {track} {field} {value}",
+    "carried.line.skippedWav": "{track}: los cues se dejaron como estaban porque el archivo es un WAV.",
+    "carried.trackFallback": "pista",
     "carried.summary": {
       one: "{checked} pistas comprobadas. {count} pista se puede rellenar.",
       other: "{checked} pistas comprobadas. {count} pistas se pueden rellenar."

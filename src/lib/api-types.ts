@@ -2278,11 +2278,20 @@ export interface CarriedTagsTrack {
   changed?: string[];
 }
 
+/** One cue fill the scan left alone. */
+export interface CarriedTagsSkip {
+  id: number;
+  title: string;
+  path: string;
+  reason: "wav";
+}
+
 /** GET/POST /api/carried-tags plan. */
 export interface CarriedTagsReport {
   checked: number;
   tracks: CarriedTagsTrack[];
   lines: string[];
+  skipped?: CarriedTagsSkip[];
   stored?: CarriedTagsTrack[];
   source?: string;
   collection?: string;

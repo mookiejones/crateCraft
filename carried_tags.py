@@ -351,6 +351,33 @@ def _file_cues(path: Path | None) -> list[dict[str, object]] | None:
     return [dict(cue) for cue in cues if isinstance(cue, dict)]
 
 
+def _wav_or_riff(path: Path | None) -> bool:
+    """Return True when cue carry would rewrite a WAV or RIFF file.
+
+    ``cue_edit`` treats an unknown container as ID3, which would prepend
+    ``ID3`` in front of ``RIFF``. Carry refuses those files instead.
+
+    Args:
+        path: Resolved audio path, or None.
+
+    Returns:
+        True for a ``.wav`` / ``.wave`` name or a file that starts with
+        ``RIFF``. A missing file is False.
+    """
+    if path is None:
+        return False
+    if path.suffix.lower() in {".wav", ".wave"}:
+        return True
+    try:
+        if not path.is_file() or path.is_symlink():
+            return False
+        with path.open("rb") as handle:
+            head = handle.read(12)
+    except OSError:
+        return False
+    return head.startswith(b"RIFF")
+
+
 def _resolved(portable: str) -> Path | None:
     """Resolve a stored path. A blank or null path is None."""
     if not portable or "\x00" in portable:
@@ -545,7 +572,7 @@ def _fill_plan(row: sqlite3.Row, source: _SourceTrack, method: str, source_name:
     portable = row["portable_id"] if isinstance(row["portable_id"], str) else ""
     path = _resolved(portable) if portable else None
     cues = _file_cues(path)
-    if cues is not None and not cues and source.cues:
+    if cues is not None and not cues and source.cues and not _wav_or_riff(path):
         fills.append({
             "field": "cues",
             "value": source.cues,
@@ -590,9 +617,11 @@ def scan(
         home: Folder the collection must sit in. None uses the user's home.
 
     Returns:
-        ``checked``, ``tracks``, ``lines``, ``stored``, ``note``, and
-        ``written`` false. Each track names ``source``, ``method``, and
-        ``weak``. Nothing is written.
+        ``checked``, ``tracks``, ``lines``, ``skipped``, ``stored``,
+        ``note``, and ``written`` false. Each track names ``source``,
+        ``method``, and ``weak``. A WAV or RIFF file is listed in
+        ``skipped`` when the collection has cues and the file has none.
+        Nothing is written.
 
     Raises:
         library.LibraryError: The space or the collection path is refused.
@@ -606,6 +635,7 @@ def scan(
     rows = _space_rows(space)
     tracks: list[dict[str, object]] = []
     lines: list[str] = []
+    skipped: list[dict[str, object]] = []
     for row in rows:
         portable = row["portable_id"] if isinstance(row["portable_id"], str) else ""
         resolved = library.resolved_path(portable) if portable else None
@@ -621,6 +651,22 @@ def scan(
             continue
         source, method = matched
         planned = _fill_plan(row, source, method, source_name)
+        audio = _resolved(portable) if portable else None
+        cues = _file_cues(audio)
+        if (
+            source.cues
+            and cues is not None
+            and not cues
+            and _wav_or_riff(audio)
+        ):
+            title = str(row["name"] or "") or "track"
+            skipped.append({
+                "id": int(row["id"]),
+                "title": title,
+                "path": portable,
+                "reason": "wav",
+            })
+            lines.append(f"skipped cues on {title}: WAV files are not filled")
         if planned is None:
             continue
         tracks.append(planned)
@@ -629,6 +675,7 @@ def scan(
         "checked": len(rows),
         "tracks": tracks,
         "lines": lines,
+        "skipped": skipped,
         "stored": stored["tracks"],
         "source": source_name,
         "collection": collection,
@@ -713,6 +760,7 @@ def stored_report(space: str) -> dict[str, object]:
         "checked": len(live),
         "tracks": tracks,
         "lines": lines,
+        "skipped": [],
         "stored": tracks,
         "note": NOTE,
         "written": False,
@@ -858,7 +906,7 @@ def apply(
         result["preview"] = False
         return result
 
-    extra: list[Path] = []
+    extra: list[Path] = [store_path()]
     cue_plans: dict[int, dict[str, object]] = {}
     for row in chosen:
         fills = row.get("fills")
@@ -866,6 +914,9 @@ def apply(
             continue
         if any(isinstance(item, dict) and item.get("field") == "cues" for item in fills):
             state = cue_edit._inspect(int(row["id"]), space)
+            audio = Path(str(state["path"])) if state.get("path") else None
+            if _wav_or_riff(audio):
+                continue
             cues = next(
                 item["value"]
                 for item in fills
@@ -923,6 +974,8 @@ def apply(
                         }
                     elif field == "cues" and asset_id in cue_plans:
                         path = Path(str(cue_edit._inspect(asset_id, space)["path"]))
+                        if _wav_or_riff(path):
+                            continue
                         before = cue_plans[asset_id]["before_frames"]
                         snapshot_frames.restore_stored_frames(
                             path, cue_plans[asset_id]["after_frames"]
@@ -942,10 +995,15 @@ def apply(
                 if "cues" in stored_fields:
                     written_fields += 1
                 if stored_fields:
+                    held = remembered.get(str(asset_id))
+                    fields: dict[str, object] = {}
+                    if isinstance(held, dict) and isinstance(held.get("fields"), dict):
+                        fields = dict(held["fields"])
+                    fields.update(stored_fields)
                     remembered[str(asset_id)] = {
                         "source": row.get("source"),
                         "method": row.get("method"),
-                        "fields": stored_fields,
+                        "fields": fields,
                     }
             for row in chosen:
                 asset_id = int(row["id"])
@@ -997,11 +1055,12 @@ def apply(
                     raise safe_write.VerifyMismatch(DID_NOT_STICK)
 
         write.check(check)  # type: ignore[attr-defined]
+        if written_fields > 0:
+            _save_records(remembered)
         made = scan(space, collection, home=home)
         made["written"] = written_fields > 0
         made["filled"] = written_fields
         made["preview"] = False
-        made["_records"] = remembered
         snapshot_id = getattr(write, "snapshot_id", None)
         if isinstance(snapshot_id, str):
             made["snapshot_id"] = snapshot_id
@@ -1010,9 +1069,7 @@ def apply(
     import safe_write
 
     result = safe_write.run("carried_tags", "carried tags", body, extra_files=extra)
-    records = result.pop("_records", None)
-    if result.get("written") and isinstance(records, dict):
-        _save_records(records)
+    if result.get("written"):
         fresh = scan(space, collection, home=home)
         fresh["written"] = True
         fresh["filled"] = result.get("filled")
@@ -1066,7 +1123,7 @@ def restore(
         result["preview"] = False
         return result
 
-    extra: list[Path] = []
+    extra: list[Path] = [store_path()]
     cue_plans: dict[int, dict[str, object]] = {}
     for row in chosen:
         fills = row.get("fills")
@@ -1074,6 +1131,9 @@ def restore(
             continue
         if any(isinstance(item, dict) and item.get("field") == "cues" for item in fills):
             state = cue_edit._inspect(int(row["id"]), space)
+            audio = Path(str(state["path"])) if state.get("path") else None
+            if _wav_or_riff(audio):
+                continue
             pads: list[dict[str, object] | None] = [None] * cue_edit.SLOT_COUNT
             prepared = cue_edit._plan_write(state, pads, None)
             ready = prepared.get("prepared")
@@ -1123,6 +1183,8 @@ def restore(
                         restored += 1
                     elif field == "cues" and asset_id in cue_plans:
                         path = Path(str(cue_edit._inspect(asset_id, space)["path"]))
+                        if _wav_or_riff(path):
+                            continue
                         before = cue_plans[asset_id]["before_frames"]
                         snapshot_frames.restore_stored_frames(
                             path, cue_plans[asset_id]["after_frames"]
@@ -1149,11 +1211,12 @@ def restore(
             if isinstance(exc, snapshot_frames.FrameRewriteError):
                 raise library.LibraryError(exc.message, 400) from exc
             raise library.LibraryError(DID_NOT_STICK, 409) from exc
+        if restored > 0:
+            _save_records(remembered)
         made = stored_report(space)
         made["written"] = restored > 0
         made["restored"] = restored
         made["preview"] = False
-        made["_records"] = remembered
         snapshot_id = getattr(write, "snapshot_id", None)
         if isinstance(snapshot_id, str):
             made["snapshot_id"] = snapshot_id
@@ -1162,9 +1225,7 @@ def restore(
     import safe_write
 
     result = safe_write.run("carried_tags_restore", "carried tags", body, extra_files=extra)
-    records = result.pop("_records", None)
-    if result.get("written") and isinstance(records, dict):
-        _save_records(records)
+    if result.get("written"):
         fresh = stored_report(space)
         fresh["written"] = True
         fresh["restored"] = result.get("restored")
