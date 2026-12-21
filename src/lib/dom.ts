@@ -390,6 +390,7 @@ export interface ElementIds {
   "rekordbox-dialog": HTMLDialogElement;
   "rekordbox-cancel": HTMLButtonElement;
   "rekordbox-download": HTMLButtonElement;
+  "rekordbox-download-changes": HTMLButtonElement;
   "import-m3u": HTMLButtonElement;
   "import-file": HTMLInputElement;
   views: HTMLDivElement;

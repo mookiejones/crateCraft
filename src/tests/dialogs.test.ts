@@ -54,6 +54,13 @@ describe("rekordboxExportUrl", () => {
     previous.value = "/Users/dj/rekordbox export.xml";
     expect(rekordboxExportUrl(true)).toContain("&previous=%2FUsers%2Fdj%2Frekordbox%20export.xml&report=1");
   });
+
+  it("asks for the changes-only file only when that export is requested (#599)", () => {
+    expect(rekordboxExportUrl(true)).not.toContain("changes=1");
+    expect(rekordboxExportUrl(true, true)).toContain("&changes=1&report=1");
+    expect(rekordboxExportUrl(false, true)).toContain("changes=1");
+    expect(rekordboxExportUrl(false)).not.toContain("changes=1");
+  });
 });
 
 describe("rekordbox download records the export (#529)", () => {
@@ -94,6 +101,42 @@ describe("rekordbox download records the export (#529)", () => {
     await vi.waitFor(() => expect(el("rekordbox-dialog").open).toBe(true));
     el("rekordbox-cancel").click();
     expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(false);
+  });
+
+  it("shows the changes-only report before the second click downloads (#599)", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      const changes = url.includes("changes=1");
+      const body = url.includes("report=1")
+        ? {
+            xml: "<?xml version=\"1.0\"?><DJ_PLAYLISTS/>",
+            report: changes ? ["Changes only: no previous export is recorded. Download the full export first. This file lists no tracks."] : [],
+            record_token: changes ? "tok-changes" : "tok-full",
+            filename: changes ? "rekordbox-changes.xml" : "rekordbox.xml",
+          }
+        : { ok: true };
+      return { ok: true, status: 200, json: async () => body } as Response;
+    });
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    wireDialogs();
+    el("export-rekordbox").click();
+    await vi.waitFor(() => expect(el("rekordbox-dialog").open).toBe(true));
+    el("rekordbox-download-changes").click();
+    await vi.waitFor(() =>
+      expect(el("rekordbox-status").textContent).toContain("Click Download changes only again"),
+    );
+    expect(el("rekordbox-dialog").open).toBe(true);
+    expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(false);
+    expect(el("rekordbox-report").textContent).toContain("no previous export is recorded");
+    el("rekordbox-download-changes").click();
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(true),
+    );
+    const call = fetchMock.mock.calls.find(([url]) => String(url) === "/api/rekordbox-record");
+    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toEqual({ token: "tok-changes" });
   });
 });
 

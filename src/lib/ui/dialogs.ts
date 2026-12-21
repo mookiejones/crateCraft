@@ -96,6 +96,15 @@ export {
 let rekordboxXml = "";
 /** Token that records the confirmed download for the next re-export (#529). */
 let rekordboxRecordToken = "";
+/** Filename for the confirmed download. The full export stays rekordbox.xml. */
+let rekordboxFilename = "rekordbox.xml";
+/** Full-export preview, kept so Download still saves rekordbox.xml after a changes-only preview. */
+let rekordboxFullXml = "";
+let rekordboxFullToken = "";
+/** Changes-only preview. The first click shows the report; the second click downloads. */
+let rekordboxChangesXml = "";
+let rekordboxChangesToken = "";
+let rekordboxChangesShown = false;
 /** Null omits `frozen`, which freezes every smart crate in the export. */
 let frozenChoice: ReadonlySet<number> | null = null;
 let smartRows: SmartCrateRow[] = [];
@@ -133,7 +142,7 @@ const relinkChecked = new Set<number>();
  * @param {boolean} report True asks for the loss report instead of the file.
  * @returns {string} The request path and query.
  */
-export function rekordboxExportUrl(report: boolean) {
+export function rekordboxExportUrl(report: boolean, changes = false) {
   const crate = playlistCrate() ?? "all";
   const memory = el("rekordbox-memory").checked ? "1" : "0";
   const hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0";
@@ -142,7 +151,8 @@ export function rekordboxExportUrl(report: boolean) {
   const frozen = frozenParam(frozenChoice);
   const previousPath = el("rekordbox-previous").value.trim();
   const previous = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "";
-  const base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&omit_third_party=${omitThirdParty}&key=${encodeURIComponent(key)}${frozen}${previous}`;
+  const only = changes ? "&changes=1" : "";
+  const base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&omit_third_party=${omitThirdParty}&key=${encodeURIComponent(key)}${frozen}${previous}${only}`;
   return report ? `${base}&report=1` : base;
 }
 
@@ -305,6 +315,12 @@ function recordRekordboxExport(token: string): void {
 function fetchRekordboxReport(): void {
   const token = ++rekordboxReportToken;
   rekordboxXml = "";
+  rekordboxFilename = "rekordbox.xml";
+  rekordboxFullXml = "";
+  rekordboxFullToken = "";
+  rekordboxChangesXml = "";
+  rekordboxChangesToken = "";
+  rekordboxChangesShown = false;
   fetch(rekordboxExportUrl(true))
     .then((response) => response.json().then((body) => ({ ok: response.ok, body })))
     .then(({ ok, body }) => {
@@ -317,6 +333,9 @@ function fetchRekordboxReport(): void {
       }
       rekordboxXml = body.xml;
       rekordboxRecordToken = typeof body.record_token === "string" ? body.record_token : "";
+      rekordboxFilename = typeof body.filename === "string" && body.filename ? body.filename : "rekordbox.xml";
+      rekordboxFullXml = rekordboxXml;
+      rekordboxFullToken = rekordboxRecordToken;
       fillRekordboxReport(body.report || []);
       smartRows = readSmartCrates(body);
       paintRekordboxSmart();
@@ -1428,26 +1447,61 @@ export function wireDialogs(): void {
 
   el("rekordbox-cancel").addEventListener("click", () => {
     rekordboxXml = "";
+    rekordboxFullXml = "";
+    rekordboxChangesXml = "";
+    rekordboxChangesShown = false;
     el("rekordbox-dialog").close();
   });
 
-  el("rekordbox-download").addEventListener("click", () => {
-    if (!rekordboxXml.startsWith("<?xml")) {
+  const downloadHeld = (xml: string, token: string, filename: string) => {
+    if (!xml.startsWith("<?xml")) {
       el("rekordbox-status").textContent = t("rekordbox.notXml");
       return;
     }
-    const blob = new Blob([rekordboxXml], { type: "application/xml" });
+    const blob = new Blob([xml], { type: "application/xml" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "rekordbox.xml";
+    link.download = filename;
     link.click();
     // Safari and Firefox need the object URL until the download has started.
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    recordRekordboxExport(rekordboxRecordToken);
+    recordRekordboxExport(token);
     rekordboxRecordToken = "";
     rekordboxXml = "";
+    rekordboxFullXml = "";
+    rekordboxChangesXml = "";
+    rekordboxChangesShown = false;
+    rekordboxFilename = "rekordbox.xml";
     el("rekordbox-dialog").close();
+  };
+  el("rekordbox-download").addEventListener("click", () => {
+    downloadHeld(rekordboxFullXml, rekordboxFullToken, "rekordbox.xml");
+  });
+  el("rekordbox-download-changes").addEventListener("click", () => {
+    if (rekordboxChangesShown && rekordboxChangesXml.startsWith("<?xml")) {
+      downloadHeld(rekordboxChangesXml, rekordboxChangesToken, "rekordbox-changes.xml");
+      return;
+    }
+    const token = ++rekordboxReportToken;
+    fetch(rekordboxExportUrl(true, true))
+      .then((response) => response.json().then((body) => ({ ok: response.ok, body })))
+      .then(({ ok, body }) => {
+        if (token !== rekordboxReportToken) return;
+        if (!ok || typeof body.xml !== "string" || !body.xml.startsWith("<?xml")) {
+          el("rekordbox-status").textContent = serverMessage(body, t("rekordbox.failed"));
+          return;
+        }
+        rekordboxChangesXml = body.xml;
+        rekordboxChangesToken = typeof body.record_token === "string" ? body.record_token : "";
+        rekordboxChangesShown = true;
+        fillRekordboxReport(body.report || []);
+        el("rekordbox-status").textContent = t("rekordbox.changesReady");
+      })
+      .catch((error) => {
+        if (token !== rekordboxReportToken) return;
+        el("rekordbox-status").textContent = failureOf(error).message;
+      });
   });
   el("health-list-chrome").addEventListener("click", (event) => {
     const button = (event.target as Element).closest("button");

@@ -904,6 +904,8 @@ class ExportTests(unittest.TestCase):
         self.assertIn("#export-rekordbox", style)
         self.assertIn('id="rekordbox-memory"', html)
         self.assertIn('id="rekordbox-dialog"', html)
+        self.assertIn('id="rekordbox-download"', html)
+        self.assertIn('id="rekordbox-download-changes"', html)
         dialog_at = html.find('id="rekordbox-dialog"')
         memory_at = html.find('id="rekordbox-memory"')
         key_at = html.find('id="rekordbox-key"')

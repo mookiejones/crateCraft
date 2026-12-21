@@ -2033,7 +2033,8 @@ dialog .settings-field select {
   margin: 6px 0;
 }
 
-#rekordbox-download {
+#rekordbox-download,
+#rekordbox-download-changes {
   background: var(--ink);
   color: var(--color-on-primary);
 }
