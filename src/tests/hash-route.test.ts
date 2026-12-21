@@ -107,6 +107,7 @@ describe("parseHash", () => {
       "djay",
       "prep",
       "stale",
+      "usbdrift",
       "checklist",
     ] as const;
     for (const mode of modes) {

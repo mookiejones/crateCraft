@@ -70,6 +70,7 @@ const VIEWS: Record<string, string> = {
   "view-djay": "djay",
   "view-prep": "prep",
   "view-stale": "stale",
+  "view-usbdrift": "usbdrift",
   "view-checklist": "checklist",
 };
 

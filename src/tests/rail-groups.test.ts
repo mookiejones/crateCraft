@@ -72,6 +72,7 @@ describe("rail groups", () => {
       "djay",
       "prep",
       "stale",
+      "usbdrift",
       "checklist",
     ]);
     expect(document.querySelector("[data-view='stats']")?.textContent).toBe("Play stats");

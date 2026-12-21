@@ -70,7 +70,9 @@ Only after rekordbox and djay captures from a real stick are in
 
 Until then, use **Rekordbox** on Crates to write `rekordbox.xml`, import it in
 rekordbox, and export the stick from rekordbox. **Stick check** names the
-players that need OneLibrary.
+players that need OneLibrary. **Playlist drift** reads `export.pdb` and
+`exportLibrary.db` on a stick and names playlists that differ. It does not
+write either file. The reader is first-party. It does not vendor rekordlib.
 
 [algoriddim]: https://help.algoriddim.com/topic/using-djay/what-is-onelibrary
 [gist]: https://gist.github.com/0xdevalias/b803476793b56f7c45e6361799168eb0

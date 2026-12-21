@@ -652,15 +652,15 @@
       }
       function pop(heap) {
         if (heap.length === 0) return null;
-        var first = heap[0], last4 = heap.pop();
-        if (last4 !== first) {
-          heap[0] = last4;
+        var first = heap[0], last5 = heap.pop();
+        if (last5 !== first) {
+          heap[0] = last5;
           a: for (var index = 0, length2 = heap.length, halfLength = length2 >>> 1; index < halfLength; ) {
             var leftIndex = 2 * (index + 1) - 1, left3 = heap[leftIndex], rightIndex = leftIndex + 1, right3 = heap[rightIndex];
-            if (0 > compare2(left3, last4))
-              rightIndex < length2 && 0 > compare2(right3, left3) ? (heap[index] = right3, heap[rightIndex] = last4, index = rightIndex) : (heap[index] = left3, heap[leftIndex] = last4, index = leftIndex);
-            else if (rightIndex < length2 && 0 > compare2(right3, last4))
-              heap[index] = right3, heap[rightIndex] = last4, index = rightIndex;
+            if (0 > compare2(left3, last5))
+              rightIndex < length2 && 0 > compare2(right3, left3) ? (heap[index] = right3, heap[rightIndex] = last5, index = rightIndex) : (heap[index] = left3, heap[leftIndex] = last5, index = leftIndex);
+            else if (rightIndex < length2 && 0 > compare2(right3, last5))
+              heap[index] = right3, heap[rightIndex] = last5, index = rightIndex;
             else break a;
           }
         }
@@ -4030,12 +4030,12 @@ Error generating stack: ` + x.message + `
         actionNode.status = "fulfilled", actionNode.value = nextState, notifyActionListeners(actionNode), actionQueue.state = nextState, actionNode = actionQueue.pending, actionNode !== null && (nextState = actionNode.next, nextState === actionNode ? actionQueue.pending = null : (nextState = nextState.next, actionNode.next = nextState, runActionStateAction(actionQueue, nextState)));
       }
       function onActionError(actionQueue, actionNode, error2) {
-        var last4 = actionQueue.pending;
-        if (actionQueue.pending = null, last4 !== null) {
-          last4 = last4.next;
+        var last5 = actionQueue.pending;
+        if (actionQueue.pending = null, last5 !== null) {
+          last5 = last5.next;
           do
             actionNode.status = "rejected", actionNode.reason = error2, notifyActionListeners(actionNode), actionNode = actionNode.next;
-          while (actionNode !== last4);
+          while (actionNode !== last5);
         }
         actionQueue.action = null;
       }
@@ -11373,10 +11373,10 @@ Error generating stack: ` + x.message + `
       function insertStylesheet(instance, precedence, root3) {
         for (var nodes = root3.querySelectorAll(
           'link[rel="stylesheet"][data-precedence],style[data-precedence]'
-        ), last4 = nodes.length ? nodes[nodes.length - 1] : null, prior = last4, i = 0; i < nodes.length; i++) {
+        ), last5 = nodes.length ? nodes[nodes.length - 1] : null, prior = last5, i = 0; i < nodes.length; i++) {
           var node2 = nodes[i];
           if (node2.dataset.precedence === precedence) prior = node2;
-          else if (prior !== last4) break;
+          else if (prior !== last5) break;
         }
         prior ? prior.parentNode.insertBefore(instance, prior.nextSibling) : (precedence = root3.nodeType === 9 ? root3.head : root3, precedence.insertBefore(instance, precedence.firstChild));
       }
@@ -11508,18 +11508,18 @@ Error generating stack: ` + x.message + `
       function insertStylesheetIntoRoot(root3, resource) {
         if (!(resource.state.loading & 4)) {
           var precedences = precedencesByRoot.get(root3);
-          if (precedences) var last4 = precedences.get(null);
+          if (precedences) var last5 = precedences.get(null);
           else {
             precedences = /* @__PURE__ */ new Map(), precedencesByRoot.set(root3, precedences);
             for (var nodes = root3.querySelectorAll(
               "link[data-precedence],style[data-precedence]"
             ), i = 0; i < nodes.length; i++) {
               var node2 = nodes[i];
-              (node2.nodeName === "LINK" || node2.getAttribute("media") !== "not all") && (precedences.set(node2.dataset.precedence, node2), last4 = node2);
+              (node2.nodeName === "LINK" || node2.getAttribute("media") !== "not all") && (precedences.set(node2.dataset.precedence, node2), last5 = node2);
             }
-            last4 && precedences.set(null, last4);
+            last5 && precedences.set(null, last5);
           }
-          nodes = resource.instance, node2 = nodes.getAttribute("data-precedence"), i = precedences.get(node2) || last4, i === last4 && precedences.set(null, nodes), precedences.set(node2, nodes), this.count++, last4 = onUnsuspend.bind(this), nodes.addEventListener("load", last4), nodes.addEventListener("error", last4), i ? i.parentNode.insertBefore(nodes, i.nextSibling) : (root3 = root3.nodeType === 9 ? root3.head : root3, root3.insertBefore(nodes, root3.firstChild)), resource.state.loading |= 4;
+          nodes = resource.instance, node2 = nodes.getAttribute("data-precedence"), i = precedences.get(node2) || last5, i === last5 && precedences.set(null, nodes), precedences.set(node2, nodes), this.count++, last5 = onUnsuspend.bind(this), nodes.addEventListener("load", last5), nodes.addEventListener("error", last5), i ? i.parentNode.insertBefore(nodes, i.nextSibling) : (root3 = root3.nodeType === 9 ? root3.head : root3, root3.insertBefore(nodes, root3.firstChild)), resource.state.loading |= 4;
         }
       }
       var HostTransitionContext = {
@@ -16099,6 +16099,29 @@ Error generating stack: ` + x.message + `
         "venueRepeat.unknownDate": "date unknown",
         "venueRepeat.untagged": "Untagged",
         "venueRepeat.venueLabel": "Venue",
+        "mode.usbdrift": "Read-only. Compares Device Library playlists with OneLibrary playlists on this stick. Nothing on the stick is written.",
+        "view.usbdrift": "Playlist drift",
+        "tooltip.viewUsbdrift": "Compare export.pdb playlists with exportLibrary.db playlists on a rekordbox stick. Reads only. Nothing on the stick is written.",
+        "tooltip.usbdriftDrive": "Path of the stick whose two rekordbox libraries will be compared. The stick is only read.",
+        "tooltip.usbdriftRun": "Compare playlists on this stick. Stays on while Serato is open. Nothing is written, and crateCraft does not merge the libraries.",
+        "usbdrift.drive": "Stick",
+        "usbdrift.driveLabel": "Stick to compare",
+        "usbdrift.run": "Compare playlists",
+        "usbdrift.intro": "Compares Device Library (export.pdb) with OneLibrary (exportLibrary.db). A playlist that exists in only one library, or whose tracks differ, is named. Plug this stick into rekordbox 7.3 before the gig. crateCraft does not sync or rewrite the stick.",
+        "usbdrift.need": "Choose a stick to compare.",
+        "usbdrift.unreachable": "Couldn't reach the library server. Check it's running, then try again",
+        "usbdrift.none": "The two libraries list the same playlists and tracks.",
+        "usbdrift.drift": { one: "{count} playlist differs between the two libraries.", other: "{count} playlists differ between the two libraries." },
+        "usbdrift.fix": "Plug this stick into rekordbox 7.3 before the gig.",
+        "usbdrift.hunch": "Whether crateCraft's export path ever lands both libraries on a stick without rekordbox is unverified.",
+        "usbdrift.coverage": "Device Library: {device}. OneLibrary: {library}.",
+        "usbdrift.checked": "Checked",
+        "usbdrift.missing": "Missing",
+        "usbdrift.unreadable": "Could not be read",
+        "usbdrift.onlyDevice": "Only in Device Library",
+        "usbdrift.onlyOnelibrary": "Only in OneLibrary",
+        "usbdrift.tracksDiffer": "Tracks differ",
+        "usbdrift.missingLibrary": "This library file is missing",
         "mode.carried": "Fill a blank BPM, key, or cue list from a rekordbox collection. A weak match is labelled and is not applied unless you include it. Quit Serato and rekordbox first.",
         "carried.heading": "Carried tags",
         "carried.intro": "Fill a blank BPM, key, or cue list from a rekordbox collection. A weak artist + title + length match is labelled and is not applied unless you include it. Quit Serato and rekordbox first.",
@@ -20217,6 +20240,29 @@ Error generating stack: ` + x.message + `
         "venueRepeat.unknownDate": "fecha desconocida",
         "venueRepeat.untagged": "Sin etiqueta",
         "venueRepeat.venueLabel": "Local",
+        "mode.usbdrift": "Solo lectura. Compara las listas de Device Library con las de OneLibrary en este pendrive. No se escribe nada en el pendrive.",
+        "view.usbdrift": "Deriva de listas",
+        "tooltip.viewUsbdrift": "Compara las listas de export.pdb con las de exportLibrary.db en un pendrive de rekordbox. Solo lee. No se escribe nada en el pendrive.",
+        "tooltip.usbdriftDrive": "Ruta del pendrive cuyas dos bibliotecas de rekordbox se van a comparar. El pendrive solo se lee.",
+        "tooltip.usbdriftRun": "Compara las listas de este pendrive. Sigue disponible con Serato abierto. No se escribe nada y crateCraft no fusiona las bibliotecas.",
+        "usbdrift.drive": "Pendrive",
+        "usbdrift.driveLabel": "Pendrive a comparar",
+        "usbdrift.run": "Comparar listas",
+        "usbdrift.intro": "Compara Device Library (export.pdb) con OneLibrary (exportLibrary.db). Se nombra una lista que solo está en una biblioteca o cuyas pistas difieren. Conecta este pendrive a rekordbox 7.3 antes del bolo. crateCraft no sincroniza ni reescribe el pendrive.",
+        "usbdrift.need": "Elige un pendrive para comparar.",
+        "usbdrift.unreachable": "No se pudo alcanzar el servidor de la biblioteca. Comprueba que está en marcha y vuelve a intentarlo",
+        "usbdrift.none": "Las dos bibliotecas tienen las mismas listas y pistas.",
+        "usbdrift.drift": { one: "{count} lista difiere entre las dos bibliotecas.", other: "{count} listas difieren entre las dos bibliotecas." },
+        "usbdrift.fix": "Conecta este pendrive a rekordbox 7.3 antes del bolo.",
+        "usbdrift.hunch": "Sigue sin verificarse si la exportación de crateCraft deja alguna vez las dos bibliotecas en un pendrive sin pasar por rekordbox.",
+        "usbdrift.coverage": "Device Library: {device}. OneLibrary: {library}.",
+        "usbdrift.checked": "Comprobado",
+        "usbdrift.missing": "Falta",
+        "usbdrift.unreadable": "No se pudo leer",
+        "usbdrift.onlyDevice": "Solo en Device Library",
+        "usbdrift.onlyOnelibrary": "Solo en OneLibrary",
+        "usbdrift.tracksDiffer": "Las pistas difieren",
+        "usbdrift.missingLibrary": "Falta el archivo de esta biblioteca",
         "mode.carried": "Rellena un BPM, una tonalidad o una lista de cues en blanco desde una colección de rekordbox. Una coincidencia débil se etiqueta y no se aplica salvo que la incluyas. Cierra Serato y rekordbox primero.",
         "carried.heading": "Etiquetas traídas",
         "carried.intro": "Rellena un BPM, una tonalidad o una lista de cues en blanco desde una colección de rekordbox. Una coincidencia débil de artista + título + duración se etiqueta y no se aplica salvo que la incluyas. Cierra Serato y rekordbox primero.",
@@ -20829,6 +20875,7 @@ Error generating stack: ` + x.message + `
       djay: tips.viewDjay,
       prep: tips.viewPrep,
       stale: tips.viewStale,
+      usbdrift: tips.viewUsbdrift,
       checklist: tips.viewChecklist,
       health: tips.viewHealth,
       scan: tips.viewScan,
@@ -20997,6 +21044,8 @@ Error generating stack: ` + x.message + `
       "prep-go": tips.prepGo,
       "stale-drive": tips.staleDrive,
       "stale-run": tips.staleRun,
+      "usbdrift-drive": tips.usbdriftDrive,
+      "usbdrift-run": tips.usbdriftRun,
       "checklist-stick": tips.checklistStick,
       "checklist-second": tips.checklistSecond,
       "checklist-refresh": tips.checklistRefresh,
@@ -21756,6 +21805,7 @@ Error generating stack: ` + x.message + `
         viewDjay: spec("tooltip.viewDjay"),
         viewPrep: spec("tooltip.viewPrep"),
         viewStale: spec("tooltip.viewStale"),
+        viewUsbdrift: spec("tooltip.viewUsbdrift"),
         viewChecklist: spec("tooltip.viewChecklist"),
         checklistStick: spec("tooltip.checklistStick"),
         checklistSecond: spec("tooltip.checklistSecond"),
@@ -21771,6 +21821,8 @@ Error generating stack: ` + x.message + `
         checklistNote: spec("tooltip.checklistNote"),
         staleDrive: spec("tooltip.staleDrive"),
         staleRun: spec("tooltip.staleRun"),
+        usbdriftDrive: spec("tooltip.usbdriftDrive"),
+        usbdriftRun: spec("tooltip.usbdriftRun"),
         prepDrive: spec("tooltip.prepDrive"),
         prepRole: spec("tooltip.prepRole"),
         prepRemember: spec("tooltip.prepRemember"),
@@ -43181,8 +43233,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           let blank = this.blank;
           if (!blank || frame.length !== blank.length) return { pointsRead: 0 };
           frame.set(blank);
-          let cssWidth = width2 / scale, tileSeconds = 256 / pps, tileWidth = tileDeviceWidth(scale), viewStart = playheadSeconds - cssWidth / 2 / pps, viewEnd = playheadSeconds + cssWidth / 2 / pps, first = Math.floor(viewStart / tileSeconds) - 1, last4 = Math.floor(viewEnd / tileSeconds) + 1, pointsRead = 0, needed = /* @__PURE__ */ new Set();
-          for (let index = first; index <= last4; index += 1) {
+          let cssWidth = width2 / scale, tileSeconds = 256 / pps, tileWidth = tileDeviceWidth(scale), viewStart = playheadSeconds - cssWidth / 2 / pps, viewEnd = playheadSeconds + cssWidth / 2 / pps, first = Math.floor(viewStart / tileSeconds) - 1, last5 = Math.floor(viewEnd / tileSeconds) + 1, pointsRead = 0, needed = /* @__PURE__ */ new Set();
+          for (let index = first; index <= last5; index += 1) {
             let key = `${Math.round(pps * 1e3)}|${scale}|${height2}|${index}`;
             needed.add(key);
             let tile = this.tiles.get(key);
@@ -43537,10 +43589,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     window.clearTimeout(filesSearchTimer), state.filesQuery = "", state.filesSearching = !1;
     let searchField = document.getElementById("files-search");
     searchField instanceof HTMLInputElement && (searchField.value = "");
-    let elsewhere = options.elsewhere === !0, refresh = options.refresh === !0, atRoots = path === "" && !elsewhere, token10 = ++filesRequest;
+    let elsewhere = options.elsewhere === !0, refresh = options.refresh === !0, atRoots = path === "" && !elsewhere, token11 = ++filesRequest;
     if (state.filesLoading = !0, state.filesError = "", options.keepMessage || (state.filesMessage = ""), state.filesSelected = /* @__PURE__ */ new Set(), state.filesActive = 0, state.filesAtRoots = atRoots, state.filesElsewhere = elsewhere, atRoots && (state.filesPath = "", state.filesParent = null, state.filesEntries = [], state.filesBreadcrumb = [], state.filesRoot = null), renderFiles(), refresh || atRoots) {
       let rootsPayload = await fetchLibraryRoots(refresh);
-      if (token10 !== filesRequest) return;
+      if (token11 !== filesRequest) return;
       state.filesRoots = rootsPayload.roots.filter(isLibraryRoot);
     }
     if (atRoots) {
@@ -43552,19 +43604,19 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     let params = new URLSearchParams();
     path && params.set("path", path), elsewhere && params.set("elsewhere", "1");
     let query = params.size ? `?${params.toString()}` : "", response = await fetch(`/api/files${query}`), payload = await readJSONOr(response, {});
-    if (token10 !== filesRequest) return;
+    if (token11 !== filesRequest) return;
     if (!response.ok) throw new Error(serverMessage(payload, t("error.folder_unreadable")));
     state.filesPath = payload.path || "", state.filesParent = typeof payload.parent == "string" && payload.parent ? payload.parent : null, state.filesEntries = Array.isArray(payload.entries) ? payload.entries : [], state.filesRoot = isFileRoot(payload.root) ? payload.root : null, state.filesBreadcrumb = Array.isArray(payload.breadcrumb) ? payload.breadcrumb.filter(isFileCrumb) : [], state.filesElsewhere = !!payload.elsewhere, state.filesAtRoots = !state.filesPath && !state.filesElsewhere, state.filesTruncated = !!payload.truncated, state.filesLoading = !1;
     let list = document.getElementById("files-list");
     list && (list.scrollTop = 0), payload.serato && bridge.applyStatus(payload.serato), renderFiles();
   }
   async function searchFiles(query) {
-    let token10 = ++filesRequest, scope = state.filesAtRoots ? "" : state.filesPath, elsewhere = state.filesElsewhere && !state.filesAtRoots;
+    let token11 = ++filesRequest, scope = state.filesAtRoots ? "" : state.filesPath, elsewhere = state.filesElsewhere && !state.filesAtRoots;
     state.filesLoading = !0, state.filesError = "", state.filesSearching = !0, state.filesQuery = query, renderFiles();
     let params = new URLSearchParams();
     params.set("q", query), scope && params.set("path", scope), elsewhere && params.set("elsewhere", "1");
     let response = await fetch(`/api/files?${params.toString()}`), payload = await readJSONOr(response, {});
-    if (token10 !== filesRequest) return;
+    if (token11 !== filesRequest) return;
     if (!response.ok) throw new Error(payload.error || "Files could not be searched.");
     let entries = Array.isArray(payload.entries) ? payload.entries.filter(isListedFile) : [];
     state.filesEntries = entries, state.filesTruncated = !!payload.truncated, state.filesLoading = !1, state.filesSearching = !0, state.filesActive = 0, state.filesSelected = /* @__PURE__ */ new Set();
@@ -44969,26 +45021,26 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }), islandRoot2 = mountIsland(el("cloud-report"), (0, import_react28.createElement)(CloudFilesReport)));
   }
   async function loadCloud() {
-    let token10 = ++state.cloudToken;
+    let token11 = ++state.cloudToken;
     beginBusy();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate);
     try {
       let response = await fetch(
         `/api/cloud-files?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token10 !== state.cloudToken) return;
+      if (token11 !== state.cloudToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.cloudToken) return;
+      if (token11 !== state.cloudToken) return;
       if (!response.ok || payload === null) {
         failStatus(serverMessage(payload, t("cloud.unreadable"))), settle = "retry";
         return;
       }
       latest = payload, el("cloud-status").textContent = "", updateScope(), emit7(), settle = "report";
     } catch {
-      if (token10 !== state.cloudToken) return;
+      if (token11 !== state.cloudToken) return;
       failStatus(t("cloud.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.cloudToken) return;
+      if (token11 !== state.cloudToken) return;
       endBusy(), settle === "retry" && el("cloud-refresh").focus(), settle === "report" && el("cloud-report").focus();
     }
   }
@@ -94742,13 +94794,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return target ? (play(target.id), !0) : !1;
   }
   function loadCues(id) {
-    let token10 = ++cueToken;
+    let token11 = ++cueToken;
     cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), readCues(id).then(
       (found) => {
-        token10 !== cueToken || trackId !== id || (cues = found.cues, waveMarks = found, waveform?.setMarkers(id, found), emit8());
+        token11 !== cueToken || trackId !== id || (cues = found.cues, waveMarks = found, waveform?.setMarkers(id, found), emit8());
       },
       () => {
-        token10 !== cueToken || trackId !== id || (cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), emit8());
+        token11 !== cueToken || trackId !== id || (cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), emit8());
       }
     );
   }
@@ -94818,8 +94870,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/lib/tracks/wave-preview.ts
   function previewSeconds(fraction, durationMs) {
     if (!Number.isFinite(fraction) || !Number.isFinite(durationMs) || durationMs <= 0) return 0;
-    let seconds = Math.min(1, Math.max(0, fraction)) * durationMs / 1e3, last4 = Math.max(0, durationMs / 1e3 - 1);
-    return Math.round(Math.min(seconds, last4) * 10) / 10;
+    let seconds = Math.min(1, Math.max(0, fraction)) * durationMs / 1e3, last5 = Math.max(0, durationMs / 1e3 - 1);
+    return Math.round(Math.min(seconds, last5) * 10) / 10;
   }
   function loadThumb(id, space) {
     let key = `${space}\0${id}`, pending3 = thumbs.get(key);
@@ -95585,9 +95637,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
         if (sameIds(selectedIds, ids)) return;
         setSelectedIds(ids);
-        let last4 = ids[ids.length - 1];
-        if (last4 !== list.selectedId) {
-          let track2 = view2.find((row) => row.id === last4);
+        let last5 = ids[ids.length - 1];
+        if (last5 !== list.selectedId) {
+          let track2 = view2.find((row) => row.id === last5);
           track2?.entry ? list.selectEntry(track2.id) : track2 && list.selectTrack(track2.id);
         }
         onFocusList();
@@ -95863,7 +95915,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), islandRoot3 = mountIsland(el("drift-report"), (0, import_react45.createElement)(DriftReport)));
   }
   async function loadDrift() {
-    let token10 = ++state.driftToken;
+    let token11 = ++state.driftToken;
     beginBusy2();
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -95875,19 +95927,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let response = await fetch(
         `/api/tempo-drift?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token10 !== state.driftToken) return;
+      if (token11 !== state.driftToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.driftToken) return;
+      if (token11 !== state.driftToken) return;
       if (!response.ok || payload === null) {
         failStatus2(serverMessage(payload, t("drift.unreadable"))), settle = "retry";
         return;
       }
       latest2 = payload, el("drift-status").textContent = "", updateScope2(), emit9(), settle = "report";
     } catch {
-      if (token10 !== state.driftToken) return;
+      if (token11 !== state.driftToken) return;
       failStatus2(t("drift.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.driftToken) return;
+      if (token11 !== state.driftToken) return;
       endBusy2(), settle === "retry" && el("drift-refresh").focus(), settle === "report" && el("drift-report").focus();
     }
   }
@@ -96127,7 +96179,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), islandRoot4 = mountIsland(el("octave-report"), (0, import_react46.createElement)(OctaveReport)));
   }
   async function loadOctave() {
-    let token10 = ++state.octaveToken;
+    let token11 = ++state.octaveToken;
     beginBusy3();
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -96139,19 +96191,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let response = await fetch(
         `/api/bpm-sanity?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token10 !== state.octaveToken) return;
+      if (token11 !== state.octaveToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.octaveToken) return;
+      if (token11 !== state.octaveToken) return;
       if (!response.ok || payload === null) {
         failStatus3(serverMessage(payload, t("octave.unreadable"))), settle = "retry";
         return;
       }
       latest3 = payload, el("octave-status").textContent = "", updateScope3(), emit10(), settle = "report";
     } catch {
-      if (token10 !== state.octaveToken) return;
+      if (token11 !== state.octaveToken) return;
       failStatus3(t("octave.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.octaveToken) return;
+      if (token11 !== state.octaveToken) return;
       endBusy3(), settle === "retry" && el("octave-refresh").focus(), settle === "report" && el("octave-report").focus();
     }
   }
@@ -96419,7 +96471,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), islandRoot5 = mountIsland(el("players-report"), (0, import_react47.createElement)(PlayerCompatReport)));
   }
   async function loadPlayers() {
-    let token10 = ++state.playersToken;
+    let token11 = ++state.playersToken;
     beginBusy4();
     let settle = "none", player2 = el("players-target").value || "club", params = new URLSearchParams({
       space: state.space,
@@ -96429,19 +96481,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     state.activeCrate !== "all" && params.set("crate", String(state.activeCrate));
     try {
       let response = await fetch(`/api/player-compat?${params.toString()}`);
-      if (token10 !== state.playersToken) return;
+      if (token11 !== state.playersToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.playersToken) return;
+      if (token11 !== state.playersToken) return;
       if (!response.ok || payload === null) {
         failStatus4(serverMessage(payload, t("players.unreadable"))), settle = "retry";
         return;
       }
       latest4 = payload, el("players-status").textContent = "", updateScope4(), emit11(), settle = "report";
     } catch {
-      if (token10 !== state.playersToken) return;
+      if (token11 !== state.playersToken) return;
       failStatus4(t("players.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.playersToken) return;
+      if (token11 !== state.playersToken) return;
       endBusy4(), settle === "retry" && el("players-refresh").focus(), settle === "report" && el("players-report").focus();
     }
   }
@@ -96673,11 +96725,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     );
     let warning = stickBackupWarningText(report);
     warning && parts.push(warning);
-    let last4 = report.last_backup;
-    return last4 && typeof last4.dest == "string" && typeof last4.at == "string" && parts.push(
+    let last5 = report.last_backup;
+    return last5 && typeof last5.dest == "string" && typeof last5.at == "string" && parts.push(
       t("stickBackup.last", {
-        dest: last4.dest,
-        date: last4.at.slice(0, 10)
+        dest: last5.dest,
+        date: last5.at.slice(0, 10)
       })
     ), parts.join(" ");
   }
@@ -96700,28 +96752,28 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setReport(null);
         return;
       }
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setError(""), fetchStickBackupStatus(source2).then((payload) => {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload);
         let remembered = payload.last_backup?.dest;
         setDest(typeof remembered == "string" ? remembered : "");
       }).catch((caught) => {
-        token10 === tokenRef.current && setError(failureOf(caught).message);
+        token11 === tokenRef.current && setError(failureOf(caught).message);
       });
     }, [source2]);
     async function run(action, confirm) {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = action === "preview" && !confirm ? await fetchStickBackupPreview(source2, dest) : await postStickBackup(action, source2, dest, confirm);
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload);
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime258.jsxs)("section", { id: "stick-backup", className: "operations", "aria-labelledby": "stick-backup-heading", children: [
@@ -97580,39 +97632,39 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   async function loadStickView() {
     wireStick();
-    let token10 = ++state.stickToken;
+    let token11 = ++state.stickToken;
     beginBusy6();
     try {
       let response = await fetch("/api/stick-health");
-      if (token10 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       if (!response.ok || payload === null || !Array.isArray(payload.drives)) {
         statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy6();
         return;
       }
       drives = payload.drives.filter((row) => typeof row.path == "string" && row.path !== ""), paintDrives(), statusText2 = drives.length ? "" : t("stick.noDrives"), el("stick-status").textContent = statusText2, endBusy6(), drives.length === 1 && drives[0] && await runStickCheck(drives[0].path);
     } catch {
-      if (token10 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy6();
     }
   }
   async function runStickCheck(path) {
     wireStick();
-    let token10 = ++state.stickToken;
+    let token11 = ++state.stickToken;
     beginBusy6();
     try {
       let response = await fetch(`/api/stick-health?drive=${encodeURIComponent(path)}`);
-      if (token10 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       if (!response.ok || payload === null || typeof payload.status != "string") {
         statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy6(), el("stick-run").focus();
         return;
       }
       latest6 = payload, statusText2 = "", el("stick-status").textContent = "", endBusy6(), el("stick-report").focus();
     } catch {
-      if (token10 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy6(), el("stick-run").focus();
     }
   }
@@ -99552,26 +99604,26 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     host2 instanceof HTMLElement && (listRoot && listHost !== host2 && (listRoot.unmount(), listRoot = void 0), listHost = host2, listRoot = mountIsland(host2, (0, import_react57.createElement)(HealthListChrome), listRoot), emitHealth());
   }
   async function loadHealth() {
-    let token10 = ++state.healthToken;
+    let token11 = ++state.healthToken;
     beginBusy7();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate);
     try {
       let response = await fetch(
         `/api/library-health?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token10 !== state.healthToken) return;
+      if (token11 !== state.healthToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.healthToken) return;
+      if (token11 !== state.healthToken) return;
       if (!response.ok || payload === null) {
         failStatus6(serverMessage(payload, t("health.unreadable"))), settle = "retry";
         return;
       }
       latest8 = payload, status = "", emitHealth(), settle = "report";
     } catch {
-      if (token10 !== state.healthToken) return;
+      if (token11 !== state.healthToken) return;
       failStatus6(t("health.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.healthToken) return;
+      if (token11 !== state.healthToken) return;
       endBusy7(), settle === "retry" && el("health-refresh").focus(), settle === "report" && el("health-report").focus();
     }
   }
@@ -100124,10 +100176,10 @@ ${card.lines.join(`
             ),
             count ? /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)(import_jsx_runtime274.Fragment, { children: [
               /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("ul", { children: shown.map((row, index) => {
-                let last4 = row.last_played == null ? t("stats.never") : clockLabel(row.last_played) || "—";
+                let last5 = row.last_played == null ? t("stats.never") : clockLabel(row.last_played) || "—";
                 return /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("li", { children: t("stats.idleRow", {
                   title: [row.artist, row.name].filter(Boolean).join(" — ") || row.name || "—",
-                  last: last4
+                  last: last5
                 }) }, `${row.id ?? row.asset_id ?? index}:${row.name ?? ""}`);
               }) }),
               extra ? noteLine(t("stats.more", { count: extra })) : null
@@ -100230,13 +100282,13 @@ ${card.lines.join(`
       status5.textContent = t("wrapped.badYear"), el("wrapped-year").focus();
       return;
     }
-    let token10 = ++wrappedToken, button = el("wrapped-open");
+    let token11 = ++wrappedToken, button = el("wrapped-open");
     button.disabled = !0, status5.textContent = t("wrapped.checking");
     try {
       let response = await fetch(`/api/wrapped?year=${year}`), payload = await readJSON(response).catch(
         () => null
       );
-      if (token10 !== wrappedToken) return;
+      if (token11 !== wrappedToken) return;
       if (!response.ok || payload === null) {
         status5.textContent = serverMessage(payload, t("wrapped.unreadable"));
         return;
@@ -100256,10 +100308,10 @@ ${card.lines.join(`
         wrappedRoot
       );
     } catch {
-      if (token10 !== wrappedToken) return;
+      if (token11 !== wrappedToken) return;
       status5.textContent = t("wrapped.unreachable");
     } finally {
-      if (token10 !== wrappedToken) return;
+      if (token11 !== wrappedToken) return;
       button.disabled = !1;
     }
   }
@@ -100304,24 +100356,24 @@ ${card.lines.join(`
     reportHost = report, panelRoot2 = mountIsland(report, (0, import_react60.createElement)(StatsPanel), panelRoot2);
   }
   async function loadHistoryStats() {
-    let token10 = ++state.statsToken;
+    let token11 = ++state.statsToken;
     beginBusy8();
     let settle = "none";
     try {
       let response = await fetch(`/api/history-stats?${currentQuery()}`);
-      if (token10 !== state.statsToken) return;
+      if (token11 !== state.statsToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.statsToken) return;
+      if (token11 !== state.statsToken) return;
       if (!response.ok || payload === null) {
         failStatus7(serverMessage(payload, t("stats.unreadable"))), settle = "retry";
         return;
       }
       latest9 = payload, el("stats-status").textContent = "", el("stats-scope").textContent = t("gig.wholeSpace"), emit13(), settle = "report";
     } catch {
-      if (token10 !== state.statsToken) return;
+      if (token11 !== state.statsToken) return;
       failStatus7(t("stats.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.statsToken) return;
+      if (token11 !== state.statsToken) return;
       endBusy8(), settle === "retry" && el("stats-refresh").focus(), settle === "report" && el("stats-report").focus();
     }
   }
@@ -100656,7 +100708,7 @@ ${card.lines.join(`
     panelRoot3 && panelHost2 !== panel && (panelRoot3.unmount(), panelRoot3 = void 0), panelHost2 = panel, panelRoot3 = mountIsland(panel, (0, import_react63.createElement)(ScanPanel), panelRoot3);
   }
   async function loadScan(depth) {
-    let chosen4 = resolveDepth(depth), token10 = ++state.scanToken;
+    let chosen4 = resolveDepth(depth), token11 = ++state.scanToken;
     beginBusy9();
     let settle = "none";
     if (chosen4 === "full" && state.activeCrate === "all") {
@@ -100669,19 +100721,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/file-scan?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&depth=${encodeURIComponent(chosen4)}`
       );
-      if (token10 !== state.scanToken) return;
+      if (token11 !== state.scanToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.scanToken) return;
+      if (token11 !== state.scanToken) return;
       if (!response.ok || payload === null) {
         failStatus8(serverMessage(payload, t("scan.unreadable"))), settle = "retry";
         return;
       }
       latest10 = payload, expanded.clear(), status3 = "", emitHealth(), settle = "report";
     } catch {
-      if (token10 !== state.scanToken) return;
+      if (token11 !== state.scanToken) return;
       failStatus8(t("scan.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.scanToken) return;
+      if (token11 !== state.scanToken) return;
       endBusy9(), settle === "retry" && el("scan-quick").focus(), settle === "report" && el("scan-report").focus();
     }
   }
@@ -101618,7 +101670,7 @@ ${card.lines.join(`
     panelRoot4 && panelHost3 !== panel && (panelRoot4.unmount(), panelRoot4 = void 0), panelHost3 = panel, panelRoot4 = mountIsland(panel, (0, import_react66.createElement)(TagsPanel), panelRoot4);
   }
   async function loadTags() {
-    let token10 = ++state.tagsToken;
+    let token11 = ++state.tagsToken;
     plans.clear(), selectedByKey.clear(), openKeys.clear(), beginBusy10();
     let settle = "none";
     try {
@@ -101627,27 +101679,27 @@ ${card.lines.join(`
           action: "clean-preview",
           space: state.space
         }));
-        if (token10 !== state.tagsToken) return;
+        if (token11 !== state.tagsToken) return;
         titlePlan = payload, latest11 = null, mappingPlan = null, status4 = titlesPreviewSummary(payload), settle = "report";
       } else {
         let response = await fetch(
           `/api/tag-clusters?space=${encodeURIComponent(state.space)}&field=${encodeURIComponent(field)}`
         );
-        if (token10 !== state.tagsToken) return;
+        if (token11 !== state.tagsToken) return;
         let payload = await readJSON(response).catch(() => null);
-        if (token10 !== state.tagsToken) return;
+        if (token11 !== state.tagsToken) return;
         if (!response.ok || payload === null) {
           failStatus9(serverMessage(payload, t("tags.unreadable"))), settle = "retry";
           return;
         }
-        if (latest11 = payload, titlePlan = null, mappingPlan = await readMappingPreview(token10), token10 !== state.tagsToken) return;
+        if (latest11 = payload, titlePlan = null, mappingPlan = await readMappingPreview(token11), token11 !== state.tagsToken) return;
         status4 = "", settle = "report";
       }
     } catch (error2) {
-      if (token10 !== state.tagsToken) return;
+      if (token11 !== state.tagsToken) return;
       error2 instanceof TypeError ? failStatus9(t("tags.unreachable")) : failStatus9(failureOf(error2).message), settle = "retry";
     } finally {
-      if (token10 !== state.tagsToken) return;
+      if (token11 !== state.tagsToken) return;
       endBusy10(), emitHealth(), settle === "retry" && el("tags-refresh").focus(), settle === "report" && el("tags-report").focus();
     }
   }
@@ -101758,15 +101810,15 @@ ${card.lines.join(`
     let plan = payload;
     return Array.isArray(plan.changes) ? plan : null;
   }
-  async function readMappingPreview(token10) {
+  async function readMappingPreview(token11) {
     try {
       let payload = await postJSON("/api/tag-clusters", filesPayload({
         action: "refresh-preview",
         space: state.space
       }));
-      return token10 !== state.tagsToken ? null : asMappingPlan(payload);
+      return token11 !== state.tagsToken ? null : asMappingPlan(payload);
     } catch {
-      return token10 !== state.tagsToken, null;
+      return token11 !== state.tagsToken, null;
     }
   }
   function failStatus9(message) {
@@ -102975,31 +103027,31 @@ ${card.lines.join(`
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id)), setFingerprint(""), setPreviewIds([]);
     }
     async function run(body2) {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postLanStage(body2);
-        return token10 !== tokenRef.current ? null : isQueuedWrite(payload) ? (setNotice(t("gigLock.queued")), payload) : (setReport(payload), payload);
+        return token11 !== tokenRef.current ? null : isQueuedWrite(payload) ? (setNotice(t("gigLock.queued")), payload) : (setReport(payload), payload);
       } catch (caught) {
-        return token10 !== tokenRef.current || setError(failureOf(caught).message), null;
+        return token11 !== tokenRef.current || setError(failureOf(caught).message), null;
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function refresh() {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await fetchLanStage();
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setStatus(payload);
         let inbox = payload.inbox ?? [];
         inboxId && !inbox.some((item) => item.id === inboxId) && setInboxId("");
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     let line2 = error2 || addedText(report) || stageStatusText(report), problems = [...report?.skipped ?? [], ...report?.failed ?? [], ...report?.unmatched ?? []];
@@ -103409,21 +103461,21 @@ ${card.lines.join(`
   function LaptopSyncPanel() {
     let [drive, setDrive] = (0, import_react71.useState)(""), [verify, setVerify] = (0, import_react71.useState)(!1), [seen, setSeen] = (0, import_react71.useState)(""), [report, setReport] = (0, import_react71.useState)(null), [error2, setError] = (0, import_react71.useState)(""), [busy12, setBusy2] = (0, import_react71.useState)(!1), tokenRef = (0, import_react71.useRef)(0), ready = hasSyncDrive(drive) && !busy12, fresh = seen === drive && report?.fingerprint;
     async function preview(direction) {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await fetchLaptopSync(drive.trim(), direction);
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload), setSeen(drive);
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function copy2(direction) {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postLaptopSync(
@@ -103433,17 +103485,17 @@ ${card.lines.join(`
           verify,
           String(report?.fingerprint ?? "")
         );
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload), setSeen(drive);
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function undo() {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postLaptopSync(
@@ -103454,13 +103506,13 @@ ${card.lines.join(`
           "",
           String(report?.snapshot_id ?? "")
         );
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload);
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     let skipped = (report?.skipped ?? []).slice(0, 8).map((row) => syncFileLine(
@@ -103674,21 +103726,21 @@ ${card.lines.join(`
   function MusicMirrorPanel() {
     let [dest, setDest] = (0, import_react72.useState)(""), [report, setReport] = (0, import_react72.useState)(null), [error2, setError] = (0, import_react72.useState)(""), [busy12, setBusy2] = (0, import_react72.useState)(!1), tokenRef = (0, import_react72.useRef)(0), ready = hasMirrorDest(dest) && !busy12;
     async function run(action, confirm) {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = action === "preview" && !confirm ? await fetchMirrorPreview(dest) : await postMirror(action, dest, confirm);
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         if (isQueuedWrite(payload)) {
           setNotice(t("gigLock.queued"));
           return;
         }
         setReport(payload);
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)("section", { id: "music-mirror", className: "operations", "aria-labelledby": "music-mirror-heading", children: [
@@ -103932,31 +103984,31 @@ ${card.lines.join(`
   function GigLockPanel() {
     let [listing3, setListing] = (0, import_react73.useState)(null), [error2, setError] = (0, import_react73.useState)(""), [busy12, setBusy2] = (0, import_react73.useState)(!1), tokenRef = (0, import_react73.useRef)(0);
     async function load() {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await fetchWriteQueue();
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setListing(payload);
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function run(action, confirm = !1, id) {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postWriteQueue(action, confirm, id);
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setListing(payload);
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     (0, import_react73.useEffect)(() => {
@@ -104381,31 +104433,31 @@ ${card.lines.join(`
   function CrateSalvagePanel() {
     let [path, setPath] = (0, import_react76.useState)(""), [report, setReport] = (0, import_react76.useState)(null), [error2, setError] = (0, import_react76.useState)(""), [busy12, setBusy2] = (0, import_react76.useState)(!1), tokenRef = (0, import_react76.useRef)(0), trimmed = path.trim(), ready = canApply(report);
     async function analyze() {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await fetchSalvage(trimmed);
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function preview() {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await postSalvage({ action: "preview", path: trimmed });
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function apply2() {
@@ -104414,17 +104466,17 @@ ${card.lines.join(`
         message: t("crateSalvage.confirmMessage"),
         confirmLabel: t("crateSalvage.apply")
       })) return;
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await postSalvage({ action: "apply", path: trimmed, confirm: !0 });
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function undo() {
@@ -104434,17 +104486,17 @@ ${card.lines.join(`
         message: t("crateSalvage.undoMessage"),
         confirmLabel: t("crateSalvage.undo")
       })) return;
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await postSalvage({ action: "undo", confirm: !0, snapshot_id: snapshotId8 });
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)("section", { id: "crate-salvage", className: "operations", "aria-labelledby": "crate-salvage-heading", "aria-busy": busy12, children: [
@@ -106598,26 +106650,26 @@ ${card.lines.join(`
   async function loadGigCheck(keepStep = !1, measureLoudness = !1) {
     if (state.seratoRunning && await confirmFreshCrates() === "cancel")
       return;
-    let token10 = ++state.gigToken;
+    let token11 = ++state.gigToken;
     keepStep || (stepIndex = 0), beginBusy11();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate), target = el("gig-target").value || "unknown";
     try {
       let response = await fetch(
         `/api/gig-check?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&target=${encodeURIComponent(target)}${measureLoudness ? "&loudness=measure" : ""}`
       );
-      if (token10 !== state.gigToken) return;
+      if (token11 !== state.gigToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.gigToken) return;
+      if (token11 !== state.gigToken) return;
       if (!response.ok || payload === null) {
         failStatus10(serverMessage(payload, t("gig.unreadable"))), settle = "retry";
         return;
       }
       checkedAt = /* @__PURE__ */ new Date(), latest12 = payload, el("gig-status").textContent = "", updateScope5(payload), emit15(), settle = "heading";
     } catch {
-      if (token10 !== state.gigToken) return;
+      if (token11 !== state.gigToken) return;
       failStatus10(t("gig.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.gigToken) return;
+      if (token11 !== state.gigToken) return;
       endBusy11(), settle === "retry" && el("gig-refresh").focus(), settle === "heading" && focusHeading();
     }
   }
@@ -107183,6 +107235,92 @@ ${card.lines.join(`
     }
   });
 
+  // src/lib/gig/usb-drift.ts
+  function wireUsbDrift() {
+    let panel = el("usbdrift-panel");
+    panel.dataset.usbdriftWired !== "true" && (panel.dataset.usbdriftWired = "true", el("usbdrift-run").addEventListener("click", () => {
+      loadUsbDrift();
+    }));
+  }
+  async function loadUsbDrift() {
+    let drive = el("usbdrift-drive").value.trim();
+    if (!drive) {
+      last2 = null, el("usbdrift-status").textContent = t("usbdrift.need"), el("usbdrift-report").replaceChildren();
+      return;
+    }
+    let mine = ++token6;
+    el("usbdrift-panel").setAttribute("aria-busy", "true");
+    try {
+      let url = `/api/usb-playlist-drift?drive=${encodeURIComponent(drive)}`, response = await fetch(url);
+      if (mine !== token6) return;
+      let payload = await readJSON(response).catch(() => null);
+      if (mine !== token6) return;
+      if (!response.ok || payload === null || typeof payload.error == "string") {
+        fail5(serverMessage(payload, t("usbdrift.unreachable")));
+        return;
+      }
+      last2 = payload, paint4(payload), el("usbdrift-report").focus();
+    } catch (error2) {
+      if (mine !== token6) return;
+      fail5(failureOf(error2).message || t("usbdrift.unreachable"));
+    } finally {
+      mine === token6 && el("usbdrift-panel").setAttribute("aria-busy", "false");
+    }
+  }
+  function showUsbDriftFailure(error2) {
+    fail5(failureOf(error2).message || t("usbdrift.unreachable"));
+  }
+  function repaintUsbDrift() {
+    if (last2) {
+      paint4(last2);
+      return;
+    }
+    el("usbdrift-drive").value.trim() || (el("usbdrift-status").textContent = t("usbdrift.need"));
+  }
+  function paint4(report) {
+    let findings = report.findings ?? [];
+    el("usbdrift-status").textContent = report.in_sync ? t("usbdrift.none") : t("usbdrift.drift", { count: findings.length });
+    let reportEl = el("usbdrift-report");
+    reportEl.replaceChildren();
+    let fix = document.createElement("p");
+    fix.textContent = t("usbdrift.fix"), reportEl.append(fix);
+    let hunch = document.createElement("p");
+    hunch.textContent = t("usbdrift.hunch"), reportEl.append(hunch);
+    let coverage = document.createElement("p");
+    if (coverage.textContent = t("usbdrift.coverage", {
+      device: statusWord(report.device_library),
+      library: statusWord(report.onelibrary)
+    }), reportEl.append(coverage), !findings.length) return;
+    let list = document.createElement("ul");
+    for (let row of findings) {
+      let item = document.createElement("li"), kindKey = KIND_KEYS[row.kind || ""], kind2 = kindKey ? t(kindKey) : row.kind || "", name = row.name || row.library || "";
+      item.textContent = name ? `${name} — ${kind2}` : kind2, list.append(item);
+    }
+    reportEl.append(list);
+  }
+  function statusWord(value) {
+    return value === "checked" ? t("usbdrift.checked") : value === "missing" ? t("usbdrift.missing") : t("usbdrift.unreadable");
+  }
+  function fail5(message) {
+    el("usbdrift-status").textContent = message, setNotice(message, "error");
+  }
+  var KIND_KEYS, token6, last2, init_usb_drift = __esm({
+    "src/lib/gig/usb-drift.ts"() {
+      "use strict";
+      init_api();
+      init_dom();
+      init_i18n();
+      init_notice_store();
+      KIND_KEYS = {
+        only_device: "usbdrift.onlyDevice",
+        only_onelibrary: "usbdrift.onlyOnelibrary",
+        tracks_differ: "usbdrift.tracksDiffer",
+        missing_library: "usbdrift.missingLibrary",
+        unreadable: "usbdrift.unreadable"
+      }, token6 = 0, last2 = null;
+    }
+  });
+
   // src/lib/gig/djay.ts
   function djayCrate() {
     return state.space !== DJAY_SPACE || state.activeCrate === "all" ? null : state.activeCrate;
@@ -107210,30 +107348,30 @@ ${card.lines.join(`
     }));
   }
   async function loadDjay() {
-    let mine = ++token6, crate = djayCrate();
+    let mine = ++token7, crate = djayCrate();
     el("djay-scope").textContent = djayScopeLabel(), el("djay-panel").setAttribute("aria-busy", "true"), el("djay-run").disabled = !0, el("djay-status").textContent = t("djay.checking");
     try {
       let query = crate === null ? "all" : String(crate), response = await fetch(`/api/djay-view?crate=${encodeURIComponent(query)}`);
-      if (mine !== token6) return;
+      if (mine !== token7) return;
       let payload = await readJSON(response).catch(() => null);
-      if (mine !== token6) return;
+      if (mine !== token7) return;
       if (!response.ok || payload === null || typeof payload.error == "string") {
-        fail5(serverMessage(payload, t("djay.unreachable")));
+        fail6(serverMessage(payload, t("djay.unreachable")));
         return;
       }
-      last2 = payload, paint4(payload);
+      last3 = payload, paint5(payload);
     } catch (error2) {
-      if (mine !== token6) return;
-      fail5(failureOf(error2).message || t("djay.unreachable"));
+      if (mine !== token7) return;
+      fail6(failureOf(error2).message || t("djay.unreachable"));
     } finally {
-      mine === token6 && (el("djay-panel").setAttribute("aria-busy", "false"), el("djay-run").disabled = !1);
+      mine === token7 && (el("djay-panel").setAttribute("aria-busy", "false"), el("djay-run").disabled = !1);
     }
   }
   function showDjayFailure(error2) {
-    fail5(failureOf(error2).message || t("djay.unreachable"));
+    fail6(failureOf(error2).message || t("djay.unreachable"));
   }
   function repaintDjay() {
-    el("djay-scope").textContent = djayScopeLabel(), last2 && paint4(last2);
+    el("djay-scope").textContent = djayScopeLabel(), last3 && paint5(last3);
   }
   function section(heading2, lines) {
     let title2 = document.createElement("h3");
@@ -107249,7 +107387,7 @@ ${card.lines.join(`
     let item = document.createElement("p");
     return item.className = "gig-note", item.textContent = text2, item;
   }
-  function paint4(report) {
+  function paint5(report) {
     let host2 = el("djay-report");
     if (host2.replaceChildren(), !report.found) {
       el("djay-status").textContent = t("djay.noSpace");
@@ -107269,10 +107407,10 @@ ${card.lines.join(`
     }
     host2.append(note(t("djay.reads"))), host2.append(note(t("djay.notRead"))), host2.append(note(t("djay.probe", { version: report.djay_version })));
   }
-  function fail5(message) {
+  function fail6(message) {
     el("djay-status").textContent = message, setNotice(message, "error");
   }
-  var DJAY_SPACE, CRATE_REASONS, TRACK_REASONS, token6, last2, init_djay = __esm({
+  var DJAY_SPACE, CRATE_REASONS, TRACK_REASONS, token7, last3, init_djay = __esm({
     "src/lib/gig/djay.ts"() {
       "use strict";
       init_api();
@@ -107285,7 +107423,7 @@ ${card.lines.join(`
         all_tracks_hidden: "djay.reason.all_tracks_hidden"
       }, TRACK_REASONS = {
         no_portable_id: "djay.reason.no_portable_id"
-      }, token6 = 0, last2 = null;
+      }, token7 = 0, last3 = null;
     }
   });
 
@@ -107324,36 +107462,36 @@ ${card.lines.join(`
     }
   }
   async function loadChecklist() {
-    let mine = ++token7, stick = el("checklist-stick").value.trim(), second = el("checklist-second").value.trim();
+    let mine = ++token8, stick = el("checklist-stick").value.trim(), second = el("checklist-second").value.trim();
     el("checklist-panel").setAttribute("aria-busy", "true");
     let params = new URLSearchParams();
     stick && params.set("stick", stick), second && params.set("second", second);
     let query = params.toString();
     try {
       let response = await fetch(query ? `/api/gig-checklist?${query}` : "/api/gig-checklist");
-      if (mine !== token7) return;
+      if (mine !== token8) return;
       let payload = await readJSON(response).catch(() => null);
-      if (mine !== token7) return;
+      if (mine !== token8) return;
       if (!response.ok || payload === null || typeof payload.error == "string" || !payload.phases) {
-        fail6(serverMessage(payload, t("checklist.unreachable")));
+        fail7(serverMessage(payload, t("checklist.unreachable")));
         return;
       }
-      last3 = payload, paint5(payload);
+      last4 = payload, paint6(payload);
     } catch (error2) {
-      if (mine !== token7) return;
-      fail6(failureOf(error2).message || t("checklist.unreachable"));
+      if (mine !== token8) return;
+      fail7(failureOf(error2).message || t("checklist.unreachable"));
     } finally {
-      mine === token7 && el("checklist-panel").setAttribute("aria-busy", "false");
+      mine === token8 && el("checklist-panel").setAttribute("aria-busy", "false");
     }
   }
   function repaintChecklist() {
-    last3 && paint5(last3);
+    last4 && paint6(last4);
   }
   function showChecklistFailure(error2) {
-    fail6(failureOf(error2).message || t("checklist.unreachable"));
+    fail7(failureOf(error2).message || t("checklist.unreachable"));
   }
   function followNext() {
-    let next3 = last3?.next;
+    let next3 = last4?.next;
     if (!next3?.id) return;
     if (next3.view) {
       openView(next3.view);
@@ -107369,7 +107507,7 @@ ${card.lines.join(`
     await postBody({ action: "note", id, note: note2 });
   }
   async function postBody(body2) {
-    let mine = ++token7;
+    let mine = ++token8;
     el("checklist-panel").setAttribute("aria-busy", "true");
     try {
       let payload = await postJSON("/api/gig-checklist", {
@@ -107377,20 +107515,20 @@ ${card.lines.join(`
         stick: el("checklist-stick").value.trim(),
         second: el("checklist-second").value.trim()
       });
-      if (mine !== token7) return;
+      if (mine !== token8) return;
       if (!payload.phases) {
-        fail6(serverMessage(payload, t("checklist.unreachable")));
+        fail7(serverMessage(payload, t("checklist.unreachable")));
         return;
       }
-      last3 = payload, paint5(payload);
+      last4 = payload, paint6(payload);
     } catch (error2) {
-      if (mine !== token7) return;
-      fail6(failureOf(error2).message || t("checklist.unreachable")), last3 && paint5(last3);
+      if (mine !== token8) return;
+      fail7(failureOf(error2).message || t("checklist.unreachable")), last4 && paint6(last4);
     } finally {
-      mine === token7 && el("checklist-panel").setAttribute("aria-busy", "false");
+      mine === token8 && el("checklist-panel").setAttribute("aria-busy", "false");
     }
   }
-  function paint5(body2) {
+  function paint6(body2) {
     let ready = el("checklist-ready");
     ready.textContent = t("checklist.ready", {
       done: body2.ready ?? 0,
@@ -107426,15 +107564,15 @@ ${card.lines.join(`
     return Number.isNaN(date.getTime()) ? "" : formatDate(date, { weekday: "long", month: "short", day: "numeric" });
   }
   function find(id) {
-    for (let phase2 of last3?.phases ?? []) {
+    for (let phase2 of last4?.phases ?? []) {
       let item = phase2.items?.find((row) => row.id === id);
       if (item) return item;
     }
   }
-  function fail6(message) {
+  function fail7(message) {
     el("checklist-status").textContent = message, setNotice(message, "error");
   }
-  var ROWS, STATUS_KEYS, COVERAGE_KEYS, token7, last3, openView, init_checklist = __esm({
+  var ROWS, STATUS_KEYS, COVERAGE_KEYS, token8, last4, openView, init_checklist = __esm({
     "src/lib/gig/checklist.ts"() {
       "use strict";
       init_api();
@@ -107457,7 +107595,7 @@ ${card.lines.join(`
         export_pdb: "checklist.coverage.export_pdb",
         onelibrary: "checklist.coverage.onelibrary",
         serato: "checklist.coverage.serato"
-      }, token7 = 0, last3 = null, openView = () => {
+      }, token8 = 0, last4 = null, openView = () => {
       };
     }
   });
@@ -107579,7 +107717,7 @@ ${card.lines.join(`
     }));
   }
   async function loadBitrate() {
-    let token10 = ++state.bitrateToken;
+    let token11 = ++state.bitrateToken;
     cratePlan = null, beginBusy12();
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -107591,19 +107729,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/bitrate-check?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       if (!response.ok || payload === null) {
         failStatus11(serverMessage(payload, t("bitrate.unreadable"))), settle = "retry";
         return;
       }
       latest13 = payload, el("bitrate-status").textContent = "", renderBitrateReport(payload), settle = "report";
     } catch {
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       failStatus11(t("bitrate.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       endBusy12(), settle === "retry" && el("bitrate-refresh").focus(), settle === "report" && el("bitrate-report").focus();
     }
   }
@@ -107632,7 +107770,7 @@ ${card.lines.join(`
       failStatus11(t("error.bitrate_needs_crate")), el("bitrate-refresh").focus();
       return;
     }
-    let token10 = ++state.bitrateToken;
+    let token11 = ++state.bitrateToken;
     beginBusy12("preview");
     try {
       let payload = await postJSON("/api/bitrate-check", {
@@ -107640,19 +107778,19 @@ ${card.lines.join(`
         space: state.space,
         crate: state.activeCrate
       });
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       cratePlan = payload, latest13 = payload, el("bitrate-status").textContent = payload.added ? t("bitrate.preview", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), (el("bitrate-report").querySelector("[data-bitrate-action='confirm']") ?? el("bitrate-save")).focus();
     } catch (error2) {
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       failStatus11(failureOf(error2).message), el("bitrate-save").focus();
     } finally {
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       endBusy12();
     }
   }
   async function createCrate() {
     if (!cratePlan || !cratePlan.added || state.activeCrate === "all") return;
-    let token10 = ++state.bitrateToken;
+    let token11 = ++state.bitrateToken;
     beginBusy12("create");
     try {
       let payload = await postJSON("/api/bitrate-check", {
@@ -107660,19 +107798,19 @@ ${card.lines.join(`
         space: state.space,
         crate: state.activeCrate
       });
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       if (isQueuedWrite(payload)) {
         el("bitrate-status").textContent = t("gigLock.queued");
         return;
       }
-      if (await bridge.reloadLibrary(), token10 !== state.bitrateToken) return;
+      if (await bridge.reloadLibrary(), token11 !== state.bitrateToken) return;
       cratePlan = payload, latest13 = payload, el("bitrate-status").textContent = payload.written ? t("bitrate.written", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), el("bitrate-report").focus();
     } catch (error2) {
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       let failed = failureOf(error2);
       failStatus11(failed.message), failed.status === 409 && bridge.lockDown(error2), el("bitrate-save").focus();
     } finally {
-      if (token10 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       endBusy12();
     }
   }
@@ -107773,26 +107911,26 @@ ${card.lines.join(`
     }));
   }
   async function loadLostTags() {
-    let token10 = ++state.lostToken;
+    let token11 = ++state.lostToken;
     beginBusy13("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/lost-tags?space=${encodeURIComponent(state.space)}`
       );
-      if (token10 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       if (!response.ok || payload === null) {
         failStatus12(serverMessage(payload, t("lost.unreadable"))), settle = "retry";
         return;
       }
       latest14 = payload, el("lost-status").textContent = "", renderLostTagsReport(payload), settle = "report";
     } catch {
-      if (token10 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       failStatus12(t("lost.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       endBusy13(), settle === "retry" && el("lost-refresh").focus(), settle === "report" && el("lost-report").focus();
     }
   }
@@ -107814,37 +107952,37 @@ ${card.lines.join(`
   }
   async function applyLostTags() {
     if (!latest14?.fixes.length || !state.writable) return;
-    let token10 = ++state.lostToken;
+    let token11 = ++state.lostToken;
     beginBusy13("apply");
     try {
       let payload = await postJSON("/api/lost-tags", {
         action: "apply",
         space: state.space
       });
-      if (token10 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       if (isQueuedWrite(payload)) {
         el("lost-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.fixes.length : 0;
-      if (await bridge.reloadLibrary(), token10 !== state.lostToken) return;
+      if (await bridge.reloadLibrary(), token11 !== state.lostToken) return;
       let response = await fetch(
         `/api/lost-tags?space=${encodeURIComponent(state.space)}`
       );
-      if (token10 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       let remaining = await readJSON(response).catch(() => null);
-      if (token10 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       if (!response.ok || remaining === null) {
         failStatus12(serverMessage(remaining, t("lost.unreadable"))), el("lost-refresh").focus();
         return;
       }
       latest14 = remaining, el("lost-status").textContent = writtenCount ? t("lost.written", { count: writtenCount }) : "", renderLostTagsReport(remaining), el("lost-report").focus();
     } catch (error2) {
-      if (token10 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       let failed = failureOf(error2);
       failStatus12(failed.message), failed.status === 409 && bridge.lockDown(error2), el("lost-apply").focus();
     } finally {
-      if (token10 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       endBusy13();
     }
   }
@@ -107976,33 +108114,33 @@ ${card.lines.join(`
     return `/api/sheet-tags.${kind2}?${query}`;
   }
   async function importSheetFile(file) {
-    let mine = ++token8;
+    let mine = ++token9;
     beginBusy14(t("sheet.reading"));
     try {
       let next3 = await sourceOf(file);
-      if (mine !== token8) return;
+      if (mine !== token9) return;
       let payload = await postJSON("/api/sheet-tags", {
         action: "preview",
         space: state.space,
         crate: crateBody(),
         ...next3
       });
-      if (mine !== token8) return;
+      if (mine !== token9) return;
       if (isQueuedWrite(payload)) {
         el("sheet-status").textContent = t("gigLock.queued");
         return;
       }
       source = next3, accepted = /* @__PURE__ */ new Set(), latest15 = payload, el("sheet-status").textContent = "", renderSheet(payload), el("sheet-report").focus();
     } catch (error2) {
-      if (mine !== token8) return;
+      if (mine !== token9) return;
       failStatus13(failureOf(error2).message || t("sheet.unreadable")), el("sheet-file").focus();
     } finally {
-      mine === token8 && endBusy14();
+      mine === token9 && endBusy14();
     }
   }
   async function applySheetTags() {
     if (!canApply2() || !source || !latest15) return;
-    let mine = ++token8;
+    let mine = ++token9;
     beginBusy14(t("sheet.applying"));
     try {
       let payload = await postJSON("/api/sheet-tags", {
@@ -108012,13 +108150,13 @@ ${card.lines.join(`
         accept: acceptBody(),
         ...source
       });
-      if (mine !== token8) return;
+      if (mine !== token9) return;
       if (isQueuedWrite(payload)) {
         el("sheet-status").textContent = t("gigLock.queued");
         return;
       }
       let count = typeof payload.written == "number" ? payload.written : 0;
-      if (count && await bridge.reloadLibrary(), mine !== token8) return;
+      if (count && await bridge.reloadLibrary(), mine !== token9) return;
       accepted = /* @__PURE__ */ new Set(), latest15 = { ...payload, written: count }, el("sheet-status").textContent = count ? t("sheet.written", { count }) : "";
       let again = await postJSON("/api/sheet-tags", {
         action: "preview",
@@ -108026,14 +108164,14 @@ ${card.lines.join(`
         crate: crateBody(),
         ...source
       });
-      if (mine !== token8) return;
+      if (mine !== token9) return;
       latest15 = again, renderSheet(again), el("sheet-report").focus();
     } catch (error2) {
-      if (mine !== token8) return;
+      if (mine !== token9) return;
       let failed = failureOf(error2);
       failStatus13(failed.message), failed.status === 409 && bridge.lockDown(error2), el("sheet-apply").focus();
     } finally {
-      mine === token8 && endBusy14();
+      mine === token9 && endBusy14();
     }
   }
   function downloadSheet(kind2) {
@@ -108112,7 +108250,7 @@ ${card.lines.join(`
   function failStatus13(message) {
     el("sheet-status").textContent = message;
   }
-  var import_react85, latest15, source, accepted, reportRoot3, reportHost4, token8, init_sheet_tags = __esm({
+  var import_react85, latest15, source, accepted, reportRoot3, reportHost4, token9, init_sheet_tags = __esm({
     "src/lib/health/sheet-tags.ts"() {
       "use strict";
       import_react85 = __toESM(require_react(), 1);
@@ -108124,7 +108262,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest15 = null, source = null, accepted = /* @__PURE__ */ new Set(), reportHost4 = null, token8 = 0;
+      latest15 = null, source = null, accepted = /* @__PURE__ */ new Set(), reportHost4 = null, token9 = 0;
     }
   });
 
@@ -108189,7 +108327,7 @@ ${card.lines.join(`
     }));
   }
   async function loadEnergy() {
-    let token10 = ++state.energyToken;
+    let token11 = ++state.energyToken;
     beginBusy15("check");
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -108201,19 +108339,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/energy?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token10 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       if (!response.ok || payload === null) {
         failStatus14(serverMessage(payload, t("energy.unreadable"))), settle = "retry";
         return;
       }
       latest16 = payload, el("energy-status").textContent = "", renderEnergyReport(payload), settle = "report";
     } catch {
-      if (token10 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       failStatus14(t("energy.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       endBusy15(), settle === "retry" && el("energy-refresh").focus(), settle === "report" && el("energy-report").focus();
     }
   }
@@ -108235,7 +108373,7 @@ ${card.lines.join(`
   }
   async function applyEnergy() {
     if (state.activeCrate === "all" || !latest16?.fixes.length || !state.writable) return;
-    let token10 = ++state.energyToken, crate = state.activeCrate;
+    let token11 = ++state.energyToken, crate = state.activeCrate;
     beginBusy15("apply");
     try {
       let payload = await postJSON("/api/energy", {
@@ -108243,30 +108381,30 @@ ${card.lines.join(`
         space: state.space,
         crate
       });
-      if (token10 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       if (isQueuedWrite(payload)) {
         el("energy-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.fixes.length : 0;
-      if (await bridge.reloadLibrary(), token10 !== state.energyToken) return;
+      if (await bridge.reloadLibrary(), token11 !== state.energyToken) return;
       let response = await fetch(
         `/api/energy?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(String(crate))}`
       );
-      if (token10 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       let remaining = await readJSON(response).catch(() => null);
-      if (token10 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       if (!response.ok || remaining === null) {
         failStatus14(serverMessage(remaining, t("energy.unreadable"))), el("energy-refresh").focus();
         return;
       }
       latest16 = remaining, el("energy-status").textContent = writtenCount ? t("energy.written", { count: writtenCount }) : "", renderEnergyReport(remaining), el("energy-report").focus();
     } catch (error2) {
-      if (token10 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       let failed = failureOf(error2);
       failStatus14(failed.message), failed.status === 409 && bridge.lockDown(error2), el("energy-apply").focus();
     } finally {
-      if (token10 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       endBusy15();
     }
   }
@@ -108397,7 +108535,7 @@ ${card.lines.join(`
     }
   }
   async function loadReanalyze() {
-    let token10 = ++state.reanalyzeToken;
+    let token11 = ++state.reanalyzeToken;
     beginBusy16("check");
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -108409,19 +108547,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/reanalyze?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&clear_frames=${clearFrames ? "1" : "0"}&include_locked=${includeLocked ? "1" : "0"}`
       );
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       if (!response.ok || payload === null) {
         failStatus15(serverMessage(payload, t("reanalyze.loadFailed"))), settle = "retry";
         return;
       }
       latest17 = payload, el("reanalyze-status").textContent = "", renderReanalyzeReport(payload), settle = "report";
     } catch {
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       failStatus15(t("reanalyze.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       endBusy16(), settle === "retry" && el("reanalyze-refresh").focus(), settle === "report" && el("reanalyze-report").focus();
     }
   }
@@ -108450,7 +108588,7 @@ ${card.lines.join(`
       failStatus15(t("error.reanalyze_needs_crate"));
       return;
     }
-    let token10 = ++state.reanalyzeToken;
+    let token11 = ++state.reanalyzeToken;
     beginBusy16("preview");
     try {
       let payload = await postJSON("/api/reanalyze", {
@@ -108460,20 +108598,20 @@ ${card.lines.join(`
         clear_frames: clearFramesOn(),
         include_locked: includeLockedOn()
       });
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       latest17 = payload, el("reanalyze-status").textContent = payload.count ? t("reanalyze.previewReady", { count: payload.count }) : t("reanalyze.previewEmpty"), renderReanalyzeReport(payload), el("reanalyze-report").focus();
     } catch (error2) {
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       let failed = failureOf(error2);
       failStatus15(failed.message), el("reanalyze-preview").focus();
     } finally {
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       endBusy16();
     }
   }
   async function applyReanalyze() {
     if (state.activeCrate === "all" || !latest17?.count || !state.writable || !latest17.preview) return;
-    let token10 = ++state.reanalyzeToken, crate = state.activeCrate;
+    let token11 = ++state.reanalyzeToken, crate = state.activeCrate;
     beginBusy16("apply");
     try {
       let payload = await postJSON("/api/reanalyze", {
@@ -108484,22 +108622,22 @@ ${card.lines.join(`
         clear_frames: latest17.clear_frames !== !1,
         include_locked: latest17.include_locked === !0
       });
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       if (isQueuedWrite(payload)) {
         el("reanalyze-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.count : 0;
-      if (await bridge.reloadLibrary(), token10 !== state.reanalyzeToken) return;
+      if (await bridge.reloadLibrary(), token11 !== state.reanalyzeToken) return;
       latest17 = payload;
       let writtenText = writtenCount ? t("reanalyze.written", { count: writtenCount }) : "", driveText = payload.drive_absent ? t("reanalyze.driveAbsent") : "";
       el("reanalyze-status").textContent = [writtenText, driveText].filter(Boolean).join(" "), renderReanalyzeReport(payload), el("reanalyze-report").focus();
     } catch (error2) {
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       let failed = failureOf(error2);
       failStatus15(failed.message), failed.status === 409 && bridge.lockDown(error2), el("reanalyze-preview").focus();
     } finally {
-      if (token10 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       endBusy16();
     }
   }
@@ -108650,26 +108788,26 @@ ${card.lines.join(`
     }));
   }
   async function loadAudioChanged() {
-    let token10 = ++state.audioToken;
+    let token11 = ++state.audioToken;
     cratePlan2 = null, reanalyzePlan = null, beginBusy17("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/audio-changed?space=${encodeURIComponent(state.space)}`
       );
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       if (!response.ok || payload === null) {
         failStatus16(serverMessage(payload, t("audio.loadFailed"))), settle = "retry";
         return;
       }
       latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), settle = "report";
     } catch {
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       failStatus16(t("audio.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       endBusy17(), settle === "retry" && el("audio-refresh").focus(), settle === "report" && el("audio-report").focus();
     }
   }
@@ -108696,30 +108834,30 @@ ${card.lines.join(`
   }
   async function previewCrate2() {
     if (!latest18?.changed?.length || !state.writable) return;
-    let token10 = ++state.audioToken;
+    let token11 = ++state.audioToken;
     reanalyzePlan = null, beginBusy17("save");
     try {
       let payload = await postJSON("/api/audio-changed", {
         action: "preview",
         space: state.space
       });
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       if (isQueuedWrite(payload)) {
         el("audio-status").textContent = t("gigLock.queued");
         return;
       }
       cratePlan2 = payload, latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
     } catch (error2) {
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       failStatus16(failureOf(error2).message), el("audio-save").focus();
     } finally {
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       endBusy17();
     }
   }
   async function createCrate2() {
     if (!state.writable) return;
-    let token10 = ++state.audioToken;
+    let token11 = ++state.audioToken;
     beginBusy17("confirm");
     try {
       let payload = await postJSON("/api/audio-changed", {
@@ -108727,40 +108865,40 @@ ${card.lines.join(`
         confirm: !0,
         space: state.space
       });
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       if (isQueuedWrite(payload)) {
         el("audio-status").textContent = t("gigLock.queued");
         return;
       }
       cratePlan2 = payload, reanalyzePlan = null, latest18 = payload;
       let added = payload.added ?? 0;
-      if (el("audio-status").textContent = payload.written ? t("audio.written", { count: added, name: payload.name ?? "" }) : "", renderAudioChangedReport(payload), payload.written && await bridge.reloadLibrary(), token10 !== state.audioToken) return;
+      if (el("audio-status").textContent = payload.written ? t("audio.written", { count: added, name: payload.name ?? "" }) : "", renderAudioChangedReport(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.audioToken) return;
       el("audio-report").focus();
     } catch (error2) {
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       let failed = failureOf(error2);
       failStatus16(failed.message), failed.status === 409 && bridge.lockDown(error2), el("audio-save").focus();
     } finally {
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       endBusy17();
     }
   }
   async function previewReanalyze2() {
     if (!latest18?.changed?.length) return;
-    let token10 = ++state.audioToken;
+    let token11 = ++state.audioToken;
     beginBusy17("reanalyze");
     try {
       let payload = await postJSON("/api/audio-changed", {
         action: "reanalyze",
         space: state.space
       });
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       reanalyzePlan = payload, latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
     } catch (error2) {
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       failStatus16(failureOf(error2).message), el("audio-reanalyze").focus();
     } finally {
-      if (token10 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       endBusy17();
     }
   }
@@ -108911,27 +109049,27 @@ ${card.lines.join(`
     }));
   }
   async function loadGainChanged() {
-    let token10 = ++state.gainToken;
+    let token11 = ++state.gainToken;
     confirmCrate = !1, confirmReset = !1, beginBusy18("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/gain-changed?space=${encodeURIComponent(state.space)}`
       );
-      if (token10 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (!response.ok) {
         let failed = await readJSON(response).catch(() => null);
         throw new Error(failed?.error || t("gain.loadFailed"));
       }
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("gain.loadFailed"));
       latest19 = payload, el("gain-status").textContent = "", renderGainChangedReport(payload), settle = "report";
     } catch (error2) {
-      if (token10 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token10 === state.gainToken && endBusy18(), settle === "report" && el("gain-report").focus();
+      token11 === state.gainToken && endBusy18(), settle === "report" && el("gain-report").focus();
     }
   }
   function showGainChangedFailure(error2) {
@@ -108957,7 +109095,7 @@ ${card.lines.join(`
   }
   async function createCrate3() {
     if (!state.writable || !latest19?.tracks.length) return;
-    let token10 = ++state.gainToken;
+    let token11 = ++state.gainToken;
     beginBusy18("crate");
     try {
       let payload = await postJSON("/api/gain-changed", {
@@ -108965,25 +109103,25 @@ ${card.lines.join(`
         confirm: !0,
         space: state.space
       });
-      if (token10 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (isQueuedWrite(payload)) {
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
       confirmCrate = !1, latest19 = payload;
       let added = payload.added ?? payload.tracks.length;
-      if (el("gain-status").textContent = payload.written ? t("gain.writtenCrate", { count: added, folder: payload.folder, name: payload.name }) : t("gain.previewEmpty"), renderGainChangedReport(payload), payload.written && await bridge.reloadLibrary(), token10 !== state.gainToken) return;
+      if (el("gain-status").textContent = payload.written ? t("gain.writtenCrate", { count: added, folder: payload.folder, name: payload.name }) : t("gain.previewEmpty"), renderGainChangedReport(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.gainToken) return;
       el("gain-report").focus();
     } catch (error2) {
-      if (token10 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token10 === state.gainToken && endBusy18();
+      token11 === state.gainToken && endBusy18();
     }
   }
   async function resetGain() {
     if (!state.writable || !latest19?.tracks.length) return;
-    let token10 = ++state.gainToken;
+    let token11 = ++state.gainToken;
     beginBusy18("reset");
     try {
       let payload = await postJSON("/api/gain-changed", {
@@ -108991,7 +109129,7 @@ ${card.lines.join(`
         confirm: !0,
         space: state.space
       });
-      if (token10 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (isQueuedWrite(payload)) {
         el("gain-status").textContent = t("gigLock.queued");
         return;
@@ -109000,15 +109138,15 @@ ${card.lines.join(`
       let count = payload.reset ?? 0;
       el("gain-status").textContent = payload.written ? t("gain.resetDone", { count }) : t("gain.previewEmpty"), renderGainChangedReport(payload), el("gain-report").focus();
     } catch (error2) {
-      if (token10 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token10 === state.gainToken && endBusy18();
+      token11 === state.gainToken && endBusy18();
     }
   }
   async function undoReset() {
     if (!state.writable || !snapshotId2) return;
-    let token10 = ++state.gainToken;
+    let token11 = ++state.gainToken;
     beginBusy18("undo");
     try {
       let payload = await postJSON("/api/gain-changed", {
@@ -109017,17 +109155,17 @@ ${card.lines.join(`
         snapshot_id: snapshotId2,
         space: state.space
       });
-      if (token10 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (isQueuedWrite(payload)) {
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
       snapshotId2 = "", await loadGainChanged(), el("gain-status").textContent = t("gain.undone");
     } catch (error2) {
-      if (token10 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token10 === state.gainToken && endBusy18();
+      token11 === state.gainToken && endBusy18();
     }
   }
   function beginBusy18(kind2) {
@@ -109178,7 +109316,7 @@ ${card.lines.join(`
     }));
   }
   async function loadKeyChanges() {
-    let token10 = ++state.keychangeToken;
+    let token11 = ++state.keychangeToken;
     confirmRestore = !1, accepted2.clear(), beginBusy19("check");
     let settle = "none";
     try {
@@ -109186,20 +109324,20 @@ ${card.lines.join(`
       let flag = disagreeOnly ? "&disagree_only=1" : "", response = await fetch(
         `/api/key-changes?space=${encodeURIComponent(state.space)}${flag}`
       );
-      if (token10 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       if (!response.ok) {
         let failed = await readJSON(response).catch(() => null);
         throw new Error(failed?.error || t("keychange.loadFailed"));
       }
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("keychange.loadFailed"));
       latest20 = payload, el("keychange-status").textContent = "", renderKeyChangesReport(payload), settle = "report";
     } catch (error2) {
-      if (token10 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token10 === state.keychangeToken && endBusy19(), settle === "report" && el("keychange-report").focus();
+      token11 === state.keychangeToken && endBusy19(), settle === "report" && el("keychange-report").focus();
     }
   }
   function showKeyChangesFailure(error2) {
@@ -109233,7 +109371,7 @@ ${card.lines.join(`
   async function restoreKeys() {
     let rows = chosen2(latest20);
     if (!state.writable || !rows.length) return;
-    let token10 = ++state.keychangeToken;
+    let token11 = ++state.keychangeToken;
     beginBusy19("restore"), disagreeOnly = el("keychange-disagree").checked;
     let expected = {};
     for (let row of rows) expected[String(row.id)] = row.new;
@@ -109246,7 +109384,7 @@ ${card.lines.join(`
         expected,
         disagree_only: disagreeOnly
       });
-      if (token10 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       if (isQueuedWrite(payload)) {
         el("keychange-status").textContent = t("gigLock.queued");
         return;
@@ -109255,15 +109393,15 @@ ${card.lines.join(`
       let count = payload.restored ?? rows.length;
       el("keychange-status").textContent = payload.written ? t("keychange.restored", { count }) : t("keychange.none"), renderKeyChangesReport(payload), el("keychange-report").focus();
     } catch (error2) {
-      if (token10 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token10 === state.keychangeToken && endBusy19();
+      token11 === state.keychangeToken && endBusy19();
     }
   }
   async function undoRestore() {
     if (!state.writable || !snapshotId3) return;
-    let token10 = ++state.keychangeToken;
+    let token11 = ++state.keychangeToken;
     beginBusy19("undo");
     try {
       let payload = await postJSON("/api/key-changes", {
@@ -109272,17 +109410,17 @@ ${card.lines.join(`
         snapshot_id: snapshotId3,
         space: state.space
       });
-      if (token10 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       if (isQueuedWrite(payload)) {
         el("keychange-status").textContent = t("gigLock.queued");
         return;
       }
       snapshotId3 = "", await loadKeyChanges(), el("keychange-status").textContent = t("keychange.undone");
     } catch (error2) {
-      if (token10 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token10 === state.keychangeToken && endBusy19();
+      token11 === state.keychangeToken && endBusy19();
     }
   }
   function beginBusy19(kind2) {
@@ -109486,40 +109624,40 @@ ${card.lines.join(`
     }));
   }
   async function loadCarriedTags() {
-    let token10 = ++state.carriedToken;
+    let token11 = ++state.carriedToken;
     confirmApply = !1, confirmRestore2 = !1, accepted3.clear(), beginBusy20("check");
     let settle = "none";
     try {
       let collection = el("carried-collection").value.trim(), query = collection ? `/api/carried-tags?space=${encodeURIComponent(state.space)}&collection=${encodeURIComponent(collection)}` : `/api/carried-tags?space=${encodeURIComponent(state.space)}`;
       showingStored = !collection;
       let response = await fetch(query);
-      if (token10 !== state.carriedToken) return;
+      if (token11 !== state.carriedToken) return;
       if (!response.ok) {
         let failed = await readJSON(response).catch(() => null);
         throw new Error(failed?.error || t("carried.loadFailed"));
       }
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.carriedToken) return;
+      if (token11 !== state.carriedToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("carried.loadFailed"));
       latest21 = payload, el("carried-status").textContent = "", renderCarriedTagsReport(payload), settle = "report";
     } catch (error2) {
-      if (token10 !== state.carriedToken) return;
+      if (token11 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token10 === state.carriedToken && endBusy20(), settle === "report" && el("carried-report").focus();
+      token11 === state.carriedToken && endBusy20(), settle === "report" && el("carried-report").focus();
     }
   }
   async function loadStored() {
-    let token10 = ++state.carriedToken;
+    let token11 = ++state.carriedToken;
     showingStored = !0;
     let response = await fetch(`/api/carried-tags?space=${encodeURIComponent(state.space)}`);
-    if (token10 !== state.carriedToken) return;
+    if (token11 !== state.carriedToken) return;
     if (!response.ok) {
       let failed = await readJSON(response).catch(() => null);
       throw new Error(failed?.error || t("carried.loadFailed"));
     }
     let payload = await readJSON(response).catch(() => null);
-    if (token10 === state.carriedToken) {
+    if (token11 === state.carriedToken) {
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("carried.loadFailed"));
       latest21 = payload, accepted3.clear();
       for (let row of payload.tracks)
@@ -109560,7 +109698,7 @@ ${card.lines.join(`
   async function applyFills() {
     let rows = chosen3(latest21);
     if (!state.writable || !rows.length) return;
-    let token10 = ++state.carriedToken;
+    let token11 = ++state.carriedToken;
     beginBusy20("apply");
     try {
       let payload = await postJSON("/api/carried-tags", {
@@ -109571,23 +109709,23 @@ ${card.lines.join(`
         ids: rows.map((row) => row.id),
         include_weak: el("carried-weak").checked
       });
-      if (token10 !== state.carriedToken) return;
+      if (token11 !== state.carriedToken) return;
       if (isQueuedWrite(payload)) {
         el("carried-status").textContent = t("gigLock.queued");
         return;
       }
       confirmApply = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest21 = payload, showingStored = !1, el("carried-status").textContent = payload.written ? t("carried.applied", { count: payload.filled ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
     } catch (error2) {
-      if (token10 !== state.carriedToken) return;
+      if (token11 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token10 === state.carriedToken && endBusy20();
+      token11 === state.carriedToken && endBusy20();
     }
   }
   async function restoreFills() {
     let rows = chosen3(latest21);
     if (!state.writable || !rows.length) return;
-    let token10 = ++state.carriedToken;
+    let token11 = ++state.carriedToken;
     beginBusy20("restore");
     try {
       let payload = await postJSON("/api/carried-tags", {
@@ -109596,22 +109734,22 @@ ${card.lines.join(`
         space: state.space,
         ids: rows.map((row) => row.id)
       });
-      if (token10 !== state.carriedToken) return;
+      if (token11 !== state.carriedToken) return;
       if (isQueuedWrite(payload)) {
         el("carried-status").textContent = t("gigLock.queued");
         return;
       }
       confirmRestore2 = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest21 = payload, showingStored = !0, el("carried-status").textContent = payload.written ? t("carried.restored", { count: payload.restored ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
     } catch (error2) {
-      if (token10 !== state.carriedToken) return;
+      if (token11 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token10 === state.carriedToken && endBusy20();
+      token11 === state.carriedToken && endBusy20();
     }
   }
   async function undoWrite() {
     if (!state.writable || !snapshotId4) return;
-    let token10 = ++state.carriedToken;
+    let token11 = ++state.carriedToken;
     beginBusy20("undo");
     try {
       let payload = await postJSON("/api/carried-tags", {
@@ -109620,17 +109758,17 @@ ${card.lines.join(`
         snapshot_id: snapshotId4,
         space: state.space
       });
-      if (token10 !== state.carriedToken) return;
+      if (token11 !== state.carriedToken) return;
       if (isQueuedWrite(payload)) {
         el("carried-status").textContent = t("gigLock.queued");
         return;
       }
       snapshotId4 = "", await loadCarriedTags(), el("carried-status").textContent = t("carried.undone");
     } catch (error2) {
-      if (token10 !== state.carriedToken) return;
+      if (token11 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token10 === state.carriedToken && endBusy20();
+      token11 === state.carriedToken && endBusy20();
     }
   }
   function beginBusy20(kind2) {
@@ -109758,16 +109896,16 @@ ${card.lines.join(`
     }));
   }
   async function loadBrokenSmart() {
-    let token10 = ++state.brokenToken;
+    let token11 = ++state.brokenToken;
     beginBusy21("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/broken-smart?space=${encodeURIComponent(state.space)}`
       );
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       if (!response.ok || payload === null) {
         failStatus17(serverMessage(payload, t("broken.unreadable"))), settle = "retry";
         return;
@@ -109776,10 +109914,10 @@ ${card.lines.join(`
         (payload.crates || []).filter((crate) => crate.restorable).map((crate) => crate.id)
       ), el("broken-status").textContent = "", renderBrokenSmartReport(), settle = "report";
     } catch {
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       failStatus17(t("broken.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       endBusy21(), settle === "retry" && el("broken-refresh").focus(), settle === "report" && el("broken-report").focus();
     }
   }
@@ -109815,7 +109953,7 @@ ${card.lines.join(`
   async function previewRepair() {
     let ids = chosenIds();
     if (!latest22 || !ids.length || !state.writable) return;
-    let token10 = ++state.brokenToken;
+    let token11 = ++state.brokenToken;
     beginBusy21("check");
     try {
       let payload = await postJSON("/api/broken-smart", {
@@ -109823,24 +109961,24 @@ ${card.lines.join(`
         space: state.space,
         ids
       });
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       if (payload.preview !== !0) {
         failStatus17(serverMessage(payload, t("broken.unreadable")));
         return;
       }
       confirming2 = !0, el("broken-status").textContent = "", renderBrokenSmartReport(), (document.querySelector("[data-broken-action='confirm']") ?? el("broken-report")).focus();
     } catch (error2) {
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       failStatus17(failureOf(error2).message), el("broken-repair").focus();
     } finally {
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       endBusy21();
     }
   }
   async function confirmRepair() {
     let ids = chosenIds();
     if (!ids.length || !state.writable) return;
-    let token10 = ++state.brokenToken;
+    let token11 = ++state.brokenToken;
     beginBusy21("apply");
     try {
       let payload = await postJSON("/api/broken-smart", {
@@ -109849,26 +109987,26 @@ ${card.lines.join(`
         ids,
         confirm: !0
       });
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       if (isQueuedWrite(payload)) {
         confirming2 = !1, el("broken-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? (payload.crates || []).length : 0;
-      if (payload.snapshot_id && (snapshotId5 = payload.snapshot_id), confirming2 = !1, await bridge.reloadLibrary(), token10 !== state.brokenToken || (await refreshReport(token10), token10 !== state.brokenToken)) return;
+      if (payload.snapshot_id && (snapshotId5 = payload.snapshot_id), confirming2 = !1, await bridge.reloadLibrary(), token11 !== state.brokenToken || (await refreshReport(token11), token11 !== state.brokenToken)) return;
       el("broken-status").textContent = writtenCount ? t("broken.written", { count: writtenCount }) : "";
     } catch (error2) {
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       let failed = failureOf(error2);
       failStatus17(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-repair").focus();
     } finally {
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       endBusy21();
     }
   }
   async function undoRepair() {
     if (!snapshotId5 || !state.writable) return;
-    let token10 = ++state.brokenToken;
+    let token11 = ++state.brokenToken;
     beginBusy21("apply");
     try {
       let payload = await postJSON("/api/broken-smart", {
@@ -109876,29 +110014,29 @@ ${card.lines.join(`
         snapshot_id: snapshotId5,
         confirm: !0
       });
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       if (isQueuedWrite(payload)) {
         el("broken-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId5 = null, confirming2 = !1, await bridge.reloadLibrary(), token10 !== state.brokenToken) return;
-      await refreshReport(token10);
+      if (snapshotId5 = null, confirming2 = !1, await bridge.reloadLibrary(), token11 !== state.brokenToken) return;
+      await refreshReport(token11);
     } catch (error2) {
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       let failed = failureOf(error2);
       failStatus17(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-undo").focus();
     } finally {
-      if (token10 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       endBusy21();
     }
   }
-  async function refreshReport(token10) {
+  async function refreshReport(token11) {
     let response = await fetch(
       `/api/broken-smart?space=${encodeURIComponent(state.space)}`
     );
-    if (token10 !== state.brokenToken) return;
+    if (token11 !== state.brokenToken) return;
     let payload = await readJSON(response).catch(() => null);
-    if (token10 === state.brokenToken) {
+    if (token11 === state.brokenToken) {
       if (!response.ok || payload === null) {
         failStatus17(serverMessage(payload, t("broken.unreadable")));
         return;
@@ -110031,26 +110169,26 @@ ${card.lines.join(`
     }));
   }
   async function loadLiveUpdate() {
-    let token10 = ++state.liveToken;
+    let token11 = ++state.liveToken;
     beginBusy22("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/live-update?space=${encodeURIComponent(state.space)}`
       );
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       if (!response.ok || payload === null) {
         failStatus18(serverMessage(payload, t("live.unreadable"))), settle = "retry";
         return;
       }
       latest23 = payload, selected2 = initialSelection(payload), el("live-status").textContent = "", renderLiveUpdateReport(), settle = "report";
     } catch {
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       failStatus18(t("live.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       endBusy22(), settle === "retry" && el("live-refresh").focus(), settle === "report" && el("live-report").focus();
     }
   }
@@ -110093,7 +110231,7 @@ ${card.lines.join(`
       pending = null, latest23 && (failStatus18(t("live.nothing")), renderLiveUpdateReport(), endBusy22());
       return;
     }
-    let token10 = ++state.liveToken;
+    let token11 = ++state.liveToken;
     beginBusy22("check");
     try {
       let payload = await postJSON("/api/live-update", {
@@ -110101,17 +110239,17 @@ ${card.lines.join(`
         space: state.space,
         ids
       });
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       if (payload.preview !== !0) {
         failStatus18(serverMessage(payload, t("live.unreadable")));
         return;
       }
       pending = live, el("live-status").textContent = "", renderLiveUpdateReport(), (document.querySelector("[data-live-action='confirm']") ?? el("live-report")).focus();
     } catch (error2) {
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       failStatus18(failureOf(error2).message), el(live ? "live-on" : "live-off").focus();
     } finally {
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       endBusy22();
     }
   }
@@ -110119,7 +110257,7 @@ ${card.lines.join(`
     if (pending === null) return;
     let live = pending, ids = changingIds(live);
     if (!ids.length || !state.writable) return;
-    let token10 = ++state.liveToken;
+    let token11 = ++state.liveToken;
     beginBusy22("apply");
     try {
       let payload = await postJSON("/api/live-update", {
@@ -110129,26 +110267,26 @@ ${card.lines.join(`
         live_updates: live,
         confirm: !0
       });
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       if (isQueuedWrite(payload)) {
         pending = null, el("live-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.changed || ids.length : 0;
-      if (payload.snapshot_id && (snapshotId6 = payload.snapshot_id), pending = null, await bridge.reloadLibrary(), token10 !== state.liveToken || (await refreshReport2(token10), token10 !== state.liveToken)) return;
+      if (payload.snapshot_id && (snapshotId6 = payload.snapshot_id), pending = null, await bridge.reloadLibrary(), token11 !== state.liveToken || (await refreshReport2(token11), token11 !== state.liveToken)) return;
       el("live-status").textContent = writtenCount ? t(live ? "live.writtenOn" : "live.writtenOff", { count: writtenCount }) : "";
     } catch (error2) {
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       let failed = failureOf(error2);
       failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el(live ? "live-on" : "live-off").focus();
     } finally {
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       endBusy22();
     }
   }
   async function undoToggle() {
     if (!snapshotId6 || !state.writable) return;
-    let token10 = ++state.liveToken;
+    let token11 = ++state.liveToken;
     beginBusy22("apply");
     try {
       let payload = await postJSON("/api/live-update", {
@@ -110156,29 +110294,29 @@ ${card.lines.join(`
         snapshot_id: snapshotId6,
         confirm: !0
       });
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       if (isQueuedWrite(payload)) {
         el("live-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId6 = null, pending = null, await bridge.reloadLibrary(), token10 !== state.liveToken) return;
-      await refreshReport2(token10);
+      if (snapshotId6 = null, pending = null, await bridge.reloadLibrary(), token11 !== state.liveToken) return;
+      await refreshReport2(token11);
     } catch (error2) {
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       let failed = failureOf(error2);
       failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el("live-undo").focus();
     } finally {
-      if (token10 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       endBusy22();
     }
   }
-  async function refreshReport2(token10) {
+  async function refreshReport2(token11) {
     let response = await fetch(
       `/api/live-update?space=${encodeURIComponent(state.space)}`
     );
-    if (token10 !== state.liveToken) return;
+    if (token11 !== state.liveToken) return;
     let payload = await readJSON(response).catch(() => null);
-    if (token10 === state.liveToken) {
+    if (token11 === state.liveToken) {
       if (!response.ok || payload === null) {
         failStatus18(serverMessage(payload, t("live.unreadable")));
         return;
@@ -110291,26 +110429,26 @@ ${card.lines.join(`
     }));
   }
   async function loadEngineCrates() {
-    let token10 = ++state.engineToken;
+    let token11 = ++state.engineToken;
     beginBusy23("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/engine-crates?space=${encodeURIComponent(state.space)}`
       );
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       if (!response.ok || payload === null) {
         failStatus19(serverMessage(payload, t("engine.unreadable"))), settle = "retry";
         return;
       }
       latest24 = payload, pending2 = !1, el("engine-status").textContent = "", renderEngineReport(), settle = "report";
     } catch {
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       failStatus19(t("engine.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       endBusy23(), settle === "retry" && el("engine-refresh").focus(), settle === "report" && el("engine-report").focus();
     }
   }
@@ -110343,30 +110481,30 @@ ${card.lines.join(`
       pending2 = !1, latest24 && (failStatus19(t("engine.nothing")), renderEngineReport(), endBusy23());
       return;
     }
-    let token10 = ++state.engineToken;
+    let token11 = ++state.engineToken;
     beginBusy23("check");
     try {
       let payload = await postJSON("/api/engine-crates", {
         action: "preview",
         space: state.space
       });
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       if (payload.preview !== !0) {
         failStatus19(serverMessage(payload, t("engine.unreadable")));
         return;
       }
       latest24 = payload, pending2 = !0, el("engine-status").textContent = "", renderEngineReport(), (document.querySelector("[data-engine-action='confirm']") ?? el("engine-report")).focus();
     } catch (error2) {
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       failStatus19(failureOf(error2).message), el("engine-repair").focus();
     } finally {
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       endBusy23();
     }
   }
   async function confirmRepair2() {
     if (!pending2 || !state.writable) return;
-    let token10 = ++state.engineToken;
+    let token11 = ++state.engineToken;
     beginBusy23("apply");
     try {
       let payload = await postJSON("/api/engine-crates", {
@@ -110374,25 +110512,25 @@ ${card.lines.join(`
         space: state.space,
         confirm: !0
       });
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       if (isQueuedWrite(payload)) {
         pending2 = !1, el("engine-status").textContent = t("gigLock.queued");
         return;
       }
-      if (payload.snapshot_id && (snapshotId7 = payload.snapshot_id), pending2 = !1, await bridge.reloadLibrary(), token10 !== state.engineToken || (await refreshReport3(token10), token10 !== state.engineToken)) return;
+      if (payload.snapshot_id && (snapshotId7 = payload.snapshot_id), pending2 = !1, await bridge.reloadLibrary(), token11 !== state.engineToken || (await refreshReport3(token11), token11 !== state.engineToken)) return;
       el("engine-status").textContent = payload.written ? t("engine.written", { count: payload.changed || 0 }) : "";
     } catch (error2) {
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       let failed = failureOf(error2);
       failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-repair").focus();
     } finally {
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       endBusy23();
     }
   }
   async function undoRepair2() {
     if (!snapshotId7 || !state.writable) return;
-    let token10 = ++state.engineToken;
+    let token11 = ++state.engineToken;
     beginBusy23("apply");
     try {
       let payload = await postJSON("/api/engine-crates", {
@@ -110400,29 +110538,29 @@ ${card.lines.join(`
         snapshot_id: snapshotId7,
         confirm: !0
       });
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       if (isQueuedWrite(payload)) {
         el("engine-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId7 = null, pending2 = !1, await bridge.reloadLibrary(), token10 !== state.engineToken) return;
-      await refreshReport3(token10);
+      if (snapshotId7 = null, pending2 = !1, await bridge.reloadLibrary(), token11 !== state.engineToken) return;
+      await refreshReport3(token11);
     } catch (error2) {
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       let failed = failureOf(error2);
       failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-undo").focus();
     } finally {
-      if (token10 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       endBusy23();
     }
   }
-  async function refreshReport3(token10) {
+  async function refreshReport3(token11) {
     let response = await fetch(
       `/api/engine-crates?space=${encodeURIComponent(state.space)}`
     );
-    if (token10 !== state.engineToken) return;
+    if (token11 !== state.engineToken) return;
     let payload = await readJSON(response).catch(() => null);
-    if (token10 === state.engineToken) {
+    if (token11 === state.engineToken) {
       if (!response.ok || payload === null) {
         failStatus19(serverMessage(payload, t("engine.unreadable")));
         return;
@@ -110606,24 +110744,24 @@ ${card.lines.join(`
     }));
   }
   async function loadStreamingSwap() {
-    let token10 = ++state.streamsToken;
+    let token11 = ++state.streamsToken;
     confirmRepair3 = !1, beginBusy24(), el("streams-status").textContent = "";
     let settle = "none";
     try {
       let response = await fetch(`/api/streaming-swap?space=${encodeURIComponent(state.space)}`);
-      if (token10 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       if (!response.ok || payload === null) {
         el("streams-status").textContent = serverMessage(payload, t("streams.loadFailed")), settle = "retry";
         return;
       }
       latest25 = payload, renderStreamingSwap(payload), settle = "report";
     } catch {
-      if (token10 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       el("streams-status").textContent = t("streams.unreachable"), settle = "retry";
     } finally {
-      if (token10 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       endBusy24(), settle === "retry" && el("streams-refresh").focus(), settle === "report" && el("streams-report").focus();
     }
   }
@@ -110651,7 +110789,7 @@ ${card.lines.join(`
     if (!latest25 || !state.writable) return;
     let swaps = highSwaps(latest25);
     if (!swaps.length) return;
-    let token10 = ++state.streamsToken, roots = latest25.roots;
+    let token11 = ++state.streamsToken, roots = latest25.roots;
     beginBusy24();
     try {
       let payload = await postJSON("/api/streaming-swap", {
@@ -110661,18 +110799,18 @@ ${card.lines.join(`
         roots,
         swaps
       });
-      if (token10 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       if (isQueuedWrite(payload)) {
         el("streams-status").textContent = t("gigLock.queued"), confirmRepair3 = !1;
         return;
       }
-      if (confirmRepair3 = !1, latest25 = payload, el("streams-status").textContent = payload.written ? t("streams.written", { count: payload.swaps?.length || swaps.length }) : t("streams.none"), renderStreamingSwap(payload), payload.written && await bridge.reloadLibrary(), token10 !== state.streamsToken) return;
+      if (confirmRepair3 = !1, latest25 = payload, el("streams-status").textContent = payload.written ? t("streams.written", { count: payload.swaps?.length || swaps.length }) : t("streams.none"), renderStreamingSwap(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.streamsToken) return;
       el("streams-report").focus();
     } catch (error2) {
-      if (token10 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       showStreamingSwapFailure(error2);
     } finally {
-      token10 === state.streamsToken && endBusy24();
+      token11 === state.streamsToken && endBusy24();
     }
   }
   var import_react102, latest25, confirmRepair3, reportRoot13, reportHost14, BUTTONS5, init_streaming_swap = __esm({
@@ -110830,26 +110968,26 @@ ${card.lines.join(`
       latest26 = null, failStatus20(t("compare.needTwo")), clearReport3();
       return;
     }
-    let token10 = ++state.compareToken;
+    let token11 = ++state.compareToken;
     beginBusy25("check");
     let settle = "none";
     try {
       let a = Number(el("compare-a").value), b = Number(el("compare-b").value), extra = el("compare-subcrates").checked ? "&subcrates=1" : "", response = await fetch(
         `/api/crate-compare?space=${encodeURIComponent(state.space)}&a=${a}&b=${b}${extra}`
       );
-      if (token10 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token10 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       if (!response.ok || payload === null) {
         failStatus20(serverMessage(payload, t("compare.unreadable"))), settle = "retry";
         return;
       }
       latest26 = payload, el("compare-status").textContent = "", renderCrateCompareReport(payload), settle = "report";
     } catch {
-      if (token10 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       failStatus20(t("compare.unreachable")), settle = "retry";
     } finally {
-      if (token10 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       endBusy25(), settle === "retry" && el("compare-refresh").focus(), settle === "report" && el("compare-report").focus();
     }
   }
@@ -110887,7 +111025,7 @@ ${card.lines.join(`
   }
   async function saveSet(setKey) {
     if (!latest26 || !state.writable || !(latest26[setKey] || []).length) return;
-    let token10 = ++state.compareToken;
+    let token11 = ++state.compareToken;
     beginBusy25("save");
     try {
       let payload = await postJSON("/api/crate-compare", {
@@ -110898,19 +111036,19 @@ ${card.lines.join(`
         set: setKey,
         subcrates: el("compare-subcrates").checked
       });
-      if (token10 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       if (isQueuedWrite(payload)) {
         el("compare-status").textContent = t("gigLock.queued");
         return;
       }
-      if (await bridge.reloadLibrary(), token10 !== state.compareToken) return;
+      if (await bridge.reloadLibrary(), token11 !== state.compareToken) return;
       fillCrateSelects(), latest26 = payload, el("compare-status").textContent = payload.written ? t("compare.written", { count: payload.count, name: payload.name }) : t("compare.empty"), renderCrateCompareReport(payload), el("compare-report").focus();
     } catch (error2) {
-      if (token10 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       let failed = failureOf(error2);
       failStatus20(failed.message), failed.status === 409 && bridge.lockDown(error2), el("compare-report").focus();
     } finally {
-      if (token10 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       endBusy25();
     }
   }
@@ -111389,8 +111527,8 @@ ${card.lines.join(`
           }), await pull(), await reloadFolder();
         } catch (error2) {
           if (!live.current) return;
-          let fail7 = failureOf(error2);
-          fail7.status === 409 && bridge.lockDown(error2), setNote(fail7.message);
+          let fail8 = failureOf(error2);
+          fail8.status === 409 && bridge.lockDown(error2), setNote(fail8.message);
         } finally {
           live.current && setWorking(null);
         }
@@ -111408,12 +111546,12 @@ ${card.lines.join(`
         }), await pull(), await reloadFolder();
       } catch (error2) {
         if (!live.current) return;
-        let fail7 = failureOf(error2);
-        if (fail7.status === 409 && fail7.payload?.code === "restore_needs_overwrite") {
-          setOverwrite((prev2) => new Set(prev2).add(row.id)), setNote(codedText(fail7.payload.error || fail7.message, fail7.payload.code, fail7.payload.params));
+        let fail8 = failureOf(error2);
+        if (fail8.status === 409 && fail8.payload?.code === "restore_needs_overwrite") {
+          setOverwrite((prev2) => new Set(prev2).add(row.id)), setNote(codedText(fail8.payload.error || fail8.message, fail8.payload.code, fail8.payload.params));
           return;
         }
-        fail7.status === 409 && bridge.lockDown(error2), setNote(fail7.message);
+        fail8.status === 409 && bridge.lockDown(error2), setNote(fail8.message);
       } finally {
         live.current && setWorking(null);
       }
@@ -112813,7 +112951,7 @@ ${card.lines.join(`
     return ink === "sheet" ? "var(--color-text)" : "var(--color-text-muted-on-dark)";
   }
   function paintMoreInk(node2, ink) {
-    let token10 = ink === "sheet" ? "--color-text" : "--color-text-muted-on-dark", value = getComputedStyle(node2).getPropertyValue(token10).trim() || moreInk(ink);
+    let token11 = ink === "sheet" ? "--color-text" : "--color-text-muted-on-dark", value = getComputedStyle(node2).getPropertyValue(token11).trim() || moreInk(ink);
     node2.style.setProperty("color", value, "important"), node2.style.setProperty("-webkit-text-fill-color", value, "important"), node2.style.setProperty("border-color", "currentColor", "important");
   }
   function itemButton(event) {
@@ -113763,21 +113901,21 @@ ${card.lines.join(`
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id));
     }
     async function run(action, confirm) {
-      let token10 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload;
-        if (action === "scan" ? (payload = await fetchHistoryRescueCatalog(), setSources(Array.isArray(payload.sources) ? payload.sources : []), setSelected([])) : action === "preview" && source2 && ids.length === 0 ? (payload = await fetchHistoryRescueCompare(source2), setSelected([])) : payload = await postHistoryRescue(action, source2 || "live", ids, confirm), token10 !== tokenRef.current) return;
+        if (action === "scan" ? (payload = await fetchHistoryRescueCatalog(), setSources(Array.isArray(payload.sources) ? payload.sources : []), setSelected([])) : action === "preview" && source2 && ids.length === 0 ? (payload = await fetchHistoryRescueCompare(source2), setSelected([])) : payload = await postHistoryRescue(action, source2 || "live", ids, confirm), token11 !== tokenRef.current) return;
         if (isQueuedWrite(payload)) {
           setNotice(t("gigLock.queued"));
           return;
         }
         setReport(payload), Array.isArray(payload.sources) && setSources(payload.sources);
       } catch (caught) {
-        if (token10 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token10 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(
@@ -114113,8 +114251,8 @@ ${card.lines.join(`
     if (!Number.isFinite(seconds)) return null;
     for (let segment of segments)
       if (seconds >= segment.start && seconds < segment.end) return segment;
-    let last4 = segments.at(-1);
-    return last4 && seconds >= last4.end ? last4 : null;
+    let last5 = segments.at(-1);
+    return last5 && seconds >= last5.end ? last5 : null;
   }
   function segmentLine(segment) {
     return t("keyTimeline.row", {
@@ -116105,7 +116243,7 @@ ${card.lines.join(`
         { id: "files", labelKey: "view.files", modes: ["files"] },
         { id: "health", labelKey: "view.group.health", modes: ["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "keychange", "carried", "broken", "live", "engine", "streams"] },
         { id: "backups", labelKey: "view.snapshots", modes: ["snapshots"] },
-        { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "djay", "prep", "stale", "checklist"] }
+        { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "djay", "prep", "stale", "usbdrift", "checklist"] }
       ], lastMode = {}, NAV_ICON_PATHS = {
         library: "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z",
         files: "M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",
@@ -116229,6 +116367,7 @@ ${card.lines.join(`
         djay: "view.djay",
         prep: "view.prep",
         stale: "view.stale",
+        usbdrift: "view.usbdrift",
         checklist: "view.checklist"
       }, CRATE_SCOPED_MODES = [
         "health",
@@ -116480,16 +116619,16 @@ ${card.lines.join(`
   }
   function renderShell() {
     markHistoryColumns();
-    let cratesMode = state.mode === "crates", gigMode = state.mode === "gig", cloudMode = state.mode === "cloud", portableMode = state.mode === "portable", stickMode = state.mode === "stick", driftMode = state.mode === "drift", octaveMode = state.mode === "octave", playersMode = state.mode === "players", djayMode = state.mode === "djay", prepMode = state.mode === "prep", staleMode = state.mode === "stale", checklistMode = state.mode === "checklist", healthMode = state.mode === "health", statsMode = state.mode === "stats", compareMode = state.mode === "compare", scanMode = state.mode === "scan", bitrateMode = state.mode === "bitrate", tagsMode = state.mode === "tags", lostMode = state.mode === "lost", sheetMode = state.mode === "sheet", energyMode = state.mode === "energy", reanalyzeMode = state.mode === "reanalyze", audioMode = state.mode === "audio", gainMode = state.mode === "gain", keychangeMode = state.mode === "keychange", carriedMode = state.mode === "carried", brokenMode = state.mode === "broken", liveMode = state.mode === "live", engineMode = state.mode === "engine", streamsMode = state.mode === "streams", historyMode = state.mode === "history", showCrates2 = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
+    let cratesMode = state.mode === "crates", gigMode = state.mode === "gig", cloudMode = state.mode === "cloud", portableMode = state.mode === "portable", stickMode = state.mode === "stick", driftMode = state.mode === "drift", octaveMode = state.mode === "octave", playersMode = state.mode === "players", djayMode = state.mode === "djay", prepMode = state.mode === "prep", staleMode = state.mode === "stale", usbdriftMode = state.mode === "usbdrift", checklistMode = state.mode === "checklist", healthMode = state.mode === "health", statsMode = state.mode === "stats", compareMode = state.mode === "compare", scanMode = state.mode === "scan", bitrateMode = state.mode === "bitrate", tagsMode = state.mode === "tags", lostMode = state.mode === "lost", sheetMode = state.mode === "sheet", energyMode = state.mode === "energy", reanalyzeMode = state.mode === "reanalyze", audioMode = state.mode === "audio", gainMode = state.mode === "gain", keychangeMode = state.mode === "keychange", carriedMode = state.mode === "carried", brokenMode = state.mode === "broken", liveMode = state.mode === "live", engineMode = state.mode === "engine", streamsMode = state.mode === "streams", historyMode = state.mode === "history", showCrates2 = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
     el("crate-tools").hidden = !showCrates2, el("crate-actions").hidden = !cratesMode, el("crate-list").hidden = !showCrates2, el("export-m3u").hidden = !cratesMode, el("stick-before-export").hidden = !cratesMode, el("export-rekordbox").hidden = !cratesMode, el("import-m3u").hidden = !cratesMode, el("session-list").hidden = !historyMode;
     let venueHost = document.getElementById("venue-tag-host");
     venueHost instanceof HTMLElement && (venueHost.hidden = !historyMode);
     let rescueHost = document.getElementById("history-rescue-host");
     rescueHost instanceof HTMLElement && (rescueHost.hidden = !historyMode), el("mode-note").hidden = cratesMode || historyMode, historyMode ? (renderVenueTag(), renderHistoryRescue()) : (unmountVenueTag(), unmountHistoryRescue());
-    let filesMode = state.mode === "files", snapshotsMode = state.mode === "snapshots", panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
-    el("browser").hidden = panelMode, el("track-splitter").hidden = panelMode, el("detail").hidden = panelMode, el("files-panel").hidden = !filesMode, el("snapshots-panel").hidden = !snapshotsMode, el("gig-panel").hidden = !gigMode, el("cloud-panel").hidden = !cloudMode, el("portable-panel").hidden = !portableMode, el("stick-panel").hidden = !stickMode, el("drift-panel").hidden = !driftMode, el("octave-panel").hidden = !octaveMode, el("players-panel").hidden = !playersMode, el("djay-panel").hidden = !djayMode, el("prep-panel").hidden = !prepMode, el("stale-panel").hidden = !staleMode, el("checklist-panel").hidden = !checklistMode, paintPrepLocks(), paintUsbPresetLocks(), el("health-panel").hidden = !healthMode, el("stats-panel").hidden = !statsMode, el("compare-panel").hidden = !compareMode, el("scan-panel").hidden = !scanMode, el("bitrate-panel").hidden = !bitrateMode, el("tags-panel").hidden = !tagsMode, el("lost-panel").hidden = !lostMode, el("sheet-panel").hidden = !sheetMode, el("energy-panel").hidden = !energyMode, el("reanalyze-panel").hidden = !reanalyzeMode, el("audio-panel").hidden = !audioMode, el("gain-panel").hidden = !gainMode, el("keychange-panel").hidden = !keychangeMode, el("carried-panel").hidden = !carriedMode, el("broken-panel").hidden = !brokenMode, el("live-panel").hidden = !liveMode, el("engine-panel").hidden = !engineMode, el("streams-panel").hidden = !streamsMode;
+    let filesMode = state.mode === "files", snapshotsMode = state.mode === "snapshots", panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
+    el("browser").hidden = panelMode, el("track-splitter").hidden = panelMode, el("detail").hidden = panelMode, el("files-panel").hidden = !filesMode, el("snapshots-panel").hidden = !snapshotsMode, el("gig-panel").hidden = !gigMode, el("cloud-panel").hidden = !cloudMode, el("portable-panel").hidden = !portableMode, el("stick-panel").hidden = !stickMode, el("drift-panel").hidden = !driftMode, el("octave-panel").hidden = !octaveMode, el("players-panel").hidden = !playersMode, el("djay-panel").hidden = !djayMode, el("prep-panel").hidden = !prepMode, el("stale-panel").hidden = !staleMode, el("usbdrift-panel").hidden = !usbdriftMode, el("checklist-panel").hidden = !checklistMode, paintPrepLocks(), paintUsbPresetLocks(), el("health-panel").hidden = !healthMode, el("stats-panel").hidden = !statsMode, el("compare-panel").hidden = !compareMode, el("scan-panel").hidden = !scanMode, el("bitrate-panel").hidden = !bitrateMode, el("tags-panel").hidden = !tagsMode, el("lost-panel").hidden = !lostMode, el("sheet-panel").hidden = !sheetMode, el("energy-panel").hidden = !energyMode, el("reanalyze-panel").hidden = !reanalyzeMode, el("audio-panel").hidden = !audioMode, el("gain-panel").hidden = !gainMode, el("keychange-panel").hidden = !keychangeMode, el("carried-panel").hidden = !carriedMode, el("broken-panel").hidden = !brokenMode, el("live-panel").hidden = !liveMode, el("engine-panel").hidden = !engineMode, el("streams-panel").hidden = !streamsMode;
     let listNote = healthListNote();
-    listNote && (el("mode-note").textContent = listNote), filesMode && (el("mode-note").textContent = t("mode.files")), gigMode && (el("mode-note").textContent = t("mode.gig"), document.querySelector(".rules")?.remove()), cloudMode && (el("mode-note").textContent = t("mode.cloud"), document.querySelector(".rules")?.remove()), portableMode && (el("mode-note").textContent = t("mode.portable"), document.querySelector(".rules")?.remove()), stickMode && (el("mode-note").textContent = t("mode.stick"), document.querySelector(".rules")?.remove()), driftMode && (el("mode-note").textContent = t("mode.drift"), document.querySelector(".rules")?.remove()), octaveMode && (el("mode-note").textContent = t("mode.octave"), document.querySelector(".rules")?.remove()), playersMode && (el("mode-note").textContent = t("mode.players"), document.querySelector(".rules")?.remove()), djayMode && (el("mode-note").textContent = t("mode.djay"), document.querySelector(".rules")?.remove()), prepMode && (el("mode-note").textContent = t("mode.prep"), document.querySelector(".rules")?.remove()), staleMode && (el("mode-note").textContent = t("mode.stale"), document.querySelector(".rules")?.remove()), checklistMode && (el("mode-note").textContent = t("mode.checklist"), document.querySelector(".rules")?.remove()), healthMode && (el("mode-note").textContent = t("mode.health"), document.querySelector(".rules")?.remove()), statsMode && (el("mode-note").textContent = t("mode.stats"), document.querySelector(".rules")?.remove()), compareMode && (el("mode-note").textContent = t("mode.compare"), document.querySelector(".rules")?.remove()), scanMode && (el("mode-note").textContent = t("mode.scan"), document.querySelector(".rules")?.remove()), bitrateMode && (el("mode-note").textContent = t("mode.bitrate"), document.querySelector(".rules")?.remove()), tagsMode && (el("mode-note").textContent = t("mode.tags"), document.querySelector(".rules")?.remove()), lostMode && (el("mode-note").textContent = t("mode.lost"), document.querySelector(".rules")?.remove()), sheetMode && (el("mode-note").textContent = t("mode.sheet"), document.querySelector(".rules")?.remove()), energyMode && (el("mode-note").textContent = t("mode.energy"), document.querySelector(".rules")?.remove()), reanalyzeMode && (el("mode-note").textContent = t("mode.reanalyze"), document.querySelector(".rules")?.remove()), audioMode && (el("mode-note").textContent = t("mode.audio"), document.querySelector(".rules")?.remove()), gainMode && (el("mode-note").textContent = t("mode.gain"), document.querySelector(".rules")?.remove()), keychangeMode && (el("mode-note").textContent = t("mode.keychange"), document.querySelector(".rules")?.remove()), carriedMode && (el("mode-note").textContent = t("mode.carried"), document.querySelector(".rules")?.remove()), brokenMode && (el("mode-note").textContent = t("mode.broken"), document.querySelector(".rules")?.remove()), liveMode && (el("mode-note").textContent = t("mode.live"), document.querySelector(".rules")?.remove()), engineMode && (el("mode-note").textContent = t("mode.engine"), document.querySelector(".rules")?.remove()), streamsMode && (el("mode-note").textContent = t("mode.streams"), document.querySelector(".rules")?.remove()), snapshotsMode && (el("mode-note").textContent = t("mode.snapshots")), paintNav(state.mode), paintSheetChrome({
+    listNote && (el("mode-note").textContent = listNote), filesMode && (el("mode-note").textContent = t("mode.files")), gigMode && (el("mode-note").textContent = t("mode.gig"), document.querySelector(".rules")?.remove()), cloudMode && (el("mode-note").textContent = t("mode.cloud"), document.querySelector(".rules")?.remove()), portableMode && (el("mode-note").textContent = t("mode.portable"), document.querySelector(".rules")?.remove()), stickMode && (el("mode-note").textContent = t("mode.stick"), document.querySelector(".rules")?.remove()), driftMode && (el("mode-note").textContent = t("mode.drift"), document.querySelector(".rules")?.remove()), octaveMode && (el("mode-note").textContent = t("mode.octave"), document.querySelector(".rules")?.remove()), playersMode && (el("mode-note").textContent = t("mode.players"), document.querySelector(".rules")?.remove()), djayMode && (el("mode-note").textContent = t("mode.djay"), document.querySelector(".rules")?.remove()), prepMode && (el("mode-note").textContent = t("mode.prep"), document.querySelector(".rules")?.remove()), staleMode && (el("mode-note").textContent = t("mode.stale"), document.querySelector(".rules")?.remove()), usbdriftMode && (el("mode-note").textContent = t("mode.usbdrift"), document.querySelector(".rules")?.remove()), checklistMode && (el("mode-note").textContent = t("mode.checklist"), document.querySelector(".rules")?.remove()), healthMode && (el("mode-note").textContent = t("mode.health"), document.querySelector(".rules")?.remove()), statsMode && (el("mode-note").textContent = t("mode.stats"), document.querySelector(".rules")?.remove()), compareMode && (el("mode-note").textContent = t("mode.compare"), document.querySelector(".rules")?.remove()), scanMode && (el("mode-note").textContent = t("mode.scan"), document.querySelector(".rules")?.remove()), bitrateMode && (el("mode-note").textContent = t("mode.bitrate"), document.querySelector(".rules")?.remove()), tagsMode && (el("mode-note").textContent = t("mode.tags"), document.querySelector(".rules")?.remove()), lostMode && (el("mode-note").textContent = t("mode.lost"), document.querySelector(".rules")?.remove()), sheetMode && (el("mode-note").textContent = t("mode.sheet"), document.querySelector(".rules")?.remove()), energyMode && (el("mode-note").textContent = t("mode.energy"), document.querySelector(".rules")?.remove()), reanalyzeMode && (el("mode-note").textContent = t("mode.reanalyze"), document.querySelector(".rules")?.remove()), audioMode && (el("mode-note").textContent = t("mode.audio"), document.querySelector(".rules")?.remove()), gainMode && (el("mode-note").textContent = t("mode.gain"), document.querySelector(".rules")?.remove()), keychangeMode && (el("mode-note").textContent = t("mode.keychange"), document.querySelector(".rules")?.remove()), carriedMode && (el("mode-note").textContent = t("mode.carried"), document.querySelector(".rules")?.remove()), brokenMode && (el("mode-note").textContent = t("mode.broken"), document.querySelector(".rules")?.remove()), liveMode && (el("mode-note").textContent = t("mode.live"), document.querySelector(".rules")?.remove()), engineMode && (el("mode-note").textContent = t("mode.engine"), document.querySelector(".rules")?.remove()), streamsMode && (el("mode-note").textContent = t("mode.streams"), document.querySelector(".rules")?.remove()), snapshotsMode && (el("mode-note").textContent = t("mode.snapshots")), paintNav(state.mode), paintSheetChrome({
       mode: state.mode,
       space: state.space,
       activeCrate: state.activeCrate,
@@ -116637,15 +116776,15 @@ ${card.lines.join(`
   }
   async function selectTrack(id) {
     state.selectedId = id, syncMergeButton(), syncRelinkButton(), paintRows();
-    let token10 = ++state.request;
+    let token11 = ++state.request;
     setTrackDetail({ kind: "reading" }), paintDetailIsland();
     try {
       let response = await fetch(`/api/track?id=${id}&space=${encodeURIComponent(state.space)}`), payload = await readJSONOr(response, {});
       if (!response.ok) throw new Error(serverMessage(payload, t("detail.readFailed", { status: String(response.status) })));
-      if (token10 !== state.request) return;
+      if (token11 !== state.request) return;
       payload.serato && applyStatus2(payload.serato), setTrackDetail({ kind: "track", track: payload }), paintDetailIsland();
     } catch (error2) {
-      if (token10 !== state.request) return;
+      if (token11 !== state.request) return;
       setTrackDetail({ kind: "error", message: failureOf(error2).message }), paintDetailIsland();
     }
   }
@@ -117023,7 +117162,7 @@ ${card.lines.join(`
       loadFolder(path, { elsewhere: state.filesElsewhere && !state.filesAtRoots }).catch((error2) => failFiles(error2));
     }
     mode === "snapshots" && loadSnapshots().catch((error2) => failSnapshots(error2)), mode === "gig" && (loadGigCheck().catch(showGigFailure), loadUsbPresets().catch(() => {
-    })), mode === "cloud" && loadCloud().catch(showCloudFailure), mode === "portable" && loadPortableView().catch(showPortableFailure), mode === "stick" && loadStickView().catch(showStickFailure), mode === "drift" && loadDrift().catch(showDriftFailure), mode === "octave" && loadOctave().catch(showOctaveFailure), mode === "players" && loadPlayers().catch(showPlayersFailure), mode === "djay" && loadDjay().catch(showDjayFailure), mode === "prep" && loadPrep().catch(showPrepFailure), mode === "stale" && loadStale().catch(showStaleFailure), mode === "checklist" && loadChecklist().catch(showChecklistFailure), mode === "health" && loadHealth().catch(showHealthFailure), mode === "stats" && loadHistoryStats().catch(showHistoryStatsFailure), mode === "scan" && loadScan("quick").catch(showScanFailure), mode === "bitrate" && loadBitrate().catch(showBitrateFailure), mode === "tags" && loadTags().catch(showTagsFailure), mode === "lost" && loadLostTags().catch(showLostTagsFailure), mode === "sheet" && loadSheetTags().catch(showSheetTagsFailure), mode === "energy" && loadEnergy().catch(showEnergyFailure), mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), mode === "audio" && loadAudioChanged().catch(showAudioChangedFailure), mode === "gain" && loadGainChanged().catch(showGainChangedFailure), mode === "keychange" && loadKeyChanges().catch(showKeyChangesFailure), mode === "carried" && loadCarriedTags().catch(showCarriedTagsFailure), mode === "broken" && loadBrokenSmart().catch(showBrokenSmartFailure), mode === "live" && loadLiveUpdate().catch(showLiveUpdateFailure), mode === "engine" && loadEngineCrates().catch(showEngineCratesFailure), mode === "streams" && loadStreamingSwap().catch(showStreamingSwapFailure), mode === "compare" && loadCrateCompare().catch(showCrateCompareFailure), renderList(), syncHash();
+    })), mode === "cloud" && loadCloud().catch(showCloudFailure), mode === "portable" && loadPortableView().catch(showPortableFailure), mode === "stick" && loadStickView().catch(showStickFailure), mode === "drift" && loadDrift().catch(showDriftFailure), mode === "octave" && loadOctave().catch(showOctaveFailure), mode === "players" && loadPlayers().catch(showPlayersFailure), mode === "djay" && loadDjay().catch(showDjayFailure), mode === "prep" && loadPrep().catch(showPrepFailure), mode === "stale" && loadStale().catch(showStaleFailure), mode === "usbdrift" && loadUsbDrift().catch(showUsbDriftFailure), mode === "checklist" && loadChecklist().catch(showChecklistFailure), mode === "health" && loadHealth().catch(showHealthFailure), mode === "stats" && loadHistoryStats().catch(showHistoryStatsFailure), mode === "scan" && loadScan("quick").catch(showScanFailure), mode === "bitrate" && loadBitrate().catch(showBitrateFailure), mode === "tags" && loadTags().catch(showTagsFailure), mode === "lost" && loadLostTags().catch(showLostTagsFailure), mode === "sheet" && loadSheetTags().catch(showSheetTagsFailure), mode === "energy" && loadEnergy().catch(showEnergyFailure), mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), mode === "audio" && loadAudioChanged().catch(showAudioChangedFailure), mode === "gain" && loadGainChanged().catch(showGainChangedFailure), mode === "keychange" && loadKeyChanges().catch(showKeyChangesFailure), mode === "carried" && loadCarriedTags().catch(showCarriedTagsFailure), mode === "broken" && loadBrokenSmart().catch(showBrokenSmartFailure), mode === "live" && loadLiveUpdate().catch(showLiveUpdateFailure), mode === "engine" && loadEngineCrates().catch(showEngineCratesFailure), mode === "streams" && loadStreamingSwap().catch(showStreamingSwapFailure), mode === "compare" && loadCrateCompare().catch(showCrateCompareFailure), renderList(), syncHash();
   }
   async function applyIncomingHash() {
     let previous2 = document.activeElement, parsed = parseHash(location.hash), space = parsed.space ?? state.space, crateInList = (id) => id === "all" || state.crates.some((crate2) => crate2.id === id), crate = crateInList(parsed.crate) ? parsed.crate : "all", canonical = formatHash(space, parsed.mode, crate);
@@ -117083,7 +117222,7 @@ ${card.lines.join(`
     }), el("reload").addEventListener("click", () => {
       let jobs2 = [loadLibrary()];
       state.mode === "history" && jobs2.push(loadHistory()), state.mode === "duplicates" && jobs2.push(loadDuplicates()), state.mode === "gig" && (jobs2.push(loadGigCheck().catch(showGigFailure)), jobs2.push(loadUsbPresets().catch(() => {
-      }))), state.mode === "cloud" && jobs2.push(loadCloud().catch(showCloudFailure)), state.mode === "portable" && jobs2.push(loadPortableView().catch(showPortableFailure)), state.mode === "stick" && jobs2.push(loadStickView().catch(showStickFailure)), state.mode === "drift" && jobs2.push(loadDrift().catch(showDriftFailure)), state.mode === "octave" && jobs2.push(loadOctave().catch(showOctaveFailure)), state.mode === "players" && jobs2.push(loadPlayers().catch(showPlayersFailure)), state.mode === "djay" && jobs2.push(loadDjay().catch(showDjayFailure)), state.mode === "prep" && jobs2.push(loadPrep().catch(showPrepFailure)), state.mode === "stale" && jobs2.push(loadStale().catch(showStaleFailure)), state.mode === "checklist" && jobs2.push(loadChecklist().catch(showChecklistFailure)), state.mode === "health" && jobs2.push(loadHealth().catch(showHealthFailure)), state.mode === "stats" && jobs2.push(loadHistoryStats().catch(showHistoryStatsFailure)), state.mode === "scan" && jobs2.push(loadScan().catch(showScanFailure)), state.mode === "bitrate" && jobs2.push(loadBitrate().catch(showBitrateFailure)), state.mode === "tags" && jobs2.push(loadTags().catch(showTagsFailure)), state.mode === "lost" && jobs2.push(loadLostTags().catch(showLostTagsFailure)), state.mode === "sheet" && jobs2.push(loadSheetTags().catch(showSheetTagsFailure)), state.mode === "energy" && jobs2.push(loadEnergy().catch(showEnergyFailure)), state.mode === "reanalyze" && jobs2.push(loadReanalyze().catch(showReanalyzeFailure)), state.mode === "audio" && jobs2.push(loadAudioChanged().catch(showAudioChangedFailure)), state.mode === "gain" && jobs2.push(loadGainChanged().catch(showGainChangedFailure)), state.mode === "keychange" && jobs2.push(loadKeyChanges().catch(showKeyChangesFailure)), state.mode === "carried" && jobs2.push(loadCarriedTags().catch(showCarriedTagsFailure)), state.mode === "broken" && jobs2.push(loadBrokenSmart().catch(showBrokenSmartFailure)), state.mode === "live" && jobs2.push(loadLiveUpdate().catch(showLiveUpdateFailure)), state.mode === "engine" && jobs2.push(loadEngineCrates().catch(showEngineCratesFailure)), state.mode === "streams" && jobs2.push(loadStreamingSwap().catch(showStreamingSwapFailure)), state.mode === "compare" && jobs2.push(loadCrateCompare().catch(showCrateCompareFailure)), Promise.all(jobs2).catch(showFailure);
+      }))), state.mode === "cloud" && jobs2.push(loadCloud().catch(showCloudFailure)), state.mode === "portable" && jobs2.push(loadPortableView().catch(showPortableFailure)), state.mode === "stick" && jobs2.push(loadStickView().catch(showStickFailure)), state.mode === "drift" && jobs2.push(loadDrift().catch(showDriftFailure)), state.mode === "octave" && jobs2.push(loadOctave().catch(showOctaveFailure)), state.mode === "players" && jobs2.push(loadPlayers().catch(showPlayersFailure)), state.mode === "djay" && jobs2.push(loadDjay().catch(showDjayFailure)), state.mode === "prep" && jobs2.push(loadPrep().catch(showPrepFailure)), state.mode === "stale" && jobs2.push(loadStale().catch(showStaleFailure)), state.mode === "usbdrift" && jobs2.push(loadUsbDrift().catch(showUsbDriftFailure)), state.mode === "checklist" && jobs2.push(loadChecklist().catch(showChecklistFailure)), state.mode === "health" && jobs2.push(loadHealth().catch(showHealthFailure)), state.mode === "stats" && jobs2.push(loadHistoryStats().catch(showHistoryStatsFailure)), state.mode === "scan" && jobs2.push(loadScan().catch(showScanFailure)), state.mode === "bitrate" && jobs2.push(loadBitrate().catch(showBitrateFailure)), state.mode === "tags" && jobs2.push(loadTags().catch(showTagsFailure)), state.mode === "lost" && jobs2.push(loadLostTags().catch(showLostTagsFailure)), state.mode === "sheet" && jobs2.push(loadSheetTags().catch(showSheetTagsFailure)), state.mode === "energy" && jobs2.push(loadEnergy().catch(showEnergyFailure)), state.mode === "reanalyze" && jobs2.push(loadReanalyze().catch(showReanalyzeFailure)), state.mode === "audio" && jobs2.push(loadAudioChanged().catch(showAudioChangedFailure)), state.mode === "gain" && jobs2.push(loadGainChanged().catch(showGainChangedFailure)), state.mode === "keychange" && jobs2.push(loadKeyChanges().catch(showKeyChangesFailure)), state.mode === "carried" && jobs2.push(loadCarriedTags().catch(showCarriedTagsFailure)), state.mode === "broken" && jobs2.push(loadBrokenSmart().catch(showBrokenSmartFailure)), state.mode === "live" && jobs2.push(loadLiveUpdate().catch(showLiveUpdateFailure)), state.mode === "engine" && jobs2.push(loadEngineCrates().catch(showEngineCratesFailure)), state.mode === "streams" && jobs2.push(loadStreamingSwap().catch(showStreamingSwapFailure)), state.mode === "compare" && jobs2.push(loadCrateCompare().catch(showCrateCompareFailure)), Promise.all(jobs2).catch(showFailure);
     }), el("export-m3u").addEventListener("click", () => exportPlaylistM3u()), el("stick-before-export").addEventListener("click", () => setMode("stick")), el("import-m3u").addEventListener("click", () => {
       if (playlistCrate() != null) {
         if (!state.writable) {
@@ -117101,7 +117240,7 @@ ${card.lines.join(`
         loadUsbPresets().catch(() => {
         })
       ]).then(() => {
-      }) : state.mode === "cloud" ? loadCloud().catch(showCloudFailure) : state.mode === "portable" ? loadPortableView().catch(showPortableFailure) : state.mode === "stick" ? loadStickView().catch(showStickFailure) : state.mode === "drift" ? loadDrift().catch(showDriftFailure) : state.mode === "octave" ? loadOctave().catch(showOctaveFailure) : state.mode === "players" ? loadPlayers().catch(showPlayersFailure) : state.mode === "djay" ? loadDjay().catch(showDjayFailure) : state.mode === "prep" ? loadPrep().catch(showPrepFailure) : state.mode === "stale" ? loadStale().catch(showStaleFailure) : state.mode === "checklist" ? loadChecklist().catch(showChecklistFailure) : state.mode === "health" ? loadHealth().catch(showHealthFailure) : state.mode === "stats" ? loadHistoryStats().catch(showHistoryStatsFailure) : state.mode === "scan" ? loadScan().catch(showScanFailure) : state.mode === "bitrate" ? loadBitrate().catch(showBitrateFailure) : state.mode === "tags" ? loadTags().catch(showTagsFailure) : state.mode === "lost" ? loadLostTags().catch(showLostTagsFailure) : state.mode === "sheet" ? loadSheetTags().catch(showSheetTagsFailure) : state.mode === "energy" ? loadEnergy().catch(showEnergyFailure) : state.mode === "reanalyze" ? loadReanalyze().catch(showReanalyzeFailure) : state.mode === "audio" ? loadAudioChanged().catch(showAudioChangedFailure) : state.mode === "gain" ? loadGainChanged().catch(showGainChangedFailure) : state.mode === "keychange" ? loadKeyChanges().catch(showKeyChangesFailure) : state.mode === "carried" ? loadCarriedTags().catch(showCarriedTagsFailure) : state.mode === "broken" ? loadBrokenSmart().catch(showBrokenSmartFailure) : state.mode === "live" ? loadLiveUpdate().catch(showLiveUpdateFailure) : state.mode === "engine" ? loadEngineCrates().catch(showEngineCratesFailure) : state.mode === "streams" ? loadStreamingSwap().catch(showStreamingSwapFailure) : state.mode === "compare" ? loadCrateCompare().catch(showCrateCompareFailure) : null).catch(showFailure);
+      }) : state.mode === "cloud" ? loadCloud().catch(showCloudFailure) : state.mode === "portable" ? loadPortableView().catch(showPortableFailure) : state.mode === "stick" ? loadStickView().catch(showStickFailure) : state.mode === "drift" ? loadDrift().catch(showDriftFailure) : state.mode === "octave" ? loadOctave().catch(showOctaveFailure) : state.mode === "players" ? loadPlayers().catch(showPlayersFailure) : state.mode === "djay" ? loadDjay().catch(showDjayFailure) : state.mode === "prep" ? loadPrep().catch(showPrepFailure) : state.mode === "stale" ? loadStale().catch(showStaleFailure) : state.mode === "usbdrift" ? loadUsbDrift().catch(showUsbDriftFailure) : state.mode === "checklist" ? loadChecklist().catch(showChecklistFailure) : state.mode === "health" ? loadHealth().catch(showHealthFailure) : state.mode === "stats" ? loadHistoryStats().catch(showHistoryStatsFailure) : state.mode === "scan" ? loadScan().catch(showScanFailure) : state.mode === "bitrate" ? loadBitrate().catch(showBitrateFailure) : state.mode === "tags" ? loadTags().catch(showTagsFailure) : state.mode === "lost" ? loadLostTags().catch(showLostTagsFailure) : state.mode === "sheet" ? loadSheetTags().catch(showSheetTagsFailure) : state.mode === "energy" ? loadEnergy().catch(showEnergyFailure) : state.mode === "reanalyze" ? loadReanalyze().catch(showReanalyzeFailure) : state.mode === "audio" ? loadAudioChanged().catch(showAudioChangedFailure) : state.mode === "gain" ? loadGainChanged().catch(showGainChangedFailure) : state.mode === "keychange" ? loadKeyChanges().catch(showKeyChangesFailure) : state.mode === "carried" ? loadCarriedTags().catch(showCarriedTagsFailure) : state.mode === "broken" ? loadBrokenSmart().catch(showBrokenSmartFailure) : state.mode === "live" ? loadLiveUpdate().catch(showLiveUpdateFailure) : state.mode === "engine" ? loadEngineCrates().catch(showEngineCratesFailure) : state.mode === "streams" ? loadStreamingSwap().catch(showStreamingSwapFailure) : state.mode === "compare" ? loadCrateCompare().catch(showCrateCompareFailure) : null).catch(showFailure);
     }), el("views").addEventListener("click", (event) => {
       let button = event.target.closest("button");
       button?.dataset.nav && setMode(modeForGroup(button.dataset.nav));
@@ -117141,6 +117280,7 @@ ${card.lines.join(`
       init_players();
       init_prep();
       init_stale();
+      init_usb_drift();
       init_djay();
       init_checklist();
       init_health();
@@ -117431,13 +117571,13 @@ ${card.lines.join(`
   }
   function mountSplitter(options) {
     let { handle: handle3, container: container2, first, property, minFirst, minSecond, onCommit } = options, step = options.step ?? 16, current5 = null, available = () => container2.clientWidth - handle3.offsetWidth, fitted = (width2) => clampWidth(width2, available(), minFirst, minSecond), shown = () => current5 == null ? first.getBoundingClientRect().width : fitted(current5);
-    function paint8() {
+    function paint9() {
       current5 == null ? container2.style.removeProperty(property) : container2.style.setProperty(property, `${fitted(current5)}px`);
       let room = available();
       handle3.setAttribute("aria-valuemin", String(minFirst)), handle3.setAttribute("aria-valuemax", String(Math.max(minFirst, Math.round(room - minSecond)))), handle3.setAttribute("aria-valuenow", String(Math.round(shown())));
     }
     function move(width2) {
-      current5 = fitted(width2), paint8();
+      current5 = fitted(width2), paint9();
     }
     return handle3.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
@@ -117461,13 +117601,13 @@ ${card.lines.join(`
       let before = current5;
       move(next3), current5 !== before && onCommit(current5);
     }), handle3.addEventListener("dblclick", () => {
-      current5 = null, paint8(), onCommit(null);
-    }), paint8(), {
+      current5 = null, paint9(), onCommit(null);
+    }), paint9(), {
       set(width2) {
-        current5 = width2 == null ? null : Math.round(width2), paint8();
+        current5 = width2 == null ? null : Math.round(width2), paint9();
       },
       width: () => current5,
-      refit: paint8
+      refit: paint9
     };
   }
 
@@ -117558,7 +117698,7 @@ ${card.lines.join(`
     section2 != null && (typeof section2.hot_loops == "boolean" && (el("rekordbox-hot-loops").checked = section2.hot_loops), typeof section2.memory_cues == "boolean" && (el("rekordbox-memory").checked = section2.memory_cues), typeof section2.omit_third_party_cues == "boolean" && (el("rekordbox-omit-third-party").checked = section2.omit_third_party_cues), (section2.key_notation === "asis" || section2.key_notation === "camelot" || section2.key_notation === "classical") && (el("rekordbox-key").value = section2.key_notation));
   }
   async function saveRekordboxExport() {
-    let key = el("rekordbox-key").value, notation = key === "camelot" || key === "classical" ? key : "asis", token10 = ++rekordboxToken;
+    let key = el("rekordbox-key").value, notation = key === "camelot" || key === "classical" ? key : "asis", token11 = ++rekordboxToken;
     try {
       let payload = await postJSON("/api/settings", {
         rekordbox: {
@@ -117568,7 +117708,7 @@ ${card.lines.join(`
           key_notation: notation
         }
       });
-      token10 === rekordboxToken && applyRekordboxExport(payload);
+      token11 === rekordboxToken && applyRekordboxExport(payload);
     } catch {
     }
   }
@@ -117589,14 +117729,14 @@ ${card.lines.join(`
       gate !== "cancel" && fetchRekordboxReport();
     });
   }
-  function recordRekordboxExport(token10) {
-    token10 && postJSON("/api/rekordbox-record", { token: token10 }).catch(() => {
+  function recordRekordboxExport(token11) {
+    token11 && postJSON("/api/rekordbox-record", { token: token11 }).catch(() => {
     });
   }
   function fetchRekordboxReport() {
-    let token10 = ++rekordboxReportToken;
+    let token11 = ++rekordboxReportToken;
     rekordboxXml = "", rekordboxFilename = "rekordbox.xml", rekordboxFullXml = "", rekordboxFullToken = "", rekordboxChangesXml = "", rekordboxChangesToken = "", rekordboxChangesShown = !1, fetch(rekordboxExportUrl(!0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
-      if (token10 !== rekordboxReportToken) return;
+      if (token11 !== rekordboxReportToken) return;
       if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
         let message = serverMessage(body2, t("rekordbox.failed"));
         el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
@@ -117606,7 +117746,7 @@ ${card.lines.join(`
       let flush = body2.session_flush;
       el("rekordbox-status").textContent = flush?.crates_pending_flush ? t("sessionFlush.mayMiss") : "", el("rekordbox-dialog").open || el("rekordbox-dialog").showModal();
     }).catch((error2) => {
-      if (token10 !== rekordboxReportToken) return;
+      if (token11 !== rekordboxReportToken) return;
       let message = failureOf(error2).message;
       el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
     });
@@ -117707,7 +117847,7 @@ ${card.lines.join(`
     note2 && (danger ? note2.textContent = t("merge.trashFiles", { files: trashable.map((file) => file.file).join(", ") }) : note2.textContent = t("merge.filesStay"));
   }
   async function refreshMergePreview() {
-    let keepId = selectedMergeKeepId(), token10 = ++mergeToken;
+    let keepId = selectedMergeKeepId(), token11 = ++mergeToken;
     mergeLoading = !1, mergePreview = null, mergeSampleOverwrite = !1, el("merge-status").textContent = "", renderMergePreview(null), syncTrashChoice(), el("merge-confirm").disabled = !0;
     try {
       let preview = await postJSON("/api/duplicates/merge", {
@@ -117715,10 +117855,10 @@ ${card.lines.join(`
         keep_id: keepId,
         preview: !0
       });
-      if (token10 !== mergeToken) return;
+      if (token11 !== mergeToken) return;
       mergePreview = preview, renderMergePreview(preview), preview.writable === !1 && (el("merge-status").textContent = t("merge.quitSerato")), syncTrashChoice();
     } catch (error2) {
-      if (token10 !== mergeToken) return;
+      if (token11 !== mergeToken) return;
       mergePreview = null, el("merge-preview").replaceChildren();
       let failed = document.createElement("p");
       failed.textContent = t("merge.previewFailed"), el("merge-preview").append(failed), el("merge-status").textContent = failureOf(error2).message, syncTrashChoice();
@@ -117887,7 +118027,7 @@ ${card.lines.join(`
     }
   }
   async function refreshReplacePreview() {
-    let fromId = replaceFromId, toId = replaceToId, token10 = ++replaceToken;
+    let fromId = replaceFromId, toId = replaceToId, token11 = ++replaceToken;
     if (replaceLoading = !1, replacePreview = null, el("crates-replace-status").textContent = "", fromId == null || toId == null) {
       el("crates-replace-preview").replaceChildren();
       let missing = document.createElement("p");
@@ -117903,10 +118043,10 @@ ${card.lines.join(`
         preview: !0,
         retire: el("crates-replace-retire").checked
       });
-      if (token10 !== replaceToken) return;
+      if (token11 !== replaceToken) return;
       replacePreview = preview, renderCratesReplacePreview(preview), preview.writable === !1 && (el("crates-replace-status").textContent = t("cratesReplace.quitSerato")), syncReplaceConfirm();
     } catch (error2) {
-      if (token10 !== replaceToken) return;
+      if (token11 !== replaceToken) return;
       replacePreview = null, el("crates-replace-preview").replaceChildren();
       let failed = document.createElement("p");
       failed.textContent = t("cratesReplace.previewFailed"), el("crates-replace-preview").append(failed), el("crates-replace-status").textContent = failureOf(error2).message, syncReplaceConfirm();
@@ -117979,9 +118119,9 @@ ${card.lines.join(`
     return wizard.open(options), !0;
   }
   async function loadPrivacy() {
-    let token10 = rekordboxToken, response = await fetch("/api/settings"), payload = await readJSONOr(response, {});
+    let token11 = rekordboxToken, response = await fetch("/api/settings"), payload = await readJSONOr(response, {});
     if (!response.ok) throw new Error(serverMessage(payload, t("sharing.loadFailed")));
-    applyPrivacy(payload), applyLanguage(payload), applyLayout(payload), applyAppearance(payload), applyGigLock(payload), applyAcoustid(payload), applyProtected(payload), applyCopies(payload), applyShortcuts(payload), token10 === rekordboxToken && applyRekordboxExport(payload), !(!state.wizardComplete && openWizard(!1, el("search"))) && payload.needs_consent_prompt && showConsent();
+    applyPrivacy(payload), applyLanguage(payload), applyLayout(payload), applyAppearance(payload), applyGigLock(payload), applyAcoustid(payload), applyProtected(payload), applyCopies(payload), applyShortcuts(payload), token11 === rekordboxToken && applyRekordboxExport(payload), !(!state.wizardComplete && openWizard(!1, el("search"))) && payload.needs_consent_prompt && showConsent();
   }
   function relinkReason(reason) {
     return reason === "same name and size" ? t("relink.reason.nameAndSize") : reason === "same name" ? t("relink.reason.name") : reason === "same size" ? t("relink.reason.size") : reason === "folder moved" ? t("relink.reason.folder") : t("relink.reason.unknown", { reason });
@@ -118126,13 +118266,13 @@ ${card.lines.join(`
     }), el("rekordbox-cancel").addEventListener("click", () => {
       rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, el("rekordbox-dialog").close();
     });
-    let downloadHeld = (xml, token10, filename) => {
+    let downloadHeld = (xml, token11, filename) => {
       if (!xml.startsWith("<?xml")) {
         el("rekordbox-status").textContent = t("rekordbox.notXml");
         return;
       }
       let blob = new Blob([xml], { type: "application/xml" }), url = URL.createObjectURL(blob), link = document.createElement("a");
-      link.href = url, link.download = filename, link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), recordRekordboxExport(token10), rekordboxRecordToken = "", rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, rekordboxFilename = "rekordbox.xml", el("rekordbox-dialog").close();
+      link.href = url, link.download = filename, link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), recordRekordboxExport(token11), rekordboxRecordToken = "", rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, rekordboxFilename = "rekordbox.xml", el("rekordbox-dialog").close();
     };
     el("rekordbox-download").addEventListener("click", () => {
       downloadHeld(rekordboxFullXml, rekordboxFullToken, "rekordbox.xml");
@@ -118141,9 +118281,9 @@ ${card.lines.join(`
         downloadHeld(rekordboxChangesXml, rekordboxChangesToken, "rekordbox-changes.xml");
         return;
       }
-      let token10 = ++rekordboxReportToken;
+      let token11 = ++rekordboxReportToken;
       fetch(rekordboxExportUrl(!0, !0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
-        if (token10 === rekordboxReportToken) {
+        if (token11 === rekordboxReportToken) {
           if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
             el("rekordbox-status").textContent = serverMessage(body2, t("rekordbox.failed"));
             return;
@@ -118151,7 +118291,7 @@ ${card.lines.join(`
           rekordboxChangesXml = body2.xml, rekordboxChangesToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxChangesShown = !0, fillRekordboxReport(body2.report || []), el("rekordbox-status").textContent = t("rekordbox.changesReady");
         }
       }).catch((error2) => {
-        token10 === rekordboxReportToken && (el("rekordbox-status").textContent = failureOf(error2).message);
+        token11 === rekordboxReportToken && (el("rekordbox-status").textContent = failureOf(error2).message);
       });
     }), el("health-list-chrome").addEventListener("click", (event) => {
       let button = event.target.closest("button");
@@ -118289,6 +118429,7 @@ ${card.lines.join(`
   init_players();
   init_prep();
   init_stale();
+  init_usb_drift();
   init_djay();
   init_checklist();
   init_health();
@@ -118676,6 +118817,7 @@ ${card.lines.join(`
   init_players();
   init_prep();
   init_stale();
+  init_usb_drift();
   init_djay();
   init_checklist();
   init_health();
@@ -118777,11 +118919,11 @@ ${card.lines.join(`
   }
   function repaintQuickOpen() {
     let dialog = document.getElementById("quick-open");
-    !(dialog instanceof HTMLDialogElement) || !dialog.open || (labelQuickOpen(), paint6());
+    !(dialog instanceof HTMLDialogElement) || !dialog.open || (labelQuickOpen(), paint7());
   }
   function openQuickOpen() {
     let dialog = el("quick-open");
-    dialog.open || (returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null, pendingQuery = "", hits = [], active = 0, phase = "idle", truncated = !1, window.clearTimeout(timer3), el("quick-open-query").value = "", labelQuickOpen(), paint6(), dialog.showModal(), el("quick-open-query").focus());
+    dialog.open || (returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null, pendingQuery = "", hits = [], active = 0, phase = "idle", truncated = !1, window.clearTimeout(timer3), el("quick-open-query").value = "", labelQuickOpen(), paint7(), dialog.showModal(), el("quick-open-query").focus());
   }
   function closeQuickOpen() {
     let dialog = el("quick-open");
@@ -118810,7 +118952,7 @@ ${card.lines.join(`
         let chosen4 = hits[active];
         chosen4 && activate(chosen4);
       }
-      event.key !== "Enter" && paint6();
+      event.key !== "Enter" && paint7();
     }
   }
   function schedule2() {
@@ -118819,10 +118961,10 @@ ${card.lines.join(`
     pendingQuery = query;
     let local = localHits(query);
     if (hits = local, active = 0, truncated = !1, !query.trim()) {
-      phase = "idle", requestToken += 1, paint6();
+      phase = "idle", requestToken += 1, paint7();
       return;
     }
-    phase = "loading", paint6(), timer3 = window.setTimeout(() => {
+    phase = "loading", paint7(), timer3 = window.setTimeout(() => {
       loadFiles(query.trim(), local);
     }, QUICK_OPEN_MS);
   }
@@ -118830,17 +118972,17 @@ ${card.lines.join(`
     return mergeHits(matchViewHits(query), matchCrateHits(query), trackHits(query), []);
   }
   async function loadFiles(query, local) {
-    let token10 = ++requestToken;
+    let token11 = ++requestToken;
     phase = "loading";
     try {
       let response = await fetch(`/api/files?q=${encodeURIComponent(query)}`), payload = await readJSONOr(response, {});
-      if (token10 !== requestToken) return;
+      if (token11 !== requestToken) return;
       if (!response.ok) throw new Error(payload.error || t("quickOpen.fileError"));
       let files = fileHits(payload), views = local.filter((hit) => hit.kind === "view"), crates = local.filter((hit) => hit.kind === "crate"), tracks = local.filter((hit) => hit.kind === "track");
-      hits = mergeHits(views, crates, tracks, files), truncated = !!payload.truncated, phase = "ready", active >= hits.length && (active = Math.max(0, hits.length - 1)), paint6();
+      hits = mergeHits(views, crates, tracks, files), truncated = !!payload.truncated, phase = "ready", active >= hits.length && (active = Math.max(0, hits.length - 1)), paint7();
     } catch {
-      if (token10 !== requestToken) return;
-      hits = local, phase = "error", paint6();
+      if (token11 !== requestToken) return;
+      hits = local, phase = "error", paint7();
     }
   }
   function trackHits(query) {
@@ -118936,7 +119078,7 @@ ${card.lines.join(`
     let item = document.querySelector(`#crate-list .crate[data-id="${String(hit.crateId)}"]`);
     item && focusCrateItem(item);
   }
-  function paint6() {
+  function paint7() {
     let status5 = el("quick-open-status"), list = el("quick-open-list"), retry2 = el("quick-open-retry"), query = pendingQuery.trim();
     retry2.hidden = phase !== "error", list.replaceChildren(), query ? phase === "loading" ? status5.textContent = t("quickOpen.searching") : phase === "error" ? status5.textContent = t("quickOpen.fileError") : hits.length ? status5.textContent = truncated ? t("quickOpen.truncated") : t("quickOpen.matchCount", { count: hits.length }) : status5.textContent = t("quickOpen.none", { query }) : status5.textContent = t("quickOpen.empty"), hits.forEach((hit, index) => {
       let item = document.createElement("li"), kind2 = kindLabel2(hit), button = buttonEl(quickOpenHit(kind2, hit.title, hit.detail));
@@ -119454,7 +119596,7 @@ ${card.lines.join(`
   init_dom();
   init_i18n();
   init_settings();
-  var UPDATE_CHOICE_EVENT = "serato-update-choice", latest27 = null, dismissed = !1, token9 = 0, wired3 = !1;
+  var UPDATE_CHOICE_EVENT = "serato-update-choice", latest27 = null, dismissed = !1, token10 = 0, wired3 = !1;
   function parseUpdateStatus(value) {
     if (typeof value != "object" || value === null || Array.isArray(value)) return null;
     let body2 = value, enabled = body2.enabled;
@@ -119473,13 +119615,13 @@ ${card.lines.join(`
     };
   }
   async function loadUpdate() {
-    let mine = ++token9;
+    let mine = ++token10;
     try {
       let response = await fetch("/api/update"), body2 = response.ok ? await response.json() : null;
-      if (mine !== token9) return;
+      if (mine !== token10) return;
       latest27 = parseUpdateStatus(body2);
     } catch {
-      if (mine !== token9) return;
+      if (mine !== token10) return;
       latest27 = null;
     }
     paintUpdate();
@@ -119570,7 +119712,7 @@ ${card.lines.join(`
     let trimmed = commit.trim().toLowerCase();
     return /^[0-9a-f]{7,40}$/.test(trimmed) ? trimmed.slice(0, 7) : null;
   }
-  function paint7(label) {
+  function paint8(label) {
     painted = label;
     let about = document.getElementById("about-version"), copyStatus = document.getElementById("version-copy-status");
     if (copyStatus && (copyStatus.textContent = ""), !label) {
@@ -119582,13 +119724,13 @@ ${card.lines.join(`
     copyText2 = label, about && (about.textContent = label), el("help-version").textContent = label, patchSettings({ aboutVersion: label, versionCopyStatus: "" });
   }
   function repaintVersion() {
-    painted !== void 0 && paint7(painted);
+    painted !== void 0 && paint8(painted);
   }
   async function loadVersion() {
     try {
-      paint7(versionLabel(await getVersion()));
+      paint8(versionLabel(await getVersion()));
     } catch {
-      paint7(null);
+      paint8(null);
     }
   }
   async function copyVersion() {
@@ -119622,7 +119764,7 @@ ${card.lines.join(`
   // src/lib/ui/locale-wiring.ts
   init_views();
   function repaintAll() {
-    applyStatic(document), repaintViews(), state.mode === "snapshots" && renderSnapshots(), state.mode === "gig" && (repaintGig(), repaintUsbPresets()), state.mode === "cloud" && repaintCloud(), state.mode === "drift" && repaintDrift(), state.mode === "octave" && repaintOctave(), state.mode === "players" && repaintPlayers(), state.mode === "djay" && repaintDjay(), state.mode === "prep" && repaintPrep(), state.mode === "stale" && repaintStale(), state.mode === "checklist" && repaintChecklist(), state.mode === "stick" && repaintStick(), state.mode === "health" && repaintHealth(), state.mode === "stats" && repaintHistoryStats(), state.mode === "scan" && repaintScan(), state.mode === "bitrate" && repaintBitrate(), state.mode === "tags" && repaintTags(), state.mode === "lost" && repaintLostTags(), state.mode === "sheet" && repaintSheetTags(), state.mode === "energy" && repaintEnergy(), state.mode === "reanalyze" && repaintReanalyze(), state.mode === "audio" && repaintAudioChanged(), state.mode === "gain" && repaintGainChanged(), state.mode === "keychange" && repaintKeyChanges(), state.mode === "carried" && repaintCarriedTags(), state.mode === "broken" && repaintBrokenSmart(), state.mode === "live" && repaintLiveUpdate(), state.mode === "engine" && repaintEngineCrates(), state.mode === "streams" && repaintStreamingSwap(), state.mode === "compare" && repaintCrateCompare(), repaintPortable(), repaintSnapshotPlan(), repaintDialogs(), repaintCheatSheet(), repaintQuickOpen(), repaintPlayer(), repaintVersion(), repaintUpdate(), refreshTooltips();
+    applyStatic(document), repaintViews(), state.mode === "snapshots" && renderSnapshots(), state.mode === "gig" && (repaintGig(), repaintUsbPresets()), state.mode === "cloud" && repaintCloud(), state.mode === "drift" && repaintDrift(), state.mode === "octave" && repaintOctave(), state.mode === "players" && repaintPlayers(), state.mode === "djay" && repaintDjay(), state.mode === "prep" && repaintPrep(), state.mode === "stale" && repaintStale(), state.mode === "usbdrift" && repaintUsbDrift(), state.mode === "checklist" && repaintChecklist(), state.mode === "stick" && repaintStick(), state.mode === "health" && repaintHealth(), state.mode === "stats" && repaintHistoryStats(), state.mode === "scan" && repaintScan(), state.mode === "bitrate" && repaintBitrate(), state.mode === "tags" && repaintTags(), state.mode === "lost" && repaintLostTags(), state.mode === "sheet" && repaintSheetTags(), state.mode === "energy" && repaintEnergy(), state.mode === "reanalyze" && repaintReanalyze(), state.mode === "audio" && repaintAudioChanged(), state.mode === "gain" && repaintGainChanged(), state.mode === "keychange" && repaintKeyChanges(), state.mode === "carried" && repaintCarriedTags(), state.mode === "broken" && repaintBrokenSmart(), state.mode === "live" && repaintLiveUpdate(), state.mode === "engine" && repaintEngineCrates(), state.mode === "streams" && repaintStreamingSwap(), state.mode === "compare" && repaintCrateCompare(), repaintPortable(), repaintSnapshotPlan(), repaintDialogs(), repaintCheatSheet(), repaintQuickOpen(), repaintPlayer(), repaintVersion(), repaintUpdate(), refreshTooltips();
   }
   var stop = null;
   function wireLocale() {
@@ -119645,7 +119787,7 @@ ${card.lines.join(`
   init_views();
   var PREVIEW_DELAY_MS = 250, previewTimer = 0, previewToken = 0, syncing = !1;
   async function previewFolderSync() {
-    let token10 = ++previewToken, form = readFolderSyncForm(), crate = state.activeCrate;
+    let token11 = ++previewToken, form = readFolderSyncForm(), crate = state.activeCrate;
     if (!form || typeof crate != "number") {
       el("folder-sync-preview").textContent = "", el("folder-sync-run").disabled = !0;
       return;
@@ -119660,10 +119802,10 @@ ${card.lines.join(`
         subcrates: form.subcrates,
         full: form.full
       });
-      if (token10 !== previewToken) return;
+      if (token11 !== previewToken) return;
       el("folder-sync-preview").textContent = folderSyncPreviewText(reply), el("folder-sync-run").disabled = syncing || !folderSyncHasWork(reply);
     } catch (error2) {
-      if (token10 !== previewToken) return;
+      if (token11 !== previewToken) return;
       el("folder-sync-preview").textContent = failureOf(error2).message, el("folder-sync-run").disabled = !0;
     }
   }
@@ -119737,7 +119879,7 @@ ${card.lines.join(`
     el("preset-name").placeholder = preset ? presetName(preset) : "";
   }
   async function previewPreset2() {
-    let token10 = ++previewToken2, preset = readPresetForm();
+    let token11 = ++previewToken2, preset = readPresetForm();
     if (syncNamePlaceholder(preset), el("preset-create").disabled = !preset || creating, !preset) {
       el("preset-preview").textContent = "", syncPresetIntro(!1);
       return;
@@ -119745,10 +119887,10 @@ ${card.lines.join(`
     el("preset-preview").textContent = t("presets.counting");
     try {
       let reply = await postJSON("/api/smart-preset", { action: "preview", space: state.space, preset });
-      if (token10 !== previewToken2) return;
+      if (token11 !== previewToken2) return;
       el("preset-preview").textContent = t("presets.matches", { count: Number(reply.count) || 0 }), syncPresetIntro(!!reply.native);
     } catch (error2) {
-      if (token10 !== previewToken2) return;
+      if (token11 !== previewToken2) return;
       el("preset-preview").textContent = failureOf(error2).message, el("preset-create").disabled = !0, syncPresetIntro(!1);
     }
   }
@@ -119926,7 +120068,7 @@ ${card.lines.join(`
     el("crate-tree-name").placeholder = tree ? defaultTreeName(tree.kind) : "";
   }
   async function previewCrateTree() {
-    let token10 = ++previewToken3, tree = readTreeForm();
+    let token11 = ++previewToken3, tree = readTreeForm();
     if (syncNamePlaceholder2(tree), el("crate-tree-create").disabled = !0, !tree) {
       el("crate-tree-preview").textContent = "";
       return;
@@ -119938,11 +120080,11 @@ ${card.lines.join(`
         space: state.space,
         tree
       });
-      if (token10 !== previewToken3) return;
+      if (token11 !== previewToken3) return;
       let children = Array.isArray(reply.children) ? reply.children : [];
       el("crate-tree-preview").textContent = crateTreePreviewText(children), el("crate-tree-create").disabled = creating2 || !crateTreeHasChildren(children);
     } catch (error2) {
-      if (token10 !== previewToken3) return;
+      if (token11 !== previewToken3) return;
       el("crate-tree-preview").textContent = failureOf(error2).message, el("crate-tree-create").disabled = !0;
     }
   }
@@ -121826,6 +121968,7 @@ ${card.lines.join(`
     "view-djay": "djay",
     "view-prep": "prep",
     "view-stale": "stale",
+    "view-usbdrift": "usbdrift",
     "view-checklist": "checklist"
   };
   function runDesktopAction(action) {
@@ -121988,6 +122131,7 @@ ${card.lines.join(`
   wirePlayers();
   wirePrep();
   wireStale();
+  wireUsbDrift();
   wireDjay();
   wireChecklist((mode) => setMode(mode));
   wireHistoryStats();
