@@ -49,6 +49,7 @@ import suspicious_cues
 import tag_cleanup
 import write_queue
 import library_guard
+import library_readable
 
 REGISTRATION_NO_SPACE = (
     "Crates were not registered. This library has no Serato Library space, "
@@ -131,6 +132,8 @@ ERROR_CODES: dict[str, str] = {
     library_guard.NO_DATABASE: "library_guard_no_database",
     library_guard.DIFFERENT: "library_guard_different",
     library_guard.NOT_LATEST: "library_guard_not_latest",
+    library_readable.NO_SNAPSHOT: "library_readable_no_snapshot",
+    library_readable.NEEDS_CONFIRM: "library_readable_confirm",
     "That repair does not match the current list.": "streams_mismatch",
     "The gain did not read back as 0 dB, so the files were put back.": "gain_did_not_stick",
     "The write did not match what was asked, so the library was put back. "
