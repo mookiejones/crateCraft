@@ -333,6 +333,10 @@ class CheckpointTests(unittest.TestCase):
             info = checkpoints.take_checkpoint(store, "Lexicon")
             house.write_bytes(drive_crates._crate_bytes(["other.mp3"]))
             added = _crate(serato, "New.crate", ["z.mp3"])
+            # Keep-later uses mtime > snapshot time. A same-tick write can
+            # land a few milliseconds early, so stamp the later crate ahead.
+            later = added.stat().st_mtime + 2
+            os.utime(added, (later, later))
             checkpoints.put_back(store, info["id"])
             self.assertEqual(snapshots.parse_serato_bytes(house.read_bytes()), ["a.mp3"])
             self.assertTrue(added.is_file())

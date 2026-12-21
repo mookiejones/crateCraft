@@ -1200,6 +1200,13 @@
         </label>
         <span id="rekordbox-hot-loops-help" class="rekordbox-help" data-i18n="rekordbox.hotLoopsHelp">Uses a free hot-cue pad</span>
       </span>
+      <span class="rekordbox-option rekordbox-omit-third-party">
+        <label>
+          <input id="rekordbox-omit-third-party" type="checkbox" aria-describedby="rekordbox-omit-third-party-help">
+          <span data-i18n="rekordbox.omitThirdParty">Leave third-party cues out</span>
+        </label>
+        <span id="rekordbox-omit-third-party-help" class="rekordbox-help" data-i18n="rekordbox.omitThirdPartyHelp">Unverified name match. Unrecognized cues stay. Originals stay.</span>
+      </span>
       <label class="rekordbox-option">
         <span class="visually-hidden" data-i18n="rekordbox.keyNotation">Rekordbox key notation</span>
         <select id="rekordbox-key" aria-label="Rekordbox key notation" data-i18n-attr="aria-label:rekordbox.keyNotation">
@@ -1214,10 +1221,12 @@
       <input id="rekordbox-previous" type="text" spellcheck="false" autocomplete="off" placeholder="/Users/you/rekordbox.xml" data-i18n-attr="placeholder:rekordbox.previousPlaceholder">
     </label>
     <div id="rekordbox-smart"></div>
+    <p id="rekordbox-import-note" data-i18n="rekordbox.importFixture">Our test file shows that when rekordbox asks Import to Collection = Yes, the key and the comment update and cues, grids, and playlists stay. Import to Collection = No changes nothing. That result is from a test file, not a live rekordbox run. Changes only compares track fields, cues, and the beatgrid. Adding or removing a track in a crate, or renaming a crate, is not a track-field change.</p>
     <ul id="rekordbox-report" aria-label="What is not copied" data-i18n-attr="aria-label:rekordbox.reportLabel"></ul>
     <div class="dialog-actions">
       <button id="rekordbox-cancel" type="button" autofocus data-i18n="common.cancel">Cancel</button>
       <button id="rekordbox-download" type="button" data-i18n="rekordbox.download">Download</button>
+      <button id="rekordbox-download-changes" type="button" data-i18n="rekordbox.downloadChanges">Download changes only</button>
     </div>
     <p id="rekordbox-status" class="dialog-status" role="status" aria-live="polite"></p>
   </dialog>

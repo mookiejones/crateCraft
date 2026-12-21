@@ -32,7 +32,7 @@ Pads show in Serato's pad colors. A cue that already has a color keeps it. An un
 
 **Check drive** can copy a cue that exists only on a stick into an empty pad. **Review stick cues** lists those cues and writes nothing. **Import empty pads** copies them into empty pads. A pad that already has a cue stays.
 
-**Hot loops** sits beside **Memory cues** in the Rekordbox dialog. **Memory cues** starts on. **Hot loops** starts off. The help line reads **Uses a free hot-cue pad.** The app remembers Memory cues, Hot loops, and the key notation (**Key as stored**, **Camelot key**, or **Classical key**) in `settings.json`.
+**Hot loops** sits beside **Memory cues** in the Rekordbox dialog. **Memory cues** starts on. **Hot loops** starts off. The help line reads **Uses a free hot-cue pad.** **Leave third-party cues out** starts off. When it is on, cues whose names match an unverified pattern such as **Energy 7** are left out of `rekordbox.xml`. A cue whose name does not match stays. The dialog names each cue left out. The library and the audio files stay as they are. The app remembers Memory cues, Hot loops, Leave third-party cues out, and the key notation (**Key as stored**, **Camelot key**, or **Classical key**) in `settings.json`.
 
 Those boxes change the Rekordbox file only. They do not move pads inside Serato. With **Hot loops** on, a saved loop takes its own pad when that pad is free and it is one of the first eight. A loop whose pad is already taken stays a memory loop. A loop past those eight pads stays a memory loop too. With the box clear, every saved loop stays a memory loop.
 

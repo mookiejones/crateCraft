@@ -100,7 +100,12 @@ class SettingsTests(unittest.TestCase):
         )
         self.assertEqual(
             payload["rekordbox"],
-            {"hot_loops": False, "memory_cues": True, "key_notation": "camelot"},
+            {
+                "hot_loops": False,
+                "memory_cues": True,
+                "key_notation": "camelot",
+                "omit_third_party_cues": False,
+            },
         )
 
     def test_true_is_kept(self) -> None:

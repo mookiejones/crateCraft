@@ -868,6 +868,7 @@ export interface RekordboxSettings {
   hot_loops?: boolean;
   memory_cues?: boolean;
   key_notation?: string;
+  omit_third_party_cues?: boolean;
 }
 
 export interface IconApplyResult {
@@ -1308,6 +1309,28 @@ export interface GigLoudnessOutlier {
   gap: number;
 }
 
+/** One parse problem from the library-readable check (#562). */
+export interface LibraryReadableProblem {
+  kind?: string;
+  name?: string;
+  issue?: string;
+  crate_id?: number;
+  asset_id?: number;
+  drive?: string;
+}
+
+/** Read-only parse check after an outside change (#562). */
+export interface LibraryReadableReport {
+  problems?: LibraryReadableProblem[];
+  problem_count?: number;
+  sampled_tags?: number;
+  good_snapshot?: { id?: string; label?: string } | null;
+  no_snapshot?: string;
+  salvage?: string;
+  written?: boolean;
+  preview?: boolean;
+}
+
 /** Crate loudness against itself. Null for the whole space. */
 export interface GigLoudness {
   median: number | null;
@@ -1327,6 +1350,8 @@ export interface GigReport {
   holding_it_back?: GigDeduction[];
   deck_freeze?: DeckFreezeWarning | null;
   loudness?: GigLoudness | null;
+  /** Parse check of database V2, crates, and a sample of tags (#562). */
+  library_readable?: LibraryReadableReport | null;
   /** Stems files or Stems crate entries that lost their track (#528). */
   orphaned_stems?: Array<{ kind: "sidecar" | "crate"; path: string }>;
   missing_files?: GigPathRow[];

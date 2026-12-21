@@ -42,6 +42,7 @@
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
 [Gig checklist](Gig-Checklist)
+[Library still readable](Library-Readable)
 
 **The app**
 

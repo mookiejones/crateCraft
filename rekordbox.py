@@ -20,6 +20,8 @@ rewritten as a different field.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import math
 import os
 import re
@@ -41,9 +43,11 @@ import app_log
 import last_written
 import library
 import loss_codes
+import other_dj
 import smart_rule_map
 import smart_rules
 import rekordbox_resync
+import snapshots
 import stems
 import tags
 
@@ -64,6 +68,11 @@ MEMORY_CUE_CAP = 32
 # millisecond are one position. Pads one millisecond apart stay, so a
 # hot cue at 1.000 s and another at 1.005 s are both written.
 CUE_DEDUPE_MS = 0
+# Unverified until probed against real Mixed In Key files (#567).
+# Name only. Color is not used. A cue whose name does not match stays.
+_THIRD_PARTY_CUE = re.compile(
+    r"^(?:energy(?: level)?(?: (?:[1-9]|10|x))?|mixed in key|mik)$"
+)
 _KEY_NOTATIONS = ("asis", "camelot", "classical")
 _CAMELOT_CLASSICAL = {
     "1A": "Abm",
@@ -177,6 +186,51 @@ def location_uri(path: str) -> str:
     encoded = quote(rest, safe="/")
     prefix = f"/{drive}" if drive else ""
     return "file://localhost" + prefix + encoded
+
+
+def identified_third_party_cue(name: str) -> bool:
+    """Return whether a cue name matches the unverified third-party pattern.
+
+    Mixed In Key cue names and colors have not been probed against real
+    files. This check uses the cue name only. Color is ignored. A blank
+    name, a hand-prepped name, and any other spelling return False so the
+    cue stays in the export.
+
+    Args:
+        name: Cue name from Markers2.
+
+    Returns:
+        True only for a conservative name match. False leaves the cue.
+    """
+    text = " ".join(name.split()).casefold()
+    return bool(text) and _THIRD_PARTY_CUE.fullmatch(text) is not None
+
+
+def without_third_party_cues(
+    parsed: tags.SeratoTags,
+    omitted_names: list[str] | None = None,
+) -> tags.SeratoTags:
+    """Return a copy of the markers with identified third-party cues removed.
+
+    Loops, flips, and the beatgrid stay. An unidentified cue stays. The
+    source dict is not mutated. Nothing is written to disk.
+
+    Args:
+        parsed: Result of tags.read_serato_tags.
+        omitted_names: Names of cues left out. None discards those names.
+
+    Returns:
+        The same markers with only the identified cues removed.
+    """
+    kept: list[tags.Cue] = []
+    for cue in parsed["cues"]:
+        if identified_third_party_cue(cue["name"]):
+            _remember(omitted_names, _cue_label(cue["name"]))
+            continue
+        kept.append(cue)
+    filtered = dict(parsed)
+    filtered["cues"] = kept
+    return filtered  # type: ignore[return-value]
 
 
 def position_marks(
@@ -516,11 +570,13 @@ def export_rekordbox(
     *,
     memory_cues: bool = True,
     hot_loops: bool = False,
+    omit_third_party_cues: bool = False,
     key_notation: str = "asis",
     frozen: frozenset[int] | None = None,
     summary: list[dict[str, object]] | None = None,
     codes_out: list[str] | None = None,
     previous: str | None = None,
+    changes_only: bool = False,
 ) -> tuple[str, list[str]]:
     """Build a rekordbox.xml document for one Serato space.
 
@@ -541,6 +597,9 @@ def export_rekordbox(
         crate_id: Crate to export, including subcrates. None exports the space.
         memory_cues: Whether hot cues were duplicated as memory cues.
         hot_loops: Whether loops were allowed onto free hot cue pads.
+        omit_third_party_cues: True leaves identified third-party cues
+            out of the XML. False keeps every cue. Default is False.
+            The name match is unverified. Unidentified cues stay.
         key_notation: ``asis``, ``camelot``, or ``classical``.
         frozen: Smart-crate ids to freeze. None freezes every smart crate
             in this export.
@@ -551,6 +610,10 @@ def export_rekordbox(
             rekordbox. When set, and an earlier export is recorded, entries,
             cues, and fields removed or changed in rekordbox since then are
             kept as rekordbox has them (#529). The file is only read.
+        changes_only: True keeps only tracks whose exported fields, cues,
+            or beatgrid differ from the last recorded export. False is the
+            full export. With no previous record, a changes-only document
+            lists no tracks.
 
     Returns:
         The XML text, including the declaration and a trailing newline, and
@@ -612,6 +675,7 @@ def export_rekordbox(
     grid_notes: list[str] = []
     deduped_names: list[str] = []
     trimmed_names: list[str] = []
+    omitted_third_party: list[str] = []
     cloud_names: list[str] = []
     folder_cache: dict[str, dict[str, str]] = {}
     stems_cache: dict[Path, list[str]] = {}
@@ -620,6 +684,7 @@ def export_rekordbox(
             row,
             memory_cues=memory_cues,
             hot_loops=hot_loops,
+            omit_third_party_cues=omit_third_party_cues,
             key_notation=key_notation,
             stats=stats,
             unicode_names=unicode_names,
@@ -629,6 +694,7 @@ def export_rekordbox(
             grid_notes=grid_notes,
             deduped_names=deduped_names,
             trimmed_names=trimmed_names,
+            omitted_third_party=omitted_third_party,
             stems_cache=stems_cache,
             cloud_names=cloud_names,
         )
@@ -668,6 +734,9 @@ def export_rekordbox(
     resync = rekordbox_resync.apply(
         document, last_written.rekordbox_record() if theirs is not None else None, theirs
     )
+    change_lines: list[str] = []
+    if changes_only:
+        change_lines = _keep_changed_tracks(document)
     body = ElementTree.tostring(document, encoding="unicode")
     xml_text = '<?xml version="1.0" encoding="UTF-8"?>\n' + body + "\n"
     report = _loss_report(
@@ -685,8 +754,11 @@ def export_rekordbox(
         smart_lines,
         streaming_names,
         cloud_names,
+        omit_third_party_cues,
+        omitted_third_party,
     )
     report.extend(rekordbox_resync.report_lines(resync, theirs is not None))
+    report.extend(change_lines)
     if codes_out is not None:
         codes_out.extend(
             loss_codes.export_codes(
@@ -751,6 +823,217 @@ def parse_rekordbox(xml_text: str) -> dict[str, object]:
     return {"version": root.get("Version") or "", "tracks": tracks, "playlists": playlists}
 
 
+IMPORT_FIXTURE_YES = (
+    "Our test file shows that when rekordbox asks Import to Collection = Yes, "
+    "the key and the comment update and cues, grids, and playlists stay."
+)
+IMPORT_FIXTURE_NO = (
+    "Our test file shows that Import to Collection = No changes nothing. "
+    "That result is from a test file, not a live rekordbox run."
+)
+CHANGES_ONLY_NO_BASELINE = (
+    "Changes only: no previous export is recorded. Download the full export first. "
+    "This file lists no tracks."
+)
+CHANGES_ONLY_SCOPE = (
+    "Changes only compares track fields, cues, and the beatgrid. "
+    "Adding or removing a track in a crate, or renaming a crate, is not a track-field change. "
+    "A deleted track is left out of the file."
+)
+
+
+def _keep_changed_tracks(document: ElementTree.Element) -> list[str]:
+    """Drop tracks whose fingerprint matches the last recorded export.
+
+    Args:
+        document: The full export. Changed in place.
+
+    Returns:
+        Report lines for this changes-only file. The full export is not
+        modified by this function when it is not called.
+    """
+    lines = [IMPORT_FIXTURE_YES, IMPORT_FIXTURE_NO, CHANGES_ONLY_SCOPE]
+    base = last_written.rekordbox_baseline()
+    collection = document.find("COLLECTION")
+    if collection is None:
+        lines.append(CHANGES_ONLY_NO_BASELINE)
+        return lines
+    if base is None:
+        for track in list(collection.findall("TRACK")):
+            collection.remove(track)
+        collection.set("Entries", "0")
+        _prune_playlists(document.find("PLAYLISTS"), set())
+        lines.append(CHANGES_ONLY_NO_BASELINE)
+        return lines
+    kept_ids: set[str] = set()
+    omitted = 0
+    for track in list(collection.findall("TRACK")):
+        location = track.get("Location") or ""
+        key = last_written.path_key(location)
+        current = rekordbox_resync.track_fingerprint(track)
+        previous = base.prints.get(key)
+        if previous is not None and previous == current:
+            collection.remove(track)
+            omitted += 1
+            continue
+        track_id = track.get("TrackID")
+        if track_id:
+            kept_ids.add(track_id)
+    collection.set("Entries", str(len(collection.findall("TRACK"))))
+    _prune_playlists(document.find("PLAYLISTS"), kept_ids)
+    lines.append(
+        f"Changes only: {len(kept_ids)} tracks changed since the last export. "
+        f"{omitted} unchanged tracks were left out."
+    )
+    lines.append("The full rekordbox.xml export stays available beside this file.")
+    return lines
+
+
+def _prune_playlists(playlists: ElementTree.Element | None, kept_ids: set[str]) -> None:
+    """Drop playlist entries whose track is not in the changes-only collection.
+
+    Args:
+        playlists: The ``PLAYLISTS`` element, or None.
+        kept_ids: TrackIDs that remain in the collection.
+    """
+    if playlists is None:
+        return
+    root = playlists.find("NODE")
+    if root is None:
+        return
+    _prune_node(root, kept_ids)
+
+
+def _prune_node(node: ElementTree.Element, kept_ids: set[str]) -> None:
+    """Keep playlist entries for tracks that stayed in the collection.
+
+    Args:
+        node: A playlist or folder ``NODE``.
+        kept_ids: TrackIDs that remain.
+    """
+    for child in list(node):
+        if child.tag == "TRACK":
+            if (child.get("Key") or "") not in kept_ids:
+                node.remove(child)
+        elif child.tag == "NODE":
+            _prune_node(child, kept_ids)
+    if node.get("Type") == "1":
+        node.set("Entries", str(len(node.findall("TRACK"))))
+    else:
+        node.set("Count", str(len(list(node))))
+
+
+def import_to_collection(
+    collection: Mapping[str, object],
+    incoming: Mapping[str, object],
+    answer: str,
+) -> dict[str, object]:
+    """Apply the fixture's Import To Collection answer to one modeled collection.
+
+    This records the fixture. It does not run rekordbox.
+
+    Args:
+        collection: Modeled collection with ``tracks`` keyed by location.
+        incoming: Imported XML fields for those locations.
+        answer: ``yes`` or ``no``.
+
+    Returns:
+        A new collection. ``no`` returns the same tracks, cues, grids, and
+        playlists. ``yes`` updates ``Tonality`` and ``Comments`` and keeps
+        cues, grids, and playlists.
+    """
+    before = json.loads(json.dumps(collection))
+    if not isinstance(before, dict):
+        raise library.LibraryError("That request is not valid.")
+    if answer != "yes":
+        return before
+    tracks = before.get("tracks")
+    incoming_tracks = incoming.get("tracks")
+    if not isinstance(tracks, dict) or not isinstance(incoming_tracks, dict):
+        return before
+    for location, raw in incoming_tracks.items():
+        held = tracks.get(location)
+        if not isinstance(held, dict) or not isinstance(raw, dict):
+            continue
+        if "Tonality" in raw:
+            held["Tonality"] = raw["Tonality"]
+        if "Comments" in raw:
+            held["Comments"] = raw["Comments"]
+    return before
+
+
+def _require_export_apps() -> None:
+    """Refuse an XML file write while Serato DJ or rekordbox is open.
+
+    Raises:
+        library.LibraryError: Status 409. Nothing has been written yet.
+    """
+    if snapshots.serato_dj_running():
+        raise library.LibraryError("Quit Serato DJ first. Nothing was changed.", 409)
+    if other_dj.apps_open(["rekordbox"]):
+        raise library.LibraryError("Quit rekordbox first. Nothing was changed.", 409)
+
+
+def _undo_dir(destination: Path) -> Path:
+    """Folder that holds the previous bytes of one export path.
+
+    Args:
+        destination: Resolved export path.
+
+    Returns:
+        A directory beside settings. It is not inside the Serato folder.
+    """
+    digest = hashlib.sha256(str(destination.resolve()).encode("utf-8")).hexdigest()
+    return app_config.config_dir() / "rekordbox-xml-undo" / digest
+
+
+def _copy_bytes_preserving(source: Path, destination: Path) -> None:
+    """Copy one file's bytes without treating the copy as an audio write.
+
+    Latin-1 round-trips every byte, so CRLF and a non-UTF-8 file stay as
+    they were. The write is text, which this module is allowed to do.
+
+    Args:
+        source: File to read.
+        destination: File to replace.
+    """
+    destination.write_text(
+        source.read_bytes().decode("latin-1"),
+        encoding="latin-1",
+        newline="",
+    )
+
+
+def undo_export(path: Path) -> None:
+    """Put back the XML file a previous write replaced, or remove a new file.
+
+    Args:
+        path: The export path that was written.
+
+    Raises:
+        library.LibraryError: If Serato or rekordbox is open, or no snapshot exists.
+    """
+    _require_export_apps()
+    destination = path.expanduser()
+    folder = _undo_dir(destination)
+    meta_path = folder / "meta.json"
+    if not meta_path.is_file():
+        raise library.LibraryError("There is no rekordbox export to undo.")
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    previous = folder / "previous.xml"
+    if meta.get("existed") is True:
+        if not previous.is_file():
+            raise library.LibraryError("There is no rekordbox export to undo.")
+        _copy_bytes_preserving(previous, destination)
+        if destination.read_bytes() != previous.read_bytes():
+            raise library.LibraryError("The rekordbox export undo did not read back.")
+        return
+    if destination.is_file():
+        destination.unlink()
+    if destination.exists():
+        raise library.LibraryError("The rekordbox export undo did not read back.")
+
+
 def write_export(path: Path, xml_text: str) -> None:
     """Write rekordbox XML to a file, replacing it only after the write finishes.
 
@@ -763,12 +1046,18 @@ def write_export(path: Path, xml_text: str) -> None:
         None.
 
     Raises:
-        library.LibraryError: If the destination is a library database, a directory, or a missing folder.
+        library.LibraryError: If Serato or rekordbox is open, the destination
+            is a library database, a directory, a missing folder, or the
+            read-back does not match.
         OSError: If the file cannot be written.
 
-    The bytes are written to a temporary file in the destination folder,
-    then moved into place. A failed write removes the temporary file.
+    Serato DJ and rekordbox must be quit. An existing file is snapshotted
+    beside settings before it is replaced. The bytes are written to a
+    temporary file in the destination folder, then moved into place. The
+    written file is read back. A mismatch puts the snapshot back. A failed
+    write removes the temporary file. Audio files are not opened for writing.
     """
+    _require_export_apps()
     destination = path.expanduser()
     if destination.exists() and destination.is_dir():
         raise library.LibraryError("Choose a file for the rekordbox export.")
@@ -776,6 +1065,18 @@ def write_export(path: Path, xml_text: str) -> None:
     parent = destination.parent
     if not parent.is_dir():
         raise library.LibraryError("The export folder does not exist.")
+    folder = _undo_dir(destination)
+    folder.mkdir(parents=True, exist_ok=True)
+    existed = destination.is_file()
+    previous = folder / "previous.xml"
+    if existed:
+        _copy_bytes_preserving(destination, previous)
+    else:
+        previous.unlink(missing_ok=True)
+    (folder / "meta.json").write_text(
+        json.dumps({"existed": existed, "path": str(destination.resolve())}),
+        encoding="utf-8",
+    )
     handle = tempfile.NamedTemporaryFile(
         mode="w",
         encoding="utf-8",
@@ -790,6 +1091,9 @@ def write_export(path: Path, xml_text: str) -> None:
         handle.write(xml_text)
         handle.close()
         os.replace(temporary, destination)
+        if destination.read_bytes() != xml_text.encode("utf-8"):
+            undo_export(destination)
+            raise library.LibraryError("The rekordbox export did not read back.")
     except Exception:
         handle.close()
         temporary.unlink(missing_ok=True)
@@ -844,6 +1148,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Put a saved loop on a free hot cue pad. Otherwise loops are memory loops.",
     )
     parser.add_argument(
+        "--omit-third-party-cues",
+        action="store_true",
+        help="Leave identified third-party cues out of the XML. Off by default. "
+        "The name match is unverified. Unidentified cues stay. "
+        "The library and the audio files are not changed.",
+    )
+    parser.add_argument(
         "--key",
         default="asis",
         choices=_KEY_NOTATIONS,
@@ -861,7 +1172,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Collection XML exported from rekordbox. Entries, cues, and fields removed or "
         "changed there since the last export stay as rekordbox has them.",
     )
+    parser.add_argument(
+        "--changes-only",
+        action="store_true",
+        help="Write only tracks whose fields changed since the last export. "
+        "The default file is rekordbox-changes.xml. The full export stays available.",
+    )
+    parser.add_argument(
+        "--undo",
+        action="store_true",
+        help="Put back the XML file the last write of --output replaced.",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
+    output = str(args.output)
+    if args.changes_only and output == "rekordbox.xml":
+        output = "rekordbox-changes.xml"
+    if args.undo:
+        try:
+            undo_export(Path(output))
+        except library.LibraryError as exc:
+            print(exc.message, file=sys.stderr)
+            return 1
+        print(output)
+        return 0
     crate_text = str(args.crate)
     if crate_text in {"", "all"}:
         crate_id = None
@@ -885,19 +1218,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             crate_id,
             memory_cues=bool(args.memory_cues),
             hot_loops=bool(args.hot_loops),
+            omit_third_party_cues=bool(args.omit_third_party_cues),
             key_notation=str(args.key),
             frozen=frozen,
             previous=None if args.previous is None else str(args.previous),
+            changes_only=bool(args.changes_only),
         )
-        write_export(Path(str(args.output)), xml_text)
-        rekordbox_resync.remember(xml_text)
+        write_export(Path(output), xml_text)
+        rekordbox_resync.remember(xml_text, changes_only=bool(args.changes_only))
     except library.LibraryError as exc:
         print(exc.message, file=sys.stderr)
         return 1
     except OSError as exc:
         print(f"Could not write the export: {exc.strerror or exc}", file=sys.stderr)
         return 1
-    print(args.output)
+    print(output)
     for line in report:
         print(line)
     return 0
@@ -1451,6 +1786,8 @@ def _loss_report(
     smart_lines: Sequence[str] = (),
     streaming_names: Sequence[str] = (),
     cloud_names: Sequence[str] = (),
+    omit_third_party_cues: bool = False,
+    omitted_third_party: Sequence[str] = (),
 ) -> list[str]:
     """Build the lines that say what this export cannot carry into Rekordbox.
 
@@ -1471,6 +1808,9 @@ def _loss_report(
             that says smart-crate rules are not copied.
         streaming_names: Streaming tracks left out of this export.
         cloud_names: Cloud-only tracks left out of this export.
+        omit_third_party_cues: True when identified third-party cues were
+            left out of the XML. False leaves the report as it was.
+        omitted_third_party: Names of cues left out by that option.
 
     Returns:
         One sentence per line. The import warning is always first.
@@ -1489,6 +1829,18 @@ def _loss_report(
     if cloud_names:
         shown, extra = _name_list(cloud_names)
         lines.append(f"{len(cloud_names)} cloud-only tracks were left out: {shown}{extra}.")
+    if omit_third_party_cues:
+        lines.append(
+            "Leave third-party cues out is on. Identification by cue name is unverified. "
+            "A cue whose name does not match stays in the file. "
+            "The library and the audio files were not changed."
+        )
+        if omitted_third_party:
+            shown, extra = _name_list(omitted_third_party)
+            lines.append(
+                f"{len(omitted_third_party)} third-party cues were left out of this export: "
+                f"{shown}{extra}."
+            )
     missing = stats.get("missing_file", 0)
     if missing:
         lines.append(f"{missing} tracks were not on disk, so the path spelling was left as Serato stored it.")
@@ -2253,6 +2605,8 @@ def _track_element(
     deduped_names: list[str] | None = None,
     trimmed_names: list[str] | None = None,
     cloud_names: list[str] | None = None,
+    omit_third_party_cues: bool = False,
+    omitted_third_party: list[str] | None = None,
 ) -> ElementTree.Element | None:
     """Build one TRACK element, including tempo and position marks.
 
@@ -2260,6 +2614,9 @@ def _track_element(
         row: Asset columns.
         memory_cues: True also writes each hot cue as a memory cue.
         hot_loops: True puts a saved loop on a free hot cue pad.
+        omit_third_party_cues: True leaves identified third-party cues
+            out of this track. False keeps every cue.
+        omitted_third_party: Names of cues left out. None discards them.
         key_notation: ``asis``, ``camelot``, or ``classical``.
         stats: Loss-report counters for this export.
         unicode_names: File names whose paths could not be encoded.
@@ -2416,8 +2773,11 @@ def _track_element(
         grid_notes=grid_notes,
     ):
         element.append(ElementTree.Element("TEMPO", tempo))
+    markers = parsed
+    if omit_third_party_cues:
+        markers = without_third_party_cues(parsed, omitted_third_party)
     marks = position_marks(
-        parsed,
+        markers,
         shift,
         memory_cues=memory_cues,
         hot_loops=hot_loops,
