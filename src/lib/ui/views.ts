@@ -54,6 +54,7 @@ import { loadGainChanged, showGainChangedFailure } from "../health/gain-changed"
 import { loadKeyChanges, showKeyChangesFailure } from "../health/key-changes";
 import { loadBrokenSmart, showBrokenSmartFailure } from "../health/broken-smart";
 import { loadLiveUpdate, showLiveUpdateFailure } from "../health/live-update";
+import { loadEngineCrates, showEngineCratesFailure } from "../health/engine-crates";
 import { loadStreamingSwap, showStreamingSwapFailure } from "../health/streaming-swap";
 import { loadCrateCompare, showCrateCompareFailure } from "../crates/crate-compare";
 import { loadPortableView, showPortableFailure } from "../gig/portable";
@@ -95,6 +96,7 @@ import { PinnedCrates } from "../../pages/PinnedCrates";
 import { HistoryDetail } from "../../pages/HistoryDetail";
 import { HistorySessions } from "../../pages/HistorySessions";
 import { HistoryRescuePanel } from "../../components/HistoryRescuePanel";
+import { VenueTagPanel } from "../../components/VenueTagPanel";
 import { PlayButton } from "../../components/PlayButton";
 import { TrackDetailPane } from "../../components/TrackDetail";
 import { bindCrateActions, emitCrates } from "../crates/crate-store";
@@ -170,6 +172,8 @@ let sessionRoot: IslandRoot | null = null;
 let sessionHost: HTMLElement | null = null;
 let historyRescueRoot: IslandRoot | null = null;
 let historyRescueHost: HTMLElement | null = null;
+let venueTagRoot: IslandRoot | null = null;
+let venueTagHost: HTMLElement | null = null;
 
 function clearDetailIslands(): void {
   detailRoot?.unmount();
@@ -593,6 +597,7 @@ export function renderShell() {
   const keychangeMode = state.mode === "keychange";
   const brokenMode = state.mode === "broken";
   const liveMode = state.mode === "live";
+  const engineMode = state.mode === "engine";
   const streamsMode = state.mode === "streams";
   const historyMode = state.mode === "history";
   const showCrates = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
@@ -604,19 +609,25 @@ export function renderShell() {
   el("export-rekordbox").hidden = !cratesMode;
   el("import-m3u").hidden = !cratesMode;
   el("session-list").hidden = !historyMode;
+  const venueHost = document.getElementById("venue-tag-host");
+  if (venueHost instanceof HTMLElement) {
+    venueHost.hidden = !historyMode;
+  }
   const rescueHost = document.getElementById("history-rescue-host");
   if (rescueHost instanceof HTMLElement) {
     rescueHost.hidden = !historyMode;
   }
   el("mode-note").hidden = cratesMode || historyMode;
   if (historyMode) {
+    renderVenueTag();
     renderHistoryRescue();
   } else {
+    unmountVenueTag();
     unmountHistoryRescue();
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || engineMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -649,6 +660,7 @@ export function renderShell() {
   el("keychange-panel").hidden = !keychangeMode;
   el("broken-panel").hidden = !brokenMode;
   el("live-panel").hidden = !liveMode;
+  el("engine-panel").hidden = !engineMode;
   el("streams-panel").hidden = !streamsMode;
   const listNote = healthListNote();
   if (listNote) el("mode-note").textContent = listNote;
@@ -755,6 +767,10 @@ export function renderShell() {
   }
   if (liveMode) {
     el("mode-note").textContent = t("mode.live");
+    document.querySelector(".rules")?.remove();
+  }
+  if (engineMode) {
+    el("mode-note").textContent = t("mode.engine");
     document.querySelector(".rules")?.remove();
   }
   if (streamsMode) {
@@ -2621,7 +2637,35 @@ export function renderSessions() {
     root: sessionRoot,
   });
   sessionHost = host;
+  renderVenueTag();
   renderHistoryRescue();
+}
+
+/**
+ * Mount the venue tag panel under the session list.
+ */
+export function renderVenueTag() {
+  const node = document.getElementById("venue-tag-host");
+  if (!(node instanceof HTMLElement)) return;
+  venueTagRoot = remountIsland(node, createElement(VenueTagPanel), {
+    host: venueTagHost,
+    root: venueTagRoot,
+  });
+  venueTagHost = node;
+}
+
+/**
+ * Unmount the venue tag island.
+ */
+export function unmountVenueTag(): void {
+  if (!venueTagRoot) return;
+  try {
+    venueTagRoot.unmount();
+  } catch {
+    // Host may already be gone.
+  }
+  venueTagRoot = null;
+  venueTagHost = null;
 }
 
 /**
@@ -2644,6 +2688,7 @@ export function renderHistoryRescue() {
  * refs do not run after jsdom drops the host.
  */
 export function unmountHistoryRescue(): void {
+  unmountVenueTag();
   if (!historyRescueRoot) return;
   try {
     historyRescueRoot.unmount();
@@ -2834,6 +2879,7 @@ export function setMode(mode: string) {
   if (mode === "keychange") loadKeyChanges().catch(showKeyChangesFailure);
   if (mode === "broken") loadBrokenSmart().catch(showBrokenSmartFailure);
   if (mode === "live") loadLiveUpdate().catch(showLiveUpdateFailure);
+  if (mode === "engine") loadEngineCrates().catch(showEngineCratesFailure);
   if (mode === "streams") loadStreamingSwap().catch(showStreamingSwapFailure);
   if (mode === "compare") loadCrateCompare().catch(showCrateCompareFailure);
   renderList();
@@ -3048,6 +3094,7 @@ export function wireLibrary(): void {
     if (state.mode === "keychange") jobs.push(loadKeyChanges().catch(showKeyChangesFailure));
     if (state.mode === "broken") jobs.push(loadBrokenSmart().catch(showBrokenSmartFailure));
     if (state.mode === "live") jobs.push(loadLiveUpdate().catch(showLiveUpdateFailure));
+    if (state.mode === "engine") jobs.push(loadEngineCrates().catch(showEngineCratesFailure));
     if (state.mode === "streams") jobs.push(loadStreamingSwap().catch(showStreamingSwapFailure));
     if (state.mode === "compare") jobs.push(loadCrateCompare().catch(showCrateCompareFailure));
     Promise.all(jobs).catch(showFailure);
@@ -3104,6 +3151,7 @@ export function wireLibrary(): void {
       if (state.mode === "keychange") return loadKeyChanges().catch(showKeyChangesFailure);
       if (state.mode === "broken") return loadBrokenSmart().catch(showBrokenSmartFailure);
       if (state.mode === "live") return loadLiveUpdate().catch(showLiveUpdateFailure);
+      if (state.mode === "engine") return loadEngineCrates().catch(showEngineCratesFailure);
       if (state.mode === "streams") return loadStreamingSwap().catch(showStreamingSwapFailure);
       if (state.mode === "compare") return loadCrateCompare().catch(showCrateCompareFailure);
       return null;

@@ -152,6 +152,7 @@ export interface PageState {
   keychangeToken: number;
   brokenToken: number;
   liveToken: number;
+  engineToken: number;
   streamsToken: number;
   compareToken: number;
   view: Track[];
@@ -248,6 +249,7 @@ export const state: PageState = {
   keychangeToken: 0,
   brokenToken: 0,
   liveToken: 0,
+  engineToken: 0,
   streamsToken: 0,
   compareToken: 0,
   view: [],

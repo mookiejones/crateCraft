@@ -10,6 +10,8 @@ History is the record of tracks Serato has played. Browsing a session is read-on
 
 The count above the list says **plays**, not tracks.
 
+**Venue** under the session list tags the open session. Type the venue, or fill it from a booking when one is on this computer. A session with no venue shows **Untagged**. The tag stays in crateCraft. History is not edited. [Venue repeat guard](venue-repeat.md) flags repeats in a gig crate and builds a **Fresh for** crate.
+
 A play since local midnight also marks that track, and its linked versions, as [played tonight](played-tonight.md). The play count in Serato stays as it was.
 
 ## Open the library track

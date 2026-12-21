@@ -21,6 +21,7 @@
 [Organizing files](Organizing-Files)
 [Related tracks](Related-Tracks)
 [Played tonight](Played-Tonight)
+[Venue repeat guard](Venue-Repeat-Guard)
 [DJ Wrapped](DJ-Wrapped)
 [Re-analyze](Re-analyze)
 [Spreadsheet tags](Spreadsheet-Tags)
@@ -30,6 +31,7 @@
 [Library guard](Library-Guard)
 [Broken smart crates](Broken-Smart-Crates)
 [Live Update](Live-Update)
+[Engine crates](Engine-Crates)
 [Streaming repair](Streaming-Repair)
 [BPM check](BPM-Check)
 [Loudness flags](Loudness-Flags)
@@ -41,6 +43,7 @@
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
 [Gig checklist](Gig-Checklist)
+[Library still readable](Library-Readable)
 
 **The app**
 

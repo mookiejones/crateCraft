@@ -17,6 +17,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import { AutoCuesDialog } from "../components/AutoCuesDialog";
 import { CullDialog } from "../components/CullDialog";
+import { VenueRepeatDialog } from "../components/VenueRepeatDialog";
 import { CrateOverflowMenu } from "../components/CrateOverflowMenu";
 import { tooltipRef } from "../components/tooltip-ref";
 import { useCrates } from "../containers/CrateContext";
@@ -185,6 +186,8 @@ export function CrateActions() {
   const closeAutoCues = useCallback(() => setAutoCuesOpen(false), []);
   const [cullOpen, setCullOpen] = useState(false);
   const closeCull = useCallback(() => setCullOpen(false), []);
+  const [venueOpen, setVenueOpen] = useState(false);
+  const closeVenue = useCallback(() => setVenueOpen(false), []);
   const [leftAlone, setLeftAlone] = useState<boolean | null>(null);
   const [leaving, setLeaving] = useState(false);
   const crateId = activeCrateId();
@@ -319,6 +322,14 @@ export function CrateActions() {
             onClick: () => setCullOpen(true),
           },
           {
+            id: "crate-venue-repeat",
+            label: t("venueRepeat.button"),
+            tip: tips.crateVenueRepeat,
+            ariaHasPopup: "dialog",
+            disabled: !crates.crateChosen,
+            onClick: () => setVenueOpen(true),
+          },
+          {
             id: "crate-pin",
             label: t(crates.activePinned ? "cratePins.unpin" : "cratePins.pin"),
             tip: crates.activePinned ? tips.crateUnpin : tips.cratePin,
@@ -384,6 +395,17 @@ export function CrateActions() {
         space={state.space}
         crate={activeCrateId()}
         onClose={closeCull}
+        onLocked={(error) => {
+          void import("../lib/ui/views").then((views) => {
+            views.lockDown(error);
+          });
+        }}
+      />
+      <VenueRepeatDialog
+        open={venueOpen}
+        space={state.space}
+        crate={activeCrateId()}
+        onClose={closeVenue}
         onLocked={(error) => {
           void import("../lib/ui/views").then((views) => {
             views.lockDown(error);

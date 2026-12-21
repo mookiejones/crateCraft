@@ -81,11 +81,13 @@ QUEUEABLE = frozenset(
         "/api/history-stats",
         "/api/tonight",
         "/api/played-tonight",
+        "/api/venue-repeat",
         "/api/local-mirror",
         "/api/tag-clusters",
         "/api/lost-tags",
         "/api/broken-smart",
         "/api/live-update",
+        "/api/engine-crates",
         "/api/energy",
         "/api/reanalyze",
         "/api/audio-changed",
@@ -146,6 +148,8 @@ def should_queue(path: str, payload: Mapping[str, object], *, is_preview: bool =
     if path == "/api/music-mirror" and payload.get("action") == "copy":
         return False
     if path == "/api/played-tonight" and payload.get("action") not in ("create", "undo"):
+        return False
+    if path == "/api/venue-repeat" and payload.get("action") not in ("create", "undo"):
         return False
     if path == "/api/lan-stage" and payload.get("action") not in ("accept", "undo"):
         return False
@@ -542,6 +546,10 @@ def _replay(path: str, payload: Mapping[str, object]) -> dict[str, object]:
         import played_tonight
 
         return played_tonight.action(request)
+    if path == "/api/venue-repeat":
+        import venue_repeat
+
+        return venue_repeat.action(request)
     if path == "/api/local-mirror":
         return local_mirrors.action(request)
     if path == "/api/tag-clusters":
@@ -556,6 +564,10 @@ def _replay(path: str, payload: Mapping[str, object]) -> dict[str, object]:
         import live_update
 
         return live_update.action(request)
+    if path == "/api/engine-crates":
+        import engine_crates
+
+        return engine_crates.action(request)
     if path == "/api/energy":
         return energy_level.action(request)
     if path == "/api/reanalyze":
@@ -666,6 +678,20 @@ def _reverse_for(item: Mapping[str, Any], outcome: Mapping[str, object]) -> dict
             "payload": {
                 "id": payload.get("id"),
                 "fields": before.get("fields") or {},
+                "space": space,
+            },
+        }
+    if path == "/api/venue-repeat" and payload.get("action") == "create":
+        result = outcome.get("result")
+        snapshot_id = result.get("snapshot_id") if isinstance(result, dict) else None
+        if not isinstance(snapshot_id, str) or not snapshot_id:
+            return None
+        return {
+            "path": "/api/venue-repeat",
+            "payload": {
+                "action": "undo",
+                "confirm": True,
+                "snapshot_id": snapshot_id,
                 "space": space,
             },
         }
