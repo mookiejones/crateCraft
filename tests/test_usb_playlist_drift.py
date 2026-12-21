@@ -9,6 +9,7 @@ import json
 import os
 import sqlite3
 import struct
+import sys
 import tempfile
 import threading
 import unittest
@@ -110,22 +111,86 @@ def build_pdb(playlists: list[tuple[str, list[str]]]) -> bytes:
     return b"".join(page if page is not None else b"" for page in pages)
 
 
+def _windows_sqlite_dll() -> str:
+    """Resolve sqlite3.dll without calling find_library, which is None on Windows."""
+    candidates: list[str] = []
+    try:
+        import _sqlite3
+    except ImportError:
+        sqlite_ext = None
+    else:
+        sqlite_ext = getattr(_sqlite3, "__file__", None)
+    if sqlite_ext:
+        candidates.append(os.path.join(os.path.dirname(os.path.abspath(sqlite_ext)), "sqlite3.dll"))
+    candidates.append(os.path.join(sys.base_prefix, "DLLs", "sqlite3.dll"))
+    candidates.append(os.path.join(sys.prefix, "DLLs", "sqlite3.dll"))
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
+    return "sqlite3.dll"
+
+
+def _sqlite_library_name() -> str:
+    """Return a sqlite3 library path that is safe to pass to ctypes.CDLL.
+
+    ``find_library("sqlite3")`` returns None on Windows, and ``CDLL(None)``
+    then crashes. Resolve ``sqlite3.dll`` beside the interpreter instead.
+    """
+    if os.name == "nt":
+        return _windows_sqlite_dll()
+    found = ctypes.util.find_library("sqlite3")
+    if found:
+        return found
+    for name in ("libsqlite3.so.0", "libsqlite3.dylib", "libsqlite3.so"):
+        try:
+            ctypes.CDLL(name)
+        except OSError:
+            continue
+        return name
+    raise RuntimeError("sqlite3 library not found")
+
+
+def _bind_sqlite(lib: ctypes.CDLL) -> None:
+    """Give every sqlite3 ctypes call an explicit 64-bit-safe signature."""
+    lib.sqlite3_open.restype = ctypes.c_int
+    lib.sqlite3_open.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p)]
+    lib.sqlite3_file_control.restype = ctypes.c_int
+    lib.sqlite3_file_control.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_char_p,
+        ctypes.c_int,
+        ctypes.c_void_p,
+    ]
+    lib.sqlite3_exec.restype = ctypes.c_int
+    lib.sqlite3_exec.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_char_p,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.POINTER(ctypes.c_char_p),
+    ]
+    lib.sqlite3_close.restype = ctypes.c_int
+    lib.sqlite3_close.argtypes = [ctypes.c_void_p]
+
+
 def _sqlite_with_reserve(path: Path) -> None:
     """Create an empty SQLite file whose pages reserve 80 bytes."""
-    lib = ctypes.CDLL(ctypes.util.find_library("sqlite3"))
-    lib.sqlite3_open.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p)]
-    lib.sqlite3_file_control.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_void_p]
-    lib.sqlite3_exec.argtypes = [
-        ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)
-    ]
-    lib.sqlite3_close.argtypes = [ctypes.c_void_p]
+    lib = ctypes.CDLL(_sqlite_library_name())
+    _bind_sqlite(lib)
     db = ctypes.c_void_p()
-    if lib.sqlite3_open(os.fsencode(path), ctypes.byref(db)) != 0:
+    filename = str(path.resolve()).encode("utf-8")
+    if lib.sqlite3_open(filename, ctypes.byref(db)) != 0:
+        if db.value:
+            lib.sqlite3_close(db)
         raise RuntimeError("sqlite open failed")
     reserved = ctypes.c_int(80)
-    lib.sqlite3_file_control(db, None, 38, ctypes.byref(reserved))
-    lib.sqlite3_exec(db, b"PRAGMA page_size=4096; VACUUM;", None, None, None)
-    lib.sqlite3_close(db)
+    try:
+        if lib.sqlite3_file_control(db, None, 38, ctypes.byref(reserved)) != 0:
+            raise RuntimeError("sqlite reserve failed")
+        if lib.sqlite3_exec(db, b"PRAGMA page_size=4096; VACUUM;", None, None, None) != 0:
+            raise RuntimeError("sqlite vacuum failed")
+    finally:
+        lib.sqlite3_close(db)
 
 
 def build_onelibrary(
@@ -361,6 +426,43 @@ class PlaylistDriftTests(unittest.TestCase):
     def test_blank_path_is_refused(self) -> None:
         with self.assertRaises(library.LibraryError):
             usb_playlist_drift.check("  ")
+
+    def test_sqlite_fixture_never_loads_a_null_library(self) -> None:
+        loaded: list[object] = []
+        real_cdll = ctypes.CDLL
+
+        def capture(name: object, *args: object, **kwargs: object) -> ctypes.CDLL:
+            loaded.append(name)
+            self.assertIsNotNone(name)
+            self.assertNotEqual(name, "")
+            return real_cdll(name, *args, **kwargs)
+
+        with mock.patch("ctypes.util.find_library", return_value=None), mock.patch(
+            "tests.test_usb_playlist_drift.ctypes.CDLL", side_effect=capture
+        ):
+            name = _sqlite_library_name()
+            self.assertIsInstance(name, str)
+            self.assertTrue(name)
+            db = Path(self.temp.name) / "reserve.sqlite"
+            _sqlite_with_reserve(db)
+            self.assertEqual(db.read_bytes()[20], 80)
+        self.assertTrue(loaded)
+
+    def test_windows_sqlite_dll_is_resolved_beside_the_interpreter(self) -> None:
+        dll_dir = Path(self.temp.name) / "DLLs"
+        dll_dir.mkdir()
+        dll = dll_dir / "sqlite3.dll"
+        dll.write_bytes(b"sqlite3")
+        import _sqlite3
+
+        with mock.patch.object(
+            _sqlite3, "__file__", str(Path(self.temp.name) / "_sqlite3.pyd")
+        ), mock.patch("sys.base_prefix", self.temp.name), mock.patch(
+            "sys.prefix", self.temp.name
+        ), mock.patch("ctypes.util.find_library", return_value=None):
+            name = _windows_sqlite_dll()
+        self.assertEqual(Path(name), dll)
+        self.assertNotEqual(name, "None")
 
     def test_aes_matches_the_published_vector(self) -> None:
         key = bytes.fromhex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
