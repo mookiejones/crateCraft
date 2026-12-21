@@ -781,78 +781,300 @@ def _apply_wal(image: bytes, wal: bytes) -> bytes:
 
 
 _LIBCRYPTO = None
+_LIBCRYPTO_READY = False
+
+# FIPS-197 AES S-box and inverse S-box. Used only when no safe libcrypto loads.
+_AES_SBOX = bytes((
+    0x63, 0x7C, 0x77, 0x7B, 0xF2, 0x6B, 0x6F, 0xC5, 0x30, 0x01, 0x67, 0x2B, 0xFE, 0xD7, 0xAB, 0x76,
+    0xCA, 0x82, 0xC9, 0x7D, 0xFA, 0x59, 0x47, 0xF0, 0xAD, 0xD4, 0xA2, 0xAF, 0x9C, 0xA4, 0x72, 0xC0,
+    0xB7, 0xFD, 0x93, 0x26, 0x36, 0x3F, 0xF7, 0xCC, 0x34, 0xA5, 0xE5, 0xF1, 0x71, 0xD8, 0x31, 0x15,
+    0x04, 0xC7, 0x23, 0xC3, 0x18, 0x96, 0x05, 0x9A, 0x07, 0x12, 0x80, 0xE2, 0xEB, 0x27, 0xB2, 0x75,
+    0x09, 0x83, 0x2C, 0x1A, 0x1B, 0x6E, 0x5A, 0xA0, 0x52, 0x3B, 0xD6, 0xB3, 0x29, 0xE3, 0x2F, 0x84,
+    0x53, 0xD1, 0x00, 0xED, 0x20, 0xFC, 0xB1, 0x5B, 0x6A, 0xCB, 0xBE, 0x39, 0x4A, 0x4C, 0x58, 0xCF,
+    0xD0, 0xEF, 0xAA, 0xFB, 0x43, 0x4D, 0x33, 0x85, 0x45, 0xF9, 0x02, 0x7F, 0x50, 0x3C, 0x9F, 0xA8,
+    0x51, 0xA3, 0x40, 0x8F, 0x92, 0x9D, 0x38, 0xF5, 0xBC, 0xB6, 0xDA, 0x21, 0x10, 0xFF, 0xF3, 0xD2,
+    0xCD, 0x0C, 0x13, 0xEC, 0x5F, 0x97, 0x44, 0x17, 0xC4, 0xA7, 0x7E, 0x3D, 0x64, 0x5D, 0x19, 0x73,
+    0x60, 0x81, 0x4F, 0xDC, 0x22, 0x2A, 0x90, 0x88, 0x46, 0xEE, 0xB8, 0x14, 0xDE, 0x5E, 0x0B, 0xDB,
+    0xE0, 0x32, 0x3A, 0x0A, 0x49, 0x06, 0x24, 0x5C, 0xC2, 0xD3, 0xAC, 0x62, 0x91, 0x95, 0xE4, 0x79,
+    0xE7, 0xC8, 0x37, 0x6D, 0x8D, 0xD5, 0x4E, 0xA9, 0x6C, 0x56, 0xF4, 0xEA, 0x65, 0x7A, 0xAE, 0x08,
+    0xBA, 0x78, 0x25, 0x2E, 0x1C, 0xA6, 0xB4, 0xC6, 0xE8, 0xDD, 0x74, 0x1F, 0x4B, 0xBD, 0x8B, 0x8A,
+    0x70, 0x3E, 0xB5, 0x66, 0x48, 0x03, 0xF6, 0x0E, 0x61, 0x35, 0x57, 0xB9, 0x86, 0xC1, 0x1D, 0x9E,
+    0xE1, 0xF8, 0x98, 0x11, 0x69, 0xD9, 0x8E, 0x94, 0x9B, 0x1E, 0x87, 0xE9, 0xCE, 0x55, 0x28, 0xDF,
+    0x8C, 0xA1, 0x89, 0x0D, 0xBF, 0xE6, 0x42, 0x68, 0x41, 0x99, 0x2D, 0x0F, 0xB0, 0x54, 0xBB, 0x16,
+))
+_AES_INV_SBOX = bytes((
+    0x52, 0x09, 0x6A, 0xD5, 0x30, 0x36, 0xA5, 0x38, 0xBF, 0x40, 0xA3, 0x9E, 0x81, 0xF3, 0xD7, 0xFB,
+    0x7C, 0xE3, 0x39, 0x82, 0x9B, 0x2F, 0xFF, 0x87, 0x34, 0x8E, 0x43, 0x44, 0xC4, 0xDE, 0xE9, 0xCB,
+    0x54, 0x7B, 0x94, 0x32, 0xA6, 0xC2, 0x23, 0x3D, 0xEE, 0x4C, 0x95, 0x0B, 0x42, 0xFA, 0xC3, 0x4E,
+    0x08, 0x2E, 0xA1, 0x66, 0x28, 0xD9, 0x24, 0xB2, 0x76, 0x5B, 0xA2, 0x49, 0x6D, 0x8B, 0xD1, 0x25,
+    0x72, 0xF8, 0xF6, 0x64, 0x86, 0x68, 0x98, 0x16, 0xD4, 0xA4, 0x5C, 0xCC, 0x5D, 0x65, 0xB6, 0x92,
+    0x6C, 0x70, 0x48, 0x50, 0xFD, 0xED, 0xB9, 0xDA, 0x5E, 0x15, 0x46, 0x57, 0xA7, 0x8D, 0x9D, 0x84,
+    0x90, 0xD8, 0xAB, 0x00, 0x8C, 0xBC, 0xD3, 0x0A, 0xF7, 0xE4, 0x58, 0x05, 0xB8, 0xB3, 0x45, 0x06,
+    0xD0, 0x2C, 0x1E, 0x8F, 0xCA, 0x3F, 0x0F, 0x02, 0xC1, 0xAF, 0xBD, 0x03, 0x01, 0x13, 0x8A, 0x6B,
+    0x3A, 0x91, 0x11, 0x41, 0x4F, 0x67, 0xDC, 0xEA, 0x97, 0xF2, 0xCF, 0xCE, 0xF0, 0xB4, 0xE6, 0x73,
+    0x96, 0xAC, 0x74, 0x22, 0xE7, 0xAD, 0x35, 0x85, 0xE2, 0xF9, 0x37, 0xE8, 0x1C, 0x75, 0xDF, 0x6E,
+    0x47, 0xF1, 0x1A, 0x71, 0x1D, 0x29, 0xC5, 0x89, 0x6F, 0xB7, 0x62, 0x0E, 0xAA, 0x18, 0xBE, 0x1B,
+    0xFC, 0x56, 0x3E, 0x4B, 0xC6, 0xD2, 0x79, 0x20, 0x9A, 0xDB, 0xC0, 0xFE, 0x78, 0xCD, 0x5A, 0xF4,
+    0x1F, 0xDD, 0xA8, 0x33, 0x88, 0x07, 0xC7, 0x31, 0xB1, 0x12, 0x10, 0x59, 0x27, 0x80, 0xEC, 0x5F,
+    0x60, 0x51, 0x7F, 0xA9, 0x19, 0xB5, 0x4A, 0x0D, 0x2D, 0xE5, 0x7A, 0x9F, 0x93, 0xC9, 0x9C, 0xEF,
+    0xA0, 0xE0, 0x3B, 0x4D, 0xAE, 0x2A, 0xF5, 0xB0, 0xC8, 0xEB, 0xBB, 0x3C, 0x83, 0x53, 0x99, 0x61,
+    0x17, 0x2B, 0x04, 0x7E, 0xBA, 0x77, 0xD6, 0x26, 0xE1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0C, 0x7D,
+))
+_AES_RCON = (0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36)
 
 
-def _crypto():
-    """Load OpenSSL libcrypto once. AES stays in that system library."""
-    global _LIBCRYPTO
-    if _LIBCRYPTO is not None:
-        return _LIBCRYPTO
-    names = []
+def _darwin_crypto_candidates() -> list[str]:
+    """Return macOS libcrypto paths that are safe to load beside Python.
+
+    ``find_library("crypto")`` resolves to the system ``libcrypto.dylib``.
+    Loading that library aborts the Python process on current macOS.
+    """
+    roots: list[Path] = []
+    for module_name in ("_ssl", "_hashlib"):
+        try:
+            module = __import__(module_name)
+        except ImportError:
+            continue
+        filename = getattr(module, "__file__", None)
+        if filename:
+            roots.append(Path(filename).resolve().parent)
+    roots.extend((
+        Path(sys.base_prefix) / "lib",
+        Path(sys.prefix) / "lib",
+        Path("/opt/homebrew/opt/openssl@3/lib"),
+        Path("/opt/homebrew/opt/openssl/lib"),
+        Path("/usr/local/opt/openssl@3/lib"),
+        Path("/usr/local/opt/openssl/lib"),
+    ))
+    found: list[str] = []
+    seen: set[str] = set()
+    for root in roots:
+        for name in ("libcrypto.3.dylib", "libcrypto.dylib"):
+            path = root / name
+            text = str(path)
+            if text in seen or not path.is_file():
+                continue
+            seen.add(text)
+            found.append(text)
+    return found
+
+
+def _crypto_library_names(platform: str | None = None) -> list[str]:
+    """Return libcrypto names to try, without a macOS system library."""
+    system = sys.platform if platform is None else platform
+    if system == "darwin":
+        return _darwin_crypto_candidates()
+    names: list[str] = []
     found = ctypes.util.find_library("crypto")
     if found:
         names.append(found)
-    names.extend([
+    names.extend((
         "libcrypto.so.3",
         "libcrypto.so.1.1",
         "libcrypto.dylib",
         "libcrypto-3-x64.dll",
         "libcrypto-3.dll",
         "libeay32.dll",
-    ])
-    last_error: Exception | None = None
-    for name in names:
+    ))
+    return names
+
+
+def _bind_crypto(lib: ctypes.CDLL) -> None:
+    """Give every libcrypto ctypes call an explicit signature."""
+    lib.EVP_CIPHER_CTX_new.restype = ctypes.c_void_p
+    lib.EVP_CIPHER_CTX_new.argtypes = []
+    lib.EVP_CIPHER_CTX_free.restype = None
+    lib.EVP_CIPHER_CTX_free.argtypes = [ctypes.c_void_p]
+    lib.EVP_CIPHER_CTX_set_padding.restype = ctypes.c_int
+    lib.EVP_CIPHER_CTX_set_padding.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    lib.EVP_aes_256_cbc.restype = ctypes.c_void_p
+    lib.EVP_aes_256_cbc.argtypes = []
+    for name in ("EVP_EncryptInit_ex", "EVP_DecryptInit_ex"):
+        fn = getattr(lib, name)
+        fn.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+        ]
+        fn.restype = ctypes.c_int
+    for name in ("EVP_EncryptUpdate", "EVP_DecryptUpdate"):
+        fn = getattr(lib, name)
+        fn.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_int),
+            ctypes.c_char_p,
+            ctypes.c_int,
+        ]
+        fn.restype = ctypes.c_int
+    for name in ("EVP_EncryptFinal_ex", "EVP_DecryptFinal_ex"):
+        fn = getattr(lib, name)
+        fn.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_int),
+        ]
+        fn.restype = ctypes.c_int
+
+
+def _crypto():
+    """Load a safe libcrypto once. Return None when AES should stay in Python."""
+    global _LIBCRYPTO, _LIBCRYPTO_READY
+    if _LIBCRYPTO_READY:
+        return _LIBCRYPTO
+    for name in _crypto_library_names():
         try:
             lib = ctypes.CDLL(name)
-        except OSError as exc:
-            last_error = exc
+        except OSError:
             continue
-        lib.EVP_CIPHER_CTX_new.restype = ctypes.c_void_p
-        lib.EVP_CIPHER_CTX_new.argtypes = []
-        lib.EVP_CIPHER_CTX_free.argtypes = [ctypes.c_void_p]
-        lib.EVP_CIPHER_CTX_set_padding.argtypes = [ctypes.c_void_p, ctypes.c_int]
-        lib.EVP_aes_256_cbc.restype = ctypes.c_void_p
-        lib.EVP_aes_256_cbc.argtypes = []
-        for name in (
-            "EVP_EncryptInit_ex",
-            "EVP_DecryptInit_ex",
-        ):
-            fn = getattr(lib, name)
-            fn.argtypes = [
-                ctypes.c_void_p,
-                ctypes.c_void_p,
-                ctypes.c_void_p,
-                ctypes.c_void_p,
-                ctypes.c_void_p,
-            ]
-            fn.restype = ctypes.c_int
-        for name in ("EVP_EncryptUpdate", "EVP_DecryptUpdate"):
-            fn = getattr(lib, name)
-            fn.argtypes = [
-                ctypes.c_void_p,
-                ctypes.c_char_p,
-                ctypes.POINTER(ctypes.c_int),
-                ctypes.c_char_p,
-                ctypes.c_int,
-            ]
-            fn.restype = ctypes.c_int
-        for name in ("EVP_EncryptFinal_ex", "EVP_DecryptFinal_ex"):
-            fn = getattr(lib, name)
-            fn.argtypes = [
-                ctypes.c_void_p,
-                ctypes.c_char_p,
-                ctypes.POINTER(ctypes.c_int),
-            ]
-            fn.restype = ctypes.c_int
+        _bind_crypto(lib)
         _LIBCRYPTO = lib
+        _LIBCRYPTO_READY = True
         return lib
-    raise ValueError("AES is not available on this computer.") from last_error
+    _LIBCRYPTO = None
+    _LIBCRYPTO_READY = True
+    return None
+
+
+def _xtime(value: int) -> int:
+    value <<= 1
+    if value & 0x100:
+        value ^= 0x11B
+    return value & 0xFF
+
+
+def _aes_expand(key: bytes) -> list[bytes]:
+    words = [int.from_bytes(key[index:index + 4], "big") for index in range(0, 32, 4)]
+    rcon_at = 1
+    while len(words) < 60:
+        temp = words[-1]
+        if len(words) % 8 == 0:
+            temp = (
+                (_AES_SBOX[(temp >> 16) & 0xFF] << 24)
+                | (_AES_SBOX[(temp >> 8) & 0xFF] << 16)
+                | (_AES_SBOX[temp & 0xFF] << 8)
+                | _AES_SBOX[(temp >> 24) & 0xFF]
+            ) ^ (_AES_RCON[rcon_at] << 24)
+            rcon_at += 1
+        elif len(words) % 8 == 4:
+            temp = (
+                (_AES_SBOX[(temp >> 24) & 0xFF] << 24)
+                | (_AES_SBOX[(temp >> 16) & 0xFF] << 16)
+                | (_AES_SBOX[(temp >> 8) & 0xFF] << 8)
+                | _AES_SBOX[temp & 0xFF]
+            )
+        words.append(words[-8] ^ temp)
+    return [
+        b"".join(word.to_bytes(4, "big") for word in words[index:index + 4])
+        for index in range(0, 60, 4)
+    ]
+
+
+def _aes_add_round_key(state: bytearray, round_key: bytes) -> None:
+    for index in range(16):
+        state[index] ^= round_key[index]
+
+
+def _aes_encrypt_block(block: bytes, rounds: list[bytes]) -> bytes:
+    state = bytearray(block)
+    _aes_add_round_key(state, rounds[0])
+    for round_key in rounds[1:-1]:
+        state = bytearray(_AES_SBOX[value] for value in state)
+        state = bytearray((
+            state[0], state[5], state[10], state[15],
+            state[4], state[9], state[14], state[3],
+            state[8], state[13], state[2], state[7],
+            state[12], state[1], state[6], state[11],
+        ))
+        mixed = bytearray(16)
+        for column in range(4):
+            offset = column * 4
+            a, b, c, d = state[offset:offset + 4]
+            mixed[offset] = _xtime(a) ^ _xtime(b) ^ b ^ c ^ d
+            mixed[offset + 1] = a ^ _xtime(b) ^ _xtime(c) ^ c ^ d
+            mixed[offset + 2] = a ^ b ^ _xtime(c) ^ _xtime(d) ^ d
+            mixed[offset + 3] = _xtime(a) ^ a ^ b ^ c ^ _xtime(d)
+        state = mixed
+        _aes_add_round_key(state, round_key)
+    state = bytearray(_AES_SBOX[value] for value in state)
+    state = bytearray((
+        state[0], state[5], state[10], state[15],
+        state[4], state[9], state[14], state[3],
+        state[8], state[13], state[2], state[7],
+        state[12], state[1], state[6], state[11],
+    ))
+    _aes_add_round_key(state, rounds[-1])
+    return bytes(state)
+
+
+def _aes_decrypt_block(block: bytes, rounds: list[bytes]) -> bytes:
+    state = bytearray(block)
+    _aes_add_round_key(state, rounds[-1])
+    for round_key in reversed(rounds[1:-1]):
+        state = bytearray((
+            state[0], state[13], state[10], state[7],
+            state[4], state[1], state[14], state[11],
+            state[8], state[5], state[2], state[15],
+            state[12], state[9], state[6], state[3],
+        ))
+        state = bytearray(_AES_INV_SBOX[value] for value in state)
+        _aes_add_round_key(state, round_key)
+        mixed = bytearray(16)
+        for column in range(4):
+            offset = column * 4
+            a, b, c, d = state[offset:offset + 4]
+            mixed[offset] = _mul(a, 14) ^ _mul(b, 11) ^ _mul(c, 13) ^ _mul(d, 9)
+            mixed[offset + 1] = _mul(a, 9) ^ _mul(b, 14) ^ _mul(c, 11) ^ _mul(d, 13)
+            mixed[offset + 2] = _mul(a, 13) ^ _mul(b, 9) ^ _mul(c, 14) ^ _mul(d, 11)
+            mixed[offset + 3] = _mul(a, 11) ^ _mul(b, 13) ^ _mul(c, 9) ^ _mul(d, 14)
+        state = mixed
+    state = bytearray((
+        state[0], state[13], state[10], state[7],
+        state[4], state[1], state[14], state[11],
+        state[8], state[5], state[2], state[15],
+        state[12], state[9], state[6], state[3],
+    ))
+    state = bytearray(_AES_INV_SBOX[value] for value in state)
+    _aes_add_round_key(state, rounds[0])
+    return bytes(state)
+
+
+def _mul(value: int, factor: int) -> int:
+    result = 0
+    while factor:
+        if factor & 1:
+            result ^= value
+        value = _xtime(value)
+        factor >>= 1
+    return result
+
+
+def _aes_cbc_python(key: bytes, iv: bytes, data: bytes, *, decrypt: bool) -> bytes:
+    rounds = _aes_expand(key)
+    out = bytearray()
+    previous = iv
+    for offset in range(0, len(data), 16):
+        block = data[offset:offset + 16]
+        if decrypt:
+            plain = _aes_decrypt_block(block, rounds)
+            out.extend(left ^ right for left, right in zip(plain, previous))
+            previous = block
+        else:
+            mixed = bytes(left ^ right for left, right in zip(block, previous))
+            cipher = _aes_encrypt_block(mixed, rounds)
+            out.extend(cipher)
+            previous = cipher
+    return bytes(out)
 
 
 def _aes_cbc(key: bytes, iv: bytes, data: bytes, *, decrypt: bool) -> bytes:
     if len(key) != 32 or len(iv) != 16 or len(data) % 16:
         raise ValueError("AES input is the wrong length.")
     lib = _crypto()
+    if lib is None:
+        return _aes_cbc_python(key, iv, data, decrypt=decrypt)
     ctx = lib.EVP_CIPHER_CTX_new()
     if not ctx:
         raise ValueError("AES could not start.")

@@ -469,6 +469,39 @@ class PlaylistDriftTests(unittest.TestCase):
         plain = bytes.fromhex("00112233445566778899aabbccddeeff")
         encrypted = usb_playlist_drift._aes_cbc(key, bytes(16), plain, decrypt=False)
         self.assertEqual(encrypted.hex(), "8ea2b7ca516745bfeafc49904b496089")
+        self.assertEqual(
+            usb_playlist_drift._aes_cbc(key, bytes(16), encrypted, decrypt=True),
+            plain,
+        )
+
+    def test_pure_python_aes_matches_libcrypto(self) -> None:
+        key = bytes.fromhex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+        iv = bytes(range(16))
+        plain = bytes(range(32))
+        encrypted = usb_playlist_drift._aes_cbc(key, iv, plain, decrypt=False)
+        with mock.patch.object(usb_playlist_drift, "_crypto", return_value=None):
+            self.assertEqual(
+                usb_playlist_drift._aes_cbc(key, iv, plain, decrypt=False),
+                encrypted,
+            )
+            self.assertEqual(
+                usb_playlist_drift._aes_cbc(key, iv, encrypted, decrypt=True),
+                plain,
+            )
+
+    def test_encrypted_stick_reads_when_libcrypto_is_unavailable(self) -> None:
+        rows = [("Friday", ["/Contents/a.mp3"])]
+        write_stick(self.stick, rows, rows)
+        with mock.patch.object(usb_playlist_drift, "_crypto", return_value=None):
+            report = usb_playlist_drift.check(str(self.stick))
+        self.assertTrue(report["in_sync"])
+        self.assertEqual(report["findings"], [])
+
+    def test_macos_crypto_loader_skips_the_system_libcrypto(self) -> None:
+        names = usb_playlist_drift._crypto_library_names("darwin")
+        self.assertNotIn("libcrypto.dylib", names)
+        self.assertNotIn("/usr/lib/libcrypto.dylib", names)
+        self.assertFalse(any(name.endswith("/usr/lib/libcrypto.dylib") for name in names))
 
 
 class RouteTests(unittest.TestCase):
