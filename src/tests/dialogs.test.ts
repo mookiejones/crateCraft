@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadPrivacy, rankReplaceCandidates, rekordboxExportUrl, renderCratesReplacePreview, renderMergePreview, saveRekordboxExport, unmountRekordboxSmart, wireDialogs } from "../lib/ui/dialogs";
 import { el } from "../lib/dom";
-import { setLocale } from "../lib/i18n";
+import { setLocale, t } from "../lib/i18n";
 import { state } from "../lib/state";
 import { mountSharedDialogs, unmountSharedDialogs } from "../lib/ui/shared-dialog-mount";
 import { parkSharedDialogBucket } from "../pages/SharedDialogs";
@@ -202,6 +202,8 @@ describe("playlist export chrome", () => {
     expect(dialog.contains(el("rekordbox-omit-third-party"))).toBe(true);
     expect(el("rekordbox-omit-third-party").checked).toBe(false);
     expect(dialog.contains(el("rekordbox-key"))).toBe(true);
+    expect(dialog.contains(el("rekordbox-wav-keys"))).toBe(true);
+    expect(el("rekordbox-wav-keys").textContent).toBe(t("rekordbox.wavKeys"));
     const bar = document.querySelector(".browser-bar");
     expect(bar?.contains(el("rekordbox-memory"))).toBe(false);
     expect(bar?.contains(el("rekordbox-hot-loops"))).toBe(false);

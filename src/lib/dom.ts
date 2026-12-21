@@ -411,6 +411,7 @@ export interface ElementIds {
   "rekordbox-hot-loops": HTMLInputElement;
   "rekordbox-omit-third-party": HTMLInputElement;
   "rekordbox-key": HTMLSelectElement;
+  "rekordbox-wav-keys": HTMLParagraphElement;
   "rekordbox-previous": HTMLInputElement;
   "rekordbox-report": HTMLUListElement;
   "rekordbox-smart": HTMLDivElement;

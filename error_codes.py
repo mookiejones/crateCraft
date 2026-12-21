@@ -341,6 +341,7 @@ ERROR_CODES: dict[str, str] = {
     "The beatgrid on the copy shifted. The stick was put back.": "stick_masters_drift",
     "The cue points on the copy do not match. The stick was put back.": "stick_masters_cues",
     "The colour on the copy does not match. The stick was put back.": "stick_masters_colour",
+    "The key on the copy does not match. The stick was put back.": "stick_masters_key",
     "The stick plan changed. Review it again. Nothing was written.": "stick_masters_fingerprint",
     "That _Serato_ folder is a shortcut. Nothing was written.": "stick_masters_serato_link",
     "That stick path is a shortcut. Nothing was written.": "stick_masters_shortcut",

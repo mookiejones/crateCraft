@@ -197,6 +197,31 @@ class StickCopyTests(unittest.TestCase):
         self.assertEqual(stick_masters._read_facts(copy).positions, (0.5,))
         self.assertEqual(source.read_bytes(), before)
 
+    def test_aiff_copy_of_a_wav_carries_the_library_key_and_leaves_the_master(self) -> None:
+        """The WAV master is not rewritten. The AIFF copy gets TKEY."""
+        stick, masters = self._world()
+        source = masters / "keyed.wav"
+        _wav(source)
+        _attach(source, color="#CC0000", cues=True)
+        before = source.read_bytes()
+        master = stick_masters.Master(source, "Keyed", "DJ", None, "Friday", 3, "8A")
+        quiet = stick_masters.preview(stick, [master], "aiff")
+        self.assertTrue(quiet["preview"])
+        self.assertFalse((stick / "Music").exists())
+        self.assertEqual(source.read_bytes(), before)
+        report = self._run(stick, [master], "aiff")
+        self.assertTrue(report["written"])
+        copy = stick / "Music" / "lossless" / "keyed-3.aiff"
+        self.assertEqual(stick_masters._aiff_key(copy), "8A")
+        self.assertEqual(stick_masters._read_facts(copy).cues, ((0, 1500),))
+        self.assertEqual(source.read_bytes(), before)
+        self.assertEqual(_hash(source), hashlib.sha256(before).hexdigest())
+        wav_copy_master = stick_masters.Master(source, "Keyed", "DJ", None, "Friday", 3, "8A")
+        self._run(stick, [wav_copy_master], "wav")
+        wav_dest = stick / "Music" / "lossless" / "keyed-3.wav"
+        self.assertEqual(wav_dest.read_bytes(), before)
+        self.assertEqual(source.read_bytes(), before)
+
     def test_library_colour_is_added_when_the_file_has_none(self) -> None:
         """Cue times stay. The library colour is written on the copy only."""
         stick, masters = self._world()
@@ -446,8 +471,14 @@ class StickCopyTests(unittest.TestCase):
         with mock.patch("stick_masters.TagFacts", wraps=stick_masters.TagFacts):
             real = stick_masters._verify_partial
 
-            def verify(source_path: Path, partial: Path, fmt: str, color: object) -> str | None:
-                problem = real(source_path, partial, fmt, color)
+            def verify(
+                source_path: Path,
+                partial: Path,
+                fmt: str,
+                color: object,
+                key: object = "",
+            ) -> str | None:
+                problem = real(source_path, partial, fmt, color, key)
                 if problem is None:
                     return stick_masters.CUES
                 return problem
@@ -476,10 +507,16 @@ class StickCopyTests(unittest.TestCase):
         ]
         real = stick_masters._verify_partial
 
-        def verify(source: Path, partial: Path, fmt: str, color: object) -> str | None:
+        def verify(
+            source: Path,
+            partial: Path,
+            fmt: str,
+            color: object,
+            key: object = "",
+        ) -> str | None:
             if source.name == "b.wav":
                 return stick_masters.CUES
-            return real(source, partial, fmt, color)
+            return real(source, partial, fmt, color, key)
 
         with mock.patch("stick_masters._verify_partial", side_effect=verify):
             with self.assertRaises(library.LibraryError) as caught:
