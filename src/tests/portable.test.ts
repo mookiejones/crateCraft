@@ -173,6 +173,7 @@ describe("portable drive check", () => {
       );
     });
     expect(fetchMock.mock.calls.map((call) => call[0]).filter((url) => !String(url).includes("unfinished=1"))).toEqual([
+      "/api/stick-rekordbox?drive=%2FVolumes%2FGIGDRIVE",
       "/api/stick-backup?source=%2FVolumes%2FGIGDRIVE",
       "/api/drive-check?drive=%2FVolumes%2FGIGDRIVE",
     ]);
@@ -331,6 +332,7 @@ describe("portable drive view", () => {
     expect(document.querySelector("#portable-offline")?.textContent).not.toContain("missing file");
     expect(fetchMock.mock.calls.map((call) => call[0])).toEqual([
       "/api/library-roots",
+      "/api/stick-rekordbox?drive=%2FVolumes%2FGIGDRIVE",
       "/api/stick-backup?source=%2FVolumes%2FGIGDRIVE",
       "/api/drive-check?drive=%2FVolumes%2FGIGDRIVE",
     ]);

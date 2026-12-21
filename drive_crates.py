@@ -18,6 +18,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import library
 import volumes
 import xattr_publish
 
@@ -206,6 +207,17 @@ def sync_volume(
                 str(crate) if crate.exists() else None,
                 stick_export.SNAPSHOT_FAILED.format(name=volume.name),
             )
+    try:
+        import stick_rekordbox
+
+        stick_rekordbox.snapshot_before_write(volume.root)
+    except (OSError, library.LibraryError):
+        return DriveWrite(
+            "failed",
+            volume.name,
+            str(crate) if crate.exists() else None,
+            stick_export.SNAPSHOT_FAILED.format(name=volume.name),
+        )
     existing: list[str] = []
     if crate.is_file():
         import snapshots

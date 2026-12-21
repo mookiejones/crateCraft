@@ -1769,6 +1769,51 @@ export interface StickMastersReport {
   code?: string;
 }
 
+export interface StickRekordboxFile {
+  name?: string;
+  present?: boolean;
+  sha256?: string;
+}
+
+export interface StickRekordboxFolder {
+  name?: string;
+  complete?: boolean;
+  files?: string[];
+}
+
+export interface StickRekordboxReport {
+  drive?: string;
+  status?: string;
+  preview?: boolean;
+  written?: boolean;
+  verified?: boolean;
+  audio_covered?: boolean;
+  audio_note?: string;
+  files?: StickRekordboxFile[];
+  has_sync?: boolean;
+  snapshot_id?: string;
+  undo_id?: string;
+  library_snapshot_id?: string;
+  source?: string;
+  order?: string[];
+  ready?: boolean;
+  origin?: string;
+  restore_files?: string[];
+  remove_files?: string[];
+  copied?: StickRekordboxFile[];
+  premerge_available?: boolean;
+  default_source?: string;
+  missing_drive?: boolean;
+  error?: string;
+  code?: string;
+  premerge?: {
+    available?: boolean;
+    path?: string;
+    folders?: StickRekordboxFolder[];
+    default?: boolean;
+  };
+}
+
 export interface StickBackupReport {
   source?: string;
   dest?: string;

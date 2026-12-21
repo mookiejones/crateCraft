@@ -258,6 +258,9 @@ def _copy(
         return result
     paths = [Path(str(item["path"])) for item in changing]
     folder_existed = folder.is_dir()
+    import stick_rekordbox
+
+    stick_rekordbox.snapshot_before_write(root)
 
     def apply(conn: sqlite3.Connection, session: safe_write.Session) -> dict[str, object]:
         """Write the planned files and record the preimage id.
@@ -341,6 +344,10 @@ def _restore(
             preview=not write,
             needs_confirm=needs_confirm,
         )
+
+    import stick_rekordbox
+
+    stick_rekordbox.snapshot_before_write(root)
 
     def apply(conn: sqlite3.Connection, session: safe_write.Session) -> dict[str, object]:
         """Create or update the crates the plan still allows.
