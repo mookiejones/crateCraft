@@ -73,6 +73,7 @@
           <button type="button" id="audio-tab" data-view="audio" role="tab" hidden aria-controls="audio-panel" data-i18n="view.audio">Audio changed</button>
           <button type="button" id="gain-tab" data-view="gain" role="tab" hidden aria-controls="gain-panel" data-i18n="view.gain">Gain changed</button>
           <button type="button" id="keychange-tab" data-view="keychange" role="tab" hidden aria-controls="keychange-panel" data-i18n="view.keychange">Key changes</button>
+          <button type="button" id="carried-tab" data-view="carried" role="tab" hidden aria-controls="carried-panel" data-i18n="view.carried">Carried tags</button>
           <button type="button" id="broken-tab" data-view="broken" role="tab" hidden aria-controls="broken-panel" data-i18n="view.broken">Broken smart crates</button>
           <button type="button" id="live-tab" data-view="live" role="tab" hidden aria-controls="live-panel" data-i18n="view.live">Live Update</button>
           <button type="button" id="engine-tab" data-view="engine" role="tab" hidden aria-controls="engine-panel" data-i18n="view.engine">Engine crates</button>
@@ -825,6 +826,28 @@
         <p id="keychange-hint" class="gig-note" data-i18n="keychange.intro">Re-scan File Info in Serato, or restore the key crateCraft wrote. This check does not launch Serato. Quit Serato before a restore.</p>
         <p id="keychange-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="keychange-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="carried-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="carried-heading" aria-busy="false">
+        <h2 id="carried-heading" class="visually-hidden" data-i18n="carried.heading">Carried tags</h2>
+        <div class="browser-bar">
+          <p id="carried-scope" class="files-path" data-i18n="gig.wholeSpace">Whole space</p>
+          <label class="gig-note" for="carried-collection">
+            <span data-i18n="carried.collection">Rekordbox collection</span>
+            <input id="carried-collection" type="text" autocomplete="off" />
+          </label>
+          <button id="carried-refresh" type="button" data-i18n="gig.checkAgain">Check again</button>
+          <label class="gig-note" for="carried-weak">
+            <input id="carried-weak" type="checkbox" />
+            <span data-i18n="carried.includeWeak">Include weak matches</span>
+          </label>
+          <button id="carried-apply" type="button" data-i18n="carried.apply">Apply fills</button>
+          <button id="carried-restore" type="button" data-i18n="carried.restore">Restore filled values</button>
+          <button id="carried-undo" type="button" data-i18n="carried.undo">Undo last write</button>
+        </div>
+        <p id="carried-hint" class="gig-note" data-i18n="carried.intro">Fill a blank BPM, key, or cue list from a rekordbox collection. A weak artist + title + length match is labelled and is not applied unless you include it. Quit Serato and rekordbox first.</p>
+        <p id="carried-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="carried-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="broken-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="broken-heading" aria-busy="false">

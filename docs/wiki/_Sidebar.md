@@ -28,6 +28,7 @@
 [Audio changed](Audio-Changed)
 [Gain changed](Gain-Changed)
 [Key changes](Key-Changes)
+[Carried tags](Carried-Tags)
 [Library guard](Library-Guard)
 [Broken smart crates](Broken-Smart-Crates)
 [Live Update](Live-Update)

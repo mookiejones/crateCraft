@@ -53,6 +53,7 @@ import { loadReanalyze, showReanalyzeFailure } from "../health/reanalyze";
 import { loadAudioChanged, showAudioChangedFailure } from "../health/audio-changed";
 import { loadGainChanged, showGainChangedFailure } from "../health/gain-changed";
 import { loadKeyChanges, showKeyChangesFailure } from "../health/key-changes";
+import { loadCarriedTags, showCarriedTagsFailure } from "../health/carried-tags";
 import { loadBrokenSmart, showBrokenSmartFailure } from "../health/broken-smart";
 import { loadLiveUpdate, showLiveUpdateFailure } from "../health/live-update";
 import { loadEngineCrates, showEngineCratesFailure } from "../health/engine-crates";
@@ -596,6 +597,7 @@ export function renderShell() {
   const audioMode = state.mode === "audio";
   const gainMode = state.mode === "gain";
   const keychangeMode = state.mode === "keychange";
+  const carriedMode = state.mode === "carried";
   const brokenMode = state.mode === "broken";
   const liveMode = state.mode === "live";
   const engineMode = state.mode === "engine";
@@ -628,7 +630,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || engineMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -660,6 +662,7 @@ export function renderShell() {
   el("audio-panel").hidden = !audioMode;
   el("gain-panel").hidden = !gainMode;
   el("keychange-panel").hidden = !keychangeMode;
+  el("carried-panel").hidden = !carriedMode;
   el("broken-panel").hidden = !brokenMode;
   el("live-panel").hidden = !liveMode;
   el("engine-panel").hidden = !engineMode;
@@ -763,6 +766,10 @@ export function renderShell() {
     el("mode-note").textContent = t("mode.keychange");
     document.querySelector(".rules")?.remove();
   }
+  if (carriedMode) {
+    el("mode-note").textContent = t("mode.carried");
+    document.querySelector(".rules")?.remove();
+  }
   if (brokenMode) {
     el("mode-note").textContent = t("mode.broken");
     document.querySelector(".rules")?.remove();
@@ -822,7 +829,7 @@ export function renderShell() {
     el("crate-foot").textContent = state.activeCrate === "all" ? t("crates.allTracks") : (crate?.name ?? t("crates.selectedCrate"));
     return;
   }
-  if (tagsMode || lostMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || streamsMode || statsMode || compareMode) {
+  if (tagsMode || lostMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || streamsMode || statsMode || compareMode) {
     el("crate-foot").textContent = t("gig.wholeSpace");
     return;
   }
@@ -2882,6 +2889,7 @@ export function setMode(mode: string) {
   if (mode === "audio") loadAudioChanged().catch(showAudioChangedFailure);
   if (mode === "gain") loadGainChanged().catch(showGainChangedFailure);
   if (mode === "keychange") loadKeyChanges().catch(showKeyChangesFailure);
+  if (mode === "carried") loadCarriedTags().catch(showCarriedTagsFailure);
   if (mode === "broken") loadBrokenSmart().catch(showBrokenSmartFailure);
   if (mode === "live") loadLiveUpdate().catch(showLiveUpdateFailure);
   if (mode === "engine") loadEngineCrates().catch(showEngineCratesFailure);
@@ -3100,6 +3108,7 @@ export function wireLibrary(): void {
     if (state.mode === "audio") jobs.push(loadAudioChanged().catch(showAudioChangedFailure));
     if (state.mode === "gain") jobs.push(loadGainChanged().catch(showGainChangedFailure));
     if (state.mode === "keychange") jobs.push(loadKeyChanges().catch(showKeyChangesFailure));
+    if (state.mode === "carried") jobs.push(loadCarriedTags().catch(showCarriedTagsFailure));
     if (state.mode === "broken") jobs.push(loadBrokenSmart().catch(showBrokenSmartFailure));
     if (state.mode === "live") jobs.push(loadLiveUpdate().catch(showLiveUpdateFailure));
     if (state.mode === "engine") jobs.push(loadEngineCrates().catch(showEngineCratesFailure));
@@ -3162,6 +3171,7 @@ export function wireLibrary(): void {
       if (state.mode === "audio") return loadAudioChanged().catch(showAudioChangedFailure);
       if (state.mode === "gain") return loadGainChanged().catch(showGainChangedFailure);
       if (state.mode === "keychange") return loadKeyChanges().catch(showKeyChangesFailure);
+      if (state.mode === "carried") return loadCarriedTags().catch(showCarriedTagsFailure);
       if (state.mode === "broken") return loadBrokenSmart().catch(showBrokenSmartFailure);
       if (state.mode === "live") return loadLiveUpdate().catch(showLiveUpdateFailure);
       if (state.mode === "engine") return loadEngineCrates().catch(showEngineCratesFailure);

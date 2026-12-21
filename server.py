@@ -57,6 +57,7 @@ import jobs
 import legacy_library
 import audio_changed
 import stored_gain
+import carried_tags
 import key_changes
 import broken_smart
 import live_update
@@ -2486,6 +2487,11 @@ class Handler(BaseHTTPRequestHandler):
                     disagree_only=_flag(query, "disagree_only"),
                 ))
                 return
+            if parsed.path == "/api/carried-tags":
+                space = require_space(query_text(query, "space"))
+                collection = query_text(query, "collection")
+                self.send_json(carried_tags.scan(space, collection or None))
+                return
             if parsed.path == "/api/library-guard":
                 self.send_json(library_guard.report())
                 return
@@ -2915,6 +2921,7 @@ class Handler(BaseHTTPRequestHandler):
                     swapping = parsed.path == "/api/audio-changed"
                     gaining = parsed.path == "/api/gain-changed"
                     keying = parsed.path == "/api/key-changes"
+                    carrying = parsed.path == "/api/carried-tags"
                     streaming = parsed.path == "/api/streaming-swap"
                     covering = parsed.path == "/api/album-art"
                     bitrate_crate = parsed.path == "/api/bitrate-check"
@@ -3074,6 +3081,16 @@ class Handler(BaseHTTPRequestHandler):
                                 payload.get("action") == "preview"
                                 or (
                                     payload.get("action") in ("restore", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
+                        or (
+                            carrying
+                            and (
+                                payload.get("action") == "preview"
+                                or (
+                                    payload.get("action") in ("apply", "restore", "undo")
                                     and payload.get("confirm") is not True
                                 )
                             )
@@ -3330,6 +3347,10 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = key_changes.action(request)
+                    elif carrying:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = carried_tags.action(request)
                     elif streaming:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
