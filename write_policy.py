@@ -89,6 +89,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("tonight_crates.py", "Writes tonight-undo.json beside settings."),
     ("unfinished_writes.py", "Writes unfinished-writes.json beside settings."),
     ("update_check.py", "Writes updates.json beside settings."),
+    ("usb_presets.py", "Writes usb-presets.json and a stick undo journal beside settings, and copies preset files onto a gig or backup stick."),
     ("venue_repeat.py", "Writes venue-sessions.json and venue-repeat-undo.json beside settings."),
     ("version_info.py", "Writes the version module and the Windows version file."),
     ("waveform.py", "Writes the SWF1 waveform cache."),
@@ -131,8 +132,9 @@ AUDIO_ALLOW: tuple[tuple[str, str], ...] = (
     ("stick_backup.py", "Copies stick audio and _Serato_ bytes."),
     ("stick_export.py", "Copies stick crate bytes into a snapshot."),
     ("stick_health.py", "Writes a temp read-back of audio bytes sampled from the stick."),
-    ("stick_masters.py", "Writes 16-bit WAV and AIFF copies and Serato GEOB frames onto the stick."),
+    ("stick_masters.py", "Writes 16-bit WAV and AIFF copies, Serato GEOB frames, and TKEY on AIFF copies of WAV masters, onto the stick."),
     ("tags.py", "mutagen rewrites the tag container. Frame copies and covers write the file."),
+    ("usb_presets.py", "Copies library audio bytes and writes crate and playlist bytes onto a gig or backup stick."),
     ("waveform.py", "Writes SWF1 cache bytes."),
     ("waveform_native.py", "Copies audio bytes into a temp .m4a when a hard link is refused."),
 )

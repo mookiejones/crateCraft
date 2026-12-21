@@ -21,6 +21,8 @@ flowchart TD
 
 The dialog names a crate that uses an emoji or a non-Latin script, a beatgrid marker that was moved or could not fit, a cue kept once because another cue was at the same millisecond, and memory cues past 32. When crateCraft filled a blank BPM, key, or cue list from a rekordbox collection, the loss report says **filled from** that file and names the match method. Those names stay in the file when they were kept. The check does not write the library. The file downloads after you confirm.
 
+A WAV track keeps its key in the XML `Tonality` field. The WAV file is not rewritten to fix a key tag. When the export includes WAV tracks that have a key, the loss report says how many: **N WAV tracks: key comes from the XML, not the file tag.** A documented rekordbox 7.2.19 test did not read key tags from WAV files. This page does not claim that a later rekordbox reads those tags. Import the XML, or write optional **AIFF** copies on **Check drive**. Those copies leave the WAV masters as they are.
+
 1. Select **Crates**.
 2. Select the crate, or **All tracks** for the whole space.
 3. Click **Rekordbox**.

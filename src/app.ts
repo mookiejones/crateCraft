@@ -29,6 +29,7 @@
 import { wireDialogs } from "./lib/ui/dialogs";
 import { mountSharedDialogs } from "./lib/ui/shared-dialog-mount";
 import { wireGigCheck } from "./lib/gig/gig";
+import { wireUsbPresets } from "./lib/gig/usb-presets";
 import { wireCloud } from "./lib/gig/cloud";
 import { wireDrift } from "./lib/gig/drift";
 import { wireOctave } from "./lib/gig/octave";
@@ -106,6 +107,7 @@ wireHelp();
 wireGigCheck(() => {
   setMode("crates");
 });
+wireUsbPresets();
 wireHealth((action, id) => {
   if (action === "track" && id != null) state.selectedId = id;
   if (action === "missing") setMode("missing");
