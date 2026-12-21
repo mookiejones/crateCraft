@@ -103,6 +103,7 @@ import tag_cleanup
 import tempo_drift
 import telemetry
 import tonight_crates
+import usb_presets
 import review_crates
 import played_tonight
 import venue_repeat
@@ -2547,6 +2548,12 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 )
                 return
+            if parsed.path == "/api/usb-presets":
+                space = query_text(query, "space", "") or ""
+                if space:
+                    space = require_space(space)
+                self.send_json(usb_presets.listing(space))
+                return
             if parsed.path == "/api/tonight":
                 space = require_space(query_text(query, "space"))
                 number = history_stats.number
@@ -2920,6 +2927,7 @@ class Handler(BaseHTTPRequestHandler):
                     sticking = parsed.path == "/api/stick-cues"
                     history = parsed.path == "/api/history-stats"
                     tonight = parsed.path == "/api/tonight"
+                    usb_preset = parsed.path == "/api/usb-presets"
                     reviewing = parsed.path == "/api/review-crates"
                     culling = parsed.path == "/api/cull"
                     local_mirror = parsed.path == "/api/local-mirror"
@@ -2948,6 +2956,16 @@ class Handler(BaseHTTPRequestHandler):
                                 payload.get("action") == "preview"
                                 or (
                                     payload.get("action") in ("create", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
+                        or (
+                            usb_preset
+                            and (
+                                payload.get("action") in ("preview", "save", "delete")
+                                or (
+                                    payload.get("action") in ("apply", "undo")
                                     and payload.get("confirm") is not True
                                 )
                             )
@@ -3214,6 +3232,8 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = reanalyze.action(request)
+                    elif usb_preset:
+                        result = usb_presets.action(dict(payload))
                     elif tonight:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
