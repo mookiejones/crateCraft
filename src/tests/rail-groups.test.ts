@@ -58,6 +58,7 @@ describe("rail groups", () => {
       "keychange",
       "broken",
       "live",
+      "engine",
       "streams",
       "snapshots",
       "gig",
@@ -87,6 +88,7 @@ describe("rail groups", () => {
     expect(document.querySelector("[data-view='keychange']")?.textContent).toBe("Key changes");
     expect(document.querySelector("[data-view='broken']")?.textContent).toBe("Broken smart crates");
     expect(document.querySelector("[data-view='live']")?.textContent).toBe("Live Update");
+    expect(document.querySelector("[data-view='engine']")?.textContent).toBe("Engine crates");
     expect(document.querySelector("[data-view='streams']")?.textContent).toBe("Streaming repair");
     expect(document.querySelector("[data-view='snapshots']")?.textContent).toBe("Backups");
     expect(document.querySelector("[data-view='gig']")?.textContent).toBe("Ready");

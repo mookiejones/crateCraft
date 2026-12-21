@@ -26,6 +26,7 @@ from pathlib import Path
 import cloud_files
 import gig_snapshots
 import library
+import library_readable
 import loudness
 import snapshots
 import unplayable
@@ -239,6 +240,9 @@ class GigReport:
             or None for the whole space. A loud or quiet outlier is a soft
             line in Holding it back and never a hard red. Structure flags
             wait for section analysis (#16) and are not reported yet.
+        library_readable: Parse check of database V2, crates, and a sample
+            of tags (#562). Problems make the crate not ready. The check
+            does not write.
     """
 
     ready: bool
@@ -266,6 +270,7 @@ class GigReport:
     deck_freeze: DeckFreezeWarning | None = None
     loudness: loudness.CrateLoudness | None = None
     orphaned_stems: tuple[stems.Orphan, ...] = ()
+    library_readable: dict[str, object] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1701,6 +1706,21 @@ def run_gig_check(
                 "A subcrate is hidden in Serato because its parent crate file is missing.",
             ),
         )
+    readable = library_readable.check(path, space=space)
+    problems = readable.get("problems")
+    if isinstance(problems, list) and problems:
+        count = len(problems)
+        lines = (
+            *lines,
+            Deduction(
+                "library_unreadable",
+                0,
+                True,
+                f"{_count(count, 'library file')} could not be parsed.",
+            ),
+        )
+        hard = True
+        ready = False
     # A check of some other database must not read this computer's app or logs.
     serato_for_safety = safety_serato
     if serato_for_safety is None and path.resolve() != Path(library.LIVE_MASTER).resolve():
@@ -1740,6 +1760,7 @@ def run_gig_check(
         deck_freeze_warning(len(loaded.assets), target),
         crate_loudness,
         tuple(stems.orphans(classified.present_paths.values())),
+        readable,
     )
 
 
@@ -1915,6 +1936,7 @@ def report_to_dict(report: GigReport) -> dict[str, object]:
         "deck_freeze": _deck_freeze_dict(report.deck_freeze),
         "loudness": _loudness_dict(report.loudness),
         "orphaned_stems": [{"kind": item.kind, "path": item.path} for item in report.orphaned_stems],
+        "library_readable": report.library_readable,
     }
 
 

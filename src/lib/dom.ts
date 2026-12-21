@@ -9,6 +9,7 @@ export interface ElementIds {
   "crate-list": HTMLDivElement;
   "session-list": HTMLDivElement;
   "history-rescue-host": HTMLDivElement;
+  "venue-tag-host": HTMLDivElement;
   list: HTMLDivElement;
   "list-b": HTMLDivElement;
   "crate-panes": HTMLDivElement;
@@ -367,6 +368,15 @@ export interface ElementIds {
   "live-status": HTMLParagraphElement;
   "live-report": HTMLDivElement;
   "live-heading": HTMLHeadingElement;
+  "engine-panel": HTMLElement;
+  "engine-scope": HTMLParagraphElement;
+  "engine-hint": HTMLParagraphElement;
+  "engine-refresh": HTMLButtonElement;
+  "engine-repair": HTMLButtonElement;
+  "engine-undo": HTMLButtonElement;
+  "engine-status": HTMLParagraphElement;
+  "engine-report": HTMLDivElement;
+  "engine-heading": HTMLHeadingElement;
   "streams-panel": HTMLElement;
   "streams-scope": HTMLParagraphElement;
   "streams-hint": HTMLParagraphElement;
