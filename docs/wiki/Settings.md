@@ -52,7 +52,7 @@ What can leave, and only after you choose share and only when a key is present, 
 
 To check the page rule: reload crateCraft, open developer tools, and read `Content-Security-Policy` on the document. `connect-src` is `'self'` only. That is the desktop stand-in for `connect-src 'none'`. The page may call this computer and may not call another machine. `default-src` is `'self'`, `object-src` is `'none'`, and `base-uri` is `'none'`.
 
-The same settings file remembers the window, the track-list width, the language, the theme, whether the app icon follows that theme, remapped keyboard shortcuts, verified copies before delete, untrusted volume names, that setup finished, and the Rekordbox dialog: Memory cues, Hot loops, and the key notation. If setup was pointed at a library that is not in the usual folder, `library.json` in that same folder remembers the file. The path stays on this computer.
+The same settings file remembers the window, the track-list width, the language, the theme, whether the app icon follows that theme, remapped keyboard shortcuts, verified copies before delete, untrusted volume names, that setup finished, and the Rekordbox dialog: Memory cues, Hot loops, Leave third-party cues out, and the key notation. If setup was pointed at a library that is not in the usual folder, `library.json` in that same folder remembers the file. The path stays on this computer.
 
 | System | Settings | Logs |
 | --- | --- | --- |

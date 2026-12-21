@@ -75,6 +75,7 @@
           <button type="button" id="keychange-tab" data-view="keychange" role="tab" hidden aria-controls="keychange-panel" data-i18n="view.keychange">Key changes</button>
           <button type="button" id="broken-tab" data-view="broken" role="tab" hidden aria-controls="broken-panel" data-i18n="view.broken">Broken smart crates</button>
           <button type="button" id="live-tab" data-view="live" role="tab" hidden aria-controls="live-panel" data-i18n="view.live">Live Update</button>
+          <button type="button" id="engine-tab" data-view="engine" role="tab" hidden aria-controls="engine-panel" data-i18n="view.engine">Engine crates</button>
           <button type="button" id="streams-tab" data-view="streams" role="tab" hidden aria-controls="streams-panel" data-i18n="view.streams">Streaming repair</button>
           <button type="button" data-view="snapshots" role="tab" hidden data-i18n="view.snapshots">Backups</button>
           <button type="button" id="gig-tab" data-view="gig" role="tab" hidden aria-controls="gig-panel" data-i18n="view.gig">Ready</button>
@@ -807,6 +808,19 @@
         <div id="live-report" class="gig-report" tabindex="-1"></div>
       </section>
 
+      <section id="engine-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="engine-heading" aria-busy="false">
+        <h2 id="engine-heading" class="visually-hidden" data-i18n="engine.heading">Engine crates</h2>
+        <div class="browser-bar">
+          <p id="engine-scope" class="files-path" data-i18n="gig.wholeSpace">Whole space</p>
+          <button id="engine-refresh" type="button" data-i18n="gig.checkAgain" aria-label="Check again" data-i18n-attr="aria-label:gig.checkAgain">Check again</button>
+          <button id="engine-repair" type="button" data-i18n="engine.repair" aria-label="Repair" data-i18n-attr="aria-label:engine.repair">Repair</button>
+          <button id="engine-undo" type="button" data-i18n="engine.undo" aria-label="Undo repair" data-i18n-attr="aria-label:engine.undo">Undo repair</button>
+        </div>
+        <p id="engine-hint" class="gig-note" data-i18n="engine.intro">Lists crates in the library that are missing or stale in the older Subcrates files and database V2 that Engine DJ's Serato import reads. Check again writes nothing. Repair rebuilds only those files. The library database stays as it is. Quit Serato first. Whether Serato 4 or 5 still writes those files for a new crate is unverified.</p>
+        <p id="engine-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="engine-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
       <section id="streams-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="streams-heading" aria-busy="false">
         <h2 id="streams-heading" class="visually-hidden" data-i18n="streams.heading">Streaming repair</h2>
         <div class="browser-bar">
@@ -1187,6 +1201,13 @@
         </label>
         <span id="rekordbox-hot-loops-help" class="rekordbox-help" data-i18n="rekordbox.hotLoopsHelp">Uses a free hot-cue pad</span>
       </span>
+      <span class="rekordbox-option rekordbox-omit-third-party">
+        <label>
+          <input id="rekordbox-omit-third-party" type="checkbox" aria-describedby="rekordbox-omit-third-party-help">
+          <span data-i18n="rekordbox.omitThirdParty">Leave third-party cues out</span>
+        </label>
+        <span id="rekordbox-omit-third-party-help" class="rekordbox-help" data-i18n="rekordbox.omitThirdPartyHelp">Unverified name match. Unrecognized cues stay. Originals stay.</span>
+      </span>
       <label class="rekordbox-option">
         <span class="visually-hidden" data-i18n="rekordbox.keyNotation">Rekordbox key notation</span>
         <select id="rekordbox-key" aria-label="Rekordbox key notation" data-i18n-attr="aria-label:rekordbox.keyNotation">
@@ -1201,10 +1222,12 @@
       <input id="rekordbox-previous" type="text" spellcheck="false" autocomplete="off" placeholder="/Users/you/rekordbox.xml" data-i18n-attr="placeholder:rekordbox.previousPlaceholder">
     </label>
     <div id="rekordbox-smart"></div>
+    <p id="rekordbox-import-note" data-i18n="rekordbox.importFixture">Our test file shows that when rekordbox asks Import to Collection = Yes, the key and the comment update and cues, grids, and playlists stay. Import to Collection = No changes nothing. That result is from a test file, not a live rekordbox run. Changes only compares track fields, cues, and the beatgrid. Adding or removing a track in a crate, or renaming a crate, is not a track-field change.</p>
     <ul id="rekordbox-report" aria-label="What is not copied" data-i18n-attr="aria-label:rekordbox.reportLabel"></ul>
     <div class="dialog-actions">
       <button id="rekordbox-cancel" type="button" autofocus data-i18n="common.cancel">Cancel</button>
       <button id="rekordbox-download" type="button" data-i18n="rekordbox.download">Download</button>
+      <button id="rekordbox-download-changes" type="button" data-i18n="rekordbox.downloadChanges">Download changes only</button>
     </div>
     <p id="rekordbox-status" class="dialog-status" role="status" aria-live="polite"></p>
   </dialog>

@@ -368,6 +368,15 @@ export interface ElementIds {
   "live-status": HTMLParagraphElement;
   "live-report": HTMLDivElement;
   "live-heading": HTMLHeadingElement;
+  "engine-panel": HTMLElement;
+  "engine-scope": HTMLParagraphElement;
+  "engine-hint": HTMLParagraphElement;
+  "engine-refresh": HTMLButtonElement;
+  "engine-repair": HTMLButtonElement;
+  "engine-undo": HTMLButtonElement;
+  "engine-status": HTMLParagraphElement;
+  "engine-report": HTMLDivElement;
+  "engine-heading": HTMLHeadingElement;
   "streams-panel": HTMLElement;
   "streams-scope": HTMLParagraphElement;
   "streams-hint": HTMLParagraphElement;
@@ -381,6 +390,7 @@ export interface ElementIds {
   "export-m3u": HTMLButtonElement;
   "rekordbox-memory": HTMLInputElement;
   "rekordbox-hot-loops": HTMLInputElement;
+  "rekordbox-omit-third-party": HTMLInputElement;
   "rekordbox-key": HTMLSelectElement;
   "rekordbox-previous": HTMLInputElement;
   "rekordbox-report": HTMLUListElement;
@@ -390,6 +400,7 @@ export interface ElementIds {
   "rekordbox-dialog": HTMLDialogElement;
   "rekordbox-cancel": HTMLButtonElement;
   "rekordbox-download": HTMLButtonElement;
+  "rekordbox-download-changes": HTMLButtonElement;
   "import-m3u": HTMLButtonElement;
   "import-file": HTMLInputElement;
   views: HTMLDivElement;

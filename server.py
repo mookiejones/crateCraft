@@ -60,11 +60,13 @@ import stored_gain
 import key_changes
 import broken_smart
 import live_update
+import engine_crates
 import streaming_swap
 import lost_tags
 import sheet_tags
 import library
 import library_guard
+import library_readable
 import library_health
 import history_rescue
 import crate_salvage
@@ -116,6 +118,7 @@ import write_queue
 
 
 _REKORDBOX_HELD: dict[str, str] = {}
+_REKORDBOX_CHANGES: dict[str, bool] = {}
 _REKORDBOX_HELD_MAX = 4
 
 
@@ -131,8 +134,25 @@ def _hold_rekordbox(xml_text: str) -> str:
     """
     token = secrets.token_hex(16)
     while len(_REKORDBOX_HELD) >= _REKORDBOX_HELD_MAX:
-        _REKORDBOX_HELD.pop(next(iter(_REKORDBOX_HELD)))
+        stale = next(iter(_REKORDBOX_HELD))
+        _REKORDBOX_HELD.pop(stale)
+        _REKORDBOX_CHANGES.pop(stale, None)
     _REKORDBOX_HELD[token] = xml_text
+    return token
+
+
+def _hold_rekordbox_changes(xml_text: str, changes_only: bool) -> str:
+    """Keep a preview and remember whether it was the changes-only file.
+
+    Args:
+        xml_text: The previewed document.
+        changes_only: True when this preview is the changes-only export.
+
+    Returns:
+        A token for ``POST /api/rekordbox-record``.
+    """
+    token = _hold_rekordbox(xml_text)
+    _REKORDBOX_CHANGES[token] = changes_only
     return token
 
 
@@ -150,9 +170,10 @@ def _record_rekordbox(payload: dict[str, object]) -> dict[str, object]:
     """
     token = payload.get("token")
     xml_text = _REKORDBOX_HELD.pop(token, None) if isinstance(token, str) else None
+    changes_only = _REKORDBOX_CHANGES.pop(token, False) if isinstance(token, str) else False
     if xml_text is None:
         raise library.LibraryError("That export preview is no longer open. Export again.")
-    rekordbox_resync.remember(xml_text)
+    rekordbox_resync.remember(xml_text, changes_only=changes_only)
     return {"ok": True}
 
 class _WaveformFlight:
@@ -2438,6 +2459,10 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 self.send_json(live_update.scan(Path(library.MASTER), space))
                 return
+            if parsed.path == "/api/engine-crates":
+                space = require_space(query_text(query, "space"))
+                self.send_json(engine_crates.scan(Path(library.MASTER), space))
+                return
             if parsed.path == "/api/energy":
                 space = require_space(query_text(query, "space"))
                 crate_id = crate_query(query_text(query, "crate", "all") or "all")
@@ -2462,6 +2487,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if parsed.path == "/api/library-guard":
                 self.send_json(library_guard.report())
+                return
+            if parsed.path == "/api/library-readable":
+                space = require_space(query_text(query, "space"))
+                self.send_json(library_readable.check(space=space))
                 return
             if parsed.path == "/api/streaming-swap":
                 space = require_space(query_text(query, "space"))
@@ -2562,7 +2591,15 @@ class Handler(BaseHTTPRequestHandler):
                 hot_loops = export_option(
                     query_text(query, "hot_loops", "0") or "0", default=False, name="hot_loops"
                 )
+                omit_third_party = export_option(
+                    query_text(query, "omit_third_party", "0") or "0",
+                    default=False,
+                    name="omit_third_party",
+                )
                 key_notation = query_text(query, "key", "asis") or "asis"
+                changes_only = export_option(
+                    query_text(query, "changes", "0") or "0", default=False, name="changes"
+                )
                 # Default parse_qs drops frozen=. Keep the blank so an empty value is 400.
                 frozen = rekordbox.parse_frozen(
                     query_text(parse_qs(parsed.query, keep_blank_values=True), "frozen")
@@ -2575,19 +2612,22 @@ class Handler(BaseHTTPRequestHandler):
                     crate_id,
                     memory_cues=memory,
                     hot_loops=hot_loops,
+                    omit_third_party_cues=omit_third_party,
                     key_notation=key_notation,
                     frozen=frozen,
                     summary=smart_crates,
                     codes_out=loss,
                     previous=query_text(query, "previous", "") or None,
+                    changes_only=changes_only,
                 )
+                filename = "rekordbox-changes.xml" if changes_only else "rekordbox.xml"
                 if (query_text(query, "report", "") or "") == "1":
                     self.send_json(
                         {
                             "report": report,
-                            "record_token": _hold_rekordbox(xml_text),
+                            "record_token": _hold_rekordbox_changes(xml_text, changes_only),
                             "xml": xml_text,
-                            "filename": "rekordbox.xml",
+                            "filename": filename,
                             "smart_crates": smart_crates,
                             "session_flush": flush,
                             "loss_codes": loss,
@@ -2596,13 +2636,13 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 # The confirmed download is what the next re-export compares
                 # against (#529). The report preview above records nothing.
-                rekordbox_resync.remember(xml_text)
+                rekordbox_resync.remember(xml_text, changes_only=changes_only)
                 body = xml_text.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "application/xml; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header(
-                    "Content-Disposition", "attachment; filename=rekordbox.xml"
+                    "Content-Disposition", f"attachment; filename={filename}"
                 )
                 self.send_header("Cache-Control", "no-store")
                 if flush.get("crates_pending_flush"):
@@ -2782,6 +2822,21 @@ class Handler(BaseHTTPRequestHandler):
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return
+        if parsed.path == "/api/library-readable":
+            try:
+                if (
+                    isinstance(payload, dict)
+                    and payload.get("action") == "restore"
+                    and payload.get("confirm") is True
+                ):
+                    with _lock:
+                        with snapshots.own_writes(), snapshots.allow_force(payload.get("force") is True):
+                            self.send_json(library_readable.action(payload))
+                else:
+                    self.send_json(library_readable.action(payload if isinstance(payload, dict) else {}))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
         if parsed.path == "/api/cloud-files":
             try:
                 self.send_json(cloud_files.action(payload))
@@ -2848,6 +2903,7 @@ class Handler(BaseHTTPRequestHandler):
                     sheeting = parsed.path == "/api/sheet-tags"
                     breaking = parsed.path == "/api/broken-smart"
                     living = parsed.path == "/api/live-update"
+                    engineing = parsed.path == "/api/engine-crates"
                     energizing = parsed.path == "/api/energy"
                     swapping = parsed.path == "/api/audio-changed"
                     gaining = parsed.path == "/api/gain-changed"
@@ -2961,6 +3017,13 @@ class Handler(BaseHTTPRequestHandler):
                         )
                         or (
                             living
+                            and (
+                                payload.get("action") == "preview"
+                                or payload.get("confirm") is not True
+                            )
+                        )
+                        or (
+                            engineing
                             and (
                                 payload.get("action") == "preview"
                                 or payload.get("confirm") is not True
@@ -3215,6 +3278,10 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = live_update.action(request)
+                    elif engineing:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = engine_crates.action(request)
                     elif energizing:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
@@ -3475,7 +3542,8 @@ class Handler(BaseHTTPRequestHandler):
                 Unknown layout keys are a 400. Otherwise
                 ``telemetry_consent`` must be a boolean when it is present,
                 and ``rekordbox`` must be an object whose fields are
-                ``hot_loops``, ``memory_cues``, and ``key_notation``.
+                ``hot_loops``, ``memory_cues``, ``key_notation``, and
+                ``omit_third_party_cues``.
                 Booleans reject integers. ``key_notation`` must be
                 ``asis``, ``camelot``, or ``classical``. Any other shape is
                 a 400, and the file is left unchanged.
@@ -3664,10 +3732,20 @@ class Handler(BaseHTTPRequestHandler):
                 hot_loops = changes["hot_loops"] if "hot_loops" in changes else None
                 memory_cues = changes["memory_cues"] if "memory_cues" in changes else None
                 key_notation = changes["key_notation"] if "key_notation" in changes else None
+                omit_third_party_cues = (
+                    changes["omit_third_party_cues"]
+                    if "omit_third_party_cues" in changes
+                    else None
+                )
                 app_config.update_rekordbox(
                     hot_loops=hot_loops if isinstance(hot_loops, bool) else None,
                     memory_cues=memory_cues if isinstance(memory_cues, bool) else None,
                     key_notation=key_notation if isinstance(key_notation, str) else None,
+                    omit_third_party_cues=(
+                        omit_third_party_cues
+                        if isinstance(omit_third_party_cues, bool)
+                        else None
+                    ),
                 )
             if isinstance(consent, bool):
                 self.send_json(telemetry.set_consent(consent))

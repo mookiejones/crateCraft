@@ -25,13 +25,18 @@ describe("rekordboxExportUrl", () => {
     hotLoops.checked = false;
     key.value = "camelot";
     expect(rekordboxExportUrl(false)).toBe(
-      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&key=camelot",
+      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&omit_third_party=0&key=camelot",
     );
     expect(rekordboxExportUrl(true)).toBe(
-      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&key=camelot&report=1",
+      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&omit_third_party=0&key=camelot&report=1",
     );
     hotLoops.checked = true;
     expect(rekordboxExportUrl(false)).toContain("hot_loops=1");
+    const omit = document.getElementById("rekordbox-omit-third-party") as HTMLInputElement;
+    expect(omit.checked).toBe(false);
+    expect(rekordboxExportUrl(false)).toContain("omit_third_party=0");
+    omit.checked = true;
+    expect(rekordboxExportUrl(false)).toContain("omit_third_party=1");
     state.mode = "history";
     state.activeCrate = 4;
     memory.checked = false;
@@ -48,6 +53,13 @@ describe("rekordboxExportUrl", () => {
     expect(rekordboxExportUrl(true)).not.toContain("previous=");
     previous.value = "/Users/dj/rekordbox export.xml";
     expect(rekordboxExportUrl(true)).toContain("&previous=%2FUsers%2Fdj%2Frekordbox%20export.xml&report=1");
+  });
+
+  it("asks for the changes-only file only when that export is requested (#599)", () => {
+    expect(rekordboxExportUrl(true)).not.toContain("changes=1");
+    expect(rekordboxExportUrl(true, true)).toContain("&changes=1&report=1");
+    expect(rekordboxExportUrl(false, true)).toContain("changes=1");
+    expect(rekordboxExportUrl(false)).not.toContain("changes=1");
   });
 });
 
@@ -89,6 +101,42 @@ describe("rekordbox download records the export (#529)", () => {
     await vi.waitFor(() => expect(el("rekordbox-dialog").open).toBe(true));
     el("rekordbox-cancel").click();
     expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(false);
+  });
+
+  it("shows the changes-only report before the second click downloads (#599)", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      const changes = url.includes("changes=1");
+      const body = url.includes("report=1")
+        ? {
+            xml: "<?xml version=\"1.0\"?><DJ_PLAYLISTS/>",
+            report: changes ? ["Changes only: no previous export is recorded. Download the full export first. This file lists no tracks."] : [],
+            record_token: changes ? "tok-changes" : "tok-full",
+            filename: changes ? "rekordbox-changes.xml" : "rekordbox.xml",
+          }
+        : { ok: true };
+      return { ok: true, status: 200, json: async () => body } as Response;
+    });
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    wireDialogs();
+    el("export-rekordbox").click();
+    await vi.waitFor(() => expect(el("rekordbox-dialog").open).toBe(true));
+    el("rekordbox-download-changes").click();
+    await vi.waitFor(() =>
+      expect(el("rekordbox-status").textContent).toContain("Click Download changes only again"),
+    );
+    expect(el("rekordbox-dialog").open).toBe(true);
+    expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(false);
+    expect(el("rekordbox-report").textContent).toContain("no previous export is recorded");
+    el("rekordbox-download-changes").click();
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(true),
+    );
+    const call = fetchMock.mock.calls.find(([url]) => String(url) === "/api/rekordbox-record");
+    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toEqual({ token: "tok-changes" });
   });
 });
 
@@ -151,6 +199,8 @@ describe("playlist export chrome", () => {
     const dialog = el("rekordbox-dialog");
     expect(dialog.contains(el("rekordbox-memory"))).toBe(true);
     expect(dialog.contains(el("rekordbox-hot-loops"))).toBe(true);
+    expect(dialog.contains(el("rekordbox-omit-third-party"))).toBe(true);
+    expect(el("rekordbox-omit-third-party").checked).toBe(false);
     expect(dialog.contains(el("rekordbox-key"))).toBe(true);
     const bar = document.querySelector(".browser-bar");
     expect(bar?.contains(el("rekordbox-memory"))).toBe(false);
@@ -288,6 +338,24 @@ describe("Rekordbox export settings", () => {
     expect(rekordboxExportUrl(false)).toContain("hot_loops=1");
     expect(rekordboxExportUrl(false)).toContain("memory=0");
     expect(rekordboxExportUrl(false)).toContain("key=classical");
+    expect(el("rekordbox-omit-third-party").checked).toBe(false);
+  });
+
+  it("restores leave third-party cues out only when the saved choice is true", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockResolvedValue(settingsResponse({
+      telemetry_consent: false,
+      needs_consent_prompt: false,
+      rekordbox: {
+        hot_loops: false,
+        memory_cues: true,
+        key_notation: "camelot",
+        omit_third_party_cues: true,
+      },
+    }));
+    await loadPrivacy();
+    expect(el("rekordbox-omit-third-party").checked).toBe(true);
+    expect(rekordboxExportUrl(false)).toContain("omit_third_party=1");
   });
 
   it("posts the three controls when one of them changes", async () => {
@@ -312,7 +380,12 @@ describe("Rekordbox export settings", () => {
     const init = call?.[1];
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toEqual({
-      rekordbox: { hot_loops: true, memory_cues: false, key_notation: "camelot" },
+      rekordbox: {
+        hot_loops: true,
+        memory_cues: false,
+        omit_third_party_cues: false,
+        key_notation: "camelot",
+      },
     });
   });
 

@@ -868,6 +868,7 @@ export interface RekordboxSettings {
   hot_loops?: boolean;
   memory_cues?: boolean;
   key_notation?: string;
+  omit_third_party_cues?: boolean;
 }
 
 export interface IconApplyResult {
@@ -1308,6 +1309,28 @@ export interface GigLoudnessOutlier {
   gap: number;
 }
 
+/** One parse problem from the library-readable check (#562). */
+export interface LibraryReadableProblem {
+  kind?: string;
+  name?: string;
+  issue?: string;
+  crate_id?: number;
+  asset_id?: number;
+  drive?: string;
+}
+
+/** Read-only parse check after an outside change (#562). */
+export interface LibraryReadableReport {
+  problems?: LibraryReadableProblem[];
+  problem_count?: number;
+  sampled_tags?: number;
+  good_snapshot?: { id?: string; label?: string } | null;
+  no_snapshot?: string;
+  salvage?: string;
+  written?: boolean;
+  preview?: boolean;
+}
+
 /** Crate loudness against itself. Null for the whole space. */
 export interface GigLoudness {
   median: number | null;
@@ -1327,6 +1350,8 @@ export interface GigReport {
   holding_it_back?: GigDeduction[];
   deck_freeze?: DeckFreezeWarning | null;
   loudness?: GigLoudness | null;
+  /** Parse check of database V2, crates, and a sample of tags (#562). */
+  library_readable?: LibraryReadableReport | null;
   /** Stems files or Stems crate entries that lost their track (#528). */
   orphaned_stems?: Array<{ kind: "sidecar" | "crate"; path: string }>;
   missing_files?: GigPathRow[];
@@ -2276,6 +2301,44 @@ export interface LiveUpdatePlan {
   changed?: number;
   snapshot_id?: string | null;
   warning?: string;
+  queued?: boolean;
+  error?: string;
+  code?: string;
+}
+
+/** One crate whose legacy file is missing, stale, or unreadable (#551). */
+export interface EngineCrateRow {
+  id: number;
+  name: string;
+  path: string;
+  filename: string;
+  folder: string;
+  status: "missing" | "stale" | "unreadable" | "in_sync";
+  tracks: number;
+}
+
+/** One _Serato_ folder's database V2 status. */
+export interface EngineDatabaseRow {
+  folder: string;
+  status: "missing" | "stale" | "unreadable" | "in_sync" | "ok";
+  missing_tracks: number;
+}
+
+/** GET/POST /api/engine-crates plan. */
+export interface EngineCratesPlan {
+  checked: number;
+  in_sync: number;
+  missing: number;
+  stale: number;
+  unreadable: number;
+  crates: EngineCrateRow[];
+  databases: EngineDatabaseRow[];
+  database_stale: boolean;
+  unverified: string;
+  preview?: boolean;
+  written?: boolean;
+  changed?: number;
+  snapshot_id?: string | null;
   queued?: boolean;
   error?: string;
   code?: string;
