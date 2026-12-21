@@ -1773,6 +1773,7 @@ export interface StickRekordboxReport {
   ready?: boolean;
   origin?: string;
   restore_files?: string[];
+  remove_files?: string[];
   copied?: StickRekordboxFile[];
   premerge_available?: boolean;
   default_source?: string;

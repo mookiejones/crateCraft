@@ -4,7 +4,7 @@
 
 The four files are `export.pdb`, `exportExt.pdb`, `exportLibrary.db`, and `exportSyncCore.db`. A snapshot copies them beside crateCraft's settings. The stick is not written by Snapshot.
 
-Restore deletes `exportSyncCore.db` and its `-wal` and `-shm` files, then copies the three export files back and reads them again. Quit Serato DJ and rekordbox first. Confirm is required. A fresh library snapshot is taken when `master.sqlite` exists. Undo puts the bytes from before the restore back.
+Restore deletes `exportSyncCore.db` and its `-wal` and `-shm` files, then copies back the export files the snapshot saved and removes an export file the snapshot did not have. A stick that only has `export.pdb` and `exportExt.pdb` can still restore. crateCraft checks the snapshot hashes before it writes. Quit Serato DJ and rekordbox first. Restore and Undo each ask for confirm. A fresh library snapshot is taken when `master.sqlite` exists. Undo puts the bytes from before the restore back.
 
 **Audio files are not copied or restored by this path.**
 
@@ -15,7 +15,7 @@ When rekordbox's `DeviceLibBackupPreMerge` folder exists, Check drive offers it 
 1. Click **Gig**, then **Check drive**, and pick the stick.
 2. Click **Snapshot databases**.
 3. Click **Preview restore**. The stick is not changed.
-4. Click **Restore databases**.
-5. Click **Undo restore** if you need the previous stick files.
+4. Click **Restore databases**, then confirm.
+5. Click **Undo restore** and confirm if you need the previous stick files.
 
 A drive that is not plugged in is named. It is not treated as a missing file.

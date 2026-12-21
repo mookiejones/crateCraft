@@ -324,6 +324,7 @@ ERROR_CODES: dict[str, str] = {
     "This stick has no PIONEER/rekordbox folder.": "stick_rekordbox_missing",
     "Confirm before the stick databases are restored.": "stick_rekordbox_confirm",
     "Snapshot this stick before a restore.": "stick_rekordbox_needs_snapshot",
+    "That stick snapshot is incomplete or does not match. Nothing was written.": "stick_rekordbox_incomplete",
     "Choose a DeviceLibBackupPreMerge folder.": "stick_rekordbox_premerge",
     "That DeviceLibBackupPreMerge folder was not found.": "stick_rekordbox_premerge_missing",
     "That DeviceLibBackupPreMerge folder is missing an export file.": "stick_rekordbox_premerge_incomplete",

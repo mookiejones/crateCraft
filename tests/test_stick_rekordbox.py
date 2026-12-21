@@ -335,6 +335,118 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(taken, ["take"])
         self.assertEqual(report["library_snapshot_id"], "lib-snap")
 
+    def test_corrupt_snapshot_is_refused_before_the_stick_is_written(self) -> None:
+        remembered = stick_rekordbox.status(str(self.stick))["snapshot_id"]
+        folder = (
+            stick_rekordbox.snapshot_root()
+            / stick_rekordbox.drive_key(self.stick.resolve())
+            / str(remembered)
+        )
+        (folder / "export.pdb").write_bytes(b"pdb-corrupt")
+        before = _stamp(self.stick)
+        with self.assertRaises(LibraryError) as caught:
+            self._restore()
+        self.assertEqual(caught.exception.message, stick_rekordbox.SNAPSHOT_INCOMPLETE)
+        self.assertEqual(_stamp(self.stick), before)
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-new")
+
+    def test_missing_manifest_is_incomplete_not_a_missing_snapshot(self) -> None:
+        remembered = stick_rekordbox.status(str(self.stick))["snapshot_id"]
+        folder = (
+            stick_rekordbox.snapshot_root()
+            / stick_rekordbox.drive_key(self.stick.resolve())
+            / str(remembered)
+        )
+        (folder / "manifest.json").unlink()
+        before = _stamp(self.stick)
+        with self.assertRaises(LibraryError) as caught:
+            self._restore()
+        self.assertEqual(caught.exception.message, stick_rekordbox.SNAPSHOT_INCOMPLETE)
+        self.assertNotEqual(caught.exception.message, stick_rekordbox.NEEDS_SNAPSHOT)
+        self.assertEqual(_stamp(self.stick), before)
+
+    def test_same_second_snapshots_get_distinct_ids(self) -> None:
+        first = stick_rekordbox.snapshot(str(self.stick))
+        second = stick_rekordbox.snapshot(str(self.stick))
+        self.assertNotEqual(first["snapshot_id"], second["snapshot_id"])
+        root = stick_rekordbox.snapshot_root() / stick_rekordbox.drive_key(self.stick.resolve())
+        self.assertTrue((root / str(first["snapshot_id"])).is_dir())
+        self.assertTrue((root / str(second["snapshot_id"])).is_dir())
+
+
+class SingleFormatTests(unittest.TestCase):
+    """A Device Library stick with export.pdb and exportExt.pdb can restore."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self.config = self.root / "config"
+        self.config.mkdir()
+        self._cfg = mock.patch.object(app_config, "config_dir", return_value=self.config)
+        self._cfg.start()
+        self.addCleanup(self._cfg.stop)
+        self.stick = self.root / "DEVICE"
+        folder = self.stick / "PIONEER" / "rekordbox"
+        _write(folder / "export.pdb", b"pdb-one")
+        _write(folder / "exportExt.pdb", b"ext-one")
+        self.folder = folder
+
+    def test_single_format_snapshot_restores_present_files_and_removes_absent(self) -> None:
+        report = stick_rekordbox.snapshot(str(self.stick))
+        copied = {row["name"] for row in report["copied"]}  # type: ignore[union-attr]
+        self.assertEqual(copied, {"export.pdb", "exportExt.pdb"})
+        saved = (
+            stick_rekordbox.snapshot_root()
+            / stick_rekordbox.drive_key(self.stick.resolve())
+            / str(report["snapshot_id"])
+        )
+        manifest = json.loads((saved / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["present"], ["export.pdb", "exportExt.pdb"])
+        self.assertIn("exportLibrary.db", manifest["absent"])
+        _write(self.folder / "export.pdb", b"pdb-new")
+        _write(self.folder / "exportExt.pdb", b"ext-new")
+        _write(self.folder / "exportLibrary.db", b"lib-later")
+        _write(self.folder / "exportLibrary.db-wal", b"wal-later")
+        _write(self.folder / "exportLibrary.db-shm", b"shm-later")
+        preview = stick_rekordbox.preview_restore(str(self.stick))
+        self.assertTrue(preview["ready"])
+        self.assertEqual(preview["restore_files"], ["export.pdb", "exportExt.pdb"])
+        self.assertEqual(preview["remove_files"], ["exportLibrary.db"])
+        restored = stick_rekordbox.restore(
+            str(self.stick),
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+        )
+        self.assertTrue(restored["written"])
+        self.assertTrue(restored["verified"])
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
+        self.assertEqual((self.folder / "exportExt.pdb").read_bytes(), b"ext-one")
+        self.assertFalse((self.folder / "exportLibrary.db").exists())
+        self.assertFalse((self.folder / "exportLibrary.db-wal").exists())
+        self.assertFalse((self.folder / "exportLibrary.db-shm").exists())
+
+    def test_library_wal_is_snapshotted_and_cleared_when_absent(self) -> None:
+        _write(self.folder / "exportLibrary.db", b"lib-one")
+        _write(self.folder / "exportLibrary.db-wal", b"wal-one")
+        _write(self.folder / "exportLibrary.db-shm", b"shm-one")
+        stick_rekordbox.snapshot(str(self.stick))
+        _write(self.folder / "exportLibrary.db", b"lib-new")
+        _write(self.folder / "exportLibrary.db-wal", b"wal-new")
+        restored = stick_rekordbox.restore(
+            str(self.stick),
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+        )
+        self.assertTrue(restored["verified"])
+        self.assertEqual((self.folder / "exportLibrary.db").read_bytes(), b"lib-one")
+        self.assertEqual((self.folder / "exportLibrary.db-wal").read_bytes(), b"wal-one")
+        self.assertEqual((self.folder / "exportLibrary.db-shm").read_bytes(), b"shm-one")
+
 
 class WiringTests(unittest.TestCase):
     """Routes, catalogs, write policy, and docs name the new path."""
@@ -347,7 +459,15 @@ class WiringTests(unittest.TestCase):
             error_codes.ERROR_CODES[stick_rekordbox.CHOOSE_STICK],
             "stick_rekordbox_source",
         )
+        self.assertEqual(
+            error_codes.ERROR_CODES[stick_rekordbox.SNAPSHOT_INCOMPLETE],
+            "stick_rekordbox_incomplete",
+        )
         self.assertEqual(english["error.stick_rekordbox_source"], stick_rekordbox.CHOOSE_STICK)
+        self.assertEqual(
+            english["error.stick_rekordbox_incomplete"],
+            stick_rekordbox.SNAPSHOT_INCOMPLETE,
+        )
         self.assertEqual(english["stickRekordbox.audio"], stick_rekordbox._audio_note())
         self.assertNotEqual(spanish["stickRekordbox.audio"], english["stickRekordbox.audio"])
         self.assertNotEqual(

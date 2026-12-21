@@ -64,7 +64,7 @@ The list under that line names each problem. Fix it on the laptop. The check doe
 
 ## Rekordbox stick databases
 
-**Rekordbox stick databases** sits under **Check drive**. Snapshot copies `export.pdb`, `exportExt.pdb`, `exportLibrary.db`, and `exportSyncCore.db`. Restore deletes the sync file, then puts the three export files back. Audio files are not copied or restored by this path. See [Rekordbox stick databases](rekordbox-stick.md).
+**Rekordbox stick databases** sits under **Check drive**. Snapshot copies `export.pdb`, `exportExt.pdb`, `exportLibrary.db`, and `exportSyncCore.db`. Restore deletes the sync file, then puts back the export files the snapshot saved. Audio files are not copied or restored by this path. See [Rekordbox stick databases](rekordbox-stick.md).
 
 ## Back up this stick
 

@@ -17,8 +17,14 @@ export function stickRekordboxStatusText(report: StickRekordboxReport | null): s
   if (!report) return t("stickRekordbox.never");
   if (report.status === "not_connected") return t("stickRekordbox.offline");
   if (report.status === "no_rekordbox") return t("stickRekordbox.noFolder");
+  if (report.preview && report.restore_files) {
+    const files = report.restore_files.join(", ") || t("stickRekordbox.never");
+    const order = (report.order ?? []).join(", ");
+    return t("stickRekordbox.previewReady", { files, order });
+  }
   if (report.written && report.verified && report.undo_id) return t("stickRekordbox.restored");
-  if (report.written && report.verified && report.snapshot_id) return t("stickRekordbox.saved");
+  if (report.written && report.verified && report.copied) return t("stickRekordbox.saved");
+  if (report.written && report.verified) return t("stickRekordbox.undone");
   if (report.snapshot_id) return t("stickRekordbox.ready");
   return t("stickRekordbox.never");
 }

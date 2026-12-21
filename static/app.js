@@ -16092,6 +16092,7 @@ Error generating stack: ` + x.message + `
         "venueRepeat.untagged": "Untagged",
         "venueRepeat.venueLabel": "Venue",
         "error.stick_rekordbox_confirm": "Confirm before the stick databases are restored.",
+        "error.stick_rekordbox_incomplete": "That stick snapshot is incomplete or does not match. Nothing was written.",
         "error.stick_rekordbox_missing": "This stick has no PIONEER/rekordbox folder.",
         "error.stick_rekordbox_needs_snapshot": "Snapshot this stick before a restore.",
         "error.stick_rekordbox_premerge": "Choose a DeviceLibBackupPreMerge folder.",
@@ -16105,23 +16106,27 @@ Error generating stack: ` + x.message + `
         "stickRekordbox.audio": "Audio files are not copied or restored by this path.",
         "stickRekordbox.folder": "PreMerge folder",
         "stickRekordbox.heading": "Rekordbox stick databases",
-        "stickRekordbox.intro": "Snapshot export.pdb, exportExt.pdb, exportLibrary.db, and exportSyncCore.db before a stick write. Restore deletes the sync file, then puts the three export files back. Quit Serato and rekordbox first.",
+        "stickRekordbox.intro": "Snapshot export.pdb, exportExt.pdb, exportLibrary.db, and exportSyncCore.db before a stick write. Restore deletes the sync file, then puts the snapshotted export files back. Quit Serato and rekordbox first.",
         "stickRekordbox.never": "No rekordbox stick snapshot yet.",
         "stickRekordbox.noFolder": "This stick has no PIONEER/rekordbox folder.",
         "stickRekordbox.offline": "This drive is not connected.",
         "stickRekordbox.premerge": "Use rekordbox DeviceLibBackupPreMerge as the restore source",
         "stickRekordbox.preview": "Preview restore",
+        "stickRekordbox.previewReady": "Restore order: {order}. Files to put back: {files}. The stick is not changed.",
         "stickRekordbox.ready": "A snapshot is saved. Restore is ready after you confirm.",
         "stickRekordbox.restore": "Restore databases",
+        "stickRekordbox.restoreConfirm": "Delete exportSyncCore.db, then put the snapshotted export files back? Audio files are not covered.",
         "stickRekordbox.restored": "Stick databases restored and read back.",
         "stickRekordbox.saved": "Stick databases snapshotted.",
         "stickRekordbox.snapshot": "Snapshot databases",
         "stickRekordbox.undo": "Undo restore",
+        "stickRekordbox.undoConfirm": "Put the stick databases back to the bytes saved before the restore?",
+        "stickRekordbox.undone": "Stick databases put back to the bytes saved before the restore.",
         "stickRekordbox.unreadable": "The stick database status could not be read.",
         "tooltip.stickRekordboxFolder": "Dated DeviceLibBackupPreMerge folder. Used only when that extra source is checked.",
         "tooltip.stickRekordboxPremerge": "Offer rekordbox's own pre-merge backup. It is never the default, and crateCraft does not write that folder.",
         "tooltip.stickRekordboxPreview": "Show the restore order. The sync file is deleted first. Nothing is written.",
-        "tooltip.stickRekordboxRestore": "Delete exportSyncCore.db, then put the three export files back. Needs confirm, and Serato and rekordbox quit.",
+        "tooltip.stickRekordboxRestore": "Delete exportSyncCore.db, then put the snapshotted export files back. Asks for confirm, and needs Serato and rekordbox quit.",
         "tooltip.stickRekordboxSnapshot": "Copy the four rekordbox stick databases beside settings. The stick is not written.",
         "tooltip.stickRekordboxUndo": "Put the stick databases back to the bytes saved before the restore."
       };
@@ -20090,6 +20095,7 @@ Error generating stack: ` + x.message + `
         "venueRepeat.untagged": "Sin etiqueta",
         "venueRepeat.venueLabel": "Local",
         "error.stick_rekordbox_confirm": "Confirma antes de restaurar las bases de datos del stick.",
+        "error.stick_rekordbox_incomplete": "Esa instantánea del stick está incompleta o no coincide. No se escribió nada.",
         "error.stick_rekordbox_missing": "Este stick no tiene la carpeta PIONEER/rekordbox.",
         "error.stick_rekordbox_needs_snapshot": "Haz una instantánea de este stick antes de restaurar.",
         "error.stick_rekordbox_premerge": "Elige una carpeta DeviceLibBackupPreMerge.",
@@ -20103,23 +20109,27 @@ Error generating stack: ` + x.message + `
         "stickRekordbox.audio": "Esta vía no copia ni restaura los archivos de audio.",
         "stickRekordbox.folder": "Carpeta PreMerge",
         "stickRekordbox.heading": "Bases de datos rekordbox del stick",
-        "stickRekordbox.intro": "Haz una instantánea de export.pdb, exportExt.pdb, exportLibrary.db y exportSyncCore.db antes de escribir el stick. Restaurar borra el archivo de sincronización y luego vuelve a poner los tres archivos de exportación. Cierra Serato y rekordbox primero.",
+        "stickRekordbox.intro": "Haz una instantánea de export.pdb, exportExt.pdb, exportLibrary.db y exportSyncCore.db antes de escribir el stick. Restaurar borra el archivo de sincronización y luego vuelve a poner los archivos de exportación de la instantánea. Cierra Serato y rekordbox primero.",
         "stickRekordbox.never": "Aún no hay instantánea rekordbox de este stick.",
         "stickRekordbox.noFolder": "Este stick no tiene la carpeta PIONEER/rekordbox.",
         "stickRekordbox.offline": "Esta unidad no está conectada.",
         "stickRekordbox.premerge": "Usar DeviceLibBackupPreMerge de rekordbox como origen de la restauración",
         "stickRekordbox.preview": "Vista previa de la restauración",
+        "stickRekordbox.previewReady": "Orden de restauración: {order}. Archivos a devolver: {files}. El stick no se cambia.",
         "stickRekordbox.ready": "Hay una instantánea guardada. La restauración queda lista cuando confirmes.",
         "stickRekordbox.restore": "Restaurar bases de datos",
+        "stickRekordbox.restoreConfirm": "¿Borrar exportSyncCore.db y luego devolver los archivos de exportación de la instantánea? Esta vía no cubre los archivos de audio.",
         "stickRekordbox.restored": "Bases de datos del stick restauradas y leídas de nuevo.",
         "stickRekordbox.saved": "Bases de datos del stick en instantánea.",
         "stickRekordbox.snapshot": "Instantánea de las bases de datos",
         "stickRekordbox.undo": "Deshacer restauración",
+        "stickRekordbox.undoConfirm": "¿Devolver las bases de datos del stick a los bytes guardados antes de la restauración?",
+        "stickRekordbox.undone": "Bases de datos del stick devueltas a los bytes guardados antes de la restauración.",
         "stickRekordbox.unreadable": "No se pudo leer el estado de las bases de datos del stick.",
         "tooltip.stickRekordboxFolder": "Carpeta DeviceLibBackupPreMerge con fecha. Solo se usa si marcas ese origen extra.",
         "tooltip.stickRekordboxPremerge": "Ofrece la copia previa de rekordbox. Nunca es el valor por defecto, y crateCraft no escribe esa carpeta.",
         "tooltip.stickRekordboxPreview": "Muestra el orden de restauración. Primero se borra el archivo de sincronización. No se escribe nada.",
-        "tooltip.stickRekordboxRestore": "Borra exportSyncCore.db y luego vuelve a poner los tres archivos de exportación. Pide confirmación, y Serato y rekordbox cerrados.",
+        "tooltip.stickRekordboxRestore": "Borra exportSyncCore.db y luego vuelve a poner los archivos de exportación de la instantánea. Pide confirmación, y necesita Serato y rekordbox cerrados.",
         "tooltip.stickRekordboxSnapshot": "Copia las cuatro bases de datos rekordbox del stick junto a los ajustes. El stick no se escribe.",
         "tooltip.stickRekordboxUndo": "Vuelve a poner las bases de datos del stick con los bytes guardados antes de restaurar."
       };
@@ -96769,7 +96779,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/lib/gig/stick-rekordbox-view.ts
   function stickRekordboxStatusText(report) {
-    return report ? report.status === "not_connected" ? t("stickRekordbox.offline") : report.status === "no_rekordbox" ? t("stickRekordbox.noFolder") : report.written && report.verified && report.undo_id ? t("stickRekordbox.restored") : report.written && report.verified && report.snapshot_id ? t("stickRekordbox.saved") : report.snapshot_id ? t("stickRekordbox.ready") : t("stickRekordbox.never") : t("stickRekordbox.never");
+    if (!report) return t("stickRekordbox.never");
+    if (report.status === "not_connected") return t("stickRekordbox.offline");
+    if (report.status === "no_rekordbox") return t("stickRekordbox.noFolder");
+    if (report.preview && report.restore_files) {
+      let files = report.restore_files.join(", ") || t("stickRekordbox.never"), order3 = (report.order ?? []).join(", ");
+      return t("stickRekordbox.previewReady", { files, order: order3 });
+    }
+    return report.written && report.verified && report.undo_id ? t("stickRekordbox.restored") : report.written && report.verified && report.copied ? t("stickRekordbox.saved") : report.written && report.verified ? t("stickRekordbox.undone") : report.snapshot_id ? t("stickRekordbox.ready") : t("stickRekordbox.never");
   }
   function stickRekordboxHasPremerge(report) {
     return report?.premerge_available === !0;
@@ -96810,7 +96827,33 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         token9 === tokenRef.current && setBusy2(!1);
       }
     }
-    let folders = report?.premerge?.folders ?? [], restoreSource = usePremerge ? "premerge" : "snapshot", canRestore = ready && (restoreSource === "snapshot" ? !!report?.snapshot_id : !!premergeFolder);
+    let folders = report?.premerge?.folders ?? [], restoreSource = usePremerge ? "premerge" : "snapshot";
+    async function confirmRestore2() {
+      let { openConfirm: openConfirm2 } = await Promise.resolve().then(() => (init_shared_dialog(), shared_dialog_exports));
+      await openConfirm2({
+        title: t("stickRekordbox.restore"),
+        message: t("stickRekordbox.restoreConfirm"),
+        confirmLabel: t("stickRekordbox.restore")
+      }) && await run({
+        action: "restore",
+        confirm: !0,
+        source: restoreSource,
+        premerge_folder: premergeFolder
+      });
+    }
+    async function confirmUndo() {
+      let { openConfirm: openConfirm2 } = await Promise.resolve().then(() => (init_shared_dialog(), shared_dialog_exports));
+      await openConfirm2({
+        title: t("stickRekordbox.undo"),
+        message: t("stickRekordbox.undoConfirm"),
+        confirmLabel: t("stickRekordbox.undo")
+      }) && await run({
+        action: "undo",
+        confirm: !0,
+        undo_id: report?.undo_id ?? ""
+      });
+    }
+    let canRestore = ready && (restoreSource === "snapshot" ? !!report?.snapshot_id : !!premergeFolder);
     return /* @__PURE__ */ (0, import_jsx_runtime260.jsxs)("section", { id: "stick-rekordbox", className: "operations", "aria-labelledby": "stick-rekordbox-heading", children: [
       /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("h2", { id: "stick-rekordbox-heading", className: "operations-heading", children: t("stickRekordbox.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("p", { className: "notice", children: t("stickRekordbox.intro") }),
@@ -96863,12 +96906,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             disabled: !canRestore,
             ref: tooltipRef2(tips.stickRekordboxRestore),
             onClick: () => {
-              run({
-                action: "restore",
-                confirm: !0,
-                source: restoreSource,
-                premerge_folder: premergeFolder
-              });
+              confirmRestore2();
             },
             children: t("stickRekordbox.restore")
           }
@@ -96884,11 +96922,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             disabled: !ready || !report?.undo_id,
             ref: tooltipRef2(tips.stickRekordboxUndo),
             onClick: () => {
-              run({
-                action: "undo",
-                confirm: !0,
-                undo_id: report?.undo_id ?? ""
-              });
+              confirmUndo();
             },
             children: t("stickRekordbox.undo")
           }

@@ -6,10 +6,11 @@ Before a stick write, and when the DJ asks, crateCraft copies
 ``exportSyncCore.db`` (plus ``-wal`` / ``-shm`` when they exist) into
 ``rekordbox-stick-snapshots/`` beside settings. The stick is not written
 by a snapshot. Restore follows rekordbox's own steps: delete
-``exportSyncCore.db`` and its sidecars, then put the three export files
-back. Restore needs Serato and rekordbox closed, a fresh library
-snapshot when ``master.sqlite`` exists, confirmation, a read-back, and
-an undo id.
+``exportSyncCore.db`` and its sidecars, then put back the export files
+the snapshot recorded as present and remove the ones it recorded as
+absent. Restore needs Serato and rekordbox closed, a fresh library
+snapshot when ``master.sqlite`` exists, confirmation, a SHA-256 check
+of ``manifest.json``, a read-back, and an undo id.
 
 rekordbox's ``DeviceLibBackupPreMerge`` folder is an extra restore
 source. It is listed when it exists and is never written. It is not the
@@ -41,9 +42,10 @@ from library import LibraryError
 SNAPSHOT_DIR = "rekordbox-stick-snapshots"
 INDEX_NAME = "rekordbox-stick.json"
 EXPORT_NAMES = ("export.pdb", "exportExt.pdb", "exportLibrary.db")
+LIBRARY_SIDECARS = ("exportLibrary.db-wal", "exportLibrary.db-shm")
 SYNC_NAME = "exportSyncCore.db"
 SYNC_SIDECARS = (SYNC_NAME, f"{SYNC_NAME}-wal", f"{SYNC_NAME}-shm")
-SNAPSHOT_NAMES = EXPORT_NAMES + SYNC_SIDECARS
+SNAPSHOT_NAMES = EXPORT_NAMES + LIBRARY_SIDECARS + SYNC_SIDECARS
 PIONEER_NAMES = ("PIONEER", ".PIONEER")
 REKORDBOX_DIR = "rekordbox"
 PREMERGE_LEAF = "DeviceLibBackupPreMerge"
@@ -56,6 +58,9 @@ SHORTCUT = "That stick path is a shortcut. Nothing was written."
 SNAPSHOT_FAILED = "The stick snapshot could not be saved. Nothing was written."
 NEEDS_CONFIRM = "Confirm before the stick databases are restored."
 NEEDS_SNAPSHOT = "Snapshot this stick before a restore."
+SNAPSHOT_INCOMPLETE = (
+    "That stick snapshot is incomplete or does not match. Nothing was written."
+)
 NEEDS_PREMERGE = "Choose a DeviceLibBackupPreMerge folder."
 PREMERGE_MISSING = "That DeviceLibBackupPreMerge folder was not found."
 PREMERGE_INCOMPLETE = "That DeviceLibBackupPreMerge folder is missing an export file."
@@ -213,18 +218,21 @@ def snapshot(
     """
     root = _require_stick(drive)
     rekordbox = _require_rekordbox(root)
-    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    snap_id = f"{stamp}-{drive_key(root)[:12]}"
-    dest = snapshot_root() / drive_key(root) / snap_id
+    snap_id, dest = _fresh_dir(
+        snapshot_root() / drive_key(root),
+        f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{drive_key(root)[:12]}",
+    )
     try:
-        dest.mkdir(parents=True, exist_ok=False)
         copied = _copy_present(rekordbox, dest)
         _verify_copy(rekordbox, dest, copied)
+        present = [row["name"] for row in copied]
         manifest = {
             "id": snap_id,
             "drive": str(root),
             "reason": reason,
             "files": copied,
+            "present": present,
+            "absent": [name for name in SNAPSHOT_NAMES if name not in present],
             "audio_covered": AUDIO_COVERED,
         }
         (dest / "manifest.json").write_text(
@@ -318,13 +326,14 @@ def restore(
     rekordbox_open: RunningFn | None = None,
     take: TakeFn | None = None,
 ) -> dict[str, object]:
-    """Restore the three export files in rekordbox's official order.
+    """Restore the snapshotted export files in rekordbox's official order.
 
     Confirm false returns the preview and writes nothing. Confirm true
     refuses while Serato or rekordbox is open, takes a fresh library
     snapshot when the database exists, copies the current stick files
     for undo, deletes ``exportSyncCore.db`` and its sidecars, then
-    copies the three export files and reads them back.
+    copies the export files the snapshot recorded as present, removes
+    the ones it recorded as absent, and reads them back.
 
     Args:
         drive: Volume root.
@@ -354,7 +363,7 @@ def restore(
     )
     if not confirm:
         return plan
-    if plan.get("status") != "ready":
+    if plan.get("status") != "ready" or plan.get("ready") is False:
         raise LibraryError(str(plan.get("error") or NOT_CONNECTED), 409)
     _require_apps(serato_running, rekordbox_open)
     root = _require_stick(drive)
@@ -366,12 +375,13 @@ def restore(
         snapshot_id=snapshot_id,
         premerge=premerge,
     )
+    plan = _origin_plan(origin, source=source)
     library_snapshot = _take(take)
     undo_id = _save_undo(root, rekordbox)
     try:
         _delete_sync(rekordbox)
-        _publish_exports(origin, rekordbox)
-        _read_back(origin, rekordbox)
+        _publish_exports(origin, rekordbox, plan)
+        _read_back(origin, rekordbox, plan)
     except (OSError, LibraryError) as exc:
         _put_undo(root, rekordbox, undo_id)
         if isinstance(exc, LibraryError) and exc.message == VERIFY_FAILED:
@@ -853,9 +863,9 @@ def _restore_plan(
         return report
     report["ready"] = True
     report["origin"] = str(origin)
-    report["restore_files"] = [
-        name for name in EXPORT_NAMES if _present_file(origin, name) is not None
-    ]
+    plan = _origin_plan(origin, source=source)
+    report["restore_files"] = list(plan["present_exports"])
+    report["remove_files"] = list(plan["absent_exports"])
     return report
 
 
@@ -882,9 +892,7 @@ def _restore_origin(
         raise LibraryError(NEEDS_SNAPSHOT, 409)
     if not folder.is_dir():
         raise LibraryError(NEEDS_SNAPSHOT, 409)
-    missing = [name for name in EXPORT_NAMES if not (folder / name).is_file()]
-    if missing:
-        raise LibraryError(NEEDS_SNAPSHOT, 409)
+    _verify_snapshot(folder)
     return folder
 
 
@@ -942,6 +950,31 @@ def _default_take() -> str:
     return str(info["id"])
 
 
+def _fresh_dir(parent: Path, stem: str) -> tuple[str, Path]:
+    """Create a unique snapshot or undo folder.
+
+    Args:
+        parent: Drive snapshot folder. Created when missing.
+        stem: Time and drive prefix. A nanosecond suffix is added.
+
+    Returns:
+        The new id and its folder.
+
+    Raises:
+        LibraryError: When a unique folder cannot be created.
+    """
+    parent.mkdir(parents=True, exist_ok=True)
+    for _ in range(8):
+        snap_id = f"{stem}-{time.time_ns():x}"
+        dest = parent / snap_id
+        try:
+            dest.mkdir(exist_ok=False)
+        except FileExistsError:
+            continue
+        return snap_id, dest
+    raise LibraryError(SNAPSHOT_FAILED, 409)
+
+
 def _undo_dir(drive: Path, undo_id: str) -> Path:
     safe = _safe_id(undo_id)
     if not safe:
@@ -950,16 +983,17 @@ def _undo_dir(drive: Path, undo_id: str) -> Path:
 
 
 def _save_undo(drive: Path, rekordbox: Path) -> str:
-    undo_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    dest = _undo_dir(drive, undo_id)
-    dest.mkdir(parents=True, exist_ok=True)
+    folder_id, dest = _fresh_dir(
+        snapshot_root() / drive_key(drive),
+        f"undo-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}",
+    )
+    undo_id = folder_id.removeprefix("undo-")
     _copy_present(rekordbox, dest)
     return undo_id
 
 
-def _delete_sync(rekordbox: Path) -> None:
-    """Delete the sync database and its WAL files. Official restore order."""
-    for name in SYNC_SIDECARS:
+def _delete_named(rekordbox: Path, names: Sequence[str]) -> None:
+    for name in names:
         path = _child(rekordbox, name)
         if path is None:
             continue
@@ -969,26 +1003,121 @@ def _delete_sync(rekordbox: Path) -> None:
             path.unlink()
 
 
-def _publish_exports(origin: Path, rekordbox: Path) -> None:
-    for name in EXPORT_NAMES:
-        source = origin / name
-        if not source.is_file() or source.is_symlink():
-            raise LibraryError(VERIFY_FAILED, 409)
-        target = rekordbox / name
-        if target.is_symlink():
-            raise LibraryError(SHORTCUT, 400)
-        tmp = rekordbox / f".{name}.partial"
-        shutil.copy2(source, tmp)
-        tmp.replace(target)
+def _delete_sync(rekordbox: Path) -> None:
+    """Delete the sync database and its WAL files. Official restore order."""
+    _delete_named(rekordbox, SYNC_SIDECARS)
 
 
-def _read_back(origin: Path, rekordbox: Path) -> None:
-    for name in EXPORT_NAMES:
+def _origin_plan(origin: Path, *, source: str) -> dict[str, tuple[str, ...]]:
+    """Files a restore copies, and files it removes.
+
+    A crateCraft snapshot restores what the manifest recorded as present
+    and removes what it recorded as absent. DeviceLibBackupPreMerge still
+    needs the three export files.
+    """
+    if source == "premerge":
+        return {
+            "present_exports": EXPORT_NAMES,
+            "absent_exports": (),
+            "present_sidecars": (),
+            "absent_sidecars": LIBRARY_SIDECARS,
+        }
+    manifest = _verify_snapshot(origin)
+    present = set(manifest["present"])
+    return {
+        "present_exports": tuple(name for name in EXPORT_NAMES if name in present),
+        "absent_exports": tuple(name for name in EXPORT_NAMES if name not in present),
+        "present_sidecars": tuple(name for name in LIBRARY_SIDECARS if name in present),
+        "absent_sidecars": tuple(name for name in LIBRARY_SIDECARS if name not in present),
+    }
+
+
+def _verify_snapshot(folder: Path) -> dict[str, object]:
+    """Require ``manifest.json`` and matching SHA-256 hashes.
+
+    Args:
+        folder: CrateCraft snapshot directory.
+
+    Returns:
+        The manifest. ``present`` lists copied names.
+
+    Raises:
+        LibraryError: When the manifest is missing, a listed file is
+            gone, or a hash does not match.
+    """
+    path = folder / "manifest.json"
+    if path.is_symlink() or not path.is_file():
+        raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise LibraryError(SNAPSHOT_INCOMPLETE, 409) from exc
+    if not isinstance(payload, dict):
+        raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+    rows = payload.get("files")
+    if not isinstance(rows, list) or not rows:
+        raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+    present: list[str] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+        name = row.get("name")
+        digest = row.get("sha256")
+        if not isinstance(name, str) or name not in SNAPSHOT_NAMES:
+            raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+        if not isinstance(digest, str) or len(digest) != 64:
+            raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+        saved = _present_file(folder, name)
+        if saved is None or _hash_file(saved) != digest:
+            raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+        present.append(name)
+    if not any(name in EXPORT_NAMES for name in present):
+        raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+    recorded = payload.get("present")
+    if isinstance(recorded, list) and [item for item in recorded if isinstance(item, str)] != present:
+        raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+    listed = set(present)
+    for name in SNAPSHOT_NAMES:
+        if name not in listed and _present_file(folder, name) is not None:
+            raise LibraryError(SNAPSHOT_INCOMPLETE, 409)
+    return {"present": present, "files": rows}
+
+
+def _publish_one(origin: Path, rekordbox: Path, name: str) -> None:
+    source = _present_file(origin, name)
+    if source is None:
+        raise LibraryError(VERIFY_FAILED, 409)
+    target = rekordbox / name
+    if target.is_symlink():
+        raise LibraryError(SHORTCUT, 400)
+    tmp = rekordbox / f".{name}.partial"
+    shutil.copy2(source, tmp)
+    tmp.replace(target)
+
+
+def _publish_exports(
+    origin: Path,
+    rekordbox: Path,
+    plan: Mapping[str, Sequence[str]],
+) -> None:
+    for name in plan["present_exports"]:
+        _publish_one(origin, rekordbox, name)
+    for name in plan["present_sidecars"]:
+        _publish_one(origin, rekordbox, name)
+    _delete_named(rekordbox, list(plan["absent_exports"]) + list(plan["absent_sidecars"]))
+
+
+def _read_back(
+    origin: Path,
+    rekordbox: Path,
+    plan: Mapping[str, Sequence[str]],
+) -> None:
+    for name in list(plan["present_exports"]) + list(plan["present_sidecars"]):
         live = _present_file(rekordbox, name)
-        saved = origin / name
-        if live is None or _hash_file(live) != _hash_file(saved):
+        saved = _present_file(origin, name)
+        if live is None or saved is None or _hash_file(live) != _hash_file(saved):
             raise LibraryError(VERIFY_FAILED, 409)
-    for name in SYNC_SIDECARS:
+    for name in list(plan["absent_exports"]) + list(plan["absent_sidecars"]) + list(SYNC_SIDECARS):
         if _child(rekordbox, name) is not None:
             raise LibraryError(VERIFY_FAILED, 409)
 

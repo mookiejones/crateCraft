@@ -3,7 +3,7 @@
  *
  * Snapshot copies export.pdb, exportExt.pdb, exportLibrary.db, and
  * exportSyncCore.db beside settings. Restore deletes the sync file, then
- * puts the three export files back. DeviceLibBackupPreMerge is an extra
+ * puts the snapshotted export files back. DeviceLibBackupPreMerge is an extra
  * source and is never the default. Audio files are not covered.
  */
 
@@ -78,6 +78,37 @@ export function StickRekordboxPanel() {
 
   const folders = report?.premerge?.folders ?? [];
   const restoreSource = usePremerge ? "premerge" : "snapshot";
+
+  async function confirmRestore(): Promise<void> {
+    const { openConfirm } = await import("../lib/ui/shared-dialog");
+    const ok = await openConfirm({
+      title: t("stickRekordbox.restore"),
+      message: t("stickRekordbox.restoreConfirm"),
+      confirmLabel: t("stickRekordbox.restore"),
+    });
+    if (!ok) return;
+    await run({
+      action: "restore",
+      confirm: true,
+      source: restoreSource,
+      premerge_folder: premergeFolder,
+    });
+  }
+
+  async function confirmUndo(): Promise<void> {
+    const { openConfirm } = await import("../lib/ui/shared-dialog");
+    const ok = await openConfirm({
+      title: t("stickRekordbox.undo"),
+      message: t("stickRekordbox.undoConfirm"),
+      confirmLabel: t("stickRekordbox.undo"),
+    });
+    if (!ok) return;
+    await run({
+      action: "undo",
+      confirm: true,
+      undo_id: report?.undo_id ?? "",
+    });
+  }
   const canRestore =
     ready
     && (restoreSource === "snapshot"
@@ -133,12 +164,7 @@ export function StickRekordboxPanel() {
           disabled={!canRestore}
           ref={tooltipRef(tips.stickRekordboxRestore)}
           onClick={() => {
-            void run({
-              action: "restore",
-              confirm: true,
-              source: restoreSource,
-              premerge_folder: premergeFolder,
-            });
+            void confirmRestore();
           }}
         >
           {t("stickRekordbox.restore")}
@@ -152,11 +178,7 @@ export function StickRekordboxPanel() {
           disabled={!ready || !report?.undo_id}
           ref={tooltipRef(tips.stickRekordboxUndo)}
           onClick={() => {
-            void run({
-              action: "undo",
-              confirm: true,
-              undo_id: report?.undo_id ?? "",
-            });
+            void confirmUndo();
           }}
         >
           {t("stickRekordbox.undo")}
