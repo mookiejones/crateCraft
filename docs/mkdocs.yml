@@ -89,6 +89,7 @@ nav:
       - BPM check: guide/bpm-check.md
       - Won't play: guide/wont-play.md
       - djay view: guide/djay-view.md
+      - USB stick presets: guide/usb-stick-presets.md
       - Prep for gig: guide/prep-for-gig.md
       - Stale stick: guide/stale-stick.md
       - Playlist drift: guide/playlist-drift.md
@@ -105,6 +106,7 @@ nav:
       - Audio changed: guide/audio-changed.md
       - Gain changed: guide/gain-changed.md
       - Key changes: guide/key-changes.md
+      - Carried tags: guide/carried-tags.md
       - Library guard: guide/library-guard.md
       - Broken smart crates: guide/broken-smart.md
       - Live Update: guide/live-update.md

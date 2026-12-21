@@ -9,6 +9,7 @@
 
 import { repaintDialogs } from "./dialogs";
 import { repaintGig } from "../gig/gig";
+import { repaintUsbPresets } from "../gig/usb-presets";
 import { repaintCloud } from "../gig/cloud";
 import { repaintDrift } from "../gig/drift";
 import { repaintOctave } from "../gig/octave";
@@ -30,6 +31,7 @@ import { repaintReanalyze } from "../health/reanalyze";
 import { repaintAudioChanged } from "../health/audio-changed";
 import { repaintGainChanged } from "../health/gain-changed";
 import { repaintKeyChanges } from "../health/key-changes";
+import { repaintCarriedTags } from "../health/carried-tags";
 import { repaintBrokenSmart } from "../health/broken-smart";
 import { repaintLiveUpdate } from "../health/live-update";
 import { repaintEngineCrates } from "../health/engine-crates";
@@ -61,7 +63,10 @@ export function repaintAll(): void {
   applyStatic(document);
   repaintViews();
   if (state.mode === "snapshots") renderSnapshots();
-  if (state.mode === "gig") repaintGig();
+  if (state.mode === "gig") {
+    repaintGig();
+    repaintUsbPresets();
+  }
   if (state.mode === "cloud") repaintCloud();
   if (state.mode === "drift") repaintDrift();
   if (state.mode === "octave") repaintOctave();
@@ -84,6 +89,7 @@ export function repaintAll(): void {
   if (state.mode === "audio") repaintAudioChanged();
   if (state.mode === "gain") repaintGainChanged();
   if (state.mode === "keychange") repaintKeyChanges();
+  if (state.mode === "carried") repaintCarriedTags();
   if (state.mode === "broken") repaintBrokenSmart();
   if (state.mode === "live") repaintLiveUpdate();
   if (state.mode === "engine") repaintEngineCrates();

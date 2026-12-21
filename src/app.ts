@@ -29,6 +29,7 @@
 import { wireDialogs } from "./lib/ui/dialogs";
 import { mountSharedDialogs } from "./lib/ui/shared-dialog-mount";
 import { wireGigCheck } from "./lib/gig/gig";
+import { wireUsbPresets } from "./lib/gig/usb-presets";
 import { wireCloud } from "./lib/gig/cloud";
 import { wireDrift } from "./lib/gig/drift";
 import { wireOctave } from "./lib/gig/octave";
@@ -50,6 +51,7 @@ import { wireReanalyze } from "./lib/health/reanalyze";
 import { wireAudioChanged } from "./lib/health/audio-changed";
 import { wireGainChanged } from "./lib/health/gain-changed";
 import { wireKeyChanges } from "./lib/health/key-changes";
+import { wireCarriedTags } from "./lib/health/carried-tags";
 import { openLibraryGuard } from "./lib/library-guard";
 import { wireBrokenSmart } from "./lib/health/broken-smart";
 import { wireLiveUpdate } from "./lib/health/live-update";
@@ -106,6 +108,7 @@ wireHelp();
 wireGigCheck(() => {
   setMode("crates");
 });
+wireUsbPresets();
 wireHealth((action, id) => {
   if (action === "track" && id != null) state.selectedId = id;
   if (action === "missing") setMode("missing");
@@ -134,6 +137,7 @@ wireReanalyze();
 wireAudioChanged();
 wireGainChanged();
 wireKeyChanges();
+wireCarriedTags();
 wireBrokenSmart();
 wireLiveUpdate();
 wireEngineCrates();

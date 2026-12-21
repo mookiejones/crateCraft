@@ -3,7 +3,9 @@
 
 Masters stay where they are. A gig or backup stick receives 16-bit PCM
 copies, with Serato cues, the beatgrid, and the track colour carried onto
-the copy, plus one crate that lists those copies. A transcode cache sits
+the copy, plus one crate that lists those copies. An AIFF copy of a WAV
+master also gets the library key as TKEY, because rekordbox reads that
+tag from AIFF. The WAV master is not rewritten. A transcode cache sits
 beside settings. Deleting it does not touch a master or the live library.
 A shifted beatgrid, a cue list that does not match, or a read-back that
 does not match puts the stick files back. Serato DJ and rekordbox must be
@@ -66,6 +68,7 @@ REKORDBOX = "Quit rekordbox first. Nothing was changed."
 DRIFT = "The beatgrid on the copy shifted. The stick was put back."
 CUES = "The cue points on the copy do not match. The stick was put back."
 COLOUR = "The colour on the copy does not match. The stick was put back."
+KEY = "The key on the copy does not match. The stick was put back."
 FINGERPRINT = "The stick plan changed. Review it again. Nothing was written."
 SERATO_LINK = "That _Serato_ folder is a shortcut. Nothing was written."
 STICK_SHORTCUT = "That stick path is a shortcut. Nothing was written."
@@ -89,6 +92,7 @@ class Master:
         color: Library colour as a 24-bit integer, or None.
         crate: Crate name to write on the stick.
         asset_id: Library row id, or None for a direct file.
+        key: Library key text. Written onto an AIFF copy of a WAV master.
     """
 
     source: Path
@@ -97,6 +101,7 @@ class Master:
     color: int | None
     crate: str
     asset_id: int | None = None
+    key: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -380,7 +385,7 @@ def library_masters(space: str, crate_id: int | None) -> list[Master]:
             members = bitrate_check._crate_assets(conn, library.descendant_ids(conn, crate_id))
         rows = conn.execute(
             """
-            SELECT a.id, a.name, a.artist, a.color, a.portable_id, a.file_name
+            SELECT a.id, a.name, a.artist, a.color, a.key, a.portable_id, a.file_name
             FROM asset a
             JOIN space_asset sa ON sa.asset_id = a.id
             JOIN space s ON s.id = sa.space_id
@@ -411,7 +416,8 @@ def library_masters(space: str, crate_id: int | None) -> list[Master]:
         color = row["color"] if isinstance(row["color"], int) and row["color"] not in (0, 0xFFFFFF) else None
         name = row["name"] if isinstance(row["name"], str) and row["name"] else path.stem
         artist = row["artist"] if isinstance(row["artist"], str) else ""
-        found.append(Master(path, name, artist, color, crate_name, asset_id))
+        key = row["key"].strip() if isinstance(row["key"], str) else ""
+        found.append(Master(path, name, artist, color, crate_name, asset_id, key))
     return found
 
 
@@ -623,6 +629,7 @@ def _classify(
             "rel": rel.as_posix(),
             "_source": source,
             "color": master.color,
+            "key": master.key,
             "cues": len(facts.cues),
             "grid": len(facts.positions),
             "cached": _cache_hit(source, fmt) is not None,
@@ -865,8 +872,9 @@ def _stage_and_publish(journal: _Journal, root: Path, rows: Sequence[Mapping[str
         journal.remember(dest)
         journal.note_dirs(partial.parent, root)
         color = row.get("color") if isinstance(row.get("color"), int) else None
-        _write_partial(source, partial, fmt, color)
-        problem = _verify_partial(source, partial, fmt, color)
+        key = row.get("key") if isinstance(row.get("key"), str) else ""
+        _write_partial(source, partial, fmt, color, key)
+        problem = _verify_partial(source, partial, fmt, color, key)
         if problem is not None:
             partial.unlink(missing_ok=True)
             raise LibraryError(problem, 409)
@@ -920,16 +928,24 @@ def _source_for_hash(source_hash: str, row: Mapping[str, object]) -> Path:
     raise LibraryError(VERIFY, 409)
 
 
-def _write_partial(source: Path, partial: Path, fmt: str, color: int | None) -> None:
+def _write_partial(
+    source: Path,
+    partial: Path,
+    fmt: str,
+    color: int | None,
+    key: str = "",
+) -> None:
     """Write one copy beside its final name. The master is only read."""
     partial.parent.mkdir(parents=True, exist_ok=True)
     same = _same_container(source, fmt)
     cached = _cache_hit(source, fmt)
     if cached is not None and _cache_color_ok(cached, color):
         shutil.copyfile(cached, partial)
+        _write_wav_aiff_key(source, partial, fmt, key)
         return
     if same and _color_already(source, color):
         shutil.copyfile(source, partial)
+        _write_wav_aiff_key(source, partial, fmt, key)
         return
     if not same:
         _write_pcm(source, partial, fmt)
@@ -941,9 +957,60 @@ def _write_partial(source: Path, partial: Path, fmt: str, color: int | None) -> 
     wanted = {kind: _geob(_FRAME_NAME[kind], blob) for kind, blob in payloads.items() if blob and kind in _FRAME_NAME}
     if wanted:
         snapshot_frames.restore_stored_frames(partial, wanted)
+    _write_wav_aiff_key(source, partial, fmt, key)
 
 
-def _verify_partial(source: Path, partial: Path, fmt: str, color: int | None) -> str | None:
+def _wav_master(path: Path) -> bool:
+    """Return whether this master is a WAV file. The file is not opened."""
+    return path.suffix.lower() in {".wav", ".wave"}
+
+
+def _aiff_key(path: Path) -> str:
+    """Return the TKEY text on an AIFF copy, or empty when it has none."""
+    try:
+        from mutagen.aiff import AIFF
+
+        audio = AIFF(str(path))
+    except Exception:
+        return ""
+    if audio.tags is None:
+        return ""
+    frame = audio.tags.get("TKEY")
+    if frame is None:
+        return ""
+    text = getattr(frame, "text", None)
+    if isinstance(text, list) and text:
+        return str(text[0]).strip()
+    return str(frame).strip()
+
+
+def _write_wav_aiff_key(source: Path, dest: Path, fmt: str, key: str) -> None:
+    """Write the library key onto an AIFF copy of a WAV master.
+
+    The WAV master is only read. A blank key writes nothing. Other
+    formats are left as they are.
+    """
+    wanted = key.strip()
+    if fmt != "aiff" or not wanted or not _wav_master(source):
+        return
+    from mutagen.aiff import AIFF
+    from mutagen.id3 import TKEY, Encoding
+
+    audio = AIFF(str(dest))
+    if audio.tags is None:
+        audio.add_tags()
+    audio.tags.delall("TKEY")
+    audio.tags.add(TKEY(encoding=Encoding.UTF16, text=wanted))
+    audio.save()
+
+
+def _verify_partial(
+    source: Path,
+    partial: Path,
+    fmt: str,
+    color: int | None,
+    key: str = "",
+) -> str | None:
     """Return an error sentence when the partial must not be published."""
     source_facts = _read_facts(source)
     dest_facts = _read_facts(partial)
@@ -956,6 +1023,9 @@ def _verify_partial(source: Path, partial: Path, fmt: str, color: int | None) ->
     expected = source_facts.color or _hex_color(color)
     if expected is not None and dest_facts.color != expected:
         return COLOUR
+    wanted = key.strip()
+    if fmt == "aiff" and wanted and _wav_master(source) and _aiff_key(partial) != wanted:
+        return KEY
     read_back = _hash_file(partial)
     if read_back is None:
         return VERIFY

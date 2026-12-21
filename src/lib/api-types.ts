@@ -2279,6 +2279,61 @@ export interface KeyChangesReport {
   code?: string;
 }
 
+/** One blank field crateCraft can fill, or already filled (#532). */
+export interface CarriedTagsFill {
+  field: "bpm" | "key" | "cues";
+  value: string | number | Array<{ index: number; start_ms: number; name: string; color?: string }> | null;
+  previous?: unknown;
+  source?: string;
+  method?: string;
+}
+
+/** One track in the carried-tags report. */
+export interface CarriedTagsTrack {
+  id: number;
+  title: string;
+  artist: string;
+  path: string;
+  source: string;
+  method: string;
+  weak: boolean;
+  fills: CarriedTagsFill[];
+  lines: string[];
+  apply_by_default: boolean;
+  restorable?: boolean;
+  changed?: string[];
+}
+
+/** One cue fill the scan left alone. */
+export interface CarriedTagsSkip {
+  id: number;
+  title: string;
+  path: string;
+  reason: "wav";
+}
+
+/** GET/POST /api/carried-tags plan. */
+export interface CarriedTagsReport {
+  checked: number;
+  tracks: CarriedTagsTrack[];
+  lines: string[];
+  skipped?: CarriedTagsSkip[];
+  stored?: CarriedTagsTrack[];
+  source?: string;
+  collection?: string;
+  note: string;
+  written: boolean;
+  preview?: boolean;
+  weak?: number;
+  filled?: number;
+  restored?: number;
+  snapshot_id?: string;
+  undone?: boolean;
+  error?: string;
+  code?: string;
+  queued?: boolean;
+}
+
 /** One smart crate whose rules row is missing (#489). */
 export interface BrokenSmartCrate {
   id: number;
