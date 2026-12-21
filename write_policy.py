@@ -88,6 +88,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("tonight_crates.py", "Writes tonight-undo.json beside settings."),
     ("unfinished_writes.py", "Writes unfinished-writes.json beside settings."),
     ("update_check.py", "Writes updates.json beside settings."),
+    ("venue_repeat.py", "Writes venue-sessions.json and venue-repeat-undo.json beside settings."),
     ("version_info.py", "Writes the version module and the Windows version file."),
     ("waveform.py", "Writes the SWF1 waveform cache."),
     ("waveform_native.py", "Links or copies audio into a temp file so a decoder can open it."),

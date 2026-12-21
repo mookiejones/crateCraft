@@ -31,6 +31,7 @@ import dev_library
 import folder_sync
 import version_family
 import played_tonight
+import venue_repeat
 import legacy_library
 import lan_stage
 import music_mirror
@@ -85,6 +86,12 @@ ERROR_CODES: dict[str, str] = {
     cull.UNDO_MISSING: "cull_undo_missing",
     cull.UNDO_STALE: "cull_undo_stale",
     played_tonight.OVERLAY_FAILED: "played_tonight_not_saved",
+    venue_repeat.SAVE_FAILED: "venue_repeat_not_saved",
+    venue_repeat.NEEDS_VENUE: "venue_repeat_needs_venue",
+    venue_repeat.NEEDS_CRATE: "venue_repeat_needs_crate",
+    venue_repeat.UNDO_MISSING: "venue_repeat_undo_missing",
+    venue_repeat.UNDO_STALE: "venue_repeat_undo_stale",
+    venue_repeat.SESSION_MISSING: "history_session_missing",
     crate_pins.SAVE_FAILED: "crate_pins_not_saved",
     crate_pins.TOO_MANY: "crate_pins_too_many",
     "That action is not available.": "action_unavailable",
