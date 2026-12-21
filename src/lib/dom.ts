@@ -349,6 +349,18 @@ export interface ElementIds {
   "keychange-status": HTMLParagraphElement;
   "keychange-report": HTMLDivElement;
   "keychange-heading": HTMLHeadingElement;
+  "carried-panel": HTMLElement;
+  "carried-scope": HTMLParagraphElement;
+  "carried-hint": HTMLParagraphElement;
+  "carried-collection": HTMLInputElement;
+  "carried-weak": HTMLInputElement;
+  "carried-refresh": HTMLButtonElement;
+  "carried-apply": HTMLButtonElement;
+  "carried-restore": HTMLButtonElement;
+  "carried-undo": HTMLButtonElement;
+  "carried-status": HTMLParagraphElement;
+  "carried-report": HTMLDivElement;
+  "carried-heading": HTMLHeadingElement;
   "broken-panel": HTMLElement;
   "broken-scope": HTMLParagraphElement;
   "broken-hint": HTMLParagraphElement;

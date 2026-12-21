@@ -150,6 +150,7 @@ export interface PageState {
   audioToken: number;
   gainToken: number;
   keychangeToken: number;
+  carriedToken: number;
   brokenToken: number;
   liveToken: number;
   engineToken: number;
@@ -247,6 +248,7 @@ export const state: PageState = {
   audioToken: 0,
   gainToken: 0,
   keychangeToken: 0,
+  carriedToken: 0,
   brokenToken: 0,
   liveToken: 0,
   engineToken: 0,

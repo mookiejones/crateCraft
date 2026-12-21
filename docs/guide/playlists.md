@@ -47,7 +47,7 @@ The file lists each track's location, title, artist, album, genre, BPM, key, len
 
 Crates become playlist folders. A subcrate stays inside its parent. A crate that has both tracks and subcrates becomes a folder, and its own tracks are a playlist with the same name inside that folder.
 
-From the project folder, the same file can be written without opening the page. The command prints the same loss report the dialog shows:
+From the project folder, the same file can be written without opening the page. The command prints the same loss report the dialog shows. When crateCraft filled a blank BPM, key, or cue list from a rekordbox collection, that report says **filled from** the collection and names the match method:
 
 ```bash
 python3 rekordbox.py -o rekordbox.xml

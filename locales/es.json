@@ -3197,6 +3197,11 @@
   "error.key_changes_did_not_stick": "La tonalidad no se leyó de vuelta, así que la biblioteca volvió a como estaba.",
   "error.key_changes_outside": "Serato cambió este archivo después de que crateCraft lo escribió, así que ese deshacer se rechazó.",
   "error.key_changes_list_stale": "Esa lista está desactualizada. Vuelve a comprobar antes de restaurar una tonalidad.",
+  "error.carried_tags_needs_confirm": "Confirma antes de escribir los valores traídos.",
+  "error.carried_tags_needs_restore": "Confirma antes de devolver los valores traídos.",
+  "error.carried_tags_needs_collection": "Elige un archivo .xml de colección de rekordbox en tu carpeta de usuario.",
+  "error.carried_tags_did_not_stick": "Un valor traído no se leyó de nuevo, así que la biblioteca se devolvió.",
+  "error.carried_tags_rekordbox_open": "Cierra rekordbox antes de escribir los valores traídos.",
   "error.library_guard_empty": "Tu biblioteca parece vacía o se movió.",
   "error.library_guard_unreadable": "No se pudo leer tu biblioteca. Reintenta.",
   "error.library_guard_no_snapshot": "No hay una instantánea para comparar.",
@@ -3399,6 +3404,7 @@
   "tooltip.streamsConfirm": "Apunta esas filas a los archivos locales. El color, el orden en la caja y los cues del archivo se quedan. Cierra Serato primero.",
   "view.gain": "Ganancia cambiada",
   "view.keychange": "Cambios de tonalidad",
+  "view.carried": "Etiquetas traídas",
   "mode.keychange": "Lista las tonalidades que crateCraft escribió y que ya no coinciden. Restaurar escribe solo las que aceptas. Los marcadores, la rejilla y el audio se quedan. Cierra Serato primero.",
   "keychange.heading": "Cambios de tonalidad",
   "keychange.intro": "Usa Re-scan File Info en Serato, o restaura la tonalidad que escribió crateCraft. Esta comprobación no abre Serato. Cierra Serato antes de restaurar.",
@@ -3955,5 +3961,67 @@
   "venueRepeat.undoMissing": "No hay una caja Fresh para deshacer.",
   "venueRepeat.unknownDate": "fecha desconocida",
   "venueRepeat.untagged": "Sin etiqueta",
-  "venueRepeat.venueLabel": "Local"
+  "venueRepeat.venueLabel": "Local",
+  "mode.carried": "Rellena un BPM, una tonalidad o una lista de cues en blanco desde una colección de rekordbox. Una coincidencia débil se etiqueta y no se aplica salvo que la incluyas. Cierra Serato y rekordbox primero.",
+  "carried.heading": "Etiquetas traídas",
+  "carried.intro": "Rellena un BPM, una tonalidad o una lista de cues en blanco desde una colección de rekordbox. Una coincidencia débil de artista + título + duración se etiqueta y no se aplica salvo que la incluyas. Cierra Serato y rekordbox primero.",
+  "carried.collection": "Colección de rekordbox",
+  "carried.includeWeak": "Incluir coincidencias débiles",
+  "carried.apply": "Aplicar rellenos",
+  "carried.restore": "Restaurar valores rellenados",
+  "carried.undo": "Deshacer la última escritura",
+  "carried.confirmApply": "Confirmar aplicación",
+  "carried.confirmRestore": "Confirmar restauración",
+  "carried.checking": "Comprobando…",
+  "carried.applying": "Rellenando valores en blanco…",
+  "carried.restoring": "Devolviendo los valores rellenados…",
+  "carried.undoing": "Devolviendo la última escritura…",
+  "carried.empty": "Ningún BPM, tonalidad o cue en blanco se puede rellenar desde esa colección.",
+  "carried.emptyStored": "No hay BPM, tonalidad o cues rellenados registrados.",
+  "carried.none": "No se seleccionó ninguna pista.",
+  "carried.loadFailed": "No se pudo leer el informe de etiquetas traídas.",
+  "carried.includeLabel": "Incluir {track}",
+  "carried.column.include": "Incluir",
+  "carried.column.method": "Coincidencia",
+  "carried.column.source": "Origen",
+  "carried.column.fills": "Valores rellenados",
+  "carried.method.path": "ruta",
+  "carried.method.tail": "final de la ruta",
+  "carried.method.weak": "artista + título + duración, coincidencia débil",
+  "carried.fill.cues": {
+    "one": "{count} cue",
+    "other": "{count} cues"
+  },
+  "carried.summary": {
+    "one": "{checked} pistas comprobadas. {count} pista se puede rellenar.",
+    "other": "{checked} pistas comprobadas. {count} pistas se pueden rellenar."
+  },
+  "carried.summaryClear": "{checked} pistas comprobadas. No hay nada en blanco que rellenar.",
+  "carried.previewApply": {
+    "one": "No se escribe nada hasta que confirmes. Rellena {count} pista. Cierra Serato y rekordbox primero.",
+    "other": "No se escribe nada hasta que confirmes. Rellena {count} pistas. Cierra Serato y rekordbox primero."
+  },
+  "carried.previewRestore": {
+    "one": "No se escribe nada hasta que confirmes. Devuelve {count} pista rellenada. Un valor que cambiaste después se queda.",
+    "other": "No se escribe nada hasta que confirmes. Devuelve {count} pistas rellenadas. Un valor que cambiaste después se queda."
+  },
+  "carried.applied": {
+    "one": "Se rellenó {count} valor.",
+    "other": "Se rellenaron {count} valores."
+  },
+  "carried.restored": {
+    "one": "Se devolvió {count} valor rellenado.",
+    "other": "Se devolvieron {count} valores rellenados."
+  },
+  "carried.undone": "Se deshizo la última escritura de etiquetas traídas.",
+  "tooltip.viewCarried": "Rellena un BPM, una tonalidad o cues en blanco desde una colección de rekordbox. Restaurar devuelve solo esos valores. Cierra Serato y rekordbox primero.",
+  "tooltip.carriedRefresh": "Comprueba la colección de rekordbox indicada para BPM, tonalidad y cues en blanco. No se escribe nada.",
+  "tooltip.carriedApply": "Muestra el plan de relleno de las pistas que incluiste. No se escribe nada hasta que confirmes.",
+  "tooltip.carriedRestore": "Muestra el plan para devolver solo los valores que crateCraft rellenó. Un valor que cambiaste después se queda.",
+  "tooltip.carriedUndo": "Devuelve la última escritura de etiquetas traídas desde su copia. Cierra Serato primero.",
+  "tooltip.carriedConfirmApply": "Escribe los valores en blanco aceptados y los lee de nuevo. Una coincidencia débil se queda fuera salvo que Incluir coincidencias débiles esté activo. Cierra Serato y rekordbox primero.",
+  "tooltip.carriedConfirmRestore": "Devuelve solo los valores rellenados que aún coinciden. Los valores originales de Serato se quedan. Cierra Serato primero.",
+  "tooltip.carriedInclude": "Incluye esta pista. Una pista que dejas fuera se queda como la tiene Serato.",
+  "tooltip.carriedCollection": "Ruta completa de un XML de colección de rekordbox en tu carpeta de usuario. No se escribe nada.",
+  "tooltip.carriedWeak": "Permite coincidencias de artista + título + duración. Siguen etiquetadas como débiles y nunca se aplican salvo que esto esté activo y la fila esté incluida."
 }

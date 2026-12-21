@@ -756,6 +756,7 @@ def export_rekordbox(
         cloud_names,
         omit_third_party_cues,
         omitted_third_party,
+        filled_lines=_carried_fill_lines(),
     )
     report.extend(rekordbox_resync.report_lines(resync, theirs is not None))
     report.extend(change_lines)
@@ -1771,6 +1772,21 @@ def _xing_case(blob: bytes, frame_at: int, xing_at: int) -> tuple[str, int]:
     return "D", 0
 
 
+def _carried_fill_lines() -> list[str]:
+    """Return provenance lines for values crateCraft filled before this export.
+
+    Returns:
+        ``filled from X`` sentences. A missing store or an unreadable
+        library returns an empty list so the export still finishes.
+    """
+    try:
+        import carried_tags
+
+        return carried_tags.export_lines()
+    except Exception:
+        return []
+
+
 def _loss_report(
     stats: Mapping[str, int],
     memory_cues: bool,
@@ -1788,6 +1804,7 @@ def _loss_report(
     cloud_names: Sequence[str] = (),
     omit_third_party_cues: bool = False,
     omitted_third_party: Sequence[str] = (),
+    filled_lines: Sequence[str] = (),
 ) -> list[str]:
     """Build the lines that say what this export cannot carry into Rekordbox.
 
@@ -1811,6 +1828,8 @@ def _loss_report(
         omit_third_party_cues: True when identified third-party cues were
             left out of the XML. False leaves the report as it was.
         omitted_third_party: Names of cues left out by that option.
+        filled_lines: ``filled from X`` lines for BPM, key, or cues
+            crateCraft carried onto a track. Empty leaves the report as it was.
 
     Returns:
         One sentence per line. The import warning is always first.
@@ -1964,6 +1983,8 @@ def _loss_report(
     unrecognized = stats.get("key_unrecognized", 0)
     if unrecognized and key_notation != "asis":
         lines.append(f"{unrecognized} keys were left unchanged because they were not Camelot or a classical name.")
+    if filled_lines:
+        lines.extend(filled_lines)
     return lines
 
 
