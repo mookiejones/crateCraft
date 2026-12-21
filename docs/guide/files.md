@@ -62,6 +62,10 @@ The list under that line names each problem. Fix it on the laptop. The check doe
 
 **Review stick cues** and **Import empty pads** sit under that report, on Organize files and under Gig. Review lists cues that are on the stick and not in the library. It writes nothing. Import copies those cues into empty pads only. A cue you already have stays. The stick file is not changed. An unplugged drive stays named. It is not a missing file. The check above still only reads the drive.
 
+## Rekordbox stick databases
+
+**Rekordbox stick databases** sits under **Check drive**. Snapshot copies `export.pdb`, `exportExt.pdb`, `exportLibrary.db`, and `exportSyncCore.db`. Restore deletes the sync file, then puts the three export files back. Audio files are not copied or restored by this path. See [Rekordbox stick databases](rekordbox-stick.md).
+
 ## Back up this stick
 
 **Back up this stick** sits under **Check drive**. It copies the stick's music and `_Serato_` folder to another drive or a mounted disk image. The source stick is never written. This is not **Music files** on Backups (that mirrors the laptop library).

@@ -97,6 +97,7 @@ import stick_backup
 import stick_cues
 import stick_health
 import stick_masters
+import stick_rekordbox
 import stale_stick
 import suspicious_cues
 import tag_cleanup
@@ -2099,6 +2100,10 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/stick-health":
                 self._get_stick_health(query)
                 return
+            if parsed.path == "/api/stick-rekordbox":
+                drive = query_text(query, "drive", "") or ""
+                self.send_json(stick_rekordbox.status(drive))
+                return
             if parsed.path == "/api/gig-checklist":
                 self.send_json(
                     gig_checklist.report(
@@ -2928,6 +2933,7 @@ class Handler(BaseHTTPRequestHandler):
                     mirroring = parsed.path == "/api/music-mirror"
                     staging = parsed.path == "/api/lan-stage"
                     sticking_backup = parsed.path == "/api/stick-backup"
+                    rekording = parsed.path == "/api/stick-rekordbox"
                     mastering = parsed.path == "/api/stick-masters"
                     syncing = parsed.path == "/api/laptop-sync"
                     rescuing = parsed.path == "/api/history-rescue"
@@ -3133,6 +3139,7 @@ class Handler(BaseHTTPRequestHandler):
                             )
                         )
                         or mastering
+                        or rekording
                         or (
                             syncing
                             and (
@@ -3410,6 +3417,8 @@ class Handler(BaseHTTPRequestHandler):
                             telemetry.capture(telemetry.EVENT_CRATE_CREATED)
                     elif sticking_backup:
                         result = stick_backup.action(dict(payload))
+                    elif rekording:
+                        result = stick_rekordbox.action(dict(payload))
                     elif mastering:
                         result = stick_masters.action(dict(payload))
                     elif syncing:

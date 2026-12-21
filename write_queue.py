@@ -155,6 +155,8 @@ def should_queue(path: str, payload: Mapping[str, object], *, is_preview: bool =
         return False
     if path == "/api/stick-backup":
         return False
+    if path == "/api/stick-rekordbox" and payload.get("action") in ("preview", "snapshot"):
+        return False
     if path == "/api/files" and payload.get("confirm") is not True:
         return False
     try:

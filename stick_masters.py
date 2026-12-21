@@ -271,6 +271,9 @@ def apply_copies(
         report = _report(root, chosen, rows, skipped, preview=False, written=False, snapshot_id="", library_snapshot_id="")
         _assert_masters(masters, before)
         return report
+    import stick_rekordbox
+
+    stick_rekordbox.snapshot_before_write(root)
     library_snapshot = _take(take)
     journal = _Journal(root)
     try:

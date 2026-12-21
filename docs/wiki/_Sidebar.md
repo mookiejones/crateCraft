@@ -38,6 +38,7 @@
 [Cloud-only](Cloud-Only)
 [Stick check](Stick-Check)
 [Lossless masters](Lossless-Masters)
+[Rekordbox stick databases](Rekordbox-Stick)
 [Won't play](Wont-Play)
 [djay view](Djay-View)
 [Prep for gig](Prep-for-Gig)

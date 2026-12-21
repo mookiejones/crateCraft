@@ -24,6 +24,7 @@ import { t } from "../lib/i18n";
 import { setNotice } from "../lib/ui/notice-store";
 import { StickBackupPanel } from "./StickBackupPanel";
 import { StickMastersPanel } from "./StickMastersPanel";
+import { StickRekordboxPanel } from "./StickRekordboxPanel";
 import { tooltipRef } from "./tooltip-ref";
 import { tips } from "../lib/ui/tooltip-strings";
 
@@ -165,6 +166,7 @@ export function PortableFindings() {
     <>
       <PortableReport />
       <StickMastersPanel />
+      <StickRekordboxPanel />
       <StickBackupPanel />
       <StickCuePanel surface="gig" />
     </>

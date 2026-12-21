@@ -320,6 +320,17 @@ ERROR_CODES: dict[str, str] = {
     # Stick backup and history rescue sentences are literals here so
     # error_codes does not import those modules (they pull snapshots).
     "Choose a Serato stick.": "stick_backup_source",
+    "Choose a rekordbox stick.": "stick_rekordbox_source",
+    "This stick has no PIONEER/rekordbox folder.": "stick_rekordbox_missing",
+    "Confirm before the stick databases are restored.": "stick_rekordbox_confirm",
+    "Snapshot this stick before a restore.": "stick_rekordbox_needs_snapshot",
+    "Choose a DeviceLibBackupPreMerge folder.": "stick_rekordbox_premerge",
+    "That DeviceLibBackupPreMerge folder was not found.": "stick_rekordbox_premerge_missing",
+    "That DeviceLibBackupPreMerge folder is missing an export file.": "stick_rekordbox_premerge_incomplete",
+    "The restore did not match. The stick was put back.": "stick_rekordbox_verify",
+    "That stick restore cannot be undone.": "stick_rekordbox_undo_missing",
+    "The stick changed after the restore. Nothing was written.": "stick_rekordbox_undo_changed",
+    "The stick snapshot could not be saved. Nothing was written.": "stick_rekordbox_snapshot",
     "Choose a gig or backup stick.": "stick_masters_source",
     "Choose WAV or AIFF for the stick copies.": "stick_masters_format",
     "Quit rekordbox first. Nothing was changed.": "stick_masters_rekordbox",
