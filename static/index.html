@@ -73,6 +73,7 @@
           <button type="button" id="audio-tab" data-view="audio" role="tab" hidden aria-controls="audio-panel" data-i18n="view.audio">Audio changed</button>
           <button type="button" id="gain-tab" data-view="gain" role="tab" hidden aria-controls="gain-panel" data-i18n="view.gain">Gain changed</button>
           <button type="button" id="keychange-tab" data-view="keychange" role="tab" hidden aria-controls="keychange-panel" data-i18n="view.keychange">Key changes</button>
+          <button type="button" id="carried-tab" data-view="carried" role="tab" hidden aria-controls="carried-panel" data-i18n="view.carried">Carried tags</button>
           <button type="button" id="broken-tab" data-view="broken" role="tab" hidden aria-controls="broken-panel" data-i18n="view.broken">Broken smart crates</button>
           <button type="button" id="live-tab" data-view="live" role="tab" hidden aria-controls="live-panel" data-i18n="view.live">Live Update</button>
           <button type="button" id="engine-tab" data-view="engine" role="tab" hidden aria-controls="engine-panel" data-i18n="view.engine">Engine crates</button>
@@ -88,6 +89,7 @@
           <button type="button" id="djay-tab" data-view="djay" role="tab" hidden aria-controls="djay-panel" data-i18n="view.djay">djay view</button>
           <button type="button" id="prep-tab" data-view="prep" role="tab" hidden aria-controls="prep-panel" data-i18n="view.prep">Prep for gig</button>
           <button type="button" id="stale-tab" data-view="stale" role="tab" hidden aria-controls="stale-panel" data-i18n="view.stale">Stale stick</button>
+          <button type="button" id="usbdrift-tab" data-view="usbdrift" role="tab" hidden aria-controls="usbdrift-panel" data-i18n="view.usbdrift">Playlist drift</button>
           <button type="button" id="checklist-tab" data-view="checklist" role="tab" hidden aria-controls="checklist-panel" data-i18n="view.checklist">Checklist</button>
         </div>
         <button type="button" data-nav="files" role="tab" data-i18n="view.files">Organize files</button>
@@ -278,6 +280,52 @@
           <button id="tonight-build" type="button" data-i18n="gig.tonight">Tonight crates</button>
           <button id="tonight-undo" type="button" data-i18n="gig.tonightUndo">Undo tonight crates</button>
         </div>
+        <section id="usb-preset-panel" class="gig-note" aria-labelledby="usb-preset-heading">
+          <h3 id="usb-preset-heading" data-i18n="usbPreset.heading">USB stick presets</h3>
+          <p id="usb-preset-intro" data-i18n="usbPreset.intro">Save a named pack of crates and a stick layout. Preview first. Clearing playlists already on the stick stays off until you confirm. Writes stay inside _Serato_, PIONEER, and the music folder you chose. An archive drive is refused. The stick is never formatted.</p>
+          <div class="browser-bar">
+            <label class="stats-field">
+              <span data-i18n="usbPreset.name">Preset name</span>
+              <input id="usb-preset-name" type="text" maxlength="80" aria-label="USB preset name" data-i18n-attr="aria-label:usbPreset.nameLabel">
+            </label>
+            <label class="stats-field">
+              <span data-i18n="usbPreset.saved">Saved preset</span>
+              <select id="usb-preset-select" aria-label="Saved USB preset" data-i18n-attr="aria-label:usbPreset.savedLabel"></select>
+            </label>
+            <label class="stats-field">
+              <span data-i18n="usbPreset.stick">Gig or backup stick</span>
+              <select id="usb-preset-stick" aria-label="Stick for this USB preset" data-i18n-attr="aria-label:usbPreset.stickLabel"></select>
+            </label>
+            <label class="stats-field">
+              <span data-i18n="usbPreset.music">Music folder</span>
+              <input id="usb-preset-music" type="text" value="Music" aria-label="Music folder on the stick" data-i18n-attr="aria-label:usbPreset.musicLabel">
+            </label>
+          </div>
+          <label class="stats-field">
+            <span data-i18n="usbPreset.crates">Crates in this pack</span>
+            <select id="usb-preset-crates" multiple aria-label="Crates in this USB preset" data-i18n-attr="aria-label:usbPreset.cratesLabel"></select>
+          </label>
+          <div class="browser-bar">
+            <label><input id="usb-preset-serato" type="checkbox" checked> <span data-i18n="usbPreset.serato">Write Serato crates</span></label>
+            <label><input id="usb-preset-rekordbox" type="checkbox"> <span data-i18n="usbPreset.rekordbox">Write rekordbox playlists</span></label>
+            <label><input id="usb-preset-quantize" type="checkbox"> <span data-i18n="usbPreset.quantize">Quantize</span></label>
+            <label class="stats-field">
+              <span data-i18n="usbPreset.tempo">Tempo range</span>
+              <input id="usb-preset-tempo" type="text" maxlength="16" aria-label="Player tempo range" data-i18n-attr="aria-label:usbPreset.tempoLabel">
+            </label>
+            <label><input id="usb-preset-hotcues" type="checkbox"> <span data-i18n="usbPreset.hotcues">Hot cue colors</span></label>
+            <label><input id="usb-preset-clear" type="checkbox"> <span data-i18n="usbPreset.clear">Clear playlists already on the stick</span></label>
+          </div>
+          <div class="browser-bar">
+            <button id="usb-preset-save" type="button" data-i18n="usbPreset.save">Save preset</button>
+            <button id="usb-preset-delete" type="button" data-i18n="usbPreset.delete">Delete preset</button>
+            <button id="usb-preset-preview" type="button" data-i18n="usbPreset.preview">Preview stick write</button>
+            <button id="usb-preset-apply" type="button" data-i18n="usbPreset.apply">Apply preset</button>
+            <button id="usb-preset-undo" type="button" data-i18n="usbPreset.undo">Undo preset write</button>
+          </div>
+          <p id="usb-preset-status" class="gig-status" role="status" aria-live="polite"></p>
+          <div id="usb-preset-report" class="gig-report" tabindex="-1"></div>
+        </section>
         <p id="gig-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="gig-report" class="gig-report"></div>
       </section>
@@ -442,6 +490,20 @@
         <p id="stale-intro" class="gig-note" data-i18n="stale.intro">Compares this stick with the current crates. Checks export.pdb, OneLibrary, and _Serato_. A format that is not on the stick is not checked and does not pass. Nothing on the stick or in the library is written.</p>
         <p id="stale-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="stale-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="usbdrift-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="usbdrift-heading" aria-busy="false">
+        <h2 id="usbdrift-heading" class="visually-hidden" data-i18n="view.usbdrift">Playlist drift</h2>
+        <div class="browser-bar">
+          <label class="stats-field">
+            <span data-i18n="usbdrift.drive">Stick</span>
+            <input id="usbdrift-drive" type="text" aria-label="Stick to compare" data-i18n-attr="aria-label:usbdrift.driveLabel" autocomplete="off">
+          </label>
+          <button id="usbdrift-run" type="button" data-i18n="usbdrift.run">Compare playlists</button>
+        </div>
+        <p id="usbdrift-intro" class="gig-note" data-i18n="usbdrift.intro">Compares Device Library (export.pdb) with OneLibrary (exportLibrary.db). A playlist that exists in only one library, or whose tracks differ, is named. Plug this stick into rekordbox 7.3 before the gig. crateCraft does not sync or rewrite the stick.</p>
+        <p id="usbdrift-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="usbdrift-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="checklist-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="checklist-heading" aria-busy="false">
@@ -779,6 +841,28 @@
         <p id="keychange-hint" class="gig-note" data-i18n="keychange.intro">Re-scan File Info in Serato, or restore the key crateCraft wrote. This check does not launch Serato. Quit Serato before a restore.</p>
         <p id="keychange-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="keychange-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="carried-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="carried-heading" aria-busy="false">
+        <h2 id="carried-heading" class="visually-hidden" data-i18n="carried.heading">Carried tags</h2>
+        <div class="browser-bar">
+          <p id="carried-scope" class="files-path" data-i18n="gig.wholeSpace">Whole space</p>
+          <label class="gig-note" for="carried-collection">
+            <span data-i18n="carried.collection">Rekordbox collection</span>
+            <input id="carried-collection" type="text" autocomplete="off" />
+          </label>
+          <button id="carried-refresh" type="button" data-i18n="gig.checkAgain">Check again</button>
+          <label class="gig-note" for="carried-weak">
+            <input id="carried-weak" type="checkbox" />
+            <span data-i18n="carried.includeWeak">Include weak matches</span>
+          </label>
+          <button id="carried-apply" type="button" data-i18n="carried.apply">Apply fills</button>
+          <button id="carried-restore" type="button" data-i18n="carried.restore">Restore filled values</button>
+          <button id="carried-undo" type="button" data-i18n="carried.undo">Undo last write</button>
+        </div>
+        <p id="carried-hint" class="gig-note" data-i18n="carried.intro">Fill a blank BPM, key, or cue list from a rekordbox collection. A weak artist + title + length match is labelled and is not applied unless you include it. Quit Serato and rekordbox first.</p>
+        <p id="carried-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="carried-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="broken-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="broken-heading" aria-busy="false">
@@ -1223,6 +1307,7 @@
     </label>
     <div id="rekordbox-smart"></div>
     <p id="rekordbox-import-note" data-i18n="rekordbox.importFixture">Our test file shows that when rekordbox asks Import to Collection = Yes, the key and the comment update and cues, grids, and playlists stay. Import to Collection = No changes nothing. That result is from a test file, not a live rekordbox run. Changes only compares track fields, cues, and the beatgrid. Adding or removing a track in a crate, or renaming a crate, is not a track-field change.</p>
+    <p id="rekordbox-wav-keys" data-i18n="rekordbox.wavKeys">WAV keys are written in this XML. WAV files are not rewritten. Optional AIFF copies on Check drive leave the WAV masters as they are.</p>
     <ul id="rekordbox-report" aria-label="What is not copied" data-i18n-attr="aria-label:rekordbox.reportLabel"></ul>
     <div class="dialog-actions">
       <button id="rekordbox-cancel" type="button" autofocus data-i18n="common.cancel">Cancel</button>

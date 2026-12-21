@@ -1,6 +1,6 @@
 # Lossless masters
 
-**Lossless masters** is on **Check drive**, under **Gig**. It writes WAV or AIFF copies of FLAC and other lossless masters onto a gig or backup stick. Cues, the beatgrid, colours, and a crate go with the copy. The masters stay in the library.
+**Lossless masters** is on **Check drive**, under **Gig**. It writes WAV or AIFF copies of FLAC and other lossless masters onto a gig or backup stick. Cues, the beatgrid, colours, and a crate go with the copy. The masters stay in the library. An AIFF copy of a WAV master also carries the library key. The WAV master is not rewritten.
 
 Example data. Friday holds one FLAC. The stick is a gig drive. Review lists `Music/lossless/one-grid-7.wav`. Write copies puts that WAV on the stick and a crate named Friday. The FLAC on the laptop is the same file afterwards.
 

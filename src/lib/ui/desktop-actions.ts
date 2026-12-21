@@ -54,6 +54,7 @@ const VIEWS: Record<string, string> = {
   "view-audio": "audio",
   "view-gain": "gain",
   "view-keychange": "keychange",
+  "view-carried": "carried",
   "view-broken": "broken",
   "view-live": "live",
   "view-engine": "engine",
@@ -69,6 +70,7 @@ const VIEWS: Record<string, string> = {
   "view-djay": "djay",
   "view-prep": "prep",
   "view-stale": "stale",
+  "view-usbdrift": "usbdrift",
   "view-checklist": "checklist",
 };
 

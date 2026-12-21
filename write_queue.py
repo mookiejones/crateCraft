@@ -93,6 +93,7 @@ QUEUEABLE = frozenset(
         "/api/audio-changed",
         "/api/gain-changed",
         "/api/key-changes",
+        "/api/carried-tags",
         "/api/streaming-swap",
         "/api/crate-compare",
         "/api/album-art",
@@ -580,6 +581,10 @@ def _replay(path: str, payload: Mapping[str, object]) -> dict[str, object]:
         return stored_gain.action(request)
     if path == "/api/key-changes":
         return key_changes.action(request)
+    if path == "/api/carried-tags":
+        import carried_tags
+
+        return carried_tags.action(request)
     if path == "/api/streaming-swap":
         import streaming_swap
 

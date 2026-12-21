@@ -136,6 +136,7 @@ _CLASSICAL_CAMELOT = {
     "A": "11B",
     "E": "12B",
 }
+_WAV_SUFFIXES = frozenset({".wav", ".wave"})
 _KINDS = {
     ".mp3": "MP3 File",
     ".wav": "WAV File",
@@ -756,6 +757,7 @@ def export_rekordbox(
         cloud_names,
         omit_third_party_cues,
         omitted_third_party,
+        filled_lines=_carried_fill_lines(),
     )
     report.extend(rekordbox_resync.report_lines(resync, theirs is not None))
     report.extend(change_lines)
@@ -1771,6 +1773,21 @@ def _xing_case(blob: bytes, frame_at: int, xing_at: int) -> tuple[str, int]:
     return "D", 0
 
 
+def _carried_fill_lines() -> list[str]:
+    """Return provenance lines for values crateCraft filled before this export.
+
+    Returns:
+        ``filled from X`` sentences. A missing store or an unreadable
+        library returns an empty list so the export still finishes.
+    """
+    try:
+        import carried_tags
+
+        return carried_tags.export_lines()
+    except Exception:
+        return []
+
+
 def _loss_report(
     stats: Mapping[str, int],
     memory_cues: bool,
@@ -1788,6 +1805,7 @@ def _loss_report(
     cloud_names: Sequence[str] = (),
     omit_third_party_cues: bool = False,
     omitted_third_party: Sequence[str] = (),
+    filled_lines: Sequence[str] = (),
 ) -> list[str]:
     """Build the lines that say what this export cannot carry into Rekordbox.
 
@@ -1811,6 +1829,8 @@ def _loss_report(
         omit_third_party_cues: True when identified third-party cues were
             left out of the XML. False leaves the report as it was.
         omitted_third_party: Names of cues left out by that option.
+        filled_lines: ``filled from X`` lines for BPM, key, or cues
+            crateCraft carried onto a track. Empty leaves the report as it was.
 
     Returns:
         One sentence per line. The import warning is always first.
@@ -1964,6 +1984,18 @@ def _loss_report(
     unrecognized = stats.get("key_unrecognized", 0)
     if unrecognized and key_notation != "asis":
         lines.append(f"{unrecognized} keys were left unchanged because they were not Camelot or a classical name.")
+    if filled_lines:
+        lines.extend(filled_lines)
+    wav_keys = stats.get("wav_key_xml", 0)
+    if wav_keys:
+        lines.append(f"{wav_keys} WAV tracks: key comes from the XML, not the file tag.")
+        lines.append(
+            "WAV files are not rewritten to fix a key tag. "
+            "A documented rekordbox 7.2.19 test did not read key tags from WAV files. "
+            "This export did not run rekordbox 7.3, so that warning stays. "
+            "Import the XML, or write optional AIFF copies on the stick. "
+            "The WAV masters stay as they are."
+        )
     return lines
 
 
@@ -2218,6 +2250,25 @@ def _average_bpm(row: Mapping[str, object], beatgrid: Sequence[tags.BeatMarker])
     if fallback is None:
         return "0.00"
     return f"{fallback:.2f}"
+
+
+def wav_path(path: str) -> bool:
+    """Return whether this path is a WAV file.
+
+    Windows separators are treated as slashes. ``.wav`` and ``.wave``
+    count. The check does not open the file.
+
+    Args:
+        path: Filesystem path or stored portable id.
+
+    Returns:
+        True when the suffix is a WAV suffix.
+    """
+    try:
+        suffix = Path(path.replace("\\", "/")).suffix.lower()
+    except ValueError:
+        return False
+    return suffix in _WAV_SUFFIXES
 
 
 def _kind(path: str, row: Mapping[str, object]) -> str:
@@ -2731,6 +2782,10 @@ def _track_element(
         _note(stats, "grid_dynamic")
     tonality, key_status = notation_key(_text(row, "key"), key_notation)
     _note(stats, f"key_{key_status}")
+    # WAV masters are not rewritten. The key travels in Tonality. A WAV
+    # with no key is not counted: there is nothing for the XML to carry.
+    if tonality and (wav_path(resolved) or wav_path(portable) or wav_path(spelled)):
+        _note(stats, "wav_key_xml")
     asset_id = int(cast(int, row["id"]))
     name = _text(row, "name") or "Untitled"
     element = ElementTree.Element(

@@ -29,6 +29,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   audio: "view.audio",
   gain: "view.gain",
   keychange: "view.keychange",
+  carried: "view.carried",
   broken: "view.broken",
   live: "view.live",
   engine: "view.engine",
@@ -44,6 +45,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   djay: "view.djay",
   prep: "view.prep",
   stale: "view.stale",
+  usbdrift: "view.usbdrift",
   checklist: "view.checklist",
 };
 

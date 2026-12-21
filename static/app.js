@@ -652,15 +652,15 @@
       }
       function pop(heap) {
         if (heap.length === 0) return null;
-        var first = heap[0], last4 = heap.pop();
-        if (last4 !== first) {
-          heap[0] = last4;
+        var first = heap[0], last5 = heap.pop();
+        if (last5 !== first) {
+          heap[0] = last5;
           a: for (var index = 0, length2 = heap.length, halfLength = length2 >>> 1; index < halfLength; ) {
             var leftIndex = 2 * (index + 1) - 1, left3 = heap[leftIndex], rightIndex = leftIndex + 1, right3 = heap[rightIndex];
-            if (0 > compare2(left3, last4))
-              rightIndex < length2 && 0 > compare2(right3, left3) ? (heap[index] = right3, heap[rightIndex] = last4, index = rightIndex) : (heap[index] = left3, heap[leftIndex] = last4, index = leftIndex);
-            else if (rightIndex < length2 && 0 > compare2(right3, last4))
-              heap[index] = right3, heap[rightIndex] = last4, index = rightIndex;
+            if (0 > compare2(left3, last5))
+              rightIndex < length2 && 0 > compare2(right3, left3) ? (heap[index] = right3, heap[rightIndex] = last5, index = rightIndex) : (heap[index] = left3, heap[leftIndex] = last5, index = leftIndex);
+            else if (rightIndex < length2 && 0 > compare2(right3, last5))
+              heap[index] = right3, heap[rightIndex] = last5, index = rightIndex;
             else break a;
           }
         }
@@ -4030,12 +4030,12 @@ Error generating stack: ` + x.message + `
         actionNode.status = "fulfilled", actionNode.value = nextState, notifyActionListeners(actionNode), actionQueue.state = nextState, actionNode = actionQueue.pending, actionNode !== null && (nextState = actionNode.next, nextState === actionNode ? actionQueue.pending = null : (nextState = nextState.next, actionNode.next = nextState, runActionStateAction(actionQueue, nextState)));
       }
       function onActionError(actionQueue, actionNode, error2) {
-        var last4 = actionQueue.pending;
-        if (actionQueue.pending = null, last4 !== null) {
-          last4 = last4.next;
+        var last5 = actionQueue.pending;
+        if (actionQueue.pending = null, last5 !== null) {
+          last5 = last5.next;
           do
             actionNode.status = "rejected", actionNode.reason = error2, notifyActionListeners(actionNode), actionNode = actionNode.next;
-          while (actionNode !== last4);
+          while (actionNode !== last5);
         }
         actionQueue.action = null;
       }
@@ -11373,10 +11373,10 @@ Error generating stack: ` + x.message + `
       function insertStylesheet(instance, precedence, root3) {
         for (var nodes = root3.querySelectorAll(
           'link[rel="stylesheet"][data-precedence],style[data-precedence]'
-        ), last4 = nodes.length ? nodes[nodes.length - 1] : null, prior = last4, i = 0; i < nodes.length; i++) {
+        ), last5 = nodes.length ? nodes[nodes.length - 1] : null, prior = last5, i = 0; i < nodes.length; i++) {
           var node2 = nodes[i];
           if (node2.dataset.precedence === precedence) prior = node2;
-          else if (prior !== last4) break;
+          else if (prior !== last5) break;
         }
         prior ? prior.parentNode.insertBefore(instance, prior.nextSibling) : (precedence = root3.nodeType === 9 ? root3.head : root3, precedence.insertBefore(instance, precedence.firstChild));
       }
@@ -11508,18 +11508,18 @@ Error generating stack: ` + x.message + `
       function insertStylesheetIntoRoot(root3, resource) {
         if (!(resource.state.loading & 4)) {
           var precedences = precedencesByRoot.get(root3);
-          if (precedences) var last4 = precedences.get(null);
+          if (precedences) var last5 = precedences.get(null);
           else {
             precedences = /* @__PURE__ */ new Map(), precedencesByRoot.set(root3, precedences);
             for (var nodes = root3.querySelectorAll(
               "link[data-precedence],style[data-precedence]"
             ), i = 0; i < nodes.length; i++) {
               var node2 = nodes[i];
-              (node2.nodeName === "LINK" || node2.getAttribute("media") !== "not all") && (precedences.set(node2.dataset.precedence, node2), last4 = node2);
+              (node2.nodeName === "LINK" || node2.getAttribute("media") !== "not all") && (precedences.set(node2.dataset.precedence, node2), last5 = node2);
             }
-            last4 && precedences.set(null, last4);
+            last5 && precedences.set(null, last5);
           }
-          nodes = resource.instance, node2 = nodes.getAttribute("data-precedence"), i = precedences.get(node2) || last4, i === last4 && precedences.set(null, nodes), precedences.set(node2, nodes), this.count++, last4 = onUnsuspend.bind(this), nodes.addEventListener("load", last4), nodes.addEventListener("error", last4), i ? i.parentNode.insertBefore(nodes, i.nextSibling) : (root3 = root3.nodeType === 9 ? root3.head : root3, root3.insertBefore(nodes, root3.firstChild)), resource.state.loading |= 4;
+          nodes = resource.instance, node2 = nodes.getAttribute("data-precedence"), i = precedences.get(node2) || last5, i === last5 && precedences.set(null, nodes), precedences.set(node2, nodes), this.count++, last5 = onUnsuspend.bind(this), nodes.addEventListener("load", last5), nodes.addEventListener("error", last5), i ? i.parentNode.insertBefore(nodes, i.nextSibling) : (root3 = root3.nodeType === 9 ? root3.head : root3, root3.insertBefore(nodes, root3.firstChild)), resource.state.loading |= 4;
         }
       }
       var HostTransitionContext = {
@@ -13991,6 +13991,7 @@ Error generating stack: ` + x.message + `
         "rekordbox.smartMismatch": "Serato had stored {stored} tracks for {name}. This playlist lists {written}. This comparison did not run Rekordbox.",
         "rekordbox.smartNoRules": "No rules are stored.",
         "rekordbox.smartRule": "{label}: {kind}",
+        "rekordbox.wavKeys": "WAV keys are written in this XML. WAV files are not rewritten. Optional AIFF copies on Check drive leave the WAV masters as they are.",
         "related.confirmRemove": "Remove the link to “{name}”?",
         "related.crateNote": "Creates or refreshes the crate “{name}”. Serato must be quit.",
         "related.crateOnly": "This crate only",
@@ -15332,6 +15333,11 @@ Error generating stack: ` + x.message + `
         "error.key_changes_did_not_stick": "The key did not read back, so the library was put back.",
         "error.key_changes_outside": "Serato changed this file after crateCraft wrote it, so that undo was refused.",
         "error.key_changes_list_stale": "That list is out of date. Check again before restoring a key.",
+        "error.carried_tags_needs_confirm": "Confirm before carried values are written.",
+        "error.carried_tags_needs_restore": "Confirm before carried values are put back.",
+        "error.carried_tags_needs_collection": "Choose a rekordbox collection .xml file in your user folder.",
+        "error.carried_tags_did_not_stick": "A carried value did not read back, so the library was put back.",
+        "error.carried_tags_rekordbox_open": "Quit rekordbox before carried values are written.",
         "error.library_guard_empty": "Your library looks empty or moved.",
         "error.library_guard_unreadable": "Couldn't read your library. Retry.",
         "error.library_guard_no_snapshot": "There is no snapshot to compare.",
@@ -15534,6 +15540,7 @@ Error generating stack: ` + x.message + `
         "tooltip.streamsConfirm": "Point those rows at the local files. Colour, crate order, and cue points in the file stay. Quit Serato first.",
         "view.gain": "Gain changed",
         "view.keychange": "Key changes",
+        "view.carried": "Carried tags",
         "mode.keychange": "Lists keys crateCraft wrote that no longer match. Restore writes only the keys you accept. Markers, the beatgrid, and the audio stay. Quit Serato first.",
         "keychange.heading": "Key changes",
         "keychange.intro": "Re-scan File Info in Serato, or restore the key crateCraft wrote. This check does not launch Serato. Quit Serato before a restore.",
@@ -15679,6 +15686,7 @@ Error generating stack: ` + x.message + `
         "error.stick_masters_drift": "The beatgrid on the copy shifted. The stick was put back.",
         "error.stick_masters_fingerprint": "The stick plan changed. Review it again. Nothing was written.",
         "error.stick_masters_format": "Choose WAV or AIFF for the stick copies.",
+        "error.stick_masters_key": "The key on the copy does not match. The stick was put back.",
         "error.stick_masters_rekordbox": "Quit rekordbox first. Nothing was changed.",
         "error.stick_masters_serato_link": "That _Serato_ folder is a shortcut. Nothing was written.",
         "error.stick_masters_shortcut": "That stick path is a shortcut. Nothing was written.",
@@ -15690,7 +15698,7 @@ Error generating stack: ` + x.message + `
         "stickMasters.aiff": "AIFF",
         "stickMasters.empty": "No lossless masters in this crate.",
         "stickMasters.heading": "Lossless masters",
-        "stickMasters.intro": "Writes WAV or AIFF copies of lossless masters onto this stick, with cues, grids, colours, and a crate. The masters stay in the library.",
+        "stickMasters.intro": "Writes WAV or AIFF copies of lossless masters onto this stick, with cues, grids, colours, and a crate. An AIFF copy of a WAV master also carries the library key. The masters stay in the library.",
         "stickMasters.review": "Review",
         "stickMasters.row": "{name} to {rel}",
         "stickMasters.skipLossy": "{file} is not lossless. It was left out.",
@@ -15704,7 +15712,7 @@ Error generating stack: ` + x.message + `
         "stickMasters.wav": "WAV",
         "stickMasters.write": "Write copies",
         "stickMasters.wrote": "Wrote {count} copies on the stick.",
-        "tooltip.stickMastersAiff": "Use AIFF for the copies on this stick. The master file stays in the library.",
+        "tooltip.stickMastersAiff": "Use AIFF for the copies on this stick. A WAV master stays in the library. The AIFF copy can carry the library key.",
         "tooltip.stickMastersReview": "List the lossless copies for this stick. Nothing is written.",
         "tooltip.stickMastersUndo": "Put this stick's copied files back to the previous copy.",
         "tooltip.stickMastersWav": "Use WAV for the copies on this stick. The master file stays in the library.",
@@ -16128,7 +16136,175 @@ Error generating stack: ` + x.message + `
         "tooltip.stickRekordboxPreview": "Show the restore order. The sync file is deleted first. Nothing is written.",
         "tooltip.stickRekordboxRestore": "Delete exportSyncCore.db, then put the snapshotted export files back. Asks for confirm, and needs Serato and rekordbox quit.",
         "tooltip.stickRekordboxSnapshot": "Copy the four rekordbox stick databases beside settings. The stick is not written.",
-        "tooltip.stickRekordboxUndo": "Put the stick databases back to the bytes saved before the restore."
+        "tooltip.stickRekordboxUndo": "Put the stick databases back to the bytes saved before the restore.",
+        "mode.usbdrift": "Read-only. Compares Device Library playlists with OneLibrary playlists on this stick. Nothing on the stick is written.",
+        "view.usbdrift": "Playlist drift",
+        "tooltip.viewUsbdrift": "Compare export.pdb playlists with exportLibrary.db playlists on a rekordbox stick. Reads only. Nothing on the stick is written.",
+        "tooltip.usbdriftDrive": "Path of the stick whose two rekordbox libraries will be compared. The stick is only read.",
+        "tooltip.usbdriftRun": "Compare playlists on this stick. Stays on while Serato is open. Nothing is written, and crateCraft does not merge the libraries.",
+        "usbdrift.drive": "Stick",
+        "usbdrift.driveLabel": "Stick to compare",
+        "usbdrift.run": "Compare playlists",
+        "usbdrift.intro": "Compares Device Library (export.pdb) with OneLibrary (exportLibrary.db). A playlist that exists in only one library, or whose tracks differ, is named. Plug this stick into rekordbox 7.3 before the gig. crateCraft does not sync or rewrite the stick.",
+        "usbdrift.need": "Choose a stick to compare.",
+        "usbdrift.unreachable": "Couldn't reach the library server. Check it's running, then try again",
+        "usbdrift.none": "The two libraries list the same playlists and tracks.",
+        "usbdrift.drift": { one: "{count} playlist differs between the two libraries.", other: "{count} playlists differ between the two libraries." },
+        "usbdrift.fix": "Plug this stick into rekordbox 7.3 before the gig.",
+        "usbdrift.hunch": "Whether crateCraft's export path ever lands both libraries on a stick without rekordbox is unverified.",
+        "usbdrift.coverage": "Device Library: {device}. OneLibrary: {library}.",
+        "usbdrift.checked": "Checked",
+        "usbdrift.missing": "Missing",
+        "usbdrift.unreadable": "Could not be read",
+        "usbdrift.onlyDevice": "Only in Device Library",
+        "usbdrift.onlyOnelibrary": "Only in OneLibrary",
+        "usbdrift.tracksDiffer": "Tracks differ",
+        "usbdrift.missingLibrary": "This library file is missing",
+        "mode.carried": "Fill a blank BPM, key, or cue list from a rekordbox collection. A weak match is labelled and is not applied unless you include it. Quit Serato and rekordbox first.",
+        "carried.heading": "Carried tags",
+        "carried.intro": "Fill a blank BPM, key, or cue list from a rekordbox collection. A weak artist + title + length match is labelled and is not applied unless you include it. Quit Serato and rekordbox first.",
+        "carried.collection": "Rekordbox collection",
+        "carried.includeWeak": "Include weak matches",
+        "carried.apply": "Apply fills",
+        "carried.restore": "Restore filled values",
+        "carried.undo": "Undo last write",
+        "carried.confirmApply": "Confirm apply",
+        "carried.confirmRestore": "Confirm restore",
+        "carried.checking": "Checking…",
+        "carried.applying": "Filling blank values…",
+        "carried.restoring": "Putting filled values back…",
+        "carried.undoing": "Putting the last write back…",
+        "carried.empty": "No blank BPM, key, or cues can be filled from that collection.",
+        "carried.emptyStored": "No filled BPM, key, or cues are recorded.",
+        "carried.none": "No tracks were selected.",
+        "carried.loadFailed": "The carried-tags report could not be read.",
+        "carried.includeLabel": "Include {track}",
+        "carried.column.include": "Include",
+        "carried.column.method": "Match",
+        "carried.column.source": "Source",
+        "carried.column.fills": "Filled values",
+        "carried.method.path": "path",
+        "carried.method.tail": "path tail",
+        "carried.method.weak": "artist + title + length, weak match",
+        "carried.fill.cues": {
+          one: "{count} cue",
+          other: "{count} cues"
+        },
+        "carried.field.bpm": "BPM",
+        "carried.field.key": "key",
+        "carried.field.cues": "cues",
+        "carried.line.filled": "filled from {source} ({method}): {track} {field} {value}",
+        "carried.line.skippedWav": "{track}: cues were left alone because the file is a WAV.",
+        "carried.trackFallback": "track",
+        "carried.summary": {
+          one: "{checked} tracks checked. {count} track can be filled.",
+          other: "{checked} tracks checked. {count} tracks can be filled."
+        },
+        "carried.summaryClear": "{checked} tracks checked. Nothing blank can be filled.",
+        "carried.previewApply": {
+          one: "Nothing is written until you confirm. Fill {count} track. Quit Serato and rekordbox first.",
+          other: "Nothing is written until you confirm. Fill {count} tracks. Quit Serato and rekordbox first."
+        },
+        "carried.previewRestore": {
+          one: "Nothing is written until you confirm. Put back {count} filled track. A value you changed afterwards stays.",
+          other: "Nothing is written until you confirm. Put back {count} filled tracks. A value you changed afterwards stays."
+        },
+        "carried.applied": {
+          one: "Filled {count} value.",
+          other: "Filled {count} values."
+        },
+        "carried.restored": {
+          one: "Put back {count} filled value.",
+          other: "Put back {count} filled values."
+        },
+        "carried.undone": "The last carried-tags write was undone.",
+        "tooltip.viewCarried": "Fill a blank BPM, key, or cue list from a rekordbox collection. Restore puts back only those filled values. Quit Serato and rekordbox first.",
+        "tooltip.carriedRefresh": "Check the named rekordbox collection for blank BPM, key, and cues. Nothing is written.",
+        "tooltip.carriedApply": "Show the fill plan for the tracks you included. Nothing is written until you confirm.",
+        "tooltip.carriedRestore": "Show the plan to put back only the values crateCraft filled. A value you changed afterwards stays.",
+        "tooltip.carriedUndo": "Put the last carried-tags write back from its snapshot. Quit Serato first.",
+        "tooltip.carriedConfirmApply": "Write the accepted blank values, then read them back. A weak match stays out unless Include weak matches is on. Quit Serato and rekordbox first.",
+        "tooltip.carriedConfirmRestore": "Put back only the filled values that still match. Original Serato values stay. Quit Serato first.",
+        "tooltip.carriedInclude": "Include this track. A track you leave out stays as Serato has it.",
+        "tooltip.carriedCollection": "Full path of a rekordbox collection XML in your user folder. Nothing is written.",
+        "tooltip.carriedWeak": "Allow artist + title + length matches. They stay labelled as weak and are never applied unless this is on and the row is included.",
+        "usbPreset.heading": "USB stick presets",
+        "usbPreset.intro": "Save a named pack of crates and a stick layout. Preview first. Clearing playlists already on the stick stays off until you confirm. Writes stay inside _Serato_, PIONEER, and the music folder you chose. An archive drive is refused. The stick is never formatted.",
+        "usbPreset.name": "Preset name",
+        "usbPreset.nameLabel": "USB preset name",
+        "usbPreset.saved": "Saved preset",
+        "usbPreset.savedLabel": "Saved USB preset",
+        "usbPreset.stick": "Gig or backup stick",
+        "usbPreset.stickLabel": "Stick for this USB preset",
+        "usbPreset.music": "Music folder",
+        "usbPreset.musicLabel": "Music folder on the stick",
+        "usbPreset.crates": "Crates in this pack",
+        "usbPreset.crateLabel": "Include crate {name}",
+        "usbPreset.serato": "Write Serato crates",
+        "usbPreset.rekordbox": "Write rekordbox playlists",
+        "usbPreset.quantize": "Quantize",
+        "usbPreset.tempo": "Tempo range",
+        "usbPreset.tempoLabel": "Player tempo range",
+        "usbPreset.hotcues": "Hot cue colors",
+        "usbPreset.clear": "Clear playlists already on the stick",
+        "usbPreset.save": "Save preset",
+        "usbPreset.delete": "Delete preset",
+        "usbPreset.preview": "Preview stick write",
+        "usbPreset.apply": "Apply preset",
+        "usbPreset.undo": "Undo preset write",
+        "usbPreset.none": "No preset chosen",
+        "usbPreset.noStick": "Plug in a gig or backup stick. An archive is not listed.",
+        "usbPreset.needPreset": "Choose a saved USB preset.",
+        "usbPreset.savedOk": "USB preset saved on this computer.",
+        "usbPreset.deleted": "USB preset deleted. The stick was not changed.",
+        "usbPreset.previewed": "Preview ready. Nothing was written.",
+        "usbPreset.existing": "Already on the stick: {name}",
+        "usbPreset.clearTitle": "Clear playlists already on the stick?",
+        "usbPreset.clearAsk": "This stick already has {count} playlists. Clear them? Cancel leaves them in place.",
+        "usbPreset.clearConfirm": "Clear those playlists",
+        "usbPreset.clearKeep": "Leave them in place",
+        "usbPreset.applyConfirm": "Write this preset onto the stick? Quit Serato and rekordbox first. Only _Serato_, PIONEER, and the chosen music folder are written.",
+        "usbPreset.applied": "USB preset written. Undo can put the stick back.",
+        "usbPreset.empty": "Nothing to write for this USB preset.",
+        "usbPreset.kept": "Playlists already on the stick were left in place.",
+        "usbPreset.undoNone": "There is no USB preset write to undo.",
+        "usbPreset.undoConfirm": "Put the stick back to before this preset write? This is refused if the stick changed since.",
+        "usbPreset.undone": "USB preset write undone.",
+        "usbPreset.unreachable": "Couldn't reach the library server. Check it's running, then open Ready again.",
+        "tooltip.usbPresetName": "Name for this pack, such as Black tie or House party. Saving does not write the stick.",
+        "tooltip.usbPresetSaved": "A saved pack of crates, stick layout, and player settings.",
+        "tooltip.usbPresetStick": "Gig or backup drive that receives the preset. An archive is not offered.",
+        "tooltip.usbPresetMusic": "Folder on the stick that receives the audio copies. Other folders stay as they are.",
+        "tooltip.usbPresetCrate": "Include this crate in the saved pack. The library is not changed.",
+        "tooltip.usbPresetSerato": "Write crate files under _Serato_ on the stick.",
+        "tooltip.usbPresetRekordbox": "Write playlist files under PIONEER/Playlists. The rekordbox USB database stays.",
+        "tooltip.usbPresetQuantize": "Remember quantize with this preset. Existing stick settings stay.",
+        "tooltip.usbPresetTempo": "Remember a tempo range with this preset. Existing stick settings stay.",
+        "tooltip.usbPresetHotcues": "Remember hot cue colors with this preset. Existing stick settings stay.",
+        "tooltip.usbPresetClear": "Off until you confirm. Decline leaves playlists already on the stick.",
+        "tooltip.usbPresetSave": "Save this pack beside settings. The stick is not written.",
+        "tooltip.usbPresetDelete": "Forget the saved pack. The stick is not written.",
+        "tooltip.usbPresetPreview": "Show what would be written. Nothing on the stick changes.",
+        "tooltip.usbPresetApply": "Write the preset after preview. Quit Serato and rekordbox first.",
+        "tooltip.usbPresetUndo": "Put the stick back after a preset write, if the stick still matches.",
+        "error.usb_preset_name": "Give this USB preset a name. Nothing was saved.",
+        "error.usb_preset_name_taken": "A USB preset with that name is already saved. Nothing was saved.",
+        "error.usb_preset_missing": "That USB preset is not saved.",
+        "error.usb_preset_crates": "Choose at least one crate for this USB preset.",
+        "error.usb_preset_music": "That music folder is not allowed on the stick. Nothing was written.",
+        "error.usb_preset_outside": "That write would leave the DJ folders and the chosen music folder. Nothing was written.",
+        "error.usb_preset_clear_needed": "Playlists already on the stick stay until you confirm clearing them.",
+        "error.usb_preset_conflict": "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written.",
+        "error.usb_preset_fingerprint": "The stick plan changed. Review it again. Nothing was written.",
+        "error.usb_preset_pioneer_link": "That PIONEER folder is a shortcut. Nothing was written.",
+        "error.usb_preset_undo_missing": "That USB preset write cannot be undone.",
+        "error.usb_preset_undo_changed": "The stick changed after the preset write. Nothing was written.",
+        "error.usb_preset_verify": "The stick write did not match. The stick was put back.",
+        "error.usb_preset_empty": "Nothing to write for this USB preset.",
+        "usbPreset.cratesLabel": "Crates in this USB preset",
+        "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
+        "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
+        "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written."
       };
     }
   });
@@ -17994,6 +18170,7 @@ Error generating stack: ` + x.message + `
         "rekordbox.smartMismatch": "Serato tenía {stored} pistas guardadas para {name}. Esta lista tiene {written}. Esta comparación no ejecutó Rekordbox.",
         "rekordbox.smartNoRules": "No hay reglas guardadas.",
         "rekordbox.smartRule": "{label} — {kind}",
+        "rekordbox.wavKeys": "Los tonos de los WAV van en este XML. Los archivos WAV no se reescriben. Las copias AIFF opcionales en Revisar unidad dejan los masters WAV como están.",
         "related.confirmRemove": "¿Quitar el enlace con «{name}»?",
         "related.crateNote": "Crea o actualiza la caja «{name}». Serato debe estar cerrado.",
         "related.crateOnly": "Solo esta caja",
@@ -19335,6 +19512,11 @@ Error generating stack: ` + x.message + `
         "error.key_changes_did_not_stick": "La tonalidad no se leyó de vuelta, así que la biblioteca volvió a como estaba.",
         "error.key_changes_outside": "Serato cambió este archivo después de que crateCraft lo escribió, así que ese deshacer se rechazó.",
         "error.key_changes_list_stale": "Esa lista está desactualizada. Vuelve a comprobar antes de restaurar una tonalidad.",
+        "error.carried_tags_needs_confirm": "Confirma antes de escribir los valores traídos.",
+        "error.carried_tags_needs_restore": "Confirma antes de devolver los valores traídos.",
+        "error.carried_tags_needs_collection": "Elige un archivo .xml de colección de rekordbox en tu carpeta de usuario.",
+        "error.carried_tags_did_not_stick": "Un valor traído no se leyó de nuevo, así que la biblioteca se devolvió.",
+        "error.carried_tags_rekordbox_open": "Cierra rekordbox antes de escribir los valores traídos.",
         "error.library_guard_empty": "Tu biblioteca parece vacía o se movió.",
         "error.library_guard_unreadable": "No se pudo leer tu biblioteca. Reintenta.",
         "error.library_guard_no_snapshot": "No hay una instantánea para comparar.",
@@ -19537,6 +19719,7 @@ Error generating stack: ` + x.message + `
         "tooltip.streamsConfirm": "Apunta esas filas a los archivos locales. El color, el orden en la caja y los cues del archivo se quedan. Cierra Serato primero.",
         "view.gain": "Ganancia cambiada",
         "view.keychange": "Cambios de tonalidad",
+        "view.carried": "Etiquetas traídas",
         "mode.keychange": "Lista las tonalidades que crateCraft escribió y que ya no coinciden. Restaurar escribe solo las que aceptas. Los marcadores, la rejilla y el audio se quedan. Cierra Serato primero.",
         "keychange.heading": "Cambios de tonalidad",
         "keychange.intro": "Usa Re-scan File Info en Serato, o restaura la tonalidad que escribió crateCraft. Esta comprobación no abre Serato. Cierra Serato antes de restaurar.",
@@ -19682,6 +19865,7 @@ Error generating stack: ` + x.message + `
         "error.stick_masters_drift": "La rejilla de la copia se desplazó. El stick volvió a como estaba.",
         "error.stick_masters_fingerprint": "El plan del stick cambió. Revísalo de nuevo. No se escribió nada.",
         "error.stick_masters_format": "Elige WAV o AIFF para las copias del stick.",
+        "error.stick_masters_key": "El tono de la copia no coincide. El stick volvió a como estaba.",
         "error.stick_masters_rekordbox": "Cierra rekordbox primero. No se cambió nada.",
         "error.stick_masters_serato_link": "Esa carpeta _Serato_ es un acceso directo. No se escribió nada.",
         "error.stick_masters_shortcut": "Esa ruta del stick es un acceso directo. No se escribió nada.",
@@ -19693,7 +19877,7 @@ Error generating stack: ` + x.message + `
         "stickMasters.aiff": "AIFF",
         "stickMasters.empty": "No hay masters sin pérdida en esta caja.",
         "stickMasters.heading": "Masters sin pérdida",
-        "stickMasters.intro": "Escribe copias WAV o AIFF de los masters sin pérdida en este stick, con cues, rejillas, colores y una caja. Los masters se quedan en la biblioteca.",
+        "stickMasters.intro": "Escribe copias WAV o AIFF de los masters sin pérdida en este stick, con cues, rejillas, colores y una caja. Una copia AIFF de un master WAV también lleva el tono de la biblioteca. Los masters se quedan en la biblioteca.",
         "stickMasters.review": "Revisar",
         "stickMasters.row": "{name} hacia {rel}",
         "stickMasters.skipLossy": "{file} no es sin pérdida. Quedó fuera.",
@@ -19707,7 +19891,7 @@ Error generating stack: ` + x.message + `
         "stickMasters.wav": "Onda WAV",
         "stickMasters.write": "Escribir copias",
         "stickMasters.wrote": "Se escribieron {count} copias en el stick.",
-        "tooltip.stickMastersAiff": "Usa AIFF para las copias de este stick. El master se queda en la biblioteca.",
+        "tooltip.stickMastersAiff": "Usa AIFF para las copias de este stick. El master WAV se queda en la biblioteca. La copia AIFF puede llevar el tono de la biblioteca.",
         "tooltip.stickMastersReview": "Lista las copias sin pérdida para este stick. No se escribe nada.",
         "tooltip.stickMastersUndo": "Devuelve los archivos copiados de este stick a la copia anterior.",
         "tooltip.stickMastersWav": "Usa WAV para las copias de este stick. El master se queda en la biblioteca.",
@@ -20131,7 +20315,175 @@ Error generating stack: ` + x.message + `
         "tooltip.stickRekordboxPreview": "Muestra el orden de restauración. Primero se borra el archivo de sincronización. No se escribe nada.",
         "tooltip.stickRekordboxRestore": "Borra exportSyncCore.db y luego vuelve a poner los archivos de exportación de la instantánea. Pide confirmación, y necesita Serato y rekordbox cerrados.",
         "tooltip.stickRekordboxSnapshot": "Copia las cuatro bases de datos rekordbox del stick junto a los ajustes. El stick no se escribe.",
-        "tooltip.stickRekordboxUndo": "Vuelve a poner las bases de datos del stick con los bytes guardados antes de restaurar."
+        "tooltip.stickRekordboxUndo": "Vuelve a poner las bases de datos del stick con los bytes guardados antes de restaurar.",
+        "mode.usbdrift": "Solo lectura. Compara las listas de Device Library con las de OneLibrary en este pendrive. No se escribe nada en el pendrive.",
+        "view.usbdrift": "Deriva de listas",
+        "tooltip.viewUsbdrift": "Compara las listas de export.pdb con las de exportLibrary.db en un pendrive de rekordbox. Solo lee. No se escribe nada en el pendrive.",
+        "tooltip.usbdriftDrive": "Ruta del pendrive cuyas dos bibliotecas de rekordbox se van a comparar. El pendrive solo se lee.",
+        "tooltip.usbdriftRun": "Compara las listas de este pendrive. Sigue disponible con Serato abierto. No se escribe nada y crateCraft no fusiona las bibliotecas.",
+        "usbdrift.drive": "Pendrive",
+        "usbdrift.driveLabel": "Pendrive a comparar",
+        "usbdrift.run": "Comparar listas",
+        "usbdrift.intro": "Compara Device Library (export.pdb) con OneLibrary (exportLibrary.db). Se nombra una lista que solo está en una biblioteca o cuyas pistas difieren. Conecta este pendrive a rekordbox 7.3 antes del bolo. crateCraft no sincroniza ni reescribe el pendrive.",
+        "usbdrift.need": "Elige un pendrive para comparar.",
+        "usbdrift.unreachable": "No se pudo alcanzar el servidor de la biblioteca. Comprueba que está en marcha y vuelve a intentarlo",
+        "usbdrift.none": "Las dos bibliotecas tienen las mismas listas y pistas.",
+        "usbdrift.drift": { one: "{count} lista difiere entre las dos bibliotecas.", other: "{count} listas difieren entre las dos bibliotecas." },
+        "usbdrift.fix": "Conecta este pendrive a rekordbox 7.3 antes del bolo.",
+        "usbdrift.hunch": "Sigue sin verificarse si la exportación de crateCraft deja alguna vez las dos bibliotecas en un pendrive sin pasar por rekordbox.",
+        "usbdrift.coverage": "Device Library: {device}. OneLibrary: {library}.",
+        "usbdrift.checked": "Comprobado",
+        "usbdrift.missing": "Falta",
+        "usbdrift.unreadable": "No se pudo leer",
+        "usbdrift.onlyDevice": "Solo en Device Library",
+        "usbdrift.onlyOnelibrary": "Solo en OneLibrary",
+        "usbdrift.tracksDiffer": "Las pistas difieren",
+        "usbdrift.missingLibrary": "Falta el archivo de esta biblioteca",
+        "mode.carried": "Rellena un BPM, una tonalidad o una lista de cues en blanco desde una colección de rekordbox. Una coincidencia débil se etiqueta y no se aplica salvo que la incluyas. Cierra Serato y rekordbox primero.",
+        "carried.heading": "Etiquetas traídas",
+        "carried.intro": "Rellena un BPM, una tonalidad o una lista de cues en blanco desde una colección de rekordbox. Una coincidencia débil de artista + título + duración se etiqueta y no se aplica salvo que la incluyas. Cierra Serato y rekordbox primero.",
+        "carried.collection": "Colección de rekordbox",
+        "carried.includeWeak": "Incluir coincidencias débiles",
+        "carried.apply": "Aplicar rellenos",
+        "carried.restore": "Restaurar valores rellenados",
+        "carried.undo": "Deshacer la última escritura",
+        "carried.confirmApply": "Confirmar aplicación",
+        "carried.confirmRestore": "Confirmar restauración",
+        "carried.checking": "Comprobando…",
+        "carried.applying": "Rellenando valores en blanco…",
+        "carried.restoring": "Devolviendo los valores rellenados…",
+        "carried.undoing": "Devolviendo la última escritura…",
+        "carried.empty": "Ningún BPM, tonalidad o cue en blanco se puede rellenar desde esa colección.",
+        "carried.emptyStored": "No hay BPM, tonalidad o cues rellenados registrados.",
+        "carried.none": "No se seleccionó ninguna pista.",
+        "carried.loadFailed": "No se pudo leer el informe de etiquetas traídas.",
+        "carried.includeLabel": "Incluir {track}",
+        "carried.column.include": "Incluir",
+        "carried.column.method": "Coincidencia",
+        "carried.column.source": "Origen",
+        "carried.column.fills": "Valores rellenados",
+        "carried.method.path": "ruta",
+        "carried.method.tail": "final de la ruta",
+        "carried.method.weak": "artista + título + duración, coincidencia débil",
+        "carried.fill.cues": {
+          one: "{count} cue",
+          other: "{count} cues"
+        },
+        "carried.field.bpm": "BPM",
+        "carried.field.key": "tonalidad",
+        "carried.field.cues": "cues",
+        "carried.line.filled": "rellenado desde {source} ({method}): {track} {field} {value}",
+        "carried.line.skippedWav": "{track}: los cues se dejaron como estaban porque el archivo es un WAV.",
+        "carried.trackFallback": "pista",
+        "carried.summary": {
+          one: "{checked} pistas comprobadas. {count} pista se puede rellenar.",
+          other: "{checked} pistas comprobadas. {count} pistas se pueden rellenar."
+        },
+        "carried.summaryClear": "{checked} pistas comprobadas. No hay nada en blanco que rellenar.",
+        "carried.previewApply": {
+          one: "No se escribe nada hasta que confirmes. Rellena {count} pista. Cierra Serato y rekordbox primero.",
+          other: "No se escribe nada hasta que confirmes. Rellena {count} pistas. Cierra Serato y rekordbox primero."
+        },
+        "carried.previewRestore": {
+          one: "No se escribe nada hasta que confirmes. Devuelve {count} pista rellenada. Un valor que cambiaste después se queda.",
+          other: "No se escribe nada hasta que confirmes. Devuelve {count} pistas rellenadas. Un valor que cambiaste después se queda."
+        },
+        "carried.applied": {
+          one: "Se rellenó {count} valor.",
+          other: "Se rellenaron {count} valores."
+        },
+        "carried.restored": {
+          one: "Se devolvió {count} valor rellenado.",
+          other: "Se devolvieron {count} valores rellenados."
+        },
+        "carried.undone": "Se deshizo la última escritura de etiquetas traídas.",
+        "tooltip.viewCarried": "Rellena un BPM, una tonalidad o cues en blanco desde una colección de rekordbox. Restaurar devuelve solo esos valores. Cierra Serato y rekordbox primero.",
+        "tooltip.carriedRefresh": "Comprueba la colección de rekordbox indicada para BPM, tonalidad y cues en blanco. No se escribe nada.",
+        "tooltip.carriedApply": "Muestra el plan de relleno de las pistas que incluiste. No se escribe nada hasta que confirmes.",
+        "tooltip.carriedRestore": "Muestra el plan para devolver solo los valores que crateCraft rellenó. Un valor que cambiaste después se queda.",
+        "tooltip.carriedUndo": "Devuelve la última escritura de etiquetas traídas desde su copia. Cierra Serato primero.",
+        "tooltip.carriedConfirmApply": "Escribe los valores en blanco aceptados y los lee de nuevo. Una coincidencia débil se queda fuera salvo que Incluir coincidencias débiles esté activo. Cierra Serato y rekordbox primero.",
+        "tooltip.carriedConfirmRestore": "Devuelve solo los valores rellenados que aún coinciden. Los valores originales de Serato se quedan. Cierra Serato primero.",
+        "tooltip.carriedInclude": "Incluye esta pista. Una pista que dejas fuera se queda como la tiene Serato.",
+        "tooltip.carriedCollection": "Ruta completa de un XML de colección de rekordbox en tu carpeta de usuario. No se escribe nada.",
+        "tooltip.carriedWeak": "Permite coincidencias de artista + título + duración. Siguen etiquetadas como débiles y nunca se aplican salvo que esto esté activo y la fila esté incluida.",
+        "usbPreset.heading": "Preajustes de USB",
+        "usbPreset.intro": "Guarda un paquete con nombre de cajas y un diseño del USB. Primero la vista previa. Borrar las listas que ya están en el USB permanece apagado hasta que confirmes. Las escrituras se quedan en _Serato_, PIONEER y la carpeta de música que elegiste. Un disco de archivo se rechaza. El USB nunca se formatea.",
+        "usbPreset.name": "Nombre del preajuste",
+        "usbPreset.nameLabel": "Nombre del preajuste USB",
+        "usbPreset.saved": "Preajuste guardado",
+        "usbPreset.savedLabel": "Preajuste USB guardado",
+        "usbPreset.stick": "USB de bolo o de copia",
+        "usbPreset.stickLabel": "USB para este preajuste",
+        "usbPreset.music": "Carpeta de música",
+        "usbPreset.musicLabel": "Carpeta de música en el USB",
+        "usbPreset.crates": "Cajas de este paquete",
+        "usbPreset.crateLabel": "Incluir la caja {name}",
+        "usbPreset.serato": "Escribir cajas de Serato",
+        "usbPreset.rekordbox": "Escribir listas de rekordbox",
+        "usbPreset.quantize": "Cuantizar",
+        "usbPreset.tempo": "Rango de tempo",
+        "usbPreset.tempoLabel": "Rango de tempo del reproductor",
+        "usbPreset.hotcues": "Colores de hot cue",
+        "usbPreset.clear": "Borrar las listas que ya están en el USB",
+        "usbPreset.save": "Guardar preajuste",
+        "usbPreset.delete": "Borrar preajuste",
+        "usbPreset.preview": "Vista previa de la escritura",
+        "usbPreset.apply": "Aplicar preajuste",
+        "usbPreset.undo": "Deshacer la escritura",
+        "usbPreset.none": "Ningún preajuste elegido",
+        "usbPreset.noStick": "Conecta un USB de bolo o de copia. Un archivo no aparece.",
+        "usbPreset.needPreset": "Elige un preajuste USB guardado.",
+        "usbPreset.savedOk": "Preajuste USB guardado en este ordenador.",
+        "usbPreset.deleted": "Preajuste USB borrado. El USB no cambió.",
+        "usbPreset.previewed": "Vista previa lista. No se escribió nada.",
+        "usbPreset.existing": "Ya está en el USB: {name}",
+        "usbPreset.clearTitle": "¿Borrar las listas que ya están en el USB?",
+        "usbPreset.clearAsk": "Este USB ya tiene {count} listas. ¿Borrarlas? Cancelar las deja.",
+        "usbPreset.clearConfirm": "Borrar esas listas",
+        "usbPreset.clearKeep": "Dejarlas",
+        "usbPreset.applyConfirm": "¿Escribir este preajuste en el USB? Cierra Serato y rekordbox primero. Solo se escriben _Serato_, PIONEER y la carpeta de música elegida.",
+        "usbPreset.applied": "Preajuste USB escrito. Deshacer puede devolver el USB.",
+        "usbPreset.empty": "No hay nada que escribir para este preajuste USB.",
+        "usbPreset.kept": "Las listas que ya estaban en el USB se dejaron.",
+        "usbPreset.undoNone": "No hay una escritura de preajuste USB que deshacer.",
+        "usbPreset.undoConfirm": "¿Devolver el USB a como estaba antes de esta escritura? Se rechaza si el USB cambió después.",
+        "usbPreset.undone": "Escritura del preajuste USB deshecha.",
+        "usbPreset.unreachable": "No se pudo hablar con el servidor de la biblioteca. Comprueba que está en marcha y abre Listo otra vez.",
+        "tooltip.usbPresetName": "Nombre de este paquete, como Black tie o House party. Guardar no escribe el USB.",
+        "tooltip.usbPresetSaved": "Un paquete guardado de cajas, diseño del USB y ajustes del reproductor.",
+        "tooltip.usbPresetStick": "Disco de bolo o de copia que recibe el preajuste. Un archivo no se ofrece.",
+        "tooltip.usbPresetMusic": "Carpeta del USB que recibe las copias de audio. Las demás carpetas se quedan.",
+        "tooltip.usbPresetCrate": "Incluye esta caja en el paquete guardado. La biblioteca no cambia.",
+        "tooltip.usbPresetSerato": "Escribe archivos de caja bajo _Serato_ en el USB.",
+        "tooltip.usbPresetRekordbox": "Escribe listas bajo PIONEER/Playlists. La base USB de rekordbox se queda.",
+        "tooltip.usbPresetQuantize": "Recuerda cuantizar con este preajuste. Los ajustes que ya están en el USB se quedan.",
+        "tooltip.usbPresetTempo": "Recuerda un rango de tempo con este preajuste. Los ajustes que ya están en el USB se quedan.",
+        "tooltip.usbPresetHotcues": "Recuerda los colores de hot cue con este preajuste. Los ajustes que ya están en el USB se quedan.",
+        "tooltip.usbPresetClear": "Apagado hasta que confirmes. Rechazar deja las listas que ya están en el USB.",
+        "tooltip.usbPresetSave": "Guarda este paquete junto a los ajustes. El USB no se escribe.",
+        "tooltip.usbPresetDelete": "Olvida el paquete guardado. El USB no se escribe.",
+        "tooltip.usbPresetPreview": "Muestra lo que se escribiría. Nada en el USB cambia.",
+        "tooltip.usbPresetApply": "Escribe el preajuste después de la vista previa. Cierra Serato y rekordbox primero.",
+        "tooltip.usbPresetUndo": "Devuelve el USB después de una escritura, si el USB sigue igual.",
+        "error.usb_preset_name": "Pon un nombre a este preajuste USB. No se guardó nada.",
+        "error.usb_preset_name_taken": "Ya hay un preajuste USB con ese nombre. No se guardó nada.",
+        "error.usb_preset_missing": "Ese preajuste USB no está guardado.",
+        "error.usb_preset_crates": "Elige al menos una caja para este preajuste USB.",
+        "error.usb_preset_music": "Esa carpeta de música no está permitida en el USB. No se escribió nada.",
+        "error.usb_preset_outside": "Esa escritura saldría de las carpetas del DJ y de la carpeta de música elegida. No se escribió nada.",
+        "error.usb_preset_clear_needed": "Las listas que ya están en el USB se quedan hasta que confirmes borrarlas.",
+        "error.usb_preset_conflict": "Una lista que ya está en el USB tendría que cambiar. Déjala, o confirma borrar las listas. No se escribió nada.",
+        "error.usb_preset_fingerprint": "El plan del USB cambió. Revísalo otra vez. No se escribió nada.",
+        "error.usb_preset_pioneer_link": "Esa carpeta PIONEER es un acceso directo. No se escribió nada.",
+        "error.usb_preset_undo_missing": "Esa escritura de preajuste USB no se puede deshacer.",
+        "error.usb_preset_undo_changed": "El USB cambió después de la escritura. No se escribió nada.",
+        "error.usb_preset_verify": "La escritura del USB no coincidió. El USB se devolvió.",
+        "error.usb_preset_empty": "No hay nada que escribir para este preajuste USB.",
+        "usbPreset.cratesLabel": "Cajas de este preajuste USB",
+        "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
+        "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
+        "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada."
       };
     }
   });
@@ -20462,6 +20814,9 @@ Error generating stack: ` + x.message + `
   function failureOf(error2) {
     return error2 instanceof Error ? error2 : new Error(typeof error2 == "string" ? error2 : t("error.requestFailed"));
   }
+  function seratoFrom(error2) {
+    return failureOf(error2).payload?.serato ?? null;
+  }
   function isLibraryRoot(value) {
     if (!value || typeof value != "object") return !1;
     let record = value;
@@ -20596,6 +20951,7 @@ Error generating stack: ` + x.message + `
       djay: tips.viewDjay,
       prep: tips.viewPrep,
       stale: tips.viewStale,
+      usbdrift: tips.viewUsbdrift,
       checklist: tips.viewChecklist,
       health: tips.viewHealth,
       scan: tips.viewScan,
@@ -20608,6 +20964,7 @@ Error generating stack: ` + x.message + `
       audio: tips.viewAudio,
       gain: tips.viewGain,
       keychange: tips.viewKeychange,
+      carried: tips.viewCarried,
       broken: tips.viewBroken,
       live: tips.viewLive,
       engine: tips.viewEngine,
@@ -20731,6 +21088,22 @@ Error generating stack: ` + x.message + `
       "gig-target": tips.gigTarget,
       "tonight-build": tips.gigTonight,
       "tonight-undo": tips.gigTonightUndo,
+      "usb-preset-name": tips.usbPresetName,
+      "usb-preset-select": tips.usbPresetSaved,
+      "usb-preset-stick": tips.usbPresetStick,
+      "usb-preset-music": tips.usbPresetMusic,
+      "usb-preset-crates": tips.usbPresetCrate,
+      "usb-preset-serato": tips.usbPresetSerato,
+      "usb-preset-rekordbox": tips.usbPresetRekordbox,
+      "usb-preset-quantize": tips.usbPresetQuantize,
+      "usb-preset-tempo": tips.usbPresetTempo,
+      "usb-preset-hotcues": tips.usbPresetHotcues,
+      "usb-preset-clear": tips.usbPresetClear,
+      "usb-preset-save": tips.usbPresetSave,
+      "usb-preset-delete": tips.usbPresetDelete,
+      "usb-preset-preview": tips.usbPresetPreview,
+      "usb-preset-apply": tips.usbPresetApply,
+      "usb-preset-undo": tips.usbPresetUndo,
       "drift-refresh": tips.driftRefresh,
       "cloud-refresh": tips.cloudRefresh,
       "octave-refresh": tips.octaveRefresh,
@@ -20747,6 +21120,8 @@ Error generating stack: ` + x.message + `
       "prep-go": tips.prepGo,
       "stale-drive": tips.staleDrive,
       "stale-run": tips.staleRun,
+      "usbdrift-drive": tips.usbdriftDrive,
+      "usbdrift-run": tips.usbdriftRun,
       "checklist-stick": tips.checklistStick,
       "checklist-second": tips.checklistSecond,
       "checklist-refresh": tips.checklistRefresh,
@@ -20811,6 +21186,12 @@ Error generating stack: ` + x.message + `
       "keychange-disagree": tips.keychangeDisagree,
       "keychange-restore": tips.keychangeRestore,
       "keychange-undo": tips.keychangeUndo,
+      "carried-refresh": tips.carriedRefresh,
+      "carried-apply": tips.carriedApply,
+      "carried-restore": tips.carriedRestore,
+      "carried-undo": tips.carriedUndo,
+      "carried-collection": tips.carriedCollection,
+      "carried-weak": tips.carriedWeak,
       "broken-refresh": tips.brokenRefresh,
       "broken-repair": tips.brokenRepair,
       "broken-undo": tips.brokenUndo,
@@ -21512,6 +21893,7 @@ Error generating stack: ` + x.message + `
         viewDjay: spec("tooltip.viewDjay"),
         viewPrep: spec("tooltip.viewPrep"),
         viewStale: spec("tooltip.viewStale"),
+        viewUsbdrift: spec("tooltip.viewUsbdrift"),
         viewChecklist: spec("tooltip.viewChecklist"),
         checklistStick: spec("tooltip.checklistStick"),
         checklistSecond: spec("tooltip.checklistSecond"),
@@ -21527,6 +21909,8 @@ Error generating stack: ` + x.message + `
         checklistNote: spec("tooltip.checklistNote"),
         staleDrive: spec("tooltip.staleDrive"),
         staleRun: spec("tooltip.staleRun"),
+        usbdriftDrive: spec("tooltip.usbdriftDrive"),
+        usbdriftRun: spec("tooltip.usbdriftRun"),
         prepDrive: spec("tooltip.prepDrive"),
         prepRole: spec("tooltip.prepRole"),
         prepRemember: spec("tooltip.prepRemember"),
@@ -21567,6 +21951,16 @@ Error generating stack: ` + x.message + `
         viewAudio: spec("tooltip.viewAudio"),
         viewGain: spec("tooltip.viewGain"),
         viewKeychange: spec("tooltip.viewKeychange"),
+        viewCarried: spec("tooltip.viewCarried"),
+        carriedRefresh: spec("tooltip.carriedRefresh"),
+        carriedApply: spec("tooltip.carriedApply"),
+        carriedRestore: spec("tooltip.carriedRestore"),
+        carriedUndo: spec("tooltip.carriedUndo"),
+        carriedConfirmApply: spec("tooltip.carriedConfirmApply"),
+        carriedConfirmRestore: spec("tooltip.carriedConfirmRestore"),
+        carriedInclude: spec("tooltip.carriedInclude"),
+        carriedCollection: spec("tooltip.carriedCollection"),
+        carriedWeak: spec("tooltip.carriedWeak"),
         viewBroken: spec("tooltip.viewBroken"),
         viewLive: spec("tooltip.viewLive"),
         viewEngine: spec("tooltip.viewEngine"),
@@ -21664,6 +22058,22 @@ Error generating stack: ` + x.message + `
         gigTarget: spec("tooltip.gigTarget"),
         gigTonight: spec("tooltip.gigTonight"),
         gigTonightUndo: spec("tooltip.gigTonightUndo"),
+        usbPresetName: spec("tooltip.usbPresetName"),
+        usbPresetSaved: spec("tooltip.usbPresetSaved"),
+        usbPresetStick: spec("tooltip.usbPresetStick"),
+        usbPresetMusic: spec("tooltip.usbPresetMusic"),
+        usbPresetCrate: spec("tooltip.usbPresetCrate"),
+        usbPresetSerato: spec("tooltip.usbPresetSerato"),
+        usbPresetRekordbox: spec("tooltip.usbPresetRekordbox"),
+        usbPresetQuantize: spec("tooltip.usbPresetQuantize"),
+        usbPresetTempo: spec("tooltip.usbPresetTempo"),
+        usbPresetHotcues: spec("tooltip.usbPresetHotcues"),
+        usbPresetClear: spec("tooltip.usbPresetClear"),
+        usbPresetSave: spec("tooltip.usbPresetSave"),
+        usbPresetDelete: spec("tooltip.usbPresetDelete"),
+        usbPresetPreview: spec("tooltip.usbPresetPreview"),
+        usbPresetApply: spec("tooltip.usbPresetApply"),
+        usbPresetUndo: spec("tooltip.usbPresetUndo"),
         gigUpdateDownloads: spec("tooltip.gigUpdateDownloads"),
         gigUpdateSupport: spec("tooltip.gigUpdateSupport"),
         gigUpdateLexicon: spec("tooltip.gigUpdateLexicon"),
@@ -22113,6 +22523,7 @@ Error generating stack: ` + x.message + `
         audioToken: 0,
         gainToken: 0,
         keychangeToken: 0,
+        carriedToken: 0,
         brokenToken: 0,
         liveToken: 0,
         engineToken: 0,
@@ -22147,8 +22558,8 @@ Error generating stack: ` + x.message + `
   function paintDualChrome() {
     let cratesMode = state.mode === "crates", split = state.splitCrates && cratesMode;
     el("crate-panes").classList.toggle("split", split), el("crate-pane-b").hidden = !split, el("crate-pane-a-label").hidden = !split;
-    let toggle2 = el("crate-split");
-    toggle2.hidden = !cratesMode, toggle2.setAttribute("aria-pressed", String(split));
+    let toggle3 = el("crate-split");
+    toggle3.hidden = !cratesMode, toggle3.setAttribute("aria-pressed", String(split));
     let save3 = el("crate-save-view");
     save3.hidden = !cratesMode, save3.disabled = !state.writable, el("crate-pane-a").dataset.focused = String(!split || state.focusedPane === "a"), el("crate-pane-b").dataset.focused = String(split && state.focusedPane === "b");
     let panes = paneCrates(state.activeCrate, state.secondCrate, split);
@@ -23099,11 +23510,11 @@ Error generating stack: ` + x.message + `
     applyReport(made), noticeFor(made, made.written ? t("playedTonight.saved") : t("playedTonight.empty")), await refreshPlayedTonight(space);
   }
   async function undoPlayedTonightCrate(space) {
-    let snapshotId7 = (await postJSON("/api/played-tonight", {
+    let snapshotId8 = (await postJSON("/api/played-tonight", {
       action: "undo",
       space
     })).snapshot_id;
-    if (typeof snapshotId7 != "string" || snapshotId7 === "") {
+    if (typeof snapshotId8 != "string" || snapshotId8 === "") {
       setNotice(t("playedTonight.empty"));
       return;
     }
@@ -23116,7 +23527,7 @@ Error generating stack: ` + x.message + `
     let undone = await postJSON("/api/played-tonight", {
       action: "undo",
       confirm: !0,
-      snapshot_id: snapshotId7,
+      snapshot_id: snapshotId8,
       space
     });
     noticeFor(undone, t("playedTonight.undone")), await refreshPlayedTonight(space);
@@ -35978,18 +36389,18 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // node_modules/@mui/utils/useValueAsRef/useValueAsRef.mjs
   function useValueAsRef(value) {
-    let latest27 = useLazyRef(() => createValueRef(value)).current;
-    return latest27.next = value, useEnhancedEffect_default(latest27.effect), latest27;
+    let latest28 = useLazyRef(() => createValueRef(value)).current;
+    return latest28.next = value, useEnhancedEffect_default(latest28.effect), latest28;
   }
   function createValueRef(value) {
-    let latest27 = {
+    let latest28 = {
       current: value,
       next: value,
       effect: () => {
-        latest27.current = latest27.next;
+        latest28.current = latest28.next;
       }
     };
-    return latest27;
+    return latest28;
   }
   var init_useValueAsRef = __esm({
     "node_modules/@mui/utils/useValueAsRef/useValueAsRef.mjs"() {
@@ -41914,8 +42325,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       telemetryOn: state.telemetryConsent === !0,
       telemetryConfigured: state.telemetryConfigured
     });
-    let toggle2 = document.getElementById("telemetry-toggle");
-    toggle2 instanceof HTMLInputElement && !settingsIslandMounted() && (toggle2.checked = state.telemetryConsent === !0), settingsIslandMounted() || setText("telemetry-note", telemetryNoteText());
+    let toggle3 = document.getElementById("telemetry-toggle");
+    toggle3 instanceof HTMLInputElement && !settingsIslandMounted() && (toggle3.checked = state.telemetryConsent === !0), settingsIslandMounted() || setText("telemetry-note", telemetryNoteText());
   }
   function applyLanguage(payload) {
     if (!("language" in payload)) return;
@@ -42020,8 +42431,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   function applyAcoustid(payload) {
     "acoustid_user_key_set" in payload && patchSettings({ acoustidKeySet: payload.acoustid_user_key_set === !0 });
   }
-  async function saveAcoustidKey(draft) {
-    let value = draft ?? snapshot3.acoustidDraft;
+  async function saveAcoustidKey(draft2) {
+    let value = draft2 ?? snapshot3.acoustidDraft;
     try {
       let payload = await postJSON("/api/settings", { acoustid_user_key: value });
       applyAcoustid(payload);
@@ -42111,8 +42522,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         settingsStatus: message,
         telemetryOn: state.telemetryConsent === !0
       }), status5 ? status5.textContent = message : setText("settings-status", message);
-      let toggle2 = document.getElementById("telemetry-toggle");
-      return toggle2 instanceof HTMLInputElement && !settingsIslandMounted() && (toggle2.checked = state.telemetryConsent === !0), !1;
+      let toggle3 = document.getElementById("telemetry-toggle");
+      return toggle3 instanceof HTMLInputElement && !settingsIslandMounted() && (toggle3.checked = state.telemetryConsent === !0), !1;
     }
   }
   async function openLogs() {
@@ -42910,8 +43321,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           let blank = this.blank;
           if (!blank || frame.length !== blank.length) return { pointsRead: 0 };
           frame.set(blank);
-          let cssWidth = width2 / scale, tileSeconds = 256 / pps, tileWidth = tileDeviceWidth(scale), viewStart = playheadSeconds - cssWidth / 2 / pps, viewEnd = playheadSeconds + cssWidth / 2 / pps, first = Math.floor(viewStart / tileSeconds) - 1, last4 = Math.floor(viewEnd / tileSeconds) + 1, pointsRead = 0, needed = /* @__PURE__ */ new Set();
-          for (let index = first; index <= last4; index += 1) {
+          let cssWidth = width2 / scale, tileSeconds = 256 / pps, tileWidth = tileDeviceWidth(scale), viewStart = playheadSeconds - cssWidth / 2 / pps, viewEnd = playheadSeconds + cssWidth / 2 / pps, first = Math.floor(viewStart / tileSeconds) - 1, last5 = Math.floor(viewEnd / tileSeconds) + 1, pointsRead = 0, needed = /* @__PURE__ */ new Set();
+          for (let index = first; index <= last5; index += 1) {
             let key = `${Math.round(pps * 1e3)}|${scale}|${height2}|${index}`;
             needed.add(key);
             let tile = this.tiles.get(key);
@@ -43266,10 +43677,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     window.clearTimeout(filesSearchTimer), state.filesQuery = "", state.filesSearching = !1;
     let searchField = document.getElementById("files-search");
     searchField instanceof HTMLInputElement && (searchField.value = "");
-    let elsewhere = options.elsewhere === !0, refresh = options.refresh === !0, atRoots = path === "" && !elsewhere, token9 = ++filesRequest;
+    let elsewhere = options.elsewhere === !0, refresh = options.refresh === !0, atRoots = path === "" && !elsewhere, token11 = ++filesRequest;
     if (state.filesLoading = !0, state.filesError = "", options.keepMessage || (state.filesMessage = ""), state.filesSelected = /* @__PURE__ */ new Set(), state.filesActive = 0, state.filesAtRoots = atRoots, state.filesElsewhere = elsewhere, atRoots && (state.filesPath = "", state.filesParent = null, state.filesEntries = [], state.filesBreadcrumb = [], state.filesRoot = null), renderFiles(), refresh || atRoots) {
       let rootsPayload = await fetchLibraryRoots(refresh);
-      if (token9 !== filesRequest) return;
+      if (token11 !== filesRequest) return;
       state.filesRoots = rootsPayload.roots.filter(isLibraryRoot);
     }
     if (atRoots) {
@@ -43281,19 +43692,19 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     let params = new URLSearchParams();
     path && params.set("path", path), elsewhere && params.set("elsewhere", "1");
     let query = params.size ? `?${params.toString()}` : "", response = await fetch(`/api/files${query}`), payload = await readJSONOr(response, {});
-    if (token9 !== filesRequest) return;
+    if (token11 !== filesRequest) return;
     if (!response.ok) throw new Error(serverMessage(payload, t("error.folder_unreadable")));
     state.filesPath = payload.path || "", state.filesParent = typeof payload.parent == "string" && payload.parent ? payload.parent : null, state.filesEntries = Array.isArray(payload.entries) ? payload.entries : [], state.filesRoot = isFileRoot(payload.root) ? payload.root : null, state.filesBreadcrumb = Array.isArray(payload.breadcrumb) ? payload.breadcrumb.filter(isFileCrumb) : [], state.filesElsewhere = !!payload.elsewhere, state.filesAtRoots = !state.filesPath && !state.filesElsewhere, state.filesTruncated = !!payload.truncated, state.filesLoading = !1;
     let list = document.getElementById("files-list");
     list && (list.scrollTop = 0), payload.serato && bridge.applyStatus(payload.serato), renderFiles();
   }
   async function searchFiles(query) {
-    let token9 = ++filesRequest, scope = state.filesAtRoots ? "" : state.filesPath, elsewhere = state.filesElsewhere && !state.filesAtRoots;
+    let token11 = ++filesRequest, scope = state.filesAtRoots ? "" : state.filesPath, elsewhere = state.filesElsewhere && !state.filesAtRoots;
     state.filesLoading = !0, state.filesError = "", state.filesSearching = !0, state.filesQuery = query, renderFiles();
     let params = new URLSearchParams();
     params.set("q", query), scope && params.set("path", scope), elsewhere && params.set("elsewhere", "1");
     let response = await fetch(`/api/files?${params.toString()}`), payload = await readJSONOr(response, {});
-    if (token9 !== filesRequest) return;
+    if (token11 !== filesRequest) return;
     if (!response.ok) throw new Error(payload.error || "Files could not be searched.");
     let entries = Array.isArray(payload.entries) ? payload.entries.filter(isListedFile) : [];
     state.filesEntries = entries, state.filesTruncated = !!payload.truncated, state.filesLoading = !1, state.filesSearching = !0, state.filesActive = 0, state.filesSelected = /* @__PURE__ */ new Set();
@@ -43621,7 +44032,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     paths,
     optimizeWarning
   }) {
-    let [dismissed2, setDismissed] = (0, import_react26.useState)(!1), [confirming3, setConfirming] = (0, import_react26.useState)(!1), [busy11, setBusy2] = (0, import_react26.useState)(!1), [progress, setProgress] = (0, import_react26.useState)(null), [failures, setFailures] = (0, import_react26.useState)([]), showWarning = optimizeWarning && !dismissed2, id = (suffix) => `${idPrefix}-${suffix}`;
+    let [dismissed2, setDismissed] = (0, import_react26.useState)(!1), [confirming3, setConfirming] = (0, import_react26.useState)(!1), [busy12, setBusy2] = (0, import_react26.useState)(!1), [progress, setProgress] = (0, import_react26.useState)(null), [failures, setFailures] = (0, import_react26.useState)([]), showWarning = optimizeWarning && !dismissed2, id = (suffix) => `${idPrefix}-${suffix}`;
     async function preview() {
       setBusy2(!0);
       try {
@@ -43664,7 +44075,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           type: "button",
           id: id("download"),
           ref: tooltipRef(tips.cloudDownload),
-          disabled: busy11,
+          disabled: busy12,
           onClick: () => {
             preview();
           },
@@ -43679,7 +44090,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             id: id("download-confirm"),
             ref: tooltipRef(tips.cloudConfirm),
-            disabled: busy11,
+            disabled: busy12,
             onClick: () => {
               confirmDownload();
             },
@@ -43692,7 +44103,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             id: id("download-cancel"),
             ref: tooltipRef(tips.cloudCancel),
-            disabled: busy11,
+            disabled: busy12,
             onClick: () => setConfirming(!1),
             children: t("cloud.downloadCancel")
           }
@@ -43709,7 +44120,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             id: id("optimize-dismiss"),
             ref: tooltipRef(tips.cloudOptimizeDismiss),
-            disabled: busy11,
+            disabled: busy12,
             onClick: () => {
               dismiss2();
             },
@@ -44468,9 +44879,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           disabled = !1,
           disableGutters,
           expanded: expanded2,
-          toggle: toggle2
+          toggle: toggle3
         } = React96.useContext(AccordionContext_default), handleChange = (event) => {
-          toggle2 && toggle2(event), onClick && onClick(event);
+          toggle3 && toggle3(event), onClick && onClick(event);
         }, ownerState = {
           ...props,
           expanded: expanded2,
@@ -44698,26 +45109,26 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }), islandRoot2 = mountIsland(el("cloud-report"), (0, import_react28.createElement)(CloudFilesReport)));
   }
   async function loadCloud() {
-    let token9 = ++state.cloudToken;
+    let token11 = ++state.cloudToken;
     beginBusy();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate);
     try {
       let response = await fetch(
         `/api/cloud-files?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token9 !== state.cloudToken) return;
+      if (token11 !== state.cloudToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.cloudToken) return;
+      if (token11 !== state.cloudToken) return;
       if (!response.ok || payload === null) {
         failStatus(serverMessage(payload, t("cloud.unreadable"))), settle = "retry";
         return;
       }
       latest = payload, el("cloud-status").textContent = "", updateScope(), emit7(), settle = "report";
     } catch {
-      if (token9 !== state.cloudToken) return;
+      if (token11 !== state.cloudToken) return;
       failStatus(t("cloud.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.cloudToken) return;
+      if (token11 !== state.cloudToken) return;
       endBusy(), settle === "retry" && el("cloud-refresh").focus(), settle === "report" && el("cloud-report").focus();
     }
   }
@@ -55867,14 +56278,14 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       function is3(x, y) {
         return x === y && (x !== 0 || 1 / x === 1 / y) || x !== x && y !== y;
       }
-      var objectIs = typeof Object.is == "function" ? Object.is : is3, useSyncExternalStore10 = shim.useSyncExternalStore, useRef138 = React308.useRef, useEffect111 = React308.useEffect, useMemo79 = React308.useMemo, useDebugValue4 = React308.useDebugValue;
+      var objectIs = typeof Object.is == "function" ? Object.is : is3, useSyncExternalStore10 = shim.useSyncExternalStore, useRef138 = React308.useRef, useEffect111 = React308.useEffect, useMemo80 = React308.useMemo, useDebugValue4 = React308.useDebugValue;
       exports.useSyncExternalStoreWithSelector = function(subscribe3, getSnapshot, getServerSnapshot, selector, isEqual) {
         var instRef = useRef138(null);
         if (instRef.current === null) {
           var inst = { hasValue: !1, value: null };
           instRef.current = inst;
         } else inst = instRef.current;
-        instRef = useMemo79(
+        instRef = useMemo80(
           function() {
             function memoizedSelector(nextSnapshot) {
               if (!hasMemo) {
@@ -93194,8 +93605,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function fieldEditFingerprint(request) {
     return `${request.ids.join(",")}|${request.field}|${request.value}|${request.files ? "1" : "0"}`;
   }
-  function fieldEditApplyReady(plan, previewed, current5, writable, busy11) {
-    return !plan || !previewed || !writable || busy11 || plan.changes.length === 0 ? !1 : fieldEditFingerprint(previewed) === fieldEditFingerprint(current5);
+  function fieldEditApplyReady(plan, previewed, current5, writable, busy12) {
+    return !plan || !previewed || !writable || busy12 || plan.changes.length === 0 ? !1 : fieldEditFingerprint(previewed) === fieldEditFingerprint(current5);
   }
   function fieldEditSelectedText(count) {
     return t("fieldEdit.selected", { count });
@@ -93503,11 +93914,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     trackId: trackId3,
     variant
   }) {
-    let night = usePlayedTonight(), [busy11, setBusy2] = (0, import_react34.useState)(!1);
+    let night = usePlayedTonight(), [busy12, setBusy2] = (0, import_react34.useState)(!1);
     if (trackId3 === null) return null;
     let inOverlay = night.overlay.has(trackId3), label = inOverlay ? t("playedTonight.clear") : t("playedTonight.markAction"), tip = inOverlay ? tips.playedTonightClear : tips.playedTonightButton;
     async function run(task) {
-      if (!busy11) {
+      if (!busy12) {
         setBusy2(!0);
         try {
           await task();
@@ -93528,7 +93939,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": label,
           ref: tooltipRef(tip),
-          disabled: busy11,
+          disabled: busy12,
           onClick: () => {
             let space = playedTonightSpace();
             run(
@@ -93545,7 +93956,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": t("playedTonight.save"),
           ref: tooltipRef(tips.playedTonightSave),
-          disabled: busy11,
+          disabled: busy12,
           onClick: () => {
             run(() => savePlayedTonightCrate(playedTonightSpace()));
           },
@@ -93559,7 +93970,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": t("playedTonight.undo"),
           ref: tooltipRef(tips.playedTonightUndo),
-          disabled: busy11,
+          disabled: busy12,
           onClick: () => {
             run(() => undoPlayedTonightCrate(playedTonightSpace()));
           },
@@ -94471,13 +94882,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return target ? (play(target.id), !0) : !1;
   }
   function loadCues(id) {
-    let token9 = ++cueToken;
+    let token11 = ++cueToken;
     cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), readCues(id).then(
       (found) => {
-        token9 !== cueToken || trackId !== id || (cues = found.cues, waveMarks = found, waveform?.setMarkers(id, found), emit8());
+        token11 !== cueToken || trackId !== id || (cues = found.cues, waveMarks = found, waveform?.setMarkers(id, found), emit8());
       },
       () => {
-        token9 !== cueToken || trackId !== id || (cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), emit8());
+        token11 !== cueToken || trackId !== id || (cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), emit8());
       }
     );
   }
@@ -94547,8 +94958,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/lib/tracks/wave-preview.ts
   function previewSeconds(fraction, durationMs) {
     if (!Number.isFinite(fraction) || !Number.isFinite(durationMs) || durationMs <= 0) return 0;
-    let seconds = Math.min(1, Math.max(0, fraction)) * durationMs / 1e3, last4 = Math.max(0, durationMs / 1e3 - 1);
-    return Math.round(Math.min(seconds, last4) * 10) / 10;
+    let seconds = Math.min(1, Math.max(0, fraction)) * durationMs / 1e3, last5 = Math.max(0, durationMs / 1e3 - 1);
+    return Math.round(Math.min(seconds, last5) * 10) / 10;
   }
   function loadThumb(id, space) {
     let key = `${space}\0${id}`, pending3 = thumbs.get(key);
@@ -95042,7 +95453,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return EDIT_FIELDS.includes(value) ? value : "genre";
   }
   function FieldEditorBar({ selectedIds }) {
-    let list = useTrackList(), [field2, setField] = (0, import_react42.useState)("genre"), [value, setValue] = (0, import_react42.useState)(""), [plan, setPlan] = (0, import_react42.useState)(null), [previewed, setPreviewed] = (0, import_react42.useState)(null), [busy11, setBusy2] = (0, import_react42.useState)(!1), [status5, setStatus] = (0, import_react42.useState)(""), [writeFiles, setWriteFiles] = (0, import_react42.useState)(!1), idsKey = selectedIds.join(",");
+    let list = useTrackList(), [field2, setField] = (0, import_react42.useState)("genre"), [value, setValue] = (0, import_react42.useState)(""), [plan, setPlan] = (0, import_react42.useState)(null), [previewed, setPreviewed] = (0, import_react42.useState)(null), [busy12, setBusy2] = (0, import_react42.useState)(!1), [status5, setStatus] = (0, import_react42.useState)(""), [writeFiles, setWriteFiles] = (0, import_react42.useState)(!1), idsKey = selectedIds.join(",");
     (0, import_react42.useEffect)(() => {
       let count = idsKey === "" ? 0 : idsKey.split(",").filter(Boolean).length;
       setPlan(null), setPreviewed(null), setBusy2(!1), setStatus(fieldEditShows(count) ? fieldEditSelectedText(count) : "");
@@ -95050,7 +95461,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let current5 = (0, import_react42.useMemo)(
       () => ({ ids: [...selectedIds], field: field2, value, files: writeFiles }),
       [selectedIds, field2, value, writeFiles]
-    ), applyReady = fieldEditApplyReady(plan, previewed, current5, list.writable, busy11);
+    ), applyReady = fieldEditApplyReady(plan, previewed, current5, list.writable, busy12);
     if (!fieldEditShows(selectedIds.length)) return null;
     async function onPreview() {
       let fieldNode = document.querySelector("#field-edit-field"), valueNode = document.querySelector("#field-edit-value"), nextField = asEditField(fieldNode?.value ?? field2), nextValue = valueNode?.value ?? value;
@@ -95077,7 +95488,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     async function onApply() {
-      if (fieldEditApplyReady(plan, previewed, current5, list.writable, busy11)) {
+      if (fieldEditApplyReady(plan, previewed, current5, list.writable, busy12)) {
         setBusy2(!0);
         try {
           await applyFieldEdit(current5.ids, current5.field, current5.value, writeFiles);
@@ -95096,7 +95507,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           {
             id: "field-edit-field",
             value: field2,
-            disabled: busy11,
+            disabled: busy12,
             ref: tooltipRef2(tips.fieldEditField),
             onChange: (event) => setField(asEditField(event.currentTarget.value)),
             children: EDIT_FIELDS.map((name) => /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("option", { value: name, children: fieldEditLabel(name) }, name))
@@ -95111,7 +95522,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "field-edit-value",
             type: "text",
             value,
-            disabled: busy11,
+            disabled: busy12,
             ref: tooltipRef2(tips.fieldEditValue),
             onChange: (event) => setValue(event.currentTarget.value),
             onInput: (event) => setValue(event.currentTarget.value)
@@ -95125,7 +95536,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "field-edit-write-files",
             type: "checkbox",
             checked: writeFiles,
-            disabled: busy11,
+            disabled: busy12,
             ref: tooltipRef2(tips.fieldEditWriteFiles),
             onChange: (event) => setWriteFiles(event.currentTarget.checked)
           }
@@ -95141,7 +95552,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           variant: "outlined",
           sx: BUTTON_SX,
           ref: tooltipRef2(tips.fieldEditPreview),
-          disabled: busy11,
+          disabled: busy12,
           onClick: () => {
             onPreview();
           },
@@ -95314,9 +95725,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
         if (sameIds(selectedIds, ids)) return;
         setSelectedIds(ids);
-        let last4 = ids[ids.length - 1];
-        if (last4 !== list.selectedId) {
-          let track2 = view2.find((row) => row.id === last4);
+        let last5 = ids[ids.length - 1];
+        if (last5 !== list.selectedId) {
+          let track2 = view2.find((row) => row.id === last5);
           track2?.entry ? list.selectEntry(track2.id) : track2 && list.selectTrack(track2.id);
         }
         onFocusList();
@@ -95592,7 +96003,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), islandRoot3 = mountIsland(el("drift-report"), (0, import_react45.createElement)(DriftReport)));
   }
   async function loadDrift() {
-    let token9 = ++state.driftToken;
+    let token11 = ++state.driftToken;
     beginBusy2();
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -95604,19 +96015,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let response = await fetch(
         `/api/tempo-drift?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token9 !== state.driftToken) return;
+      if (token11 !== state.driftToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.driftToken) return;
+      if (token11 !== state.driftToken) return;
       if (!response.ok || payload === null) {
         failStatus2(serverMessage(payload, t("drift.unreadable"))), settle = "retry";
         return;
       }
       latest2 = payload, el("drift-status").textContent = "", updateScope2(), emit9(), settle = "report";
     } catch {
-      if (token9 !== state.driftToken) return;
+      if (token11 !== state.driftToken) return;
       failStatus2(t("drift.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.driftToken) return;
+      if (token11 !== state.driftToken) return;
       endBusy2(), settle === "retry" && el("drift-refresh").focus(), settle === "report" && el("drift-report").focus();
     }
   }
@@ -95856,7 +96267,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), islandRoot4 = mountIsland(el("octave-report"), (0, import_react46.createElement)(OctaveReport)));
   }
   async function loadOctave() {
-    let token9 = ++state.octaveToken;
+    let token11 = ++state.octaveToken;
     beginBusy3();
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -95868,19 +96279,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let response = await fetch(
         `/api/bpm-sanity?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token9 !== state.octaveToken) return;
+      if (token11 !== state.octaveToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.octaveToken) return;
+      if (token11 !== state.octaveToken) return;
       if (!response.ok || payload === null) {
         failStatus3(serverMessage(payload, t("octave.unreadable"))), settle = "retry";
         return;
       }
       latest3 = payload, el("octave-status").textContent = "", updateScope3(), emit10(), settle = "report";
     } catch {
-      if (token9 !== state.octaveToken) return;
+      if (token11 !== state.octaveToken) return;
       failStatus3(t("octave.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.octaveToken) return;
+      if (token11 !== state.octaveToken) return;
       endBusy3(), settle === "retry" && el("octave-refresh").focus(), settle === "report" && el("octave-report").focus();
     }
   }
@@ -96148,7 +96559,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), islandRoot5 = mountIsland(el("players-report"), (0, import_react47.createElement)(PlayerCompatReport)));
   }
   async function loadPlayers() {
-    let token9 = ++state.playersToken;
+    let token11 = ++state.playersToken;
     beginBusy4();
     let settle = "none", player2 = el("players-target").value || "club", params = new URLSearchParams({
       space: state.space,
@@ -96158,19 +96569,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     state.activeCrate !== "all" && params.set("crate", String(state.activeCrate));
     try {
       let response = await fetch(`/api/player-compat?${params.toString()}`);
-      if (token9 !== state.playersToken) return;
+      if (token11 !== state.playersToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.playersToken) return;
+      if (token11 !== state.playersToken) return;
       if (!response.ok || payload === null) {
         failStatus4(serverMessage(payload, t("players.unreadable"))), settle = "retry";
         return;
       }
       latest4 = payload, el("players-status").textContent = "", updateScope4(), emit11(), settle = "report";
     } catch {
-      if (token9 !== state.playersToken) return;
+      if (token11 !== state.playersToken) return;
       failStatus4(t("players.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.playersToken) return;
+      if (token11 !== state.playersToken) return;
       endBusy4(), settle === "retry" && el("players-refresh").focus(), settle === "report" && el("players-report").focus();
     }
   }
@@ -96402,11 +96813,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     );
     let warning = stickBackupWarningText(report);
     warning && parts.push(warning);
-    let last4 = report.last_backup;
-    return last4 && typeof last4.dest == "string" && typeof last4.at == "string" && parts.push(
+    let last5 = report.last_backup;
+    return last5 && typeof last5.dest == "string" && typeof last5.at == "string" && parts.push(
       t("stickBackup.last", {
-        dest: last4.dest,
-        date: last4.at.slice(0, 10)
+        dest: last5.dest,
+        date: last5.at.slice(0, 10)
       })
     ), parts.join(" ");
   }
@@ -96423,34 +96834,34 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickBackupPanel.tsx
   function StickBackupPanel() {
-    let live = (0, import_react48.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react48.useState)(""), [report, setReport] = (0, import_react48.useState)(null), [error2, setError] = (0, import_react48.useState)(""), [busy11, setBusy2] = (0, import_react48.useState)(!1), tokenRef = (0, import_react48.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy11;
+    let live = (0, import_react48.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react48.useState)(""), [report, setReport] = (0, import_react48.useState)(null), [error2, setError] = (0, import_react48.useState)(""), [busy12, setBusy2] = (0, import_react48.useState)(!1), tokenRef = (0, import_react48.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy12;
     (0, import_react48.useEffect)(() => {
       if (!source2) {
         setReport(null);
         return;
       }
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setError(""), fetchStickBackupStatus(source2).then((payload) => {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload);
         let remembered = payload.last_backup?.dest;
         setDest(typeof remembered == "string" ? remembered : "");
       }).catch((caught) => {
-        token9 === tokenRef.current && setError(failureOf(caught).message);
+        token11 === tokenRef.current && setError(failureOf(caught).message);
       });
     }, [source2]);
     async function run(action, confirm) {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = action === "preview" && !confirm ? await fetchStickBackupPreview(source2, dest) : await postStickBackup(action, source2, dest, confirm);
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload);
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime258.jsxs)("section", { id: "stick-backup", className: "operations", "aria-labelledby": "stick-backup-heading", children: [
@@ -96590,7 +97001,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickMastersPanel.tsx
   function StickMastersPanel() {
-    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react49.useState)("wav"), [report, setReport] = (0, import_react49.useState)(null), [error2, setError] = (0, import_react49.useState)(""), [busy11, setBusy2] = (0, import_react49.useState)(!1);
+    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react49.useState)("wav"), [report, setReport] = (0, import_react49.useState)(null), [error2, setError] = (0, import_react49.useState)(""), [busy12, setBusy2] = (0, import_react49.useState)(!1);
     async function review() {
       setBusy2(!0), setError("");
       try {
@@ -96689,7 +97100,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy11,
+            disabled: busy12,
             ref: tooltipRef2(tips.stickMastersReview),
             onClick: () => {
               review();
@@ -96705,7 +97116,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy11,
+            disabled: busy12,
             ref: tooltipRef2(tips.stickMastersWrite),
             onClick: () => {
               write2();
@@ -96721,7 +97132,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy11,
+            disabled: busy12,
             ref: tooltipRef2(tips.stickMastersUndo),
             onClick: () => {
               undo();
@@ -96800,35 +97211,35 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickRekordboxPanel.tsx
   function StickRekordboxPanel() {
-    let live = (0, import_react50.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), drive = portableDriveRoot(live.stickDrive || ""), [report, setReport] = (0, import_react50.useState)(null), [error2, setError] = (0, import_react50.useState)(""), [busy11, setBusy2] = (0, import_react50.useState)(!1), [premergeFolder, setPremergeFolder] = (0, import_react50.useState)(""), [usePremerge, setUsePremerge] = (0, import_react50.useState)(!1), tokenRef = (0, import_react50.useRef)(0), ready = !!drive && !busy11;
+    let live = (0, import_react50.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), drive = portableDriveRoot(live.stickDrive || ""), [report, setReport] = (0, import_react50.useState)(null), [error2, setError] = (0, import_react50.useState)(""), [busy12, setBusy2] = (0, import_react50.useState)(!1), [premergeFolder, setPremergeFolder] = (0, import_react50.useState)(""), [usePremerge, setUsePremerge] = (0, import_react50.useState)(!1), tokenRef = (0, import_react50.useRef)(0), ready = !!drive && !busy12;
     (0, import_react50.useEffect)(() => {
       if (!drive) {
         setReport(null);
         return;
       }
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setError(""), fetchStickRekordbox(drive).then((payload) => {
-        token9 === tokenRef.current && setReport(payload);
+        token11 === tokenRef.current && setReport(payload);
       }).catch((caught) => {
-        token9 === tokenRef.current && setError(failureOf(caught).message);
+        token11 === tokenRef.current && setError(failureOf(caught).message);
       });
     }, [drive]);
     async function run(body2) {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postStickRekordbox({ drive, ...body2 });
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload);
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     let folders = report?.premerge?.folders ?? [], restoreSource = usePremerge ? "premerge" : "snapshot";
-    async function confirmRestore2() {
+    async function confirmRestore3() {
       let { openConfirm: openConfirm2 } = await Promise.resolve().then(() => (init_shared_dialog(), shared_dialog_exports));
       await openConfirm2({
         title: t("stickRekordbox.restore"),
@@ -96906,7 +97317,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             disabled: !canRestore,
             ref: tooltipRef2(tips.stickRekordboxRestore),
             onClick: () => {
-              confirmRestore2();
+              confirmRestore3();
             },
             children: t("stickRekordbox.restore")
           }
@@ -97541,39 +97952,39 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   async function loadStickView() {
     wireStick();
-    let token9 = ++state.stickToken;
+    let token11 = ++state.stickToken;
     beginBusy6();
     try {
       let response = await fetch("/api/stick-health");
-      if (token9 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       if (!response.ok || payload === null || !Array.isArray(payload.drives)) {
         statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy6();
         return;
       }
       drives = payload.drives.filter((row) => typeof row.path == "string" && row.path !== ""), paintDrives(), statusText2 = drives.length ? "" : t("stick.noDrives"), el("stick-status").textContent = statusText2, endBusy6(), drives.length === 1 && drives[0] && await runStickCheck(drives[0].path);
     } catch {
-      if (token9 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy6();
     }
   }
   async function runStickCheck(path) {
     wireStick();
-    let token9 = ++state.stickToken;
+    let token11 = ++state.stickToken;
     beginBusy6();
     try {
       let response = await fetch(`/api/stick-health?drive=${encodeURIComponent(path)}`);
-      if (token9 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       if (!response.ok || payload === null || typeof payload.status != "string") {
         statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy6(), el("stick-run").focus();
         return;
       }
       latest6 = payload, statusText2 = "", el("stick-status").textContent = "", endBusy6(), el("stick-report").focus();
     } catch {
-      if (token9 !== state.stickToken) return;
+      if (token11 !== state.stickToken) return;
       statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy6(), el("stick-run").focus();
     }
   }
@@ -98674,15 +99085,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     el("album-art-dialog").open && paintDialog();
   }
   async function embedCover() {
-    let id = trackId2, chosen2 = selectedRelease();
-    if (!(id === null || !chosen2 || !state.writable || busy4)) {
+    let id = trackId2, chosen4 = selectedRelease();
+    if (!(id === null || !chosen4 || !state.writable || busy4)) {
       busy4 = !0, paintDialog();
       try {
         let written = await postJSON("/api/album-art", {
           action: "embed",
           space: state.space,
           id,
-          release_id: chosen2,
+          release_id: chosen4,
           confirm: !0
         });
         if (isQueuedWrite(written)) {
@@ -98991,7 +99402,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section: section2,
     onReload
   }) {
-    let count = section2?.count ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react57.useState)(""), [busy11, setBusy2] = (0, import_react57.useState)(!1), [canApply3, setCanApply] = (0, import_react57.useState)(!1);
+    let count = section2?.count ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react57.useState)(""), [busy12, setBusy2] = (0, import_react57.useState)(!1), [canApply3, setCanApply] = (0, import_react57.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -99033,7 +99444,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.suspiciousCues),
                 "data-health-action": "cues-preview",
-                disabled: busy11,
+                disabled: busy12,
                 onClick: () => {
                   review();
                 },
@@ -99049,7 +99460,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.suspiciousCues),
                 "data-health-action": "cues-apply",
-                disabled: busy11 || !canApply3,
+                disabled: busy12 || !canApply3,
                 onClick: () => {
                   removeDuplicates();
                 },
@@ -99243,7 +99654,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section: section2,
     onReload
   }) {
-    let count = section2?.count ?? 0, groups = section2?.groups ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react57.useState)(""), [busy11, setBusy2] = (0, import_react57.useState)(!1), [canApply3, setCanApply] = (0, import_react57.useState)(!1);
+    let count = section2?.count ?? 0, groups = section2?.groups ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react57.useState)(""), [busy12, setBusy2] = (0, import_react57.useState)(!1), [canApply3, setCanApply] = (0, import_react57.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -99287,7 +99698,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.healthPathFormsReview),
                 "data-health-action": "path-forms-preview",
-                disabled: busy11,
+                disabled: busy12,
                 onClick: () => {
                   review();
                 },
@@ -99303,7 +99714,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.healthPathFormsConfirm),
                 "data-health-action": "path-forms-apply",
-                disabled: busy11 || !canApply3,
+                disabled: busy12 || !canApply3,
                 onClick: () => {
                   keepOne();
                 },
@@ -99513,26 +99924,26 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     host2 instanceof HTMLElement && (listRoot && listHost !== host2 && (listRoot.unmount(), listRoot = void 0), listHost = host2, listRoot = mountIsland(host2, (0, import_react58.createElement)(HealthListChrome), listRoot), emitHealth());
   }
   async function loadHealth() {
-    let token9 = ++state.healthToken;
+    let token11 = ++state.healthToken;
     beginBusy7();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate);
     try {
       let response = await fetch(
         `/api/library-health?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token9 !== state.healthToken) return;
+      if (token11 !== state.healthToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.healthToken) return;
+      if (token11 !== state.healthToken) return;
       if (!response.ok || payload === null) {
         failStatus6(serverMessage(payload, t("health.unreadable"))), settle = "retry";
         return;
       }
       latest8 = payload, status = "", emitHealth(), settle = "report";
     } catch {
-      if (token9 !== state.healthToken) return;
+      if (token11 !== state.healthToken) return;
       failStatus6(t("health.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.healthToken) return;
+      if (token11 !== state.healthToken) return;
       endBusy7(), settle === "retry" && el("health-refresh").focus(), settle === "report" && el("health-report").focus();
     }
   }
@@ -100085,10 +100496,10 @@ ${card.lines.join(`
             ),
             count ? /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(import_jsx_runtime275.Fragment, { children: [
               /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("ul", { children: shown.map((row, index) => {
-                let last4 = row.last_played == null ? t("stats.never") : clockLabel(row.last_played) || "—";
+                let last5 = row.last_played == null ? t("stats.never") : clockLabel(row.last_played) || "—";
                 return /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("li", { children: t("stats.idleRow", {
                   title: [row.artist, row.name].filter(Boolean).join(" — ") || row.name || "—",
-                  last: last4
+                  last: last5
                 }) }, `${row.id ?? row.asset_id ?? index}:${row.name ?? ""}`);
               }) }),
               extra ? noteLine(t("stats.more", { count: extra })) : null
@@ -100191,13 +100602,13 @@ ${card.lines.join(`
       status5.textContent = t("wrapped.badYear"), el("wrapped-year").focus();
       return;
     }
-    let token9 = ++wrappedToken, button = el("wrapped-open");
+    let token11 = ++wrappedToken, button = el("wrapped-open");
     button.disabled = !0, status5.textContent = t("wrapped.checking");
     try {
       let response = await fetch(`/api/wrapped?year=${year}`), payload = await readJSON(response).catch(
         () => null
       );
-      if (token9 !== wrappedToken) return;
+      if (token11 !== wrappedToken) return;
       if (!response.ok || payload === null) {
         status5.textContent = serverMessage(payload, t("wrapped.unreadable"));
         return;
@@ -100217,10 +100628,10 @@ ${card.lines.join(`
         wrappedRoot
       );
     } catch {
-      if (token9 !== wrappedToken) return;
+      if (token11 !== wrappedToken) return;
       status5.textContent = t("wrapped.unreachable");
     } finally {
-      if (token9 !== wrappedToken) return;
+      if (token11 !== wrappedToken) return;
       button.disabled = !1;
     }
   }
@@ -100265,24 +100676,24 @@ ${card.lines.join(`
     reportHost = report, panelRoot2 = mountIsland(report, (0, import_react61.createElement)(StatsPanel), panelRoot2);
   }
   async function loadHistoryStats() {
-    let token9 = ++state.statsToken;
+    let token11 = ++state.statsToken;
     beginBusy8();
     let settle = "none";
     try {
       let response = await fetch(`/api/history-stats?${currentQuery()}`);
-      if (token9 !== state.statsToken) return;
+      if (token11 !== state.statsToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.statsToken) return;
+      if (token11 !== state.statsToken) return;
       if (!response.ok || payload === null) {
         failStatus7(serverMessage(payload, t("stats.unreadable"))), settle = "retry";
         return;
       }
       latest9 = payload, el("stats-status").textContent = "", el("stats-scope").textContent = t("gig.wholeSpace"), emit13(), settle = "report";
     } catch {
-      if (token9 !== state.statsToken) return;
+      if (token11 !== state.statsToken) return;
       failStatus7(t("stats.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.statsToken) return;
+      if (token11 !== state.statsToken) return;
       endBusy8(), settle === "retry" && el("stats-refresh").focus(), settle === "report" && el("stats-report").focus();
     }
   }
@@ -100617,32 +101028,32 @@ ${card.lines.join(`
     panelRoot3 && panelHost2 !== panel && (panelRoot3.unmount(), panelRoot3 = void 0), panelHost2 = panel, panelRoot3 = mountIsland(panel, (0, import_react64.createElement)(ScanPanel), panelRoot3);
   }
   async function loadScan(depth) {
-    let chosen2 = resolveDepth(depth), token9 = ++state.scanToken;
+    let chosen4 = resolveDepth(depth), token11 = ++state.scanToken;
     beginBusy9();
     let settle = "none";
-    if (chosen2 === "full" && state.activeCrate === "all") {
+    if (chosen4 === "full" && state.activeCrate === "all") {
       failStatus8(t("error.scan_full_needs_crate")), endBusy9(), el("scan-full").focus();
       return;
     }
-    lastDepth = chosen2;
+    lastDepth = chosen4;
     let crate = state.activeCrate === "all" ? "all" : String(state.activeCrate);
     try {
       let response = await fetch(
-        `/api/file-scan?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&depth=${encodeURIComponent(chosen2)}`
+        `/api/file-scan?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&depth=${encodeURIComponent(chosen4)}`
       );
-      if (token9 !== state.scanToken) return;
+      if (token11 !== state.scanToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.scanToken) return;
+      if (token11 !== state.scanToken) return;
       if (!response.ok || payload === null) {
         failStatus8(serverMessage(payload, t("scan.unreadable"))), settle = "retry";
         return;
       }
       latest10 = payload, expanded.clear(), status3 = "", emitHealth(), settle = "report";
     } catch {
-      if (token9 !== state.scanToken) return;
+      if (token11 !== state.scanToken) return;
       failStatus8(t("scan.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.scanToken) return;
+      if (token11 !== state.scanToken) return;
       endBusy9(), settle === "retry" && el("scan-quick").focus(), settle === "report" && el("scan-report").focus();
     }
   }
@@ -100783,7 +101194,7 @@ ${card.lines.join(`
     paused,
     revision
   }) {
-    let space = state.space, [report, setReport] = (0, import_react65.useState)(null), [status5, setStatus] = (0, import_react65.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react65.useState)(""), [drop, setDrop] = (0, import_react65.useState)(""), [genre, setGenre] = (0, import_react65.useState)(""), [parent, setParent] = (0, import_react65.useState)(""), [field2, setField] = (0, import_react65.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react65.useState)(!1), [plan, setPlan] = (0, import_react65.useState)(null), [busy11, setBusy2] = (0, import_react65.useState)(!1);
+    let space = state.space, [report, setReport] = (0, import_react65.useState)(null), [status5, setStatus] = (0, import_react65.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react65.useState)(""), [drop, setDrop] = (0, import_react65.useState)(""), [genre, setGenre] = (0, import_react65.useState)(""), [parent, setParent] = (0, import_react65.useState)(""), [field2, setField] = (0, import_react65.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react65.useState)(!1), [plan, setPlan] = (0, import_react65.useState)(null), [busy12, setBusy2] = (0, import_react65.useState)(!1);
     (0, import_react65.useEffect)(() => {
       let controller = new AbortController(), alive = !0;
       return (async () => {
@@ -100799,7 +101210,7 @@ ${card.lines.join(`
         alive = !1, controller.abort();
       };
     }, [revision, space]);
-    let names = report ? Object.keys(report.parents).sort((left3, right3) => left3.localeCompare(right3)) : [], selected3 = names.includes(genre) ? genre : names[0] ?? "", targets = report && selected3 ? moveTargets(report.parents, selected3) : [], parentValue = parent !== "" && targets.includes(parent) ? parent : "", locked = paused || busy11;
+    let names = report ? Object.keys(report.parents).sort((left3, right3) => left3.localeCompare(right3)) : [], selected3 = names.includes(genre) ? genre : names[0] ?? "", targets = report && selected3 ? moveTargets(report.parents, selected3) : [], parentValue = parent !== "" && targets.includes(parent) ? parent : "", locked = paused || busy12;
     async function move(name, nextParent) {
       if (!(!name || locked)) {
         setBusy2(!0);
@@ -100876,7 +101287,7 @@ ${card.lines.join(`
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy11, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy12, children: [
       /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("h3", { id: "genre-families-heading", children: t("families.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { className: "gig-note", children: t("families.intro") }),
       /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { id: "genre-families-status", className: "gig-status", role: "status", "aria-live": "polite", children: status5 }),
@@ -101285,15 +101696,15 @@ ${card.lines.join(`
   }
   function ClusterActions({
     group,
-    chosen: chosen2,
+    chosen: chosen4,
     plan,
-    busy: busy11,
+    busy: busy12,
     canApply: canApply3,
     onPreview,
     onApply,
     onSelect
   }) {
-    let jobs2 = useJobs(), running = jobs2.running?.kind === "tag_spelling" ? jobs2.running : null, showPlan = plan && plan.value === chosen2;
+    let jobs2 = useJobs(), running = jobs2.running?.kind === "tag_spelling" ? jobs2.running : null, showPlan = plan && plan.value === chosen4;
     return /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("div", { className: "tags-cluster-chrome", children: [
       /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("ul", { className: "tags-spellings", children: group.spellings.map((spelling) => /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("label", { className: "tags-spelling", children: [
         /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
@@ -101303,8 +101714,8 @@ ${card.lines.join(`
             type: "radio",
             name: `tags-${group.key}`,
             value: spelling.value,
-            checked: spelling.value === chosen2,
-            disabled: busy11,
+            checked: spelling.value === chosen4,
+            disabled: busy12,
             onChange: (event) => onSelect(event.currentTarget.value)
           }
         ),
@@ -101322,7 +101733,7 @@ ${card.lines.join(`
             ref: tooltipRef2(tips.tagsPreview),
             "data-tags-action": "preview",
             "data-key": group.key,
-            disabled: busy11 || !chosen2,
+            disabled: busy12 || !chosen4,
             onClick: onPreview,
             children: t("tags.preview")
           }
@@ -101337,8 +101748,8 @@ ${card.lines.join(`
             ref: tooltipRef2(tips.tagsApply),
             "data-tags-action": "apply",
             "data-key": group.key,
-            disabled: !canApply3 || !!(plan && plan.value === chosen2 && !plan.changes.length),
-            startIcon: busy11 ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
+            disabled: !canApply3 || !!(plan && plan.value === chosen4 && !plan.changes.length),
+            startIcon: busy12 ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
             onClick: onApply,
             children: t("tags.apply")
           }
@@ -101579,7 +101990,7 @@ ${card.lines.join(`
     panelRoot4 && panelHost3 !== panel && (panelRoot4.unmount(), panelRoot4 = void 0), panelHost3 = panel, panelRoot4 = mountIsland(panel, (0, import_react67.createElement)(TagsPanel), panelRoot4);
   }
   async function loadTags() {
-    let token9 = ++state.tagsToken;
+    let token11 = ++state.tagsToken;
     plans.clear(), selectedByKey.clear(), openKeys.clear(), beginBusy10();
     let settle = "none";
     try {
@@ -101588,27 +101999,27 @@ ${card.lines.join(`
           action: "clean-preview",
           space: state.space
         }));
-        if (token9 !== state.tagsToken) return;
+        if (token11 !== state.tagsToken) return;
         titlePlan = payload, latest11 = null, mappingPlan = null, status4 = titlesPreviewSummary(payload), settle = "report";
       } else {
         let response = await fetch(
           `/api/tag-clusters?space=${encodeURIComponent(state.space)}&field=${encodeURIComponent(field)}`
         );
-        if (token9 !== state.tagsToken) return;
+        if (token11 !== state.tagsToken) return;
         let payload = await readJSON(response).catch(() => null);
-        if (token9 !== state.tagsToken) return;
+        if (token11 !== state.tagsToken) return;
         if (!response.ok || payload === null) {
           failStatus9(serverMessage(payload, t("tags.unreadable"))), settle = "retry";
           return;
         }
-        if (latest11 = payload, titlePlan = null, mappingPlan = await readMappingPreview(token9), token9 !== state.tagsToken) return;
+        if (latest11 = payload, titlePlan = null, mappingPlan = await readMappingPreview(token11), token11 !== state.tagsToken) return;
         status4 = "", settle = "report";
       }
     } catch (error2) {
-      if (token9 !== state.tagsToken) return;
+      if (token11 !== state.tagsToken) return;
       error2 instanceof TypeError ? failStatus9(t("tags.unreachable")) : failStatus9(failureOf(error2).message), settle = "retry";
     } finally {
-      if (token9 !== state.tagsToken) return;
+      if (token11 !== state.tagsToken) return;
       endBusy10(), emitHealth(), settle === "retry" && el("tags-refresh").focus(), settle === "report" && el("tags-report").focus();
     }
   }
@@ -101719,15 +102130,15 @@ ${card.lines.join(`
     let plan = payload;
     return Array.isArray(plan.changes) ? plan : null;
   }
-  async function readMappingPreview(token9) {
+  async function readMappingPreview(token11) {
     try {
       let payload = await postJSON("/api/tag-clusters", filesPayload({
         action: "refresh-preview",
         space: state.space
       }));
-      return token9 !== state.tagsToken ? null : asMappingPlan(payload);
+      return token11 !== state.tagsToken ? null : asMappingPlan(payload);
     } catch {
-      return token9 !== state.tagsToken, null;
+      return token11 !== state.tagsToken, null;
     }
   }
   function failStatus9(message) {
@@ -102931,36 +103342,36 @@ ${card.lines.join(`
 
   // src/components/LanStagePanel.tsx
   function LanStagePanel() {
-    let [host2, setHost] = (0, import_react71.useState)(""), [port, setPort] = (0, import_react71.useState)("8766"), [code, setCode] = (0, import_react71.useState)(""), [selected3, setSelected] = (0, import_react71.useState)([]), [previewIds, setPreviewIds] = (0, import_react71.useState)([]), [fingerprint, setFingerprint] = (0, import_react71.useState)(""), [report, setReport] = (0, import_react71.useState)(null), [status5, setStatus] = (0, import_react71.useState)(null), [inboxId, setInboxId] = (0, import_react71.useState)(""), [acceptReady, setAcceptReady] = (0, import_react71.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react71.useState)(!1), [error2, setError] = (0, import_react71.useState)(""), [busy11, setBusy2] = (0, import_react71.useState)(!1), tokenRef = (0, import_react71.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host2.trim() !== "" && Number.isInteger(portNumber), snapshotId7 = report?.snapshot_id || status5?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
+    let [host2, setHost] = (0, import_react71.useState)(""), [port, setPort] = (0, import_react71.useState)("8766"), [code, setCode] = (0, import_react71.useState)(""), [selected3, setSelected] = (0, import_react71.useState)([]), [previewIds, setPreviewIds] = (0, import_react71.useState)([]), [fingerprint, setFingerprint] = (0, import_react71.useState)(""), [report, setReport] = (0, import_react71.useState)(null), [status5, setStatus] = (0, import_react71.useState)(null), [inboxId, setInboxId] = (0, import_react71.useState)(""), [acceptReady, setAcceptReady] = (0, import_react71.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react71.useState)(!1), [error2, setError] = (0, import_react71.useState)(""), [busy12, setBusy2] = (0, import_react71.useState)(!1), tokenRef = (0, import_react71.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host2.trim() !== "" && Number.isInteger(portNumber), snapshotId8 = report?.snapshot_id || status5?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
     function toggleCrate4(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id)), setFingerprint(""), setPreviewIds([]);
     }
     async function run(body2) {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postLanStage(body2);
-        return token9 !== tokenRef.current ? null : isQueuedWrite(payload) ? (setNotice(t("gigLock.queued")), payload) : (setReport(payload), payload);
+        return token11 !== tokenRef.current ? null : isQueuedWrite(payload) ? (setNotice(t("gigLock.queued")), payload) : (setReport(payload), payload);
       } catch (caught) {
-        return token9 !== tokenRef.current || setError(failureOf(caught).message), null;
+        return token11 !== tokenRef.current || setError(failureOf(caught).message), null;
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function refresh() {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await fetchLanStage();
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setStatus(payload);
         let inbox = payload.inbox ?? [];
         inboxId && !inbox.some((item) => item.id === inboxId) && setInboxId("");
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     let line2 = error2 || addedText(report) || stageStatusText(report), problems = [...report?.skipped ?? [], ...report?.failed ?? [], ...report?.unmatched ?? []];
@@ -102977,7 +103388,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11,
+            disabled: busy12,
             ref: tooltipRef2(tips.lanStageListen),
             onClick: () => {
               run({ action: "listen" }).then((payload) => {
@@ -102995,7 +103406,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11,
+            disabled: busy12,
             ref: tooltipRef2(tips.lanStageStop),
             onClick: () => {
               run({ action: "stop" }).then((payload) => {
@@ -103013,7 +103424,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11,
+            disabled: busy12,
             ref: tooltipRef2(tips.lanStageRefresh),
             onClick: () => {
               refresh();
@@ -103032,7 +103443,7 @@ ${card.lines.join(`
           size: "small",
           fullWidth: !0,
           value: inboxId,
-          disabled: busy11 || !(status5?.inbox && status5.inbox.length),
+          disabled: busy12 || !(status5?.inbox && status5.inbox.length),
           slotProps: { htmlInput: { "aria-label": t("lanStage.inboxLabel") } },
           inputRef: tooltipRef2(tips.lanStageInbox),
           onChange: (event) => {
@@ -103058,7 +103469,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11 || !inboxId,
+            disabled: busy12 || !inboxId,
             ref: tooltipRef2(tips.lanStageAccept),
             onClick: () => {
               run({ action: "accept", id: inboxId, confirm: !1 }).then((payload) => {
@@ -103076,7 +103487,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11 || !acceptReady || !inboxId,
+            disabled: busy12 || !acceptReady || !inboxId,
             ref: tooltipRef2(tips.lanStageConfirmAccept),
             onClick: () => {
               run({ action: "accept", id: inboxId, confirm: !0 }).then((payload) => {
@@ -103094,10 +103505,10 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11 || !snapshotId7,
+            disabled: busy12 || !snapshotId8,
             ref: tooltipRef2(tips.lanStageUndo),
             onClick: () => {
-              run({ action: "undo", id: inboxId, snapshot_id: snapshotId7, confirm: !0 }).then(() => {
+              run({ action: "undo", id: inboxId, snapshot_id: snapshotId8, confirm: !0 }).then(() => {
                 refresh();
               });
             },
@@ -103112,7 +103523,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11 || !inboxId,
+            disabled: busy12 || !inboxId,
             ref: tooltipRef2(tips.lanStageDiscard),
             onClick: () => {
               setDiscardArmed(!0);
@@ -103128,7 +103539,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11 || !discardArmed || !inboxId,
+            disabled: busy12 || !discardArmed || !inboxId,
             ref: tooltipRef2(tips.lanStageConfirmDiscard),
             onClick: () => {
               run({ action: "discard", id: inboxId, confirm: !0 }).then((payload) => {
@@ -103194,7 +103605,7 @@ ${card.lines.join(`
               {
                 size: "small",
                 checked: selected3.includes(crate.id),
-                disabled: busy11,
+                disabled: busy12,
                 onChange: (event) => toggleCrate4(crate.id, event.target.checked),
                 slotProps: {
                   input: {
@@ -103218,7 +103629,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11 || !canPreview(selected3),
+            disabled: busy12 || !canPreview(selected3),
             ref: tooltipRef2(tips.lanStagePreview),
             onClick: () => {
               run({ action: "preview", crates: selected3 }).then((payload) => {
@@ -103236,7 +103647,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy11 || !sendReady,
+            disabled: busy12 || !sendReady,
             ref: tooltipRef2(tips.lanStageSend),
             onClick: () => {
               run({
@@ -103294,7 +103705,7 @@ ${card.lines.join(`
     if (!response.ok) throw new Error(serverMessage(payload, t("laptopSync.noSpace")));
     return payload;
   }
-  async function postLaptopSync(action, drive, confirm, verify, fingerprint = "", snapshotId7 = "") {
+  async function postLaptopSync(action, drive, confirm, verify, fingerprint = "", snapshotId8 = "") {
     try {
       return await postJSON("/api/laptop-sync", {
         action,
@@ -103304,7 +103715,7 @@ ${card.lines.join(`
         confirm,
         verify,
         fingerprint,
-        snapshot_id: snapshotId7
+        snapshot_id: snapshotId8
       });
     } catch (caught) {
       let failure = failureOf(caught);
@@ -103368,23 +103779,23 @@ ${card.lines.join(`
 
   // src/components/LaptopSyncPanel.tsx
   function LaptopSyncPanel() {
-    let [drive, setDrive] = (0, import_react72.useState)(""), [verify, setVerify] = (0, import_react72.useState)(!1), [seen, setSeen] = (0, import_react72.useState)(""), [report, setReport] = (0, import_react72.useState)(null), [error2, setError] = (0, import_react72.useState)(""), [busy11, setBusy2] = (0, import_react72.useState)(!1), tokenRef = (0, import_react72.useRef)(0), ready = hasSyncDrive(drive) && !busy11, fresh = seen === drive && report?.fingerprint;
+    let [drive, setDrive] = (0, import_react72.useState)(""), [verify, setVerify] = (0, import_react72.useState)(!1), [seen, setSeen] = (0, import_react72.useState)(""), [report, setReport] = (0, import_react72.useState)(null), [error2, setError] = (0, import_react72.useState)(""), [busy12, setBusy2] = (0, import_react72.useState)(!1), tokenRef = (0, import_react72.useRef)(0), ready = hasSyncDrive(drive) && !busy12, fresh = seen === drive && report?.fingerprint;
     async function preview(direction) {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await fetchLaptopSync(drive.trim(), direction);
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload), setSeen(drive);
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function copy2(direction) {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postLaptopSync(
@@ -103394,17 +103805,17 @@ ${card.lines.join(`
           verify,
           String(report?.fingerprint ?? "")
         );
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload), setSeen(drive);
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function undo() {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postLaptopSync(
@@ -103415,13 +103826,13 @@ ${card.lines.join(`
           "",
           String(report?.snapshot_id ?? "")
         );
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport(payload);
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     let skipped = (report?.skipped ?? []).slice(0, 8).map((row) => syncFileLine(
@@ -103549,7 +103960,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX14,
-            disabled: busy11 || !report?.snapshot_id,
+            disabled: busy12 || !report?.snapshot_id,
             "aria-label": t("laptopSync.undo"),
             ref: tooltipRef2(tips.laptopSyncUndo),
             onClick: () => {
@@ -103633,23 +104044,23 @@ ${card.lines.join(`
 
   // src/components/MusicMirrorPanel.tsx
   function MusicMirrorPanel() {
-    let [dest, setDest] = (0, import_react73.useState)(""), [report, setReport] = (0, import_react73.useState)(null), [error2, setError] = (0, import_react73.useState)(""), [busy11, setBusy2] = (0, import_react73.useState)(!1), tokenRef = (0, import_react73.useRef)(0), ready = hasMirrorDest(dest) && !busy11;
+    let [dest, setDest] = (0, import_react73.useState)(""), [report, setReport] = (0, import_react73.useState)(null), [error2, setError] = (0, import_react73.useState)(""), [busy12, setBusy2] = (0, import_react73.useState)(!1), tokenRef = (0, import_react73.useRef)(0), ready = hasMirrorDest(dest) && !busy12;
     async function run(action, confirm) {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = action === "preview" && !confirm ? await fetchMirrorPreview(dest) : await postMirror(action, dest, confirm);
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         if (isQueuedWrite(payload)) {
           setNotice(t("gigLock.queued"));
           return;
         }
         setReport(payload);
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)("section", { id: "music-mirror", className: "operations", "aria-labelledby": "music-mirror-heading", children: [
@@ -103875,12 +104286,12 @@ ${card.lines.join(`
   function pendingCountText(count) {
     return count <= 0 ? t("gigLock.empty") : t("gigLock.count", { count });
   }
-  function queueStatusText(listing2) {
-    if (!listing2) return "";
-    if (listing2.error) return listing2.error;
-    if (listing2.undone) return t("gigLock.undo");
-    let layer = listing2.layers?.[0];
-    return layer ? t("gigLock.conflict", { layer }) : (listing2.skipped ?? []).length > 0 ? t("gigLock.skipped") : pendingCountText((listing2.pending ?? []).length);
+  function queueStatusText(listing3) {
+    if (!listing3) return "";
+    if (listing3.error) return listing3.error;
+    if (listing3.undone) return t("gigLock.undo");
+    let layer = listing3.layers?.[0];
+    return layer ? t("gigLock.conflict", { layer }) : (listing3.skipped ?? []).length > 0 ? t("gigLock.skipped") : pendingCountText((listing3.pending ?? []).length);
   }
   var init_write_queue_view = __esm({
     "src/lib/snapshots/write-queue-view.ts"() {
@@ -103891,39 +104302,39 @@ ${card.lines.join(`
 
   // src/components/GigLockPanel.tsx
   function GigLockPanel() {
-    let [listing2, setListing] = (0, import_react74.useState)(null), [error2, setError] = (0, import_react74.useState)(""), [busy11, setBusy2] = (0, import_react74.useState)(!1), tokenRef = (0, import_react74.useRef)(0);
+    let [listing3, setListing] = (0, import_react74.useState)(null), [error2, setError] = (0, import_react74.useState)(""), [busy12, setBusy2] = (0, import_react74.useState)(!1), tokenRef = (0, import_react74.useRef)(0);
     async function load() {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await fetchWriteQueue();
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setListing(payload);
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function run(action, confirm = !1, id) {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postWriteQueue(action, confirm, id);
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setListing(payload);
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     (0, import_react74.useEffect)(() => {
       load();
     }, []);
-    let pending3 = listing2?.pending ?? [], undo = listing2?.undo ?? [], locked = listing2?.locked === !0, hasPending = pending3.length > 0;
+    let pending3 = listing3?.pending ?? [], undo = listing3?.undo ?? [], locked = listing3?.locked === !0, hasPending = pending3.length > 0;
     return /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)("section", { id: "gig-lock-queue", className: "operations", "aria-labelledby": "gig-lock-heading", children: [
       /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("h2", { id: "gig-lock-heading", className: "operations-heading", children: t("gigLock.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "notice", children: t("gigLock.intro") }),
@@ -103936,7 +104347,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy11 || !hasPending,
+            disabled: busy12 || !hasPending,
             ref: tooltipRef2(tips.gigLockPreview),
             onClick: () => {
               run("preview");
@@ -103952,7 +104363,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy11 || locked || !hasPending,
+            disabled: busy12 || locked || !hasPending,
             ref: tooltipRef2(tips.gigLockApply),
             onClick: () => {
               run("apply", !0);
@@ -103968,7 +104379,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy11 || !hasPending,
+            disabled: busy12 || !hasPending,
             ref: tooltipRef2(tips.gigLockDrop),
             onClick: () => {
               run("drop");
@@ -103990,7 +104401,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: { ...BUTTON_SX16, ml: 1 },
-            disabled: busy11 || locked || !item.id,
+            disabled: busy12 || locked || !item.id,
             ref: tooltipRef2(tips.gigLockUndo),
             onClick: () => {
               item.id && run("undo", !0, item.id);
@@ -103999,7 +104410,7 @@ ${card.lines.join(`
           }
         )
       ] }, String(item.id))) }),
-      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { id: "gig-lock-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || queueStatusText(listing2) })
+      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { id: "gig-lock-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || queueStatusText(listing3) })
     ] });
   }
   var import_react74, import_jsx_runtime291, BUTTON_SX16, init_GigLockPanel = __esm({
@@ -104022,7 +104433,7 @@ ${card.lines.join(`
   function BatchPanel() {
     let batch = useBatch();
     useCrates();
-    let [error2, setError] = (0, import_react75.useState)(""), [busy11, setBusy2] = (0, import_react75.useState)(!1), listing2 = batch.listing, queued = listing2.queue.length > 0, canDest = canQueueActiveCrate();
+    let [error2, setError] = (0, import_react75.useState)(""), [busy12, setBusy2] = (0, import_react75.useState)(!1), listing3 = batch.listing, queued = listing3.queue.length > 0, canDest = canQueueActiveCrate();
     (0, import_react75.useEffect)(() => {
       refreshBatch().catch(() => {
       });
@@ -104037,7 +104448,7 @@ ${card.lines.join(`
         setBusy2(!1);
       }
     }
-    let destination = listing2.destination ? t("batch.destination", { name: listing2.destination.name || String(listing2.destination.id) }) : t("batch.noDestination"), preview = listing2.preview, status5 = error2 || (preview ? `${t("batch.first", { name: preview.first.name || String(preview.first.id) })} ${t("batch.wouldAdd", { count: preview.would_add })}` : queued ? listing2.queue.map((item) => item.name || String(item.id)).join(", ") : t("batch.empty"));
+    let destination = listing3.destination ? t("batch.destination", { name: listing3.destination.name || String(listing3.destination.id) }) : t("batch.noDestination"), preview = listing3.preview, status5 = error2 || (preview ? `${t("batch.first", { name: preview.first.name || String(preview.first.id) })} ${t("batch.wouldAdd", { count: preview.would_add })}` : queued ? listing3.queue.map((item) => item.name || String(item.id)).join(", ") : t("batch.empty"));
     return /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)("section", { id: "batch-queue", className: "operations", "aria-labelledby": "batch-heading", children: [
       /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("h2", { id: "batch-heading", className: "operations-heading", children: t("batch.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { className: "notice", children: t("batch.intro") }),
@@ -104051,7 +104462,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy11 || !canDest,
+            disabled: busy12 || !canDest,
             ref: tooltipRef2(tips.batchDestination),
             onClick: () => {
               let id = activeCrateId();
@@ -104068,7 +104479,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy11 || !queued || listing2.destination === null,
+            disabled: busy12 || !queued || listing3.destination === null,
             ref: tooltipRef2(tips.batchPreview),
             onClick: () => {
               run({ action: "preview" });
@@ -104084,7 +104495,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy11 || preview === null,
+            disabled: busy12 || preview === null,
             ref: tooltipRef2(tips.batchApply),
             onClick: () => {
               run({ action: "apply", confirm: !0 });
@@ -104100,7 +104511,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy11 || !queued && listing2.destination === null && preview === null,
+            disabled: busy12 || !queued && listing3.destination === null && preview === null,
             ref: tooltipRef2(tips.batchCancel),
             onClick: () => {
               run({ action: "cancel" });
@@ -104116,7 +104527,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy11 || !listing2.can_undo,
+            disabled: busy12 || !listing3.can_undo,
             ref: tooltipRef2(tips.batchUndo),
             onClick: () => {
               run({ action: "undo", confirm: !0 });
@@ -104179,7 +104590,7 @@ ${card.lines.join(`
     return rows;
   }
   function CheckpointPanel() {
-    let [tool, setTool] = (0, import_react76.useState)("Lexicon"), [snapshotId7, setSnapshotId] = (0, import_react76.useState)(""), [changes, setChanges] = (0, import_react76.useState)(null), [action, setAction] = (0, import_react76.useState)(""), [status5, setStatus] = (0, import_react76.useState)("");
+    let [tool, setTool] = (0, import_react76.useState)("Lexicon"), [snapshotId8, setSnapshotId] = (0, import_react76.useState)(""), [changes, setChanges] = (0, import_react76.useState)(null), [action, setAction] = (0, import_react76.useState)(""), [status5, setStatus] = (0, import_react76.useState)("");
     async function refresh(id) {
       setChanges(await checkpointChanges(id));
     }
@@ -104237,11 +104648,11 @@ ${card.lines.join(`
           id: `checkpoint-put-${index}`,
           type: "button",
           ref: tooltipRef2(tips.putBackCrate),
-          disabled: action !== "" || !snapshotId7,
+          disabled: action !== "" || !snapshotId8,
           "aria-label": t("snapshots.putBackCrateNamed", { name: row.name }),
           onClick: () => {
-            setAction("put"), setStatus(""), putBackCheckpoint(snapshotId7, row.path).then(async () => {
-              await refresh(snapshotId7), await loadSnapshots(), setStatus(t("snapshots.checkpointPut"));
+            setAction("put"), setStatus(""), putBackCheckpoint(snapshotId8, row.path).then(async () => {
+              await refresh(snapshotId8), await loadSnapshots(), setStatus(t("snapshots.checkpointPut"));
             }).catch((error2) => setStatus(failureOf(error2).message)).finally(() => setAction(""));
           },
           children: t("snapshots.putBackCrate")
@@ -104254,10 +104665,10 @@ ${card.lines.join(`
           id: "checkpoint-put-all",
           type: "button",
           ref: tooltipRef2(tips.putBackAll),
-          disabled: action !== "" || !snapshotId7,
+          disabled: action !== "" || !snapshotId8,
           onClick: () => {
-            setAction("put"), setStatus(""), putBackCheckpoint(snapshotId7).then(async () => {
-              await refresh(snapshotId7), await loadSnapshots(), setStatus(t("snapshots.checkpointPut"));
+            setAction("put"), setStatus(""), putBackCheckpoint(snapshotId8).then(async () => {
+              await refresh(snapshotId8), await loadSnapshots(), setStatus(t("snapshots.checkpointPut"));
             }).catch((error2) => setStatus(failureOf(error2).message)).finally(() => setAction(""));
           },
           children: action === "put" ? t("snapshots.checkpointPutting") : t("snapshots.putBackAll")
@@ -104331,8 +104742,8 @@ ${card.lines.join(`
       written: next3.written
     };
     if (!next3.restored) {
-      let snapshotId7 = next3.snapshot_id ?? current5?.snapshot_id;
-      snapshotId7 && (report.snapshot_id = snapshotId7);
+      let snapshotId8 = next3.snapshot_id ?? current5?.snapshot_id;
+      snapshotId8 && (report.snapshot_id = snapshotId8);
     }
     return next3.message && (report.message = next3.message), next3.code && (report.code = next3.code), report;
   }
@@ -104340,33 +104751,33 @@ ${card.lines.join(`
     return `${row.title ? `${row.title} — ` : ""}${row.path} · ${sourceLabel(row.source)}`;
   }
   function CrateSalvagePanel() {
-    let [path, setPath] = (0, import_react77.useState)(""), [report, setReport] = (0, import_react77.useState)(null), [error2, setError] = (0, import_react77.useState)(""), [busy11, setBusy2] = (0, import_react77.useState)(!1), tokenRef = (0, import_react77.useRef)(0), trimmed = path.trim(), ready = canApply(report);
+    let [path, setPath] = (0, import_react77.useState)(""), [report, setReport] = (0, import_react77.useState)(null), [error2, setError] = (0, import_react77.useState)(""), [busy12, setBusy2] = (0, import_react77.useState)(!1), tokenRef = (0, import_react77.useRef)(0), trimmed = path.trim(), ready = canApply(report);
     async function analyze() {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await fetchSalvage(trimmed);
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function preview() {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await postSalvage({ action: "preview", path: trimmed });
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function apply2() {
@@ -104375,40 +104786,40 @@ ${card.lines.join(`
         message: t("crateSalvage.confirmMessage"),
         confirmLabel: t("crateSalvage.apply")
       })) return;
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await postSalvage({ action: "apply", path: trimmed, confirm: !0 });
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
     async function undo() {
-      let snapshotId7 = report?.snapshot_id;
-      if (!snapshotId7 || !await openConfirm({
+      let snapshotId8 = report?.snapshot_id;
+      if (!snapshotId8 || !await openConfirm({
         title: t("crateSalvage.undoTitle"),
         message: t("crateSalvage.undoMessage"),
         confirmLabel: t("crateSalvage.undo")
       })) return;
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
-        let next3 = await postSalvage({ action: "undo", confirm: !0, snapshot_id: snapshotId7 });
-        if (token9 !== tokenRef.current) return;
+        let next3 = await postSalvage({ action: "undo", confirm: !0, snapshot_id: snapshotId8 });
+        if (token11 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)("section", { id: "crate-salvage", className: "operations", "aria-labelledby": "crate-salvage-heading", "aria-busy": busy11, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)("section", { id: "crate-salvage", className: "operations", "aria-labelledby": "crate-salvage-heading", "aria-busy": busy12, children: [
       /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("h2", { id: "crate-salvage-heading", className: "operations-heading", children: t("crateSalvage.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "notice", children: t("crateSalvage.intro") }),
       /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
@@ -104420,7 +104831,7 @@ ${card.lines.join(`
           fullWidth: !0,
           value: path,
           autoComplete: "off",
-          disabled: busy11,
+          disabled: busy12,
           slotProps: { htmlInput: { spellCheck: !1, "aria-label": t("crateSalvage.path") } },
           inputRef: tooltipRef2(tips.crateSalvagePath),
           onChange: (event) => {
@@ -104437,7 +104848,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy11 || trimmed === "",
+            disabled: busy12 || trimmed === "",
             "aria-label": t("crateSalvage.analyze"),
             ref: tooltipRef2(tips.crateSalvageAnalyze),
             onClick: () => {
@@ -104454,7 +104865,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy11 || trimmed === "",
+            disabled: busy12 || trimmed === "",
             "aria-label": t("crateSalvage.preview"),
             ref: tooltipRef2(tips.crateSalvagePreview),
             onClick: () => {
@@ -104471,7 +104882,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy11 || !ready,
+            disabled: busy12 || !ready,
             "aria-label": t("crateSalvage.apply"),
             ref: tooltipRef2(tips.crateSalvageApply),
             onClick: () => {
@@ -104488,7 +104899,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy11 || !report?.snapshot_id,
+            disabled: busy12 || !report?.snapshot_id,
             "aria-label": t("crateSalvage.undo"),
             ref: tooltipRef2(tips.crateSalvageUndo),
             onClick: () => {
@@ -104607,20 +105018,20 @@ ${card.lines.join(`
     ensureGridDom();
     let snapshots = useSnapshots(), locale = getLocale(), writeBlock = snapshots.writeBlock ? codedText(snapshots.writeBlock, snapshots.writeBlockCode, snapshots.writeBlockParams) : "", undoId = snapshots.snapshotUndo?.restore_id, failed = snapshots.operations[snapshots.operations.length - 1]?.result === "rollback_failed", openSnapshotPlan2 = snapshots.openSnapshotPlan, pruneSnapshot2 = snapshots.pruneSnapshot, labelSnapshot2 = snapshots.labelSnapshot, holdSnapshot2 = snapshots.holdSnapshot, compareSnapshot2 = snapshots.compareSnapshot, failSnapshots2 = snapshots.failSnapshots, setSnapshotDialogStatus2 = snapshots.setSnapshotDialogStatus, columns = (0, import_react78.useMemo)(
       () => snapshotColumns({
-        onRestore: (snapshotId7) => {
-          openSnapshotPlan2(snapshotId7).catch((error2) => setSnapshotDialogStatus2(failureOf(error2).message));
+        onRestore: (snapshotId8) => {
+          openSnapshotPlan2(snapshotId8).catch((error2) => setSnapshotDialogStatus2(failureOf(error2).message));
         },
-        onPrune: (snapshotId7) => {
-          pruneSnapshot2(snapshotId7).catch((error2) => failSnapshots2(error2));
+        onPrune: (snapshotId8) => {
+          pruneSnapshot2(snapshotId8).catch((error2) => failSnapshots2(error2));
         },
-        onLabel: (snapshotId7, label) => {
-          labelSnapshot2(snapshotId7, label).catch((error2) => failSnapshots2(error2));
+        onLabel: (snapshotId8, label) => {
+          labelSnapshot2(snapshotId8, label).catch((error2) => failSnapshots2(error2));
         },
-        onHold: (snapshotId7, held) => {
-          holdSnapshot2(snapshotId7, held).catch((error2) => failSnapshots2(error2));
+        onHold: (snapshotId8, held) => {
+          holdSnapshot2(snapshotId8, held).catch((error2) => failSnapshots2(error2));
         },
-        onCompare: (snapshotId7) => {
-          compareSnapshot2(snapshotId7).catch((error2) => failSnapshots2(error2));
+        onCompare: (snapshotId8) => {
+          compareSnapshot2(snapshotId8).catch((error2) => failSnapshots2(error2));
         }
       }),
       [
@@ -105127,10 +105538,10 @@ ${card.lines.join(`
   function renderSnapshots() {
     paint();
   }
-  async function openSnapshotPlan(snapshotId7) {
-    state.snapshotPlanId = snapshotId7, lastPlan = null, planOpen = !0, includeSpotifyAnalysis = !1, resetRestoreParts(), planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", {
+  async function openSnapshotPlan(snapshotId8) {
+    state.snapshotPlanId = snapshotId8, lastPlan = null, planOpen = !0, includeSpotifyAnalysis = !1, resetRestoreParts(), planStatus = "", paint(), lastPlan = await postJSON("/api/snapshots", {
       action: "plan",
-      id: snapshotId7,
+      id: snapshotId8,
       include_analysis: !1
     }), paint();
   }
@@ -105235,9 +105646,9 @@ ${card.lines.join(`
       }
     }
   }
-  async function pruneSnapshot(snapshotId7) {
+  async function pruneSnapshot(snapshotId8) {
     statusOverride = "", paint();
-    let preview = await postJSON("/api/snapshots", { action: "prune", id: snapshotId7 });
+    let preview = await postJSON("/api/snapshots", { action: "prune", id: snapshotId8 });
     if (preview.ok === !1) {
       statusOverride = serverMessage(preview, preview.error || t("error.copies_need_more", { n: 2 })), paint();
       return;
@@ -105246,35 +105657,35 @@ ${card.lines.join(`
       title: t("snapshots.pruneTitle"),
       message: t("snapshots.pruneMessage"),
       confirmLabel: t("snapshots.prune")
-    }) && (await postJSON("/api/snapshots", { action: "prune", id: snapshotId7, confirm: !0 }), state.snapshotMessage = "snapshots.pruned", await loadSnapshots());
+    }) && (await postJSON("/api/snapshots", { action: "prune", id: snapshotId8, confirm: !0 }), state.snapshotMessage = "snapshots.pruned", await loadSnapshots());
   }
-  async function restoreCrate(snapshotId7, path, name) {
+  async function restoreCrate(snapshotId8, path, name) {
     await openConfirm({
       title: t("snapshots.restoreCrateTitle"),
       message: t("snapshots.restoreCrateMessage", { name }),
       confirmLabel: t("snapshots.restore")
     }) && (await postJSON("/api/snapshots", {
       action: "restore-crate",
-      snapshot_id: snapshotId7,
+      snapshot_id: snapshotId8,
       path,
       confirm: !0
     }), state.snapshotMessage = "snapshots.crateRestored", await loadSnapshots());
   }
-  async function labelSnapshot(snapshotId7, current5) {
+  async function labelSnapshot(snapshotId8, current5) {
     let typed = await openCratePrompt({
       title: t("snapshots.labelTitle"),
       value: current5,
       confirmLabel: t("snapshots.label"),
       fieldLabel: t("snapshots.label")
     });
-    typed !== null && (statusOverride = "", await postJSON("/api/snapshots", { action: "label", id: snapshotId7, label: typed }), state.snapshotMessage = "snapshots.labelSaved", await loadSnapshots());
+    typed !== null && (statusOverride = "", await postJSON("/api/snapshots", { action: "label", id: snapshotId8, label: typed }), state.snapshotMessage = "snapshots.labelSaved", await loadSnapshots());
   }
-  async function holdSnapshot(snapshotId7, held) {
+  async function holdSnapshot(snapshotId8, held) {
     let next3 = !held;
     statusOverride = "", paint();
     let preview = await postJSON("/api/snapshots", {
       action: "hold",
-      id: snapshotId7,
+      id: snapshotId8,
       held: next3
     });
     if (preview.ok === !1) {
@@ -105287,19 +105698,19 @@ ${card.lines.join(`
       confirmLabel: t(held ? "snapshots.release" : "snapshots.hold")
     }) && (await postJSON("/api/snapshots", {
       action: "hold",
-      id: snapshotId7,
+      id: snapshotId8,
       held: next3,
       confirm: !0
     }), state.snapshotMessage = held ? "snapshots.released" : "snapshots.heldSaved", await loadSnapshots());
   }
-  async function compareSnapshot(snapshotId7) {
-    if (!compareAnchor || compareAnchor === snapshotId7) {
-      compareAnchor = snapshotId7, statusOverride = compareAnchor === snapshotId7 && statusOverride === t("snapshots.comparePick") ? t("snapshots.compareSame") : t("snapshots.comparePick"), paint();
+  async function compareSnapshot(snapshotId8) {
+    if (!compareAnchor || compareAnchor === snapshotId8) {
+      compareAnchor = snapshotId8, statusOverride = compareAnchor === snapshotId8 && statusOverride === t("snapshots.comparePick") ? t("snapshots.compareSame") : t("snapshots.comparePick"), paint();
       return;
     }
     let base = compareAnchor;
     compareAnchor = "";
-    let diff = await postJSON("/api/snapshots", { action: "compare", id: base, other: snapshotId7 }), counts = compareCrateCounts(diff);
+    let diff = await postJSON("/api/snapshots", { action: "compare", id: base, other: snapshotId8 }), counts = compareCrateCounts(diff);
     statusOverride = t("snapshots.compareResult", counts), paint();
   }
   function trashRefused(preview) {
@@ -106280,7 +106691,7 @@ ${card.lines.join(`
     let note2 = payload.snapshot_note?.trim() ?? "", changes = payload.changes, groups = GIG_CHANGE_GROUPS.map(([label, key]) => [
       label,
       key === "tags_edited" ? tagEditLines(changes) : changes?.[key] || []
-    ]).filter(([, lines]) => lines.length > 0), snapshotId7 = payload.snapshot_id?.trim() ?? "", canRevert = !!snapshotId7 && groups.length > 0, revertBlocked = state.seratoRunning || !!state.writeBlock;
+    ]).filter(([, lines]) => lines.length > 0), snapshotId8 = payload.snapshot_id?.trim() ?? "", canRevert = !!snapshotId8 && groups.length > 0, revertBlocked = state.seratoRunning || !!state.writeBlock;
     return /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(import_jsx_runtime301.Fragment, { children: [
       note2 ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: note2 }) : null,
       !changes && !note2 ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: t("gig.noSnapshot") }) : null,
@@ -106294,7 +106705,7 @@ ${card.lines.join(`
           "data-gig-action": "revert",
           disabled: revertBlocked,
           onClick: () => {
-            openSnapshotPlan(snapshotId7);
+            openSnapshotPlan(snapshotId8);
           },
           children: t("gig.revert")
         }
@@ -106453,8 +106864,8 @@ ${card.lines.join(`
           el("gig-status").textContent = t("gigLock.queued");
           return;
         }
-        let snapshotId7 = probe.snapshot_id;
-        if (!snapshotId7) {
+        let snapshotId8 = probe.snapshot_id;
+        if (!snapshotId8) {
           el("gig-status").textContent = t("gig.tonightUndoNone");
           return;
         }
@@ -106469,7 +106880,7 @@ ${card.lines.join(`
         let undone = await postJSON("/api/tonight", {
           action: "undo",
           confirm: !0,
-          snapshot_id: snapshotId7,
+          snapshot_id: snapshotId8,
           space: state.space
         });
         if (isQueuedWrite(undone)) {
@@ -106559,26 +106970,26 @@ ${card.lines.join(`
   async function loadGigCheck(keepStep = !1, measureLoudness = !1) {
     if (state.seratoRunning && await confirmFreshCrates() === "cancel")
       return;
-    let token9 = ++state.gigToken;
+    let token11 = ++state.gigToken;
     keepStep || (stepIndex = 0), beginBusy11();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate), target = el("gig-target").value || "unknown";
     try {
       let response = await fetch(
         `/api/gig-check?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&target=${encodeURIComponent(target)}${measureLoudness ? "&loudness=measure" : ""}`
       );
-      if (token9 !== state.gigToken) return;
+      if (token11 !== state.gigToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.gigToken) return;
+      if (token11 !== state.gigToken) return;
       if (!response.ok || payload === null) {
         failStatus10(serverMessage(payload, t("gig.unreadable"))), settle = "retry";
         return;
       }
       checkedAt = /* @__PURE__ */ new Date(), latest12 = payload, el("gig-status").textContent = "", updateScope5(payload), emit15(), settle = "heading";
     } catch {
-      if (token9 !== state.gigToken) return;
+      if (token11 !== state.gigToken) return;
       failStatus10(t("gig.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.gigToken) return;
+      if (token11 !== state.gigToken) return;
       endBusy11(), settle === "retry" && el("gig-refresh").focus(), settle === "heading" && focusHeading();
     }
   }
@@ -106610,6 +107021,287 @@ ${card.lines.join(`
     }
   });
 
+  // src/lib/gig/usb-presets.ts
+  function wireUsbPresets() {
+    let panel = el("usb-preset-panel");
+    panel.dataset.usbWired !== "true" && (panel.dataset.usbWired = "true", el("usb-preset-save").addEventListener("click", () => {
+      savePreset();
+    }), el("usb-preset-delete").addEventListener("click", () => {
+      deletePreset();
+    }), el("usb-preset-preview").addEventListener("click", () => {
+      previewPreset();
+    }), el("usb-preset-apply").addEventListener("click", () => {
+      applyPreset();
+    }), el("usb-preset-undo").addEventListener("click", () => {
+      undoPreset();
+    }), el("usb-preset-select").addEventListener("change", () => {
+      fillFromSaved();
+    }));
+  }
+  async function loadUsbPresets() {
+    let mine = ++token3;
+    el("usb-preset-panel").setAttribute("aria-busy", "true");
+    try {
+      let space = encodeURIComponent(state.space || "Serato Library"), response = await fetch(`/api/usb-presets?space=${space}`);
+      if (mine !== token3) return;
+      let payload = await readJSON(response).catch(() => null);
+      if (mine !== token3) return;
+      if (!response.ok || payload === null) {
+        fail2(serverMessage(payload, t("usbPreset.unreachable")));
+        return;
+      }
+      listing = {
+        presets: Array.isArray(payload.presets) ? payload.presets : [],
+        crates: Array.isArray(payload.crates) ? payload.crates : [],
+        connected: Array.isArray(payload.connected) ? payload.connected : []
+      }, paint2();
+    } catch {
+      if (mine !== token3) return;
+      fail2(t("usbPreset.unreachable"));
+    } finally {
+      if (mine !== token3) return;
+      el("usb-preset-panel").setAttribute("aria-busy", "false"), paintLocks();
+    }
+  }
+  function repaintUsbPresets() {
+    paint2(), paintLocks();
+  }
+  function paintUsbPresetLocks() {
+    paintLocks();
+  }
+  function paintLocks() {
+    let locked = !state.writable || busy9;
+    el("usb-preset-preview").disabled = busy9, el("usb-preset-apply").disabled = locked, el("usb-preset-undo").disabled = locked, el("usb-preset-save").disabled = busy9, el("usb-preset-delete").disabled = busy9;
+  }
+  function fail2(message) {
+    el("usb-preset-status").textContent = message, setNotice(message, "error");
+  }
+  function paint2() {
+    let presets = listing?.presets ?? [], select = el("usb-preset-select"), keep = select.value;
+    select.replaceChildren();
+    let blank = document.createElement("option");
+    blank.value = "", blank.textContent = t("usbPreset.none"), select.append(blank);
+    for (let row of presets) {
+      let option = document.createElement("option");
+      option.value = row.id, option.textContent = row.name, select.append(option);
+    }
+    keep && [...select.options].some((option) => option.value === keep) && (select.value = keep);
+    let sticks = (listing?.connected ?? []).filter((row) => row.role === "gig" || row.role === "backup"), stick = el("usb-preset-stick"), keepStick = stick.value;
+    stick.replaceChildren();
+    for (let row of sticks) {
+      let option = document.createElement("option");
+      option.value = row.root || row.key, option.textContent = row.name || row.key, stick.append(option);
+    }
+    keepStick && [...stick.options].some((option) => option.value === keepStick) && (stick.value = keepStick), paintCrates(), el("usb-preset-music").value || (el("usb-preset-music").value = "Music"), sticks.length || (el("usb-preset-status").textContent = t("usbPreset.noStick"));
+  }
+  function paintCrates() {
+    let host2 = el("usb-preset-crates"), chosen4 = new Set(selectedCrateIds());
+    host2.replaceChildren();
+    for (let crate of listing?.crates ?? []) {
+      let option = document.createElement("option");
+      option.value = String(crate.id), option.textContent = crate.name, option.selected = chosen4.has(crate.id), host2.append(option);
+    }
+  }
+  function selectedCrateIds() {
+    return [...el("usb-preset-crates").selectedOptions].map((node2) => Number(node2.value)).filter((id) => Number.isInteger(id) && id > 0);
+  }
+  function fillFromSaved() {
+    let id = el("usb-preset-select").value, row = listing?.presets.find((item) => item.id === id);
+    if (!row) return;
+    el("usb-preset-name").value = row.name, el("usb-preset-music").value = row.layout?.music_folder || "Music", el("usb-preset-serato").checked = row.layout?.serato !== !1, el("usb-preset-rekordbox").checked = row.layout?.rekordbox === !0, el("usb-preset-quantize").checked = row.player_settings?.quantize === !0, el("usb-preset-tempo").value = row.player_settings?.tempo_range || "", el("usb-preset-hotcues").checked = row.player_settings?.hot_cue_colors === !0;
+    let ids = new Set((row.crates ?? []).map((crate) => crate.id));
+    for (let option of el("usb-preset-crates").options)
+      option.selected = ids.has(Number(option.value));
+  }
+  function draft() {
+    return {
+      id: el("usb-preset-select").value || void 0,
+      name: el("usb-preset-name").value,
+      space: state.space || "Serato Library",
+      crates: selectedCrateIds(),
+      layout: {
+        music_folder: el("usb-preset-music").value || "Music",
+        serato: el("usb-preset-serato").checked,
+        rekordbox: el("usb-preset-rekordbox").checked
+      },
+      player_settings: {
+        quantize: el("usb-preset-quantize").checked,
+        tempo_range: el("usb-preset-tempo").value,
+        hot_cue_colors: el("usb-preset-hotcues").checked
+      }
+    };
+  }
+  async function savePreset() {
+    busy9 = !0, paintLocks();
+    try {
+      await postJSON("/api/usb-presets", { action: "save", ...draft() }), el("usb-preset-status").textContent = t("usbPreset.savedOk"), await loadUsbPresets();
+    } catch (error2) {
+      handle(error2);
+    } finally {
+      busy9 = !1, paintLocks();
+    }
+  }
+  async function deletePreset() {
+    let id = el("usb-preset-select").value;
+    if (!id) {
+      fail2(t("usbPreset.needPreset"));
+      return;
+    }
+    busy9 = !0, paintLocks();
+    try {
+      await postJSON("/api/usb-presets", { action: "delete", id }), el("usb-preset-status").textContent = t("usbPreset.deleted"), await loadUsbPresets();
+    } catch (error2) {
+      handle(error2);
+    } finally {
+      busy9 = !1, paintLocks();
+    }
+  }
+  function chosen() {
+    let stick = el("usb-preset-stick").value, id = el("usb-preset-select").value;
+    return stick ? id ? { stick, id } : (fail2(t("usbPreset.needPreset")), null) : (fail2(t("usbPreset.noStick")), null);
+  }
+  function noteText2(code) {
+    let key = `usbPreset.note.${code}`;
+    return hasKey(key) ? t(key) : code;
+  }
+  function paintPlan(plan) {
+    let report = el("usb-preset-report");
+    report.replaceChildren();
+    let lines = [
+      ...(plan.existing_playlists ?? []).map((row) => t("usbPreset.existing", { name: row.name })),
+      ...(plan.notes ?? []).map((code) => noteText2(code)),
+      ...(plan.writes ?? []).map((row) => row.rel || "")
+    ].filter(Boolean);
+    for (let line2 of lines) {
+      let item = document.createElement("p");
+      item.textContent = line2, report.append(item);
+    }
+    report.focus();
+  }
+  async function previewPreset() {
+    let pair2 = chosen();
+    if (pair2) {
+      busy9 = !0, paintLocks();
+      try {
+        let wantsClear = el("usb-preset-clear").checked, plan = await postJSON("/api/usb-presets", {
+          action: "preview",
+          stick: pair2.stick,
+          id: pair2.id,
+          clear_playlists: wantsClear,
+          confirm_clear: wantsClear
+        });
+        paintPlan(plan), el("usb-preset-status").textContent = t("usbPreset.previewed");
+      } catch (error2) {
+        handle(error2);
+      } finally {
+        busy9 = !1, paintLocks();
+      }
+    }
+  }
+  async function applyPreset() {
+    if (!state.writable) return;
+    let pair2 = chosen();
+    if (pair2) {
+      busy9 = !0, paintLocks();
+      try {
+        let wantsClear = el("usb-preset-clear").checked, plan = await postJSON("/api/usb-presets", {
+          action: "preview",
+          stick: pair2.stick,
+          id: pair2.id,
+          clear_playlists: !1,
+          confirm_clear: !1
+        });
+        paintPlan(plan);
+        let existing = plan.existing_playlists ?? [], confirmClear = !1;
+        if (existing.length && wantsClear && (confirmClear = await openConfirm({
+          title: t("usbPreset.clearTitle"),
+          message: t("usbPreset.clearAsk", { count: existing.length }),
+          confirmLabel: t("usbPreset.clearConfirm"),
+          cancelLabel: t("usbPreset.clearKeep")
+        })), !confirmClear && plan.conflict) {
+          el("usb-preset-status").textContent = t("usbPreset.kept");
+          return;
+        }
+        if (confirmClear && (plan = await postJSON("/api/usb-presets", {
+          action: "preview",
+          stick: pair2.stick,
+          id: pair2.id,
+          clear_playlists: !0,
+          confirm_clear: !0
+        }), paintPlan(plan)), !await openConfirm({
+          title: t("usbPreset.apply"),
+          message: t("usbPreset.applyConfirm"),
+          confirmLabel: t("usbPreset.apply")
+        })) {
+          el("usb-preset-status").textContent = t("usbPreset.kept");
+          return;
+        }
+        let written = await postJSON("/api/usb-presets", {
+          action: "apply",
+          confirm: !0,
+          stick: pair2.stick,
+          id: pair2.id,
+          fingerprint: plan.fingerprint,
+          clear_playlists: confirmClear,
+          confirm_clear: confirmClear
+        });
+        lastSnapshot = written.snapshot_id || "", el("usb-preset-status").textContent = written.written ? t("usbPreset.applied") : t("usbPreset.empty"), paintPlan(written);
+      } catch (error2) {
+        handle(error2);
+      } finally {
+        busy9 = !1, paintLocks();
+      }
+    }
+  }
+  async function undoPreset() {
+    if (!state.writable) return;
+    let stick = el("usb-preset-stick").value;
+    if (!stick || !lastSnapshot) {
+      fail2(t("usbPreset.undoNone"));
+      return;
+    }
+    if (await openConfirm({
+      title: t("usbPreset.undo"),
+      message: t("usbPreset.undoConfirm"),
+      confirmLabel: t("usbPreset.undo")
+    })) {
+      busy9 = !0, paintLocks();
+      try {
+        await postJSON("/api/usb-presets", {
+          action: "undo",
+          confirm: !0,
+          stick,
+          snapshot_id: lastSnapshot
+        }), lastSnapshot = "", el("usb-preset-status").textContent = t("usbPreset.undone");
+      } catch (error2) {
+        handle(error2);
+      } finally {
+        busy9 = !1, paintLocks();
+      }
+    }
+  }
+  function handle(error2) {
+    let failed = failureOf(error2);
+    if (failed.status === 409 && seratoFrom(error2)) {
+      bridge.lockDown(error2), el("usb-preset-status").textContent = failed.message;
+      return;
+    }
+    fail2(failed.message);
+  }
+  var token3, listing, busy9, lastSnapshot, init_usb_presets = __esm({
+    "src/lib/gig/usb-presets.ts"() {
+      "use strict";
+      init_api();
+      init_bridge();
+      init_dom();
+      init_i18n();
+      init_state();
+      init_shared_dialog();
+      init_notice_store();
+      token3 = 0, listing = null, busy9 = !1, lastSnapshot = "";
+    }
+  });
+
   // src/lib/gig/prep.ts
   function asListing(value) {
     let record = value && typeof value == "object" ? value : {};
@@ -106629,46 +107321,46 @@ ${card.lines.join(`
     }));
   }
   async function loadPrep() {
-    let mine = ++token3;
+    let mine = ++token4;
     el("prep-panel").setAttribute("aria-busy", "true");
     try {
       let response = await fetch("/api/drive-roles");
-      if (mine !== token3) return;
+      if (mine !== token4) return;
       let payload = await readJSON(response).catch(() => null);
-      if (mine !== token3) return;
+      if (mine !== token4) return;
       if (!response.ok || payload === null) {
-        fail2(serverMessage(payload, t("prep.unreachable")));
+        fail3(serverMessage(payload, t("prep.unreachable")));
         return;
       }
-      listing = asListing(payload), paintDrives2(), el("prep-status").textContent = listing.connected.length ? "" : t("prep.empty");
+      listing2 = asListing(payload), paintDrives2(), el("prep-status").textContent = listing2.connected.length ? "" : t("prep.empty");
     } catch {
-      if (mine !== token3) return;
-      fail2(t("prep.unreachable"));
+      if (mine !== token4) return;
+      fail3(t("prep.unreachable"));
     } finally {
-      if (mine !== token3) return;
-      el("prep-panel").setAttribute("aria-busy", "false"), paintLocks();
+      if (mine !== token4) return;
+      el("prep-panel").setAttribute("aria-busy", "false"), paintLocks2();
     }
   }
   function showPrepFailure(error2) {
-    fail2(failureOf(error2).message || t("prep.unreachable")), paintLocks();
+    fail3(failureOf(error2).message || t("prep.unreachable")), paintLocks2();
   }
   function repaintPrep() {
-    paintDrives2(), paintLocks();
+    paintDrives2(), paintLocks2();
   }
   function paintPrepLocks() {
-    paintLocks();
+    paintLocks2();
   }
-  function paintLocks() {
-    let locked = !state.writable || busy9;
-    el("prep-sync").disabled = locked, el("prep-go").disabled = locked, el("prep-remember").disabled = busy9;
+  function paintLocks2() {
+    let locked = !state.writable || busy10;
+    el("prep-sync").disabled = locked, el("prep-go").disabled = locked, el("prep-remember").disabled = busy10;
   }
-  function fail2(message) {
+  function fail3(message) {
     el("prep-status").textContent = message, setNotice(message, "error");
   }
   function paintDrives2() {
-    let connected = listing?.connected ?? [];
+    let connected = listing2?.connected ?? [];
     fillSelect2(el("prep-drive"), connected, el("prep-drive").value), fillSelect2(el("prep-source"), connected, el("prep-source").value), fillSelect2(el("prep-dest"), connected, el("prep-dest").value);
-    let drive = el("prep-drive").value, saved = listing?.roles.find((row) => row.key === drive), connectedRole = connected.find((row) => row.key === drive)?.role, role = saved?.role && saved.role !== "unset" ? saved.role : connectedRole;
+    let drive = el("prep-drive").value, saved = listing2?.roles.find((row) => row.key === drive), connectedRole = connected.find((row) => row.key === drive)?.role, role = saved?.role && saved.role !== "unset" ? saved.role : connectedRole;
     role && role !== "unset" && (el("prep-role").value = role);
     let report = el("prep-report");
     if (report.replaceChildren(), !connected.length) {
@@ -106686,78 +107378,78 @@ ${card.lines.join(`
   }
   function pair() {
     let source2 = el("prep-source").value, dest = el("prep-dest").value;
-    return !source2 || !dest ? (fail2(t("prep.need")), null) : { source: source2, dest };
+    return !source2 || !dest ? (fail3(t("prep.need")), null) : { source: source2, dest };
   }
   async function rememberRole() {
     let root2 = el("prep-drive").value;
     if (!root2) {
-      fail2(t("prep.empty"));
+      fail3(t("prep.empty"));
       return;
     }
-    busy9 = !0, paintLocks();
+    busy10 = !0, paintLocks2();
     try {
       await postJSON("/api/drive-roles", {
         action: "set",
         root: root2,
         role: el("prep-role").value,
-        name: listing?.connected.find((row) => (row.root || row.key) === root2)?.name ?? ""
+        name: listing2?.connected.find((row) => (row.root || row.key) === root2)?.name ?? ""
       }), el("prep-status").textContent = t("prep.remembered"), await loadPrep();
     } catch (error2) {
-      handle(error2);
+      handle2(error2);
     } finally {
-      busy9 = !1, paintLocks();
+      busy10 = !1, paintLocks2();
     }
   }
   async function runSync() {
     if (!state.writable) return;
-    let chosen2 = pair();
-    if (chosen2) {
-      busy9 = !0, paintLocks();
+    let chosen4 = pair();
+    if (chosen4) {
+      busy10 = !0, paintLocks2();
       try {
         let result = await postJSON("/api/drive-roles", {
           action: "sync",
-          source: chosen2.source,
-          dest: chosen2.dest
+          source: chosen4.source,
+          dest: chosen4.dest
         });
         el("prep-status").textContent = t("prep.synced", {
           copied: result.copied ?? 0,
           skipped: result.skipped ?? 0
         }), el("prep-report").focus();
       } catch (error2) {
-        handle(error2);
+        handle2(error2);
       } finally {
-        busy9 = !1, paintLocks();
+        busy10 = !1, paintLocks2();
       }
     }
   }
   async function runPrep() {
     if (!state.writable) return;
-    let chosen2 = pair();
-    if (chosen2) {
-      busy9 = !0, paintLocks(), el("prep-status").textContent = t("prep.running");
+    let chosen4 = pair();
+    if (chosen4) {
+      busy10 = !0, paintLocks2(), el("prep-status").textContent = t("prep.running");
       try {
         let result = await postJSON("/api/drive-roles", {
           action: "prep",
-          source: chosen2.source,
-          dest: chosen2.dest
+          source: chosen4.source,
+          dest: chosen4.dest
         }), detail3 = result.detail || (result.ok ? t("prep.ejected") : t("prep.stopped"));
         el("prep-status").textContent = detail3, result.ok || setNotice(detail3, "error"), el("prep-report").focus();
       } catch (error2) {
-        handle(error2);
+        handle2(error2);
       } finally {
-        busy9 = !1, paintLocks();
+        busy10 = !1, paintLocks2();
       }
     }
   }
-  function handle(error2) {
+  function handle2(error2) {
     let failed = failureOf(error2);
     if (failed.status === 409) {
       bridge.lockDown(error2), el("prep-status").textContent = failed.message;
       return;
     }
-    fail2(failed.message);
+    fail3(failed.message);
   }
-  var token3, listing, busy9, init_prep = __esm({
+  var token4, listing2, busy10, init_prep = __esm({
     "src/lib/gig/prep.ts"() {
       "use strict";
       init_api();
@@ -106766,7 +107458,7 @@ ${card.lines.join(`
       init_i18n();
       init_state();
       init_notice_store();
-      token3 = 0, listing = null, busy9 = !1;
+      token4 = 0, listing2 = null, busy10 = !1;
     }
   });
 
@@ -106783,36 +107475,36 @@ ${card.lines.join(`
       last = null, el("stale-status").textContent = t("stale.need"), el("stale-report").replaceChildren();
       return;
     }
-    let mine = ++token4;
+    let mine = ++token5;
     el("stale-panel").setAttribute("aria-busy", "true");
     try {
       let url = `/api/stale-stick?drive=${encodeURIComponent(drive)}&space=${encodeURIComponent(state.space)}`, response = await fetch(url);
-      if (mine !== token4) return;
+      if (mine !== token5) return;
       let payload = await readJSON(response).catch(() => null);
-      if (mine !== token4) return;
+      if (mine !== token5) return;
       if (!response.ok || payload === null || typeof payload.error == "string") {
-        fail3(serverMessage(payload, t("stale.unreachable")));
+        fail4(serverMessage(payload, t("stale.unreachable")));
         return;
       }
-      last = payload, paint2(payload), el("stale-report").focus();
+      last = payload, paint3(payload), el("stale-report").focus();
     } catch (error2) {
-      if (mine !== token4) return;
-      fail3(failureOf(error2).message || t("stale.unreachable"));
+      if (mine !== token5) return;
+      fail4(failureOf(error2).message || t("stale.unreachable"));
     } finally {
-      mine === token4 && el("stale-panel").setAttribute("aria-busy", "false");
+      mine === token5 && el("stale-panel").setAttribute("aria-busy", "false");
     }
   }
   function showStaleFailure(error2) {
-    fail3(failureOf(error2).message || t("stale.unreachable"));
+    fail4(failureOf(error2).message || t("stale.unreachable"));
   }
   function repaintStale() {
     if (last) {
-      paint2(last);
+      paint3(last);
       return;
     }
     el("stale-drive").value.trim() || (el("stale-status").textContent = t("stale.need"));
   }
-  function paint2(report) {
+  function paint3(report) {
     let count = typeof report.missing_count == "number" ? report.missing_count : 0;
     el("stale-status").textContent = count === 0 ? t("stale.none") : t("stale.missing", { count });
     let reportEl = el("stale-report");
@@ -106838,10 +107530,10 @@ ${card.lines.join(`
       reportEl.append(rows);
     }
   }
-  function fail3(message) {
+  function fail4(message) {
     el("stale-status").textContent = message, setNotice(message, "error");
   }
-  var COVERAGE, REASON_KEYS3, token4, last, init_stale = __esm({
+  var COVERAGE, REASON_KEYS3, token5, last, init_stale = __esm({
     "src/lib/gig/stale.ts"() {
       "use strict";
       init_api();
@@ -106859,7 +107551,93 @@ ${card.lines.join(`
         added_after_export: "stale.reason.added_after_export",
         format_unsupported: "stale.reason.format_unsupported",
         not_on_stick: "stale.reason.not_on_stick"
-      }, token4 = 0, last = null;
+      }, token5 = 0, last = null;
+    }
+  });
+
+  // src/lib/gig/usb-drift.ts
+  function wireUsbDrift() {
+    let panel = el("usbdrift-panel");
+    panel.dataset.usbdriftWired !== "true" && (panel.dataset.usbdriftWired = "true", el("usbdrift-run").addEventListener("click", () => {
+      loadUsbDrift();
+    }));
+  }
+  async function loadUsbDrift() {
+    let drive = el("usbdrift-drive").value.trim();
+    if (!drive) {
+      last2 = null, el("usbdrift-status").textContent = t("usbdrift.need"), el("usbdrift-report").replaceChildren();
+      return;
+    }
+    let mine = ++token6;
+    el("usbdrift-panel").setAttribute("aria-busy", "true");
+    try {
+      let url = `/api/usb-playlist-drift?drive=${encodeURIComponent(drive)}`, response = await fetch(url);
+      if (mine !== token6) return;
+      let payload = await readJSON(response).catch(() => null);
+      if (mine !== token6) return;
+      if (!response.ok || payload === null || typeof payload.error == "string") {
+        fail5(serverMessage(payload, t("usbdrift.unreachable")));
+        return;
+      }
+      last2 = payload, paint4(payload), el("usbdrift-report").focus();
+    } catch (error2) {
+      if (mine !== token6) return;
+      fail5(failureOf(error2).message || t("usbdrift.unreachable"));
+    } finally {
+      mine === token6 && el("usbdrift-panel").setAttribute("aria-busy", "false");
+    }
+  }
+  function showUsbDriftFailure(error2) {
+    fail5(failureOf(error2).message || t("usbdrift.unreachable"));
+  }
+  function repaintUsbDrift() {
+    if (last2) {
+      paint4(last2);
+      return;
+    }
+    el("usbdrift-drive").value.trim() || (el("usbdrift-status").textContent = t("usbdrift.need"));
+  }
+  function paint4(report) {
+    let findings = report.findings ?? [];
+    el("usbdrift-status").textContent = report.in_sync ? t("usbdrift.none") : t("usbdrift.drift", { count: findings.length });
+    let reportEl = el("usbdrift-report");
+    reportEl.replaceChildren();
+    let fix = document.createElement("p");
+    fix.textContent = t("usbdrift.fix"), reportEl.append(fix);
+    let hunch = document.createElement("p");
+    hunch.textContent = t("usbdrift.hunch"), reportEl.append(hunch);
+    let coverage = document.createElement("p");
+    if (coverage.textContent = t("usbdrift.coverage", {
+      device: statusWord(report.device_library),
+      library: statusWord(report.onelibrary)
+    }), reportEl.append(coverage), !findings.length) return;
+    let list = document.createElement("ul");
+    for (let row of findings) {
+      let item = document.createElement("li"), kindKey = KIND_KEYS[row.kind || ""], kind2 = kindKey ? t(kindKey) : row.kind || "", name = row.name || row.library || "";
+      item.textContent = name ? `${name} — ${kind2}` : kind2, list.append(item);
+    }
+    reportEl.append(list);
+  }
+  function statusWord(value) {
+    return value === "checked" ? t("usbdrift.checked") : value === "missing" ? t("usbdrift.missing") : t("usbdrift.unreadable");
+  }
+  function fail5(message) {
+    el("usbdrift-status").textContent = message, setNotice(message, "error");
+  }
+  var KIND_KEYS, token6, last2, init_usb_drift = __esm({
+    "src/lib/gig/usb-drift.ts"() {
+      "use strict";
+      init_api();
+      init_dom();
+      init_i18n();
+      init_notice_store();
+      KIND_KEYS = {
+        only_device: "usbdrift.onlyDevice",
+        only_onelibrary: "usbdrift.onlyOnelibrary",
+        tracks_differ: "usbdrift.tracksDiffer",
+        missing_library: "usbdrift.missingLibrary",
+        unreadable: "usbdrift.unreadable"
+      }, token6 = 0, last2 = null;
     }
   });
 
@@ -106890,30 +107668,30 @@ ${card.lines.join(`
     }));
   }
   async function loadDjay() {
-    let mine = ++token5, crate = djayCrate();
+    let mine = ++token7, crate = djayCrate();
     el("djay-scope").textContent = djayScopeLabel(), el("djay-panel").setAttribute("aria-busy", "true"), el("djay-run").disabled = !0, el("djay-status").textContent = t("djay.checking");
     try {
       let query = crate === null ? "all" : String(crate), response = await fetch(`/api/djay-view?crate=${encodeURIComponent(query)}`);
-      if (mine !== token5) return;
+      if (mine !== token7) return;
       let payload = await readJSON(response).catch(() => null);
-      if (mine !== token5) return;
+      if (mine !== token7) return;
       if (!response.ok || payload === null || typeof payload.error == "string") {
-        fail4(serverMessage(payload, t("djay.unreachable")));
+        fail6(serverMessage(payload, t("djay.unreachable")));
         return;
       }
-      last2 = payload, paint3(payload);
+      last3 = payload, paint5(payload);
     } catch (error2) {
-      if (mine !== token5) return;
-      fail4(failureOf(error2).message || t("djay.unreachable"));
+      if (mine !== token7) return;
+      fail6(failureOf(error2).message || t("djay.unreachable"));
     } finally {
-      mine === token5 && (el("djay-panel").setAttribute("aria-busy", "false"), el("djay-run").disabled = !1);
+      mine === token7 && (el("djay-panel").setAttribute("aria-busy", "false"), el("djay-run").disabled = !1);
     }
   }
   function showDjayFailure(error2) {
-    fail4(failureOf(error2).message || t("djay.unreachable"));
+    fail6(failureOf(error2).message || t("djay.unreachable"));
   }
   function repaintDjay() {
-    el("djay-scope").textContent = djayScopeLabel(), last2 && paint3(last2);
+    el("djay-scope").textContent = djayScopeLabel(), last3 && paint5(last3);
   }
   function section(heading2, lines) {
     let title2 = document.createElement("h3");
@@ -106929,7 +107707,7 @@ ${card.lines.join(`
     let item = document.createElement("p");
     return item.className = "gig-note", item.textContent = text2, item;
   }
-  function paint3(report) {
+  function paint5(report) {
     let host2 = el("djay-report");
     if (host2.replaceChildren(), !report.found) {
       el("djay-status").textContent = t("djay.noSpace");
@@ -106949,10 +107727,10 @@ ${card.lines.join(`
     }
     host2.append(note(t("djay.reads"))), host2.append(note(t("djay.notRead"))), host2.append(note(t("djay.probe", { version: report.djay_version })));
   }
-  function fail4(message) {
+  function fail6(message) {
     el("djay-status").textContent = message, setNotice(message, "error");
   }
-  var DJAY_SPACE, CRATE_REASONS, TRACK_REASONS, token5, last2, init_djay = __esm({
+  var DJAY_SPACE, CRATE_REASONS, TRACK_REASONS, token7, last3, init_djay = __esm({
     "src/lib/gig/djay.ts"() {
       "use strict";
       init_api();
@@ -106965,7 +107743,7 @@ ${card.lines.join(`
         all_tracks_hidden: "djay.reason.all_tracks_hidden"
       }, TRACK_REASONS = {
         no_portable_id: "djay.reason.no_portable_id"
-      }, token5 = 0, last2 = null;
+      }, token7 = 0, last3 = null;
     }
   });
 
@@ -107004,36 +107782,36 @@ ${card.lines.join(`
     }
   }
   async function loadChecklist() {
-    let mine = ++token6, stick = el("checklist-stick").value.trim(), second = el("checklist-second").value.trim();
+    let mine = ++token8, stick = el("checklist-stick").value.trim(), second = el("checklist-second").value.trim();
     el("checklist-panel").setAttribute("aria-busy", "true");
     let params = new URLSearchParams();
     stick && params.set("stick", stick), second && params.set("second", second);
     let query = params.toString();
     try {
       let response = await fetch(query ? `/api/gig-checklist?${query}` : "/api/gig-checklist");
-      if (mine !== token6) return;
+      if (mine !== token8) return;
       let payload = await readJSON(response).catch(() => null);
-      if (mine !== token6) return;
+      if (mine !== token8) return;
       if (!response.ok || payload === null || typeof payload.error == "string" || !payload.phases) {
-        fail5(serverMessage(payload, t("checklist.unreachable")));
+        fail7(serverMessage(payload, t("checklist.unreachable")));
         return;
       }
-      last3 = payload, paint4(payload);
+      last4 = payload, paint6(payload);
     } catch (error2) {
-      if (mine !== token6) return;
-      fail5(failureOf(error2).message || t("checklist.unreachable"));
+      if (mine !== token8) return;
+      fail7(failureOf(error2).message || t("checklist.unreachable"));
     } finally {
-      mine === token6 && el("checklist-panel").setAttribute("aria-busy", "false");
+      mine === token8 && el("checklist-panel").setAttribute("aria-busy", "false");
     }
   }
   function repaintChecklist() {
-    last3 && paint4(last3);
+    last4 && paint6(last4);
   }
   function showChecklistFailure(error2) {
-    fail5(failureOf(error2).message || t("checklist.unreachable"));
+    fail7(failureOf(error2).message || t("checklist.unreachable"));
   }
   function followNext() {
-    let next3 = last3?.next;
+    let next3 = last4?.next;
     if (!next3?.id) return;
     if (next3.view) {
       openView(next3.view);
@@ -107049,7 +107827,7 @@ ${card.lines.join(`
     await postBody({ action: "note", id, note: note2 });
   }
   async function postBody(body2) {
-    let mine = ++token6;
+    let mine = ++token8;
     el("checklist-panel").setAttribute("aria-busy", "true");
     try {
       let payload = await postJSON("/api/gig-checklist", {
@@ -107057,20 +107835,20 @@ ${card.lines.join(`
         stick: el("checklist-stick").value.trim(),
         second: el("checklist-second").value.trim()
       });
-      if (mine !== token6) return;
+      if (mine !== token8) return;
       if (!payload.phases) {
-        fail5(serverMessage(payload, t("checklist.unreachable")));
+        fail7(serverMessage(payload, t("checklist.unreachable")));
         return;
       }
-      last3 = payload, paint4(payload);
+      last4 = payload, paint6(payload);
     } catch (error2) {
-      if (mine !== token6) return;
-      fail5(failureOf(error2).message || t("checklist.unreachable")), last3 && paint4(last3);
+      if (mine !== token8) return;
+      fail7(failureOf(error2).message || t("checklist.unreachable")), last4 && paint6(last4);
     } finally {
-      mine === token6 && el("checklist-panel").setAttribute("aria-busy", "false");
+      mine === token8 && el("checklist-panel").setAttribute("aria-busy", "false");
     }
   }
-  function paint4(body2) {
+  function paint6(body2) {
     let ready = el("checklist-ready");
     ready.textContent = t("checklist.ready", {
       done: body2.ready ?? 0,
@@ -107106,15 +107884,15 @@ ${card.lines.join(`
     return Number.isNaN(date.getTime()) ? "" : formatDate(date, { weekday: "long", month: "short", day: "numeric" });
   }
   function find(id) {
-    for (let phase2 of last3?.phases ?? []) {
+    for (let phase2 of last4?.phases ?? []) {
       let item = phase2.items?.find((row) => row.id === id);
       if (item) return item;
     }
   }
-  function fail5(message) {
+  function fail7(message) {
     el("checklist-status").textContent = message, setNotice(message, "error");
   }
-  var ROWS, STATUS_KEYS, COVERAGE_KEYS, token6, last3, openView, init_checklist = __esm({
+  var ROWS, STATUS_KEYS, COVERAGE_KEYS, token8, last4, openView, init_checklist = __esm({
     "src/lib/gig/checklist.ts"() {
       "use strict";
       init_api();
@@ -107137,7 +107915,7 @@ ${card.lines.join(`
         export_pdb: "checklist.coverage.export_pdb",
         onelibrary: "checklist.coverage.onelibrary",
         serato: "checklist.coverage.serato"
-      }, token6 = 0, last3 = null, openView = () => {
+      }, token8 = 0, last4 = null, openView = () => {
       };
     }
   });
@@ -107259,7 +108037,7 @@ ${card.lines.join(`
     }));
   }
   async function loadBitrate() {
-    let token9 = ++state.bitrateToken;
+    let token11 = ++state.bitrateToken;
     cratePlan = null, beginBusy12();
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -107271,19 +108049,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/bitrate-check?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       if (!response.ok || payload === null) {
         failStatus11(serverMessage(payload, t("bitrate.unreadable"))), settle = "retry";
         return;
       }
       latest13 = payload, el("bitrate-status").textContent = "", renderBitrateReport(payload), settle = "report";
     } catch {
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       failStatus11(t("bitrate.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       endBusy12(), settle === "retry" && el("bitrate-refresh").focus(), settle === "report" && el("bitrate-report").focus();
     }
   }
@@ -107312,7 +108090,7 @@ ${card.lines.join(`
       failStatus11(t("error.bitrate_needs_crate")), el("bitrate-refresh").focus();
       return;
     }
-    let token9 = ++state.bitrateToken;
+    let token11 = ++state.bitrateToken;
     beginBusy12("preview");
     try {
       let payload = await postJSON("/api/bitrate-check", {
@@ -107320,19 +108098,19 @@ ${card.lines.join(`
         space: state.space,
         crate: state.activeCrate
       });
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       cratePlan = payload, latest13 = payload, el("bitrate-status").textContent = payload.added ? t("bitrate.preview", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), (el("bitrate-report").querySelector("[data-bitrate-action='confirm']") ?? el("bitrate-save")).focus();
     } catch (error2) {
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       failStatus11(failureOf(error2).message), el("bitrate-save").focus();
     } finally {
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       endBusy12();
     }
   }
   async function createCrate() {
     if (!cratePlan || !cratePlan.added || state.activeCrate === "all") return;
-    let token9 = ++state.bitrateToken;
+    let token11 = ++state.bitrateToken;
     beginBusy12("create");
     try {
       let payload = await postJSON("/api/bitrate-check", {
@@ -107340,19 +108118,19 @@ ${card.lines.join(`
         space: state.space,
         crate: state.activeCrate
       });
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       if (isQueuedWrite(payload)) {
         el("bitrate-status").textContent = t("gigLock.queued");
         return;
       }
-      if (await bridge.reloadLibrary(), token9 !== state.bitrateToken) return;
+      if (await bridge.reloadLibrary(), token11 !== state.bitrateToken) return;
       cratePlan = payload, latest13 = payload, el("bitrate-status").textContent = payload.written ? t("bitrate.written", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), el("bitrate-report").focus();
     } catch (error2) {
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       let failed = failureOf(error2);
       failStatus11(failed.message), failed.status === 409 && bridge.lockDown(error2), el("bitrate-save").focus();
     } finally {
-      if (token9 !== state.bitrateToken) return;
+      if (token11 !== state.bitrateToken) return;
       endBusy12();
     }
   }
@@ -107453,26 +108231,26 @@ ${card.lines.join(`
     }));
   }
   async function loadLostTags() {
-    let token9 = ++state.lostToken;
+    let token11 = ++state.lostToken;
     beginBusy13("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/lost-tags?space=${encodeURIComponent(state.space)}`
       );
-      if (token9 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       if (!response.ok || payload === null) {
         failStatus12(serverMessage(payload, t("lost.unreadable"))), settle = "retry";
         return;
       }
       latest14 = payload, el("lost-status").textContent = "", renderLostTagsReport(payload), settle = "report";
     } catch {
-      if (token9 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       failStatus12(t("lost.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       endBusy13(), settle === "retry" && el("lost-refresh").focus(), settle === "report" && el("lost-report").focus();
     }
   }
@@ -107494,37 +108272,37 @@ ${card.lines.join(`
   }
   async function applyLostTags() {
     if (!latest14?.fixes.length || !state.writable) return;
-    let token9 = ++state.lostToken;
+    let token11 = ++state.lostToken;
     beginBusy13("apply");
     try {
       let payload = await postJSON("/api/lost-tags", {
         action: "apply",
         space: state.space
       });
-      if (token9 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       if (isQueuedWrite(payload)) {
         el("lost-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.fixes.length : 0;
-      if (await bridge.reloadLibrary(), token9 !== state.lostToken) return;
+      if (await bridge.reloadLibrary(), token11 !== state.lostToken) return;
       let response = await fetch(
         `/api/lost-tags?space=${encodeURIComponent(state.space)}`
       );
-      if (token9 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       let remaining = await readJSON(response).catch(() => null);
-      if (token9 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       if (!response.ok || remaining === null) {
         failStatus12(serverMessage(remaining, t("lost.unreadable"))), el("lost-refresh").focus();
         return;
       }
       latest14 = remaining, el("lost-status").textContent = writtenCount ? t("lost.written", { count: writtenCount }) : "", renderLostTagsReport(remaining), el("lost-report").focus();
     } catch (error2) {
-      if (token9 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       let failed = failureOf(error2);
       failStatus12(failed.message), failed.status === 409 && bridge.lockDown(error2), el("lost-apply").focus();
     } finally {
-      if (token9 !== state.lostToken) return;
+      if (token11 !== state.lostToken) return;
       endBusy13();
     }
   }
@@ -107656,33 +108434,33 @@ ${card.lines.join(`
     return `/api/sheet-tags.${kind2}?${query}`;
   }
   async function importSheetFile(file) {
-    let mine = ++token7;
+    let mine = ++token9;
     beginBusy14(t("sheet.reading"));
     try {
       let next3 = await sourceOf(file);
-      if (mine !== token7) return;
+      if (mine !== token9) return;
       let payload = await postJSON("/api/sheet-tags", {
         action: "preview",
         space: state.space,
         crate: crateBody(),
         ...next3
       });
-      if (mine !== token7) return;
+      if (mine !== token9) return;
       if (isQueuedWrite(payload)) {
         el("sheet-status").textContent = t("gigLock.queued");
         return;
       }
       source = next3, accepted = /* @__PURE__ */ new Set(), latest15 = payload, el("sheet-status").textContent = "", renderSheet(payload), el("sheet-report").focus();
     } catch (error2) {
-      if (mine !== token7) return;
+      if (mine !== token9) return;
       failStatus13(failureOf(error2).message || t("sheet.unreadable")), el("sheet-file").focus();
     } finally {
-      mine === token7 && endBusy14();
+      mine === token9 && endBusy14();
     }
   }
   async function applySheetTags() {
     if (!canApply2() || !source || !latest15) return;
-    let mine = ++token7;
+    let mine = ++token9;
     beginBusy14(t("sheet.applying"));
     try {
       let payload = await postJSON("/api/sheet-tags", {
@@ -107692,13 +108470,13 @@ ${card.lines.join(`
         accept: acceptBody(),
         ...source
       });
-      if (mine !== token7) return;
+      if (mine !== token9) return;
       if (isQueuedWrite(payload)) {
         el("sheet-status").textContent = t("gigLock.queued");
         return;
       }
       let count = typeof payload.written == "number" ? payload.written : 0;
-      if (count && await bridge.reloadLibrary(), mine !== token7) return;
+      if (count && await bridge.reloadLibrary(), mine !== token9) return;
       accepted = /* @__PURE__ */ new Set(), latest15 = { ...payload, written: count }, el("sheet-status").textContent = count ? t("sheet.written", { count }) : "";
       let again = await postJSON("/api/sheet-tags", {
         action: "preview",
@@ -107706,14 +108484,14 @@ ${card.lines.join(`
         crate: crateBody(),
         ...source
       });
-      if (mine !== token7) return;
+      if (mine !== token9) return;
       latest15 = again, renderSheet(again), el("sheet-report").focus();
     } catch (error2) {
-      if (mine !== token7) return;
+      if (mine !== token9) return;
       let failed = failureOf(error2);
       failStatus13(failed.message), failed.status === 409 && bridge.lockDown(error2), el("sheet-apply").focus();
     } finally {
-      mine === token7 && endBusy14();
+      mine === token9 && endBusy14();
     }
   }
   function downloadSheet(kind2) {
@@ -107792,7 +108570,7 @@ ${card.lines.join(`
   function failStatus13(message) {
     el("sheet-status").textContent = message;
   }
-  var import_react86, latest15, source, accepted, reportRoot3, reportHost4, token7, init_sheet_tags = __esm({
+  var import_react86, latest15, source, accepted, reportRoot3, reportHost4, token9, init_sheet_tags = __esm({
     "src/lib/health/sheet-tags.ts"() {
       "use strict";
       import_react86 = __toESM(require_react(), 1);
@@ -107804,7 +108582,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest15 = null, source = null, accepted = /* @__PURE__ */ new Set(), reportHost4 = null, token7 = 0;
+      latest15 = null, source = null, accepted = /* @__PURE__ */ new Set(), reportHost4 = null, token9 = 0;
     }
   });
 
@@ -107869,7 +108647,7 @@ ${card.lines.join(`
     }));
   }
   async function loadEnergy() {
-    let token9 = ++state.energyToken;
+    let token11 = ++state.energyToken;
     beginBusy15("check");
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -107881,19 +108659,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/energy?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token9 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       if (!response.ok || payload === null) {
         failStatus14(serverMessage(payload, t("energy.unreadable"))), settle = "retry";
         return;
       }
       latest16 = payload, el("energy-status").textContent = "", renderEnergyReport(payload), settle = "report";
     } catch {
-      if (token9 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       failStatus14(t("energy.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       endBusy15(), settle === "retry" && el("energy-refresh").focus(), settle === "report" && el("energy-report").focus();
     }
   }
@@ -107915,7 +108693,7 @@ ${card.lines.join(`
   }
   async function applyEnergy() {
     if (state.activeCrate === "all" || !latest16?.fixes.length || !state.writable) return;
-    let token9 = ++state.energyToken, crate = state.activeCrate;
+    let token11 = ++state.energyToken, crate = state.activeCrate;
     beginBusy15("apply");
     try {
       let payload = await postJSON("/api/energy", {
@@ -107923,30 +108701,30 @@ ${card.lines.join(`
         space: state.space,
         crate
       });
-      if (token9 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       if (isQueuedWrite(payload)) {
         el("energy-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.fixes.length : 0;
-      if (await bridge.reloadLibrary(), token9 !== state.energyToken) return;
+      if (await bridge.reloadLibrary(), token11 !== state.energyToken) return;
       let response = await fetch(
         `/api/energy?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(String(crate))}`
       );
-      if (token9 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       let remaining = await readJSON(response).catch(() => null);
-      if (token9 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       if (!response.ok || remaining === null) {
         failStatus14(serverMessage(remaining, t("energy.unreadable"))), el("energy-refresh").focus();
         return;
       }
       latest16 = remaining, el("energy-status").textContent = writtenCount ? t("energy.written", { count: writtenCount }) : "", renderEnergyReport(remaining), el("energy-report").focus();
     } catch (error2) {
-      if (token9 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       let failed = failureOf(error2);
       failStatus14(failed.message), failed.status === 409 && bridge.lockDown(error2), el("energy-apply").focus();
     } finally {
-      if (token9 !== state.energyToken) return;
+      if (token11 !== state.energyToken) return;
       endBusy15();
     }
   }
@@ -108077,7 +108855,7 @@ ${card.lines.join(`
     }
   }
   async function loadReanalyze() {
-    let token9 = ++state.reanalyzeToken;
+    let token11 = ++state.reanalyzeToken;
     beginBusy16("check");
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -108089,19 +108867,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/reanalyze?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&clear_frames=${clearFrames ? "1" : "0"}&include_locked=${includeLocked ? "1" : "0"}`
       );
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       if (!response.ok || payload === null) {
         failStatus15(serverMessage(payload, t("reanalyze.loadFailed"))), settle = "retry";
         return;
       }
       latest17 = payload, el("reanalyze-status").textContent = "", renderReanalyzeReport(payload), settle = "report";
     } catch {
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       failStatus15(t("reanalyze.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       endBusy16(), settle === "retry" && el("reanalyze-refresh").focus(), settle === "report" && el("reanalyze-report").focus();
     }
   }
@@ -108130,7 +108908,7 @@ ${card.lines.join(`
       failStatus15(t("error.reanalyze_needs_crate"));
       return;
     }
-    let token9 = ++state.reanalyzeToken;
+    let token11 = ++state.reanalyzeToken;
     beginBusy16("preview");
     try {
       let payload = await postJSON("/api/reanalyze", {
@@ -108140,20 +108918,20 @@ ${card.lines.join(`
         clear_frames: clearFramesOn(),
         include_locked: includeLockedOn()
       });
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       latest17 = payload, el("reanalyze-status").textContent = payload.count ? t("reanalyze.previewReady", { count: payload.count }) : t("reanalyze.previewEmpty"), renderReanalyzeReport(payload), el("reanalyze-report").focus();
     } catch (error2) {
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       let failed = failureOf(error2);
       failStatus15(failed.message), el("reanalyze-preview").focus();
     } finally {
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       endBusy16();
     }
   }
   async function applyReanalyze() {
     if (state.activeCrate === "all" || !latest17?.count || !state.writable || !latest17.preview) return;
-    let token9 = ++state.reanalyzeToken, crate = state.activeCrate;
+    let token11 = ++state.reanalyzeToken, crate = state.activeCrate;
     beginBusy16("apply");
     try {
       let payload = await postJSON("/api/reanalyze", {
@@ -108164,22 +108942,22 @@ ${card.lines.join(`
         clear_frames: latest17.clear_frames !== !1,
         include_locked: latest17.include_locked === !0
       });
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       if (isQueuedWrite(payload)) {
         el("reanalyze-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.count : 0;
-      if (await bridge.reloadLibrary(), token9 !== state.reanalyzeToken) return;
+      if (await bridge.reloadLibrary(), token11 !== state.reanalyzeToken) return;
       latest17 = payload;
       let writtenText = writtenCount ? t("reanalyze.written", { count: writtenCount }) : "", driveText = payload.drive_absent ? t("reanalyze.driveAbsent") : "";
       el("reanalyze-status").textContent = [writtenText, driveText].filter(Boolean).join(" "), renderReanalyzeReport(payload), el("reanalyze-report").focus();
     } catch (error2) {
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       let failed = failureOf(error2);
       failStatus15(failed.message), failed.status === 409 && bridge.lockDown(error2), el("reanalyze-preview").focus();
     } finally {
-      if (token9 !== state.reanalyzeToken) return;
+      if (token11 !== state.reanalyzeToken) return;
       endBusy16();
     }
   }
@@ -108330,26 +109108,26 @@ ${card.lines.join(`
     }));
   }
   async function loadAudioChanged() {
-    let token9 = ++state.audioToken;
+    let token11 = ++state.audioToken;
     cratePlan2 = null, reanalyzePlan = null, beginBusy17("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/audio-changed?space=${encodeURIComponent(state.space)}`
       );
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       if (!response.ok || payload === null) {
         failStatus16(serverMessage(payload, t("audio.loadFailed"))), settle = "retry";
         return;
       }
       latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), settle = "report";
     } catch {
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       failStatus16(t("audio.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       endBusy17(), settle === "retry" && el("audio-refresh").focus(), settle === "report" && el("audio-report").focus();
     }
   }
@@ -108376,30 +109154,30 @@ ${card.lines.join(`
   }
   async function previewCrate2() {
     if (!latest18?.changed?.length || !state.writable) return;
-    let token9 = ++state.audioToken;
+    let token11 = ++state.audioToken;
     reanalyzePlan = null, beginBusy17("save");
     try {
       let payload = await postJSON("/api/audio-changed", {
         action: "preview",
         space: state.space
       });
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       if (isQueuedWrite(payload)) {
         el("audio-status").textContent = t("gigLock.queued");
         return;
       }
       cratePlan2 = payload, latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
     } catch (error2) {
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       failStatus16(failureOf(error2).message), el("audio-save").focus();
     } finally {
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       endBusy17();
     }
   }
   async function createCrate2() {
     if (!state.writable) return;
-    let token9 = ++state.audioToken;
+    let token11 = ++state.audioToken;
     beginBusy17("confirm");
     try {
       let payload = await postJSON("/api/audio-changed", {
@@ -108407,40 +109185,40 @@ ${card.lines.join(`
         confirm: !0,
         space: state.space
       });
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       if (isQueuedWrite(payload)) {
         el("audio-status").textContent = t("gigLock.queued");
         return;
       }
       cratePlan2 = payload, reanalyzePlan = null, latest18 = payload;
       let added = payload.added ?? 0;
-      if (el("audio-status").textContent = payload.written ? t("audio.written", { count: added, name: payload.name ?? "" }) : "", renderAudioChangedReport(payload), payload.written && await bridge.reloadLibrary(), token9 !== state.audioToken) return;
+      if (el("audio-status").textContent = payload.written ? t("audio.written", { count: added, name: payload.name ?? "" }) : "", renderAudioChangedReport(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.audioToken) return;
       el("audio-report").focus();
     } catch (error2) {
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       let failed = failureOf(error2);
       failStatus16(failed.message), failed.status === 409 && bridge.lockDown(error2), el("audio-save").focus();
     } finally {
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       endBusy17();
     }
   }
   async function previewReanalyze2() {
     if (!latest18?.changed?.length) return;
-    let token9 = ++state.audioToken;
+    let token11 = ++state.audioToken;
     beginBusy17("reanalyze");
     try {
       let payload = await postJSON("/api/audio-changed", {
         action: "reanalyze",
         space: state.space
       });
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       reanalyzePlan = payload, latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
     } catch (error2) {
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       failStatus16(failureOf(error2).message), el("audio-reanalyze").focus();
     } finally {
-      if (token9 !== state.audioToken) return;
+      if (token11 !== state.audioToken) return;
       endBusy17();
     }
   }
@@ -108591,27 +109369,27 @@ ${card.lines.join(`
     }));
   }
   async function loadGainChanged() {
-    let token9 = ++state.gainToken;
+    let token11 = ++state.gainToken;
     confirmCrate = !1, confirmReset = !1, beginBusy18("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/gain-changed?space=${encodeURIComponent(state.space)}`
       );
-      if (token9 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (!response.ok) {
         let failed = await readJSON(response).catch(() => null);
         throw new Error(failed?.error || t("gain.loadFailed"));
       }
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("gain.loadFailed"));
       latest19 = payload, el("gain-status").textContent = "", renderGainChangedReport(payload), settle = "report";
     } catch (error2) {
-      if (token9 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token9 === state.gainToken && endBusy18(), settle === "report" && el("gain-report").focus();
+      token11 === state.gainToken && endBusy18(), settle === "report" && el("gain-report").focus();
     }
   }
   function showGainChangedFailure(error2) {
@@ -108637,7 +109415,7 @@ ${card.lines.join(`
   }
   async function createCrate3() {
     if (!state.writable || !latest19?.tracks.length) return;
-    let token9 = ++state.gainToken;
+    let token11 = ++state.gainToken;
     beginBusy18("crate");
     try {
       let payload = await postJSON("/api/gain-changed", {
@@ -108645,25 +109423,25 @@ ${card.lines.join(`
         confirm: !0,
         space: state.space
       });
-      if (token9 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (isQueuedWrite(payload)) {
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
       confirmCrate = !1, latest19 = payload;
       let added = payload.added ?? payload.tracks.length;
-      if (el("gain-status").textContent = payload.written ? t("gain.writtenCrate", { count: added, folder: payload.folder, name: payload.name }) : t("gain.previewEmpty"), renderGainChangedReport(payload), payload.written && await bridge.reloadLibrary(), token9 !== state.gainToken) return;
+      if (el("gain-status").textContent = payload.written ? t("gain.writtenCrate", { count: added, folder: payload.folder, name: payload.name }) : t("gain.previewEmpty"), renderGainChangedReport(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.gainToken) return;
       el("gain-report").focus();
     } catch (error2) {
-      if (token9 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token9 === state.gainToken && endBusy18();
+      token11 === state.gainToken && endBusy18();
     }
   }
   async function resetGain() {
     if (!state.writable || !latest19?.tracks.length) return;
-    let token9 = ++state.gainToken;
+    let token11 = ++state.gainToken;
     beginBusy18("reset");
     try {
       let payload = await postJSON("/api/gain-changed", {
@@ -108671,7 +109449,7 @@ ${card.lines.join(`
         confirm: !0,
         space: state.space
       });
-      if (token9 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (isQueuedWrite(payload)) {
         el("gain-status").textContent = t("gigLock.queued");
         return;
@@ -108680,15 +109458,15 @@ ${card.lines.join(`
       let count = payload.reset ?? 0;
       el("gain-status").textContent = payload.written ? t("gain.resetDone", { count }) : t("gain.previewEmpty"), renderGainChangedReport(payload), el("gain-report").focus();
     } catch (error2) {
-      if (token9 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token9 === state.gainToken && endBusy18();
+      token11 === state.gainToken && endBusy18();
     }
   }
   async function undoReset() {
     if (!state.writable || !snapshotId2) return;
-    let token9 = ++state.gainToken;
+    let token11 = ++state.gainToken;
     beginBusy18("undo");
     try {
       let payload = await postJSON("/api/gain-changed", {
@@ -108697,17 +109475,17 @@ ${card.lines.join(`
         snapshot_id: snapshotId2,
         space: state.space
       });
-      if (token9 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       if (isQueuedWrite(payload)) {
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
       snapshotId2 = "", await loadGainChanged(), el("gain-status").textContent = t("gain.undone");
     } catch (error2) {
-      if (token9 !== state.gainToken) return;
+      if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token9 === state.gainToken && endBusy18();
+      token11 === state.gainToken && endBusy18();
     }
   }
   function beginBusy18(kind2) {
@@ -108752,12 +109530,12 @@ ${card.lines.join(`
   }
   function KeyChangesPanel({
     payload,
-    accepted: accepted3,
-    confirmRestore: confirmRestore2,
+    accepted: accepted4,
+    confirmRestore: confirmRestore3,
     writable,
     onToggle: onToggle2
   }) {
-    let tracks = payload.tracks || [], chosen2 = tracks.filter((row) => row.disagree && accepted3.has(row.id)), picked = [...accepted3].sort((left3, right3) => left3 - right3).join(","), rows = (0, import_react95.useMemo)(
+    let tracks = payload.tracks || [], chosen4 = tracks.filter((row) => row.disagree && accepted4.has(row.id)), picked = [...accepted4].sort((left3, right3) => left3 - right3).join(","), rows = (0, import_react95.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.id })),
       [tracks]
     ), columns = (0, import_react95.useMemo)(() => [
@@ -108771,7 +109549,7 @@ ${card.lines.join(`
           {
             type: "checkbox",
             "data-keychange-id": params.row.id,
-            checked: accepted3.has(Number(params.row.id)),
+            checked: accepted4.has(Number(params.row.id)),
             "aria-label": t("keychange.includeLabel", { track: trackLabel4(params.row) }),
             ref: tooltipRef2(tips.keychangeInclude),
             onChange: () => onToggle2(Number(params.row.id))
@@ -108801,12 +109579,12 @@ ${card.lines.join(`
         width: 140,
         valueGetter: (_value, row) => row.file_key || t("keychange.noFileKey")
       }
-    ], [accepted3, onToggle2, picked]);
+    ], [accepted4, onToggle2, picked]);
     return /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: payload.changed ? t("keychange.summary", { checked: payload.checked, count: payload.changed }) : t("keychange.summaryClear", { checked: payload.checked }) }),
       /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: payload.note }),
-      confirmRestore2 && chosen2.length ? /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("keychange.preview", { count: chosen2.length }) }),
+      confirmRestore3 && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("keychange.preview", { count: chosen4.length }) }),
         /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
           Button_default,
           {
@@ -108845,7 +109623,7 @@ ${card.lines.join(`
     }), el("keychange-disagree").addEventListener("change", () => {
       disagreeOnly = el("keychange-disagree").checked, loadKeyChanges();
     }), el("keychange-restore").addEventListener("click", () => {
-      if (!chosen(latest20).length) {
+      if (!chosen2(latest20).length) {
         el("keychange-status").textContent = t("keychange.none"), confirmRestore = !1, latest20 && renderKeyChangesReport(latest20);
         return;
       }
@@ -108858,7 +109636,7 @@ ${card.lines.join(`
     }));
   }
   async function loadKeyChanges() {
-    let token9 = ++state.keychangeToken;
+    let token11 = ++state.keychangeToken;
     confirmRestore = !1, accepted2.clear(), beginBusy19("check");
     let settle = "none";
     try {
@@ -108866,20 +109644,20 @@ ${card.lines.join(`
       let flag = disagreeOnly ? "&disagree_only=1" : "", response = await fetch(
         `/api/key-changes?space=${encodeURIComponent(state.space)}${flag}`
       );
-      if (token9 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       if (!response.ok) {
         let failed = await readJSON(response).catch(() => null);
         throw new Error(failed?.error || t("keychange.loadFailed"));
       }
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("keychange.loadFailed"));
       latest20 = payload, el("keychange-status").textContent = "", renderKeyChangesReport(payload), settle = "report";
     } catch (error2) {
-      if (token9 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token9 === state.keychangeToken && endBusy19(), settle === "report" && el("keychange-report").focus();
+      token11 === state.keychangeToken && endBusy19(), settle === "report" && el("keychange-report").focus();
     }
   }
   function showKeyChangesFailure(error2) {
@@ -108907,13 +109685,13 @@ ${card.lines.join(`
   function toggle(id) {
     accepted2.has(id) ? accepted2.delete(id) : accepted2.add(id), confirmRestore = !1, latest20 && renderKeyChangesReport(latest20), endBusy19();
   }
-  function chosen(payload) {
+  function chosen2(payload) {
     return payload ? payload.tracks.filter((row) => row.disagree && accepted2.has(row.id)) : [];
   }
   async function restoreKeys() {
-    let rows = chosen(latest20);
+    let rows = chosen2(latest20);
     if (!state.writable || !rows.length) return;
-    let token9 = ++state.keychangeToken;
+    let token11 = ++state.keychangeToken;
     beginBusy19("restore"), disagreeOnly = el("keychange-disagree").checked;
     let expected = {};
     for (let row of rows) expected[String(row.id)] = row.new;
@@ -108926,7 +109704,7 @@ ${card.lines.join(`
         expected,
         disagree_only: disagreeOnly
       });
-      if (token9 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       if (isQueuedWrite(payload)) {
         el("keychange-status").textContent = t("gigLock.queued");
         return;
@@ -108935,15 +109713,15 @@ ${card.lines.join(`
       let count = payload.restored ?? rows.length;
       el("keychange-status").textContent = payload.written ? t("keychange.restored", { count }) : t("keychange.none"), renderKeyChangesReport(payload), el("keychange-report").focus();
     } catch (error2) {
-      if (token9 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token9 === state.keychangeToken && endBusy19();
+      token11 === state.keychangeToken && endBusy19();
     }
   }
   async function undoRestore() {
     if (!state.writable || !snapshotId3) return;
-    let token9 = ++state.keychangeToken;
+    let token11 = ++state.keychangeToken;
     beginBusy19("undo");
     try {
       let payload = await postJSON("/api/key-changes", {
@@ -108952,17 +109730,17 @@ ${card.lines.join(`
         snapshot_id: snapshotId3,
         space: state.space
       });
-      if (token9 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       if (isQueuedWrite(payload)) {
         el("keychange-status").textContent = t("gigLock.queued");
         return;
       }
       snapshotId3 = "", await loadKeyChanges(), el("keychange-status").textContent = t("keychange.undone");
     } catch (error2) {
-      if (token9 !== state.keychangeToken) return;
+      if (token11 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token9 === state.keychangeToken && endBusy19();
+      token11 === state.keychangeToken && endBusy19();
     }
   }
   function beginBusy19(kind2) {
@@ -108998,6 +109776,356 @@ ${card.lines.join(`
     }
   });
 
+  // src/pages/CarriedTagsPanel.tsx
+  function trackLabel5(row) {
+    let title2 = row.title.trim(), who = row.artist.trim();
+    return title2 && who ? `${who} — ${title2}` : title2 || who || row.path;
+  }
+  function methodLabel(method) {
+    return method === "path" ? t("carried.method.path") : method === "path_tail" ? t("carried.method.tail") : method === "artist_title_length" ? t("carried.method.weak") : method;
+  }
+  function fieldLabel(field2) {
+    return field2 === "bpm" ? t("carried.field.bpm") : field2 === "key" ? t("carried.field.key") : field2 === "cues" ? t("carried.field.cues") : field2;
+  }
+  function fillValueLabel(item) {
+    return item.field === "cues" && Array.isArray(item.value) ? t("carried.fill.cues", { count: item.value.length }) : String(item.value ?? "");
+  }
+  function fillSummary(row) {
+    return row.fills.map((item) => `${fieldLabel(item.field)} ${fillValueLabel(item)}`).join(", ");
+  }
+  function provenanceLine(row, item) {
+    let title2 = row.title.trim();
+    return t("carried.line.filled", {
+      source: row.source,
+      method: methodLabel(row.method),
+      track: title2 || t("carried.trackFallback"),
+      field: fieldLabel(item.field),
+      value: fillValueLabel(item)
+    });
+  }
+  function provenanceLines(tracks) {
+    let lines = [];
+    for (let row of tracks)
+      for (let item of row.fills) lines.push(provenanceLine(row, item));
+    return lines;
+  }
+  function CarriedTagsPanel({
+    payload,
+    accepted: accepted4,
+    confirmApply: confirmApply2,
+    confirmRestore: confirmRestore3,
+    writable,
+    stored,
+    onToggle: onToggle2
+  }) {
+    let tracks = payload.tracks || [], chosen4 = tracks.filter((row) => accepted4.has(row.id)), picked = [...accepted4].sort((left3, right3) => left3 - right3).join(","), rows = (0, import_react97.useMemo)(
+      () => tracks.map((item) => ({ ...item, id: item.id })),
+      [tracks]
+    ), columns = (0, import_react97.useMemo)(() => [
+      {
+        field: "include",
+        headerName: t("carried.column.include"),
+        width: 110,
+        sortable: !1,
+        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+          "input",
+          {
+            type: "checkbox",
+            "data-carried-id": params.row.id,
+            checked: accepted4.has(Number(params.row.id)),
+            "aria-label": t("carried.includeLabel", { track: trackLabel5(params.row) }),
+            ref: tooltipRef2(tips.carriedInclude),
+            onChange: () => onToggle2(Number(params.row.id))
+          }
+        )
+      },
+      {
+        field: "track",
+        headerName: t("health.column.track"),
+        flex: 1.2,
+        minWidth: 160,
+        valueGetter: (_value, row) => trackLabel5(row)
+      },
+      {
+        field: "method",
+        headerName: t("carried.column.method"),
+        width: 220,
+        valueGetter: (_value, row) => methodLabel(row.method)
+      },
+      {
+        field: "source",
+        headerName: t("carried.column.source"),
+        width: 160
+      },
+      {
+        field: "fills",
+        headerName: t("carried.column.fills"),
+        flex: 1,
+        minWidth: 180,
+        valueGetter: (_value, row) => fillSummary(row)
+      }
+    ], [accepted4, onToggle2, picked]);
+    return /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: tracks.length ? t("carried.summary", { checked: payload.checked, count: tracks.length }) : t("carried.summaryClear", { checked: payload.checked }) }),
+      provenanceLines(tracks).map((line2) => /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: line2 }, line2)),
+      (payload.skipped || []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("carried.line.skippedWav", { track: item.title.trim() || t("carried.trackFallback") }) }, `skip-${item.id}`)),
+      confirmApply2 && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("carried.previewApply", { count: chosen4.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+          Button_default,
+          {
+            type: "button",
+            size: "small",
+            variant: "outlined",
+            sx: BUTTON_SX24,
+            "data-carried-action": "confirm-apply",
+            disabled: !writable,
+            ref: tooltipRef2(tips.carriedConfirmApply),
+            children: t("carried.confirmApply")
+          }
+        )
+      ] }) : null,
+      confirmRestore3 && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("carried.previewRestore", { count: chosen4.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+          Button_default,
+          {
+            type: "button",
+            size: "small",
+            variant: "outlined",
+            sx: BUTTON_SX24,
+            "data-carried-action": "confirm-restore",
+            disabled: !writable,
+            ref: tooltipRef2(tips.carriedConfirmRestore),
+            children: t("carried.confirmRestore")
+          }
+        )
+      ] }) : null,
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: stored ? t("carried.emptyStored") : t("carried.empty") })
+    ] });
+  }
+  var import_react97, import_jsx_runtime310, BUTTON_SX24, init_CarriedTagsPanel = __esm({
+    "src/pages/CarriedTagsPanel.tsx"() {
+      "use strict";
+      import_react97 = __toESM(require_react(), 1);
+      init_Button2();
+      init_HealthDataGrid();
+      init_tooltip_ref();
+      init_i18n();
+      init_tooltip_strings();
+      import_jsx_runtime310 = __toESM(require_jsx_runtime(), 1), BUTTON_SX24 = { textTransform: "none", minHeight: 44 };
+    }
+  });
+
+  // src/lib/health/carried-tags.ts
+  function wireCarriedTags() {
+    let panel = el("carried-panel");
+    panel.dataset.carriedWired !== "true" && (panel.dataset.carriedWired = "true", el("carried-refresh").addEventListener("click", () => {
+      loadCarriedTags();
+    }), el("carried-apply").addEventListener("click", () => {
+      if (!chosen3(latest21).length) {
+        el("carried-status").textContent = t("carried.none"), confirmApply = !1, confirmRestore2 = !1, latest21 && renderCarriedTagsReport(latest21);
+        return;
+      }
+      confirmApply = !0, confirmRestore2 = !1, latest21 && renderCarriedTagsReport(latest21), el("carried-report").focus();
+    }), el("carried-restore").addEventListener("click", () => {
+      loadStored().then(() => {
+        if (!chosen3(latest21).length) {
+          el("carried-status").textContent = t("carried.none"), confirmRestore2 = !1, latest21 && renderCarriedTagsReport(latest21);
+          return;
+        }
+        confirmRestore2 = !0, confirmApply = !1, latest21 && renderCarriedTagsReport(latest21), el("carried-report").focus();
+      });
+    }), el("carried-undo").addEventListener("click", () => {
+      undoWrite();
+    }), el("carried-report").addEventListener("click", (event) => {
+      let button = event.target.closest("[data-carried-action]");
+      !button || button.disabled || (button.dataset.carriedAction === "confirm-apply" && applyFills(), button.dataset.carriedAction === "confirm-restore" && restoreFills());
+    }));
+  }
+  async function loadCarriedTags() {
+    let token11 = ++state.carriedToken;
+    confirmApply = !1, confirmRestore2 = !1, accepted3.clear(), beginBusy20("check");
+    let settle = "none";
+    try {
+      let collection = el("carried-collection").value.trim(), query = collection ? `/api/carried-tags?space=${encodeURIComponent(state.space)}&collection=${encodeURIComponent(collection)}` : `/api/carried-tags?space=${encodeURIComponent(state.space)}`;
+      showingStored = !collection;
+      let response = await fetch(query);
+      if (token11 !== state.carriedToken) return;
+      if (!response.ok) {
+        let failed = await readJSON(response).catch(() => null);
+        throw new Error(failed?.error || t("carried.loadFailed"));
+      }
+      let payload = await readJSON(response).catch(() => null);
+      if (token11 !== state.carriedToken) return;
+      if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("carried.loadFailed"));
+      latest21 = payload, el("carried-status").textContent = "", renderCarriedTagsReport(payload), settle = "report";
+    } catch (error2) {
+      if (token11 !== state.carriedToken) return;
+      showCarriedTagsFailure(error2);
+    } finally {
+      token11 === state.carriedToken && endBusy20(), settle === "report" && el("carried-report").focus();
+    }
+  }
+  async function loadStored() {
+    let token11 = ++state.carriedToken;
+    showingStored = !0;
+    let response = await fetch(`/api/carried-tags?space=${encodeURIComponent(state.space)}`);
+    if (token11 !== state.carriedToken) return;
+    if (!response.ok) {
+      let failed = await readJSON(response).catch(() => null);
+      throw new Error(failed?.error || t("carried.loadFailed"));
+    }
+    let payload = await readJSON(response).catch(() => null);
+    if (token11 === state.carriedToken) {
+      if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("carried.loadFailed"));
+      latest21 = payload, accepted3.clear();
+      for (let row of payload.tracks)
+        row.restorable && accepted3.add(row.id);
+      renderCarriedTagsReport(payload);
+    }
+  }
+  function showCarriedTagsFailure(error2) {
+    let failed = failureOf(error2), message = failed.message || t("carried.loadFailed");
+    el("carried-status").textContent = message, endBusy20(), failed.status === 409 && bridge.lockDown(error2), el("carried-refresh").focus();
+  }
+  function renderCarriedTagsReport(payload) {
+    el("carried-scope").textContent = t("gig.wholeSpace");
+    let report = el("carried-report");
+    reportRoot9 && reportHost10 !== report && (reportRoot9.unmount(), reportRoot9 = void 0), reportHost10 = report, reportRoot9 = mountIsland(
+      report,
+      (0, import_react98.createElement)(CarriedTagsPanel, {
+        payload,
+        accepted: new Set(accepted3),
+        confirmApply,
+        confirmRestore: confirmRestore2,
+        writable: state.writable,
+        stored: showingStored,
+        onToggle: toggle2
+      }),
+      reportRoot9
+    );
+  }
+  function repaintCarriedTags() {
+    el("carried-scope").textContent = t("gig.wholeSpace"), latest21 && renderCarriedTagsReport(latest21);
+  }
+  function toggle2(id) {
+    accepted3.has(id) ? accepted3.delete(id) : accepted3.add(id), confirmApply = !1, confirmRestore2 = !1, latest21 && renderCarriedTagsReport(latest21), endBusy20();
+  }
+  function chosen3(payload) {
+    return payload ? payload.tracks.filter((row) => accepted3.has(row.id)) : [];
+  }
+  async function applyFills() {
+    let rows = chosen3(latest21);
+    if (!state.writable || !rows.length) return;
+    let token11 = ++state.carriedToken;
+    beginBusy20("apply");
+    try {
+      let payload = await postJSON("/api/carried-tags", {
+        action: "apply",
+        confirm: !0,
+        space: state.space,
+        collection: el("carried-collection").value.trim(),
+        ids: rows.map((row) => row.id),
+        include_weak: el("carried-weak").checked
+      });
+      if (token11 !== state.carriedToken) return;
+      if (isQueuedWrite(payload)) {
+        el("carried-status").textContent = t("gigLock.queued");
+        return;
+      }
+      confirmApply = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest21 = payload, showingStored = !1, el("carried-status").textContent = payload.written ? t("carried.applied", { count: payload.filled ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
+    } catch (error2) {
+      if (token11 !== state.carriedToken) return;
+      showCarriedTagsFailure(error2);
+    } finally {
+      token11 === state.carriedToken && endBusy20();
+    }
+  }
+  async function restoreFills() {
+    let rows = chosen3(latest21);
+    if (!state.writable || !rows.length) return;
+    let token11 = ++state.carriedToken;
+    beginBusy20("restore");
+    try {
+      let payload = await postJSON("/api/carried-tags", {
+        action: "restore",
+        confirm: !0,
+        space: state.space,
+        ids: rows.map((row) => row.id)
+      });
+      if (token11 !== state.carriedToken) return;
+      if (isQueuedWrite(payload)) {
+        el("carried-status").textContent = t("gigLock.queued");
+        return;
+      }
+      confirmRestore2 = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest21 = payload, showingStored = !0, el("carried-status").textContent = payload.written ? t("carried.restored", { count: payload.restored ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
+    } catch (error2) {
+      if (token11 !== state.carriedToken) return;
+      showCarriedTagsFailure(error2);
+    } finally {
+      token11 === state.carriedToken && endBusy20();
+    }
+  }
+  async function undoWrite() {
+    if (!state.writable || !snapshotId4) return;
+    let token11 = ++state.carriedToken;
+    beginBusy20("undo");
+    try {
+      let payload = await postJSON("/api/carried-tags", {
+        action: "undo",
+        confirm: !0,
+        snapshot_id: snapshotId4,
+        space: state.space
+      });
+      if (token11 !== state.carriedToken) return;
+      if (isQueuedWrite(payload)) {
+        el("carried-status").textContent = t("gigLock.queued");
+        return;
+      }
+      snapshotId4 = "", await loadCarriedTags(), el("carried-status").textContent = t("carried.undone");
+    } catch (error2) {
+      if (token11 !== state.carriedToken) return;
+      showCarriedTagsFailure(error2);
+    } finally {
+      token11 === state.carriedToken && endBusy20();
+    }
+  }
+  function beginBusy20(kind2) {
+    for (let id of BUTTONS4) {
+      let button = el(id);
+      button.disabled = !0, button.setAttribute("aria-busy", "true");
+    }
+    el("carried-panel").setAttribute("aria-busy", "true");
+    let status5 = kind2 === "apply" ? t("carried.applying") : kind2 === "restore" ? t("carried.restoring") : kind2 === "undo" ? t("carried.undoing") : t("carried.checking");
+    el("carried-status").textContent = status5;
+  }
+  function endBusy20() {
+    let refresh = el("carried-refresh");
+    refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
+    let apply2 = el("carried-apply");
+    apply2.disabled = !state.writable || showingStored || !latest21?.tracks.length, apply2.setAttribute("aria-busy", "false");
+    let restore = el("carried-restore");
+    restore.disabled = !state.writable, restore.setAttribute("aria-busy", "false");
+    let undo = el("carried-undo");
+    undo.disabled = !state.writable || !snapshotId4, undo.setAttribute("aria-busy", "false"), el("carried-panel").setAttribute("aria-busy", "false");
+  }
+  var import_react98, latest21, confirmApply, confirmRestore2, snapshotId4, showingStored, accepted3, reportRoot9, reportHost10, BUTTONS4, init_carried_tags = __esm({
+    "src/lib/health/carried-tags.ts"() {
+      "use strict";
+      import_react98 = __toESM(require_react(), 1);
+      init_api();
+      init_queue_notice();
+      init_mount();
+      init_CarriedTagsPanel();
+      init_bridge();
+      init_dom();
+      init_i18n();
+      init_state();
+      latest21 = null, confirmApply = !1, confirmRestore2 = !1, snapshotId4 = "", showingStored = !1, accepted3 = /* @__PURE__ */ new Set(), reportHost10 = null, BUTTONS4 = ["carried-refresh", "carried-apply", "carried-restore", "carried-undo"];
+    }
+  });
+
   // src/pages/BrokenSmartPanel.tsx
   function sourceLabel3(crate) {
     if (!crate.source) return t("broken.unrestorable");
@@ -109014,11 +110142,11 @@ ${card.lines.join(`
     writable,
     onToggle: onToggle2
   }) {
-    let crates = payload.crates || [], chosen2 = crates.filter((crate) => crate.restorable && selected3.has(crate.id));
-    return /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: crates.length ? t("broken.summary", { checked: payload.checked, count: crates.length }) : t("broken.summaryClear") }),
-      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
-        crate.restorable ? /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+    let crates = payload.crates || [], chosen4 = crates.filter((crate) => crate.restorable && selected3.has(crate.id));
+    return /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: crates.length ? t("broken.summary", { checked: payload.checked, count: crates.length }) : t("broken.summaryClear") }),
+      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
+        crate.restorable ? /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
           "input",
           {
             type: "checkbox",
@@ -109029,23 +110157,23 @@ ${card.lines.join(`
             onChange: () => onToggle2(crate.id)
           }
         ) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("strong", { children: crate.path }),
+        /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("strong", { children: crate.path }),
           " — ",
           reasonLabel2(crate),
           " — ",
           sourceLabel3(crate)
         ] })
-      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("broken.empty") }),
-      confirm && chosen2.length ? /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("broken.preview", { count: chosen2.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: t("broken.empty") }),
+      confirm && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: t("broken.preview", { count: chosen4.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
           Button_default,
           {
             type: "button",
             size: "small",
             variant: "outlined",
-            sx: BUTTON_SX24,
+            sx: BUTTON_SX25,
             "data-broken-action": "confirm",
             disabled: !writable,
             ref: tooltipRef2(tips.brokenConfirm),
@@ -109055,14 +110183,14 @@ ${card.lines.join(`
       ] }) : null
     ] });
   }
-  var import_jsx_runtime310, BUTTON_SX24, SOURCES, init_BrokenSmartPanel = __esm({
+  var import_jsx_runtime311, BUTTON_SX25, SOURCES, init_BrokenSmartPanel = __esm({
     "src/pages/BrokenSmartPanel.tsx"() {
       "use strict";
       init_Button2();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime310 = __toESM(require_jsx_runtime(), 1), BUTTON_SX24 = { textTransform: "none", minHeight: 44 }, SOURCES = {
+      import_jsx_runtime311 = __toESM(require_jsx_runtime(), 1), BUTTON_SX25 = { textTransform: "none", minHeight: 44 }, SOURCES = {
         snapshot: "broken.source.snapshot",
         backup: "broken.source.backup",
         sandbox: "broken.source.sandbox",
@@ -109088,90 +110216,90 @@ ${card.lines.join(`
     }));
   }
   async function loadBrokenSmart() {
-    let token9 = ++state.brokenToken;
-    beginBusy20("check");
+    let token11 = ++state.brokenToken;
+    beginBusy21("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/broken-smart?space=${encodeURIComponent(state.space)}`
       );
-      if (token9 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       if (!response.ok || payload === null) {
         failStatus17(serverMessage(payload, t("broken.unreadable"))), settle = "retry";
         return;
       }
-      latest21 = payload, selected = new Set(
+      latest22 = payload, selected = new Set(
         (payload.crates || []).filter((crate) => crate.restorable).map((crate) => crate.id)
       ), el("broken-status").textContent = "", renderBrokenSmartReport(), settle = "report";
     } catch {
-      if (token9 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       failStatus17(t("broken.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.brokenToken) return;
-      endBusy20(), settle === "retry" && el("broken-refresh").focus(), settle === "report" && el("broken-report").focus();
+      if (token11 !== state.brokenToken) return;
+      endBusy21(), settle === "retry" && el("broken-refresh").focus(), settle === "report" && el("broken-report").focus();
     }
   }
   function showBrokenSmartFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("broken.unreadable");
-    failStatus17(message), endBusy20(), el("broken-refresh").focus();
+    failStatus17(message), endBusy21(), el("broken-refresh").focus();
   }
   function repaintBrokenSmart() {
-    el("broken-scope").textContent = t("gig.wholeSpace"), latest21 && renderBrokenSmartReport();
+    el("broken-scope").textContent = t("gig.wholeSpace"), latest22 && renderBrokenSmartReport();
   }
   function renderBrokenSmartReport() {
-    if (!latest21) return;
+    if (!latest22) return;
     el("broken-scope").textContent = t("gig.wholeSpace");
     let report = el("broken-report");
-    reportRoot9 && reportHost10 !== report && (reportRoot9.unmount(), reportRoot9 = void 0), reportHost10 = report, reportRoot9 = mountIsland(
+    reportRoot10 && reportHost11 !== report && (reportRoot10.unmount(), reportRoot10 = void 0), reportHost11 = report, reportRoot10 = mountIsland(
       report,
-      (0, import_react97.createElement)(BrokenSmartPanel, {
-        payload: latest21,
+      (0, import_react99.createElement)(BrokenSmartPanel, {
+        payload: latest22,
         selected,
         confirm: confirming2,
         writable: state.writable,
         onToggle: toggleCrate
       }),
-      reportRoot9
+      reportRoot10
     );
   }
   function toggleCrate(id) {
-    confirming2 = !1, selected.has(id) ? selected.delete(id) : selected.add(id), renderBrokenSmartReport(), endBusy20();
+    confirming2 = !1, selected.has(id) ? selected.delete(id) : selected.add(id), renderBrokenSmartReport(), endBusy21();
   }
   function chosenIds() {
     return [...selected];
   }
   async function previewRepair() {
     let ids = chosenIds();
-    if (!latest21 || !ids.length || !state.writable) return;
-    let token9 = ++state.brokenToken;
-    beginBusy20("check");
+    if (!latest22 || !ids.length || !state.writable) return;
+    let token11 = ++state.brokenToken;
+    beginBusy21("check");
     try {
       let payload = await postJSON("/api/broken-smart", {
         action: "preview",
         space: state.space,
         ids
       });
-      if (token9 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       if (payload.preview !== !0) {
         failStatus17(serverMessage(payload, t("broken.unreadable")));
         return;
       }
       confirming2 = !0, el("broken-status").textContent = "", renderBrokenSmartReport(), (document.querySelector("[data-broken-action='confirm']") ?? el("broken-report")).focus();
     } catch (error2) {
-      if (token9 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       failStatus17(failureOf(error2).message), el("broken-repair").focus();
     } finally {
-      if (token9 !== state.brokenToken) return;
-      endBusy20();
+      if (token11 !== state.brokenToken) return;
+      endBusy21();
     }
   }
   async function confirmRepair() {
     let ids = chosenIds();
     if (!ids.length || !state.writable) return;
-    let token9 = ++state.brokenToken;
-    beginBusy20("apply");
+    let token11 = ++state.brokenToken;
+    beginBusy21("apply");
     try {
       let payload = await postJSON("/api/broken-smart", {
         action: "apply",
@@ -109179,87 +110307,87 @@ ${card.lines.join(`
         ids,
         confirm: !0
       });
-      if (token9 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       if (isQueuedWrite(payload)) {
         confirming2 = !1, el("broken-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? (payload.crates || []).length : 0;
-      if (payload.snapshot_id && (snapshotId4 = payload.snapshot_id), confirming2 = !1, await bridge.reloadLibrary(), token9 !== state.brokenToken || (await refreshReport(token9), token9 !== state.brokenToken)) return;
+      if (payload.snapshot_id && (snapshotId5 = payload.snapshot_id), confirming2 = !1, await bridge.reloadLibrary(), token11 !== state.brokenToken || (await refreshReport(token11), token11 !== state.brokenToken)) return;
       el("broken-status").textContent = writtenCount ? t("broken.written", { count: writtenCount }) : "";
     } catch (error2) {
-      if (token9 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       let failed = failureOf(error2);
       failStatus17(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-repair").focus();
     } finally {
-      if (token9 !== state.brokenToken) return;
-      endBusy20();
+      if (token11 !== state.brokenToken) return;
+      endBusy21();
     }
   }
   async function undoRepair() {
-    if (!snapshotId4 || !state.writable) return;
-    let token9 = ++state.brokenToken;
-    beginBusy20("apply");
+    if (!snapshotId5 || !state.writable) return;
+    let token11 = ++state.brokenToken;
+    beginBusy21("apply");
     try {
       let payload = await postJSON("/api/broken-smart", {
         action: "undo",
-        snapshot_id: snapshotId4,
+        snapshot_id: snapshotId5,
         confirm: !0
       });
-      if (token9 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       if (isQueuedWrite(payload)) {
         el("broken-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId4 = null, confirming2 = !1, await bridge.reloadLibrary(), token9 !== state.brokenToken) return;
-      await refreshReport(token9);
+      if (snapshotId5 = null, confirming2 = !1, await bridge.reloadLibrary(), token11 !== state.brokenToken) return;
+      await refreshReport(token11);
     } catch (error2) {
-      if (token9 !== state.brokenToken) return;
+      if (token11 !== state.brokenToken) return;
       let failed = failureOf(error2);
       failStatus17(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-undo").focus();
     } finally {
-      if (token9 !== state.brokenToken) return;
-      endBusy20();
+      if (token11 !== state.brokenToken) return;
+      endBusy21();
     }
   }
-  async function refreshReport(token9) {
+  async function refreshReport(token11) {
     let response = await fetch(
       `/api/broken-smart?space=${encodeURIComponent(state.space)}`
     );
-    if (token9 !== state.brokenToken) return;
+    if (token11 !== state.brokenToken) return;
     let payload = await readJSON(response).catch(() => null);
-    if (token9 === state.brokenToken) {
+    if (token11 === state.brokenToken) {
       if (!response.ok || payload === null) {
         failStatus17(serverMessage(payload, t("broken.unreadable")));
         return;
       }
-      latest21 = payload, selected = new Set(
+      latest22 = payload, selected = new Set(
         (payload.crates || []).filter((crate) => crate.restorable).map((crate) => crate.id)
       ), renderBrokenSmartReport();
     }
   }
-  function beginBusy20(kind2) {
+  function beginBusy21(kind2) {
     for (let id of ["broken-refresh", "broken-repair", "broken-undo"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("broken-panel").setAttribute("aria-busy", "true"), el("broken-status").textContent = kind2 === "apply" ? t("broken.applying") : t("broken.checking");
   }
-  function endBusy20() {
+  function endBusy21() {
     let refresh = el("broken-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
     let repair = el("broken-repair");
     repair.disabled = !state.writable || chosenIds().length === 0, repair.setAttribute("aria-busy", "false");
     let undo = el("broken-undo");
-    undo.disabled = !state.writable || !snapshotId4, undo.setAttribute("aria-busy", "false"), el("broken-panel").setAttribute("aria-busy", "false");
+    undo.disabled = !state.writable || !snapshotId5, undo.setAttribute("aria-busy", "false"), el("broken-panel").setAttribute("aria-busy", "false");
   }
   function failStatus17(message) {
     el("broken-status").textContent = message;
   }
-  var import_react97, latest21, selected, confirming2, snapshotId4, reportRoot9, reportHost10, init_broken_smart = __esm({
+  var import_react99, latest22, selected, confirming2, snapshotId5, reportRoot10, reportHost11, init_broken_smart = __esm({
     "src/lib/health/broken-smart.ts"() {
       "use strict";
-      import_react97 = __toESM(require_react(), 1);
+      import_react99 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -109268,7 +110396,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest21 = null, selected = /* @__PURE__ */ new Set(), confirming2 = !1, snapshotId4 = null, reportHost10 = null;
+      latest22 = null, selected = /* @__PURE__ */ new Set(), confirming2 = !1, snapshotId5 = null, reportHost11 = null;
     }
   });
 
@@ -109286,12 +110414,12 @@ ${card.lines.join(`
     writable,
     onToggle: onToggle2
   }) {
-    let crates = payload.crates || [], chosen2 = crates.filter((crate) => pending3 === null || !crate.toggleable || !selected3.has(crate.id) ? !1 : crate.live_updates !== pending3);
-    return /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: crates.length ? t("live.summary", { checked: payload.checked, count: payload.heavy }) : t("live.empty") }),
-      crates.length ? /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: t("live.threshold", { rules: payload.heavy_rules, matches: payload.heavy_matches }) }) : null,
-      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
-        crate.toggleable ? /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
+    let crates = payload.crates || [], chosen4 = crates.filter((crate) => pending3 === null || !crate.toggleable || !selected3.has(crate.id) ? !1 : crate.live_updates !== pending3);
+    return /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(import_jsx_runtime312.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: crates.length ? t("live.summary", { checked: payload.checked, count: payload.heavy }) : t("live.empty") }),
+      crates.length ? /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: t("live.threshold", { rules: payload.heavy_rules, matches: payload.heavy_matches }) }) : null,
+      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
+        crate.toggleable ? /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
           "input",
           {
             type: "checkbox",
@@ -109302,8 +110430,8 @@ ${card.lines.join(`
             onChange: () => onToggle2(crate.id)
           }
         ) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("strong", { children: crate.path }),
+        /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("strong", { children: crate.path }),
           " — ",
           flagLabel(crate),
           " — ",
@@ -109313,16 +110441,16 @@ ${card.lines.join(`
           crate.heavy ? ` — ${t("live.heavy")}` : "",
           crate.toggleable ? "" : ` — ${t("live.unknownNote")}`
         ] })
-      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: t("live.empty") }),
-      pending3 !== null && chosen2.length ? /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: pending3 ? t("live.previewOn", { count: chosen2.length }) : t("live.previewOff", { count: chosen2.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
+      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: t("live.empty") }),
+      pending3 !== null && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(import_jsx_runtime312.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: pending3 ? t("live.previewOn", { count: chosen4.length }) : t("live.previewOff", { count: chosen4.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
           Button_default,
           {
             type: "button",
             size: "small",
             variant: "outlined",
-            sx: BUTTON_SX25,
+            sx: BUTTON_SX26,
             "data-live-action": "confirm",
             disabled: !writable,
             ref: tooltipRef2(pending3 ? tips.liveConfirmOn : tips.liveConfirmOff),
@@ -109332,14 +110460,14 @@ ${card.lines.join(`
       ] }) : null
     ] });
   }
-  var import_jsx_runtime311, BUTTON_SX25, init_LiveUpdatePanel = __esm({
+  var import_jsx_runtime312, BUTTON_SX26, init_LiveUpdatePanel = __esm({
     "src/pages/LiveUpdatePanel.tsx"() {
       "use strict";
       init_Button2();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime311 = __toESM(require_jsx_runtime(), 1), BUTTON_SX25 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime312 = __toESM(require_jsx_runtime(), 1), BUTTON_SX26 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -109361,96 +110489,96 @@ ${card.lines.join(`
     }));
   }
   async function loadLiveUpdate() {
-    let token9 = ++state.liveToken;
-    beginBusy21("check");
+    let token11 = ++state.liveToken;
+    beginBusy22("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/live-update?space=${encodeURIComponent(state.space)}`
       );
-      if (token9 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       if (!response.ok || payload === null) {
         failStatus18(serverMessage(payload, t("live.unreadable"))), settle = "retry";
         return;
       }
-      latest22 = payload, selected2 = initialSelection(payload), el("live-status").textContent = "", renderLiveUpdateReport(), settle = "report";
+      latest23 = payload, selected2 = initialSelection(payload), el("live-status").textContent = "", renderLiveUpdateReport(), settle = "report";
     } catch {
-      if (token9 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       failStatus18(t("live.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.liveToken) return;
-      endBusy21(), settle === "retry" && el("live-refresh").focus(), settle === "report" && el("live-report").focus();
+      if (token11 !== state.liveToken) return;
+      endBusy22(), settle === "retry" && el("live-refresh").focus(), settle === "report" && el("live-report").focus();
     }
   }
   function showLiveUpdateFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("live.unreadable");
-    failStatus18(message), endBusy21(), el("live-refresh").focus();
+    failStatus18(message), endBusy22(), el("live-refresh").focus();
   }
   function repaintLiveUpdate() {
-    el("live-scope").textContent = t("gig.wholeSpace"), latest22 && renderLiveUpdateReport();
+    el("live-scope").textContent = t("gig.wholeSpace"), latest23 && renderLiveUpdateReport();
   }
   function initialSelection(payload) {
     let crates = payload.crates || [], heavy = crates.filter((crate) => crate.heavy && crate.toggleable), picked = heavy.length ? heavy : crates.filter((crate) => crate.toggleable);
     return new Set(picked.map((crate) => crate.id));
   }
   function changingIds(live) {
-    return latest22 ? (latest22.crates || []).filter((crate) => crate.toggleable && selected2.has(crate.id) && crate.live_updates !== live).map((crate) => crate.id) : [];
+    return latest23 ? (latest23.crates || []).filter((crate) => crate.toggleable && selected2.has(crate.id) && crate.live_updates !== live).map((crate) => crate.id) : [];
   }
   function renderLiveUpdateReport() {
-    if (!latest22) return;
+    if (!latest23) return;
     el("live-scope").textContent = t("gig.wholeSpace");
     let report = el("live-report");
-    reportRoot10 && reportHost11 !== report && (reportRoot10.unmount(), reportRoot10 = void 0), reportHost11 = report, reportRoot10 = mountIsland(
+    reportRoot11 && reportHost12 !== report && (reportRoot11.unmount(), reportRoot11 = void 0), reportHost12 = report, reportRoot11 = mountIsland(
       report,
-      (0, import_react98.createElement)(LiveUpdatePanel, {
-        payload: latest22,
+      (0, import_react100.createElement)(LiveUpdatePanel, {
+        payload: latest23,
         selected: selected2,
         pending,
         writable: state.writable,
         onToggle: toggleCrate2
       }),
-      reportRoot10
+      reportRoot11
     );
   }
   function toggleCrate2(id) {
-    pending = null, selected2.has(id) ? selected2.delete(id) : selected2.add(id), renderLiveUpdateReport(), endBusy21();
+    pending = null, selected2.has(id) ? selected2.delete(id) : selected2.add(id), renderLiveUpdateReport(), endBusy22();
   }
   async function previewToggle(live) {
     let ids = changingIds(live);
-    if (!latest22 || !ids.length || !state.writable) {
-      pending = null, latest22 && (failStatus18(t("live.nothing")), renderLiveUpdateReport(), endBusy21());
+    if (!latest23 || !ids.length || !state.writable) {
+      pending = null, latest23 && (failStatus18(t("live.nothing")), renderLiveUpdateReport(), endBusy22());
       return;
     }
-    let token9 = ++state.liveToken;
-    beginBusy21("check");
+    let token11 = ++state.liveToken;
+    beginBusy22("check");
     try {
       let payload = await postJSON("/api/live-update", {
         action: "preview",
         space: state.space,
         ids
       });
-      if (token9 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       if (payload.preview !== !0) {
         failStatus18(serverMessage(payload, t("live.unreadable")));
         return;
       }
       pending = live, el("live-status").textContent = "", renderLiveUpdateReport(), (document.querySelector("[data-live-action='confirm']") ?? el("live-report")).focus();
     } catch (error2) {
-      if (token9 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       failStatus18(failureOf(error2).message), el(live ? "live-on" : "live-off").focus();
     } finally {
-      if (token9 !== state.liveToken) return;
-      endBusy21();
+      if (token11 !== state.liveToken) return;
+      endBusy22();
     }
   }
   async function confirmToggle() {
     if (pending === null) return;
     let live = pending, ids = changingIds(live);
     if (!ids.length || !state.writable) return;
-    let token9 = ++state.liveToken;
-    beginBusy21("apply");
+    let token11 = ++state.liveToken;
+    beginBusy22("apply");
     try {
       let payload = await postJSON("/api/live-update", {
         action: "apply",
@@ -109459,85 +110587,85 @@ ${card.lines.join(`
         live_updates: live,
         confirm: !0
       });
-      if (token9 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       if (isQueuedWrite(payload)) {
         pending = null, el("live-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.changed || ids.length : 0;
-      if (payload.snapshot_id && (snapshotId5 = payload.snapshot_id), pending = null, await bridge.reloadLibrary(), token9 !== state.liveToken || (await refreshReport2(token9), token9 !== state.liveToken)) return;
+      if (payload.snapshot_id && (snapshotId6 = payload.snapshot_id), pending = null, await bridge.reloadLibrary(), token11 !== state.liveToken || (await refreshReport2(token11), token11 !== state.liveToken)) return;
       el("live-status").textContent = writtenCount ? t(live ? "live.writtenOn" : "live.writtenOff", { count: writtenCount }) : "";
     } catch (error2) {
-      if (token9 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       let failed = failureOf(error2);
       failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el(live ? "live-on" : "live-off").focus();
     } finally {
-      if (token9 !== state.liveToken) return;
-      endBusy21();
+      if (token11 !== state.liveToken) return;
+      endBusy22();
     }
   }
   async function undoToggle() {
-    if (!snapshotId5 || !state.writable) return;
-    let token9 = ++state.liveToken;
-    beginBusy21("apply");
+    if (!snapshotId6 || !state.writable) return;
+    let token11 = ++state.liveToken;
+    beginBusy22("apply");
     try {
       let payload = await postJSON("/api/live-update", {
         action: "undo",
-        snapshot_id: snapshotId5,
+        snapshot_id: snapshotId6,
         confirm: !0
       });
-      if (token9 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       if (isQueuedWrite(payload)) {
         el("live-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId5 = null, pending = null, await bridge.reloadLibrary(), token9 !== state.liveToken) return;
-      await refreshReport2(token9);
+      if (snapshotId6 = null, pending = null, await bridge.reloadLibrary(), token11 !== state.liveToken) return;
+      await refreshReport2(token11);
     } catch (error2) {
-      if (token9 !== state.liveToken) return;
+      if (token11 !== state.liveToken) return;
       let failed = failureOf(error2);
       failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el("live-undo").focus();
     } finally {
-      if (token9 !== state.liveToken) return;
-      endBusy21();
+      if (token11 !== state.liveToken) return;
+      endBusy22();
     }
   }
-  async function refreshReport2(token9) {
+  async function refreshReport2(token11) {
     let response = await fetch(
       `/api/live-update?space=${encodeURIComponent(state.space)}`
     );
-    if (token9 !== state.liveToken) return;
+    if (token11 !== state.liveToken) return;
     let payload = await readJSON(response).catch(() => null);
-    if (token9 === state.liveToken) {
+    if (token11 === state.liveToken) {
       if (!response.ok || payload === null) {
         failStatus18(serverMessage(payload, t("live.unreadable")));
         return;
       }
-      latest22 = payload, selected2 = initialSelection(payload), renderLiveUpdateReport();
+      latest23 = payload, selected2 = initialSelection(payload), renderLiveUpdateReport();
     }
   }
-  function beginBusy21(kind2) {
+  function beginBusy22(kind2) {
     for (let id of ["live-refresh", "live-off", "live-on", "live-undo"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("live-panel").setAttribute("aria-busy", "true"), el("live-status").textContent = kind2 === "apply" ? t("live.turning") : t("live.checking");
   }
-  function endBusy21() {
+  function endBusy22() {
     let refresh = el("live-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
     let off = el("live-off"), on = el("live-on");
     off.disabled = !state.writable || changingIds(!1).length === 0, on.disabled = !state.writable || changingIds(!0).length === 0, off.setAttribute("aria-busy", "false"), on.setAttribute("aria-busy", "false");
     let undo = el("live-undo");
-    undo.disabled = !state.writable || !snapshotId5, undo.setAttribute("aria-busy", "false"), el("live-panel").setAttribute("aria-busy", "false");
+    undo.disabled = !state.writable || !snapshotId6, undo.setAttribute("aria-busy", "false"), el("live-panel").setAttribute("aria-busy", "false");
   }
   function failStatus18(message) {
     el("live-status").textContent = message;
   }
-  var import_react98, latest22, selected2, pending, snapshotId5, reportRoot10, reportHost11, init_live_update = __esm({
+  var import_react100, latest23, selected2, pending, snapshotId6, reportRoot11, reportHost12, init_live_update = __esm({
     "src/lib/health/live-update.ts"() {
       "use strict";
-      import_react98 = __toESM(require_react(), 1);
+      import_react100 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -109546,7 +110674,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest22 = null, selected2 = /* @__PURE__ */ new Set(), pending = null, snapshotId5 = null, reportHost11 = null;
+      latest23 = null, selected2 = /* @__PURE__ */ new Set(), pending = null, snapshotId6 = null, reportHost12 = null;
     }
   });
 
@@ -109560,31 +110688,31 @@ ${card.lines.join(`
     writable
   }) {
     let crates = payload.crates || [], databases = (payload.databases || []).filter((row) => row.status !== "in_sync");
-    return /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(import_jsx_runtime312.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: payload.unverified }),
-      /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: crates.length || databases.length ? t("engine.summary", {
+    return /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(import_jsx_runtime313.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: payload.unverified }),
+      /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: crates.length || databases.length ? t("engine.summary", {
         checked: payload.checked,
         missing: payload.missing,
         stale: payload.stale,
         synced: payload.in_sync
       }) : t("engine.empty") }),
-      crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)("p", { className: "gig-note", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("strong", { children: crate.path }),
+      crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)("p", { className: "gig-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("strong", { children: crate.path }),
         " — ",
         crate.folder,
         " — ",
         statusLabel(crate.status)
       ] }, `${crate.folder}-${crate.id}`)),
-      databases.map((row) => /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: t("engine.database", { folder: row.folder, status: statusLabel(row.status) }) }, row.folder)),
-      pending3 && (crates.length || databases.length) ? /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(import_jsx_runtime312.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: t("engine.preview", { count: crates.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
+      databases.map((row) => /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("engine.database", { folder: row.folder, status: statusLabel(row.status) }) }, row.folder)),
+      pending3 && (crates.length || databases.length) ? /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(import_jsx_runtime313.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("engine.preview", { count: crates.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
           Button_default,
           {
             type: "button",
             size: "small",
             variant: "outlined",
-            sx: BUTTON_SX26,
+            sx: BUTTON_SX27,
             "data-engine-action": "confirm",
             disabled: !writable,
             ref: tooltipRef2(tips.engineConfirm),
@@ -109594,14 +110722,14 @@ ${card.lines.join(`
       ] }) : null
     ] });
   }
-  var import_jsx_runtime312, BUTTON_SX26, init_EngineCratesPanel = __esm({
+  var import_jsx_runtime313, BUTTON_SX27, init_EngineCratesPanel = __esm({
     "src/pages/EngineCratesPanel.tsx"() {
       "use strict";
       init_Button2();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime312 = __toESM(require_jsx_runtime(), 1), BUTTON_SX26 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime313 = __toESM(require_jsx_runtime(), 1), BUTTON_SX27 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -109621,167 +110749,167 @@ ${card.lines.join(`
     }));
   }
   async function loadEngineCrates() {
-    let token9 = ++state.engineToken;
-    beginBusy22("check");
+    let token11 = ++state.engineToken;
+    beginBusy23("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/engine-crates?space=${encodeURIComponent(state.space)}`
       );
-      if (token9 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       if (!response.ok || payload === null) {
         failStatus19(serverMessage(payload, t("engine.unreadable"))), settle = "retry";
         return;
       }
-      latest23 = payload, pending2 = !1, el("engine-status").textContent = "", renderEngineReport(), settle = "report";
+      latest24 = payload, pending2 = !1, el("engine-status").textContent = "", renderEngineReport(), settle = "report";
     } catch {
-      if (token9 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       failStatus19(t("engine.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.engineToken) return;
-      endBusy22(), settle === "retry" && el("engine-refresh").focus(), settle === "report" && el("engine-report").focus();
+      if (token11 !== state.engineToken) return;
+      endBusy23(), settle === "retry" && el("engine-refresh").focus(), settle === "report" && el("engine-report").focus();
     }
   }
   function showEngineCratesFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("engine.unreadable");
-    failStatus19(message), endBusy22(), el("engine-refresh").focus();
+    failStatus19(message), endBusy23(), el("engine-refresh").focus();
   }
   function repaintEngineCrates() {
-    el("engine-scope").textContent = t("gig.wholeSpace"), latest23 && renderEngineReport();
+    el("engine-scope").textContent = t("gig.wholeSpace"), latest24 && renderEngineReport();
   }
   function needsRepair(payload) {
     return (payload.crates || []).length > 0 || payload.database_stale;
   }
   function renderEngineReport() {
-    if (!latest23) return;
+    if (!latest24) return;
     el("engine-scope").textContent = t("gig.wholeSpace");
     let report = el("engine-report");
-    reportRoot11 && reportHost12 !== report && (reportRoot11.unmount(), reportRoot11 = void 0), reportHost12 = report, reportRoot11 = mountIsland(
+    reportRoot12 && reportHost13 !== report && (reportRoot12.unmount(), reportRoot12 = void 0), reportHost13 = report, reportRoot12 = mountIsland(
       report,
-      (0, import_react99.createElement)(EngineCratesPanel, {
-        payload: latest23,
+      (0, import_react101.createElement)(EngineCratesPanel, {
+        payload: latest24,
         pending: pending2,
         writable: state.writable
       }),
-      reportRoot11
+      reportRoot12
     );
   }
   async function previewRepair2() {
-    if (!latest23 || !needsRepair(latest23) || !state.writable) {
-      pending2 = !1, latest23 && (failStatus19(t("engine.nothing")), renderEngineReport(), endBusy22());
+    if (!latest24 || !needsRepair(latest24) || !state.writable) {
+      pending2 = !1, latest24 && (failStatus19(t("engine.nothing")), renderEngineReport(), endBusy23());
       return;
     }
-    let token9 = ++state.engineToken;
-    beginBusy22("check");
+    let token11 = ++state.engineToken;
+    beginBusy23("check");
     try {
       let payload = await postJSON("/api/engine-crates", {
         action: "preview",
         space: state.space
       });
-      if (token9 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       if (payload.preview !== !0) {
         failStatus19(serverMessage(payload, t("engine.unreadable")));
         return;
       }
-      latest23 = payload, pending2 = !0, el("engine-status").textContent = "", renderEngineReport(), (document.querySelector("[data-engine-action='confirm']") ?? el("engine-report")).focus();
+      latest24 = payload, pending2 = !0, el("engine-status").textContent = "", renderEngineReport(), (document.querySelector("[data-engine-action='confirm']") ?? el("engine-report")).focus();
     } catch (error2) {
-      if (token9 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       failStatus19(failureOf(error2).message), el("engine-repair").focus();
     } finally {
-      if (token9 !== state.engineToken) return;
-      endBusy22();
+      if (token11 !== state.engineToken) return;
+      endBusy23();
     }
   }
   async function confirmRepair2() {
     if (!pending2 || !state.writable) return;
-    let token9 = ++state.engineToken;
-    beginBusy22("apply");
+    let token11 = ++state.engineToken;
+    beginBusy23("apply");
     try {
       let payload = await postJSON("/api/engine-crates", {
         action: "apply",
         space: state.space,
         confirm: !0
       });
-      if (token9 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       if (isQueuedWrite(payload)) {
         pending2 = !1, el("engine-status").textContent = t("gigLock.queued");
         return;
       }
-      if (payload.snapshot_id && (snapshotId6 = payload.snapshot_id), pending2 = !1, await bridge.reloadLibrary(), token9 !== state.engineToken || (await refreshReport3(token9), token9 !== state.engineToken)) return;
+      if (payload.snapshot_id && (snapshotId7 = payload.snapshot_id), pending2 = !1, await bridge.reloadLibrary(), token11 !== state.engineToken || (await refreshReport3(token11), token11 !== state.engineToken)) return;
       el("engine-status").textContent = payload.written ? t("engine.written", { count: payload.changed || 0 }) : "";
     } catch (error2) {
-      if (token9 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       let failed = failureOf(error2);
       failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-repair").focus();
     } finally {
-      if (token9 !== state.engineToken) return;
-      endBusy22();
+      if (token11 !== state.engineToken) return;
+      endBusy23();
     }
   }
   async function undoRepair2() {
-    if (!snapshotId6 || !state.writable) return;
-    let token9 = ++state.engineToken;
-    beginBusy22("apply");
+    if (!snapshotId7 || !state.writable) return;
+    let token11 = ++state.engineToken;
+    beginBusy23("apply");
     try {
       let payload = await postJSON("/api/engine-crates", {
         action: "undo",
-        snapshot_id: snapshotId6,
+        snapshot_id: snapshotId7,
         confirm: !0
       });
-      if (token9 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       if (isQueuedWrite(payload)) {
         el("engine-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId6 = null, pending2 = !1, await bridge.reloadLibrary(), token9 !== state.engineToken) return;
-      await refreshReport3(token9);
+      if (snapshotId7 = null, pending2 = !1, await bridge.reloadLibrary(), token11 !== state.engineToken) return;
+      await refreshReport3(token11);
     } catch (error2) {
-      if (token9 !== state.engineToken) return;
+      if (token11 !== state.engineToken) return;
       let failed = failureOf(error2);
       failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-undo").focus();
     } finally {
-      if (token9 !== state.engineToken) return;
-      endBusy22();
+      if (token11 !== state.engineToken) return;
+      endBusy23();
     }
   }
-  async function refreshReport3(token9) {
+  async function refreshReport3(token11) {
     let response = await fetch(
       `/api/engine-crates?space=${encodeURIComponent(state.space)}`
     );
-    if (token9 !== state.engineToken) return;
+    if (token11 !== state.engineToken) return;
     let payload = await readJSON(response).catch(() => null);
-    if (token9 === state.engineToken) {
+    if (token11 === state.engineToken) {
       if (!response.ok || payload === null) {
         failStatus19(serverMessage(payload, t("engine.unreadable")));
         return;
       }
-      latest23 = payload, renderEngineReport();
+      latest24 = payload, renderEngineReport();
     }
   }
-  function beginBusy22(kind2) {
+  function beginBusy23(kind2) {
     for (let id of ["engine-refresh", "engine-repair", "engine-undo"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("engine-panel").setAttribute("aria-busy", "true"), el("engine-status").textContent = kind2 === "apply" ? t("engine.repairing") : t("engine.checking");
   }
-  function endBusy22() {
+  function endBusy23() {
     let refresh = el("engine-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
     let repair = el("engine-repair");
-    repair.disabled = !state.writable || !latest23 || !needsRepair(latest23), repair.setAttribute("aria-busy", "false");
+    repair.disabled = !state.writable || !latest24 || !needsRepair(latest24), repair.setAttribute("aria-busy", "false");
     let undo = el("engine-undo");
-    undo.disabled = !state.writable || !snapshotId6, undo.setAttribute("aria-busy", "false"), el("engine-panel").setAttribute("aria-busy", "false");
+    undo.disabled = !state.writable || !snapshotId7, undo.setAttribute("aria-busy", "false"), el("engine-panel").setAttribute("aria-busy", "false");
   }
   function failStatus19(message) {
     el("engine-status").textContent = message;
   }
-  var import_react99, latest23, pending2, snapshotId6, reportRoot11, reportHost12, init_engine_crates = __esm({
+  var import_react101, latest24, pending2, snapshotId7, reportRoot12, reportHost13, init_engine_crates = __esm({
     "src/lib/health/engine-crates.ts"() {
       "use strict";
-      import_react99 = __toESM(require_react(), 1);
+      import_react101 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -109790,7 +110918,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest23 = null, pending2 = !1, snapshotId6 = null, reportHost12 = null;
+      latest24 = null, pending2 = !1, snapshotId7 = null, reportHost13 = null;
     }
   });
 
@@ -109803,7 +110931,7 @@ ${card.lines.join(`
     }
     return swaps;
   }
-  function trackLabel5(row) {
+  function trackLabel6(row) {
     let title2 = row.title.trim(), who = row.artist.trim();
     return title2 && who ? `${who} — ${title2}` : title2 || who || row.stored || "—";
   }
@@ -109823,16 +110951,16 @@ ${card.lines.join(`
     confirmRepair: confirmRepair4,
     writable
   }) {
-    let tracks = payload.tracks || [], repairs = highSwaps(payload).length, rows = (0, import_react100.useMemo)(
+    let tracks = payload.tracks || [], repairs = highSwaps(payload).length, rows = (0, import_react102.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.asset_id })),
       [tracks]
-    ), columns = (0, import_react100.useMemo)(() => [
+    ), columns = (0, import_react102.useMemo)(() => [
       {
         field: "track",
         headerName: t("streams.column.track"),
         flex: 1.2,
         minWidth: 160,
-        valueGetter: (_value, row) => trackLabel5(row)
+        valueGetter: (_value, row) => trackLabel6(row)
       },
       {
         field: "service",
@@ -109862,19 +110990,19 @@ ${card.lines.join(`
         valueGetter: (_value, row) => confidenceLabel(row)
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(import_jsx_runtime313.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: tracks.length ? t("streams.summary", { checked: tracks.length, count: repairs }) : t("streams.summaryClear", { checked: tracks.length }) }),
-      payload.truncated ? /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("streams.truncated") }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("streams.cuesKept") }) : null,
-      confirmRepair4 ? /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(import_jsx_runtime313.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("streams.preview", { count: repairs }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(import_jsx_runtime314.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: tracks.length ? t("streams.summary", { checked: tracks.length, count: repairs }) : t("streams.summaryClear", { checked: tracks.length }) }),
+      payload.truncated ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("streams.truncated") }) : null,
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("streams.cuesKept") }) : null,
+      confirmRepair4 ? /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(import_jsx_runtime314.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("streams.preview", { count: repairs }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
           Button_default,
           {
             type: "button",
             size: "small",
             variant: "outlined",
-            sx: BUTTON_SX27,
+            sx: BUTTON_SX28,
             "data-streams-action": "confirm-repair",
             disabled: !writable || repairs === 0,
             ref: tooltipRef2(tips.streamsConfirm),
@@ -109882,36 +111010,36 @@ ${card.lines.join(`
           }
         )
       ] }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("streams.empty") })
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("streams.empty") })
     ] });
   }
-  var import_react100, import_jsx_runtime313, BUTTON_SX27, init_StreamingSwapPanel = __esm({
+  var import_react102, import_jsx_runtime314, BUTTON_SX28, init_StreamingSwapPanel = __esm({
     "src/pages/StreamingSwapPanel.tsx"() {
       "use strict";
-      import_react100 = __toESM(require_react(), 1);
+      import_react102 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime313 = __toESM(require_jsx_runtime(), 1), BUTTON_SX27 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime314 = __toESM(require_jsx_runtime(), 1), BUTTON_SX28 = { textTransform: "none", minHeight: 44 };
     }
   });
 
   // src/lib/health/streaming-swap.ts
-  function beginBusy23() {
-    for (let id of BUTTONS4) {
+  function beginBusy24() {
+    for (let id of BUTTONS5) {
       let button = document.getElementById(id);
       button instanceof HTMLButtonElement && (button.disabled = !0);
     }
     el("streams-panel").setAttribute("aria-busy", "true");
   }
-  function endBusy23() {
+  function endBusy24() {
     el("streams-panel").setAttribute("aria-busy", "false");
     let refresh = el("streams-refresh");
     refresh instanceof HTMLButtonElement && (refresh.disabled = !1);
     let repair = el("streams-repair");
-    repair instanceof HTMLButtonElement && (repair.disabled = !state.writable || highSwaps(latest24 || emptyPlan()).length === 0);
+    repair instanceof HTMLButtonElement && (repair.disabled = !state.writable || highSwaps(latest25 || emptyPlan()).length === 0);
   }
   function emptyPlan() {
     return {
@@ -109929,60 +111057,60 @@ ${card.lines.join(`
     panel.dataset.streamsWired !== "true" && (panel.dataset.streamsWired = "true", el("streams-refresh").addEventListener("click", () => {
       loadStreamingSwap();
     }), el("streams-repair").addEventListener("click", () => {
-      confirmRepair3 = !0, latest24 && renderStreamingSwap(latest24), el("streams-report").focus();
+      confirmRepair3 = !0, latest25 && renderStreamingSwap(latest25), el("streams-report").focus();
     }), el("streams-report").addEventListener("click", (event) => {
       let button = event.target.closest("[data-streams-action]");
       !button || button.disabled || button.dataset.streamsAction === "confirm-repair" && applyRepair();
     }));
   }
   async function loadStreamingSwap() {
-    let token9 = ++state.streamsToken;
-    confirmRepair3 = !1, beginBusy23(), el("streams-status").textContent = "";
+    let token11 = ++state.streamsToken;
+    confirmRepair3 = !1, beginBusy24(), el("streams-status").textContent = "";
     let settle = "none";
     try {
       let response = await fetch(`/api/streaming-swap?space=${encodeURIComponent(state.space)}`);
-      if (token9 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       if (!response.ok || payload === null) {
         el("streams-status").textContent = serverMessage(payload, t("streams.loadFailed")), settle = "retry";
         return;
       }
-      latest24 = payload, renderStreamingSwap(payload), settle = "report";
+      latest25 = payload, renderStreamingSwap(payload), settle = "report";
     } catch {
-      if (token9 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       el("streams-status").textContent = t("streams.unreachable"), settle = "retry";
     } finally {
-      if (token9 !== state.streamsToken) return;
-      endBusy23(), settle === "retry" && el("streams-refresh").focus(), settle === "report" && el("streams-report").focus();
+      if (token11 !== state.streamsToken) return;
+      endBusy24(), settle === "retry" && el("streams-refresh").focus(), settle === "report" && el("streams-report").focus();
     }
   }
   function showStreamingSwapFailure(error2) {
     let failed = failureOf(error2);
-    el("streams-status").textContent = failed.message || t("streams.loadFailed"), endBusy23(), failed.status === 409 && bridge.lockDown(error2), el("streams-refresh").focus();
+    el("streams-status").textContent = failed.message || t("streams.loadFailed"), endBusy24(), failed.status === 409 && bridge.lockDown(error2), el("streams-refresh").focus();
   }
   function renderStreamingSwap(payload) {
     el("streams-scope").textContent = t("gig.wholeSpace");
     let report = el("streams-report");
-    reportRoot12 && reportHost13 !== report && (reportRoot12.unmount(), reportRoot12 = void 0), reportHost13 = report, reportRoot12 = mountIsland(
+    reportRoot13 && reportHost14 !== report && (reportRoot13.unmount(), reportRoot13 = void 0), reportHost14 = report, reportRoot13 = mountIsland(
       report,
-      (0, import_react101.createElement)(StreamingSwapPanel, {
+      (0, import_react103.createElement)(StreamingSwapPanel, {
         payload,
         confirmRepair: confirmRepair3,
         writable: state.writable
       }),
-      reportRoot12
-    ), endBusy23();
+      reportRoot13
+    ), endBusy24();
   }
   function repaintStreamingSwap() {
-    el("streams-scope").textContent = t("gig.wholeSpace"), latest24 && renderStreamingSwap(latest24);
+    el("streams-scope").textContent = t("gig.wholeSpace"), latest25 && renderStreamingSwap(latest25);
   }
   async function applyRepair() {
-    if (!latest24 || !state.writable) return;
-    let swaps = highSwaps(latest24);
+    if (!latest25 || !state.writable) return;
+    let swaps = highSwaps(latest25);
     if (!swaps.length) return;
-    let token9 = ++state.streamsToken, roots = latest24.roots;
-    beginBusy23();
+    let token11 = ++state.streamsToken, roots = latest25.roots;
+    beginBusy24();
     try {
       let payload = await postJSON("/api/streaming-swap", {
         action: "apply",
@@ -109991,24 +111119,24 @@ ${card.lines.join(`
         roots,
         swaps
       });
-      if (token9 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       if (isQueuedWrite(payload)) {
         el("streams-status").textContent = t("gigLock.queued"), confirmRepair3 = !1;
         return;
       }
-      if (confirmRepair3 = !1, latest24 = payload, el("streams-status").textContent = payload.written ? t("streams.written", { count: payload.swaps?.length || swaps.length }) : t("streams.none"), renderStreamingSwap(payload), payload.written && await bridge.reloadLibrary(), token9 !== state.streamsToken) return;
+      if (confirmRepair3 = !1, latest25 = payload, el("streams-status").textContent = payload.written ? t("streams.written", { count: payload.swaps?.length || swaps.length }) : t("streams.none"), renderStreamingSwap(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.streamsToken) return;
       el("streams-report").focus();
     } catch (error2) {
-      if (token9 !== state.streamsToken) return;
+      if (token11 !== state.streamsToken) return;
       showStreamingSwapFailure(error2);
     } finally {
-      token9 === state.streamsToken && endBusy23();
+      token11 === state.streamsToken && endBusy24();
     }
   }
-  var import_react101, latest24, confirmRepair3, reportRoot12, reportHost13, BUTTONS4, init_streaming_swap = __esm({
+  var import_react103, latest25, confirmRepair3, reportRoot13, reportHost14, BUTTONS5, init_streaming_swap = __esm({
     "src/lib/health/streaming-swap.ts"() {
       "use strict";
-      import_react101 = __toESM(require_react(), 1);
+      import_react103 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -110017,13 +111145,13 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest24 = null, confirmRepair3 = !1, reportHost13 = null, BUTTONS4 = ["streams-refresh", "streams-repair"];
+      latest25 = null, confirmRepair3 = !1, reportHost14 = null, BUTTONS5 = ["streams-refresh", "streams-repair"];
     }
   });
 
   // src/pages/CrateComparePanel.tsx
   function useSectionOpen3(start2) {
-    let [open, setOpen] = (0, import_react102.useState)(start2);
+    let [open, setOpen] = (0, import_react104.useState)(start2);
     return {
       expanded: open,
       onChange: (_event, next3) => {
@@ -110036,9 +111164,9 @@ ${card.lines.join(`
     label,
     tracks,
     writable,
-    busy: busy11
+    busy: busy12
   }) {
-    let accordion = useSectionOpen3(tracks.length > 0), columns = (0, import_react102.useMemo)(() => [
+    let accordion = useSectionOpen3(tracks.length > 0), columns = (0, import_react104.useMemo)(() => [
       {
         field: "name",
         headerName: t("column.title"),
@@ -110052,7 +111180,7 @@ ${card.lines.join(`
         minWidth: 140
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(
       Accordion_default,
       {
         className: "gig-group",
@@ -110060,22 +111188,22 @@ ${card.lines.join(`
         onChange: accordion.onChange,
         ...ACCORDION_SX3,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label, count: tracks.length }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label, count: tracks.length }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
               Button_default,
               {
                 type: "button",
                 size: "small",
                 variant: "outlined",
-                sx: BUTTON_SX28,
+                sx: BUTTON_SX29,
                 ref: tooltipRef2(tips.compareSave),
                 "data-compare-set": setKey,
-                disabled: busy11 || !writable || tracks.length === 0,
+                disabled: busy12 || !writable || tracks.length === 0,
                 children: t("compare.save")
               }
             ),
-            tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(HealthDataGrid, { rows: tracks, columns }) : /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("compare.empty") })
+            tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(HealthDataGrid, { rows: tracks, columns }) : /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "gig-note", children: t("compare.empty") })
           ] })
         ]
       }
@@ -110084,47 +111212,47 @@ ${card.lines.join(`
   function CrateComparePanel({
     payload,
     writable,
-    busy: busy11
+    busy: busy12
   }) {
     let both = payload.both || [], onlyA = payload.only_a || [], onlyB = payload.only_b || [], smart = payload.a.smart || payload.b.smart;
-    return /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(import_jsx_runtime314.Fragment, { children: [
-      smart ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("compare.smart") }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(import_jsx_runtime315.Fragment, { children: [
+      smart ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "gig-note", children: t("compare.smart") }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
         SetGroup,
         {
           setKey: "both",
           label: t("compare.both"),
           tracks: both,
           writable,
-          busy: busy11
+          busy: busy12
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
         SetGroup,
         {
           setKey: "only_a",
           label: t("compare.onlyA", { name: payload.a.name }),
           tracks: onlyA,
           writable,
-          busy: busy11
+          busy: busy12
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
         SetGroup,
         {
           setKey: "only_b",
           label: t("compare.onlyB", { name: payload.b.name }),
           tracks: onlyB,
           writable,
-          busy: busy11
+          busy: busy12
         }
       )
     ] });
   }
-  var import_react102, import_jsx_runtime314, BUTTON_SX28, ACCORDION_SX3, init_CrateComparePanel = __esm({
+  var import_react104, import_jsx_runtime315, BUTTON_SX29, ACCORDION_SX3, init_CrateComparePanel = __esm({
     "src/pages/CrateComparePanel.tsx"() {
       "use strict";
-      import_react102 = __toESM(require_react(), 1);
+      import_react104 = __toESM(require_react(), 1);
       init_Accordion2();
       init_AccordionDetails2();
       init_AccordionSummary2();
@@ -110134,7 +111262,7 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime314 = __toESM(require_jsx_runtime(), 1), BUTTON_SX28 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX3 = {
+      import_jsx_runtime315 = __toESM(require_jsx_runtime(), 1), BUTTON_SX29 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX3 = {
         disableGutters: !0,
         square: !0,
         elevation: 0,
@@ -110157,51 +111285,51 @@ ${card.lines.join(`
   }
   async function loadCrateCompare() {
     if (fillCrateSelects(), state.crates.length < 2) {
-      latest25 = null, failStatus20(t("compare.needTwo")), clearReport3();
+      latest26 = null, failStatus20(t("compare.needTwo")), clearReport3();
       return;
     }
-    let token9 = ++state.compareToken;
-    beginBusy24("check");
+    let token11 = ++state.compareToken;
+    beginBusy25("check");
     let settle = "none";
     try {
       let a = Number(el("compare-a").value), b = Number(el("compare-b").value), extra = el("compare-subcrates").checked ? "&subcrates=1" : "", response = await fetch(
         `/api/crate-compare?space=${encodeURIComponent(state.space)}&a=${a}&b=${b}${extra}`
       );
-      if (token9 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token9 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       if (!response.ok || payload === null) {
         failStatus20(serverMessage(payload, t("compare.unreadable"))), settle = "retry";
         return;
       }
-      latest25 = payload, el("compare-status").textContent = "", renderCrateCompareReport(payload), settle = "report";
+      latest26 = payload, el("compare-status").textContent = "", renderCrateCompareReport(payload), settle = "report";
     } catch {
-      if (token9 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       failStatus20(t("compare.unreachable")), settle = "retry";
     } finally {
-      if (token9 !== state.compareToken) return;
-      endBusy24(), settle === "retry" && el("compare-refresh").focus(), settle === "report" && el("compare-report").focus();
+      if (token11 !== state.compareToken) return;
+      endBusy25(), settle === "retry" && el("compare-refresh").focus(), settle === "report" && el("compare-report").focus();
     }
   }
   function showCrateCompareFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("compare.unreadable");
-    failStatus20(message), endBusy24(), el("compare-refresh").focus();
+    failStatus20(message), endBusy25(), el("compare-refresh").focus();
   }
   function renderCrateCompareReport(payload) {
     el("compare-scope").textContent = t("gig.wholeSpace");
     let report = el("compare-report");
-    reportRoot13 && reportHost14 !== report && (reportRoot13.unmount(), reportRoot13 = void 0), reportHost14 = report, reportRoot13 = mountIsland(
+    reportRoot14 && reportHost15 !== report && (reportRoot14.unmount(), reportRoot14 = void 0), reportHost15 = report, reportRoot14 = mountIsland(
       report,
-      (0, import_react103.createElement)(CrateComparePanel, {
+      (0, import_react105.createElement)(CrateComparePanel, {
         payload,
         writable: state.writable,
-        busy: busy10
+        busy: busy11
       }),
-      reportRoot13
+      reportRoot14
     );
   }
   function repaintCrateCompare() {
-    el("compare-scope").textContent = t("gig.wholeSpace"), latest25 && renderCrateCompareReport(latest25);
+    el("compare-scope").textContent = t("gig.wholeSpace"), latest26 && renderCrateCompareReport(latest26);
   }
   function fillCrateSelects() {
     let crates = state.crates, aSelect = el("compare-a"), bSelect = el("compare-b"), prevA = Number(aSelect.value), prevB = Number(bSelect.value);
@@ -110216,9 +111344,9 @@ ${card.lines.join(`
     return node2.value = String(crate.id), node2.textContent = crate.name, node2;
   }
   async function saveSet(setKey) {
-    if (!latest25 || !state.writable || !(latest25[setKey] || []).length) return;
-    let token9 = ++state.compareToken;
-    beginBusy24("save");
+    if (!latest26 || !state.writable || !(latest26[setKey] || []).length) return;
+    let token11 = ++state.compareToken;
+    beginBusy25("save");
     try {
       let payload = await postJSON("/api/crate-compare", {
         action: "create",
@@ -110228,48 +111356,48 @@ ${card.lines.join(`
         set: setKey,
         subcrates: el("compare-subcrates").checked
       });
-      if (token9 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       if (isQueuedWrite(payload)) {
         el("compare-status").textContent = t("gigLock.queued");
         return;
       }
-      if (await bridge.reloadLibrary(), token9 !== state.compareToken) return;
-      fillCrateSelects(), latest25 = payload, el("compare-status").textContent = payload.written ? t("compare.written", { count: payload.count, name: payload.name }) : t("compare.empty"), renderCrateCompareReport(payload), el("compare-report").focus();
+      if (await bridge.reloadLibrary(), token11 !== state.compareToken) return;
+      fillCrateSelects(), latest26 = payload, el("compare-status").textContent = payload.written ? t("compare.written", { count: payload.count, name: payload.name }) : t("compare.empty"), renderCrateCompareReport(payload), el("compare-report").focus();
     } catch (error2) {
-      if (token9 !== state.compareToken) return;
+      if (token11 !== state.compareToken) return;
       let failed = failureOf(error2);
       failStatus20(failed.message), failed.status === 409 && bridge.lockDown(error2), el("compare-report").focus();
     } finally {
-      if (token9 !== state.compareToken) return;
-      endBusy24();
+      if (token11 !== state.compareToken) return;
+      endBusy25();
     }
   }
-  function beginBusy24(kind2) {
-    busy10 = !0;
+  function beginBusy25(kind2) {
+    busy11 = !0;
     let refresh = el("compare-refresh");
-    refresh.disabled = !0, refresh.setAttribute("aria-busy", "true"), el("compare-panel").setAttribute("aria-busy", "true"), el("compare-status").textContent = kind2 === "save" ? t("compare.saving") : t("compare.checking"), latest25 && renderCrateCompareReport(latest25);
+    refresh.disabled = !0, refresh.setAttribute("aria-busy", "true"), el("compare-panel").setAttribute("aria-busy", "true"), el("compare-status").textContent = kind2 === "save" ? t("compare.saving") : t("compare.checking"), latest26 && renderCrateCompareReport(latest26);
   }
-  function endBusy24() {
-    busy10 = !1;
+  function endBusy25() {
+    busy11 = !1;
     let refresh = el("compare-refresh");
-    refresh.disabled = !1, refresh.setAttribute("aria-busy", "false"), el("compare-panel").setAttribute("aria-busy", "false"), latest25 && renderCrateCompareReport(latest25);
+    refresh.disabled = !1, refresh.setAttribute("aria-busy", "false"), el("compare-panel").setAttribute("aria-busy", "false"), latest26 && renderCrateCompareReport(latest26);
   }
   function clearReport3() {
-    if (el("compare-scope").textContent = t("gig.wholeSpace"), !!reportRoot13) {
+    if (el("compare-scope").textContent = t("gig.wholeSpace"), !!reportRoot14) {
       try {
-        reportRoot13.unmount();
+        reportRoot14.unmount();
       } catch {
       }
-      reportRoot13 = void 0, reportHost14 = null, el("compare-report").replaceChildren();
+      reportRoot14 = void 0, reportHost15 = null, el("compare-report").replaceChildren();
     }
   }
   function failStatus20(message) {
     el("compare-status").textContent = message;
   }
-  var import_react103, latest25, busy10, reportRoot13, reportHost14, init_crate_compare = __esm({
+  var import_react105, latest26, busy11, reportRoot14, reportHost15, init_crate_compare = __esm({
     "src/lib/crates/crate-compare.ts"() {
       "use strict";
-      import_react103 = __toESM(require_react(), 1);
+      import_react105 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -110278,7 +111406,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest25 = null, busy10 = !1, reportHost14 = null;
+      latest26 = null, busy11 = !1, reportHost15 = null;
     }
   });
 
@@ -110290,7 +111418,7 @@ ${card.lines.join(`
   }
   function FilesDialog() {
     let files = useFiles(), action = files.dialogAction, preview = files.dialogPreview, receipt = preview?.sample === !0, sampleRequired = !!preview?.sample_required && !receipt, ready = !!(preview?.ok && files.writable && preview.needs_confirm) && !receipt, reviewHidden = action === "delete" || action === "move" || action === "move_folder" || action === "rename_from_tags", status5 = files.writable ? files.dialogStatus : document.getElementById("status")?.textContent ?? files.dialogStatus, confirmLabel = action === "delete" ? t("files.moveToTrash") : sampleRequired ? t("files.sampleRun") : t("common.confirm"), confirmTip = action === "delete" ? tips.filesMoveTrash : sampleRequired ? tips.filesSampleRun : tips.filesConfirm, summary = sampleSentence(preview?.summary);
-    return /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(
       Dialog_default,
       {
         open: files.dialogOpen,
@@ -110305,18 +111433,18 @@ ${card.lines.join(`
         maxWidth: "sm",
         sx: { "& .MuiDialog-paper": { maxWidth: "42rem" } },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(DialogTitle_default, { id: "files-dialog-title", component: "h2", children: receipt ? t("files.sampleTitle") : t("files.reviewTitle") }),
-          /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(DialogContentText_default, { id: "files-summary", component: "p", children: summary }),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(DialogContentText_default, { className: "dialog-note", component: "p", children: receipt ? t("files.sampleCancelNote") : t("files.nothingUntilConfirm") }),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(DialogTitle_default, { id: "files-dialog-title", component: "h2", children: receipt ? t("files.sampleTitle") : t("files.reviewTitle") }),
+          /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(DialogContent_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(DialogContentText_default, { id: "files-summary", component: "p", children: summary }),
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(DialogContentText_default, { className: "dialog-note", component: "p", children: receipt ? t("files.sampleCancelNote") : t("files.nothingUntilConfirm") }),
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
               Box_default,
               {
                 id: "files-name-label",
                 className: "files-field",
                 hidden: action !== "rename",
                 sx: action !== "rename" ? { display: "none" } : void 0,
-                children: /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
                   TextField_default,
                   {
                     id: "files-name",
@@ -110330,14 +111458,14 @@ ${card.lines.join(`
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
               Box_default,
               {
                 id: "files-replace-label",
                 className: "files-field",
                 hidden: action !== "replace",
                 sx: action !== "replace" ? { display: "none" } : void 0,
-                children: /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
                   TextField_default,
                   {
                     id: "files-replacement",
@@ -110352,25 +111480,25 @@ ${card.lines.join(`
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)("ul", { id: "files-changes", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("ul", { id: "files-changes", children: [
               (preview?.changes || []).map((change, index) => {
                 let crates = Array.isArray(change.crates) && change.crates.length ? ` ${t("files.changeCrates", { crates: change.crates.join(", ") })}` : "", effect4 = change.effect === "trash" ? t("files.trash") : change.to;
-                return /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("li", { children: `${change.from} → ${effect4}${crates}` }, `change-${index}`);
+                return /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: `${change.from} → ${effect4}${crates}` }, `change-${index}`);
               }),
-              (preview?.skipped || []).map((skip2, index) => /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("li", { children: skip2 }, `skip-${index}`)),
+              (preview?.skipped || []).map((skip2, index) => /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: skip2 }, `skip-${index}`)),
               (preview?.left_alone || []).map((row, index) => {
                 let name = row.file || row.from || "", reason = sampleSentence(row.reason);
-                return /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("li", { children: name ? `${name}: ${reason}` : reason }, `left-${index}`);
+                return /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: name ? `${name}: ${reason}` : reason }, `left-${index}`);
               }),
-              (preview?.remaining_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("li", { children: t("files.sampleRemaining", { count: Number(preview?.remaining_count) }) }, "remaining") : null,
-              preview?.more ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("li", { children: t("files.andMore", { count: Number(preview.more) }) }, "more") : null
+              (preview?.remaining_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: t("files.sampleRemaining", { count: Number(preview?.remaining_count) }) }, "remaining") : null,
+              preview?.more ? /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: t("files.andMore", { count: Number(preview.more) }) }, "more") : null
             ] }),
-            stemsLines(preview?.stems, preview?.changes?.some((change) => change.effect === "trash") ?? !1).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "dialog-note files-stems", children: line2 }, `stems-${index}`)),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { id: "files-warning", className: "dialog-note", children: preview?.warning || "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { id: "files-dialog-status", className: "dialog-status", role: "status", "aria-live": "polite", children: status5 })
+            stemsLines(preview?.stems, preview?.changes?.some((change) => change.effect === "trash") ?? !1).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { className: "dialog-note files-stems", children: line2 }, `stems-${index}`)),
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { id: "files-warning", className: "dialog-note", children: preview?.warning || "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { id: "files-dialog-status", className: "dialog-status", role: "status", "aria-live": "polite", children: status5 })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
               Button_default,
               {
                 id: "files-cancel",
@@ -110380,7 +111508,7 @@ ${card.lines.join(`
                 children: t("common.cancel")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
               Button_default,
               {
                 id: "files-review",
@@ -110394,7 +111522,7 @@ ${card.lines.join(`
                 children: t("files.review")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
               Button_default,
               {
                 id: "files-confirm",
@@ -110412,7 +111540,7 @@ ${card.lines.join(`
                 children: confirmLabel
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
               Button_default,
               {
                 id: "files-sample-accept",
@@ -110428,7 +111556,7 @@ ${card.lines.join(`
                 children: t("files.sampleAccept")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
               Button_default,
               {
                 id: "files-sample-restore",
@@ -110448,7 +111576,7 @@ ${card.lines.join(`
       }
     );
   }
-  var import_jsx_runtime315, init_FilesDialog = __esm({
+  var import_jsx_runtime316, init_FilesDialog = __esm({
     "src/pages/FilesDialog.tsx"() {
       "use strict";
       init_Box4();
@@ -110465,16 +111593,16 @@ ${card.lines.join(`
       init_sample_run();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime315 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime316 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // node_modules/@mui/material/internal/svg-icons/MoreHoriz.mjs
-  var import_jsx_runtime316, MoreHoriz_default, init_MoreHoriz = __esm({
+  var import_jsx_runtime317, MoreHoriz_default, init_MoreHoriz = __esm({
     "node_modules/@mui/material/internal/svg-icons/MoreHoriz.mjs"() {
       "use client";
       init_createSvgIcon2();
-      import_jsx_runtime316 = __toESM(require_jsx_runtime(), 1), MoreHoriz_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime316.jsx)("path", {
+      import_jsx_runtime317 = __toESM(require_jsx_runtime(), 1), MoreHoriz_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime317.jsx)("path", {
         d: "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
       }), "MoreHoriz");
     }
@@ -110490,12 +111618,12 @@ ${card.lines.join(`
       nativeButton,
       ...buttonBaseProps
     } = otherProps, ownerState = props;
-    return /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("li", {
-      children: /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(BreadcrumbCollapsedButton, {
+    return /* @__PURE__ */ (0, import_jsx_runtime318.jsx)("li", {
+      children: /* @__PURE__ */ (0, import_jsx_runtime318.jsx)(BreadcrumbCollapsedButton, {
         focusRipple: !0,
         ...buttonBaseProps,
         ownerState,
-        children: /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(BreadcrumbCollapsedIcon, {
+        children: /* @__PURE__ */ (0, import_jsx_runtime318.jsx)(BreadcrumbCollapsedIcon, {
           as: slots.CollapsedIcon,
           ownerState,
           ...slotProps.collapsedIcon
@@ -110503,7 +111631,7 @@ ${card.lines.join(`
       })
     });
   }
-  var import_jsx_runtime317, BreadcrumbCollapsedButton, BreadcrumbCollapsedIcon, BreadcrumbCollapsed_default, init_BreadcrumbCollapsed = __esm({
+  var import_jsx_runtime318, BreadcrumbCollapsedButton, BreadcrumbCollapsedIcon, BreadcrumbCollapsed_default, init_BreadcrumbCollapsed = __esm({
     "node_modules/@mui/material/Breadcrumbs/BreadcrumbCollapsed.mjs"() {
       "use client";
       init_colorManipulator2();
@@ -110511,7 +111639,7 @@ ${card.lines.join(`
       init_memoTheme2();
       init_MoreHoriz();
       init_ButtonBase2();
-      import_jsx_runtime317 = __toESM(require_jsx_runtime(), 1), BreadcrumbCollapsedButton = styled_default2(ButtonBase_default, {
+      import_jsx_runtime318 = __toESM(require_jsx_runtime(), 1), BreadcrumbCollapsedButton = styled_default2(ButtonBase_default, {
         name: "MuiBreadcrumbCollapsed"
       })(memoTheme_default(({
         theme
@@ -110549,14 +111677,14 @@ ${card.lines.join(`
 
   // node_modules/@mui/material/Breadcrumbs/Breadcrumbs.mjs
   function insertSeparators(items, className, separator, ownerState) {
-    return items.reduce((acc, current5, index) => (acc.push(current5), index < items.length - 1 && acc.push(/* @__PURE__ */ (0, import_jsx_runtime318.jsx)(BreadcrumbsSeparator, {
+    return items.reduce((acc, current5, index) => (acc.push(current5), index < items.length - 1 && acc.push(/* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbsSeparator, {
       "aria-hidden": !0,
       className,
       ownerState,
       children: separator
     }, `separator-${index}`)), acc), []);
   }
-  var React300, import_jsx_runtime318, useUtilityClasses112, BreadcrumbsRoot, BreadcrumbsOl, BreadcrumbsSeparator, Breadcrumbs, Breadcrumbs_default, init_Breadcrumbs = __esm({
+  var React300, import_jsx_runtime319, useUtilityClasses112, BreadcrumbsRoot, BreadcrumbsOl, BreadcrumbsSeparator, Breadcrumbs, Breadcrumbs_default, init_Breadcrumbs = __esm({
     "node_modules/@mui/material/Breadcrumbs/Breadcrumbs.mjs"() {
       "use client";
       React300 = __toESM(require_react(), 1);
@@ -110568,7 +111696,7 @@ ${card.lines.join(`
       init_Typography2();
       init_BreadcrumbCollapsed();
       init_breadcrumbsClasses();
-      import_jsx_runtime318 = __toESM(require_jsx_runtime(), 1), useUtilityClasses112 = (ownerState) => {
+      import_jsx_runtime319 = __toESM(require_jsx_runtime(), 1), useUtilityClasses112 = (ownerState) => {
         let {
           classes: classes2
         } = ownerState;
@@ -110638,7 +111766,7 @@ ${card.lines.join(`
             let focusable = listRef.current.querySelector("a[href],button,[tabindex]");
             focusable && focusable.focus();
           };
-          return itemsBeforeCollapse + itemsAfterCollapse >= allItems2.length ? allItems2 : [...allItems2.slice(0, itemsBeforeCollapse), /* @__PURE__ */ (0, import_jsx_runtime318.jsx)(BreadcrumbCollapsed_default, {
+          return itemsBeforeCollapse + itemsAfterCollapse >= allItems2.length ? allItems2 : [...allItems2.slice(0, itemsBeforeCollapse), /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbCollapsed_default, {
             "aria-label": expandText,
             slots: {
               CollapsedIcon: slots.CollapsedIcon
@@ -110648,18 +111776,18 @@ ${card.lines.join(`
             },
             onClick: handleClickExpand
           }, "ellipsis"), ...allItems2.slice(allItems2.length - itemsAfterCollapse, allItems2.length)];
-        }, allItems = React300.Children.toArray(children).filter((child) => /* @__PURE__ */ React300.isValidElement(child)).map((child, index) => /* @__PURE__ */ (0, import_jsx_runtime318.jsx)("li", {
+        }, allItems = React300.Children.toArray(children).filter((child) => /* @__PURE__ */ React300.isValidElement(child)).map((child, index) => /* @__PURE__ */ (0, import_jsx_runtime319.jsx)("li", {
           className: classes2.li,
           children: child
         }, `child-${index}`));
-        return /* @__PURE__ */ (0, import_jsx_runtime318.jsx)(BreadcrumbsRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbsRoot, {
           ref,
           component,
           color: "textSecondary",
           className: clsx_default(classes2.root, className),
           ownerState,
           ...other,
-          children: /* @__PURE__ */ (0, import_jsx_runtime318.jsx)(BreadcrumbsOl, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbsOl, {
             className: classes2.ol,
             ref: listRef,
             ownerState,
@@ -110680,7 +111808,7 @@ ${card.lines.join(`
 
   // src/components/UnfinishedWrites.tsx
   function UnfinishedWrites() {
-    let live = (0, import_react104.useRef)(!0), [rows, setRows] = (0, import_react104.useState)([]), [loaded, setLoaded] = (0, import_react104.useState)(!1), [working, setWorking] = (0, import_react104.useState)(null), [note2, setNote] = (0, import_react104.useState)(""), [overwrite, setOverwrite] = (0, import_react104.useState)(() => /* @__PURE__ */ new Set()), pull = (0, import_react104.useCallback)(async () => {
+    let live = (0, import_react106.useRef)(!0), [rows, setRows] = (0, import_react106.useState)([]), [loaded, setLoaded] = (0, import_react106.useState)(!1), [working, setWorking] = (0, import_react106.useState)(null), [note2, setNote] = (0, import_react106.useState)(""), [overwrite, setOverwrite] = (0, import_react106.useState)(() => /* @__PURE__ */ new Set()), pull = (0, import_react106.useCallback)(async () => {
       try {
         let next3 = await loadUnfinished();
         if (!live.current) return;
@@ -110690,7 +111818,7 @@ ${card.lines.join(`
         setRows([]), setLoaded(!0);
       }
     }, []);
-    (0, import_react104.useEffect)(() => {
+    (0, import_react106.useEffect)(() => {
       live.current = !0;
       let run = () => {
         pull();
@@ -110719,8 +111847,8 @@ ${card.lines.join(`
           }), await pull(), await reloadFolder();
         } catch (error2) {
           if (!live.current) return;
-          let fail6 = failureOf(error2);
-          fail6.status === 409 && bridge.lockDown(error2), setNote(fail6.message);
+          let fail8 = failureOf(error2);
+          fail8.status === 409 && bridge.lockDown(error2), setNote(fail8.message);
         } finally {
           live.current && setWorking(null);
         }
@@ -110738,17 +111866,17 @@ ${card.lines.join(`
         }), await pull(), await reloadFolder();
       } catch (error2) {
         if (!live.current) return;
-        let fail6 = failureOf(error2);
-        if (fail6.status === 409 && fail6.payload?.code === "restore_needs_overwrite") {
-          setOverwrite((prev2) => new Set(prev2).add(row.id)), setNote(codedText(fail6.payload.error || fail6.message, fail6.payload.code, fail6.payload.params));
+        let fail8 = failureOf(error2);
+        if (fail8.status === 409 && fail8.payload?.code === "restore_needs_overwrite") {
+          setOverwrite((prev2) => new Set(prev2).add(row.id)), setNote(codedText(fail8.payload.error || fail8.message, fail8.payload.code, fail8.payload.params));
           return;
         }
-        fail6.status === 409 && bridge.lockDown(error2), setNote(fail6.message);
+        fail8.status === 409 && bridge.lockDown(error2), setNote(fail8.message);
       } finally {
         live.current && setWorking(null);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime319.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)(
       Box_default,
       {
         id: "files-unfinished",
@@ -110757,27 +111885,27 @@ ${card.lines.join(`
         "aria-labelledby": "files-unfinished-title",
         "aria-busy": !loaded || working !== null,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime319.jsx)("h2", { id: "files-unfinished-title", children: t("files.unfinishedTitle") }),
-          loaded && rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime319.jsx)("p", { className: "files-empty", children: t("files.unfinishedEmpty") }) : null,
-          rows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime319.jsx)("ul", { children: rows.map((row) => {
+          /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("h2", { id: "files-unfinished-title", children: t("files.unfinishedTitle") }),
+          loaded && rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { className: "files-empty", children: t("files.unfinishedEmpty") }) : null,
+          rows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("ul", { children: rows.map((row) => {
             let name = unfinishedFileName(row.file);
-            return /* @__PURE__ */ (0, import_jsx_runtime319.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime319.jsxs)("span", { children: [
+            return /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("li", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("span", { children: [
                 t("files.unfinishedFile"),
                 " ",
                 name
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime319.jsxs)("span", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("span", { children: [
                 t("files.unfinishedAttempted"),
                 " ",
                 row.attempted
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime319.jsxs)("span", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("span", { children: [
                 t("files.unfinishedReason"),
                 " ",
                 codedText(row.reason, row.code)
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
                 Button_default,
                 {
                   id: `files-unfinished-retry-${row.id}`,
@@ -110792,7 +111920,7 @@ ${card.lines.join(`
                   children: t("files.unfinishedRetry")
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
                 Button_default,
                 {
                   id: `files-unfinished-restore-${row.id}`,
@@ -110809,15 +111937,15 @@ ${card.lines.join(`
               )
             ] }, row.id);
           }) }) : null,
-          note2 ? /* @__PURE__ */ (0, import_jsx_runtime319.jsx)("p", { id: "files-unfinished-note", role: "status", children: note2 }) : null
+          note2 ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { id: "files-unfinished-note", role: "status", children: note2 }) : null
         ]
       }
     );
   }
-  var import_react104, import_jsx_runtime319, init_UnfinishedWrites = __esm({
+  var import_react106, import_jsx_runtime320, init_UnfinishedWrites = __esm({
     "src/components/UnfinishedWrites.tsx"() {
       "use strict";
-      import_react104 = __toESM(require_react(), 1);
+      import_react106 = __toESM(require_react(), 1);
       init_Box4();
       init_Button2();
       init_api();
@@ -110828,7 +111956,7 @@ ${card.lines.join(`
       init_state();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime319 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime320 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -110839,7 +111967,7 @@ ${card.lines.join(`
     };
   }
   function FileIcon({ kind: kind2 }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
       "svg",
       {
         viewBox: "0 0 24 24",
@@ -110847,13 +111975,13 @@ ${card.lines.join(`
         height: "20",
         "aria-hidden": "true",
         className: `files-icon ${kind2 === "drive" ? "files-icon-drive" : "files-icon-folder"}`,
-        children: /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinejoin: "round", d: kind2 === "drive" ? "M5 8.5h14v8H5z M8 14.5h.01 M12 14.5h4" : "M4 8.5h6l2 2h8v7.5H4z" })
+        children: /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinejoin: "round", d: kind2 === "drive" ? "M5 8.5h14v8H5z M8 14.5h.01 M12 14.5h4" : "M4 8.5h6l2 2h8v7.5H4z" })
       }
     );
   }
   function FilesToolbar() {
     let files = useFiles(), crumbs = files.breadcrumb.length ? files.breadcrumb : files.atRoots || !files.path ? [{ name: t("files.roots"), path: "" }] : [{ name: files.path, path: files.path }];
-    return /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(
       Toolbar_default,
       {
         className: "browser-bar",
@@ -110862,7 +111990,7 @@ ${card.lines.join(`
         "aria-label": t("files.toolbar"),
         sx: { minHeight: 0, flexWrap: "wrap", gap: 1 },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
             Button_default,
             {
               id: "files-up",
@@ -110873,7 +112001,7 @@ ${card.lines.join(`
               children: t("common.up")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
             Breadcrumbs_default,
             {
               id: "files-path",
@@ -110885,7 +112013,7 @@ ${card.lines.join(`
                 minWidth: 0,
                 "& .MuiBreadcrumbs-ol": { flexWrap: "nowrap" }
               },
-              children: crumbs.map((crumb, index) => !(index === crumbs.length - 1) && crumb.path ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+              children: crumbs.map((crumb, index) => !(index === crumbs.length - 1) && crumb.path ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
                 Button_default,
                 {
                   type: "button",
@@ -110895,7 +112023,7 @@ ${card.lines.join(`
                   children: crumb.name
                 },
                 `${crumb.path}:${crumb.name}:${index}`
-              ) : /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+              ) : /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
                 Typography_default,
                 {
                   className: "files-crumb",
@@ -110907,7 +112035,7 @@ ${card.lines.join(`
               ))
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
             TextField_default,
             {
               id: "files-search",
@@ -110923,8 +112051,8 @@ ${card.lines.join(`
               onInput: (event) => files.onSearchInput(event.target.value)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(Button_default, { id: "files-refresh", type: "button", ref: tooltipRef9(tips.filesRefresh), onClick: () => files.refresh(), children: t("common.refresh") }),
-          /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(Button_default, { id: "files-refresh", type: "button", ref: tooltipRef9(tips.filesRefresh), onClick: () => files.refresh(), children: t("common.refresh") }),
+          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
             Button_default,
             {
               id: "files-elsewhere",
@@ -110943,8 +112071,8 @@ ${card.lines.join(`
     return path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path);
   }
   function FilesActions() {
-    let files = useFiles(), selected3 = files.selectedEntries, locked = files.locked, [leftFolder, setLeftFolder] = (0, import_react105.useState)(null), [leavingFolder, setLeavingFolder] = (0, import_react105.useState)(!1);
-    (0, import_react105.useEffect)(() => {
+    let files = useFiles(), selected3 = files.selectedEntries, locked = files.locked, [leftFolder, setLeftFolder] = (0, import_react107.useState)(null), [leavingFolder, setLeavingFolder] = (0, import_react107.useState)(!1);
+    (0, import_react107.useEffect)(() => {
       setLeftFolder(null);
     }, [files.path]);
     async function toggleLeaveFolder() {
@@ -110960,8 +112088,8 @@ ${card.lines.join(`
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)(Box_default, { className: "files-actions", "aria-label": t("files.actionsLabel"), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(Box_default, { className: "files-actions", "aria-label": t("files.actionsLabel"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         Button_default,
         {
           id: "files-rename",
@@ -110972,7 +112100,7 @@ ${card.lines.join(`
           children: t("crates.rename")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         Button_default,
         {
           id: "files-rename-from-tags",
@@ -110984,7 +112112,7 @@ ${card.lines.join(`
           children: t("files.renameFromTags")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         Button_default,
         {
           id: "files-leave-folder",
@@ -110998,7 +112126,7 @@ ${card.lines.join(`
           children: t("files.leaveFolder")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         Button_default,
         {
           id: "files-move",
@@ -111009,7 +112137,7 @@ ${card.lines.join(`
           children: t("files.moveToFolder")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         Button_default,
         {
           id: "files-move-folder",
@@ -111020,7 +112148,7 @@ ${card.lines.join(`
           children: t("files.moveFolder")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         Button_default,
         {
           id: "files-replace",
@@ -111031,7 +112159,7 @@ ${card.lines.join(`
           children: t("files.replaceFile")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         Button_default,
         {
           id: "files-delete",
@@ -111042,7 +112170,7 @@ ${card.lines.join(`
           children: t("common.delete")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         Button_default,
         {
           id: "files-move-here",
@@ -111055,7 +112183,7 @@ ${card.lines.join(`
           children: t("files.moveHere")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         Button_default,
         {
           id: "files-pick-cancel",
@@ -111076,8 +112204,8 @@ ${card.lines.join(`
       entry2.missing ? "is-missing" : "",
       active2 ? "is-active" : ""
     ].filter(Boolean).join(" ");
-    return openKind ? /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("div", { className, role: "listitem", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)(
+    return openKind ? /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("div", { className, role: "listitem", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(
         "button",
         {
           type: "button",
@@ -111092,19 +112220,19 @@ ${card.lines.join(`
             entry2.missing ? files.markActive(index) : files.openRow(entry2, index);
           },
           children: [
-            entry2.kind === "drive" || entry2.kind === "folder" ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(FileIcon, { kind: entry2.kind === "drive" ? "drive" : "folder" }) : null,
-            entry2.detail && (entry2.kind === "folder" || entry2.kind === "drive") ? /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("span", { className: "files-root-copy", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("span", { className: "files-root-label", children: entry2.name }),
-              /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("span", { className: "files-root-detail", children: entry2.detail })
-            ] }) : /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)(import_jsx_runtime320.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("span", { children: entry2.name }),
-              entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null
+            entry2.kind === "drive" || entry2.kind === "folder" ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FileIcon, { kind: entry2.kind === "drive" ? "drive" : "folder" }) : null,
+            entry2.detail && (entry2.kind === "folder" || entry2.kind === "drive") ? /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("span", { className: "files-root-copy", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-root-label", children: entry2.name }),
+              /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-root-detail", children: entry2.detail })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(import_jsx_runtime321.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { children: entry2.name }),
+              entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null
             ] }),
-            entry2.missing ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("span", { className: "files-badge", children: t("files.driveMissing") }) : null
+            entry2.missing ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-badge", children: t("files.driveMissing") }) : null
           ]
         }
       ),
-      entry2.removable && entry2.serato ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      entry2.removable && entry2.serato ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         "button",
         {
           type: "button",
@@ -111118,7 +112246,7 @@ ${card.lines.join(`
           children: t("portable.check")
         }
       ) : null
-    ] }) : entry2.kind !== "file" ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+    ] }) : entry2.kind !== "file" ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
       "button",
       {
         type: "button",
@@ -111130,8 +112258,8 @@ ${card.lines.join(`
         "aria-label": t("files.shortcut", { name: entry2.name }),
         children: t("files.shortcut", { name: entry2.name })
       }
-    ) }) : /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("label", { className: "files-file", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+    ) }) : /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("label", { className: "files-file", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         "input",
         {
           ref: tooltipRef9(selectFile(entry2.name, entry2.path)),
@@ -111144,9 +112272,9 @@ ${card.lines.join(`
           onChange: (event) => files.toggleFile(entry2, index, event.currentTarget.checked)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("span", { className: "files-name", children: entry2.name }),
-      entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null,
-      entry2.in_library ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("span", { className: "files-badge", children: t("files.inLibrary") }) : null
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-name", children: entry2.name }),
+      entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null,
+      entry2.in_library ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-badge", children: t("files.inLibrary") }) : null
     ] }) });
   }
   function visibleWindow(rowCount, scrollTop, viewHeight, rowHeight) {
@@ -111154,8 +112282,8 @@ ${card.lines.join(`
     return { start: start2, end: end2 };
   }
   function FilesList() {
-    let files = useFiles(), listRef = (0, import_react105.useRef)(null), [scrollTop, setScrollTop] = (0, import_react105.useState)(0), [viewHeight, setViewHeight] = (0, import_react105.useState)(600);
-    (0, import_react105.useLayoutEffect)(() => {
+    let files = useFiles(), listRef = (0, import_react107.useRef)(null), [scrollTop, setScrollTop] = (0, import_react107.useState)(0), [viewHeight, setViewHeight] = (0, import_react107.useState)(600);
+    (0, import_react107.useLayoutEffect)(() => {
       let list = listRef.current;
       if (!list) return;
       setViewHeight(list.clientHeight || 600), setScrollTop(list.scrollTop);
@@ -111171,14 +112299,14 @@ ${card.lines.join(`
     let ariaLabel = files.searching ? t("files.searchResults") : files.atRoots ? t("files.roots") : t("files.contents"), emptyLoading = files.loading && !rows.length, emptyError = !!files.error && !rows.length, emptyRoots = files.atRoots && !files.roots.length, emptyFolder = !rows.length, body2, tabIndex = 0;
     if (emptyLoading) {
       let reading = files.searching ? t("files.searching") : files.atRoots ? t("files.readingRootsNote") : t("files.readingFolderNote");
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { className: "files-empty", children: reading });
+      body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { className: "files-empty", children: reading });
     } else if (emptyError)
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { className: "files-empty", children: files.error });
+      body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { className: "files-empty", children: files.error });
     else if (emptyRoots)
-      tabIndex = -1, body2 = /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("div", { className: "files-empty-state", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("h2", { children: t("files.noRoots") }),
-        /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { children: t("files.noRootsBody") }),
-        /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+      tabIndex = -1, body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("div", { className: "files-empty-state", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("h2", { children: t("files.noRoots") }),
+        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { children: t("files.noRootsBody") }),
+        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
           Button_default,
           {
             id: "files-run-setup",
@@ -111193,15 +112321,15 @@ ${card.lines.join(`
       ] });
     else if (emptyFolder) {
       let empty = files.searching ? t("files.noMatches", { query: files.query }) : t("files.empty");
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { className: "files-empty", children: empty });
+      body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { className: "files-empty", children: empty });
     } else {
       tabIndex = -1;
       let windowRows = [];
       for (let index = start2; index < end2; index += 1) {
         let entry2 = rows[index];
-        entry2 && windowRows.push(/* @__PURE__ */ (0, import_jsx_runtime320.jsx)(FileRow, { entry: entry2, index }, `${entry2.path}:${index}`));
+        entry2 && windowRows.push(/* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FileRow, { entry: entry2, index }, `${entry2.path}:${index}`));
       }
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("div", { className: "files-spacer", style: { height: `${rows.length * rowHeight}px` }, children: /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("div", { className: "files-window", style: { transform: `translateY(${start2 * rowHeight}px)` }, children: windowRows }) });
+      body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("div", { className: "files-spacer", style: { height: `${rows.length * rowHeight}px` }, children: /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("div", { className: "files-window", style: { transform: `translateY(${start2 * rowHeight}px)` }, children: windowRows }) });
     }
     function onScroll2(event) {
       let node2 = event.currentTarget;
@@ -111212,10 +112340,10 @@ ${card.lines.join(`
     function onKey2(event) {
       files.onListKey(event.nativeEvent);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)(import_jsx_runtime320.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { id: "files-pick", className: "files-pick", hidden: !files.pick, children: t("files.chooseDestination") }),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { id: "files-status", className: "notice", role: "status", "aria-live": "polite", children: notes.join(" ") }),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(import_jsx_runtime321.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "files-pick", className: "files-pick", hidden: !files.pick, children: t("files.chooseDestination") }),
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "files-status", className: "notice", role: "status", "aria-live": "polite", children: notes.join(" ") }),
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
         "div",
         {
           id: "files-list",
@@ -111234,17 +112362,17 @@ ${card.lines.join(`
     ] });
   }
   function FilesPanel() {
-    return /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)(import_jsx_runtime320.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(UnfinishedWrites, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(FilesToolbar, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(FilesList, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(FilesActions, {})
+    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(import_jsx_runtime321.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(UnfinishedWrites, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FilesToolbar, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FilesList, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FilesActions, {})
     ] });
   }
-  var import_react105, import_react_dom7, import_jsx_runtime320, FILE_OVERSCAN, init_FilesPanel = __esm({
+  var import_react107, import_react_dom7, import_jsx_runtime321, FILE_OVERSCAN, init_FilesPanel = __esm({
     "src/pages/FilesPanel.tsx"() {
       "use strict";
-      import_react105 = __toESM(require_react(), 1), import_react_dom7 = __toESM(require_react_dom(), 1);
+      import_react107 = __toESM(require_react(), 1), import_react_dom7 = __toESM(require_react_dom(), 1);
       init_Box4();
       init_Breadcrumbs2();
       init_Button2();
@@ -111261,42 +112389,42 @@ ${card.lines.join(`
       init_portable();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime320 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime321 = __toESM(require_jsx_runtime(), 1);
       FILE_OVERSCAN = 8;
     }
   });
 
   // src/components/PortableDialog.tsx
   function PortableDialog() {
-    let files = useFiles(), report = files.portableReport, busy11 = files.portableSmartBusy, verdict = "";
+    let files = useFiles(), report = files.portableReport, busy12 = files.portableSmartBusy, verdict = "";
     report && (report.missing_drive ? verdict = t("portable.missing") : report.ready ? verdict = t("portable.ready") : verdict = t("portable.notReady"));
     let shown = report ? report.findings.slice(0, FINDING_CAP) : [], hidden = report ? report.findings.length - shown.length : 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(import_jsx_runtime321.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("h2", { id: "portable-title", children: t("portable.title") }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "portable-note", className: "dialog-note", children: t("portable.readOnly") }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "portable-dialog-smart-note", className: "dialog-note", children: t("portable.smartNote") }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "portable-verdict", children: verdict }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "portable-summary", children: report?.summary ?? "" }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("ul", { id: "portable-findings", children: [
-        shown.map((finding, index) => /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("li", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "portable-kind", children: portableKindLabel(finding.kind) }),
-          finding.fix ? /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(import_jsx_runtime321.Fragment, { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(import_jsx_runtime322.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("h2", { id: "portable-title", children: t("portable.title") }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-note", className: "dialog-note", children: t("portable.readOnly") }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-dialog-smart-note", className: "dialog-note", children: t("portable.smartNote") }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-verdict", children: verdict }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-summary", children: report?.summary ?? "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("ul", { id: "portable-findings", children: [
+        shown.map((finding, index) => /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("li", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "portable-kind", children: portableKindLabel(finding.kind) }),
+          finding.fix ? /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(import_jsx_runtime322.Fragment, { children: [
             " ",
-            /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "portable-fix", children: finding.fix })
+            /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "portable-fix", children: finding.fix })
           ] }) : null
         ] }, `finding-${index}`)),
-        (report?.errors ?? []).map((error2, index) => /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("li", { children: error2.crate ? `${error2.crate}: ${error2.message}` : error2.message }, `error-${index}`)),
-        hidden > 0 ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("li", { children: t("files.andMore", { count: hidden }) }) : null
+        (report?.errors ?? []).map((error2, index) => /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("li", { children: error2.crate ? `${error2.crate}: ${error2.message}` : error2.message }, `error-${index}`)),
+        hidden > 0 ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("li", { children: t("files.andMore", { count: hidden }) }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "portable-status", className: "dialog-status", role: "status", "aria-live": "polite", children: files.portableStatus }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(StickCuePanel, { surface: "files" }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("div", { className: "dialog-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-status", className: "dialog-status", role: "status", "aria-live": "polite", children: files.portableStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(StickCuePanel, { surface: "files" }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("div", { className: "dialog-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
           "button",
           {
             id: "portable-dialog-smart-copy",
             type: "button",
-            disabled: busy11,
+            disabled: busy12,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartCopy);
             },
@@ -111306,12 +112434,12 @@ ${card.lines.join(`
             children: t("portable.smartCopy")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
           "button",
           {
             id: "portable-dialog-smart-restore",
             type: "button",
-            disabled: busy11,
+            disabled: busy12,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartRestore);
             },
@@ -111321,13 +112449,13 @@ ${card.lines.join(`
             children: t("portable.smartRestore")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
           "button",
           {
             id: "portable-dialog-smart-confirm",
             type: "button",
             hidden: !files.portableSmartConfirm,
-            disabled: busy11,
+            disabled: busy12,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartConfirm);
             },
@@ -111337,13 +112465,13 @@ ${card.lines.join(`
             children: t("portable.smartConfirm")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
           "button",
           {
             id: "portable-dialog-smart-overwrite",
             type: "button",
             hidden: !files.portableSmartOverwrite,
-            disabled: busy11,
+            disabled: busy12,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartOverwrite);
             },
@@ -111353,7 +112481,7 @@ ${card.lines.join(`
             children: t("portable.smartOverwrite")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
           "button",
           {
             id: "portable-close",
@@ -111368,7 +112496,7 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_jsx_runtime321, init_PortableDialog = __esm({
+  var import_jsx_runtime322, init_PortableDialog = __esm({
     "src/components/PortableDialog.tsx"() {
       "use strict";
       init_FilesContext();
@@ -111377,7 +112505,7 @@ ${card.lines.join(`
       init_portable();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime321 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime322 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -111395,12 +112523,12 @@ ${card.lines.join(`
   }
   function mountFilesIslands() {
     let panel = el("files-panel"), dialog = el("files-dialog"), portable = el("portable-dialog");
-    panelRoot5 = mountIsland(panel, (0, import_react106.createElement)(FilesPanel), rootFor(panel, panelRoot5, panelHost4)), dialogRoot = mountIsland(dialog, (0, import_react106.createElement)(FilesDialog), rootFor(dialog, dialogRoot, dialogHost)), portableRoot = mountIsland(portable, (0, import_react106.createElement)(PortableDialog), rootFor(portable, portableRoot, portableHost)), panelHost4 = panel, dialogHost = dialog, portableHost = portable;
+    panelRoot5 = mountIsland(panel, (0, import_react108.createElement)(FilesPanel), rootFor(panel, panelRoot5, panelHost4)), dialogRoot = mountIsland(dialog, (0, import_react108.createElement)(FilesDialog), rootFor(dialog, dialogRoot, dialogHost)), portableRoot = mountIsland(portable, (0, import_react108.createElement)(PortableDialog), rootFor(portable, portableRoot, portableHost)), panelHost4 = panel, dialogHost = dialog, portableHost = portable;
   }
-  var import_react106, panelRoot5, dialogRoot, portableRoot, panelHost4, dialogHost, portableHost, init_files_mount = __esm({
+  var import_react108, panelRoot5, dialogRoot, portableRoot, panelHost4, dialogHost, portableHost, init_files_mount = __esm({
     "src/lib/files/files-mount.tsx"() {
       "use strict";
-      import_react106 = __toESM(require_react(), 1);
+      import_react108 = __toESM(require_react(), 1);
       init_mount();
       init_FilesDialog();
       init_FilesPanel();
@@ -111510,8 +112638,8 @@ ${card.lines.join(`
 
   // src/components/AutoCuesDialog.tsx
   function AutoCuesDialog({ open, space, crate, onClose, onLocked }) {
-    let [reply, setReply] = (0, import_react107.useState)(null), [error2, setError] = (0, import_react107.useState)(""), [loading, setLoading] = (0, import_react107.useState)(!1), [busy11, setBusy2] = (0, import_react107.useState)(!1), [done, setDone] = (0, import_react107.useState)(null), [undone, setUndone] = (0, import_react107.useState)(!1);
-    (0, import_react107.useEffect)(() => {
+    let [reply, setReply] = (0, import_react109.useState)(null), [error2, setError] = (0, import_react109.useState)(""), [loading, setLoading] = (0, import_react109.useState)(!1), [busy12, setBusy2] = (0, import_react109.useState)(!1), [done, setDone] = (0, import_react109.useState)(null), [undone, setUndone] = (0, import_react109.useState)(!1);
+    (0, import_react109.useEffect)(() => {
       if (!open || crate === null) return;
       let cancel = !1;
       return setLoading(!0), setError(""), setReply(null), setDone(null), setUndone(!1), postJSON("/api/auto-cues", autoCuesBody("preview", space, crate)).then((body2) => {
@@ -111552,7 +112680,7 @@ ${card.lines.join(`
     let ready = reply?.tracks.filter((track) => track.status === "ready") ?? [], summary = "";
     loading ? summary = t("autoCues.loading") : error2 ? summary = error2 : undone ? summary = t("autoCues.undone") : done ? summary = t("autoCues.done", { count: done.count }) : reply && (summary = autoCuesSummary(reply));
     let skipped = reply && !done && !loading ? autoCuesSkipped(reply) : "";
-    return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(
       Dialog_default,
       {
         open,
@@ -111563,43 +112691,43 @@ ${card.lines.join(`
         fullWidth: !0,
         maxWidth: "sm",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(DialogTitle_default, { id: "auto-cues-title", children: t("autoCues.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(DialogContentText_default, { id: "auto-cues-summary", "aria-live": "polite", children: summary }),
-            skipped ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(DialogContentText_default, { id: "auto-cues-skipped", children: skipped }) : null,
-            !done && ready.length ? /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("ul", { id: "auto-cues-list", className: "auto-cues-list", "aria-label": t("autoCues.listLabel"), children: [
-              ready.slice(0, LIST_LIMIT).map((track) => /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("li", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("strong", { children: track.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogTitle_default, { id: "auto-cues-title", children: t("autoCues.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(DialogContent_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogContentText_default, { id: "auto-cues-summary", "aria-live": "polite", children: summary }),
+            skipped ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogContentText_default, { id: "auto-cues-skipped", children: skipped }) : null,
+            !done && ready.length ? /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("ul", { id: "auto-cues-list", className: "auto-cues-list", "aria-label": t("autoCues.listLabel"), children: [
+              ready.slice(0, LIST_LIMIT).map((track) => /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("li", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("strong", { children: track.name }),
                 track.artist ? ` — ${track.artist}` : "",
-                /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("br", {}),
-                /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "auto-cues-times", children: autoCuesLine(track, (ms) => lengthLabel(ms)) })
+                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("br", {}),
+                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { className: "auto-cues-times", children: autoCuesLine(track, (ms) => lengthLabel(ms)) })
               ] }, track.id)),
-              ready.length > LIST_LIMIT ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("li", { children: t("autoCues.more", { count: ready.length - LIST_LIMIT }) }) : null
+              ready.length > LIST_LIMIT ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("li", { children: t("autoCues.more", { count: ready.length - LIST_LIMIT }) }) : null
             ] }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(DialogActions_default, { children: [
-            done && !undone ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(DialogActions_default, { children: [
+            done && !undone ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
               Button_default,
               {
                 id: "auto-cues-undo",
                 type: "button",
                 ref: tooltipRef2(tips.autoCuesUndo),
-                disabled: busy11,
+                disabled: busy12,
                 onClick: () => {
                   undo();
                 },
                 children: t("autoCues.undo")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(Button_default, { id: "auto-cues-cancel", type: "button", ref: tooltipRef2(tips.autoCuesClose), onClick: onClose, children: done ? t("common.close") : t("common.cancel") }),
-            done ? null : /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(Button_default, { id: "auto-cues-cancel", type: "button", ref: tooltipRef2(tips.autoCuesClose), onClick: onClose, children: done ? t("common.close") : t("common.cancel") }),
+            done ? null : /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
               Button_default,
               {
                 id: "auto-cues-apply",
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.autoCuesApply),
-                disabled: loading || busy11 || error2 !== "" || !autoCuesCanApply(reply),
+                disabled: loading || busy12 || error2 !== "" || !autoCuesCanApply(reply),
                 onClick: () => {
                   apply2();
                 },
@@ -111611,10 +112739,10 @@ ${card.lines.join(`
       }
     );
   }
-  var import_react107, import_jsx_runtime322, LIST_LIMIT, init_AutoCuesDialog = __esm({
+  var import_react109, import_jsx_runtime323, LIST_LIMIT, init_AutoCuesDialog = __esm({
     "src/components/AutoCuesDialog.tsx"() {
       "use strict";
-      import_react107 = __toESM(require_react(), 1);
+      import_react109 = __toESM(require_react(), 1);
       init_Button2();
       init_Dialog2();
       init_DialogActions2();
@@ -111627,7 +112755,7 @@ ${card.lines.join(`
       init_format();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime322 = __toESM(require_jsx_runtime(), 1), LIST_LIMIT = 50;
+      import_jsx_runtime323 = __toESM(require_jsx_runtime(), 1), LIST_LIMIT = 50;
     }
   });
 
@@ -111643,11 +112771,11 @@ ${card.lines.join(`
 
   // src/components/CullDialog.tsx
   function CullDialog({ open, space, crate, onClose, onLocked }) {
-    let [tracks, setTracks] = (0, import_react108.useState)([]), [index, setIndex] = (0, import_react108.useState)(0), [culled, setCulled] = (0, import_react108.useState)([]), [loading, setLoading] = (0, import_react108.useState)(!1), [error2, setError] = (0, import_react108.useState)(""), [busy11, setBusy2] = (0, import_react108.useState)(!1), [saved, setSaved] = (0, import_react108.useState)(null), [undone, setUndone] = (0, import_react108.useState)(!1), stopRef = (0, import_react108.useRef)(null), started = (0, import_react108.useRef)(!1);
+    let [tracks, setTracks] = (0, import_react110.useState)([]), [index, setIndex] = (0, import_react110.useState)(0), [culled, setCulled] = (0, import_react110.useState)([]), [loading, setLoading] = (0, import_react110.useState)(!1), [error2, setError] = (0, import_react110.useState)(""), [busy12, setBusy2] = (0, import_react110.useState)(!1), [saved, setSaved] = (0, import_react110.useState)(null), [undone, setUndone] = (0, import_react110.useState)(!1), stopRef = (0, import_react110.useRef)(null), started = (0, import_react110.useRef)(!1);
     function stopPreview() {
       stopRef.current = null, started.current && (pause(), started.current = !1);
     }
-    (0, import_react108.useEffect)(() => {
+    (0, import_react110.useEffect)(() => {
       if (!open) {
         stopRef.current = null, started.current && (pause(), started.current = !1);
         return;
@@ -111662,7 +112790,7 @@ ${card.lines.join(`
           snap.currentTime >= stop2.until && (stopRef.current = null, pause(), started.current = !1);
         }
       });
-    }, [open]), (0, import_react108.useEffect)(() => {
+    }, [open]), (0, import_react110.useEffect)(() => {
       if (!open || crate === null) return;
       let cancel = !1;
       setLoading(!0), setError(""), setTracks([]), setIndex(0), setCulled([]), setSaved(null), setUndone(!1);
@@ -111684,7 +112812,7 @@ ${card.lines.join(`
     }, [open, space, crate]);
     let track = tracks[index] ?? null, atEnd = !loading && error2 === "" && tracks.length > 0 && track === null, barsOff = track?.bars_32_reason != null, dropOff = track?.drop_reason != null;
     function mark(keep) {
-      !track || busy11 || saved || (stopPreview(), setCulled((prev2) => keep ? prev2.filter((id) => id !== track.id) : prev2.includes(track.id) ? prev2 : [...prev2, track.id]), setIndex((current5) => current5 + 1));
+      !track || busy12 || saved || (stopPreview(), setCulled((prev2) => keep ? prev2.filter((id) => id !== track.id) : prev2.includes(track.id) ? prev2 : [...prev2, track.id]), setIndex((current5) => current5 + 1));
     }
     function playIntro() {
       track && (stopRef.current = null, started.current = !0, playFrom(track.id, track.intro_seconds));
@@ -111733,7 +112861,7 @@ ${card.lines.join(`
       }
     }
     let status5 = "";
-    return loading ? status5 = t("cull.loading") : undone ? status5 = t("cull.undone") : saved ? status5 = t("cull.saved") : error2 ? status5 = error2 : tracks.length === 0 ? status5 = t("cull.empty") : atEnd && (status5 = t("cull.doneSwipe")), /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(
+    return loading ? status5 = t("cull.loading") : undone ? status5 = t("cull.undone") : saved ? status5 = t("cull.saved") : error2 ? status5 = error2 : tracks.length === 0 ? status5 = t("cull.empty") : atEnd && (status5 = t("cull.doneSwipe")), /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(
       Dialog_default,
       {
         open,
@@ -111744,73 +112872,73 @@ ${card.lines.join(`
         fullWidth: !0,
         maxWidth: "sm",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogTitle_default, { id: "cull-title", children: t("cull.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogContentText_default, { id: "cull-safety", children: t("cull.safety") }),
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogContentText_default, { id: "cull-count", "aria-live": "polite", children: t("cull.count", { count: culled.length }) }),
-            status5 ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogContentText_default, { id: "cull-status", "aria-live": "polite", children: status5 }) : null,
-            track ? /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(DialogContentText_default, { id: "cull-track", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("strong", { children: track.title || t("cull.untitled") }),
+          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogTitle_default, { id: "cull-title", children: t("cull.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogContent_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-safety", children: t("cull.safety") }),
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-count", "aria-live": "polite", children: t("cull.count", { count: culled.length }) }),
+            status5 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-status", "aria-live": "polite", children: status5 }) : null,
+            track ? /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogContentText_default, { id: "cull-track", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("strong", { children: track.title || t("cull.untitled") }),
               track.artist ? ` — ${track.artist}` : "",
-              /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("br", {}),
+              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("br", {}),
               t("cull.position", { index: index + 1, total: tracks.length })
             ] }) : null,
-            track && barsOff ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogContentText_default, { id: "cull-no-bpm", children: t("cull.noBpm") }) : null,
-            track && dropOff ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogContentText_default, { id: "cull-no-cue", children: t("cull.noHotCue") }) : null
+            track && barsOff ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-no-bpm", children: t("cull.noBpm") }) : null,
+            track && dropOff ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-no-cue", children: t("cull.noHotCue") }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(DialogActions_default, { children: [
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(Button_default, { id: "cull-keep", type: "button", ref: tooltipRef2(tips.cullKeep), disabled: busy11, onClick: () => mark(!0), children: t("cull.keep") }) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(Button_default, { id: "cull-mark", type: "button", ref: tooltipRef2(tips.cullMark), disabled: busy11, onClick: () => mark(!1), children: t("cull.cull") }) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(Button_default, { id: "cull-intro", type: "button", ref: tooltipRef2(tips.cullIntro), disabled: busy11, onClick: playIntro, children: t("cull.intro") }) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogActions_default, { children: [
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(Button_default, { id: "cull-keep", type: "button", ref: tooltipRef2(tips.cullKeep), disabled: busy12, onClick: () => mark(!0), children: t("cull.keep") }) : null,
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(Button_default, { id: "cull-mark", type: "button", ref: tooltipRef2(tips.cullMark), disabled: busy12, onClick: () => mark(!1), children: t("cull.cull") }) : null,
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(Button_default, { id: "cull-intro", type: "button", ref: tooltipRef2(tips.cullIntro), disabled: busy12, onClick: playIntro, children: t("cull.intro") }) : null,
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               Button_default,
               {
                 id: "cull-bars",
                 type: "button",
                 ref: tooltipRef2(barsOff ? tips.cullBarsDisabled : tips.cullBars),
-                disabled: busy11 || barsOff,
+                disabled: busy12 || barsOff,
                 onClick: playBars,
                 children: t("cull.bars")
               }
             ) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               Button_default,
               {
                 id: "cull-drop",
                 type: "button",
                 ref: tooltipRef2(dropOff ? tips.cullDropDisabled : tips.cullDrop),
-                disabled: busy11 || dropOff,
+                disabled: busy12 || dropOff,
                 onClick: playDrop,
                 children: t("cull.drop")
               }
             ) : null,
-            !saved && tracks.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            !saved && tracks.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               Button_default,
               {
                 id: "cull-back",
                 type: "button",
                 ref: tooltipRef2(tips.cullBack),
-                disabled: busy11 || index === 0,
+                disabled: busy12 || index === 0,
                 onClick: () => {
                   stopPreview(), setIndex((current5) => Math.max(0, current5 - 1));
                 },
                 children: t("cull.back")
               }
             ) : null,
-            saved && !undone ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            saved && !undone ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               Button_default,
               {
                 id: "cull-undo",
                 type: "button",
                 ref: tooltipRef2(tips.cullUndo),
-                disabled: busy11,
+                disabled: busy12,
                 onClick: () => {
                   undo();
                 },
                 children: t("cull.undo")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               Button_default,
               {
                 id: "cull-cancel",
@@ -111822,14 +112950,14 @@ ${card.lines.join(`
                 children: saved ? t("common.close") : t("common.cancel")
               }
             ),
-            saved ? null : /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            saved ? null : /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               Button_default,
               {
                 id: "cull-confirm",
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(confirmEnabled(culled.length) ? tips.cullConfirm : tips.cullConfirmOff),
-                disabled: loading || busy11 || error2 !== "" || !confirmEnabled(culled.length),
+                disabled: loading || busy12 || error2 !== "" || !confirmEnabled(culled.length),
                 onClick: () => {
                   confirm();
                 },
@@ -111841,10 +112969,10 @@ ${card.lines.join(`
       }
     );
   }
-  var import_react108, import_jsx_runtime323, init_CullDialog = __esm({
+  var import_react110, import_jsx_runtime324, init_CullDialog = __esm({
     "src/components/CullDialog.tsx"() {
       "use strict";
-      import_react108 = __toESM(require_react(), 1);
+      import_react110 = __toESM(require_react(), 1);
       init_Button2();
       init_Dialog2();
       init_DialogActions2();
@@ -111857,7 +112985,7 @@ ${card.lines.join(`
       init_i18n();
       init_player();
       init_tooltip_strings();
-      import_jsx_runtime323 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime324 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -111910,12 +113038,12 @@ ${card.lines.join(`
       space
     });
   }
-  async function undoFreshCrate(space, snapshotId7) {
+  async function undoFreshCrate(space, snapshotId8) {
     return postJSON("/api/venue-repeat", {
       action: "undo",
       confirm: !0,
       space,
-      snapshot_id: snapshotId7
+      snapshot_id: snapshotId8
     });
   }
   function venueSessionLabel(session) {
@@ -111937,8 +113065,8 @@ ${card.lines.join(`
     onClose,
     onLocked
   }) {
-    let [venues, setVenues] = (0, import_react109.useState)([]), [venue, setVenue] = (0, import_react109.useState)(""), [days, setDays] = (0, import_react109.useState)(90), [report, setReport] = (0, import_react109.useState)(null), [error2, setError] = (0, import_react109.useState)(""), [loading, setLoading] = (0, import_react109.useState)(!1), [busy11, setBusy2] = (0, import_react109.useState)(!1), [snapshot5, setSnapshot] = (0, import_react109.useState)(null);
-    (0, import_react109.useEffect)(() => {
+    let [venues, setVenues] = (0, import_react111.useState)([]), [venue, setVenue] = (0, import_react111.useState)(""), [days, setDays] = (0, import_react111.useState)(90), [report, setReport] = (0, import_react111.useState)(null), [error2, setError] = (0, import_react111.useState)(""), [loading, setLoading] = (0, import_react111.useState)(!1), [busy12, setBusy2] = (0, import_react111.useState)(!1), [snapshot5, setSnapshot] = (0, import_react111.useState)(null);
+    (0, import_react111.useEffect)(() => {
       if (!open) return;
       let cancel = !1;
       return setError(""), setReport(null), loadVenueSessions(space).then((body2) => {
@@ -111950,7 +113078,7 @@ ${card.lines.join(`
       }), () => {
         cancel = !0;
       };
-    }, [open, space]), (0, import_react109.useEffect)(() => {
+    }, [open, space]), (0, import_react111.useEffect)(() => {
       if (!open || crate === null || !venue.trim()) {
         setReport(null);
         return;
@@ -111965,7 +113093,7 @@ ${card.lines.join(`
       };
     }, [open, space, crate, venue, days]);
     async function build() {
-      if (crate === null || !venue.trim() || busy11) return;
+      if (crate === null || !venue.trim() || busy12) return;
       let count = report?.fresh_count ?? 0;
       if (await openConfirm({
         title: t("venueRepeat.freshTitle", { venue: venue.trim() }),
@@ -111988,7 +113116,7 @@ ${card.lines.join(`
       }
     }
     async function undo() {
-      if (busy11) return;
+      if (busy12) return;
       let id = (await previewFreshUndo(space)).snapshot_id;
       if (!id) {
         setError(t("venueRepeat.undoMissing"));
@@ -112015,14 +113143,14 @@ ${card.lines.join(`
       }
     }
     let repeats2 = report?.repeats ?? [], fresh = report?.fresh ?? [];
-    return /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(Dialog_default, { open, onClose, "aria-labelledby": "venue-repeat-title", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogTitle_default, { id: "venue-repeat-title", children: t("venueRepeat.title") }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogContent_default, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { children: t("venueRepeat.help") }),
-        crate === null ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { children: t("venueRepeat.needsCrate") }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-venue", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: t("venueRepeat.venueLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(Dialog_default, { open, onClose, "aria-labelledby": "venue-repeat-title", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogTitle_default, { id: "venue-repeat-title", children: t("venueRepeat.title") }),
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(DialogContent_default, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { children: t("venueRepeat.help") }),
+        crate === null ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { children: t("venueRepeat.needsCrate") }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-venue", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: t("venueRepeat.venueLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
             "input",
             {
               id: "venue-repeat-venue",
@@ -112036,10 +113164,10 @@ ${card.lines.join(`
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("datalist", { id: "venue-repeat-venues", children: venues.map((name) => /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("option", { value: name }, name)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-days", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { children: t("venueRepeat.daysLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("datalist", { id: "venue-repeat-venues", children: venues.map((name) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("option", { value: name }, name)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-days", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: t("venueRepeat.daysLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
             "input",
             {
               id: "venue-repeat-days",
@@ -112053,26 +113181,26 @@ ${card.lines.join(`
             }
           )
         ] }),
-        loading ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { children: t("venueRepeat.loading") }) : null,
-        error2 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { role: "alert", children: error2 }) : null,
-        report ? /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(import_jsx_runtime324.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("h3", { children: t("venueRepeat.repeatsHeading") }),
-          repeats2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { children: t("venueRepeat.noRepeats") }) : /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("ul", { children: repeats2.map((row) => /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("li", { children: t("venueRepeat.repeatLine", {
+        loading ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { children: t("venueRepeat.loading") }) : null,
+        error2 ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { role: "alert", children: error2 }) : null,
+        report ? /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(import_jsx_runtime325.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("h3", { children: t("venueRepeat.repeatsHeading") }),
+          repeats2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { children: t("venueRepeat.noRepeats") }) : /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("ul", { children: repeats2.map((row) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("li", { children: t("venueRepeat.repeatLine", {
             title: row.name,
             artist: row.artist,
             date: row.last_played || t("venueRepeat.unknownDate")
           }) }, row.id)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("h3", { children: t("venueRepeat.freshHeading", { venue: venue.trim() }) }),
-          fresh.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("p", { children: t("venueRepeat.noFresh") }) : /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("ul", { children: fresh.map((row) => /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("li", { children: row.artist ? `${row.name} — ${row.artist}` : row.name }, row.id)) })
+          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("h3", { children: t("venueRepeat.freshHeading", { venue: venue.trim() }) }),
+          fresh.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { children: t("venueRepeat.noFresh") }) : /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("ul", { children: fresh.map((row) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("li", { children: row.artist ? `${row.name} — ${row.artist}` : row.name }, row.id)) })
         ] }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogActions_default, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(DialogActions_default, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           Button_default,
           {
             id: "venue-repeat-build",
             type: "button",
-            disabled: busy11 || crate === null || !venue.trim() || (report?.fresh_count ?? 0) === 0,
+            disabled: busy12 || crate === null || !venue.trim() || (report?.fresh_count ?? 0) === 0,
             "aria-label": t("venueRepeat.build"),
             ref: tooltipRef2(tips.venueRepeatBuild),
             onClick: () => {
@@ -112081,12 +113209,12 @@ ${card.lines.join(`
             children: t("venueRepeat.build")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           Button_default,
           {
             id: "venue-repeat-undo",
             type: "button",
-            disabled: busy11 || !snapshot5,
+            disabled: busy12 || !snapshot5,
             "aria-label": t("venueRepeat.undo"),
             ref: tooltipRef2(tips.venueRepeatUndo),
             onClick: () => {
@@ -112095,7 +113223,7 @@ ${card.lines.join(`
             children: t("venueRepeat.undo")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
           Button_default,
           {
             id: "venue-repeat-close",
@@ -112109,10 +113237,10 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_react109, import_jsx_runtime324, init_VenueRepeatDialog = __esm({
+  var import_react111, import_jsx_runtime325, init_VenueRepeatDialog = __esm({
     "src/components/VenueRepeatDialog.tsx"() {
       "use strict";
-      import_react109 = __toESM(require_react(), 1);
+      import_react111 = __toESM(require_react(), 1);
       init_Button2();
       init_Dialog2();
       init_DialogActions2();
@@ -112126,7 +113254,7 @@ ${card.lines.join(`
       init_i18n();
       init_shared_dialog();
       init_tooltip_strings();
-      import_jsx_runtime324 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime325 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -112143,7 +113271,7 @@ ${card.lines.join(`
     return ink === "sheet" ? "var(--color-text)" : "var(--color-text-muted-on-dark)";
   }
   function paintMoreInk(node2, ink) {
-    let token9 = ink === "sheet" ? "--color-text" : "--color-text-muted-on-dark", value = getComputedStyle(node2).getPropertyValue(token9).trim() || moreInk(ink);
+    let token11 = ink === "sheet" ? "--color-text" : "--color-text-muted-on-dark", value = getComputedStyle(node2).getPropertyValue(token11).trim() || moreInk(ink);
     node2.style.setProperty("color", value, "important"), node2.style.setProperty("-webkit-text-fill-color", value, "important"), node2.style.setProperty("border-color", "currentColor", "important");
   }
   function itemButton(event) {
@@ -112160,10 +113288,10 @@ ${card.lines.join(`
     ink = "rail",
     items
   }) {
-    let [anchor, setAnchor] = (0, import_react110.useState)(null), [colorway, setColorway] = (0, import_react110.useState)(() => getSettingsState().colorway), moreRef = (0, import_react110.useRef)(null), skipRestore = (0, import_react110.useRef)(!1), open = !!anchor, label = moreLabel ?? t("crates.moreActions"), bindTooltip = tooltipRef2(moreTip);
-    (0, import_react110.useLayoutEffect)(() => subscribeSettings(() => {
+    let [anchor, setAnchor] = (0, import_react112.useState)(null), [colorway, setColorway] = (0, import_react112.useState)(() => getSettingsState().colorway), moreRef = (0, import_react112.useRef)(null), skipRestore = (0, import_react112.useRef)(!1), open = !!anchor, label = moreLabel ?? t("crates.moreActions"), bindTooltip = tooltipRef2(moreTip);
+    (0, import_react112.useLayoutEffect)(() => subscribeSettings(() => {
       setColorway(getSettingsState().colorway);
-    }), []), (0, import_react110.useLayoutEffect)(() => {
+    }), []), (0, import_react112.useLayoutEffect)(() => {
       let node2 = moreRef.current;
       node2 && paintMoreInk(node2, ink);
     }, [colorway, ink]);
@@ -112174,15 +113302,15 @@ ${card.lines.join(`
       let node2 = moreRef.current;
       node2 && node2.isConnected && node2.focus();
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("span", { className: "crate-overflow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)("span", { className: "crate-overflow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
         Button_default,
         {
           id: buttonId,
           type: "button",
           size: "small",
           variant: "outlined",
-          sx: BUTTON_SX29,
+          sx: BUTTON_SX30,
           ref: (node2) => {
             moreRef.current = node2, bindTooltip(node2), node2 && paintMoreInk(node2, ink);
           },
@@ -112194,7 +113322,7 @@ ${card.lines.join(`
           children: t("crates.more")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
         Menu_default,
         {
           id: menuId,
@@ -112216,7 +113344,7 @@ ${card.lines.join(`
               dense: !0
             }
           },
-          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
             MenuItem_default,
             {
               id: item.id,
@@ -112240,10 +113368,10 @@ ${card.lines.join(`
       )
     ] });
   }
-  var import_react110, import_jsx_runtime325, BUTTON_SX29, init_CrateOverflowMenu = __esm({
+  var import_react112, import_jsx_runtime326, BUTTON_SX30, init_CrateOverflowMenu = __esm({
     "src/components/CrateOverflowMenu.tsx"() {
       "use strict";
-      import_react110 = __toESM(require_react(), 1);
+      import_react112 = __toESM(require_react(), 1);
       init_Button2();
       init_Menu2();
       init_MenuItem2();
@@ -112251,7 +113379,7 @@ ${card.lines.join(`
       init_i18n();
       init_settings();
       init_tooltip_strings();
-      import_jsx_runtime325 = __toESM(require_jsx_runtime(), 1), BUTTON_SX29 = { textTransform: "none", minWidth: 0 };
+      import_jsx_runtime326 = __toESM(require_jsx_runtime(), 1), BUTTON_SX30 = { textTransform: "none", minWidth: 0 };
     }
   });
 
@@ -112298,8 +113426,8 @@ ${card.lines.join(`
 
   // src/pages/CrateActions.tsx
   function LocalMirrorDialog({ open, onClose }) {
-    let [reply, setReply] = (0, import_react111.useState)(null), [error2, setError] = (0, import_react111.useState)(""), [loading, setLoading] = (0, import_react111.useState)(!1), [busy11, setBusy2] = (0, import_react111.useState)(!1);
-    (0, import_react111.useEffect)(() => {
+    let [reply, setReply] = (0, import_react113.useState)(null), [error2, setError] = (0, import_react113.useState)(""), [loading, setLoading] = (0, import_react113.useState)(!1), [busy12, setBusy2] = (0, import_react113.useState)(!1);
+    (0, import_react113.useEffect)(() => {
       if (!open) return;
       let crate = state.activeCrate;
       if (typeof crate != "number") {
@@ -112348,7 +113476,7 @@ ${card.lines.join(`
       }
     }
     let blocked = localMirrorBlocked(reply), summary = loading ? t("localMirror.counting") : error2 || (reply ? localMirrorSummary(reply) : "");
-    return /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime327.jsxs)(
       Dialog_default,
       {
         open,
@@ -112359,10 +113487,10 @@ ${card.lines.join(`
         fullWidth: !0,
         maxWidth: "sm",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(DialogTitle_default, { id: "local-mirror-title", children: t("localMirror.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(DialogContent_default, { children: /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(DialogContentText_default, { id: "local-mirror-summary", "aria-live": "polite", children: summary }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)(DialogActions_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(DialogTitle_default, { id: "local-mirror-title", children: t("localMirror.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(DialogContent_default, { children: /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(DialogContentText_default, { id: "local-mirror-summary", "aria-live": "polite", children: summary }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime327.jsxs)(DialogActions_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
               Button_default,
               {
                 id: "local-mirror-cancel",
@@ -112372,14 +113500,14 @@ ${card.lines.join(`
                 children: t("common.cancel")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
               Button_default,
               {
                 id: "local-mirror-create",
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.localMirrorCreate),
-                disabled: loading || busy11 || error2 !== "" || blocked || reply === null,
+                disabled: loading || busy12 || error2 !== "" || blocked || reply === null,
                 onClick: () => {
                   createCopy();
                 },
@@ -112392,8 +113520,8 @@ ${card.lines.join(`
     );
   }
   function CrateActions() {
-    let crates = useCrates(), [mirrorOpen, setMirrorOpen] = (0, import_react111.useState)(!1), closeMirror = (0, import_react111.useCallback)(() => setMirrorOpen(!1), []), [autoCuesOpen, setAutoCuesOpen] = (0, import_react111.useState)(!1), closeAutoCues = (0, import_react111.useCallback)(() => setAutoCuesOpen(!1), []), [cullOpen, setCullOpen] = (0, import_react111.useState)(!1), closeCull = (0, import_react111.useCallback)(() => setCullOpen(!1), []), [venueOpen, setVenueOpen] = (0, import_react111.useState)(!1), closeVenue = (0, import_react111.useCallback)(() => setVenueOpen(!1), []), [leftAlone, setLeftAlone] = (0, import_react111.useState)(null), [leaving, setLeaving] = (0, import_react111.useState)(!1), crateId = activeCrateId();
-    (0, import_react111.useEffect)(() => {
+    let crates = useCrates(), [mirrorOpen, setMirrorOpen] = (0, import_react113.useState)(!1), closeMirror = (0, import_react113.useCallback)(() => setMirrorOpen(!1), []), [autoCuesOpen, setAutoCuesOpen] = (0, import_react113.useState)(!1), closeAutoCues = (0, import_react113.useCallback)(() => setAutoCuesOpen(!1), []), [cullOpen, setCullOpen] = (0, import_react113.useState)(!1), closeCull = (0, import_react113.useCallback)(() => setCullOpen(!1), []), [venueOpen, setVenueOpen] = (0, import_react113.useState)(!1), closeVenue = (0, import_react113.useCallback)(() => setVenueOpen(!1), []), [leftAlone, setLeftAlone] = (0, import_react113.useState)(null), [leaving, setLeaving] = (0, import_react113.useState)(!1), crateId = activeCrateId();
+    (0, import_react113.useEffect)(() => {
       setLeftAlone(null);
     }, [crateId]);
     let copiesLabel = copiesChipText(crates.copies);
@@ -112411,8 +113539,8 @@ ${card.lines.join(`
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)(import_jsx_runtime326.Fragment, { children: [
-      copiesLabel ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime327.jsxs)(import_jsx_runtime327.Fragment, { children: [
+      copiesLabel ? /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         Chip_default,
         {
           id: "library-copies",
@@ -112420,50 +113548,50 @@ ${card.lines.join(`
           label: copiesLabel,
           ref: tooltipRef2(tips.libraryCopies)
         }
-      ) : /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("span", { id: "library-copies", hidden: !0 }),
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+      ) : /* @__PURE__ */ (0, import_jsx_runtime327.jsx)("span", { id: "library-copies", hidden: !0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         Button_default,
         {
           id: "crate-new",
           type: "button",
           size: "small",
           variant: "outlined",
-          sx: BUTTON_SX30,
+          sx: BUTTON_SX31,
           ref: tooltipRef2(tips.crateNew),
           disabled: !crates.canCreate,
           onClick: () => crates.create(),
           children: t("crates.new")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         Button_default,
         {
           id: "crate-rename",
           type: "button",
           size: "small",
           variant: "outlined",
-          sx: BUTTON_SX30,
+          sx: BUTTON_SX31,
           ref: tooltipRef2(tips.crateRename),
           disabled: !crates.canRename,
           onClick: () => crates.rename(),
           children: t("crates.rename")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         Button_default,
         {
           id: "crate-delete",
           type: "button",
           size: "small",
           variant: "outlined",
-          sx: BUTTON_SX30,
+          sx: BUTTON_SX31,
           ref: tooltipRef2(tips.crateDelete),
           disabled: !crates.canDelete,
           onClick: () => crates.remove(),
           children: t("common.delete")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         CrateOverflowMenu,
         {
           buttonId: "crate-actions-more",
@@ -112583,8 +113711,8 @@ ${card.lines.join(`
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(LocalMirrorDialog, { open: mirrorOpen, onClose: closeMirror }),
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(LocalMirrorDialog, { open: mirrorOpen, onClose: closeMirror }),
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         AutoCuesDialog,
         {
           open: autoCuesOpen,
@@ -112598,7 +113726,7 @@ ${card.lines.join(`
           }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         CullDialog,
         {
           open: cullOpen,
@@ -112612,7 +113740,7 @@ ${card.lines.join(`
           }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         VenueRepeatDialog,
         {
           open: venueOpen,
@@ -112628,10 +113756,10 @@ ${card.lines.join(`
       )
     ] });
   }
-  var import_react111, import_jsx_runtime326, BUTTON_SX30, init_CrateActions = __esm({
+  var import_react113, import_jsx_runtime327, BUTTON_SX31, init_CrateActions = __esm({
     "src/pages/CrateActions.tsx"() {
       "use strict";
-      import_react111 = __toESM(require_react(), 1);
+      import_react113 = __toESM(require_react(), 1);
       init_Button2();
       init_Chip2();
       init_Dialog2();
@@ -112656,14 +113784,14 @@ ${card.lines.join(`
       init_state();
       init_notice_store();
       init_tooltip_strings();
-      import_jsx_runtime326 = __toESM(require_jsx_runtime(), 1), BUTTON_SX30 = { textTransform: "none", minWidth: 0 };
+      import_jsx_runtime327 = __toESM(require_jsx_runtime(), 1), BUTTON_SX31 = { textTransform: "none", minWidth: 0 };
     }
   });
 
   // src/pages/CrateBrowserActions.tsx
   function CrateBrowserActions() {
     let crates = useCrates();
-    return /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
       CrateOverflowMenu,
       {
         buttonId: "crate-browser-more",
@@ -112720,14 +113848,14 @@ ${card.lines.join(`
       }
     );
   }
-  var import_jsx_runtime327, init_CrateBrowserActions = __esm({
+  var import_jsx_runtime328, init_CrateBrowserActions = __esm({
     "src/pages/CrateBrowserActions.tsx"() {
       "use strict";
       init_CrateOverflowMenu();
       init_CrateContext();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime327 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime328 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -112741,11 +113869,11 @@ ${card.lines.join(`
     let list = document.getElementById("crate-list"), active2 = document.activeElement;
     return !(list instanceof HTMLElement) || !(active2 instanceof HTMLElement) || !list.contains(active2) ? null : active2.closest(".crate")?.getAttribute("data-id") ?? null;
   }
-  function Twist({ row, toggle: toggle2 }) {
+  function Twist({ row, toggle: toggle3 }) {
     if (!row.childCount)
-      return /* @__PURE__ */ (0, import_jsx_runtime328.jsx)("span", { className: "twist-gap", "aria-hidden": "true" });
+      return /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "twist-gap", "aria-hidden": "true" });
     let spec2 = row.expanded ? collapseCrate(row.name) : expandCrate(row.name);
-    return /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(
       "button",
       {
         type: "button",
@@ -112754,7 +113882,7 @@ ${card.lines.join(`
         tabIndex: -1,
         "aria-expanded": row.expanded,
         "aria-label": t(row.expanded ? "crates.collapse" : "crates.expand", { name: row.name }),
-        onClick: () => toggle2(row.id)
+        onClick: () => toggle3(row.id)
       }
     );
   }
@@ -112762,17 +113890,17 @@ ${card.lines.join(`
     row,
     tabIndex,
     select,
-    toggle: toggle2
+    toggle: toggle3
   }) {
     let hex = colorHex(row.color), tip = row.id === "all" ? tips.allTracks : row.offline ? tips.crateNotConnected : openCrate(row.name);
-    return /* @__PURE__ */ (0, import_jsx_runtime328.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)(
       "div",
       {
         className: row.holds ? "crate-row holds-selection" : "crate-row",
         style: { paddingLeft: `${row.depth * 14}px` },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(Twist, { row, toggle: toggle2 }),
-          /* @__PURE__ */ (0, import_jsx_runtime328.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(Twist, { row, toggle: toggle3 }),
+          /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)(
             "button",
             {
               type: "button",
@@ -112788,13 +113916,13 @@ ${card.lines.join(`
               "aria-expanded": row.childCount ? row.expanded : void 0,
               onClick: (event) => select(row.id, event.nativeEvent),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime328.jsxs)("span", { className: "name", children: [
-                  hex ? /* @__PURE__ */ (0, import_jsx_runtime328.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)("span", { className: "name", children: [
+                  hex ? /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
                   row.name
                 ] }),
-                row.offline ? /* @__PURE__ */ (0, import_jsx_runtime328.jsx)("span", { className: "offline-label", children: t("crates.notConnected") }) : null,
-                row.smart ? /* @__PURE__ */ (0, import_jsx_runtime328.jsx)("span", { className: "smart", children: t("crates.smartBadge") }) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime328.jsx)("span", { className: "meta", children: formatNumber(row.count) })
+                row.offline ? /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "offline-label", children: t("crates.notConnected") }) : null,
+                row.smart ? /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "smart", children: t("crates.smartBadge") }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "meta", children: formatNumber(row.count) })
               ]
             }
           )
@@ -112804,7 +113932,7 @@ ${card.lines.join(`
   }
   function CrateTree() {
     let crates = useCrates(), focusId = focusedCrateId(), tabbable = crates.rows.find((row) => String(row.id) === focusId) ?? crates.rows[0];
-    return /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(import_jsx_runtime328.Fragment, { children: crates.rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(import_jsx_runtime329.Fragment, { children: crates.rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(
       CrateRow,
       {
         row,
@@ -112815,7 +113943,7 @@ ${card.lines.join(`
       String(row.id)
     )) });
   }
-  var import_jsx_runtime328, init_CrateTree = __esm({
+  var import_jsx_runtime329, init_CrateTree = __esm({
     "src/pages/CrateTree.tsx"() {
       "use strict";
       init_CrateContext();
@@ -112823,15 +113951,15 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime328 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime329 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/pages/PinnedCrates.tsx
   function PinnedItem({ row }) {
     let crates = useCrates(), hex = colorHex(row.color);
-    return /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)("li", { className: "pinned-row", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("li", { className: "pinned-row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)(
         "button",
         {
           type: "button",
@@ -112841,15 +113969,15 @@ ${card.lines.join(`
           ref: tooltipRef2(openPinnedCrate(row.name)),
           onClick: (event) => crates.select(row.id, event.nativeEvent),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)("span", { className: "name", children: [
-              hex ? /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("span", { className: "name", children: [
+              hex ? /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
               row.name
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "meta", children: formatNumber(row.count) })
+            /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { className: "meta", children: formatNumber(row.count) })
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
         "button",
         {
           type: "button",
@@ -112858,19 +113986,19 @@ ${card.lines.join(`
           "aria-label": t("cratePins.unpinNamed", { name: row.name }),
           ref: tooltipRef2(unpinCrateTip(row.name)),
           onClick: () => crates.togglePin(row.id),
-          children: /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { "aria-hidden": "true", children: "×" })
+          children: /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { "aria-hidden": "true", children: "×" })
         }
       )
     ] });
   }
   function PinnedCrates() {
     let crates = useCrates();
-    return crates.pinned.length ? /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)("nav", { className: "pinned-crates", "aria-labelledby": "pinned-crates-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("h2", { id: "pinned-crates-heading", className: "pinned-heading", children: t("cratePins.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("ul", { children: crates.pinned.map((row) => /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(PinnedItem, { row }, row.id)) })
+    return crates.pinned.length ? /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("nav", { className: "pinned-crates", "aria-labelledby": "pinned-crates-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("h2", { id: "pinned-crates-heading", className: "pinned-heading", children: t("cratePins.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("ul", { children: crates.pinned.map((row) => /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(PinnedItem, { row }, row.id)) })
     ] }) : null;
   }
-  var import_jsx_runtime329, init_PinnedCrates = __esm({
+  var import_jsx_runtime330, init_PinnedCrates = __esm({
     "src/pages/PinnedCrates.tsx"() {
       "use strict";
       init_CrateContext();
@@ -112878,7 +114006,7 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime329 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime330 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -112889,9 +114017,9 @@ ${card.lines.join(`
     };
   }
   function Field({ label, value }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("div", { className: "field", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("div", { className: "label", children: label }),
-      /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("div", { className: "value", children: value })
+    return /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("div", { className: "field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("div", { className: "label", children: label }),
+      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("div", { className: "value", children: value })
     ] });
   }
   function HistoryDetail() {
@@ -112903,12 +114031,12 @@ ${card.lines.join(`
       [t("history.started"), clockLabel(entry2.start_time) || "—"],
       [t("history.file"), entry2.file || "—"]
     ];
-    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("div", { className: "detail-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("h2", { children: entry2.name || t("track.untitled") }),
-      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("p", { className: "artist", children: entry2.artist }) : null,
-      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(Field, { label, value }, label)),
-      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)(import_jsx_runtime330.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
+    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("div", { className: "detail-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("h2", { children: entry2.name || t("track.untitled") }),
+      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("p", { className: "artist", children: entry2.artist }) : null,
+      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(Field, { label, value }, label)),
+      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)(import_jsx_runtime331.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(
           "button",
           {
             type: "button",
@@ -112920,7 +114048,7 @@ ${card.lines.join(`
             children: t("history.openInLibrary")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(
           "button",
           {
             type: "button",
@@ -112935,7 +114063,7 @@ ${card.lines.join(`
       ] }) : null
     ] });
   }
-  var import_jsx_runtime330, init_HistoryDetail = __esm({
+  var import_jsx_runtime331, init_HistoryDetail = __esm({
     "src/pages/HistoryDetail.tsx"() {
       "use strict";
       init_HistoryContext();
@@ -112944,7 +114072,7 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime330 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime331 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -112956,9 +114084,9 @@ ${card.lines.join(`
   }
   function HistorySessions() {
     let history2 = useHistory();
-    return /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(import_jsx_runtime331.Fragment, { children: history2.sessions.map((session) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(import_jsx_runtime332.Fragment, { children: history2.sessions.map((session) => {
       let name = session.name || t("history.session");
-      return /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)(
+      return /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(
         "button",
         {
           type: "button",
@@ -112970,22 +114098,22 @@ ${card.lines.join(`
             history2.openSession(session.id);
           },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("span", { className: "name", children: name }),
-            /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("span", { className: "meta", children: String(session.played || 0) })
+            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("span", { className: "name", children: name }),
+            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("span", { className: "meta", children: String(session.played || 0) })
           ]
         },
         session.id
       );
     }) });
   }
-  var import_jsx_runtime331, init_HistorySessions = __esm({
+  var import_jsx_runtime332, init_HistorySessions = __esm({
     "src/pages/HistorySessions.tsx"() {
       "use strict";
       init_HistoryContext();
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime331 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime332 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -113088,40 +114216,40 @@ ${card.lines.join(`
 
   // src/components/HistoryRescuePanel.tsx
   function HistoryRescuePanel() {
-    let [source2, setSource] = (0, import_react112.useState)(""), [selected3, setSelected] = (0, import_react112.useState)([]), [sources, setSources] = (0, import_react112.useState)([]), [report, setReport] = (0, import_react112.useState)(null), [error2, setError] = (0, import_react112.useState)(""), [busy11, setBusy2] = (0, import_react112.useState)(!1), tokenRef = (0, import_react112.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy11, readyWrite = ids.length > 0 && !busy11;
+    let [source2, setSource] = (0, import_react114.useState)(""), [selected3, setSelected] = (0, import_react114.useState)([]), [sources, setSources] = (0, import_react114.useState)([]), [report, setReport] = (0, import_react114.useState)(null), [error2, setError] = (0, import_react114.useState)(""), [busy12, setBusy2] = (0, import_react114.useState)(!1), tokenRef = (0, import_react114.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy12, readyWrite = ids.length > 0 && !busy12;
     function toggleSession(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id));
     }
     async function run(action, confirm) {
-      let token9 = ++tokenRef.current;
+      let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload;
-        if (action === "scan" ? (payload = await fetchHistoryRescueCatalog(), setSources(Array.isArray(payload.sources) ? payload.sources : []), setSelected([])) : action === "preview" && source2 && ids.length === 0 ? (payload = await fetchHistoryRescueCompare(source2), setSelected([])) : payload = await postHistoryRescue(action, source2 || "live", ids, confirm), token9 !== tokenRef.current) return;
+        if (action === "scan" ? (payload = await fetchHistoryRescueCatalog(), setSources(Array.isArray(payload.sources) ? payload.sources : []), setSelected([])) : action === "preview" && source2 && ids.length === 0 ? (payload = await fetchHistoryRescueCompare(source2), setSelected([])) : payload = await postHistoryRescue(action, source2 || "live", ids, confirm), token11 !== tokenRef.current) return;
         if (isQueuedWrite(payload)) {
           setNotice(t("gigLock.queued"));
           return;
         }
         setReport(payload), Array.isArray(payload.sources) && setSources(payload.sources);
       } catch (caught) {
-        if (token9 !== tokenRef.current) return;
+        if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token9 === tokenRef.current && setBusy2(!1);
+        token11 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(
       "section",
       {
         id: "history-rescue",
         className: "operations",
         "aria-labelledby": "history-rescue-heading",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("h2", { id: "history-rescue-heading", className: "operations-heading", children: t("historyRescue.heading") }),
-          /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("p", { className: "notice", children: t("historyRescue.intro") }),
-          /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)("label", { className: "field", htmlFor: "history-rescue-source", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("span", { className: "field-label", children: t("historyRescue.source") }),
-            /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("h2", { id: "history-rescue-heading", className: "operations-heading", children: t("historyRescue.heading") }),
+          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { className: "notice", children: t("historyRescue.intro") }),
+          /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)("label", { className: "field", htmlFor: "history-rescue-source", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("span", { className: "field-label", children: t("historyRescue.source") }),
+            /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(
               "select",
               {
                 id: "history-rescue-source",
@@ -113129,13 +114257,13 @@ ${card.lines.join(`
                 ref: tooltipRef2(tips.historyRescueSource),
                 onChange: (event) => setSource(event.target.value),
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("option", { value: "", children: t("historyRescue.source") }),
-                  sources.filter((item) => item.id && item.id !== "live").map((item) => /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("option", { value: String(item.id), children: item.status === "not_checked" ? `${item.label || item.id} (${t("historyRescue.notChecked")})` : item.label || item.id }, String(item.id)))
+                  /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("option", { value: "", children: t("historyRescue.source") }),
+                  sources.filter((item) => item.id && item.id !== "live").map((item) => /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("option", { value: String(item.id), children: item.status === "not_checked" ? `${item.label || item.id} (${t("historyRescue.notChecked")})` : item.label || item.id }, String(item.id)))
                 ]
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(
             "div",
             {
               id: "history-rescue-sessions",
@@ -113144,16 +114272,16 @@ ${card.lines.join(`
               "aria-label": t("historyRescue.sessions"),
               ref: tooltipRef2(tips.historyRescueSessions),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("p", { className: "field-label", children: t("historyRescue.sessions") }),
-                rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("p", { className: "notice", children: t("historyRescue.sessionsEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("ul", { className: "history-rescue-session-list", children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { className: "field-label", children: t("historyRescue.sessions") }),
+                rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { className: "notice", children: t("historyRescue.sessionsEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("ul", { className: "history-rescue-session-list", children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
                   FormControlLabel_default,
                   {
-                    control: /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
+                    control: /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
                       Checkbox_default,
                       {
                         size: "small",
                         checked: selected3.includes(row.id),
-                        disabled: !row.selectable || busy11,
+                        disabled: !row.selectable || busy12,
                         onChange: (event) => toggleSession(row.id, event.target.checked),
                         slotProps: {
                           input: {
@@ -113177,16 +114305,16 @@ ${card.lines.join(`
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
               Button_default,
               {
                 id: "history-rescue-scan",
                 type: "button",
                 size: "small",
                 variant: "outlined",
-                sx: BUTTON_SX31,
-                disabled: busy11,
+                sx: BUTTON_SX32,
+                disabled: busy12,
                 ref: tooltipRef2(tips.historyRescueScan),
                 onClick: () => {
                   run("scan", !1);
@@ -113194,14 +114322,14 @@ ${card.lines.join(`
                 children: t("historyRescue.scan")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
               Button_default,
               {
                 id: "history-rescue-compare",
                 type: "button",
                 size: "small",
                 variant: "outlined",
-                sx: BUTTON_SX31,
+                sx: BUTTON_SX32,
                 disabled: !readyCompare,
                 ref: tooltipRef2(tips.historyRescueCompare),
                 onClick: () => {
@@ -113210,14 +114338,14 @@ ${card.lines.join(`
                 children: t("historyRescue.compare")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
               Button_default,
               {
                 id: "history-rescue-crates",
                 type: "button",
                 size: "small",
                 variant: "outlined",
-                sx: BUTTON_SX31,
+                sx: BUTTON_SX32,
                 disabled: !readyWrite,
                 ref: tooltipRef2(tips.historyRescueCrates),
                 onClick: () => {
@@ -113226,14 +114354,14 @@ ${card.lines.join(`
                 children: t("historyRescue.crates")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
               Button_default,
               {
                 id: "history-rescue-restore",
                 type: "button",
                 size: "small",
                 variant: "outlined",
-                sx: BUTTON_SX31,
+                sx: BUTTON_SX32,
                 disabled: !readyWrite || !source2,
                 ref: tooltipRef2(tips.historyRescueRestore),
                 onClick: () => {
@@ -113243,15 +114371,15 @@ ${card.lines.join(`
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("p", { id: "history-rescue-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || historyRescueStatusText(report) })
+          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { id: "history-rescue-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || historyRescueStatusText(report) })
         ]
       }
     );
   }
-  var import_react112, import_jsx_runtime332, BUTTON_SX31, init_HistoryRescuePanel = __esm({
+  var import_react114, import_jsx_runtime333, BUTTON_SX32, init_HistoryRescuePanel = __esm({
     "src/components/HistoryRescuePanel.tsx"() {
       "use strict";
-      import_react112 = __toESM(require_react(), 1);
+      import_react114 = __toESM(require_react(), 1);
       init_Button2();
       init_Checkbox2();
       init_FormControlLabel2();
@@ -113264,14 +114392,14 @@ ${card.lines.join(`
       init_notice_store();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime332 = __toESM(require_jsx_runtime(), 1), BUTTON_SX31 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime333 = __toESM(require_jsx_runtime(), 1), BUTTON_SX32 = { textTransform: "none", minHeight: 44 };
     }
   });
 
   // src/components/VenueTagPanel.tsx
   function VenueTagPanel() {
-    let history2 = useHistory(), [report, setReport] = (0, import_react113.useState)(null), [venue, setVenue] = (0, import_react113.useState)(""), [busy11, setBusy2] = (0, import_react113.useState)(!1), [error2, setError] = (0, import_react113.useState)(""), sessionId = history2.historyId;
-    (0, import_react113.useEffect)(() => {
+    let history2 = useHistory(), [report, setReport] = (0, import_react115.useState)(null), [venue, setVenue] = (0, import_react115.useState)(""), [busy12, setBusy2] = (0, import_react115.useState)(!1), [error2, setError] = (0, import_react115.useState)(""), sessionId = history2.historyId;
+    (0, import_react115.useEffect)(() => {
       let cancel = !1;
       return loadVenueSessions(state.space).then((body2) => {
         cancel || (setReport(body2), setError(""));
@@ -113282,7 +114410,7 @@ ${card.lines.join(`
       };
     }, [sessionId, history2.sessions.length]);
     let current5 = report?.sessions?.find((row) => row.id === sessionId);
-    (0, import_react113.useEffect)(() => {
+    (0, import_react115.useEffect)(() => {
       if (!current5) {
         setVenue("");
         return;
@@ -113290,7 +114418,7 @@ ${card.lines.join(`
       setVenue(current5.venue || current5.suggested_venue || "");
     }, [current5?.id, current5?.venue, current5?.suggested_venue]);
     async function save3(event) {
-      if (event.preventDefault(), !(sessionId === null || busy11)) {
+      if (event.preventDefault(), !(sessionId === null || busy12)) {
         setBusy2(!0);
         try {
           let body2 = await tagVenueSession(state.space, sessionId, venue);
@@ -113303,7 +114431,7 @@ ${card.lines.join(`
       }
     }
     async function clear() {
-      if (!(sessionId === null || busy11)) {
+      if (!(sessionId === null || busy12)) {
         setBusy2(!0);
         try {
           let body2 = await untagVenueSession(state.space, sessionId);
@@ -113316,16 +114444,16 @@ ${card.lines.join(`
       }
     }
     let bookings = report?.bookings ?? [], status5 = current5 ? venueSessionLabel(current5) : t("venueRepeat.chooseSession");
-    return /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)("section", { id: "venue-tag", className: "venue-tag operations", "aria-labelledby": "venue-tag-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("h2", { id: "venue-tag-heading", className: "operations-heading", children: t("venueRepeat.tagHeading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { id: "venue-tag-status", children: status5 }),
-      error2 ? /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { role: "alert", children: error2 }) : null,
-      sessionId === null ? null : /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)("form", { className: "venue-tag-form", onSubmit: (event) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("section", { id: "venue-tag", className: "venue-tag operations", "aria-labelledby": "venue-tag-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("h2", { id: "venue-tag-heading", className: "operations-heading", children: t("venueRepeat.tagHeading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { id: "venue-tag-status", children: status5 }),
+      error2 ? /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { role: "alert", children: error2 }) : null,
+      sessionId === null ? null : /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("form", { className: "venue-tag-form", onSubmit: (event) => {
         save3(event);
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-name", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("span", { children: t("venueRepeat.venueLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-name", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("span", { children: t("venueRepeat.venueLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
             "input",
             {
               id: "venue-tag-name",
@@ -113339,9 +114467,9 @@ ${card.lines.join(`
             }
           )
         ] }),
-        bookings.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-booking", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("span", { children: t("venueRepeat.bookingLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(
+        bookings.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-booking", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("span", { children: t("venueRepeat.bookingLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)(
             "select",
             {
               id: "venue-tag-booking",
@@ -113352,31 +114480,31 @@ ${card.lines.join(`
                 event.target.value && setVenue(event.target.value);
               },
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("option", { value: "", children: t("venueRepeat.bookingNone") }),
-                bookings.map((booking) => /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("option", { value: booking.venue, children: booking.date ? `${booking.venue} (${booking.date})` : booking.venue }, `${booking.venue}-${booking.date ?? ""}`))
+                /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("option", { value: "", children: t("venueRepeat.bookingNone") }),
+                bookings.map((booking) => /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("option", { value: booking.venue, children: booking.date ? `${booking.venue} (${booking.date})` : booking.venue }, `${booking.venue}-${booking.date ?? ""}`))
               ]
             }
           )
         ] }) : null,
-        current5?.suggested_venue && !current5.tagged ? /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { children: t("venueRepeat.suggested", { venue: current5.suggested_venue }) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)("div", { className: "venue-tag-actions", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
+        current5?.suggested_venue && !current5.tagged ? /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { children: t("venueRepeat.suggested", { venue: current5.suggested_venue }) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("div", { className: "venue-tag-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
             "button",
             {
               id: "venue-tag-save",
               type: "submit",
-              disabled: busy11 || !venue.trim(),
+              disabled: busy12 || !venue.trim(),
               "aria-label": t("venueRepeat.save"),
               ref: tooltipRef2(tips.venueRepeatSave),
               children: t("venueRepeat.save")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
             "button",
             {
               id: "venue-tag-clear",
               type: "button",
-              disabled: busy11 || !current5?.tagged,
+              disabled: busy12 || !current5?.tagged,
               "aria-label": t("venueRepeat.clear"),
               ref: tooltipRef2(tips.venueRepeatClear),
               onClick: () => {
@@ -113389,10 +114517,10 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_react113, import_jsx_runtime333, init_VenueTagPanel = __esm({
+  var import_react115, import_jsx_runtime334, init_VenueTagPanel = __esm({
     "src/components/VenueTagPanel.tsx"() {
       "use strict";
-      import_react113 = __toESM(require_react(), 1);
+      import_react115 = __toESM(require_react(), 1);
       init_tooltip_ref();
       init_HistoryContext();
       init_api();
@@ -113401,36 +114529,36 @@ ${card.lines.join(`
       init_state();
       init_notice_store();
       init_tooltip_strings();
-      import_jsx_runtime333 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime334 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/components/BeatgridBlock.tsx
   function BeatgridMarker({ mark }) {
     let bpmNumber = Number(mark.bpm), name = "";
-    return mark.bpm != null && mark.bpm !== "" && Number.isFinite(bpmNumber) ? name = t("markers.bpm", { bpm: formatNumber(bpmNumber, { maximumFractionDigits: 20 }) }) : mark.beats != null && (name = t("markers.beats", { count: Number(mark.beats) })), /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("div", { className: "marker", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("span", {}),
-      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("span", {}),
-      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("span", { children: beatSeconds(mark.position) }),
-      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("span", { children: name })
+    return mark.bpm != null && mark.bpm !== "" && Number.isFinite(bpmNumber) ? name = t("markers.bpm", { bpm: formatNumber(bpmNumber, { maximumFractionDigits: 20 }) }) : mark.beats != null && (name = t("markers.beats", { count: Number(mark.beats) })), /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)("div", { className: "marker", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", { children: beatSeconds(mark.position) }),
+      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", { children: name })
     ] });
   }
   function BeatgridBlock({ track }) {
     if (!beatgridViewOnly(track.markers_unavailable)) return null;
     let suspect = beatgridIsSuspect(track.beatgrid_warning_code), key = beatgridWarningKey(track.beatgrid_warning_code), reason = key === "markers.gridUnknown" ? typeof track.beatgrid_warning == "string" && track.beatgrid_warning ? track.beatgrid_warning : t("markers.gridUnknown") : t(key ?? "markers.gridUnknown"), empty = !suspect && !(track.beatgrid && track.beatgrid.length > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)(import_jsx_runtime334.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("h4", { children: t("markers.gridHeading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { className: "detail-kicker", children: t("markers.gridViewOnly") }),
-      suspect ? /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { className: "detail-kicker warn", role: "status", children: t("markers.gridSuspect", { reason }) }) : empty ? /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { className: "detail-kicker", children: t("markers.gridNone") }) : null,
-      (track.beatgrid || []).map((mark, index) => /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(BeatgridMarker, { mark }, `${beatSeconds(mark.position)}-${index}`))
+    return /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)(import_jsx_runtime335.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("h4", { children: t("markers.gridHeading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { className: "detail-kicker", children: t("markers.gridViewOnly") }),
+      suspect ? /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { className: "detail-kicker warn", role: "status", children: t("markers.gridSuspect", { reason }) }) : empty ? /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { className: "detail-kicker", children: t("markers.gridNone") }) : null,
+      (track.beatgrid || []).map((mark, index) => /* @__PURE__ */ (0, import_jsx_runtime335.jsx)(BeatgridMarker, { mark }, `${beatSeconds(mark.position)}-${index}`))
     ] });
   }
-  var import_jsx_runtime334, init_BeatgridBlock = __esm({
+  var import_jsx_runtime335, init_BeatgridBlock = __esm({
     "src/components/BeatgridBlock.tsx"() {
       "use strict";
       init_beatgrid_view();
       init_i18n();
-      import_jsx_runtime334 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime335 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -113443,8 +114571,8 @@ ${card.lines.join(`
     if (!Number.isFinite(seconds)) return null;
     for (let segment of segments)
       if (seconds >= segment.start && seconds < segment.end) return segment;
-    let last4 = segments.at(-1);
-    return last4 && seconds >= last4.end ? last4 : null;
+    let last5 = segments.at(-1);
+    return last5 && seconds >= last5.end ? last5 : null;
   }
   function segmentLine(segment) {
     return t("keyTimeline.row", {
@@ -113479,14 +114607,14 @@ ${card.lines.join(`
 
   // src/components/KeyTimeline.tsx
   function KeyTimeline({ trackId: trackId3, space, seratoKey }) {
-    let [reply, setReply] = (0, import_react114.useState)(null), [busy11, setBusy2] = (0, import_react114.useState)(!1), [error2, setError] = (0, import_react114.useState)(""), [player2, setPlayer] = (0, import_react114.useState)(() => {
+    let [reply, setReply] = (0, import_react116.useState)(null), [busy12, setBusy2] = (0, import_react116.useState)(!1), [error2, setError] = (0, import_react116.useState)(""), [player2, setPlayer] = (0, import_react116.useState)(() => {
       let now2 = getPlayerState();
       return { trackId: now2.trackId, currentTime: now2.currentTime };
     });
-    (0, import_react114.useEffect)(
+    (0, import_react116.useEffect)(
       () => subscribe((next3) => setPlayer({ trackId: next3.trackId, currentTime: next3.currentTime })),
       []
-    ), (0, import_react114.useEffect)(() => {
+    ), (0, import_react116.useEffect)(() => {
       setReply(null), setError("");
     }, [trackId3, space]);
     async function run(redo) {
@@ -113505,30 +114633,30 @@ ${card.lines.join(`
       }
     }
     let segments = reply?.available ? reply.segments ?? [] : [], now = player2.trackId === trackId3 ? segmentAt(segments, player2.currentTime) : null;
-    return /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)("div", { className: "key-timeline", "data-key-timeline": "", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("h4", { className: "detail-kicker", children: t("keyTimeline.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: busy11 ? t("keyTimeline.working") : error2 || (reply?.available ? timelineSummary(reply, seratoKey) : t("keyTimeline.notYet")) }),
-      now ? /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { className: "key-now", "data-key-now": "", children: t("keyTimeline.now", { key: now.key, name: now.name }) }) : null,
-      segments.length ? /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("ol", { className: "key-segments", "aria-label": t("keyTimeline.heading"), children: segments.map((segment) => /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("li", { "aria-current": segment === now ? "true" : void 0, children: segmentLine(segment) }, segment.start)) }) : null,
-      reply?.available ? null : /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("button", { type: "button", className: "text-button", "data-key-analyze": "", disabled: busy11, ref: tooltipRef(tips.keyAnalyze), onClick: () => {
+    return /* @__PURE__ */ (0, import_jsx_runtime336.jsxs)("div", { className: "key-timeline", "data-key-timeline": "", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("h4", { className: "detail-kicker", children: t("keyTimeline.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: busy12 ? t("keyTimeline.working") : error2 || (reply?.available ? timelineSummary(reply, seratoKey) : t("keyTimeline.notYet")) }),
+      now ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("p", { className: "key-now", "data-key-now": "", children: t("keyTimeline.now", { key: now.key, name: now.name }) }) : null,
+      segments.length ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("ol", { className: "key-segments", "aria-label": t("keyTimeline.heading"), children: segments.map((segment) => /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("li", { "aria-current": segment === now ? "true" : void 0, children: segmentLine(segment) }, segment.start)) }) : null,
+      reply?.available ? null : /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("button", { type: "button", className: "text-button", "data-key-analyze": "", disabled: busy12, ref: tooltipRef(tips.keyAnalyze), onClick: () => {
         run(!1);
       }, children: t("keyTimeline.analyze") }),
-      reply?.available ? /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("button", { type: "button", className: "text-button", "data-key-redo": "", disabled: busy11, ref: tooltipRef(tips.keyRedo), onClick: () => {
+      reply?.available ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("button", { type: "button", className: "text-button", "data-key-redo": "", disabled: busy12, ref: tooltipRef(tips.keyRedo), onClick: () => {
         run(!0);
       }, children: t("keyTimeline.redo") }) : null
     ] });
   }
-  var import_react114, import_jsx_runtime335, init_KeyTimeline = __esm({
+  var import_react116, import_jsx_runtime336, init_KeyTimeline = __esm({
     "src/components/KeyTimeline.tsx"() {
       "use strict";
-      import_react114 = __toESM(require_react(), 1);
+      import_react116 = __toESM(require_react(), 1);
       init_api();
       init_i18n();
       init_player();
       init_key_timeline();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime335 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime336 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -113603,11 +114731,11 @@ ${card.lines.join(`
       ...fingerprint ? { fingerprint } : {}
     });
   }
-  async function undoCueEdit(snapshotId7) {
+  async function undoCueEdit(snapshotId8) {
     return await postJSON("/api/cue-edit", {
       action: "undo",
       confirm: !0,
-      snapshot_id: snapshotId7
+      snapshot_id: snapshotId8
     });
   }
   function padSignature(pad) {
@@ -113631,7 +114759,7 @@ ${card.lines.join(`
     function onKeyDown2(event) {
       jumpable && (event.key !== "Enter" && event.key !== " " || (event.preventDefault(), jumpCue(slot)));
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime336.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(
       "div",
       {
         className: cue ? "marker" : "marker marker-empty",
@@ -113640,38 +114768,38 @@ ${card.lines.join(`
         onClick: jumpable ? onJump : void 0,
         onKeyDown: jumpable ? onKeyDown2 : void 0,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("span", { className: "marker-slot", children: slot >= 0 ? String(slot + 1) : "" }),
-          /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("span", { className: "swatch", style: swatchStyle }),
-          /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("span", { children: cue ? formatCueTime(cue.start_ms) : "—" }),
-          /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("span", { children: cue ? named2 || t("markers.cue", { number: slot >= 0 ? slot + 1 : 0 }) : t("markers.cueEmpty") })
+          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "marker-slot", children: slot >= 0 ? String(slot + 1) : "" }),
+          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "swatch", style: swatchStyle }),
+          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { children: cue ? formatCueTime(cue.start_ms) : "—" }),
+          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { children: cue ? named2 || t("markers.cue", { number: slot >= 0 ? slot + 1 : 0 }) : t("markers.cueEmpty") })
         ]
       }
     );
   }
   function CuePads({ cues: cues2 }) {
     let slots = cueSlots(cues2), extra = extraCues(cues2);
-    return /* @__PURE__ */ (0, import_jsx_runtime336.jsxs)(import_jsx_runtime336.Fragment, { children: [
-      slots.map((cue, slot) => /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(CueSlot, { slot, cue }, slot)),
+    return /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(import_jsx_runtime337.Fragment, { children: [
+      slots.map((cue, slot) => /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(CueSlot, { slot, cue }, slot)),
       extra.map((cue, index) => {
         let cueIndex = Number(cue.index), slot = Number.isInteger(cueIndex) ? cueIndex : -1;
-        return /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
+        return /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
       })
     ] });
   }
-  var import_jsx_runtime336, init_CuePads = __esm({
+  var import_jsx_runtime337, init_CuePads = __esm({
     "src/components/CuePads.tsx"() {
       "use strict";
       init_player();
       init_cue_view();
       init_i18n();
-      import_jsx_runtime336 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime337 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/components/CueEditor.tsx
   function CueEditor({ track, writable }) {
-    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react115.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react115.useState)(() => padsFromCues(track.cues)), [pending3, setPending] = (0, import_react115.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react115.useState)(null), [palette2, setPalette] = (0, import_react115.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react115.useState)(null), [editable, setEditable] = (0, import_react115.useState)(!1), [reasonText3, setReasonText] = (0, import_react115.useState)(null), [busy11, setBusy2] = (0, import_react115.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react115.useState)(null), [status5, setStatus] = (0, import_react115.useState)(""), [undoId, setUndoId] = (0, import_react115.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending3), diffs = pendingDiffs(baseline, pending3), canEdit = writable && editable && !busy11;
-    (0, import_react115.useEffect)(() => {
+    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react117.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react117.useState)(() => padsFromCues(track.cues)), [pending3, setPending] = (0, import_react117.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react117.useState)(null), [palette2, setPalette] = (0, import_react117.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react117.useState)(null), [editable, setEditable] = (0, import_react117.useState)(!1), [reasonText3, setReasonText] = (0, import_react117.useState)(null), [busy12, setBusy2] = (0, import_react117.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react117.useState)(null), [status5, setStatus] = (0, import_react117.useState)(""), [undoId, setUndoId] = (0, import_react117.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending3), diffs = pendingDiffs(baseline, pending3), canEdit = writable && editable && !busy12;
+    (0, import_react117.useEffect)(() => {
       let cancelled = !1;
       return setBaseline(padsFromCues(track.cues)), setPending(padsFromCues(track.cues)), setSwapFrom(null), setStatus(""), previewCueEdit(track.id, space).then((plan) => {
         if (cancelled) return;
@@ -113719,7 +114847,7 @@ ${card.lines.join(`
       }
     }
     async function onUndoLast() {
-      if (!(!undoId || busy11)) {
+      if (!(!undoId || busy12)) {
         setBusy2(!0);
         try {
           await undoCueEdit(undoId), lastUndoSnapshot = null, setUndoId(null);
@@ -113739,11 +114867,11 @@ ${card.lines.join(`
     let cues2 = track.cues || [], note2 = t("markers.cueEdit.help");
     track.markers_unavailable ? note2 = t("markers.unavailable") : !track.markers_found && cues2.length === 0 ? note2 = t("markers.none") : !editable && reasonText3 ? note2 = reasonText3 : editable ? note2 = t("markers.cueEdit.help") : note2 = t("markers.readOnly");
     let showPads = !track.markers_unavailable && (cues2.length > 0 || canEdit);
-    return /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(import_jsx_runtime337.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("p", { className: "detail-kicker", children: note2 }),
-      showPads && !canEdit ? /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(CuePads, { cues: cues2 }) : null,
-      showPads && canEdit ? /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)("div", { className: "cue-editor", "data-editable": "true", children: [
-        pending3.map((pad, slot) => /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(import_jsx_runtime338.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("p", { className: "detail-kicker", children: note2 }),
+      showPads && !canEdit ? /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(CuePads, { cues: cues2 }) : null,
+      showPads && canEdit ? /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("div", { className: "cue-editor", "data-editable": "true", children: [
+        pending3.map((pad, slot) => /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
           CueEditRow,
           {
             slot,
@@ -113763,18 +114891,18 @@ ${card.lines.join(`
         )),
         extraCues(cues2).map((cue, index) => {
           let cueIndex = Number(cue.index), slot = Number.isInteger(cueIndex) ? cueIndex : -1;
-          return /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
+          return /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
         }),
-        dirty ? /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)("div", { className: "cue-editor-pending", role: "region", "aria-label": t("markers.cueEdit.pending"), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("p", { className: "detail-kicker", children: t("markers.cueEdit.pending") }),
-          diffs.map((diff) => /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)("p", { className: "cue-diff", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "marker-slot", children: diff.slot + 1 }),
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { children: padSummary(diff.before, t("markers.cueEmpty")) }),
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { children: padSummary(diff.after, t("markers.cueEmpty")) })
+        dirty ? /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("div", { className: "cue-editor-pending", role: "region", "aria-label": t("markers.cueEdit.pending"), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("p", { className: "detail-kicker", children: t("markers.cueEdit.pending") }),
+          diffs.map((diff) => /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("p", { className: "cue-diff", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "marker-slot", children: diff.slot + 1 }),
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { children: padSummary(diff.before, t("markers.cueEmpty")) }),
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { children: padSummary(diff.after, t("markers.cueEmpty")) })
           ] }, diff.slot)),
-          /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)("div", { className: "cue-editor-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("div", { className: "cue-editor-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
               "button",
               {
                 type: "button",
@@ -113787,33 +114915,33 @@ ${card.lines.join(`
                 children: t("markers.cueEdit.apply")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
               "button",
               {
                 type: "button",
                 className: "text-button",
                 ref: tooltipRef2(cueEditDiscardTip),
-                disabled: busy11,
+                disabled: busy12,
                 onClick: onDiscard,
                 children: t("markers.cueEdit.discard")
               }
             )
           ] })
         ] }) : null,
-        undoId ? /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("div", { className: "cue-editor-actions", children: /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+        undoId ? /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("div", { className: "cue-editor-actions", children: /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
           "button",
           {
             type: "button",
             className: "text-button",
             ref: tooltipRef2(tips.cueEditUndo),
-            disabled: busy11,
+            disabled: busy12,
             onClick: () => {
               onUndoLast();
             },
             children: t("markers.cueEdit.undo")
           }
         ) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("p", { id: liveRegionId, className: "visually-hidden", role: "status", "aria-live": "polite", children: status5 })
+        /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("p", { id: liveRegionId, className: "visually-hidden", role: "status", "aria-live": "polite", children: status5 })
       ] }) : null
     ] });
   }
@@ -113833,14 +114961,14 @@ ${card.lines.join(`
     function onKeyDown2(event) {
       pad && (event.key !== "Enter" && event.key !== " " || (event.preventDefault(), onJump()));
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(
       "div",
       {
         className: pad ? "marker cue-edit-row" : "marker marker-empty cue-edit-row",
         "data-slot": String(number),
         "data-swap": swapArmed ? "true" : void 0,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
             "span",
             {
               className: "marker-slot",
@@ -113851,11 +114979,11 @@ ${card.lines.join(`
               children: number
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "swatch", style: swatchStyle }),
-          pad ? /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(import_jsx_runtime337.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)("label", { className: "cue-edit-time", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.time") }),
-              /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "swatch", style: swatchStyle }),
+          pad ? /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(import_jsx_runtime338.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("label", { className: "cue-edit-time", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.time") }),
+              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
                 "input",
                 {
                   ref: tooltipRef2(disabled ? locked : cueEditTimeTip),
@@ -113875,9 +115003,9 @@ ${card.lines.join(`
                 `time-${slot}-${pad.start_ms}`
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)("label", { className: "cue-edit-name", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.name") }),
-              /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("label", { className: "cue-edit-name", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.name") }),
+              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
                 "input",
                 {
                   ref: tooltipRef2(disabled ? locked : cueEditNameTip),
@@ -113888,21 +115016,21 @@ ${card.lines.join(`
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)("label", { className: "cue-edit-color", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.color") }),
-              /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("label", { className: "cue-edit-color", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.color") }),
+              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
                 "select",
                 {
                   ref: tooltipRef2(disabled ? locked : cueEditColorTip),
                   value: pad.color || palette2[slot] || DEFAULT_PALETTE[slot],
                   disabled,
                   onChange: (event) => onChange({ ...pad, color: event.currentTarget.value }),
-                  children: palette2.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("option", { value: hex, children: hex }, hex))
+                  children: palette2.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("option", { value: hex, children: hex }, hex))
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)("div", { className: "cue-edit-nudge", children: [
-              [-1, -10, 1, 10].map((delta) => /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("div", { className: "cue-edit-nudge", children: [
+              [-1, -10, 1, 10].map((delta) => /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
                 "button",
                 {
                   type: "button",
@@ -113914,8 +115042,8 @@ ${card.lines.join(`
                 },
                 delta
               )),
-              beatMs ? /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(import_jsx_runtime337.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+              beatMs ? /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(import_jsx_runtime338.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
                   "button",
                   {
                     type: "button",
@@ -113926,7 +115054,7 @@ ${card.lines.join(`
                     children: t("markers.cueEdit.beatBack")
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
                   "button",
                   {
                     type: "button",
@@ -113939,7 +115067,7 @@ ${card.lines.join(`
                 )
               ] }) : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
               "button",
               {
                 type: "button",
@@ -113950,7 +115078,7 @@ ${card.lines.join(`
                 children: t("markers.cueEdit.delete")
               }
             )
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
             "button",
             {
               type: "button",
@@ -113961,7 +115089,7 @@ ${card.lines.join(`
               children: t("markers.cueEdit.setAtPlayhead")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
             "button",
             {
               type: "button",
@@ -113986,10 +115114,10 @@ ${card.lines.join(`
     let minutes = Number(match2[1]), seconds = Number(match2[2]), frac = match2[3] ? Number(match2[3].padEnd(3, "0")) : 0;
     return seconds >= 60 ? null : minutes * 6e4 + seconds * 1e3 + frac;
   }
-  var import_react115, import_jsx_runtime337, DEFAULT_PALETTE, lastUndoSnapshot, init_CueEditor = __esm({
+  var import_react117, import_jsx_runtime338, DEFAULT_PALETTE, lastUndoSnapshot, init_CueEditor = __esm({
     "src/components/CueEditor.tsx"() {
       "use strict";
-      import_react115 = __toESM(require_react(), 1);
+      import_react117 = __toESM(require_react(), 1);
       init_cue_edit();
       init_PlayerContext();
       init_TrackListContext();
@@ -114000,7 +115128,7 @@ ${card.lines.join(`
       init_tooltip_strings();
       init_tooltip_ref();
       init_CuePads();
-      import_jsx_runtime337 = __toESM(require_jsx_runtime(), 1), DEFAULT_PALETTE = [
+      import_jsx_runtime338 = __toESM(require_jsx_runtime(), 1), DEFAULT_PALETTE = [
         "#C02626",
         "#F8821A",
         "#173BA2",
@@ -114014,55 +115142,55 @@ ${card.lines.join(`
   });
 
   // node_modules/@mui/icons-material/ContentCopy.mjs
-  var import_jsx_runtime338, ContentCopy_default, init_ContentCopy = __esm({
+  var import_jsx_runtime339, ContentCopy_default, init_ContentCopy = __esm({
     "node_modules/@mui/icons-material/ContentCopy.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime338 = __toESM(require_jsx_runtime(), 1), ContentCopy_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime338.jsx)("path", {
+      import_jsx_runtime339 = __toESM(require_jsx_runtime(), 1), ContentCopy_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime339.jsx)("path", {
         d: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2m0 16H8V7h11z"
       }), "ContentCopy");
     }
   });
 
   // node_modules/@mui/icons-material/GraphicEq.mjs
-  var import_jsx_runtime339, GraphicEq_default, init_GraphicEq = __esm({
+  var import_jsx_runtime340, GraphicEq_default, init_GraphicEq = __esm({
     "node_modules/@mui/icons-material/GraphicEq.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime339 = __toESM(require_jsx_runtime(), 1), GraphicEq_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime339.jsx)("path", {
+      import_jsx_runtime340 = __toESM(require_jsx_runtime(), 1), GraphicEq_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime340.jsx)("path", {
         d: "M7 18h2V6H7zm4 4h2V2h-2zm-8-8h2v-4H3zm12 4h2V6h-2zm4-8v4h2v-4z"
       }), "GraphicEq");
     }
   });
 
   // node_modules/@mui/icons-material/LibraryMusic.mjs
-  var import_jsx_runtime340, LibraryMusic_default, init_LibraryMusic = __esm({
+  var import_jsx_runtime341, LibraryMusic_default, init_LibraryMusic = __esm({
     "node_modules/@mui/icons-material/LibraryMusic.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime340 = __toESM(require_jsx_runtime(), 1), LibraryMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime340.jsx)("path", {
+      import_jsx_runtime341 = __toESM(require_jsx_runtime(), 1), LibraryMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime341.jsx)("path", {
         d: "M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m-2 5h-3v5.5c0 1.38-1.12 2.5-2.5 2.5S10 13.88 10 12.5s1.12-2.5 2.5-2.5c.57 0 1.08.19 1.5.51V5h4zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4z"
       }), "LibraryMusic");
     }
   });
 
   // node_modules/@mui/icons-material/QueueMusic.mjs
-  var import_jsx_runtime341, QueueMusic_default, init_QueueMusic = __esm({
+  var import_jsx_runtime342, QueueMusic_default, init_QueueMusic = __esm({
     "node_modules/@mui/icons-material/QueueMusic.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime341 = __toESM(require_jsx_runtime(), 1), QueueMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime341.jsx)("path", {
+      import_jsx_runtime342 = __toESM(require_jsx_runtime(), 1), QueueMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime342.jsx)("path", {
         d: "M15 6H3v2h12zm0 4H3v2h12zM3 16h8v-2H3zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6z"
       }), "QueueMusic");
     }
   });
 
   // node_modules/@mui/icons-material/Sell.mjs
-  var import_jsx_runtime342, Sell_default, init_Sell = __esm({
+  var import_jsx_runtime343, Sell_default, init_Sell = __esm({
     "node_modules/@mui/icons-material/Sell.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime342 = __toESM(require_jsx_runtime(), 1), Sell_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime342.jsx)("path", {
+      import_jsx_runtime343 = __toESM(require_jsx_runtime(), 1), Sell_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime343.jsx)("path", {
         d: "m21.41 11.41-8.83-8.83c-.37-.37-.88-.58-1.41-.58H4c-1.1 0-2 .9-2 2v7.17c0 .53.21 1.04.59 1.41l8.83 8.83c.78.78 2.05.78 2.83 0l7.17-7.17c.78-.78.78-2.04-.01-2.83M6.5 8C5.67 8 5 7.33 5 6.5S5.67 5 6.5 5 8 5.67 8 6.5 7.33 8 6.5 8"
       }), "Sell");
     }
@@ -114083,8 +115211,8 @@ ${card.lines.join(`
     trackId: trackId3,
     playName
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime343.jsxs)("header", { className: "detail-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("header", { className: "detail-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
         "span",
         {
           className: color2 ? "detail-swatch" : "detail-swatch detail-swatch-empty",
@@ -114092,24 +115220,24 @@ ${card.lines.join(`
           "aria-hidden": "true"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime343.jsxs)("div", { className: "detail-head-copy", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("h2", { children: title2 }),
-        artist2 ? /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("p", { className: "artist", children: artist2 }) : null,
-        album ? /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("p", { className: "detail-album", children: album }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("p", { className: "detail-meta", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("div", { className: "detail-head-copy", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("h2", { children: title2 }),
+        artist2 ? /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("p", { className: "artist", children: artist2 }) : null,
+        album ? /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("p", { className: "detail-album", children: album }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("p", { className: "detail-meta", children: [
           ["column.bpm", bpm],
           ["column.key", musicalKey],
           ["column.time", length2]
-        ].map(([key, value], index) => /* @__PURE__ */ (0, import_jsx_runtime343.jsxs)("span", { className: "detail-meta-fact", children: [
-          index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("span", { "aria-hidden": "true", children: " · " }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("span", { className: "visually-hidden", children: `${t(key)} ` }),
-          /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("span", { children: value })
+        ].map(([key, value], index) => /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("span", { className: "detail-meta-fact", children: [
+          index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("span", { "aria-hidden": "true", children: " · " }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("span", { className: "visually-hidden", children: `${t(key)} ` }),
+          /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("span", { children: value })
         ] }, key)) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime343.jsxs)("div", { className: "detail-head-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(PlayButton, { variant: "detail", trackId: trackId3, name: playName }),
-        /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(PlayedTonightControls, { trackId: trackId3, variant: "detail" }),
-        /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(DetailActionsMenu, {})
+      /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("div", { className: "detail-head-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(PlayButton, { variant: "detail", trackId: trackId3, name: playName }),
+        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(PlayedTonightControls, { trackId: trackId3, variant: "detail" }),
+        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(DetailActionsMenu, {})
       ] })
     ] });
   }
@@ -114118,9 +115246,9 @@ ${card.lines.join(`
     active: active2,
     onJump
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("nav", { className: "detail-nav", "aria-label": t("detail.sections"), children: chips.map((chip) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("nav", { className: "detail-nav", "aria-label": t("detail.sections"), children: chips.map((chip) => {
       let name = chip.count == null ? chip.label : t("detail.counted", { label: chip.label, count: chip.count });
-      return /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
         "button",
         {
           type: "button",
@@ -114142,16 +115270,16 @@ ${card.lines.join(`
     children
   }) {
     let open = useDetailSectionOpen(id), Icon = SECTION_ICON[id], headingId = `detail-section-heading-${id}`, bodyId = `detail-section-body-${id}`, label = count == null ? title2 : t("detail.counted", { label: title2, count });
-    return empty ? /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(
+    return empty ? /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
       "section",
       {
         className: "detail-card detail-card-empty",
         "data-detail-section": id,
         id: `detail-section-${id}`,
         "aria-labelledby": headingId,
-        children: /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("h3", { id: headingId, className: "detail-empty-line", children: empty })
+        children: /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("h3", { id: headingId, className: "detail-empty-line", children: empty })
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime343.jsxs)(
+    ) : /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)(
       "section",
       {
         className: "detail-card",
@@ -114159,10 +115287,10 @@ ${card.lines.join(`
         id: `detail-section-${id}`,
         "aria-labelledby": headingId,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime343.jsxs)("div", { className: "detail-card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(Icon, { className: "detail-card-icon", "aria-hidden": "true" }),
-            /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("h3", { id: headingId, children: label }),
-            /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("div", { className: "detail-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(Icon, { className: "detail-card-icon", "aria-hidden": "true" }),
+            /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("h3", { id: headingId, children: label }),
+            /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
               "button",
               {
                 type: "button",
@@ -114176,7 +115304,7 @@ ${card.lines.join(`
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime343.jsx)("div", { id: bodyId, hidden: !open, children })
+          /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("div", { id: bodyId, hidden: !open, children })
         ]
       }
     );
@@ -114185,7 +115313,7 @@ ${card.lines.join(`
     event.preventDefault();
   }
   function DetailActionsMenu() {
-    let list = useTrackList(), detail3 = list.detail.kind === "track" ? list.detail.track : null, [anchor, setAnchor] = (0, import_react116.useState)(null), buttonRef = (0, import_react116.useRef)(null), skipRestore = (0, import_react116.useRef)(!1), open = !!anchor, bindTooltip = tooltipRef(tips.detailActions);
+    let list = useTrackList(), detail3 = list.detail.kind === "track" ? list.detail.track : null, [anchor, setAnchor] = (0, import_react118.useState)(null), buttonRef = (0, import_react118.useRef)(null), skipRestore = (0, import_react118.useRef)(!1), open = !!anchor, bindTooltip = tooltipRef(tips.detailActions);
     if (!detail3) return null;
     let writable = !!(detail3.serato?.writable && list.writable), manager2 = detail3.serato?.file_manager || list.serato?.file_manager || "Finder", items = [
       {
@@ -114263,8 +115391,8 @@ ${card.lines.join(`
       let node2 = buttonRef.current;
       node2 && node2.isConnected && node2.focus();
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime343.jsxs)("span", { className: "detail-actions", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("span", { className: "detail-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
         Button_default,
         {
           id: "detail-actions",
@@ -114272,7 +115400,7 @@ ${card.lines.join(`
           size: "small",
           variant: "outlined",
           color: "inherit",
-          sx: BUTTON_SX32,
+          sx: BUTTON_SX33,
           ref: (node2) => {
             buttonRef.current = node2, bindTooltip(node2);
           },
@@ -114284,7 +115412,7 @@ ${card.lines.join(`
           children: t("detail.actions")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
         Menu_default,
         {
           id: "detail-actions-menu",
@@ -114305,7 +115433,7 @@ ${card.lines.join(`
               dense: !0
             }
           },
-          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime343.jsx)(
+          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
             MenuItem_default,
             {
               id: item.id,
@@ -114328,10 +115456,10 @@ ${card.lines.join(`
   function detailTitle(track) {
     return track.title || track.name || "" || t("track.untitled");
   }
-  var import_react116, import_jsx_runtime343, BUTTON_SX32, SECTION_ICON, init_DetailChrome = __esm({
+  var import_react118, import_jsx_runtime344, BUTTON_SX33, SECTION_ICON, init_DetailChrome = __esm({
     "src/components/DetailChrome.tsx"() {
       "use strict";
-      import_react116 = __toESM(require_react(), 1);
+      import_react118 = __toESM(require_react(), 1);
       init_ContentCopy();
       init_GraphicEq();
       init_LibraryMusic();
@@ -114350,7 +115478,7 @@ ${card.lines.join(`
       init_TrackListContext();
       init_PlayButton();
       init_PlayedTonightControls();
-      import_jsx_runtime343 = __toESM(require_jsx_runtime(), 1), BUTTON_SX32 = { textTransform: "none", minWidth: 0 }, SECTION_ICON = {
+      import_jsx_runtime344 = __toESM(require_jsx_runtime(), 1), BUTTON_SX33 = { textTransform: "none", minWidth: 0 }, SECTION_ICON = {
         related: QueueMusic_default,
         markers: GraphicEq_default,
         crates: LibraryMusic_default,
@@ -114383,8 +115511,8 @@ ${card.lines.join(`
 
   // src/components/MixCompat.tsx
   function MixCompat({ trackId: trackId3, path, space, crate }) {
-    let [reply, setReply] = (0, import_react117.useState)(null), [error2, setError] = (0, import_react117.useState)(""), [busy11, setBusy2] = (0, import_react117.useState)(!1), [round4, setRound] = (0, import_react117.useState)(0);
-    (0, import_react117.useEffect)(() => {
+    let [reply, setReply] = (0, import_react119.useState)(null), [error2, setError] = (0, import_react119.useState)(""), [busy12, setBusy2] = (0, import_react119.useState)(!1), [round4, setRound] = (0, import_react119.useState)(0);
+    (0, import_react119.useEffect)(() => {
       if (!path) return;
       let cancelled = !1;
       return setBusy2(!0), setError(""), (async () => {
@@ -114411,17 +115539,17 @@ ${card.lines.join(`
       }
     }
     let rows = reply?.suggestions ?? [], note2 = "";
-    return busy11 ? note2 = t("mixCompat.loading") : error2 ? note2 = error2 : reply && (note2 = rows.length ? t("mixCompat.intro") : t("mixCompat.none")), /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("div", { className: "mix-compat", "data-mix-compat": "", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("h4", { className: "detail-kicker mix-compat-heading", children: t("mixCompat.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: note2 }),
-      !busy11 && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("ul", { className: "related-list", "aria-label": t("mixCompat.heading"), children: rows.map((row) => {
+    return busy12 ? note2 = t("mixCompat.loading") : error2 ? note2 = error2 : reply && (note2 = rows.length ? t("mixCompat.intro") : t("mixCompat.none")), /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { className: "mix-compat", "data-mix-compat": "", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("h4", { className: "detail-kicker mix-compat-heading", children: t("mixCompat.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: note2 }),
+      !busy12 && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("ul", { className: "related-list", "aria-label": t("mixCompat.heading"), children: rows.map((row) => {
         let name = row.title || t("track.untitled");
-        return /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("li", { className: "related-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("span", { children: row.artist ? `${name} · ${row.artist}` : name }),
-            /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("p", { className: "related-meta", children: mixReason(row) })
+        return /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("li", { className: "related-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("span", { children: row.artist ? `${name} · ${row.artist}` : name }),
+            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "related-meta", children: mixReason(row) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
             "button",
             {
               type: "button",
@@ -114435,14 +115563,14 @@ ${card.lines.join(`
           )
         ] }, row.asset_id);
       }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
         "button",
         {
           type: "button",
           className: "text-button",
           "data-mix-rebuild": "",
           ref: tooltipRef(tips.mixRebuild),
-          disabled: busy11,
+          disabled: busy12,
           onClick: () => {
             rebuild();
           },
@@ -114451,17 +115579,17 @@ ${card.lines.join(`
       )
     ] });
   }
-  var import_react117, import_jsx_runtime344, init_MixCompat = __esm({
+  var import_react119, import_jsx_runtime345, init_MixCompat = __esm({
     "src/components/MixCompat.tsx"() {
       "use strict";
-      import_react117 = __toESM(require_react(), 1);
+      import_react119 = __toESM(require_react(), 1);
       init_api();
       init_i18n();
       init_player();
       init_mix_compat();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime344 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime345 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -114483,8 +115611,8 @@ ${card.lines.join(`
     embedded = !1,
     onSavedCount
   }) {
-    let list = useTrackList(), path = relatedPath(track), [busy11, setBusy2] = (0, import_react118.useState)(!!path), [loadError, setLoadError] = (0, import_react118.useState)(""), [payload, setPayload] = (0, import_react118.useState)(null), [query, setQuery] = (0, import_react118.useState)(""), [chosen2, setChosen] = (0, import_react118.useState)(null), [note2, setNote] = (0, import_react118.useState)(""), [rating, setRating] = (0, import_react118.useState)(""), [mutual, setMutual] = (0, import_react118.useState)(!0), [versionOf, setVersionOf] = (0, import_react118.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react118.useState)(null), [versionBusy, setVersionBusy] = (0, import_react118.useState)(!1), [saving2, setSaving] = (0, import_react118.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react118.useState)(!1);
-    (0, import_react118.useEffect)(() => {
+    let list = useTrackList(), path = relatedPath(track), [busy12, setBusy2] = (0, import_react120.useState)(!!path), [loadError, setLoadError] = (0, import_react120.useState)(""), [payload, setPayload] = (0, import_react120.useState)(null), [query, setQuery] = (0, import_react120.useState)(""), [chosen4, setChosen] = (0, import_react120.useState)(null), [note2, setNote] = (0, import_react120.useState)(""), [rating, setRating] = (0, import_react120.useState)(""), [mutual, setMutual] = (0, import_react120.useState)(!0), [versionOf, setVersionOf] = (0, import_react120.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react120.useState)(null), [versionBusy, setVersionBusy] = (0, import_react120.useState)(!1), [saving2, setSaving] = (0, import_react120.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react120.useState)(!1);
+    (0, import_react120.useEffect)(() => {
       if (!path) {
         setBusy2(!1), setPayload(null), setLoadError("");
         return;
@@ -114505,22 +115633,22 @@ ${card.lines.join(`
       })(), () => {
         cancelled = !0;
       };
-    }, [path, list.space, list.activeCrate, crateOnly, track.id]), (0, import_react118.useEffect)(() => {
+    }, [path, list.space, list.activeCrate, crateOnly, track.id]), (0, import_react120.useEffect)(() => {
       if (!onSavedCount) return;
       if (!path) {
         onSavedCount(0);
         return;
       }
-      if (busy11) {
+      if (busy12) {
         onSavedCount(null);
         return;
       }
       let savedNow = Array.isArray(payload?.saved) ? payload.saved.length : 0;
       onSavedCount(savedNow);
-    }, [onSavedCount, path, busy11, payload]), (0, import_react118.useEffect)(() => {
+    }, [onSavedCount, path, busy12, payload]), (0, import_react120.useEffect)(() => {
       setVersionGroups(null), setVersionOf(!1);
     }, [track.id]);
-    let hits2 = (0, import_react118.useMemo)(() => {
+    let hits2 = (0, import_react120.useMemo)(() => {
       let parsed = parseQuery(query);
       return !parsed.terms.length && !parsed.filters.length ? null : list.tracks.filter((item) => item.id !== track.id && matchesQuery(item, parsed)).slice(0, 8);
     }, [query, list.tracks, track.id]);
@@ -114586,25 +115714,25 @@ ${card.lines.join(`
         failureOf(error2).status === 409 ? bridge.lockDown(error2) : (list.setNotice(failureOf(error2).message, "error"), setSaving(!1));
       }
     }
-    let saved = Array.isArray(payload?.saved) ? payload.saved : [], suggested = Array.isArray(payload?.suggested) ? payload.suggested : [], crateName = payload?.crate_name || "Related", headingId = `related-heading-${track.id}`, status5 = path ? loadError || (busy11 ? t("related.loading") : saved.length ? t("related.savedCount", { count: saved.length }) : t("related.noneSaved")) : t("related.noPath");
+    let saved = Array.isArray(payload?.saved) ? payload.saved : [], suggested = Array.isArray(payload?.suggested) ? payload.suggested : [], crateName = payload?.crate_name || "Related", headingId = `related-heading-${track.id}`, status5 = path ? loadError || (busy12 ? t("related.loading") : saved.length ? t("related.savedCount", { count: saved.length }) : t("related.noneSaved")) : t("related.noPath");
     function onSearch(event) {
       setQuery(event.currentTarget.value), setChosen(null);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)(
       embedded ? "div" : "section",
       {
         className: "group",
         "data-track-id": String(track.id),
-        "aria-busy": busy11,
+        "aria-busy": busy12,
         "aria-labelledby": embedded ? void 0 : headingId,
         children: [
-          embedded ? null : /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("h3", { id: headingId, children: t("related.heading") }),
-          /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "detail-kicker", role: "status", children: status5 }),
-          payload && saved.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("ul", { className: "related-list", children: saved.map((link) => {
+          embedded ? null : /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("h3", { id: headingId, children: t("related.heading") }),
+          /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", role: "status", children: status5 }),
+          payload && saved.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { className: "related-list", children: saved.map((link) => {
             let other = link.track || {}, label = other.title || t("track.untitled"), bits = [];
-            return other.artist && bits.push(other.artist), other.key && bits.push(other.key), other.bpm != null && other.bpm !== "" && bits.push(t("markers.bpm", { bpm: String(other.bpm) })), bits.push(link.mutual ? t("related.twoWay") : t("related.oneWay")), link.rating != null && bits.push(t("related.ratingOutOf", { rating: String(link.rating) })), other.in_library || bits.push(t("related.notInLibrary")), /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("li", { className: "related-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { children: [
-                other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+            return other.artist && bits.push(other.artist), other.key && bits.push(other.key), other.bpm != null && other.bpm !== "" && bits.push(t("markers.bpm", { bpm: String(other.bpm) })), bits.push(link.mutual ? t("related.twoWay") : t("related.oneWay")), link.rating != null && bits.push(t("related.ratingOutOf", { rating: String(link.rating) })), other.in_library || bits.push(t("related.notInLibrary")), /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("li", { className: "related-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { children: [
+                other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                   "button",
                   {
                     type: "button",
@@ -114613,11 +115741,11 @@ ${card.lines.join(`
                     onClick: () => list.selectTrack(other.asset_id),
                     children: label
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("span", { children: label }),
-                /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "related-meta", children: bits.join(" · ") }),
-                link.note === "version" ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "related-note", "data-version-label": "", children: t("related.version") }) : link.note ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "related-note", children: link.note }) : null
+                ) : /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: label }),
+                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-meta", children: bits.join(" · ") }),
+                link.note === "version" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-note", "data-version-label": "", children: t("related.version") }) : link.note ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-note", children: link.note }) : null
               ] }),
-              link.note === "version" && other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+              link.note === "version" && other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                 "button",
                 {
                   type: "button",
@@ -114628,7 +115756,7 @@ ${card.lines.join(`
                   children: t("related.prelisten")
                 }
               ) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                 "button",
                 {
                   type: "button",
@@ -114643,10 +115771,10 @@ ${card.lines.join(`
               )
             ] }, String(link.id));
           }) }),
-          payload && /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { className: "related-search", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("label", { children: [
+          payload && /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "related-search", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { children: [
               t("related.find"),
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                 "input",
                 {
                   ref: tooltipRef(tips.findRelated),
@@ -114658,9 +115786,9 @@ ${card.lines.join(`
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("ul", { className: "related-results", children: hits2 === null ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("li", { className: "related-meta", children: t("related.typeHint") }) : hits2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("li", { className: "related-meta", children: t("list.noMatches") }) : hits2.map((hit) => {
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { className: "related-results", children: hits2 === null ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("li", { className: "related-meta", children: t("related.typeHint") }) : hits2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("li", { className: "related-meta", children: t("list.noMatches") }) : hits2.map((hit) => {
               let name = relatedLabel(hit);
-              return /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                 "button",
                 {
                   type: "button",
@@ -114673,11 +115801,11 @@ ${card.lines.join(`
                 }
               ) }, hit.id);
             }) }),
-            chosen2 && /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { className: "related-form", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "related-meta", children: relatedLabel(chosen2) }),
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("label", { children: [
+            chosen4 && /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "related-form", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-meta", children: relatedLabel(chosen4) }),
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { children: [
                 t("related.note"),
-                /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                   "input",
                   {
                     ref: tooltipRef(tips.linkNote),
@@ -114690,23 +115818,23 @@ ${card.lines.join(`
                   }
                 )
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("label", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { children: [
                 t("related.linkRating"),
-                /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)(
+                /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)(
                   "select",
                   {
                     ref: tooltipRef(tips.linkRating),
                     value: rating,
                     onChange: (event) => setRating(event.currentTarget.value),
                     children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("option", { value: "", children: t("rating.none") }),
-                      ["1", "2", "3", "4", "5"].map((value) => /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("option", { value, children: value }, value))
+                      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("option", { value: "", children: t("rating.none") }),
+                      ["1", "2", "3", "4", "5"].map((value) => /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("option", { value, children: value }, value))
                     ]
                   }
                 )
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("label", { className: "check", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { className: "check", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                   "input",
                   {
                     ref: tooltipRef(tips.linkMutual),
@@ -114717,8 +115845,8 @@ ${card.lines.join(`
                 ),
                 t("related.twoWayLink")
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("label", { className: "check", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { className: "check", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                   "input",
                   {
                     "data-version-link": "",
@@ -114730,7 +115858,7 @@ ${card.lines.join(`
                 ),
                 t("related.versionLink")
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                 "button",
                 {
                   type: "button",
@@ -114740,7 +115868,7 @@ ${card.lines.join(`
                     saveLink({
                       action: "add",
                       asset: track.id,
-                      target: chosen2.id,
+                      target: chosen4.id,
                       mutual,
                       note: versionOf ? "version" : note2,
                       rating: rating === "" ? null : Number(rating),
@@ -114752,9 +115880,9 @@ ${card.lines.join(`
               )
             ] })
           ] }),
-          payload && /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)(import_jsx_runtime345.Fragment, { children: [
-            list.mode === "crates" && typeof list.activeCrate == "number" ? /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("label", { className: "check", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+          payload && /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)(import_jsx_runtime346.Fragment, { children: [
+            list.mode === "crates" && typeof list.activeCrate == "number" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { className: "check", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                 "input",
                 {
                   "data-related-crate-only": "",
@@ -114766,13 +115894,13 @@ ${card.lines.join(`
               ),
               t("related.crateOnly")
             ] }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "detail-kicker", children: suggested.length ? t("related.suggested") : t("related.noSuggestions") }),
-            suggested.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("ul", { className: "related-list", children: suggested.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("li", { className: "related-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("span", { children: relatedLabel(item) }),
-                /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "related-meta", children: Array.isArray(item.reasons) ? item.reasons.join(" · ") : "" })
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", children: suggested.length ? t("related.suggested") : t("related.noSuggestions") }),
+            suggested.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { className: "related-list", children: suggested.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("li", { className: "related-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: relatedLabel(item) }),
+                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-meta", children: Array.isArray(item.reasons) ? item.reasons.join(" · ") : "" })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                 "button",
                 {
                   type: "button",
@@ -114794,7 +115922,7 @@ ${card.lines.join(`
                 }
               )
             ] }, `${item.asset_id ?? index}`)) }),
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
               MixCompat,
               {
                 trackId: track.id,
@@ -114803,7 +115931,7 @@ ${card.lines.join(`
                 crate: crateOnly && typeof list.activeCrate == "number" ? list.activeCrate : null
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
               "button",
               {
                 type: "button",
@@ -114817,12 +115945,12 @@ ${card.lines.join(`
                 children: t("related.findVersions")
               }
             ),
-            versionGroups && versionGroups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "detail-kicker", children: t("related.noVersions") }) : null,
-            versionGroups && versionGroups.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("ul", { className: "related-list", children: versionGroups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "related-meta", children: t("related.versionCrate", { title: group.title }) }),
-              /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("ul", { children: group.tracks.filter((item) => item.id !== track.id).map((item) => /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("li", { className: "related-row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("span", { children: item.artist ? `${item.title} · ${item.artist}` : item.title }),
-                /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+            versionGroups && versionGroups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", children: t("related.noVersions") }) : null,
+            versionGroups && versionGroups.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { className: "related-list", children: versionGroups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("li", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-meta", children: t("related.versionCrate", { title: group.title }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { children: group.tracks.filter((item) => item.id !== track.id).map((item) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("li", { className: "related-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: item.artist ? `${item.title} · ${item.artist}` : item.title }),
+                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
                   "button",
                   {
                     type: "button",
@@ -114835,7 +115963,7 @@ ${card.lines.join(`
                 )
               ] }, item.id)) })
             ] }, group.crate_name)) }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
               "button",
               {
                 type: "button",
@@ -114849,8 +115977,8 @@ ${card.lines.join(`
                 children: t("related.saveVersions")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "detail-kicker", children: t("related.versionNote") }),
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", children: t("related.versionNote") }),
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
               "button",
               {
                 type: "button",
@@ -114864,16 +115992,16 @@ ${card.lines.join(`
                 children: t("related.updateCrate")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "detail-kicker", children: writable ? t("related.crateNote", { name: crateName }) : t("related.quitSerato") })
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", children: writable ? t("related.crateNote", { name: crateName }) : t("related.quitSerato") })
           ] })
         ]
       }
     );
   }
-  var import_react118, import_jsx_runtime345, init_RelatedTracks = __esm({
+  var import_react120, import_jsx_runtime346, init_RelatedTracks = __esm({
     "src/components/RelatedTracks.tsx"() {
       "use strict";
-      import_react118 = __toESM(require_react(), 1);
+      import_react120 = __toESM(require_react(), 1);
       init_api();
       init_bridge();
       init_TrackListContext();
@@ -114884,7 +116012,7 @@ ${card.lines.join(`
       init_tooltip();
       init_shared_dialog();
       init_tooltip_strings();
-      import_jsx_runtime345 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime346 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -114911,33 +116039,33 @@ ${card.lines.join(`
     return bpm !== "" && Number.isNaN(fields.bpm) ? { error: t("detail.bpmNumber") } : fields;
   }
   function MarkerSection({ track, writable }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)(import_jsx_runtime346.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(CueEditor, { track, writable }),
-      (track.loops || []).map((loop, index) => /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(LoopRow, { loop }, `loop-${index}`)),
-      (track.flips || []).map((flip2, index) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "marker", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: flip2.enabled ? t("common.on") : t("common.off") }),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: flip2.name || t("markers.flip", { number: flip2.index + 1 }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(import_jsx_runtime347.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(CueEditor, { track, writable }),
+      (track.loops || []).map((loop, index) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(LoopRow, { loop }, `loop-${index}`)),
+      (track.flips || []).map((flip2, index) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "marker", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: flip2.enabled ? t("common.on") : t("common.off") }),
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: flip2.name || t("markers.flip", { number: flip2.index + 1 }) })
       ] }, `flip-${index}`)),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(BeatgridBlock, { track }),
-      track.entry ? null : /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(KeyTimeline, { trackId: track.id, space: state.space, seratoKey: track.key ?? "" })
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(BeatgridBlock, { track }),
+      track.entry ? null : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(KeyTimeline, { trackId: track.id, space: state.space, seratoKey: track.key ?? "" })
     ] });
   }
   function LoopRow({ loop }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "marker", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", {}),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { className: "swatch", style: loop.color ? { background: loop.color } : void 0 }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: `${formatCueTime(loop.start_ms)}–${formatCueTime(loop.end_ms)}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: loop.name || t(loop.locked ? "markers.loopLocked" : "markers.loop", { number: loop.index + 1 }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "marker", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { className: "swatch", style: loop.color ? { background: loop.color } : void 0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: `${formatCueTime(loop.start_ms)}–${formatCueTime(loop.end_ms)}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: loop.name || t(loop.locked ? "markers.loopLocked" : "markers.loop", { number: loop.index + 1 }) })
     ] });
   }
   function CopySection({ fromId, copies, writable }) {
     let list = useTrackList();
-    return /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(import_jsx_runtime346.Fragment, { children: copies.map((copy2) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(import_jsx_runtime347.Fragment, { children: copies.map((copy2) => {
       let name = copy2.file || t("track.numbered", { id: String(copy2.id) }), file = copy2.file || `Track ${copy2.id}`;
-      return /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "copy-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "copy-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
           "button",
           {
             type: "button",
@@ -114947,10 +116075,10 @@ ${card.lines.join(`
             children: name
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: copy2.bitrate == null ? "" : String(copy2.bitrate) }),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: copy2.play_count == null ? "" : String(copy2.play_count) }),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: copy2.missing ? "missing" : copy2.crates || "" }),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: copy2.bitrate == null ? "" : String(copy2.bitrate) }),
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: copy2.play_count == null ? "" : String(copy2.play_count) }),
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: copy2.missing ? "missing" : copy2.crates || "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
           "button",
           {
             type: "button",
@@ -114969,16 +116097,16 @@ ${card.lines.join(`
     }) });
   }
   function MembershipSection({ track, writable }) {
-    let list = useTrackList(), chosen2 = new Set(track.crate_ids || []), crates = [...list.crates].filter((crate) => !crate.smart).sort((a, b) => a.name.localeCompare(b.name)), smart = list.crates.filter((crate) => crate.smart && chosen2.has(crate.id));
-    return /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)(import_jsx_runtime346.Fragment, { children: [
-      smart.length ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", children: t("crates.smartList", { names: smart.map((crate) => crate.name).join(", ") }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("div", { className: "member-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { className: "member", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+    let list = useTrackList(), chosen4 = new Set(track.crate_ids || []), crates = [...list.crates].filter((crate) => !crate.smart).sort((a, b) => a.name.localeCompare(b.name)), smart = list.crates.filter((crate) => crate.smart && chosen4.has(crate.id));
+    return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(import_jsx_runtime347.Fragment, { children: [
+      smart.length ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-kicker", children: t("crates.smartList", { names: smart.map((crate) => crate.name).join(", ") }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("div", { className: "member-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { className: "member", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
           "input",
           {
             ref: tooltipRef(membershipTip(crate.name)),
             type: "checkbox",
-            defaultChecked: chosen2.has(crate.id),
+            defaultChecked: chosen4.has(crate.id),
             disabled: !writable,
             onChange: (event) => {
               let add = event.currentTarget.checked;
@@ -114988,29 +116116,29 @@ ${card.lines.join(`
             }
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: crate.name })
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: crate.name })
       ] }, crate.id)) })
     ] });
   }
   function FieldGroups({ track }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(import_jsx_runtime346.Fragment, { children: (track.groups || []).map((group) => /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(FieldGroupBlock, { group }, group.name ?? "")) });
+    return /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(import_jsx_runtime347.Fragment, { children: (track.groups || []).map((group) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(FieldGroupBlock, { group }, group.name ?? "")) });
   }
   function FieldGroupBlock({ group }) {
-    let open = group.name !== "Search copies", [shown, setShown] = (0, import_react119.useState)(open), rows = group.fields.map((field2, index) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "field", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "label", children: [
+    let open = group.name !== "Search copies", [shown, setShown] = (0, import_react121.useState)(open), rows = group.fields.map((field2, index) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "label", children: [
         field2.label ?? "",
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { className: "column", children: field2.column ?? "" })
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { className: "column", children: field2.column ?? "" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("div", { className: "value", children: field2.column === "color" && field2.display.startsWith("#") ? /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("span", { className: "color-value", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { className: "swatch", style: { background: field2.display } }),
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("div", { className: "value", children: field2.column === "color" && field2.display.startsWith("#") ? /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("span", { className: "color-value", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { className: "swatch", style: { background: field2.display } }),
         field2.display
       ] }) : field2.display })
     ] }, `${field2.column ?? field2.label ?? index}`));
-    return open ? /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("section", { className: "group", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("h3", { children: group.name ?? "" }),
+    return open ? /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("section", { className: "group", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("h3", { children: group.name ?? "" }),
       rows
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)(import_jsx_runtime346.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(import_jsx_runtime347.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
         "button",
         {
           type: "button",
@@ -115020,8 +116148,8 @@ ${card.lines.join(`
           children: shown ? t("detail.hideSearchCopies") : t("detail.searchCopies", { count: group.fields.length })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("section", { className: "group", hidden: !shown, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("h3", { children: group.name ?? "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("section", { className: "group", hidden: !shown, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("h3", { children: group.name ?? "" }),
         rows
       ] })
     ] });
@@ -115046,10 +116174,10 @@ ${card.lines.join(`
       }
       list.saveTrack(track.id, fields);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("form", { className: "editor", onSubmit, children: [
-      EDITOR_FIELDS.map(([name, label, wide]) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { className: wide ? "wide" : void 0, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("form", { className: "editor", onSubmit, children: [
+      EDITOR_FIELDS.map(([name, label, wide]) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { className: wide ? "wide" : void 0, children: [
         t(label),
-        name === "comments" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+        name === "comments" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
           "textarea",
           {
             ref: tooltipRef(editField(t(label))),
@@ -115057,7 +116185,7 @@ ${card.lines.join(`
             defaultValue: String(edit[name] ?? ""),
             disabled: !writable
           }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+        ) : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
           "input",
           {
             ref: tooltipRef(editField(t(label))),
@@ -115068,34 +116196,34 @@ ${card.lines.join(`
           }
         )
       ] }, name)),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { children: [
         t("field.color"),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
           "select",
           {
             ref: tooltipRef(tips.trackColor),
             name: "color",
             defaultValue: String(currentColor),
             disabled: !writable,
-            children: palette2.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("option", { value: String(value), children: label }, value))
+            children: palette2.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("option", { value: String(value), children: label }, value))
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { children: [
         t("field.rating"),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
           "select",
           {
             ref: tooltipRef(tips.trackRating),
             name: "rating",
             defaultValue: ratingValue,
             disabled: !writable,
-            children: ratings.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("option", { value, children: label }, value || "none"))
+            children: ratings.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("option", { value, children: label }, value || "none"))
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { className: "check", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { className: "check", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
           "input",
           {
             ref: tooltipRef(tips.beatgridLock),
@@ -115107,7 +116235,7 @@ ${card.lines.join(`
         ),
         t("field.beatgridLocked")
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
         "button",
         {
           type: "submit",
@@ -115123,9 +116251,9 @@ ${card.lines.join(`
     return value ? String(value) : "—";
   }
   function TrackBody({ track }) {
-    let list = useTrackList(), writable = !!(track.serato?.writable && list.writable), playTitle = track.title || track.name || playerStrings.untitled, bodyRef = (0, import_react119.useRef)(null), jumpLock = (0, import_react119.useRef)(null), jumpTimer = (0, import_react119.useRef)(0), [active2, setActive] = (0, import_react119.useState)("related"), path = track.resolved_path || track.edit?.portable_id || "", pathKey = `${track.id}:${path}`, [countKey, setCountKey] = (0, import_react119.useState)(pathKey), [relatedCount, setRelatedCount] = (0, import_react119.useState)(path ? null : 0);
+    let list = useTrackList(), writable = !!(track.serato?.writable && list.writable), playTitle = track.title || track.name || playerStrings.untitled, bodyRef = (0, import_react121.useRef)(null), jumpLock = (0, import_react121.useRef)(null), jumpTimer = (0, import_react121.useRef)(0), [active2, setActive] = (0, import_react121.useState)("related"), path = track.resolved_path || track.edit?.portable_id || "", pathKey = `${track.id}:${path}`, [countKey, setCountKey] = (0, import_react121.useState)(pathKey), [relatedCount, setRelatedCount] = (0, import_react121.useState)(path ? null : 0);
     countKey !== pathKey && (setCountKey(pathKey), setRelatedCount(path ? null : 0));
-    let reportSaved = (0, import_react119.useCallback)((count) => {
+    let reportSaved = (0, import_react121.useCallback)((count) => {
       setRelatedCount(count);
     }, []), mixes = t("detail.nav.related"), cuesLabel = t("detail.nav.markers"), cratesLabel = t("crates.heading"), copiesLabel = t("detail.nav.copies"), tagsLabel = t("detail.nav.fields"), chips = [
       { id: "related", label: mixes, count: relatedCount },
@@ -115141,7 +116269,7 @@ ${card.lines.join(`
       let scope = bodyRef.current;
       scope && scrollDetailSection(id, scope);
     }
-    return (0, import_react119.useEffect)(() => {
+    return (0, import_react121.useEffect)(() => {
       let scope = bodyRef.current;
       if (!scope || typeof IntersectionObserver > "u") return;
       jumpLock.current = null, window.clearTimeout(jumpTimer.current), setActive("related");
@@ -115165,9 +116293,9 @@ ${card.lines.join(`
       return () => {
         observer.disconnect(), window.clearTimeout(jumpTimer.current);
       };
-    }, [track.id]), /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "detail-body", ref: bodyRef, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "detail-sticky", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+    }, [track.id]), /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "detail-body", ref: bodyRef, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "detail-sticky", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
           DetailHead,
           {
             title: detailTitle(track),
@@ -115181,49 +116309,49 @@ ${card.lines.join(`
             playName: playTitle
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(DetailSectionNav, { chips, active: active2, onJump: jump })
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(DetailSectionNav, { chips, active: active2, onJump: jump })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "lock-note", children: track.serato?.message || list.serato?.message || "" }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(TrackEditor, { track, writable }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(DetailSection, { id: "related", title: mixes, count: relatedCount, children: /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(RelatedTracks, { track, writable, embedded: !0, onSavedCount: reportSaved }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "lock-note", children: track.serato?.message || list.serato?.message || "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(TrackEditor, { track, writable }),
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(DetailSection, { id: "related", title: mixes, count: relatedCount, children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(RelatedTracks, { track, writable, embedded: !0, onSavedCount: reportSaved }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
         DetailSection,
         {
           id: "markers",
           title: t("detail.markersTitle"),
           count: markerCount(track),
           empty: markersAreEmpty(track) ? t("detail.emptyMarkers") : void 0,
-          children: /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(MarkerSection, { track, writable })
+          children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(MarkerSection, { track, writable })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
         DetailSection,
         {
           id: "crates",
           title: cratesLabel,
           count: crateMembershipCount(track),
           empty: libraryHasCrates ? void 0 : t("detail.emptyCrates"),
-          children: /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(MembershipSection, { track, writable })
+          children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(MembershipSection, { track, writable })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
         DetailSection,
         {
           id: "copies",
           title: t("copies.heading"),
           count: copyCount(track),
           empty: copyCount(track) === 0 ? t("detail.emptyCopies") : void 0,
-          children: /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(CopySection, { fromId: track.id, copies: track.copies || [], writable })
+          children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(CopySection, { fromId: track.id, copies: track.copies || [], writable })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
         DetailSection,
         {
           id: "fields",
           title: t("detail.fieldsTitle"),
           count: fieldGroupCount(track),
           empty: groups.length === 0 ? t("detail.emptyFields") : void 0,
-          children: /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(FieldGroups, { track })
+          children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(FieldGroups, { track })
         }
       )
     ] });
@@ -115235,14 +116363,14 @@ ${card.lines.join(`
       [t("history.started"), clockLabel(entry2.start_time) || "—"],
       [t("history.file"), entry2.file || "—"]
     ];
-    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "detail-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("h2", { children: entry2.name || t("track.untitled") }),
-      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "artist", children: entry2.artist }) : null,
-      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("div", { className: "label", children: label }),
-        /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("div", { className: "value", children: value })
+    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "detail-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("h2", { children: entry2.name || t("track.untitled") }),
+      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "artist", children: entry2.artist }) : null,
+      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("div", { className: "label", children: label }),
+        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("div", { className: "value", children: value })
       ] }, label)),
-      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
         "button",
         {
           type: "button",
@@ -115256,12 +116384,12 @@ ${card.lines.join(`
   }
   function TrackDetailPane() {
     let list = useTrackList(), { detail: detail3 } = list;
-    return detail3.kind === "none" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-empty", children: t("detail.empty") }) : detail3.kind === "empty" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-empty", children: detail3.message }) : detail3.kind === "reading" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-empty", children: t("detail.reading") }) : detail3.kind === "error" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-error", children: detail3.message }) : detail3.kind === "entry" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(HistoryBody, { entry: detail3.entry }) : /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(TrackBody, { track: detail3.track });
+    return detail3.kind === "none" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-empty", children: t("detail.empty") }) : detail3.kind === "empty" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-empty", children: detail3.message }) : detail3.kind === "reading" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-empty", children: t("detail.reading") }) : detail3.kind === "error" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-error", children: detail3.message }) : detail3.kind === "entry" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(HistoryBody, { entry: detail3.entry }) : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(TrackBody, { track: detail3.track });
   }
-  var import_react119, import_jsx_runtime346, EDITOR_FIELDS, init_TrackDetail = __esm({
+  var import_react121, import_jsx_runtime347, EDITOR_FIELDS, init_TrackDetail = __esm({
     "src/components/TrackDetail.tsx"() {
       "use strict";
-      import_react119 = __toESM(require_react(), 1);
+      import_react121 = __toESM(require_react(), 1);
       init_bridge();
       init_TrackListContext();
       init_cue_view();
@@ -115277,7 +116405,7 @@ ${card.lines.join(`
       init_CueEditor();
       init_DetailChrome();
       init_RelatedTracks();
-      import_jsx_runtime346 = __toESM(require_jsx_runtime(), 1), EDITOR_FIELDS = [
+      import_jsx_runtime347 = __toESM(require_jsx_runtime(), 1), EDITOR_FIELDS = [
         ["name", "column.title", !0],
         ["artist", "column.artist", !1],
         ["album", "field.album", !1],
@@ -115299,7 +116427,7 @@ ${card.lines.join(`
   function mountPane(list, pane) {
     let root2 = mountIsland(
       list,
-      (0, import_react120.createElement)(TrackListWindow, {
+      (0, import_react122.createElement)(TrackListWindow, {
         pane,
         onFocusList: () => {
           list.focus({ preventScroll: !0 });
@@ -115358,21 +116486,21 @@ ${card.lines.join(`
       else if (event.key === "ArrowUp")
         event.preventDefault(), moveSelection(-1, view2, list);
       else if (event.key === "Enter") {
-        let chosen2 = focusedTrack(event.target, view2) ?? view2.find((item) => item.id === state.selectedId);
-        if (!chosen2 || chosen2.entry) return;
-        event.preventDefault(), bridge.selectTrack(chosen2.id), play(chosen2.id);
+        let chosen4 = focusedTrack(event.target, view2) ?? view2.find((item) => item.id === state.selectedId);
+        if (!chosen4 || chosen4.entry) return;
+        event.preventDefault(), bridge.selectTrack(chosen4.id), play(chosen4.id);
       }
     });
   }
   function wireVirtualScroll() {
     wireListKeys(el("list")), wireListKeys(el("list-b"));
   }
-  var import_react120, paneRoots, init_virtual_scroll = __esm({
+  var import_react122, paneRoots, init_virtual_scroll = __esm({
     "src/lib/ui/virtual-scroll.ts"() {
       "use strict";
       init_bridge();
       init_dom();
-      import_react120 = __toESM(require_react(), 1);
+      import_react122 = __toESM(require_react(), 1);
       init_mount();
       init_TrackListWindow();
       init_player();
@@ -115433,9 +116561,9 @@ ${card.lines.join(`
       NAV_GROUPS = [
         { id: "library", labelKey: "view.group.library", modes: ["crates", "history", "stats", "compare"] },
         { id: "files", labelKey: "view.files", modes: ["files"] },
-        { id: "health", labelKey: "view.group.health", modes: ["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "keychange", "broken", "live", "engine", "streams"] },
+        { id: "health", labelKey: "view.group.health", modes: ["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "keychange", "carried", "broken", "live", "engine", "streams"] },
         { id: "backups", labelKey: "view.snapshots", modes: ["snapshots"] },
-        { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "djay", "prep", "stale", "checklist"] }
+        { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "djay", "prep", "stale", "usbdrift", "checklist"] }
       ], lastMode = {}, NAV_ICON_PATHS = {
         library: "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z",
         files: "M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",
@@ -115543,6 +116671,7 @@ ${card.lines.join(`
         audio: "view.audio",
         gain: "view.gain",
         keychange: "view.keychange",
+        carried: "view.carried",
         broken: "view.broken",
         live: "view.live",
         engine: "view.engine",
@@ -115558,6 +116687,7 @@ ${card.lines.join(`
         djay: "view.djay",
         prep: "view.prep",
         stale: "view.stale",
+        usbdrift: "view.usbdrift",
         checklist: "view.checklist"
       }, CRATE_SCOPED_MODES = [
         "health",
@@ -115646,7 +116776,7 @@ ${card.lines.join(`
     clearDetailIslands();
   }
   function paintDetailIsland() {
-    clearDetailIslands(), detailRoot = mountIsland(el("detail"), (0, import_react121.createElement)(TrackDetailPane));
+    clearDetailIslands(), detailRoot = mountIsland(el("detail"), (0, import_react123.createElement)(TrackDetailPane));
   }
   function remountIsland(host2, node2, slot) {
     return slot.root && slot.host !== host2 && (slot.root.unmount(), slot.root = null), slot.host = host2, slot.root = mountIsland(host2, node2, slot.root ?? void 0), slot.root;
@@ -115657,28 +116787,28 @@ ${card.lines.join(`
   function mountCrates() {
     let pins = document.getElementById("crate-pins"), pinsMount = mountCrateIsland(
       pins instanceof HTMLElement ? pins : null,
-      (0, import_react121.createElement)(PinnedCrates),
+      (0, import_react123.createElement)(PinnedCrates),
       cratePinsRoot,
       cratePinsHost
     );
     cratePinsRoot = pinsMount.root, cratePinsHost = pinsMount.host;
     let list = document.getElementById("crate-list"), listMount = mountCrateIsland(
       list instanceof HTMLElement ? list : null,
-      (0, import_react121.createElement)(CrateTree),
+      (0, import_react123.createElement)(CrateTree),
       crateListRoot,
       crateListHost
     );
     crateListRoot = listMount.root, crateListHost = listMount.host;
     let actions3 = document.getElementById("crate-actions"), actionsMount = mountCrateIsland(
       actions3 instanceof HTMLElement ? actions3 : null,
-      (0, import_react121.createElement)(CrateActions),
+      (0, import_react123.createElement)(CrateActions),
       crateActionsRoot,
       crateActionsHost
     );
     crateActionsRoot = actionsMount.root, crateActionsHost = actionsMount.host;
     let browser = document.getElementById("crate-browser-actions"), browserMount = mountCrateIsland(
       browser instanceof HTMLElement ? browser : null,
-      (0, import_react121.createElement)(CrateBrowserActions),
+      (0, import_react123.createElement)(CrateBrowserActions),
       crateBrowserRoot,
       crateBrowserHost
     );
@@ -115809,16 +116939,16 @@ ${card.lines.join(`
   }
   function renderShell() {
     markHistoryColumns();
-    let cratesMode = state.mode === "crates", gigMode = state.mode === "gig", cloudMode = state.mode === "cloud", portableMode = state.mode === "portable", stickMode = state.mode === "stick", driftMode = state.mode === "drift", octaveMode = state.mode === "octave", playersMode = state.mode === "players", djayMode = state.mode === "djay", prepMode = state.mode === "prep", staleMode = state.mode === "stale", checklistMode = state.mode === "checklist", healthMode = state.mode === "health", statsMode = state.mode === "stats", compareMode = state.mode === "compare", scanMode = state.mode === "scan", bitrateMode = state.mode === "bitrate", tagsMode = state.mode === "tags", lostMode = state.mode === "lost", sheetMode = state.mode === "sheet", energyMode = state.mode === "energy", reanalyzeMode = state.mode === "reanalyze", audioMode = state.mode === "audio", gainMode = state.mode === "gain", keychangeMode = state.mode === "keychange", brokenMode = state.mode === "broken", liveMode = state.mode === "live", engineMode = state.mode === "engine", streamsMode = state.mode === "streams", historyMode = state.mode === "history", showCrates2 = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
+    let cratesMode = state.mode === "crates", gigMode = state.mode === "gig", cloudMode = state.mode === "cloud", portableMode = state.mode === "portable", stickMode = state.mode === "stick", driftMode = state.mode === "drift", octaveMode = state.mode === "octave", playersMode = state.mode === "players", djayMode = state.mode === "djay", prepMode = state.mode === "prep", staleMode = state.mode === "stale", usbdriftMode = state.mode === "usbdrift", checklistMode = state.mode === "checklist", healthMode = state.mode === "health", statsMode = state.mode === "stats", compareMode = state.mode === "compare", scanMode = state.mode === "scan", bitrateMode = state.mode === "bitrate", tagsMode = state.mode === "tags", lostMode = state.mode === "lost", sheetMode = state.mode === "sheet", energyMode = state.mode === "energy", reanalyzeMode = state.mode === "reanalyze", audioMode = state.mode === "audio", gainMode = state.mode === "gain", keychangeMode = state.mode === "keychange", carriedMode = state.mode === "carried", brokenMode = state.mode === "broken", liveMode = state.mode === "live", engineMode = state.mode === "engine", streamsMode = state.mode === "streams", historyMode = state.mode === "history", showCrates2 = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
     el("crate-tools").hidden = !showCrates2, el("crate-actions").hidden = !cratesMode, el("crate-list").hidden = !showCrates2, el("export-m3u").hidden = !cratesMode, el("stick-before-export").hidden = !cratesMode, el("export-rekordbox").hidden = !cratesMode, el("import-m3u").hidden = !cratesMode, el("session-list").hidden = !historyMode;
     let venueHost = document.getElementById("venue-tag-host");
     venueHost instanceof HTMLElement && (venueHost.hidden = !historyMode);
     let rescueHost = document.getElementById("history-rescue-host");
     rescueHost instanceof HTMLElement && (rescueHost.hidden = !historyMode), el("mode-note").hidden = cratesMode || historyMode, historyMode ? (renderVenueTag(), renderHistoryRescue()) : (unmountVenueTag(), unmountHistoryRescue());
-    let filesMode = state.mode === "files", snapshotsMode = state.mode === "snapshots", panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || engineMode || streamsMode;
-    el("browser").hidden = panelMode, el("track-splitter").hidden = panelMode, el("detail").hidden = panelMode, el("files-panel").hidden = !filesMode, el("snapshots-panel").hidden = !snapshotsMode, el("gig-panel").hidden = !gigMode, el("cloud-panel").hidden = !cloudMode, el("portable-panel").hidden = !portableMode, el("stick-panel").hidden = !stickMode, el("drift-panel").hidden = !driftMode, el("octave-panel").hidden = !octaveMode, el("players-panel").hidden = !playersMode, el("djay-panel").hidden = !djayMode, el("prep-panel").hidden = !prepMode, el("stale-panel").hidden = !staleMode, el("checklist-panel").hidden = !checklistMode, paintPrepLocks(), el("health-panel").hidden = !healthMode, el("stats-panel").hidden = !statsMode, el("compare-panel").hidden = !compareMode, el("scan-panel").hidden = !scanMode, el("bitrate-panel").hidden = !bitrateMode, el("tags-panel").hidden = !tagsMode, el("lost-panel").hidden = !lostMode, el("sheet-panel").hidden = !sheetMode, el("energy-panel").hidden = !energyMode, el("reanalyze-panel").hidden = !reanalyzeMode, el("audio-panel").hidden = !audioMode, el("gain-panel").hidden = !gainMode, el("keychange-panel").hidden = !keychangeMode, el("broken-panel").hidden = !brokenMode, el("live-panel").hidden = !liveMode, el("engine-panel").hidden = !engineMode, el("streams-panel").hidden = !streamsMode;
+    let filesMode = state.mode === "files", snapshotsMode = state.mode === "snapshots", panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
+    el("browser").hidden = panelMode, el("track-splitter").hidden = panelMode, el("detail").hidden = panelMode, el("files-panel").hidden = !filesMode, el("snapshots-panel").hidden = !snapshotsMode, el("gig-panel").hidden = !gigMode, el("cloud-panel").hidden = !cloudMode, el("portable-panel").hidden = !portableMode, el("stick-panel").hidden = !stickMode, el("drift-panel").hidden = !driftMode, el("octave-panel").hidden = !octaveMode, el("players-panel").hidden = !playersMode, el("djay-panel").hidden = !djayMode, el("prep-panel").hidden = !prepMode, el("stale-panel").hidden = !staleMode, el("usbdrift-panel").hidden = !usbdriftMode, el("checklist-panel").hidden = !checklistMode, paintPrepLocks(), paintUsbPresetLocks(), el("health-panel").hidden = !healthMode, el("stats-panel").hidden = !statsMode, el("compare-panel").hidden = !compareMode, el("scan-panel").hidden = !scanMode, el("bitrate-panel").hidden = !bitrateMode, el("tags-panel").hidden = !tagsMode, el("lost-panel").hidden = !lostMode, el("sheet-panel").hidden = !sheetMode, el("energy-panel").hidden = !energyMode, el("reanalyze-panel").hidden = !reanalyzeMode, el("audio-panel").hidden = !audioMode, el("gain-panel").hidden = !gainMode, el("keychange-panel").hidden = !keychangeMode, el("carried-panel").hidden = !carriedMode, el("broken-panel").hidden = !brokenMode, el("live-panel").hidden = !liveMode, el("engine-panel").hidden = !engineMode, el("streams-panel").hidden = !streamsMode;
     let listNote = healthListNote();
-    listNote && (el("mode-note").textContent = listNote), filesMode && (el("mode-note").textContent = t("mode.files")), gigMode && (el("mode-note").textContent = t("mode.gig"), document.querySelector(".rules")?.remove()), cloudMode && (el("mode-note").textContent = t("mode.cloud"), document.querySelector(".rules")?.remove()), portableMode && (el("mode-note").textContent = t("mode.portable"), document.querySelector(".rules")?.remove()), stickMode && (el("mode-note").textContent = t("mode.stick"), document.querySelector(".rules")?.remove()), driftMode && (el("mode-note").textContent = t("mode.drift"), document.querySelector(".rules")?.remove()), octaveMode && (el("mode-note").textContent = t("mode.octave"), document.querySelector(".rules")?.remove()), playersMode && (el("mode-note").textContent = t("mode.players"), document.querySelector(".rules")?.remove()), djayMode && (el("mode-note").textContent = t("mode.djay"), document.querySelector(".rules")?.remove()), prepMode && (el("mode-note").textContent = t("mode.prep"), document.querySelector(".rules")?.remove()), staleMode && (el("mode-note").textContent = t("mode.stale"), document.querySelector(".rules")?.remove()), checklistMode && (el("mode-note").textContent = t("mode.checklist"), document.querySelector(".rules")?.remove()), healthMode && (el("mode-note").textContent = t("mode.health"), document.querySelector(".rules")?.remove()), statsMode && (el("mode-note").textContent = t("mode.stats"), document.querySelector(".rules")?.remove()), compareMode && (el("mode-note").textContent = t("mode.compare"), document.querySelector(".rules")?.remove()), scanMode && (el("mode-note").textContent = t("mode.scan"), document.querySelector(".rules")?.remove()), bitrateMode && (el("mode-note").textContent = t("mode.bitrate"), document.querySelector(".rules")?.remove()), tagsMode && (el("mode-note").textContent = t("mode.tags"), document.querySelector(".rules")?.remove()), lostMode && (el("mode-note").textContent = t("mode.lost"), document.querySelector(".rules")?.remove()), sheetMode && (el("mode-note").textContent = t("mode.sheet"), document.querySelector(".rules")?.remove()), energyMode && (el("mode-note").textContent = t("mode.energy"), document.querySelector(".rules")?.remove()), reanalyzeMode && (el("mode-note").textContent = t("mode.reanalyze"), document.querySelector(".rules")?.remove()), audioMode && (el("mode-note").textContent = t("mode.audio"), document.querySelector(".rules")?.remove()), gainMode && (el("mode-note").textContent = t("mode.gain"), document.querySelector(".rules")?.remove()), keychangeMode && (el("mode-note").textContent = t("mode.keychange"), document.querySelector(".rules")?.remove()), brokenMode && (el("mode-note").textContent = t("mode.broken"), document.querySelector(".rules")?.remove()), liveMode && (el("mode-note").textContent = t("mode.live"), document.querySelector(".rules")?.remove()), engineMode && (el("mode-note").textContent = t("mode.engine"), document.querySelector(".rules")?.remove()), streamsMode && (el("mode-note").textContent = t("mode.streams"), document.querySelector(".rules")?.remove()), snapshotsMode && (el("mode-note").textContent = t("mode.snapshots")), paintNav(state.mode), paintSheetChrome({
+    listNote && (el("mode-note").textContent = listNote), filesMode && (el("mode-note").textContent = t("mode.files")), gigMode && (el("mode-note").textContent = t("mode.gig"), document.querySelector(".rules")?.remove()), cloudMode && (el("mode-note").textContent = t("mode.cloud"), document.querySelector(".rules")?.remove()), portableMode && (el("mode-note").textContent = t("mode.portable"), document.querySelector(".rules")?.remove()), stickMode && (el("mode-note").textContent = t("mode.stick"), document.querySelector(".rules")?.remove()), driftMode && (el("mode-note").textContent = t("mode.drift"), document.querySelector(".rules")?.remove()), octaveMode && (el("mode-note").textContent = t("mode.octave"), document.querySelector(".rules")?.remove()), playersMode && (el("mode-note").textContent = t("mode.players"), document.querySelector(".rules")?.remove()), djayMode && (el("mode-note").textContent = t("mode.djay"), document.querySelector(".rules")?.remove()), prepMode && (el("mode-note").textContent = t("mode.prep"), document.querySelector(".rules")?.remove()), staleMode && (el("mode-note").textContent = t("mode.stale"), document.querySelector(".rules")?.remove()), usbdriftMode && (el("mode-note").textContent = t("mode.usbdrift"), document.querySelector(".rules")?.remove()), checklistMode && (el("mode-note").textContent = t("mode.checklist"), document.querySelector(".rules")?.remove()), healthMode && (el("mode-note").textContent = t("mode.health"), document.querySelector(".rules")?.remove()), statsMode && (el("mode-note").textContent = t("mode.stats"), document.querySelector(".rules")?.remove()), compareMode && (el("mode-note").textContent = t("mode.compare"), document.querySelector(".rules")?.remove()), scanMode && (el("mode-note").textContent = t("mode.scan"), document.querySelector(".rules")?.remove()), bitrateMode && (el("mode-note").textContent = t("mode.bitrate"), document.querySelector(".rules")?.remove()), tagsMode && (el("mode-note").textContent = t("mode.tags"), document.querySelector(".rules")?.remove()), lostMode && (el("mode-note").textContent = t("mode.lost"), document.querySelector(".rules")?.remove()), sheetMode && (el("mode-note").textContent = t("mode.sheet"), document.querySelector(".rules")?.remove()), energyMode && (el("mode-note").textContent = t("mode.energy"), document.querySelector(".rules")?.remove()), reanalyzeMode && (el("mode-note").textContent = t("mode.reanalyze"), document.querySelector(".rules")?.remove()), audioMode && (el("mode-note").textContent = t("mode.audio"), document.querySelector(".rules")?.remove()), gainMode && (el("mode-note").textContent = t("mode.gain"), document.querySelector(".rules")?.remove()), keychangeMode && (el("mode-note").textContent = t("mode.keychange"), document.querySelector(".rules")?.remove()), carriedMode && (el("mode-note").textContent = t("mode.carried"), document.querySelector(".rules")?.remove()), brokenMode && (el("mode-note").textContent = t("mode.broken"), document.querySelector(".rules")?.remove()), liveMode && (el("mode-note").textContent = t("mode.live"), document.querySelector(".rules")?.remove()), engineMode && (el("mode-note").textContent = t("mode.engine"), document.querySelector(".rules")?.remove()), streamsMode && (el("mode-note").textContent = t("mode.streams"), document.querySelector(".rules")?.remove()), snapshotsMode && (el("mode-note").textContent = t("mode.snapshots")), paintNav(state.mode), paintSheetChrome({
       mode: state.mode,
       space: state.space,
       activeCrate: state.activeCrate,
@@ -115846,7 +116976,7 @@ ${card.lines.join(`
       el("crate-foot").textContent = state.activeCrate === "all" ? t("crates.allTracks") : crate?.name ?? t("crates.selectedCrate");
       return;
     }
-    if (tagsMode || lostMode || audioMode || gainMode || keychangeMode || brokenMode || liveMode || streamsMode || statsMode || compareMode) {
+    if (tagsMode || lostMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || streamsMode || statsMode || compareMode) {
       el("crate-foot").textContent = t("gig.wholeSpace");
       return;
     }
@@ -115966,22 +117096,22 @@ ${card.lines.join(`
   }
   async function selectTrack(id) {
     state.selectedId = id, syncMergeButton(), syncRelinkButton(), paintRows();
-    let token9 = ++state.request;
+    let token11 = ++state.request;
     setTrackDetail({ kind: "reading" }), paintDetailIsland();
     try {
       let response = await fetch(`/api/track?id=${id}&space=${encodeURIComponent(state.space)}`), payload = await readJSONOr(response, {});
       if (!response.ok) throw new Error(serverMessage(payload, t("detail.readFailed", { status: String(response.status) })));
-      if (token9 !== state.request) return;
+      if (token11 !== state.request) return;
       payload.serato && applyStatus2(payload.serato), setTrackDetail({ kind: "track", track: payload }), paintDetailIsland();
     } catch (error2) {
-      if (token9 !== state.request) return;
+      if (token11 !== state.request) return;
       setTrackDetail({ kind: "error", message: failureOf(error2).message }), paintDetailIsland();
     }
   }
   function selectEntry(id) {
     if (state.selectedId = id, paintRows(), notifyHistory(), !state.entries.some((item) => item.id === id)) return;
     let host2 = el("detail");
-    detailRoot?.unmount(), detailRoot = null, detailPlayRoot?.unmount(), detailPlayRoot = null, historyDetailRoot = remountIsland(host2, (0, import_react121.createElement)(HistoryDetail), {
+    detailRoot?.unmount(), detailRoot = null, detailPlayRoot?.unmount(), detailPlayRoot = null, historyDetailRoot = remountIsland(host2, (0, import_react123.createElement)(HistoryDetail), {
       host: historyDetailHost,
       root: historyDetailRoot
     }), historyDetailHost = host2;
@@ -116275,14 +117405,14 @@ ${card.lines.join(`
   function renderSessions() {
     notifyHistory();
     let host2 = el("session-list");
-    sessionRoot = remountIsland(host2, (0, import_react121.createElement)(HistorySessions), {
+    sessionRoot = remountIsland(host2, (0, import_react123.createElement)(HistorySessions), {
       host: sessionHost,
       root: sessionRoot
     }), sessionHost = host2, renderVenueTag(), renderHistoryRescue();
   }
   function renderVenueTag() {
     let node2 = document.getElementById("venue-tag-host");
-    node2 instanceof HTMLElement && (venueTagRoot = remountIsland(node2, (0, import_react121.createElement)(VenueTagPanel), {
+    node2 instanceof HTMLElement && (venueTagRoot = remountIsland(node2, (0, import_react123.createElement)(VenueTagPanel), {
       host: venueTagHost,
       root: venueTagRoot
     }), venueTagHost = node2);
@@ -116298,7 +117428,7 @@ ${card.lines.join(`
   }
   function renderHistoryRescue() {
     let node2 = document.getElementById("history-rescue-host");
-    node2 instanceof HTMLElement && (historyRescueRoot = remountIsland(node2, (0, import_react121.createElement)(HistoryRescuePanel), {
+    node2 instanceof HTMLElement && (historyRescueRoot = remountIsland(node2, (0, import_react123.createElement)(HistoryRescuePanel), {
       host: historyRescueHost,
       root: historyRescueRoot
     }), historyRescueHost = node2);
@@ -116351,7 +117481,8 @@ ${card.lines.join(`
       let path = state.filesAtRoots ? "" : state.filesPath || "";
       loadFolder(path, { elsewhere: state.filesElsewhere && !state.filesAtRoots }).catch((error2) => failFiles(error2));
     }
-    mode === "snapshots" && loadSnapshots().catch((error2) => failSnapshots(error2)), mode === "gig" && loadGigCheck().catch(showGigFailure), mode === "cloud" && loadCloud().catch(showCloudFailure), mode === "portable" && loadPortableView().catch(showPortableFailure), mode === "stick" && loadStickView().catch(showStickFailure), mode === "drift" && loadDrift().catch(showDriftFailure), mode === "octave" && loadOctave().catch(showOctaveFailure), mode === "players" && loadPlayers().catch(showPlayersFailure), mode === "djay" && loadDjay().catch(showDjayFailure), mode === "prep" && loadPrep().catch(showPrepFailure), mode === "stale" && loadStale().catch(showStaleFailure), mode === "checklist" && loadChecklist().catch(showChecklistFailure), mode === "health" && loadHealth().catch(showHealthFailure), mode === "stats" && loadHistoryStats().catch(showHistoryStatsFailure), mode === "scan" && loadScan("quick").catch(showScanFailure), mode === "bitrate" && loadBitrate().catch(showBitrateFailure), mode === "tags" && loadTags().catch(showTagsFailure), mode === "lost" && loadLostTags().catch(showLostTagsFailure), mode === "sheet" && loadSheetTags().catch(showSheetTagsFailure), mode === "energy" && loadEnergy().catch(showEnergyFailure), mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), mode === "audio" && loadAudioChanged().catch(showAudioChangedFailure), mode === "gain" && loadGainChanged().catch(showGainChangedFailure), mode === "keychange" && loadKeyChanges().catch(showKeyChangesFailure), mode === "broken" && loadBrokenSmart().catch(showBrokenSmartFailure), mode === "live" && loadLiveUpdate().catch(showLiveUpdateFailure), mode === "engine" && loadEngineCrates().catch(showEngineCratesFailure), mode === "streams" && loadStreamingSwap().catch(showStreamingSwapFailure), mode === "compare" && loadCrateCompare().catch(showCrateCompareFailure), renderList(), syncHash();
+    mode === "snapshots" && loadSnapshots().catch((error2) => failSnapshots(error2)), mode === "gig" && (loadGigCheck().catch(showGigFailure), loadUsbPresets().catch(() => {
+    })), mode === "cloud" && loadCloud().catch(showCloudFailure), mode === "portable" && loadPortableView().catch(showPortableFailure), mode === "stick" && loadStickView().catch(showStickFailure), mode === "drift" && loadDrift().catch(showDriftFailure), mode === "octave" && loadOctave().catch(showOctaveFailure), mode === "players" && loadPlayers().catch(showPlayersFailure), mode === "djay" && loadDjay().catch(showDjayFailure), mode === "prep" && loadPrep().catch(showPrepFailure), mode === "stale" && loadStale().catch(showStaleFailure), mode === "usbdrift" && loadUsbDrift().catch(showUsbDriftFailure), mode === "checklist" && loadChecklist().catch(showChecklistFailure), mode === "health" && loadHealth().catch(showHealthFailure), mode === "stats" && loadHistoryStats().catch(showHistoryStatsFailure), mode === "scan" && loadScan("quick").catch(showScanFailure), mode === "bitrate" && loadBitrate().catch(showBitrateFailure), mode === "tags" && loadTags().catch(showTagsFailure), mode === "lost" && loadLostTags().catch(showLostTagsFailure), mode === "sheet" && loadSheetTags().catch(showSheetTagsFailure), mode === "energy" && loadEnergy().catch(showEnergyFailure), mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), mode === "audio" && loadAudioChanged().catch(showAudioChangedFailure), mode === "gain" && loadGainChanged().catch(showGainChangedFailure), mode === "keychange" && loadKeyChanges().catch(showKeyChangesFailure), mode === "carried" && loadCarriedTags().catch(showCarriedTagsFailure), mode === "broken" && loadBrokenSmart().catch(showBrokenSmartFailure), mode === "live" && loadLiveUpdate().catch(showLiveUpdateFailure), mode === "engine" && loadEngineCrates().catch(showEngineCratesFailure), mode === "streams" && loadStreamingSwap().catch(showStreamingSwapFailure), mode === "compare" && loadCrateCompare().catch(showCrateCompareFailure), renderList(), syncHash();
   }
   async function applyIncomingHash() {
     let previous2 = document.activeElement, parsed = parseHash(location.hash), space = parsed.space ?? state.space, crateInList = (id) => id === "all" || state.crates.some((crate2) => crate2.id === id), crate = crateInList(parsed.crate) ? parsed.crate : "all", canonical = formatHash(space, parsed.mode, crate);
@@ -116410,7 +117541,8 @@ ${card.lines.join(`
       state.crateQuery = event.target.value, renderCrates();
     }), el("reload").addEventListener("click", () => {
       let jobs2 = [loadLibrary()];
-      state.mode === "history" && jobs2.push(loadHistory()), state.mode === "duplicates" && jobs2.push(loadDuplicates()), state.mode === "gig" && jobs2.push(loadGigCheck().catch(showGigFailure)), state.mode === "cloud" && jobs2.push(loadCloud().catch(showCloudFailure)), state.mode === "portable" && jobs2.push(loadPortableView().catch(showPortableFailure)), state.mode === "stick" && jobs2.push(loadStickView().catch(showStickFailure)), state.mode === "drift" && jobs2.push(loadDrift().catch(showDriftFailure)), state.mode === "octave" && jobs2.push(loadOctave().catch(showOctaveFailure)), state.mode === "players" && jobs2.push(loadPlayers().catch(showPlayersFailure)), state.mode === "djay" && jobs2.push(loadDjay().catch(showDjayFailure)), state.mode === "prep" && jobs2.push(loadPrep().catch(showPrepFailure)), state.mode === "stale" && jobs2.push(loadStale().catch(showStaleFailure)), state.mode === "checklist" && jobs2.push(loadChecklist().catch(showChecklistFailure)), state.mode === "health" && jobs2.push(loadHealth().catch(showHealthFailure)), state.mode === "stats" && jobs2.push(loadHistoryStats().catch(showHistoryStatsFailure)), state.mode === "scan" && jobs2.push(loadScan().catch(showScanFailure)), state.mode === "bitrate" && jobs2.push(loadBitrate().catch(showBitrateFailure)), state.mode === "tags" && jobs2.push(loadTags().catch(showTagsFailure)), state.mode === "lost" && jobs2.push(loadLostTags().catch(showLostTagsFailure)), state.mode === "sheet" && jobs2.push(loadSheetTags().catch(showSheetTagsFailure)), state.mode === "energy" && jobs2.push(loadEnergy().catch(showEnergyFailure)), state.mode === "reanalyze" && jobs2.push(loadReanalyze().catch(showReanalyzeFailure)), state.mode === "audio" && jobs2.push(loadAudioChanged().catch(showAudioChangedFailure)), state.mode === "gain" && jobs2.push(loadGainChanged().catch(showGainChangedFailure)), state.mode === "keychange" && jobs2.push(loadKeyChanges().catch(showKeyChangesFailure)), state.mode === "broken" && jobs2.push(loadBrokenSmart().catch(showBrokenSmartFailure)), state.mode === "live" && jobs2.push(loadLiveUpdate().catch(showLiveUpdateFailure)), state.mode === "engine" && jobs2.push(loadEngineCrates().catch(showEngineCratesFailure)), state.mode === "streams" && jobs2.push(loadStreamingSwap().catch(showStreamingSwapFailure)), state.mode === "compare" && jobs2.push(loadCrateCompare().catch(showCrateCompareFailure)), Promise.all(jobs2).catch(showFailure);
+      state.mode === "history" && jobs2.push(loadHistory()), state.mode === "duplicates" && jobs2.push(loadDuplicates()), state.mode === "gig" && (jobs2.push(loadGigCheck().catch(showGigFailure)), jobs2.push(loadUsbPresets().catch(() => {
+      }))), state.mode === "cloud" && jobs2.push(loadCloud().catch(showCloudFailure)), state.mode === "portable" && jobs2.push(loadPortableView().catch(showPortableFailure)), state.mode === "stick" && jobs2.push(loadStickView().catch(showStickFailure)), state.mode === "drift" && jobs2.push(loadDrift().catch(showDriftFailure)), state.mode === "octave" && jobs2.push(loadOctave().catch(showOctaveFailure)), state.mode === "players" && jobs2.push(loadPlayers().catch(showPlayersFailure)), state.mode === "djay" && jobs2.push(loadDjay().catch(showDjayFailure)), state.mode === "prep" && jobs2.push(loadPrep().catch(showPrepFailure)), state.mode === "stale" && jobs2.push(loadStale().catch(showStaleFailure)), state.mode === "usbdrift" && jobs2.push(loadUsbDrift().catch(showUsbDriftFailure)), state.mode === "checklist" && jobs2.push(loadChecklist().catch(showChecklistFailure)), state.mode === "health" && jobs2.push(loadHealth().catch(showHealthFailure)), state.mode === "stats" && jobs2.push(loadHistoryStats().catch(showHistoryStatsFailure)), state.mode === "scan" && jobs2.push(loadScan().catch(showScanFailure)), state.mode === "bitrate" && jobs2.push(loadBitrate().catch(showBitrateFailure)), state.mode === "tags" && jobs2.push(loadTags().catch(showTagsFailure)), state.mode === "lost" && jobs2.push(loadLostTags().catch(showLostTagsFailure)), state.mode === "sheet" && jobs2.push(loadSheetTags().catch(showSheetTagsFailure)), state.mode === "energy" && jobs2.push(loadEnergy().catch(showEnergyFailure)), state.mode === "reanalyze" && jobs2.push(loadReanalyze().catch(showReanalyzeFailure)), state.mode === "audio" && jobs2.push(loadAudioChanged().catch(showAudioChangedFailure)), state.mode === "gain" && jobs2.push(loadGainChanged().catch(showGainChangedFailure)), state.mode === "keychange" && jobs2.push(loadKeyChanges().catch(showKeyChangesFailure)), state.mode === "carried" && jobs2.push(loadCarriedTags().catch(showCarriedTagsFailure)), state.mode === "broken" && jobs2.push(loadBrokenSmart().catch(showBrokenSmartFailure)), state.mode === "live" && jobs2.push(loadLiveUpdate().catch(showLiveUpdateFailure)), state.mode === "engine" && jobs2.push(loadEngineCrates().catch(showEngineCratesFailure)), state.mode === "streams" && jobs2.push(loadStreamingSwap().catch(showStreamingSwapFailure)), state.mode === "compare" && jobs2.push(loadCrateCompare().catch(showCrateCompareFailure)), Promise.all(jobs2).catch(showFailure);
     }), el("export-m3u").addEventListener("click", () => exportPlaylistM3u()), el("stick-before-export").addEventListener("click", () => setMode("stick")), el("import-m3u").addEventListener("click", () => {
       if (playlistCrate() != null) {
         if (!state.writable) {
@@ -116423,7 +117555,12 @@ ${card.lines.join(`
       let file = event.target.files?.[0];
       event.target.value = "", file && importPlaylist(file).catch((error2) => setNotice3(failureOf(error2).message, "error"));
     }), el("space").addEventListener("change", () => {
-      state.space = el("space").value, state.activeCrate = "all", state.selectedId = null, state.duplicateIds = null, state.duplicateGroups = [], syncHash(), loadLibrary().then(() => state.mode === "duplicates" ? loadDuplicates() : state.mode === "gig" ? loadGigCheck().catch(showGigFailure) : state.mode === "cloud" ? loadCloud().catch(showCloudFailure) : state.mode === "portable" ? loadPortableView().catch(showPortableFailure) : state.mode === "stick" ? loadStickView().catch(showStickFailure) : state.mode === "drift" ? loadDrift().catch(showDriftFailure) : state.mode === "octave" ? loadOctave().catch(showOctaveFailure) : state.mode === "players" ? loadPlayers().catch(showPlayersFailure) : state.mode === "djay" ? loadDjay().catch(showDjayFailure) : state.mode === "prep" ? loadPrep().catch(showPrepFailure) : state.mode === "stale" ? loadStale().catch(showStaleFailure) : state.mode === "checklist" ? loadChecklist().catch(showChecklistFailure) : state.mode === "health" ? loadHealth().catch(showHealthFailure) : state.mode === "stats" ? loadHistoryStats().catch(showHistoryStatsFailure) : state.mode === "scan" ? loadScan().catch(showScanFailure) : state.mode === "bitrate" ? loadBitrate().catch(showBitrateFailure) : state.mode === "tags" ? loadTags().catch(showTagsFailure) : state.mode === "lost" ? loadLostTags().catch(showLostTagsFailure) : state.mode === "sheet" ? loadSheetTags().catch(showSheetTagsFailure) : state.mode === "energy" ? loadEnergy().catch(showEnergyFailure) : state.mode === "reanalyze" ? loadReanalyze().catch(showReanalyzeFailure) : state.mode === "audio" ? loadAudioChanged().catch(showAudioChangedFailure) : state.mode === "gain" ? loadGainChanged().catch(showGainChangedFailure) : state.mode === "keychange" ? loadKeyChanges().catch(showKeyChangesFailure) : state.mode === "broken" ? loadBrokenSmart().catch(showBrokenSmartFailure) : state.mode === "live" ? loadLiveUpdate().catch(showLiveUpdateFailure) : state.mode === "engine" ? loadEngineCrates().catch(showEngineCratesFailure) : state.mode === "streams" ? loadStreamingSwap().catch(showStreamingSwapFailure) : state.mode === "compare" ? loadCrateCompare().catch(showCrateCompareFailure) : null).catch(showFailure);
+      state.space = el("space").value, state.activeCrate = "all", state.selectedId = null, state.duplicateIds = null, state.duplicateGroups = [], syncHash(), loadLibrary().then(() => state.mode === "duplicates" ? loadDuplicates() : state.mode === "gig" ? Promise.all([
+        loadGigCheck().catch(showGigFailure),
+        loadUsbPresets().catch(() => {
+        })
+      ]).then(() => {
+      }) : state.mode === "cloud" ? loadCloud().catch(showCloudFailure) : state.mode === "portable" ? loadPortableView().catch(showPortableFailure) : state.mode === "stick" ? loadStickView().catch(showStickFailure) : state.mode === "drift" ? loadDrift().catch(showDriftFailure) : state.mode === "octave" ? loadOctave().catch(showOctaveFailure) : state.mode === "players" ? loadPlayers().catch(showPlayersFailure) : state.mode === "djay" ? loadDjay().catch(showDjayFailure) : state.mode === "prep" ? loadPrep().catch(showPrepFailure) : state.mode === "stale" ? loadStale().catch(showStaleFailure) : state.mode === "usbdrift" ? loadUsbDrift().catch(showUsbDriftFailure) : state.mode === "checklist" ? loadChecklist().catch(showChecklistFailure) : state.mode === "health" ? loadHealth().catch(showHealthFailure) : state.mode === "stats" ? loadHistoryStats().catch(showHistoryStatsFailure) : state.mode === "scan" ? loadScan().catch(showScanFailure) : state.mode === "bitrate" ? loadBitrate().catch(showBitrateFailure) : state.mode === "tags" ? loadTags().catch(showTagsFailure) : state.mode === "lost" ? loadLostTags().catch(showLostTagsFailure) : state.mode === "sheet" ? loadSheetTags().catch(showSheetTagsFailure) : state.mode === "energy" ? loadEnergy().catch(showEnergyFailure) : state.mode === "reanalyze" ? loadReanalyze().catch(showReanalyzeFailure) : state.mode === "audio" ? loadAudioChanged().catch(showAudioChangedFailure) : state.mode === "gain" ? loadGainChanged().catch(showGainChangedFailure) : state.mode === "keychange" ? loadKeyChanges().catch(showKeyChangesFailure) : state.mode === "carried" ? loadCarriedTags().catch(showCarriedTagsFailure) : state.mode === "broken" ? loadBrokenSmart().catch(showBrokenSmartFailure) : state.mode === "live" ? loadLiveUpdate().catch(showLiveUpdateFailure) : state.mode === "engine" ? loadEngineCrates().catch(showEngineCratesFailure) : state.mode === "streams" ? loadStreamingSwap().catch(showStreamingSwapFailure) : state.mode === "compare" ? loadCrateCompare().catch(showCrateCompareFailure) : null).catch(showFailure);
     }), el("views").addEventListener("click", (event) => {
       let button = event.target.closest("button");
       button?.dataset.nav && setMode(modeForGroup(button.dataset.nav));
@@ -116442,7 +117579,7 @@ ${card.lines.join(`
       event.key === "ArrowDown" ? (event.preventDefault(), focusCrateItem(items[Math.min(items.length - 1, index + 1)])) : event.key === "ArrowUp" ? (event.preventDefault(), focusCrateItem(items[Math.max(0, index - 1)])) : event.key === "Home" ? (event.preventDefault(), focusCrateItem(items[0])) : event.key === "End" ? (event.preventDefault(), focusCrateItem(items[items.length - 1])) : event.key === "ArrowRight" ? (event.preventDefault(), !state.crateQuery && item.getAttribute("aria-expanded") === "false" ? toggleCrate3(id) : item.getAttribute("aria-expanded") === "true" && focusCrateItem(items[index + 1])) : event.key === "ArrowLeft" ? (event.preventDefault(), !state.crateQuery && item.getAttribute("aria-expanded") === "true" ? toggleCrate3(id) : item.dataset.parent && focusCrateItem(items.find((button) => button.dataset.id === item.dataset.parent))) : (event.key === "Enter" || event.key === " ") && (event.preventDefault(), selectCrate(id));
     });
   }
-  var import_react121, applyingHash, detailRoot, detailPlayRoot, cratePinsRoot, cratePinsHost, crateListRoot, crateListHost, crateActionsRoot, crateActionsHost, crateBrowserRoot, crateBrowserHost, historyDetailRoot, historyDetailHost, sessionRoot, sessionHost, historyRescueRoot, historyRescueHost, venueTagRoot, venueTagHost, GENERATION_LABELS, GENERATION_REASONS, FOLDER_ACCESS_WARN, FOLDER_ACCESS_COPY, init_views = __esm({
+  var import_react123, applyingHash, detailRoot, detailPlayRoot, cratePinsRoot, cratePinsHost, crateListRoot, crateListHost, crateActionsRoot, crateActionsHost, crateBrowserRoot, crateBrowserHost, historyDetailRoot, historyDetailHost, sessionRoot, sessionHost, historyRescueRoot, historyRescueHost, venueTagRoot, venueTagHost, GENERATION_LABELS, GENERATION_REASONS, FOLDER_ACCESS_WARN, FOLDER_ACCESS_COPY, init_views = __esm({
     "src/lib/ui/views.ts"() {
       "use strict";
       init_api();
@@ -116456,12 +117593,14 @@ ${card.lines.join(`
       init_format();
       init_sound_sort();
       init_gig();
+      init_usb_presets();
       init_cloud();
       init_drift();
       init_octave();
       init_players();
       init_prep();
       init_stale();
+      init_usb_drift();
       init_djay();
       init_checklist();
       init_health();
@@ -116477,6 +117616,7 @@ ${card.lines.join(`
       init_audio_changed();
       init_gain_changed();
       init_key_changes();
+      init_carried_tags();
       init_broken_smart();
       init_live_update();
       init_engine_crates();
@@ -116493,7 +117633,7 @@ ${card.lines.join(`
       init_restore();
       init_search_filters();
       init_state();
-      import_react121 = __toESM(require_react(), 1);
+      import_react123 = __toESM(require_react(), 1);
       init_mount();
       init_CrateActions();
       init_CrateBrowserActions();
@@ -116609,7 +117749,7 @@ ${card.lines.join(`
   });
 
   // src/lib/ui/dialogs.ts
-  var import_react122 = __toESM(require_react(), 1), import_react_dom8 = __toESM(require_react_dom(), 1), import_client2 = __toESM(require_client(), 1);
+  var import_react124 = __toESM(require_react(), 1), import_react_dom8 = __toESM(require_react_dom(), 1), import_client2 = __toESM(require_client(), 1);
   init_api();
 
   // src/components/RekordboxSmartRules.tsx
@@ -116750,27 +117890,27 @@ ${card.lines.join(`
     return Math.round(Math.min(Math.max(width2, minFirst), max2));
   }
   function mountSplitter(options) {
-    let { handle: handle2, container: container2, first, property, minFirst, minSecond, onCommit } = options, step = options.step ?? 16, current5 = null, available = () => container2.clientWidth - handle2.offsetWidth, fitted = (width2) => clampWidth(width2, available(), minFirst, minSecond), shown = () => current5 == null ? first.getBoundingClientRect().width : fitted(current5);
-    function paint7() {
+    let { handle: handle3, container: container2, first, property, minFirst, minSecond, onCommit } = options, step = options.step ?? 16, current5 = null, available = () => container2.clientWidth - handle3.offsetWidth, fitted = (width2) => clampWidth(width2, available(), minFirst, minSecond), shown = () => current5 == null ? first.getBoundingClientRect().width : fitted(current5);
+    function paint9() {
       current5 == null ? container2.style.removeProperty(property) : container2.style.setProperty(property, `${fitted(current5)}px`);
       let room = available();
-      handle2.setAttribute("aria-valuemin", String(minFirst)), handle2.setAttribute("aria-valuemax", String(Math.max(minFirst, Math.round(room - minSecond)))), handle2.setAttribute("aria-valuenow", String(Math.round(shown())));
+      handle3.setAttribute("aria-valuemin", String(minFirst)), handle3.setAttribute("aria-valuemax", String(Math.max(minFirst, Math.round(room - minSecond)))), handle3.setAttribute("aria-valuenow", String(Math.round(shown())));
     }
     function move(width2) {
-      current5 = fitted(width2), paint7();
+      current5 = fitted(width2), paint9();
     }
-    return handle2.addEventListener("pointerdown", (event) => {
+    return handle3.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
       let startX = event.clientX, startWidth = shown(), moved = !1;
-      handle2.setPointerCapture?.(event.pointerId), handle2.dataset.dragging = "true", document.body.classList.add("is-resizing");
+      handle3.setPointerCapture?.(event.pointerId), handle3.dataset.dragging = "true", document.body.classList.add("is-resizing");
       let onMove = (next3) => {
         moved = !0, move(startWidth + next3.clientX - startX);
       }, onEnd = () => {
-        handle2.removeEventListener("pointermove", onMove), handle2.removeEventListener("pointerup", onEnd), handle2.removeEventListener("pointercancel", onEnd), delete handle2.dataset.dragging, document.body.classList.remove("is-resizing"), moved && onCommit(current5);
+        handle3.removeEventListener("pointermove", onMove), handle3.removeEventListener("pointerup", onEnd), handle3.removeEventListener("pointercancel", onEnd), delete handle3.dataset.dragging, document.body.classList.remove("is-resizing"), moved && onCommit(current5);
       };
-      handle2.addEventListener("pointermove", onMove), handle2.addEventListener("pointerup", onEnd), handle2.addEventListener("pointercancel", onEnd);
-    }), handle2.addEventListener("keydown", (event) => {
+      handle3.addEventListener("pointermove", onMove), handle3.addEventListener("pointerup", onEnd), handle3.addEventListener("pointercancel", onEnd);
+    }), handle3.addEventListener("keydown", (event) => {
       let jump = event.shiftKey ? step * 4 : step, next3;
       if (event.key === "ArrowLeft") next3 = shown() - jump;
       else if (event.key === "ArrowRight") next3 = shown() + jump;
@@ -116780,14 +117920,14 @@ ${card.lines.join(`
       event.preventDefault();
       let before = current5;
       move(next3), current5 !== before && onCommit(current5);
-    }), handle2.addEventListener("dblclick", () => {
-      current5 = null, paint7(), onCommit(null);
-    }), paint7(), {
+    }), handle3.addEventListener("dblclick", () => {
+      current5 = null, paint9(), onCommit(null);
+    }), paint9(), {
       set(width2) {
-        current5 = width2 == null ? null : Math.round(width2), paint7();
+        current5 = width2 == null ? null : Math.round(width2), paint9();
       },
       width: () => current5,
-      refit: paint7
+      refit: paint9
     };
   }
 
@@ -116864,7 +118004,7 @@ ${card.lines.join(`
     smartRoot ??= (0, import_client2.createRoot)(host2);
     let rows = smartRows;
     (0, import_react_dom8.flushSync)(() => {
-      smartRoot?.render((0, import_react122.createElement)(RekordboxSmartRules, {
+      smartRoot?.render((0, import_react124.createElement)(RekordboxSmartRules, {
         crates: rows,
         onFreeze: (id, frozen) => {
           frozenChoice = nextFrozenChoice(frozenChoice, smartRows, id, frozen), smartRows = smartRows.map((row) => row.id === id ? { ...row, frozen } : row), paintRekordboxSmart(), requestRekordboxReport();
@@ -116878,7 +118018,7 @@ ${card.lines.join(`
     section2 != null && (typeof section2.hot_loops == "boolean" && (el("rekordbox-hot-loops").checked = section2.hot_loops), typeof section2.memory_cues == "boolean" && (el("rekordbox-memory").checked = section2.memory_cues), typeof section2.omit_third_party_cues == "boolean" && (el("rekordbox-omit-third-party").checked = section2.omit_third_party_cues), (section2.key_notation === "asis" || section2.key_notation === "camelot" || section2.key_notation === "classical") && (el("rekordbox-key").value = section2.key_notation));
   }
   async function saveRekordboxExport() {
-    let key = el("rekordbox-key").value, notation = key === "camelot" || key === "classical" ? key : "asis", token9 = ++rekordboxToken;
+    let key = el("rekordbox-key").value, notation = key === "camelot" || key === "classical" ? key : "asis", token11 = ++rekordboxToken;
     try {
       let payload = await postJSON("/api/settings", {
         rekordbox: {
@@ -116888,7 +118028,7 @@ ${card.lines.join(`
           key_notation: notation
         }
       });
-      token9 === rekordboxToken && applyRekordboxExport(payload);
+      token11 === rekordboxToken && applyRekordboxExport(payload);
     } catch {
     }
   }
@@ -116909,14 +118049,14 @@ ${card.lines.join(`
       gate !== "cancel" && fetchRekordboxReport();
     });
   }
-  function recordRekordboxExport(token9) {
-    token9 && postJSON("/api/rekordbox-record", { token: token9 }).catch(() => {
+  function recordRekordboxExport(token11) {
+    token11 && postJSON("/api/rekordbox-record", { token: token11 }).catch(() => {
     });
   }
   function fetchRekordboxReport() {
-    let token9 = ++rekordboxReportToken;
+    let token11 = ++rekordboxReportToken;
     rekordboxXml = "", rekordboxFilename = "rekordbox.xml", rekordboxFullXml = "", rekordboxFullToken = "", rekordboxChangesXml = "", rekordboxChangesToken = "", rekordboxChangesShown = !1, fetch(rekordboxExportUrl(!0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
-      if (token9 !== rekordboxReportToken) return;
+      if (token11 !== rekordboxReportToken) return;
       if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
         let message = serverMessage(body2, t("rekordbox.failed"));
         el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
@@ -116926,7 +118066,7 @@ ${card.lines.join(`
       let flush = body2.session_flush;
       el("rekordbox-status").textContent = flush?.crates_pending_flush ? t("sessionFlush.mayMiss") : "", el("rekordbox-dialog").open || el("rekordbox-dialog").showModal();
     }).catch((error2) => {
-      if (token9 !== rekordboxReportToken) return;
+      if (token11 !== rekordboxReportToken) return;
       let message = failureOf(error2).message;
       el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
     });
@@ -117027,7 +118167,7 @@ ${card.lines.join(`
     note2 && (danger ? note2.textContent = t("merge.trashFiles", { files: trashable.map((file) => file.file).join(", ") }) : note2.textContent = t("merge.filesStay"));
   }
   async function refreshMergePreview() {
-    let keepId = selectedMergeKeepId(), token9 = ++mergeToken;
+    let keepId = selectedMergeKeepId(), token11 = ++mergeToken;
     mergeLoading = !1, mergePreview = null, mergeSampleOverwrite = !1, el("merge-status").textContent = "", renderMergePreview(null), syncTrashChoice(), el("merge-confirm").disabled = !0;
     try {
       let preview = await postJSON("/api/duplicates/merge", {
@@ -117035,10 +118175,10 @@ ${card.lines.join(`
         keep_id: keepId,
         preview: !0
       });
-      if (token9 !== mergeToken) return;
+      if (token11 !== mergeToken) return;
       mergePreview = preview, renderMergePreview(preview), preview.writable === !1 && (el("merge-status").textContent = t("merge.quitSerato")), syncTrashChoice();
     } catch (error2) {
-      if (token9 !== mergeToken) return;
+      if (token11 !== mergeToken) return;
       mergePreview = null, el("merge-preview").replaceChildren();
       let failed = document.createElement("p");
       failed.textContent = t("merge.previewFailed"), el("merge-preview").append(failed), el("merge-status").textContent = failureOf(error2).message, syncTrashChoice();
@@ -117207,7 +118347,7 @@ ${card.lines.join(`
     }
   }
   async function refreshReplacePreview() {
-    let fromId = replaceFromId, toId = replaceToId, token9 = ++replaceToken;
+    let fromId = replaceFromId, toId = replaceToId, token11 = ++replaceToken;
     if (replaceLoading = !1, replacePreview = null, el("crates-replace-status").textContent = "", fromId == null || toId == null) {
       el("crates-replace-preview").replaceChildren();
       let missing = document.createElement("p");
@@ -117223,10 +118363,10 @@ ${card.lines.join(`
         preview: !0,
         retire: el("crates-replace-retire").checked
       });
-      if (token9 !== replaceToken) return;
+      if (token11 !== replaceToken) return;
       replacePreview = preview, renderCratesReplacePreview(preview), preview.writable === !1 && (el("crates-replace-status").textContent = t("cratesReplace.quitSerato")), syncReplaceConfirm();
     } catch (error2) {
-      if (token9 !== replaceToken) return;
+      if (token11 !== replaceToken) return;
       replacePreview = null, el("crates-replace-preview").replaceChildren();
       let failed = document.createElement("p");
       failed.textContent = t("cratesReplace.previewFailed"), el("crates-replace-preview").append(failed), el("crates-replace-status").textContent = failureOf(error2).message, syncReplaceConfirm();
@@ -117299,9 +118439,9 @@ ${card.lines.join(`
     return wizard.open(options), !0;
   }
   async function loadPrivacy() {
-    let token9 = rekordboxToken, response = await fetch("/api/settings"), payload = await readJSONOr(response, {});
+    let token11 = rekordboxToken, response = await fetch("/api/settings"), payload = await readJSONOr(response, {});
     if (!response.ok) throw new Error(serverMessage(payload, t("sharing.loadFailed")));
-    applyPrivacy(payload), applyLanguage(payload), applyLayout(payload), applyAppearance(payload), applyGigLock(payload), applyAcoustid(payload), applyProtected(payload), applyCopies(payload), applyShortcuts(payload), token9 === rekordboxToken && applyRekordboxExport(payload), !(!state.wizardComplete && openWizard(!1, el("search"))) && payload.needs_consent_prompt && showConsent();
+    applyPrivacy(payload), applyLanguage(payload), applyLayout(payload), applyAppearance(payload), applyGigLock(payload), applyAcoustid(payload), applyProtected(payload), applyCopies(payload), applyShortcuts(payload), token11 === rekordboxToken && applyRekordboxExport(payload), !(!state.wizardComplete && openWizard(!1, el("search"))) && payload.needs_consent_prompt && showConsent();
   }
   function relinkReason(reason) {
     return reason === "same name and size" ? t("relink.reason.nameAndSize") : reason === "same name" ? t("relink.reason.name") : reason === "same size" ? t("relink.reason.size") : reason === "folder moved" ? t("relink.reason.folder") : t("relink.reason.unknown", { reason });
@@ -117317,8 +118457,8 @@ ${card.lines.join(`
     let matches = [];
     for (let match2 of relinkPlan?.matches || []) {
       if (!relinkChecked.has(match2.asset_id)) continue;
-      let chosen2 = chosenCandidate(match2);
-      chosen2?.path && matches.push({ id: match2.asset_id, path: chosen2.path });
+      let chosen4 = chosenCandidate(match2);
+      chosen4?.path && matches.push({ id: match2.asset_id, path: chosen4.path });
     }
     return matches;
   }
@@ -117345,7 +118485,7 @@ ${card.lines.join(`
     let matches = (relinkPlan?.matches || []).filter((item) => (item.candidates || []).length > 0);
     el("relink-empty").hidden = matches.length > 0, el("relink-empty").textContent = relinkPlan ? t("relink.empty") : t("relink.none");
     for (let match2 of matches) {
-      let candidates = match2.candidates || [], chosen2 = chosenCandidate(match2), row = document.createElement("tr"), includeCell = document.createElement("td"), box2 = inputEl(tips.relinkInclude);
+      let candidates = match2.candidates || [], chosen4 = chosenCandidate(match2), row = document.createElement("tr"), includeCell = document.createElement("td"), box2 = inputEl(tips.relinkInclude);
       box2.type = "checkbox", box2.checked = relinkChecked.has(match2.asset_id), box2.setAttribute("aria-label", t("relink.include")), box2.addEventListener("change", () => {
         box2.checked ? relinkChecked.add(match2.asset_id) : relinkChecked.delete(match2.asset_id), syncRelinkConfirm();
       }), includeCell.append(box2);
@@ -117359,19 +118499,19 @@ ${card.lines.join(`
         select.setAttribute("aria-label", t("relink.pick"));
         for (let candidate of candidates) {
           let option = document.createElement("option");
-          option.value = candidate.path, option.textContent = candidate.path, candidate.path === chosen2?.path && (option.selected = !0), select.append(option);
+          option.value = candidate.path, option.textContent = candidate.path, candidate.path === chosen4?.path && (option.selected = !0), select.append(option);
         }
         select.addEventListener("change", () => {
           relinkChosen.set(match2.asset_id, select.value), renderRelinkRows();
         }), matchCell.append(select);
       } else {
         let path = document.createElement("span");
-        path.textContent = chosen2?.path || "", matchCell.append(path);
+        path.textContent = chosen4?.path || "", matchCell.append(path);
       }
       let confidenceCell = document.createElement("td");
-      confidenceCell.textContent = relinkConfidence(chosen2?.confidence || "");
+      confidenceCell.textContent = relinkConfidence(chosen4?.confidence || "");
       let whyCell = document.createElement("td");
-      whyCell.textContent = relinkReason(chosen2?.reason || ""), row.append(includeCell, trackCell, matchCell, confidenceCell, whyCell), body2.append(row);
+      whyCell.textContent = relinkReason(chosen4?.reason || ""), row.append(includeCell, trackCell, matchCell, confidenceCell, whyCell), body2.append(row);
     }
     syncRelinkConfirm();
   }
@@ -117384,8 +118524,8 @@ ${card.lines.join(`
   }
   function acceptRelinkHigh() {
     for (let match2 of relinkPlan?.matches || []) {
-      let chosen2 = chosenCandidate(match2);
-      chosen2?.confidence === "high" && chosen2.path && relinkChecked.add(match2.asset_id);
+      let chosen4 = chosenCandidate(match2);
+      chosen4?.confidence === "high" && chosen4.path && relinkChecked.add(match2.asset_id);
     }
     renderRelinkRows();
   }
@@ -117446,13 +118586,13 @@ ${card.lines.join(`
     }), el("rekordbox-cancel").addEventListener("click", () => {
       rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, el("rekordbox-dialog").close();
     });
-    let downloadHeld = (xml, token9, filename) => {
+    let downloadHeld = (xml, token11, filename) => {
       if (!xml.startsWith("<?xml")) {
         el("rekordbox-status").textContent = t("rekordbox.notXml");
         return;
       }
       let blob = new Blob([xml], { type: "application/xml" }), url = URL.createObjectURL(blob), link = document.createElement("a");
-      link.href = url, link.download = filename, link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), recordRekordboxExport(token9), rekordboxRecordToken = "", rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, rekordboxFilename = "rekordbox.xml", el("rekordbox-dialog").close();
+      link.href = url, link.download = filename, link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), recordRekordboxExport(token11), rekordboxRecordToken = "", rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, rekordboxFilename = "rekordbox.xml", el("rekordbox-dialog").close();
     };
     el("rekordbox-download").addEventListener("click", () => {
       downloadHeld(rekordboxFullXml, rekordboxFullToken, "rekordbox.xml");
@@ -117461,9 +118601,9 @@ ${card.lines.join(`
         downloadHeld(rekordboxChangesXml, rekordboxChangesToken, "rekordbox-changes.xml");
         return;
       }
-      let token9 = ++rekordboxReportToken;
+      let token11 = ++rekordboxReportToken;
       fetch(rekordboxExportUrl(!0, !0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
-        if (token9 === rekordboxReportToken) {
+        if (token11 === rekordboxReportToken) {
           if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
             el("rekordbox-status").textContent = serverMessage(body2, t("rekordbox.failed"));
             return;
@@ -117471,7 +118611,7 @@ ${card.lines.join(`
           rekordboxChangesXml = body2.xml, rekordboxChangesToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxChangesShown = !0, fillRekordboxReport(body2.report || []), el("rekordbox-status").textContent = t("rekordbox.changesReady");
         }
       }).catch((error2) => {
-        token9 === rekordboxReportToken && (el("rekordbox-status").textContent = failureOf(error2).message);
+        token11 === rekordboxReportToken && (el("rekordbox-status").textContent = failureOf(error2).message);
       });
     }), el("health-list-chrome").addEventListener("click", (event) => {
       let button = event.target.closest("button");
@@ -117602,12 +118742,14 @@ ${card.lines.join(`
   // src/app.ts
   init_shared_dialog_mount();
   init_gig();
+  init_usb_presets();
   init_cloud();
   init_drift();
   init_octave();
   init_players();
   init_prep();
   init_stale();
+  init_usb_drift();
   init_djay();
   init_checklist();
   init_health();
@@ -117622,13 +118764,14 @@ ${card.lines.join(`
   init_audio_changed();
   init_gain_changed();
   init_key_changes();
+  init_carried_tags();
 
   // src/lib/library-guard.ts
-  var import_react124 = __toESM(require_react(), 1);
+  var import_react126 = __toESM(require_react(), 1);
   init_mount();
 
   // src/components/LibraryGuardDialog.tsx
-  var import_react123 = __toESM(require_react(), 1);
+  var import_react125 = __toESM(require_react(), 1);
   init_Button2();
   init_Dialog2();
   init_DialogActions2();
@@ -117638,7 +118781,7 @@ ${card.lines.join(`
   init_tooltip_ref();
   init_i18n();
   init_tooltip_strings();
-  var import_jsx_runtime347 = __toESM(require_jsx_runtime(), 1), BUTTON_SX33 = { textTransform: "none", minHeight: 44 };
+  var import_jsx_runtime348 = __toESM(require_jsx_runtime(), 1), BUTTON_SX34 = { textTransform: "none", minHeight: 44 };
   function heading(report) {
     return report.status === "offline" ? t("libraryGuard.offline", { name: report.live.offline_drive ?? "" }) : report.status === "unreadable" ? t("libraryGuard.unreadable") : t("libraryGuard.title");
   }
@@ -117651,10 +118794,10 @@ ${card.lines.join(`
     onRetry,
     onDismiss
   }) {
-    let [armed, setArmed] = (0, import_react123.useState)(null), snapshot5 = report.snapshot, showRestore = report.status === "empty" && snapshot5 !== null, showRecreate = (report.orphans?.stubs ?? []).length > 0;
-    return (0, import_react123.useEffect)(() => {
+    let [armed, setArmed] = (0, import_react125.useState)(null), snapshot5 = report.snapshot, showRestore = report.status === "empty" && snapshot5 !== null, showRecreate = (report.orphans?.stubs ?? []).length > 0;
+    return (0, import_react125.useEffect)(() => {
       setArmed(null);
-    }, [report]), /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(
+    }, [report]), /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(
       Dialog_default,
       {
         open: !0,
@@ -117665,34 +118808,34 @@ ${card.lines.join(`
         fullWidth: !0,
         maxWidth: "sm",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(DialogTitle_default, { id: "library-guard-title", children: heading(report) }),
-          /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(DialogContent_default, { children: [
-            showRestore && snapshot5 ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(DialogContentText_default, { children: t("libraryGuard.snapshot", { label: snapshot5.label }) }) : null,
-            armed !== null ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(DialogContentText_default, { children: t("libraryGuard.preview") }) : null,
-            error2 ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(DialogContentText_default, { id: "library-guard-error", role: "alert", children: error2 }) : null,
-            showRecreate ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("ul", { id: "library-guard-orphans", "aria-label": t("libraryGuard.orphans"), children: (report.orphans?.orphans ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("li", { children: t("libraryGuard.orphanRow", { name: row.name }) }, row.path)) }) : null,
-            report.status === "empty" ? report.hits.length ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("ul", { "aria-label": t("libraryGuard.hits"), children: report.hits.map((hit, index) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: hit.path }),
-              hit.different_library ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: t("libraryGuard.different") }) : /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(import_jsx_runtime347.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogTitle_default, { id: "library-guard-title", children: heading(report) }),
+          /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(DialogContent_default, { children: [
+            showRestore && snapshot5 ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogContentText_default, { children: t("libraryGuard.snapshot", { label: snapshot5.label }) }) : null,
+            armed !== null ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogContentText_default, { children: t("libraryGuard.preview") }) : null,
+            error2 ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogContentText_default, { id: "library-guard-error", role: "alert", children: error2 }) : null,
+            showRecreate ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("ul", { id: "library-guard-orphans", "aria-label": t("libraryGuard.orphans"), children: (report.orphans?.orphans ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("li", { children: t("libraryGuard.orphanRow", { name: row.name }) }, row.path)) }) : null,
+            report.status === "empty" ? report.hits.length ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("ul", { "aria-label": t("libraryGuard.hits"), children: report.hits.map((hit, index) => /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("li", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: hit.path }),
+              hit.different_library ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: t("libraryGuard.different") }) : /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(import_jsx_runtime348.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
                   Button_default,
                   {
                     id: `library-guard-use-${index}`,
                     type: "button",
-                    sx: BUTTON_SX33,
+                    sx: BUTTON_SX34,
                     "aria-label": t("libraryGuard.useFolder"),
                     ref: tooltipRef2(tips.libraryGuardUseFolder),
                     onClick: () => setArmed(index),
                     children: t("libraryGuard.useFolder")
                   }
                 ),
-                armed === index ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+                armed === index ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
                   Button_default,
                   {
                     id: `library-guard-confirm-${index}`,
                     type: "button",
                     variant: "contained",
-                    sx: BUTTON_SX33,
+                    sx: BUTTON_SX34,
                     "aria-label": t("libraryGuard.confirmFolder"),
                     ref: tooltipRef2(tips.libraryGuardConfirmFolder),
                     onClick: () => onUseFolder(hit.path),
@@ -117700,75 +118843,75 @@ ${card.lines.join(`
                   }
                 ) : null
               ] })
-            ] }, hit.path)) }) : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(DialogContentText_default, { children: t("libraryGuard.noneFound") }) : null
+            ] }, hit.path)) }) : /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogContentText_default, { children: t("libraryGuard.noneFound") }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(DialogActions_default, { children: [
-            showRecreate ? armed === "recreate" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(DialogActions_default, { children: [
+            showRecreate ? armed === "recreate" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
               Button_default,
               {
                 id: "library-guard-confirm-recreate",
                 type: "button",
                 variant: "contained",
-                sx: BUTTON_SX33,
+                sx: BUTTON_SX34,
                 "aria-label": t("libraryGuard.confirmRecreate"),
                 ref: tooltipRef2(tips.libraryGuardConfirmRecreate),
                 onClick: onRecreate,
                 children: t("libraryGuard.confirmRecreate")
               }
-            ) : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+            ) : /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
               Button_default,
               {
                 id: "library-guard-recreate",
                 type: "button",
-                sx: BUTTON_SX33,
+                sx: BUTTON_SX34,
                 "aria-label": t("libraryGuard.recreate"),
                 ref: tooltipRef2(tips.libraryGuardRecreate),
                 onClick: () => setArmed("recreate"),
                 children: t("libraryGuard.recreate")
               }
             ) : null,
-            showRestore && snapshot5 ? armed === "restore" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+            showRestore && snapshot5 ? armed === "restore" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
               Button_default,
               {
                 id: "library-guard-confirm-restore",
                 type: "button",
                 variant: "contained",
-                sx: BUTTON_SX33,
+                sx: BUTTON_SX34,
                 "aria-label": t("libraryGuard.confirmRestore"),
                 ref: tooltipRef2(tips.libraryGuardConfirmRestore),
                 onClick: () => onRestore(snapshot5.id),
                 children: t("libraryGuard.confirmRestore")
               }
-            ) : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+            ) : /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
               Button_default,
               {
                 id: "library-guard-restore",
                 type: "button",
-                sx: BUTTON_SX33,
+                sx: BUTTON_SX34,
                 "aria-label": t("libraryGuard.restore"),
                 ref: tooltipRef2(tips.libraryGuardRestore),
                 onClick: () => setArmed("restore"),
                 children: t("libraryGuard.restore")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
               Button_default,
               {
                 id: "library-guard-retry",
                 type: "button",
-                sx: BUTTON_SX33,
+                sx: BUTTON_SX34,
                 "aria-label": t("libraryGuard.retry"),
                 ref: tooltipRef2(tips.libraryGuardRetry),
                 onClick: onRetry,
                 children: t("libraryGuard.retry")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
               Button_default,
               {
                 id: "library-guard-dismiss",
                 type: "button",
-                sx: BUTTON_SX33,
+                sx: BUTTON_SX34,
                 "aria-label": t("libraryGuard.dismiss"),
                 ref: tooltipRef2(tips.libraryGuardDismiss),
                 onClick: onDismiss,
@@ -117810,11 +118953,11 @@ ${card.lines.join(`
     let node2 = host();
     root = mountIsland(
       node2,
-      (0, import_react124.createElement)(LibraryGuardDialog, {
+      (0, import_react126.createElement)(LibraryGuardDialog, {
         report,
         error: error2,
-        onRestore: (snapshotId7) => {
-          postAction({ action: "restore", confirm: !0, snapshot_id: snapshotId7 });
+        onRestore: (snapshotId8) => {
+          postAction({ action: "restore", confirm: !0, snapshot_id: snapshotId8 });
         },
         onRecreate: () => {
           postAction({ action: "recreate-parents", confirm: !0 });
@@ -117987,12 +119130,14 @@ ${card.lines.join(`
 
   // src/lib/ui/locale-wiring.ts
   init_gig();
+  init_usb_presets();
   init_cloud();
   init_drift();
   init_octave();
   init_players();
   init_prep();
   init_stale();
+  init_usb_drift();
   init_djay();
   init_checklist();
   init_health();
@@ -118007,6 +119152,7 @@ ${card.lines.join(`
   init_audio_changed();
   init_gain_changed();
   init_key_changes();
+  init_carried_tags();
   init_broken_smart();
   init_live_update();
   init_engine_crates();
@@ -118093,11 +119239,11 @@ ${card.lines.join(`
   }
   function repaintQuickOpen() {
     let dialog = document.getElementById("quick-open");
-    !(dialog instanceof HTMLDialogElement) || !dialog.open || (labelQuickOpen(), paint5());
+    !(dialog instanceof HTMLDialogElement) || !dialog.open || (labelQuickOpen(), paint7());
   }
   function openQuickOpen() {
     let dialog = el("quick-open");
-    dialog.open || (returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null, pendingQuery = "", hits = [], active = 0, phase = "idle", truncated = !1, window.clearTimeout(timer3), el("quick-open-query").value = "", labelQuickOpen(), paint5(), dialog.showModal(), el("quick-open-query").focus());
+    dialog.open || (returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null, pendingQuery = "", hits = [], active = 0, phase = "idle", truncated = !1, window.clearTimeout(timer3), el("quick-open-query").value = "", labelQuickOpen(), paint7(), dialog.showModal(), el("quick-open-query").focus());
   }
   function closeQuickOpen() {
     let dialog = el("quick-open");
@@ -118123,10 +119269,10 @@ ${card.lines.join(`
       if (event.preventDefault(), event.key === "ArrowDown") active = Math.min(hits.length - 1, active + 1);
       else if (event.key === "ArrowUp") active = Math.max(0, active - 1);
       else {
-        let chosen2 = hits[active];
-        chosen2 && activate(chosen2);
+        let chosen4 = hits[active];
+        chosen4 && activate(chosen4);
       }
-      event.key !== "Enter" && paint5();
+      event.key !== "Enter" && paint7();
     }
   }
   function schedule2() {
@@ -118135,10 +119281,10 @@ ${card.lines.join(`
     pendingQuery = query;
     let local = localHits(query);
     if (hits = local, active = 0, truncated = !1, !query.trim()) {
-      phase = "idle", requestToken += 1, paint5();
+      phase = "idle", requestToken += 1, paint7();
       return;
     }
-    phase = "loading", paint5(), timer3 = window.setTimeout(() => {
+    phase = "loading", paint7(), timer3 = window.setTimeout(() => {
       loadFiles(query.trim(), local);
     }, QUICK_OPEN_MS);
   }
@@ -118146,17 +119292,17 @@ ${card.lines.join(`
     return mergeHits(matchViewHits(query), matchCrateHits(query), trackHits(query), []);
   }
   async function loadFiles(query, local) {
-    let token9 = ++requestToken;
+    let token11 = ++requestToken;
     phase = "loading";
     try {
       let response = await fetch(`/api/files?q=${encodeURIComponent(query)}`), payload = await readJSONOr(response, {});
-      if (token9 !== requestToken) return;
+      if (token11 !== requestToken) return;
       if (!response.ok) throw new Error(payload.error || t("quickOpen.fileError"));
       let files = fileHits(payload), views = local.filter((hit) => hit.kind === "view"), crates = local.filter((hit) => hit.kind === "crate"), tracks = local.filter((hit) => hit.kind === "track");
-      hits = mergeHits(views, crates, tracks, files), truncated = !!payload.truncated, phase = "ready", active >= hits.length && (active = Math.max(0, hits.length - 1)), paint5();
+      hits = mergeHits(views, crates, tracks, files), truncated = !!payload.truncated, phase = "ready", active >= hits.length && (active = Math.max(0, hits.length - 1)), paint7();
     } catch {
-      if (token9 !== requestToken) return;
-      hits = local, phase = "error", paint5();
+      if (token11 !== requestToken) return;
+      hits = local, phase = "error", paint7();
     }
   }
   function trackHits(query) {
@@ -118252,7 +119398,7 @@ ${card.lines.join(`
     let item = document.querySelector(`#crate-list .crate[data-id="${String(hit.crateId)}"]`);
     item && focusCrateItem(item);
   }
-  function paint5() {
+  function paint7() {
     let status5 = el("quick-open-status"), list = el("quick-open-list"), retry2 = el("quick-open-retry"), query = pendingQuery.trim();
     retry2.hidden = phase !== "error", list.replaceChildren(), query ? phase === "loading" ? status5.textContent = t("quickOpen.searching") : phase === "error" ? status5.textContent = t("quickOpen.fileError") : hits.length ? status5.textContent = truncated ? t("quickOpen.truncated") : t("quickOpen.matchCount", { count: hits.length }) : status5.textContent = t("quickOpen.none", { query }) : status5.textContent = t("quickOpen.empty"), hits.forEach((hit, index) => {
       let item = document.createElement("li"), kind2 = kindLabel2(hit), button = buttonEl(quickOpenHit(kind2, hit.title, hit.detail));
@@ -118268,8 +119414,8 @@ ${card.lines.join(`
     });
     let field2 = el("quick-open-query");
     hits[active] ? field2.setAttribute("aria-activedescendant", `quick-open-option-${active}`) : field2.removeAttribute("aria-activedescendant");
-    let chosen2 = list.querySelector(".is-active");
-    chosen2 && typeof chosen2.scrollIntoView == "function" && chosen2.scrollIntoView({ block: "nearest", behavior: HASH_SCROLL });
+    let chosen4 = list.querySelector(".is-active");
+    chosen4 && typeof chosen4.scrollIntoView == "function" && chosen4.scrollIntoView({ block: "nearest", behavior: HASH_SCROLL });
   }
 
   // src/lib/ui/locale-wiring.ts
@@ -118770,7 +119916,7 @@ ${card.lines.join(`
   init_dom();
   init_i18n();
   init_settings();
-  var UPDATE_CHOICE_EVENT = "serato-update-choice", latest26 = null, dismissed = !1, token8 = 0, wired3 = !1;
+  var UPDATE_CHOICE_EVENT = "serato-update-choice", latest27 = null, dismissed = !1, token10 = 0, wired3 = !1;
   function parseUpdateStatus(value) {
     if (typeof value != "object" || value === null || Array.isArray(value)) return null;
     let body2 = value, enabled = body2.enabled;
@@ -118789,20 +119935,20 @@ ${card.lines.join(`
     };
   }
   async function loadUpdate() {
-    let mine = ++token8;
+    let mine = ++token10;
     try {
       let response = await fetch("/api/update"), body2 = response.ok ? await response.json() : null;
-      if (mine !== token8) return;
-      latest26 = parseUpdateStatus(body2);
+      if (mine !== token10) return;
+      latest27 = parseUpdateStatus(body2);
     } catch {
-      if (mine !== token8) return;
-      latest26 = null;
+      if (mine !== token10) return;
+      latest27 = null;
     }
     paintUpdate();
   }
   function paintUpdate() {
-    let status5 = latest26, toggle2 = document.getElementById("update-toggle"), pre = document.getElementById("update-prereleases");
-    toggle2 instanceof HTMLInputElement && !settingsIslandMounted() && (toggle2.checked = status5?.enabled === !0), pre instanceof HTMLInputElement && !settingsIslandMounted() && (pre.checked = status5?.include_prereleases === !0, pre.disabled = status5?.enabled !== !0), patchSettings({
+    let status5 = latest27, toggle3 = document.getElementById("update-toggle"), pre = document.getElementById("update-prereleases");
+    toggle3 instanceof HTMLInputElement && !settingsIslandMounted() && (toggle3.checked = status5?.enabled === !0), pre instanceof HTMLInputElement && !settingsIslandMounted() && (pre.checked = status5?.include_prereleases === !0, pre.disabled = status5?.enabled !== !0), patchSettings({
       updateEnabled: status5?.enabled === !0,
       updatePrereleases: status5?.include_prereleases === !0,
       updatePrereleasesDisabled: status5?.enabled !== !0,
@@ -118838,12 +119984,12 @@ ${card.lines.join(`
     }));
   }
   async function save2(choice) {
-    let toggle2 = document.getElementById("update-toggle"), pre = document.getElementById("update-prereleases"), note2 = document.getElementById("update-status");
-    toggle2 instanceof HTMLInputElement && (toggle2.disabled = !0), pre instanceof HTMLInputElement && (pre.disabled = !0), note2 && (note2.textContent = ""), patchSettings({ updateBusy: !0, updateStatus: "" });
+    let toggle3 = document.getElementById("update-toggle"), pre = document.getElementById("update-prereleases"), note2 = document.getElementById("update-status");
+    toggle3 instanceof HTMLInputElement && (toggle3.disabled = !0), pre instanceof HTMLInputElement && (pre.disabled = !0), note2 && (note2.textContent = ""), patchSettings({ updateBusy: !0, updateStatus: "" });
     try {
-      await postJSON("/api/update", choice), toggle2 instanceof HTMLInputElement && (toggle2.disabled = !1), await loadUpdate();
+      await postJSON("/api/update", choice), toggle3 instanceof HTMLInputElement && (toggle3.disabled = !1), await loadUpdate();
     } catch {
-      toggle2 instanceof HTMLInputElement && (toggle2.disabled = !1);
+      toggle3 instanceof HTMLInputElement && (toggle3.disabled = !1);
       let message = t("settings.updatesFailed");
       note2 && (note2.textContent = message), patchSettings({ updateBusy: !1, updateStatus: message }), paintUpdate();
     }
@@ -118856,7 +120002,7 @@ ${card.lines.join(`
     }
   }
   async function skip() {
-    let release = latest26?.latest;
+    let release = latest27?.latest;
     if (release)
       try {
         await postJSON("/api/update", { skip: release.version }), await loadUpdate();
@@ -118886,7 +120032,7 @@ ${card.lines.join(`
     let trimmed = commit.trim().toLowerCase();
     return /^[0-9a-f]{7,40}$/.test(trimmed) ? trimmed.slice(0, 7) : null;
   }
-  function paint6(label) {
+  function paint8(label) {
     painted = label;
     let about = document.getElementById("about-version"), copyStatus = document.getElementById("version-copy-status");
     if (copyStatus && (copyStatus.textContent = ""), !label) {
@@ -118898,13 +120044,13 @@ ${card.lines.join(`
     copyText2 = label, about && (about.textContent = label), el("help-version").textContent = label, patchSettings({ aboutVersion: label, versionCopyStatus: "" });
   }
   function repaintVersion() {
-    painted !== void 0 && paint6(painted);
+    painted !== void 0 && paint8(painted);
   }
   async function loadVersion() {
     try {
-      paint6(versionLabel(await getVersion()));
+      paint8(versionLabel(await getVersion()));
     } catch {
-      paint6(null);
+      paint8(null);
     }
   }
   async function copyVersion() {
@@ -118938,7 +120084,7 @@ ${card.lines.join(`
   // src/lib/ui/locale-wiring.ts
   init_views();
   function repaintAll() {
-    applyStatic(document), repaintViews(), state.mode === "snapshots" && renderSnapshots(), state.mode === "gig" && repaintGig(), state.mode === "cloud" && repaintCloud(), state.mode === "drift" && repaintDrift(), state.mode === "octave" && repaintOctave(), state.mode === "players" && repaintPlayers(), state.mode === "djay" && repaintDjay(), state.mode === "prep" && repaintPrep(), state.mode === "stale" && repaintStale(), state.mode === "checklist" && repaintChecklist(), state.mode === "stick" && repaintStick(), state.mode === "health" && repaintHealth(), state.mode === "stats" && repaintHistoryStats(), state.mode === "scan" && repaintScan(), state.mode === "bitrate" && repaintBitrate(), state.mode === "tags" && repaintTags(), state.mode === "lost" && repaintLostTags(), state.mode === "sheet" && repaintSheetTags(), state.mode === "energy" && repaintEnergy(), state.mode === "reanalyze" && repaintReanalyze(), state.mode === "audio" && repaintAudioChanged(), state.mode === "gain" && repaintGainChanged(), state.mode === "keychange" && repaintKeyChanges(), state.mode === "broken" && repaintBrokenSmart(), state.mode === "live" && repaintLiveUpdate(), state.mode === "engine" && repaintEngineCrates(), state.mode === "streams" && repaintStreamingSwap(), state.mode === "compare" && repaintCrateCompare(), repaintPortable(), repaintSnapshotPlan(), repaintDialogs(), repaintCheatSheet(), repaintQuickOpen(), repaintPlayer(), repaintVersion(), repaintUpdate(), refreshTooltips();
+    applyStatic(document), repaintViews(), state.mode === "snapshots" && renderSnapshots(), state.mode === "gig" && (repaintGig(), repaintUsbPresets()), state.mode === "cloud" && repaintCloud(), state.mode === "drift" && repaintDrift(), state.mode === "octave" && repaintOctave(), state.mode === "players" && repaintPlayers(), state.mode === "djay" && repaintDjay(), state.mode === "prep" && repaintPrep(), state.mode === "stale" && repaintStale(), state.mode === "usbdrift" && repaintUsbDrift(), state.mode === "checklist" && repaintChecklist(), state.mode === "stick" && repaintStick(), state.mode === "health" && repaintHealth(), state.mode === "stats" && repaintHistoryStats(), state.mode === "scan" && repaintScan(), state.mode === "bitrate" && repaintBitrate(), state.mode === "tags" && repaintTags(), state.mode === "lost" && repaintLostTags(), state.mode === "sheet" && repaintSheetTags(), state.mode === "energy" && repaintEnergy(), state.mode === "reanalyze" && repaintReanalyze(), state.mode === "audio" && repaintAudioChanged(), state.mode === "gain" && repaintGainChanged(), state.mode === "keychange" && repaintKeyChanges(), state.mode === "carried" && repaintCarriedTags(), state.mode === "broken" && repaintBrokenSmart(), state.mode === "live" && repaintLiveUpdate(), state.mode === "engine" && repaintEngineCrates(), state.mode === "streams" && repaintStreamingSwap(), state.mode === "compare" && repaintCrateCompare(), repaintPortable(), repaintSnapshotPlan(), repaintDialogs(), repaintCheatSheet(), repaintQuickOpen(), repaintPlayer(), repaintVersion(), repaintUpdate(), refreshTooltips();
   }
   var stop = null;
   function wireLocale() {
@@ -118961,7 +120107,7 @@ ${card.lines.join(`
   init_views();
   var PREVIEW_DELAY_MS = 250, previewTimer = 0, previewToken = 0, syncing = !1;
   async function previewFolderSync() {
-    let token9 = ++previewToken, form = readFolderSyncForm(), crate = state.activeCrate;
+    let token11 = ++previewToken, form = readFolderSyncForm(), crate = state.activeCrate;
     if (!form || typeof crate != "number") {
       el("folder-sync-preview").textContent = "", el("folder-sync-run").disabled = !0;
       return;
@@ -118976,10 +120122,10 @@ ${card.lines.join(`
         subcrates: form.subcrates,
         full: form.full
       });
-      if (token9 !== previewToken) return;
+      if (token11 !== previewToken) return;
       el("folder-sync-preview").textContent = folderSyncPreviewText(reply), el("folder-sync-run").disabled = syncing || !folderSyncHasWork(reply);
     } catch (error2) {
-      if (token9 !== previewToken) return;
+      if (token11 !== previewToken) return;
       el("folder-sync-preview").textContent = failureOf(error2).message, el("folder-sync-run").disabled = !0;
     }
   }
@@ -119052,8 +120198,8 @@ ${card.lines.join(`
   function syncNamePlaceholder(preset) {
     el("preset-name").placeholder = preset ? presetName(preset) : "";
   }
-  async function previewPreset() {
-    let token9 = ++previewToken2, preset = readPresetForm();
+  async function previewPreset2() {
+    let token11 = ++previewToken2, preset = readPresetForm();
     if (syncNamePlaceholder(preset), el("preset-create").disabled = !preset || creating, !preset) {
       el("preset-preview").textContent = "", syncPresetIntro(!1);
       return;
@@ -119061,16 +120207,16 @@ ${card.lines.join(`
     el("preset-preview").textContent = t("presets.counting");
     try {
       let reply = await postJSON("/api/smart-preset", { action: "preview", space: state.space, preset });
-      if (token9 !== previewToken2) return;
+      if (token11 !== previewToken2) return;
       el("preset-preview").textContent = t("presets.matches", { count: Number(reply.count) || 0 }), syncPresetIntro(!!reply.native);
     } catch (error2) {
-      if (token9 !== previewToken2) return;
+      if (token11 !== previewToken2) return;
       el("preset-preview").textContent = failureOf(error2).message, el("preset-create").disabled = !0, syncPresetIntro(!1);
     }
   }
   function schedulePreview2() {
     window.clearTimeout(previewTimer2), previewTimer2 = window.setTimeout(() => {
-      previewPreset();
+      previewPreset2();
     }, PREVIEW_DELAY_MS2);
   }
   async function openPresetDialog() {
@@ -119083,7 +120229,7 @@ ${card.lines.join(`
     let bpm = Number(track?.bpm);
     Number.isFinite(bpm) && bpm > 0 && (el("preset-bpm").value = String(Math.round(bpm * 10) / 10));
     let scope = scopeCrate();
-    el("preset-scope-label").hidden = !scope, el("preset-scope").checked = !!scope, el("preset-scope-text").textContent = scope ? t("presets.scope", { name: scope.name }) : "", el("preset-name").value = "", el("preset-status").textContent = "", resetRuleForm(), syncPresetFields(), el("preset-dialog").open || el("preset-dialog").showModal(), el("preset-kind").focus(), await previewPreset();
+    el("preset-scope-label").hidden = !scope, el("preset-scope").checked = !!scope, el("preset-scope-text").textContent = scope ? t("presets.scope", { name: scope.name }) : "", el("preset-name").value = "", el("preset-status").textContent = "", resetRuleForm(), syncPresetFields(), el("preset-dialog").open || el("preset-dialog").showModal(), el("preset-kind").focus(), await previewPreset2();
   }
   async function createPreset() {
     mountSharedDialogs();
@@ -119147,20 +120293,20 @@ ${card.lines.join(`
     }), el("crate-refresh").addEventListener("click", () => {
       refreshActivePreset().catch((error2) => setNotice3(failureOf(error2).message, "error"));
     }), el("preset-kind").addEventListener("change", () => {
-      syncPresetFields(), previewPreset();
+      syncPresetFields(), previewPreset2();
     });
     for (let id of ["preset-key", "preset-bpm", "preset-range", "preset-months"])
       el(id).addEventListener("input", schedulePreview2);
     el("preset-conjunction").addEventListener("change", () => {
-      previewPreset();
+      previewPreset2();
     }), el("preset-rule-list").addEventListener("input", schedulePreview2), el("preset-rule-list").addEventListener("change", () => {
-      previewPreset();
+      previewPreset2();
     }), el("preset-add-rule").addEventListener("click", () => {
-      addRule(), previewPreset();
+      addRule(), previewPreset2();
     }), el("preset-add-group").addEventListener("click", () => {
-      addGroup(), previewPreset();
+      addGroup(), previewPreset2();
     }), el("preset-scope").addEventListener("change", () => {
-      previewPreset();
+      previewPreset2();
     }), el("preset-cancel").addEventListener("click", () => el("preset-dialog").close()), el("preset-create").addEventListener("click", () => {
       createPreset().catch((error2) => setNotice3(failureOf(error2).message, "error"));
     });
@@ -119242,7 +120388,7 @@ ${card.lines.join(`
     el("crate-tree-name").placeholder = tree ? defaultTreeName(tree.kind) : "";
   }
   async function previewCrateTree() {
-    let token9 = ++previewToken3, tree = readTreeForm();
+    let token11 = ++previewToken3, tree = readTreeForm();
     if (syncNamePlaceholder2(tree), el("crate-tree-create").disabled = !0, !tree) {
       el("crate-tree-preview").textContent = "";
       return;
@@ -119254,11 +120400,11 @@ ${card.lines.join(`
         space: state.space,
         tree
       });
-      if (token9 !== previewToken3) return;
+      if (token11 !== previewToken3) return;
       let children = Array.isArray(reply.children) ? reply.children : [];
       el("crate-tree-preview").textContent = crateTreePreviewText(children), el("crate-tree-create").disabled = creating2 || !crateTreeHasChildren(children);
     } catch (error2) {
-      if (token9 !== previewToken3) return;
+      if (token11 !== previewToken3) return;
       el("crate-tree-preview").textContent = failureOf(error2).message, el("crate-tree-create").disabled = !0;
     }
   }
@@ -119336,11 +120482,11 @@ ${card.lines.join(`
   init_player();
 
   // src/lib/ui/app-shell.ts
-  var import_react127 = __toESM(require_react(), 1);
+  var import_react129 = __toESM(require_react(), 1);
   init_mount();
 
   // src/pages/AppShell.tsx
-  var import_react126 = __toESM(require_react(), 1);
+  var import_react128 = __toESM(require_react(), 1);
 
   // node_modules/@mui/material/AppBar/AppBar.mjs
   var React301 = __toESM(require_react(), 1);
@@ -119363,7 +120509,7 @@ ${card.lines.join(`
   var appBarClasses = generateUtilityClasses("MuiAppBar", ["root", "positionFixed", "positionAbsolute", "positionSticky", "positionStatic", "positionRelative", "colorDefault", "colorPrimary", "colorSecondary", "colorInherit", "colorTransparent", "colorError", "colorInfo", "colorSuccess", "colorWarning"]);
 
   // node_modules/@mui/material/AppBar/AppBar.mjs
-  var import_jsx_runtime348 = __toESM(require_jsx_runtime(), 1), useUtilityClasses113 = (ownerState) => {
+  var import_jsx_runtime349 = __toESM(require_jsx_runtime(), 1), useUtilityClasses113 = (ownerState) => {
     let {
       color: color2,
       position: position3,
@@ -119516,7 +120662,7 @@ ${card.lines.join(`
       position: position3,
       enableColorOnDark
     }, classes2 = useUtilityClasses113(ownerState);
-    return /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(AppBarRoot, {
+    return /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(AppBarRoot, {
       square: !0,
       component: "header",
       ownerState,
@@ -119547,7 +120693,7 @@ ${card.lines.join(`
   init_useReducedMotion();
   init_utils2();
   init_utils3();
-  var import_jsx_runtime349 = __toESM(require_jsx_runtime(), 1), hiddenStyles3 = {
+  var import_jsx_runtime350 = __toESM(require_jsx_runtime(), 1), hiddenStyles3 = {
     visibility: "hidden"
   }, DEFAULT_TRANSLATE_OPTIONS = {};
   function isGestureTranslate(transform) {
@@ -119656,7 +120802,7 @@ ${card.lines.join(`
       };
     }, [direction, inProp, containerProp]), React302.useEffect(() => {
       !inProp && !preserveInlineTransformRef.current && updatePosition();
-    }, [inProp, updatePosition]), /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(Transition_default, {
+    }, [inProp, updatePosition]), /* @__PURE__ */ (0, import_jsx_runtime350.jsx)(Transition_default, {
       nodeRef: childrenRef,
       onEnter: handleEnter,
       onEntered: handleEntered,
@@ -119712,7 +120858,7 @@ ${card.lines.join(`
   init_useSlot();
   init_focusable();
   init_utils3();
-  var import_jsx_runtime350 = __toESM(require_jsx_runtime(), 1), overridesResolver4 = (props, styles5) => {
+  var import_jsx_runtime351 = __toESM(require_jsx_runtime(), 1), overridesResolver4 = (props, styles5) => {
     let {
       ownerState
     } = props;
@@ -119948,23 +121094,23 @@ ${card.lines.join(`
           container: resolveSlideContainer
         }
       }
-    }), drawer = /* @__PURE__ */ (0, import_jsx_runtime350.jsx)(PaperSlot, {
+    }), drawer = /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(PaperSlot, {
       ...paperSlotProps,
       children
     });
     if (variant === "permanent")
-      return /* @__PURE__ */ (0, import_jsx_runtime350.jsx)(DockedSlot, {
+      return /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(DockedSlot, {
         ...dockedSlotProps,
         children: drawer
       });
-    let slidingDrawer = /* @__PURE__ */ (0, import_jsx_runtime350.jsx)(TransitionSlot, {
+    let slidingDrawer = /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(TransitionSlot, {
       ...transitionSlotProps,
       children: drawer
     });
-    return variant === "persistent" ? /* @__PURE__ */ (0, import_jsx_runtime350.jsx)(DockedSlot, {
+    return variant === "persistent" ? /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(DockedSlot, {
       ...dockedSlotProps,
       children: slidingDrawer
-    }) : /* @__PURE__ */ (0, import_jsx_runtime350.jsx)(RootSlot, {
+    }) : /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(RootSlot, {
       ...rootSlotProps,
       children: slidingDrawer
     });
@@ -119976,13 +121122,13 @@ ${card.lines.join(`
 
   // node_modules/@mui/icons-material/ChevronLeft.mjs
   init_createSvgIcon3();
-  var import_jsx_runtime351 = __toESM(require_jsx_runtime(), 1), ChevronLeft_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime351.jsx)("path", {
+  var import_jsx_runtime352 = __toESM(require_jsx_runtime(), 1), ChevronLeft_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime352.jsx)("path", {
     d: "M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"
   }), "ChevronLeft");
 
   // node_modules/@mui/icons-material/Menu.mjs
   init_createSvgIcon3();
-  var import_jsx_runtime352 = __toESM(require_jsx_runtime(), 1), Menu_default2 = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime352.jsx)("path", {
+  var import_jsx_runtime353 = __toESM(require_jsx_runtime(), 1), Menu_default2 = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime353.jsx)("path", {
     d: "M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"
   }), "Menu");
 
@@ -119995,22 +121141,22 @@ ${card.lines.join(`
 
   // node_modules/@mui/icons-material/PendingActions.mjs
   init_createSvgIcon3();
-  var import_jsx_runtime353 = __toESM(require_jsx_runtime(), 1), PendingActions_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime353.jsx)("path", {
+  var import_jsx_runtime354 = __toESM(require_jsx_runtime(), 1), PendingActions_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime354.jsx)("path", {
     d: "M17 12c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5m1.65 7.35L16.5 17.2V14h1v2.79l1.85 1.85zM18 3h-3.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H6c-1.1 0-2 .9-2 2v15c0 1.1.9 2 2 2h6.11c-.59-.57-1.07-1.25-1.42-2H6V5h2v3h8V5h2v5.08c.71.1 1.38.31 2 .6V5c0-1.1-.9-2-2-2m-6 2c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1"
   }), "PendingActions");
 
   // src/components/ActivityTray.tsx
-  var import_react125 = __toESM(require_react(), 1);
+  var import_react127 = __toESM(require_react(), 1);
   init_i18n();
   init_job_view();
   init_JobContext();
   init_tooltip_strings();
   init_tooltip_ref();
-  var import_jsx_runtime354 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime355 = __toESM(require_jsx_runtime(), 1);
   function ActivityTray() {
-    let jobs2 = useJobs(), [anchor, setAnchor] = (0, import_react125.useState)(null), running = jobs2.running, recent = jobs2.jobs.filter((job) => isTerminal(job.state)).slice(0, 8), open = !!anchor;
-    return /* @__PURE__ */ (0, import_jsx_runtime354.jsxs)(import_jsx_runtime354.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime354.jsx)(
+    let jobs2 = useJobs(), [anchor, setAnchor] = (0, import_react127.useState)(null), running = jobs2.running, recent = jobs2.jobs.filter((job) => isTerminal(job.state)).slice(0, 8), open = !!anchor;
+    return /* @__PURE__ */ (0, import_jsx_runtime355.jsxs)(import_jsx_runtime355.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(
         IconButton_default,
         {
           id: "jobs-tray",
@@ -120022,19 +121168,19 @@ ${card.lines.join(`
           "aria-controls": open ? "jobs-tray-menu" : void 0,
           ref: tooltipRef2(tips.jobsTray),
           onClick: (event) => setAnchor(event.currentTarget),
-          children: /* @__PURE__ */ (0, import_jsx_runtime354.jsx)(
+          children: /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(
             Badge_default,
             {
               color: "primary",
               variant: "dot",
               invisible: !isActive(running),
               overlap: "circular",
-              children: /* @__PURE__ */ (0, import_jsx_runtime354.jsx)(PendingActions_default, {})
+              children: /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(PendingActions_default, {})
             }
           )
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime354.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime355.jsxs)(
         Menu_default,
         {
           id: "jobs-tray-menu",
@@ -120043,8 +121189,8 @@ ${card.lines.join(`
           onClose: () => setAnchor(null),
           slotProps: { list: { "aria-label": t("jobs.tray") } },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime354.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.running") }),
-            running ? /* @__PURE__ */ (0, import_jsx_runtime354.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.running") }),
+            running ? /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(
               MenuItem_default,
               {
                 onClick: () => {
@@ -120052,9 +121198,9 @@ ${card.lines.join(`
                 },
                 children: running.label
               }
-            ) : /* @__PURE__ */ (0, import_jsx_runtime354.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }),
-            /* @__PURE__ */ (0, import_jsx_runtime354.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.recent") }),
-            recent.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime354.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }) : recent.map((job) => /* @__PURE__ */ (0, import_jsx_runtime354.jsx)(
+            ) : /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.recent") }),
+            recent.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }) : recent.map((job) => /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(
               MenuItem_default,
               {
                 onClick: () => {
@@ -120096,31 +121242,31 @@ ${card.lines.join(`
 
   // node_modules/@mui/material/internal/svg-icons/SuccessOutlined.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime355 = __toESM(require_jsx_runtime(), 1), SuccessOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime355.jsx)("path", {
+  var import_jsx_runtime356 = __toESM(require_jsx_runtime(), 1), SuccessOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime356.jsx)("path", {
     d: "M20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4C12.76,4 13.5,4.11 14.2, 4.31L15.77,2.74C14.61,2.26 13.34,2 12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0, 0 22,12M7.91,10.08L6.5,11.5L11,16L21,6L19.59,4.58L11,13.17L7.91,10.08Z"
   }), "SuccessOutlined");
 
   // node_modules/@mui/material/internal/svg-icons/ReportProblemOutlined.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime356 = __toESM(require_jsx_runtime(), 1), ReportProblemOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime356.jsx)("path", {
+  var import_jsx_runtime357 = __toESM(require_jsx_runtime(), 1), ReportProblemOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime357.jsx)("path", {
     d: "M12 5.99L19.53 19H4.47L12 5.99M12 2L1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v4h2v-4z"
   }), "ReportProblemOutlined");
 
   // node_modules/@mui/material/internal/svg-icons/ErrorOutline.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime357 = __toESM(require_jsx_runtime(), 1), ErrorOutline_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime357.jsx)("path", {
+  var import_jsx_runtime358 = __toESM(require_jsx_runtime(), 1), ErrorOutline_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime358.jsx)("path", {
     d: "M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
   }), "ErrorOutline");
 
   // node_modules/@mui/material/internal/svg-icons/InfoOutlined.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime358 = __toESM(require_jsx_runtime(), 1), InfoOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime358.jsx)("path", {
+  var import_jsx_runtime359 = __toESM(require_jsx_runtime(), 1), InfoOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime359.jsx)("path", {
     d: "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20, 12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10, 10 0 0,0 12,2M11,17H13V11H11V17Z"
   }), "InfoOutlined");
 
   // node_modules/@mui/material/Alert/Alert.mjs
   init_Close();
-  var import_jsx_runtime359 = __toESM(require_jsx_runtime(), 1), useUtilityClasses115 = (ownerState) => {
+  var import_jsx_runtime360 = __toESM(require_jsx_runtime(), 1), useUtilityClasses115 = (ownerState) => {
     let {
       variant,
       color: color2,
@@ -120223,16 +121369,16 @@ ${card.lines.join(`
     marginLeft: "auto",
     marginRight: -8
   }), defaultIconMapping = {
-    success: /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(SuccessOutlined_default, {
+    success: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(SuccessOutlined_default, {
       fontSize: "inherit"
     }),
-    warning: /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(ReportProblemOutlined_default, {
+    warning: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(ReportProblemOutlined_default, {
       fontSize: "inherit"
     }),
-    error: /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(ErrorOutline_default, {
+    error: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(ErrorOutline_default, {
       fontSize: "inherit"
     }),
-    info: /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(InfoOutlined_default, {
+    info: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(InfoOutlined_default, {
       fontSize: "inherit"
     })
   }, Alert = /* @__PURE__ */ React304.forwardRef(function(inProps, ref) {
@@ -120301,27 +121447,27 @@ ${card.lines.join(`
       externalForwardedProps,
       ownerState
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime359.jsxs)(RootSlot, {
+    return /* @__PURE__ */ (0, import_jsx_runtime360.jsxs)(RootSlot, {
       ...rootSlotProps,
-      children: [icon !== !1 ? /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(IconSlot, {
+      children: [icon !== !1 ? /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(IconSlot, {
         ...iconSlotProps,
         children: icon || iconMapping[severity] || defaultIconMapping[severity]
-      }) : null, /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(MessageSlot, {
+      }) : null, /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(MessageSlot, {
         ...messageSlotProps,
         children
-      }), action != null ? /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(ActionSlot, {
+      }), action != null ? /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(ActionSlot, {
         ...actionSlotProps,
         children: action
-      }) : null, action == null && onClose ? /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(ActionSlot, {
+      }) : null, action == null && onClose ? /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(ActionSlot, {
         ...actionSlotProps,
-        children: /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(CloseButtonSlot, {
+        children: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(CloseButtonSlot, {
           size: "small",
           "aria-label": closeText,
           title: closeText,
           color: "inherit",
           onClick: onClose,
           ...closeButtonProps,
-          children: /* @__PURE__ */ (0, import_jsx_runtime359.jsx)(CloseIconSlot, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(CloseIconSlot, {
             fontSize: "small",
             ...closeIconProps
           })
@@ -120445,7 +121591,7 @@ ${card.lines.join(`
   var snackbarContentClasses = generateUtilityClasses("MuiSnackbarContent", ["root", "message", "action"]);
 
   // node_modules/@mui/material/SnackbarContent/SnackbarContent.mjs
-  var import_jsx_runtime360 = __toESM(require_jsx_runtime(), 1), useUtilityClasses116 = (ownerState) => {
+  var import_jsx_runtime361 = __toESM(require_jsx_runtime(), 1), useUtilityClasses116 = (ownerState) => {
     let {
       classes: classes2
     } = ownerState;
@@ -120501,18 +121647,18 @@ ${card.lines.join(`
       role = "alert",
       ...other
     } = props, ownerState = props, classes2 = useUtilityClasses116(ownerState);
-    return /* @__PURE__ */ (0, import_jsx_runtime360.jsxs)(SnackbarContentRoot, {
+    return /* @__PURE__ */ (0, import_jsx_runtime361.jsxs)(SnackbarContentRoot, {
       role,
       elevation: 6,
       className: clsx_default(classes2.root, className),
       ownerState,
       ref,
       ...other,
-      children: [/* @__PURE__ */ (0, import_jsx_runtime360.jsx)(SnackbarContentMessage, {
+      children: [/* @__PURE__ */ (0, import_jsx_runtime361.jsx)(SnackbarContentMessage, {
         className: classes2.message,
         ownerState,
         children: message
-      }), action ? /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(SnackbarContentAction, {
+      }), action ? /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(SnackbarContentAction, {
         className: classes2.action,
         ownerState,
         children: action
@@ -120530,7 +121676,7 @@ ${card.lines.join(`
 
   // node_modules/@mui/material/Snackbar/Snackbar.mjs
   init_useSlot();
-  var import_jsx_runtime361 = __toESM(require_jsx_runtime(), 1), useUtilityClasses117 = (ownerState) => {
+  var import_jsx_runtime362 = __toESM(require_jsx_runtime(), 1), useUtilityClasses117 = (ownerState) => {
     let {
       classes: classes2,
       anchorOrigin
@@ -120709,16 +121855,16 @@ ${card.lines.join(`
       },
       ownerState
     });
-    return !open && exited ? null : /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(ClickAwaySlot, {
+    return !open && exited ? null : /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(ClickAwaySlot, {
       ...clickAwayListenerProps,
       ...slots.clickAwayListener && {
         ownerState: clickAwayOwnerStateProp
       },
-      children: /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(Root, {
+      children: /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(Root, {
         ...rootProps,
-        children: /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(TransitionSlot, {
+        children: /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(TransitionSlot, {
           ...transitionProps,
-          children: children || /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(ContentSlot, {
+          children: children || /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(ContentSlot, {
             ...contentSlotProps
           })
         })
@@ -120735,7 +121881,7 @@ ${card.lines.join(`
   init_JobContext();
   init_tooltip_strings();
   init_tooltip_ref();
-  var import_jsx_runtime362 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime363 = __toESM(require_jsx_runtime(), 1);
   function JobToast() {
     let jobs2 = useJobs(), toast2 = jobs2.toast, details2 = jobs2.details;
     async function onUndo() {
@@ -120746,8 +121892,8 @@ ${card.lines.join(`
           setNotice(failureOf(error2).message, "error");
         }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime362.jsxs)(import_jsx_runtime362.Fragment, { children: [
-      toast2 ? /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime363.jsxs)(import_jsx_runtime363.Fragment, { children: [
+      toast2 ? /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
         Snackbar_default,
         {
           open: !0,
@@ -120756,7 +121902,7 @@ ${card.lines.join(`
             reason !== "clickaway" && jobs2.dismissToast();
           },
           anchorOrigin: { vertical: "bottom", horizontal: "center" },
-          children: /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(
+          children: /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
             Alert_default,
             {
               id: "job-toast",
@@ -120767,8 +121913,8 @@ ${card.lines.join(`
               slotProps: {
                 closeButton: { "aria-label": t("common.close") }
               },
-              action: /* @__PURE__ */ (0, import_jsx_runtime362.jsxs)(import_jsx_runtime362.Fragment, { children: [
-                toast2.snapshot_id ? /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(
+              action: /* @__PURE__ */ (0, import_jsx_runtime363.jsxs)(import_jsx_runtime363.Fragment, { children: [
+                toast2.snapshot_id ? /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
                   Button_default,
                   {
                     color: "inherit",
@@ -120781,7 +121927,7 @@ ${card.lines.join(`
                     children: t("jobs.undo")
                   }
                 ) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
                   Button_default,
                   {
                     color: "inherit",
@@ -120798,19 +121944,19 @@ ${card.lines.join(`
           )
         }
       ) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime362.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime363.jsxs)(
         Dialog_default,
         {
           open: details2 !== null,
           onClose: jobs2.closeDetails,
           "aria-labelledby": "job-details-title",
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(DialogTitle_default, { id: "job-details-title", children: details2?.label ?? "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime362.jsxs)(DialogContent_default, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime362.jsx)("ul", { id: "job-details-errors", "aria-live": "assertive", children: (details2?.errors ?? []).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime362.jsx)("li", { children: line2 }, `${index}:${line2}`)) }),
-              details2 && details2.errors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime362.jsx)("p", { children: toastText(details2) }) : null
+            /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(DialogTitle_default, { id: "job-details-title", children: details2?.label ?? "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime363.jsxs)(DialogContent_default, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime363.jsx)("ul", { id: "job-details-errors", "aria-live": "assertive", children: (details2?.errors ?? []).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime363.jsx)("li", { children: line2 }, `${index}:${line2}`)) }),
+              details2 && details2.errors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime363.jsx)("p", { children: toastText(details2) }) : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(DialogActions_default, { children: /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(Button_default, { type: "button", onClick: jobs2.closeDetails, children: t("jobs.closeDetails") }) })
+            /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(DialogActions_default, { children: /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(Button_default, { type: "button", onClick: jobs2.closeDetails, children: t("jobs.closeDetails") }) })
           ]
         }
       )
@@ -120821,11 +121967,11 @@ ${card.lines.join(`
   init_Box4();
   init_NoticeContext();
   init_i18n();
-  var import_jsx_runtime363 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime364 = __toESM(require_jsx_runtime(), 1);
   function NoticeBanner() {
     let { notice, dismiss: dismiss2 } = useNotice();
     if (!notice) return null;
-    let assertive = notice.severity === "error" || notice.severity === "warning", alert = /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
+    let assertive = notice.severity === "error" || notice.severity === "warning", alert = /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
       Alert_default,
       {
         id: "app-notice",
@@ -120838,7 +121984,7 @@ ${card.lines.join(`
         children: notice.text
       }
     );
-    return notice.severity === "error" ? /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
+    return notice.severity === "error" ? /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
       Snackbar_default,
       {
         open: !0,
@@ -120847,7 +121993,7 @@ ${card.lines.join(`
         anchorOrigin: { vertical: "bottom", horizontal: "center" },
         children: alert
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(Box_default, { sx: { px: 2, py: 1, flexShrink: 0 }, children: alert });
+    ) : /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(Box_default, { sx: { px: 2, py: 1, flexShrink: 0 }, children: alert });
   }
 
   // src/pages/AppShell.tsx
@@ -120857,7 +122003,7 @@ ${card.lines.join(`
   init_nav();
   init_tooltip();
   init_tooltip_strings();
-  var import_jsx_runtime364 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime365 = __toESM(require_jsx_runtime(), 1);
   function drawerExpanded(saved, innerWidth) {
     return innerWidth > DRAWER_MINI_CUTOFF && (saved ?? !0);
   }
@@ -120875,14 +122021,14 @@ ${card.lines.join(`
     !slot || !node2 || node2.parentElement !== slot && slot.append(node2);
   }
   function AppShell() {
-    let [savedOpen, setSavedOpen] = (0, import_react126.useState)(null), [innerWidth, setInnerWidth] = (0, import_react126.useState)(() => window.innerWidth), [hasTrack, setHasTrack] = (0, import_react126.useState)(() => getPlayerState().trackId !== null), open = drawerExpanded(savedOpen, innerWidth), deckOpen = hasTrack && !playerDeckIsCompact(innerWidth), postedOpen = (0, import_react126.useRef)(!1), [, setLocaleTick] = (0, import_react126.useState)(0), headingSlot = (0, import_react126.useRef)(null), generationSlot = (0, import_react126.useRef)(null), actionsSlot = (0, import_react126.useRef)(null), playerSlot = (0, import_react126.useRef)(null), lockSlot = (0, import_react126.useRef)(null), navSlot = (0, import_react126.useRef)(null), bodySlot = (0, import_react126.useRef)(null);
-    (0, import_react126.useEffect)(() => onLocaleChange(() => {
+    let [savedOpen, setSavedOpen] = (0, import_react128.useState)(null), [innerWidth, setInnerWidth] = (0, import_react128.useState)(() => window.innerWidth), [hasTrack, setHasTrack] = (0, import_react128.useState)(() => getPlayerState().trackId !== null), open = drawerExpanded(savedOpen, innerWidth), deckOpen = hasTrack && !playerDeckIsCompact(innerWidth), postedOpen = (0, import_react128.useRef)(!1), [, setLocaleTick] = (0, import_react128.useState)(0), headingSlot = (0, import_react128.useRef)(null), generationSlot = (0, import_react128.useRef)(null), actionsSlot = (0, import_react128.useRef)(null), playerSlot = (0, import_react128.useRef)(null), lockSlot = (0, import_react128.useRef)(null), navSlot = (0, import_react128.useRef)(null), bodySlot = (0, import_react128.useRef)(null);
+    (0, import_react128.useEffect)(() => onLocaleChange(() => {
       setLocaleTick((n) => n + 1);
-    }), []), (0, import_react126.useEffect)(() => subscribeDrawerOpen((saved) => {
+    }), []), (0, import_react128.useEffect)(() => subscribeDrawerOpen((saved) => {
       postedOpen.current || setSavedOpen(saved);
-    }), []), (0, import_react126.useEffect)(() => subscribe((snapshot5) => {
+    }), []), (0, import_react128.useEffect)(() => subscribe((snapshot5) => {
       setHasTrack(snapshot5.trackId !== null);
-    }), []), (0, import_react126.useEffect)(() => {
+    }), []), (0, import_react128.useEffect)(() => {
       let onResize = () => {
         setInnerWidth(window.innerWidth);
       };
@@ -120892,9 +122038,9 @@ ${card.lines.join(`
       let next3 = !open;
       postedOpen.current = !0, setSavedOpen(next3), saveDrawerOpen(next3);
     }
-    return (0, import_react126.useLayoutEffect)(() => {
+    return (0, import_react128.useLayoutEffect)(() => {
       adoptNode(headingSlot.current, document.querySelector(".brand h1")), adopt(generationSlot.current, "library-generation"), adopt(generationSlot.current, "library-generation-note"), adopt(actionsSlot.current, "open-help"), adopt(actionsSlot.current, "open-settings"), adopt(playerSlot.current, "player-bar"), adopt(lockSlot.current, "status"), adopt(lockSlot.current, "status-refresh"), adopt(lockSlot.current, "folder-access"), adopt(lockSlot.current, "folder-access-allow"), adopt(navSlot.current, "views"), adopt(bodySlot.current, "app-body"), paintNav(state.mode);
-    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime364.jsxs)(
+    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime365.jsxs)(
       Box_default,
       {
         sx: {
@@ -120904,7 +122050,7 @@ ${card.lines.join(`
           minHeight: 0
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(AppBar_default, { position: "static", color: "default", elevation: 0, children: /* @__PURE__ */ (0, import_jsx_runtime364.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(AppBar_default, { position: "static", color: "default", elevation: 0, children: /* @__PURE__ */ (0, import_jsx_runtime365.jsxs)(
             Toolbar_default,
             {
               sx: (theme) => ({
@@ -120917,7 +122063,7 @@ ${card.lines.join(`
                 }
               }),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
                   IconButton_default,
                   {
                     id: "drawer-toggle",
@@ -120930,10 +122076,10 @@ ${card.lines.join(`
                     onClick: toggleDrawer,
                     ref: tooltipRef13(tips.drawerToggle),
                     sx: deckOpen ? { alignSelf: "flex-start" } : void 0,
-                    children: open ? /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(ChevronLeft_default, {}) : /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(Menu_default2, {})
+                    children: open ? /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(ChevronLeft_default, {}) : /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(Menu_default2, {})
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
                   Box_default,
                   {
                     ref: headingSlot,
@@ -120951,7 +122097,7 @@ ${card.lines.join(`
                     }
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
                   Box_default,
                   {
                     ref: generationSlot,
@@ -120959,7 +122105,7 @@ ${card.lines.join(`
                     sx: deckOpen ? { alignSelf: "flex-start" } : void 0
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
                   Box_default,
                   {
                     ref: playerSlot,
@@ -120974,7 +122120,7 @@ ${card.lines.join(`
                     }
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
                   Box_default,
                   {
                     ref: actionsSlot,
@@ -120986,17 +122132,17 @@ ${card.lines.join(`
                       ml: "auto",
                       alignSelf: deckOpen ? "flex-start" : void 0
                     },
-                    children: /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(ActivityTray, {})
+                    children: /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(ActivityTray, {})
                   }
                 )
               ]
             }
           ) }),
-          /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(Box_default, { ref: lockSlot, className: "app-bar-lock", sx: { flexShrink: 0 } }),
-          /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(NoticeBanner, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(JobToast, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime364.jsxs)(Box_default, { sx: { display: "flex", flex: 1, minHeight: 0, minWidth: 0 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(Box_default, { ref: lockSlot, className: "app-bar-lock", sx: { flexShrink: 0 } }),
+          /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(NoticeBanner, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(JobToast, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime365.jsxs)(Box_default, { sx: { display: "flex", flex: 1, minHeight: 0, minWidth: 0 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
               Drawer_default,
               {
                 id: "app-drawer",
@@ -121035,7 +122181,7 @@ ${card.lines.join(`
                     flexDirection: "column"
                   }
                 },
-                children: /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
                   Box_default,
                   {
                     sx: {
@@ -121044,7 +122190,7 @@ ${card.lines.join(`
                       height: "100%",
                       minHeight: 0
                     },
-                    children: /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
                       Box_default,
                       {
                         ref: navSlot,
@@ -121058,7 +122204,7 @@ ${card.lines.join(`
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
               Box_default,
               {
                 ref: bodySlot,
@@ -121076,7 +122222,7 @@ ${card.lines.join(`
   function mountAppShell(host2) {
     islandRoot9?.unmount(), islandRoot9 = null;
     let root2 = host2 === void 0 ? document.getElementById("app-shell") : host2;
-    root2 && (islandRoot9 = mountIsland(root2, (0, import_react127.createElement)(AppShell)));
+    root2 && (islandRoot9 = mountIsland(root2, (0, import_react129.createElement)(AppShell)));
   }
 
   // src/app.ts
@@ -121126,6 +122272,7 @@ ${card.lines.join(`
     "view-audio": "audio",
     "view-gain": "gain",
     "view-keychange": "keychange",
+    "view-carried": "carried",
     "view-broken": "broken",
     "view-live": "live",
     "view-engine": "engine",
@@ -121141,6 +122288,7 @@ ${card.lines.join(`
     "view-djay": "djay",
     "view-prep": "prep",
     "view-stale": "stale",
+    "view-usbdrift": "usbdrift",
     "view-checklist": "checklist"
   };
   function runDesktopAction(action) {
@@ -121293,6 +122441,7 @@ ${card.lines.join(`
   wireGigCheck(() => {
     setMode("crates");
   });
+  wireUsbPresets();
   wireHealth((action, id) => {
     action === "track" && id != null && (state.selectedId = id), action === "missing" ? setMode("missing") : action === "duplicates" ? setMode("duplicates") : action === "files" ? setMode("files") : action === "bitrate" ? setMode("bitrate") : setMode("crates");
   });
@@ -121302,6 +122451,7 @@ ${card.lines.join(`
   wirePlayers();
   wirePrep();
   wireStale();
+  wireUsbDrift();
   wireDjay();
   wireChecklist((mode) => setMode(mode));
   wireHistoryStats();
@@ -121315,6 +122465,7 @@ ${card.lines.join(`
   wireAudioChanged();
   wireGainChanged();
   wireKeyChanges();
+  wireCarriedTags();
   wireBrokenSmart();
   wireLiveUpdate();
   wireEngineCrates();

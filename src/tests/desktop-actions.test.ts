@@ -105,6 +105,8 @@ describe("desktop menu actions", () => {
     expect(state.mode).toBe("djay");
     runDesktopAction("view-stale");
     expect(state.mode).toBe("stale");
+    runDesktopAction("view-usbdrift");
+    expect(state.mode).toBe("usbdrift");
     runDesktopAction("view-checklist");
     expect(state.mode).toBe("checklist");
     runDesktopAction("view-compare");

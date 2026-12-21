@@ -57,6 +57,7 @@ import jobs
 import legacy_library
 import audio_changed
 import stored_gain
+import carried_tags
 import key_changes
 import broken_smart
 import live_update
@@ -99,11 +100,13 @@ import stick_health
 import stick_masters
 import stick_rekordbox
 import stale_stick
+import usb_playlist_drift
 import suspicious_cues
 import tag_cleanup
 import tempo_drift
 import telemetry
 import tonight_crates
+import usb_presets
 import review_crates
 import played_tonight
 import venue_repeat
@@ -2104,6 +2107,10 @@ class Handler(BaseHTTPRequestHandler):
                 drive = query_text(query, "drive", "") or ""
                 self.send_json(stick_rekordbox.status(drive))
                 return
+            if parsed.path == "/api/usb-playlist-drift":
+                drive = query_text(query, "drive", "") or ""
+                self.send_json(usb_playlist_drift.check(drive))
+                return
             if parsed.path == "/api/gig-checklist":
                 self.send_json(
                     gig_checklist.report(
@@ -2490,6 +2497,11 @@ class Handler(BaseHTTPRequestHandler):
                     disagree_only=_flag(query, "disagree_only"),
                 ))
                 return
+            if parsed.path == "/api/carried-tags":
+                space = require_space(query_text(query, "space"))
+                collection = query_text(query, "collection")
+                self.send_json(carried_tags.scan(space, collection or None))
+                return
             if parsed.path == "/api/library-guard":
                 self.send_json(library_guard.report())
                 return
@@ -2551,6 +2563,12 @@ class Handler(BaseHTTPRequestHandler):
                         days=query_text(query, "days"),
                     )
                 )
+                return
+            if parsed.path == "/api/usb-presets":
+                space = query_text(query, "space", "") or ""
+                if space:
+                    space = require_space(space)
+                self.send_json(usb_presets.listing(space))
                 return
             if parsed.path == "/api/tonight":
                 space = require_space(query_text(query, "space"))
@@ -2913,6 +2931,7 @@ class Handler(BaseHTTPRequestHandler):
                     swapping = parsed.path == "/api/audio-changed"
                     gaining = parsed.path == "/api/gain-changed"
                     keying = parsed.path == "/api/key-changes"
+                    carrying = parsed.path == "/api/carried-tags"
                     streaming = parsed.path == "/api/streaming-swap"
                     covering = parsed.path == "/api/album-art"
                     bitrate_crate = parsed.path == "/api/bitrate-check"
@@ -2925,6 +2944,7 @@ class Handler(BaseHTTPRequestHandler):
                     sticking = parsed.path == "/api/stick-cues"
                     history = parsed.path == "/api/history-stats"
                     tonight = parsed.path == "/api/tonight"
+                    usb_preset = parsed.path == "/api/usb-presets"
                     reviewing = parsed.path == "/api/review-crates"
                     culling = parsed.path == "/api/cull"
                     local_mirror = parsed.path == "/api/local-mirror"
@@ -2954,6 +2974,16 @@ class Handler(BaseHTTPRequestHandler):
                                 payload.get("action") == "preview"
                                 or (
                                     payload.get("action") in ("create", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
+                        or (
+                            usb_preset
+                            and (
+                                payload.get("action") in ("preview", "save", "delete")
+                                or (
+                                    payload.get("action") in ("apply", "undo")
                                     and payload.get("confirm") is not True
                                 )
                             )
@@ -3062,6 +3092,16 @@ class Handler(BaseHTTPRequestHandler):
                                 payload.get("action") == "preview"
                                 or (
                                     payload.get("action") in ("restore", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
+                        or (
+                            carrying
+                            and (
+                                payload.get("action") == "preview"
+                                or (
+                                    payload.get("action") in ("apply", "restore", "undo")
                                     and payload.get("confirm") is not True
                                 )
                             )
@@ -3221,6 +3261,8 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = reanalyze.action(request)
+                    elif usb_preset:
+                        result = usb_presets.action(dict(payload))
                     elif tonight:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
@@ -3317,6 +3359,10 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = key_changes.action(request)
+                    elif carrying:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = carried_tags.action(request)
                     elif streaming:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))

@@ -56,6 +56,7 @@ describe("rail groups", () => {
       "audio",
       "gain",
       "keychange",
+      "carried",
       "broken",
       "live",
       "engine",
@@ -71,6 +72,7 @@ describe("rail groups", () => {
       "djay",
       "prep",
       "stale",
+      "usbdrift",
       "checklist",
     ]);
     expect(document.querySelector("[data-view='stats']")?.textContent).toBe("Play stats");
@@ -86,6 +88,7 @@ describe("rail groups", () => {
     expect(document.querySelector("[data-view='audio']")?.textContent).toBe("Audio changed");
     expect(document.querySelector("[data-view='gain']")?.textContent).toBe("Gain changed");
     expect(document.querySelector("[data-view='keychange']")?.textContent).toBe("Key changes");
+    expect(document.querySelector("[data-view='carried']")?.textContent).toBe("Carried tags");
     expect(document.querySelector("[data-view='broken']")?.textContent).toBe("Broken smart crates");
     expect(document.querySelector("[data-view='live']")?.textContent).toBe("Live Update");
     expect(document.querySelector("[data-view='engine']")?.textContent).toBe("Engine crates");

@@ -28,6 +28,7 @@
 [Audio changed](Audio-Changed)
 [Gain changed](Gain-Changed)
 [Key changes](Key-Changes)
+[Carried tags](Carried-Tags)
 [Library guard](Library-Guard)
 [Broken smart crates](Broken-Smart-Crates)
 [Live Update](Live-Update)
@@ -41,8 +42,10 @@
 [Rekordbox stick databases](Rekordbox-Stick)
 [Won't play](Wont-Play)
 [djay view](Djay-View)
+[USB stick presets](USB-Stick-Presets)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
+[Playlist drift](Playlist-Drift)
 [Gig checklist](Gig-Checklist)
 [Library still readable](Library-Readable)
 
