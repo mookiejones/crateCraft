@@ -56,6 +56,7 @@ const VIEWS: Record<string, string> = {
   "view-keychange": "keychange",
   "view-broken": "broken",
   "view-live": "live",
+  "view-engine": "engine",
   "view-streams": "streams",
   "view-snapshots": "snapshots",
   "view-gig": "gig",

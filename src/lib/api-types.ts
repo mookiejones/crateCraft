@@ -2306,6 +2306,44 @@ export interface LiveUpdatePlan {
   code?: string;
 }
 
+/** One crate whose legacy file is missing, stale, or unreadable (#551). */
+export interface EngineCrateRow {
+  id: number;
+  name: string;
+  path: string;
+  filename: string;
+  folder: string;
+  status: "missing" | "stale" | "unreadable" | "in_sync";
+  tracks: number;
+}
+
+/** One _Serato_ folder's database V2 status. */
+export interface EngineDatabaseRow {
+  folder: string;
+  status: "missing" | "stale" | "unreadable" | "in_sync" | "ok";
+  missing_tracks: number;
+}
+
+/** GET/POST /api/engine-crates plan. */
+export interface EngineCratesPlan {
+  checked: number;
+  in_sync: number;
+  missing: number;
+  stale: number;
+  unreadable: number;
+  crates: EngineCrateRow[];
+  databases: EngineDatabaseRow[];
+  database_stale: boolean;
+  unverified: string;
+  preview?: boolean;
+  written?: boolean;
+  changed?: number;
+  snapshot_id?: string | null;
+  queued?: boolean;
+  error?: string;
+  code?: string;
+}
+
 export interface AudioChangedTrack {
   id: number;
   name: string;

@@ -60,6 +60,7 @@ import stored_gain
 import key_changes
 import broken_smart
 import live_update
+import engine_crates
 import streaming_swap
 import lost_tags
 import sheet_tags
@@ -2457,6 +2458,10 @@ class Handler(BaseHTTPRequestHandler):
                 space = require_space(query_text(query, "space"))
                 self.send_json(live_update.scan(Path(library.MASTER), space))
                 return
+            if parsed.path == "/api/engine-crates":
+                space = require_space(query_text(query, "space"))
+                self.send_json(engine_crates.scan(Path(library.MASTER), space))
+                return
             if parsed.path == "/api/energy":
                 space = require_space(query_text(query, "space"))
                 crate_id = crate_query(query_text(query, "crate", "all") or "all")
@@ -2886,6 +2891,7 @@ class Handler(BaseHTTPRequestHandler):
                     sheeting = parsed.path == "/api/sheet-tags"
                     breaking = parsed.path == "/api/broken-smart"
                     living = parsed.path == "/api/live-update"
+                    engineing = parsed.path == "/api/engine-crates"
                     energizing = parsed.path == "/api/energy"
                     swapping = parsed.path == "/api/audio-changed"
                     gaining = parsed.path == "/api/gain-changed"
@@ -2998,6 +3004,13 @@ class Handler(BaseHTTPRequestHandler):
                         )
                         or (
                             living
+                            and (
+                                payload.get("action") == "preview"
+                                or payload.get("confirm") is not True
+                            )
+                        )
+                        or (
+                            engineing
                             and (
                                 payload.get("action") == "preview"
                                 or payload.get("confirm") is not True
@@ -3245,6 +3258,10 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = live_update.action(request)
+                    elif engineing:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = engine_crates.action(request)
                     elif energizing:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
