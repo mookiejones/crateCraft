@@ -90,6 +90,14 @@ A crate needs at least three measured tracks before anything is compared. When h
 
 `python3 gig_check.py --crate ID --loudness` prints the same block.
 
+## Set spacing
+
+With a crate selected, Ready lists two versions of the same song in that crate, such as the original and a remix or edit, and the same artist on two tracks that sit next to each other. The warning is under **Set spacing**. It also adds one line to **Holding it back**. That line takes 0 points and is never **Not ready** on its own.
+
+The check reads titles, artists, and crate order. It does not remove, hide, or reorder a track, and it does not write a crate. **All tracks** does not run this check, because a whole space has no set order. This is not the venue repeat guard, which flags tracks already played at a venue.
+
+`python3 gig_check.py --crate ID` prints the same block.
+
 ## What changed
 
 **Check drive** sits beside this check in the same rail group. Pick a connected drive that has a `_Serato_` folder. The report is read-only. An unplugged drive is named and is not treated as a missing file. **Lossless masters** writes WAV or AIFF copies of lossless masters onto a gig or backup stick. The masters stay in the library. A file that cannot be turned into that format is named and left out. A shifted beatgrid puts the stick back. See [Lossless masters](lossless-masters.md). **Rekordbox stick databases** snapshots the four rekordbox files and restores them in official order. Audio is not covered. See [Rekordbox stick databases](rekordbox-stick.md). **Back up this stick** copies the stick's music and `_Serato_` to another drive or disk image without writing the stick. A folder that cannot be read is not marked backed up. **Review stick cues** and **Import empty pads** sit under the report. Review writes nothing. Import copies cues into empty pads and does not replace a cue you already have. See [Check a portable drive](files.md#check-a-portable-drive) and [Back up this stick](files.md#back-up-this-stick).
