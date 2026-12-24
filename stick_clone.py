@@ -468,13 +468,21 @@ def _rel_on_stick(source: Path, stored: str) -> str | None:
     candidate = source.joinpath(*parts)
     if not stick_backup._under_base(source, candidate):
         return None
-    if _is_file(candidate):
-        return candidate.relative_to(source).as_posix()
     found = _find_casefold(source, Path(*parts).as_posix())
     if found is not None:
         return found
+    if _is_file(candidate):
+        return candidate.relative_to(source).as_posix()
     # Rekordbox often stores /Contents/... while the file sits at Contents/...
     return Path(*parts).as_posix()
+
+
+def _wanted_rel(rel: str, wanted: set[str]) -> bool:
+    """True when ``rel`` is one of the planned stick paths, ignoring case."""
+    if rel in wanted:
+        return True
+    key = rel.replace("\\", "/").casefold()
+    return any(item.replace("\\", "/").casefold() == key for item in wanted)
 
 
 def _find_casefold(root: Path, rel: str) -> str | None:
@@ -697,11 +705,8 @@ def _plan_files(
     bytes_needed = 0
     fat = stick_backup.fat_family(_filesystem(source))
     for rel, path in files:
-        if wanted_rels is not None and rel not in wanted_rels:
-            if not any(
-                path_forms.form_key(rel) == path_forms.form_key(item) for item in wanted_rels
-            ):
-                continue
+        if wanted_rels is not None and not _wanted_rel(rel, wanted_rels):
+            continue
         dest_path = stick_backup._dest_for(dest, rel)
         if dest_path is None:
             missing.append({"rel": rel, "reason": "unsafe"})

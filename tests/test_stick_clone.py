@@ -158,6 +158,50 @@ class StickCloneTests(unittest.TestCase):
             self.assertTrue((dest / "PIONEER" / "USBANLZ" / "ANLZ0000.DAT").is_file())
             self.assertEqual(_tree_stamp(source), before)
 
+    def test_casefolded_playlist_path_copies_the_real_file(self) -> None:
+        """macOS opens Contents/track.mp3 as contents/track.mp3; keep the disk spelling."""
+        with tempfile.TemporaryDirectory() as raw:
+            source = _rekordbox_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            real_is_file = stick_clone._is_file
+
+            def case_insensitive(path: Path) -> bool:
+                if real_is_file(path):
+                    return True
+                try:
+                    rel = path.relative_to(source)
+                except ValueError:
+                    return False
+                current = source
+                for part in rel.parts:
+                    try:
+                        names = os.listdir(current)
+                    except OSError:
+                        return False
+                    match = next(
+                        (name for name in names if name.casefold() == part.casefold()),
+                        None,
+                    )
+                    if match is None:
+                        return False
+                    current = current / match
+                return real_is_file(current)
+
+            with mock.patch.object(stick_clone, "_is_file", side_effect=case_insensitive):
+                resolved = stick_clone._rel_on_stick(source, "/contents/track.mp3")
+                self.assertEqual(resolved, "Contents/track.mp3")
+                with self._separate_disks():
+                    report = stick_clone.apply(
+                        str(source),
+                        str(dest),
+                        mode="copy",
+                        playlists=["Openers"],
+                        confirm=True,
+                    )
+            self.assertTrue(report["verified"])
+            self.assertEqual((dest / "Contents" / "track.mp3").read_bytes(), b"ID3rbx")
+
     def test_different_library_needs_confirm_and_snapshots(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             source = _serato_stick(Path(raw) / "source", crate="Gig")
