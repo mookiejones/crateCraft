@@ -1309,10 +1309,17 @@ def _live_target(rekordbox: Path, name: str) -> Path:
 
 
 def _partial_path(target: Path) -> Path:
-    """Return the sibling partial path, refusing a shortcut."""
+    """Return the sibling partial path, refusing a shortcut or a folder.
+
+    ``shutil.copy2`` copies into a folder at that name. A later replace
+    can then move the folder onto the live export file, and rollback
+    cannot put the file back on Windows.
+    """
     tmp = target.with_name(f".{target.name}.partial")
     if tmp.is_symlink():
         raise LibraryError(SHORTCUT, 400)
+    if tmp.exists() and not tmp.is_file():
+        raise IsADirectoryError(str(tmp))
     return tmp
 
 
@@ -1525,6 +1532,11 @@ def _put_undo_one(folder: Path, rekordbox: Path, name: str) -> None:
     if saved.is_file():
         if target.is_symlink():
             raise LibraryError(SHORTCUT, 400)
+        if target.exists() and target.is_dir():
+            preferred = target.with_name(f".{target.name}.partial")
+            if preferred.exists() or preferred.is_symlink():
+                raise IsADirectoryError(str(target))
+            target.replace(preferred)
         tmp = _rollback_tmp(target)
         try:
             if tmp.is_symlink():

@@ -331,6 +331,7 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(caught.exception.message, stick_rekordbox.VERIFY_FAILED)
         self.assertNotIn("Nothing was written", caught.exception.message)
         self._assert_restore_put_back(before)
+        self.assertTrue((self.folder / "export.pdb").is_file())
         self.assertTrue(partial.is_dir())
 
     def test_restore_reports_when_rollback_cannot_finish(self) -> None:
