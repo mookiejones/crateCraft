@@ -856,12 +856,18 @@ def _optional_root(drive: str) -> Path | None:
     raw = drive.strip()
     if not os.path.isabs(raw):
         raise LibraryError(NEEDS_DRIVE, 400)
-    normalized = _normalized(raw)
+    lexical = _checked_absolute(raw)
+    if lexical is None:
+        return None
+    try:
+        if os.path.islink(lexical):
+            raise LibraryError(STICK_LINK, 400)
+    except OSError:
+        return None
+    normalized = _normalized(lexical)
     if normalized is None:
         return None
     try:
-        if os.path.islink(os.path.normpath(raw)):
-            raise LibraryError(STICK_LINK, 400)
         if not os.path.isdir(normalized):
             return None
     except OSError:
@@ -878,12 +884,15 @@ def _require_dest(dest: str, stick: Path) -> Path:
         raise LibraryError(NEEDS_DEST, 400)
     if not os.path.isabs(text):
         raise LibraryError(NEEDS_DEST, 400)
+    lexical = _checked_absolute(text)
+    if lexical is None:
+        raise LibraryError(NEEDS_DEST, 400)
     try:
-        if os.path.islink(os.path.normpath(text)):
+        if os.path.islink(lexical):
             raise LibraryError(DEST_LINK, 400)
     except OSError as exc:
         raise LibraryError(NEEDS_DEST, 400) from exc
-    normalized = _normalized(text)
+    normalized = _normalized(lexical)
     if normalized is None:
         raise LibraryError(NEEDS_DEST, 400)
     resolved = Path(normalized)
@@ -920,10 +929,10 @@ def _serato_dir(root: Path) -> Path | None:
 
 def _find_named(root: Path, parts: tuple[str, ...]) -> Path | None:
     """Find a relative path, ignoring ASCII case."""
-    current = os.fspath(root)
     base = _normalized(root)
     if base is None:
         return None
+    current = base
     for part in parts:
         if part in {"", ".", ".."} or os.sep in part or (os.altsep and os.altsep in part):
             return None
@@ -934,7 +943,9 @@ def _find_named(root: Path, parts: tuple[str, ...]) -> Path | None:
         match = next((name for name in names if name.casefold() == part.casefold()), None)
         if match is None:
             return None
-        joined = os.path.join(current, match)
+        joined = os.path.normpath(os.path.join(current, match))
+        if joined != base and not joined.startswith(base + os.sep):
+            return None
         try:
             if os.path.islink(joined):
                 return None
@@ -968,10 +979,10 @@ def _resolve_on_stick(root: Path, stored: str) -> Path | None:
 
 def _case_walk(root: Path, relative: str) -> Path | None:
     """Walk ``relative`` under ``root``, ignoring ASCII case."""
-    current = os.fspath(root)
     base = _normalized(root)
     if base is None:
         return None
+    current = base
     for part in Path(relative).parts:
         if part in {"", ".", ".."} or os.sep in part or (os.altsep and os.altsep in part):
             return None
@@ -982,7 +993,9 @@ def _case_walk(root: Path, relative: str) -> Path | None:
         match = next((name for name in names if name.casefold() == part.casefold()), None)
         if match is None:
             return None
-        joined = os.path.join(current, match)
+        joined = os.path.normpath(os.path.join(current, match))
+        if joined != base and not joined.startswith(base + os.sep):
+            return None
         try:
             if os.path.islink(joined):
                 return None
@@ -993,6 +1006,28 @@ def _case_walk(root: Path, relative: str) -> Path | None:
             return None
         current = os.fspath(safe)
     return Path(current)
+
+
+def _checked_absolute(text: str) -> str | None:
+    """Return a normalized absolute path that stays under the filesystem root.
+
+    ``os.path.normpath`` plus a prefix check is a sanitizer CodeQL
+    recognizes. The result does not follow shortcuts, so a later
+    ``os.path.islink`` still sees a symlink the user named.
+    """
+    if "\x00" in text or not os.path.isabs(text):
+        return None
+    try:
+        lexical = os.path.normpath(text)
+    except (OSError, ValueError):
+        return None
+    if os.name == "nt":
+        prefix = os.path.splitdrive(lexical)[0] + "\\"
+    else:
+        prefix = os.path.abspath(os.sep)
+    if not prefix or not lexical.startswith(prefix):
+        return None
+    return lexical
 
 
 def _normalized(path: Path | str) -> str | None:
