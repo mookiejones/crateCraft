@@ -33,6 +33,7 @@ const PREVIEW_DELAY_MS = 250;
 interface PreviewReply {
   count?: number;
   native?: boolean;
+  never_export?: { excluded?: unknown[]; skipped?: boolean } | null;
 }
 
 interface CreateReply {
@@ -87,7 +88,11 @@ export async function previewPreset(): Promise<void> {
   try {
     const reply = await postJSON<PreviewReply>("/api/smart-preset", { action: "preview", space: state.space, preset });
     if (token !== previewToken) return;
-    el("preset-preview").textContent = t("presets.matches", { count: Number(reply.count) || 0 });
+    const excluded = Array.isArray(reply.never_export?.excluded) ? reply.never_export.excluded.length : 0;
+    const matchLine = t("presets.matches", { count: Number(reply.count) || 0 });
+    el("preset-preview").textContent = excluded
+      ? `${matchLine} ${t("neverExport.leftOut", { count: excluded })}`
+      : matchLine;
     syncPresetIntro(Boolean(reply.native));
   } catch (error) {
     if (token !== previewToken) return;

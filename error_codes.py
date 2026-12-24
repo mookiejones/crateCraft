@@ -25,6 +25,7 @@ from collections.abc import Mapping
 import app_trash
 import batch_run
 import crate_pins
+import never_export
 import crate_trees
 import cull
 import dev_library
@@ -94,6 +95,11 @@ ERROR_CODES: dict[str, str] = {
     venue_repeat.SESSION_MISSING: "history_session_missing",
     crate_pins.SAVE_FAILED: "crate_pins_not_saved",
     crate_pins.TOO_MANY: "crate_pins_too_many",
+    never_export.SAVE_FAILED: "never_export_not_saved",
+    never_export.TOO_MANY: "never_export_too_many",
+    never_export.KIND_BAD: "never_export_kind",
+    never_export.FOLDER_BAD: "never_export_folder",
+    never_export.TAG_BAD: "never_export_tag",
     "That action is not available.": "action_unavailable",
     dev_library.REFUSED: "real_library_guarded",
     "No Serato library was found on this computer.": "no_library",

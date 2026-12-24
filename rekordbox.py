@@ -578,6 +578,7 @@ def export_rekordbox(
     codes_out: list[str] | None = None,
     previous: str | None = None,
     changes_only: bool = False,
+    never_export: bool = True,
 ) -> tuple[str, list[str]]:
     """Build a rekordbox.xml document for one Serato space.
 
@@ -615,6 +616,9 @@ def export_rekordbox(
             or beatgrid differ from the last recorded export. False is the
             full export. With no previous record, a changes-only document
             lists no tracks.
+        never_export: True leaves out tracks on the Never export list.
+            False includes them for this one export. The library is not
+            changed.
 
     Returns:
         The XML text, including the declaration and a trailing newline, and
@@ -656,8 +660,13 @@ def export_rekordbox(
                 wanted.update(membership.get(crate, ()))
             tracks = [row for row in tracks if int(row["id"]) in wanted]
         import local_mirrors
+        import never_export as never_export_list
 
         tracks, membership, streaming_names = local_mirrors.omit_streaming(tracks, membership)
+        tracks, membership, never_report = never_export_list.omit_tracks(
+            conn, space, tracks, membership, enabled=never_export
+        )
+        never_lines = never_export_list.report_lines(never_report)
         rule_blobs = _load_rule_blobs(
             conn,
             [
@@ -759,6 +768,7 @@ def export_rekordbox(
         omitted_third_party,
         filled_lines=_carried_fill_lines(),
     )
+    report.extend(never_lines)
     report.extend(rekordbox_resync.report_lines(resync, theirs is not None))
     report.extend(change_lines)
     if codes_out is not None:
@@ -1181,6 +1191,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "The default file is rekordbox-changes.xml. The full export stays available.",
     )
     parser.add_argument(
+        "--no-never-export",
+        action="store_true",
+        help="Include tracks on the Never export list for this one export.",
+    )
+    parser.add_argument(
         "--undo",
         action="store_true",
         help="Put back the XML file the last write of --output replaced.",
@@ -1225,6 +1240,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             frozen=frozen,
             previous=None if args.previous is None else str(args.previous),
             changes_only=bool(args.changes_only),
+            never_export=not bool(args.no_never_export),
         )
         write_export(Path(output), xml_text)
         rekordbox_resync.remember(xml_text, changes_only=bool(args.changes_only))

@@ -316,13 +316,20 @@ def _sample(row: sqlite3.Row, service: str | None) -> dict[str, object]:
     return item
 
 
-def _plan(conn: sqlite3.Connection, space: str, crate_id: int) -> dict[str, object]:
+def _plan(
+    conn: sqlite3.Connection,
+    space: str,
+    crate_id: int,
+    *,
+    never_export: bool = True,
+) -> dict[str, object]:
     """Classify one crate. Does not write.
 
     Args:
         conn: Open connection.
         space: Space name.
         crate_id: Source crate id.
+        never_export: True leaves Never export tracks out of the copy.
 
     Returns:
         The public plan plus ``_local_ids`` for the write path.
@@ -333,9 +340,16 @@ def _plan(conn: sqlite3.Connection, space: str, crate_id: int) -> dict[str, obje
     crate = library._container(conn, crate_id, space)
     display = library.display_name(str(crate["name"]))
     child = _child_name(display)
+    import never_export as never_export_list
+
     local_rows: list[sqlite3.Row] = []
     stream_rows: list[tuple[sqlite3.Row, str]] = []
-    for row in _members(conn, crate_id):
+    members = _members(conn, crate_id)
+    classified = never_export_list.classify(conn, space, members, enabled=never_export)
+    blocked = {int(item["id"]) for item in classified["excluded"]}  # type: ignore[union-attr]
+    for row in members:
+        if int(row["id"]) in blocked:
+            continue
         service = service_of(row)
         if service:
             stream_rows.append((row, service))
@@ -365,6 +379,7 @@ def _plan(conn: sqlite3.Connection, space: str, crate_id: int) -> dict[str, obje
         "existing": _existing(conn, space, child),
         "reason": reason,
         "count": local_count,
+        "never_export": classified,
         "_local_ids": [int(row["id"]) for row in local_rows],
     }
 
@@ -378,13 +393,20 @@ def _public(plan: dict[str, object], *, preview: bool) -> dict[str, object]:
     return result
 
 
-def preview(database: Path, space: str, crate_id: int) -> dict[str, object]:
+def preview(
+    database: Path,
+    space: str,
+    crate_id: int,
+    *,
+    never_export: bool = True,
+) -> dict[str, object]:
     """List the local mirror a create would write. Does not write.
 
     Args:
         database: ``master.sqlite``.
         space: Space name.
         crate_id: Source crate id.
+        never_export: True leaves Never export tracks out of the copy.
 
     Returns:
         The plan with ``preview`` true and ``written`` false.
@@ -396,7 +418,7 @@ def preview(database: Path, space: str, crate_id: int) -> dict[str, object]:
     crate = _require_crate(crate_id)
     conn = gig_check.open_read_only(database)
     try:
-        plan = _plan(conn, checked, crate)
+        plan = _plan(conn, checked, crate, never_export=never_export)
     finally:
         conn.close()
     return _public(plan, preview=True)
@@ -456,7 +478,13 @@ def _ensure_child(
     return crate_id, made.get("warning")
 
 
-def create(database: Path, space: str, crate_id: int) -> dict[str, object]:
+def create(
+    database: Path,
+    space: str,
+    crate_id: int,
+    *,
+    never_export: bool = True,
+) -> dict[str, object]:
     """Write the local mirror through ``safe_write``.
 
     The write uses ``library.MASTER``. ``database`` is accepted so callers
@@ -467,6 +495,7 @@ def create(database: Path, space: str, crate_id: int) -> dict[str, object]:
         database: Unused for the write. Kept so callers match ``preview``.
         space: Space name.
         crate_id: Source crate id.
+        never_export: True leaves Never export tracks out of the copy.
 
     Returns:
         ``written`` true with the new crate id when a mirror was saved.
@@ -483,14 +512,14 @@ def create(database: Path, space: str, crate_id: int) -> dict[str, object]:
     del database
     checked = _require_space(space)
     crate = _require_crate(crate_id)
-    draft = preview(Path(library.MASTER), checked, crate)
+    draft = preview(Path(library.MASTER), checked, crate, never_export=never_export)
     if draft["reason"]:
         draft["preview"] = False
         return draft
 
     def apply(conn: sqlite3.Connection, write: safe_write.Session) -> dict[str, object]:
         """Create the generated folders and replace only this mirror."""
-        fresh = _plan(conn, checked, crate)
+        fresh = _plan(conn, checked, crate, never_export=never_export)
         if fresh["reason"]:
             raise LibraryError(INVALID, 400)
         raw_ids = fresh["_local_ids"]
@@ -558,8 +587,11 @@ def action(payload: Mapping[str, object]) -> dict[str, object]:
     crate_id = _require_crate(payload.get("crate"))
     confirm = payload.get("confirm") is True
     database = Path(library.MASTER)
+    import never_export as never_export_list
+
+    apply_list = never_export_list.enabled_from(payload.get("never_export"), default=True)
     if kind == "preview" or (kind == "create" and not confirm):
-        return preview(database, space, crate_id)
+        return preview(database, space, crate_id, never_export=apply_list)
     if kind == "create":
-        return create(database, space, crate_id)
+        return create(database, space, crate_id, never_export=apply_list)
     raise LibraryError("That action is not available.")

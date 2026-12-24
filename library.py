@@ -7763,15 +7763,17 @@ def resolved_path(portable_id: str | None) -> str | None:
     return _resolved(portable_id)
 
 
-def export_m3u(space: str, crate_id: int | None) -> str:
+def export_m3u(space: str, crate_id: int | None, *, never_export: bool = True) -> str:
     """Build an extended M3U playlist.
 
     Args:
         space: Space name.
         crate_id: Crate to export. None exports every track in the space.
+        never_export: True leaves out tracks on the Never export list.
+            False includes them for this one export.
 
     Returns:
-        Playlist text ending in a newline. A streaming track is named in a comment and left out. A track with no path is named in a comment and left out. A missing length is written as -1.
+        Playlist text ending in a newline. A streaming track is named in a comment and left out. A Never export track is named in a comment and left out. A track with no path is named in a comment and left out. A missing length is written as -1.
 
     Raises:
         LibraryError: If the space is not allowed or the crate is not in that space.
@@ -7832,12 +7834,34 @@ def export_m3u(space: str, crate_id: int | None) -> str:
                     streaming_notes.append(local_mirrors.m3u_omit_line(source, service))
             member_ids = [asset_id for asset_id in member_ids if asset_id not in services]
         rows = [row for row in rows if int(row["id"]) not in services]
+        import never_export as never_export_list
+
+        never_notes: list[str] = []
+        if never_export:
+            scoped = rows if member_ids is None else [
+                by_id[asset_id] for asset_id in member_ids if asset_id in by_id
+            ]
+            classified = never_export_list.classify(conn, space, scoped, enabled=True)
+            blocked = {int(item["id"]) for item in classified["excluded"]}  # type: ignore[union-attr]
+            never_notes = [
+                never_export_list.m3u_omit_line(item)  # type: ignore[arg-type]
+                for item in classified["excluded"]  # type: ignore[union-attr]
+            ]
+            for line in never_export_list.report_lines(classified):
+                if line.startswith("Never export"):
+                    never_notes.append(f"# {line}")
+            if member_ids is not None:
+                member_ids = [asset_id for asset_id in member_ids if asset_id not in blocked]
+            rows = [row for row in rows if int(row["id"]) not in blocked]
+        elif never_export_list.rules_for(space):
+            never_notes = ["# never export list turned off for this export"]
     import cloud_files
     import path_forms
 
     rows = path_forms.rows_for_m3u(rows, member_ids)
     lines = ["#EXTM3U", f"#PLAYLIST:{title}"]
     lines.extend(streaming_notes)
+    lines.extend(never_notes)
     for row in rows:
         artist = row["artist"] or ""
         name = row["name"] or "Untitled"

@@ -21898,11 +21898,20 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "gig.loudnessHeading": "Loudness in this crate",
     "gig.loudnessLouder": "{name} — {lufs} LUFS, {gap} LU louder",
     "gig.loudnessNotEnough": "Not enough tracks measured to compare yet ({count} of 3 needed).",
-    "gig.loudnessOutliers": { one: "1 track is {gap} LU or more from the crate median of {median} LUFS.", other: "{count} tracks are {gap} LU or more from the crate median of {median} LUFS." },
+    "gig.loudnessOutliers": {
+      one: "1 track is {gap} LU or more from the crate median of {median} LUFS.",
+      other: "{count} tracks are {gap} LU or more from the crate median of {median} LUFS."
+    },
     "gig.loudnessQuieter": "{name} — {lufs} LUFS, {gap} LU quieter",
     "gig.loudnessTypical": "No track sits far from the crate. Median {median} LUFS from {count} tracks.",
-    "gig.loudnessUnmeasured": { one: "1 track is not measured yet. It is not flagged.", other: "{count} tracks are not measured yet. They are not flagged." },
-    "gig.loudnessUnreadable": { one: "1 track could not be measured.", other: "{count} tracks could not be measured." },
+    "gig.loudnessUnmeasured": {
+      one: "1 track is not measured yet. It is not flagged.",
+      other: "{count} tracks are not measured yet. They are not flagged."
+    },
+    "gig.loudnessUnreadable": {
+      one: "1 track could not be measured.",
+      other: "{count} tracks could not be measured."
+    },
     "gig.measureLoudness": "Measure loudness",
     "gig.readableCrate": "Crate {name}: {issue}.",
     "gig.readableDatabaseBare": "database V2: {issue}.",
@@ -22162,7 +22171,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "jobs.cancelled": "{label} was cancelled.",
     "jobs.undo": "Undo",
     "keyTimeline.analyze": "Show key changes",
-    "keyTimeline.changes": { one: "The key changes once. Serato says {serato}.", other: "The key changes {count} times. Serato says {serato}." },
+    "keyTimeline.changes": {
+      one: "The key changes once. Serato says {serato}.",
+      other: "The key changes {count} times. Serato says {serato}."
+    },
     "keyTimeline.heading": "Key changes",
     "keyTimeline.none": "No key could be heard in this track.",
     "keyTimeline.notYet": "Not analysed yet. Serato's key field stays as it is.",
@@ -23258,7 +23270,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "snapshots.pruned": "Backup pruned.",
     "snapshots.outsideChange": "Something outside this app changed the Serato folder. A snapshot was saved after that change. Undo puts back the previous snapshot.",
     "snapshots.outsideChangeLexicon": "Lexicon changed the Serato folder. A snapshot was saved after that change. Undo puts back the previous snapshot.",
-    "snapshots.spotifyAnalyzed": { one: "Serato analyzed {count} Spotify track", other: "Serato analyzed {count} Spotify tracks" },
+    "snapshots.spotifyAnalyzed": {
+      one: "Serato analyzed {count} Spotify track",
+      other: "Serato analyzed {count} Spotify tracks"
+    },
     "snapshots.includeSpotifyAnalysis": "Include Spotify analysis",
     "snapshots.includeSecrets": "Save the saved key",
     "snapshots.partDatabase": "Library database",
@@ -23323,8 +23338,14 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "snapshots.putBackCrate": "Put back this crate",
     "snapshots.putBackCrateNamed": "Put back {name}",
     "snapshots.whatChanged": "What changed: {files}",
-    "soundSort.done": { one: "Sorted 1 track by sound.", other: "Sorted {count} tracks by sound." },
-    "soundSort.doneSome": { one: "Sorted {shaped} tracks by sound. 1 track has no waveform yet and stays at the end.", other: "Sorted {shaped} tracks by sound. {count} tracks have no waveform yet and stay at the end." },
+    "soundSort.done": {
+      one: "Sorted 1 track by sound.",
+      other: "Sorted {count} tracks by sound."
+    },
+    "soundSort.doneSome": {
+      one: "Sorted {shaped} tracks by sound. 1 track has no waveform yet and stays at the end.",
+      other: "Sorted {shaped} tracks by sound. {count} tracks have no waveform yet and stay at the end."
+    },
     "soundSort.restore": "Undo sound sort",
     "soundSort.sort": "Sort by sound",
     "soundSort.tooFew": "Sort by sound needs at least two tracks in the list.",
@@ -24960,10 +24981,22 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "rekordbox.previous": "rekordbox collection since the last export (optional)",
     "rekordbox.previousPlaceholder": "Full path to the collection XML",
     "tooltip.rekordboxPrevious": "In rekordbox, choose File > Export Collection in xml format save it in your user folder, and paste that file's full path. Playlist entries, cues, and tags you removed or changed in rekordbox since crateCraft's last export stay as rekordbox has them. Changes on both sides are listed, not merged. The file is only read.",
-    "folderSync.keptOut": { one: "{count} track you removed from this crate in Serato stays out.", other: "{count} tracks you removed from this crate in Serato stay out." },
-    "folderSync.leftAlone": { one: "{count} track you added in Serato stays.", other: "{count} tracks you added in Serato stay." },
-    "tags.heldTheirs": { one: "{count} track you changed in Serato since crateCraft wrote it stays as you left it.", other: "{count} tracks you changed in Serato since crateCraft wrote them stay as you left them." },
-    "tags.heldRemoved": { one: "{count} field you cleared in Serato stays blank.", other: "{count} fields you cleared in Serato stay blank." },
+    "folderSync.keptOut": {
+      one: "{count} track you removed from this crate in Serato stays out.",
+      other: "{count} tracks you removed from this crate in Serato stay out."
+    },
+    "folderSync.leftAlone": {
+      one: "{count} track you added in Serato stays.",
+      other: "{count} tracks you added in Serato stay."
+    },
+    "tags.heldTheirs": {
+      one: "{count} track you changed in Serato since crateCraft wrote it stays as you left it.",
+      other: "{count} tracks you changed in Serato since crateCraft wrote them stay as you left them."
+    },
+    "tags.heldRemoved": {
+      one: "{count} field you cleared in Serato stays blank.",
+      other: "{count} fields you cleared in Serato stay blank."
+    },
     "tags.heldConflict": "Track {id}, {field}: Serato has {serato}, crateCraft last wrote {last}, and the saved spelling is now {saved}. Not written. Change it by hand if you want the saved spelling.",
     "tags.heldLabel": "Left as you changed them in Serato",
     "error.rekordbox_record_expired": "That export preview is no longer open. Export again.",
@@ -24976,12 +25009,30 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "writeType.crate_rename": "Renaming a crate",
     "writeType.crate_reorder": "Reordering tracks in a crate",
     "writeType.crate_delete": "Deleting a crate",
-    "files.stemsMove": { one: "{count} stems file moves with the track.", other: "{count} stems files move with the track." },
-    "files.stemsTrash": { one: "{count} stems file goes to the Trash with the track.", other: "{count} stems files go to the Trash with the track." },
-    "files.stemsCrate": { one: "{count} Stems crate entry is updated in the same write.", other: "{count} Stems crate entries are updated in the same write." },
-    "merge.stemsTrash": { one: "With Move to Trash, {count} stems file beside a removed copy goes too.", other: "With Move to Trash, {count} stems files beside the removed copies go too." },
-    "merge.stemsCrate": { one: "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.", other: "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back." },
-    "gig.orphanedStems": { one: "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.", other: "{count} stems files or Stems crate entries have no track: {names}. This does not change the score." },
+    "files.stemsMove": {
+      one: "{count} stems file moves with the track.",
+      other: "{count} stems files move with the track."
+    },
+    "files.stemsTrash": {
+      one: "{count} stems file goes to the Trash with the track.",
+      other: "{count} stems files go to the Trash with the track."
+    },
+    "files.stemsCrate": {
+      one: "{count} Stems crate entry is updated in the same write.",
+      other: "{count} Stems crate entries are updated in the same write."
+    },
+    "merge.stemsTrash": {
+      one: "With Move to Trash, {count} stems file beside a removed copy goes too.",
+      other: "With Move to Trash, {count} stems files beside the removed copies go too."
+    },
+    "merge.stemsCrate": {
+      one: "{count} Stems crate entry for a removed copy is dropped, so Serato does not add it back.",
+      other: "{count} Stems crate entries for the removed copies are dropped, so Serato does not add them back."
+    },
+    "gig.orphanedStems": {
+      one: "{count} stems file or Stems crate entry has no track: {names}. This does not change the score.",
+      other: "{count} stems files or Stems crate entries have no track: {names}. This does not change the score."
+    },
     "gig.hiddenSubcrates": "A subcrate is hidden in Serato because its parent crate file is missing. This does not change the ready score.",
     "error.rekordbox_collection_outside": "Choose a rekordbox collection .xml file in your user folder.",
     "error.history_session_missing": "That history session is not in the library.",
@@ -25081,7 +25132,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbdrift.need": "Choose a stick to compare.",
     "usbdrift.unreachable": "Couldn't reach the library server. Check it's running, then try again",
     "usbdrift.none": "The two libraries list the same playlists and tracks.",
-    "usbdrift.drift": { one: "{count} playlist differs between the two libraries.", other: "{count} playlists differ between the two libraries." },
+    "usbdrift.drift": {
+      one: "{count} playlist differs between the two libraries.",
+      other: "{count} playlists differ between the two libraries."
+    },
     "usbdrift.fix": "Plug this stick into rekordbox 7.3 before the gig.",
     "usbdrift.hunch": "Whether crateCraft's export path ever lands both libraries on a stick without rekordbox is unverified.",
     "usbdrift.coverage": "Device Library: {device}. OneLibrary: {library}.",
@@ -25236,7 +25290,58 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbPreset.cratesLabel": "Crates in this USB preset",
     "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
     "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
-    "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written."
+    "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written.",
+    "error.never_export_not_saved": "The Never export list could not be saved.",
+    "error.never_export_too_many": "That is the most Never export rules that can be saved.",
+    "error.never_export_kind": "A Never export rule is a crate, a folder, or a tag.",
+    "error.never_export_folder": "That folder path is not valid.",
+    "error.never_export_tag": "A tag rule needs genre, grouping, or comments, and a value.",
+    "neverExport.title": "Never export",
+    "neverExport.intro": "Tracks in these crates, folders, or tags stay out of USB stick exports, Rekordbox XML, M3U playlists, and refreshable copy crates. Your library and your own crates stay as they are.",
+    "neverExport.empty": "No crates, folders, or tags are on the Never export list.",
+    "neverExport.kind": "Rule type",
+    "neverExport.kindCrate": "Crate",
+    "neverExport.kindFolder": "Folder",
+    "neverExport.kindTag": "Tag",
+    "neverExport.crate": "Crate",
+    "neverExport.pickCrate": "Choose a crate",
+    "neverExport.folder": "Folder path",
+    "neverExport.field": "Tag field",
+    "neverExport.fieldGenre": "Genre",
+    "neverExport.fieldGrouping": "Grouping",
+    "neverExport.fieldComments": "Comments",
+    "neverExport.value": "Tag value",
+    "neverExport.add": "Add to Never export",
+    "neverExport.remove": "Remove",
+    "neverExport.saved": "Never export list saved.",
+    "neverExport.removed": "Removed from the Never export list.",
+    "neverExport.loadFailed": "The Never export list could not be loaded.",
+    "neverExport.skip": "Include Never export tracks this time",
+    "neverExport.skipHelp": "The list stays saved. This export includes those tracks. The library is not changed.",
+    "neverExport.skipped": "The Never export list was turned off for this export.",
+    "neverExport.leftOut": {
+      one: "{count} track was left out by the Never export list.",
+      other: "{count} tracks were left out by the Never export list."
+    },
+    "neverExport.leftOutOne": "Left out ({rule}): {track}.",
+    "neverExport.renamed": "Never export crate {name} was renamed to {live}.",
+    "neverExport.deleted": "Never export crate {name} is missing. Tracks from that crate were not matched by id.",
+    "neverExport.folderGone": "Never export folder {path} matches no track.",
+    "neverExport.tagGone": "Never export tag {field} {value} matches no track.",
+    "neverExport.untitled": "Untitled",
+    "neverExport.ruleCrate": "Crate {name}",
+    "neverExport.ruleFolder": "Folder {path}",
+    "neverExport.ruleTag": "Tag {field} {value}",
+    "tooltip.neverExportSkip": "Include tracks from the Never export list in this one export. The saved list stays. The library is not changed.",
+    "tooltip.neverExportKind": "Choose whether this Never export rule is a crate, a folder path, or a tag.",
+    "tooltip.neverExportCrate": "Tracks in this crate and its subcrates stay out of exports and refreshable copy crates.",
+    "tooltip.neverExportFolder": "Tracks whose stored path sits in this folder stay out of exports and refreshable copy crates.",
+    "tooltip.neverExportField": "Match genre, grouping, or comments for this Never export tag.",
+    "tooltip.neverExportValue": "Tracks with this tag value stay out of exports and refreshable copy crates.",
+    "tooltip.neverExportAdd": "Save this crate, folder, or tag on the Never export list. The library is not changed.",
+    "tooltip.neverExportRemove": "Drop this rule from the Never export list. The crate and its tracks stay in the library.",
+    "tooltip.neverExportUsbSkip": "Include Never export tracks on this one stick write. The saved list stays. The library is not changed.",
+    "tooltip.neverExportLocalSkip": "Include Never export tracks in this one local copy. The saved list stays. The original crate is not changed."
   };
 
   // locales/es.json
@@ -26073,11 +26178,20 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "gig.loudnessHeading": "Volumen en este crate",
     "gig.loudnessLouder": "{name} — {lufs} LUFS, {gap} LU más alta",
     "gig.loudnessNotEnough": "Aún no hay suficientes pistas medidas para comparar ({count} de 3).",
-    "gig.loudnessOutliers": { one: "1 pista está a {gap} LU o más de la mediana del crate, {median} LUFS.", other: "{count} pistas están a {gap} LU o más de la mediana del crate, {median} LUFS." },
+    "gig.loudnessOutliers": {
+      one: "1 pista está a {gap} LU o más de la mediana del crate, {median} LUFS.",
+      other: "{count} pistas están a {gap} LU o más de la mediana del crate, {median} LUFS."
+    },
     "gig.loudnessQuieter": "{name} — {lufs} LUFS, {gap} LU más baja",
     "gig.loudnessTypical": "Ninguna pista se aleja del crate. Mediana {median} LUFS de {count} pistas.",
-    "gig.loudnessUnmeasured": { one: "1 pista aún no está medida. No se marca.", other: "{count} pistas aún no están medidas. No se marcan." },
-    "gig.loudnessUnreadable": { one: "1 pista no se pudo medir.", other: "{count} pistas no se pudieron medir." },
+    "gig.loudnessUnmeasured": {
+      one: "1 pista aún no está medida. No se marca.",
+      other: "{count} pistas aún no están medidas. No se marcan."
+    },
+    "gig.loudnessUnreadable": {
+      one: "1 pista no se pudo medir.",
+      other: "{count} pistas no se pudieron medir."
+    },
     "gig.measureLoudness": "Medir volumen",
     "gig.readableCrate": "Caja {name}: {issue}.",
     "gig.readableDatabaseBare": "database V2: {issue}.",
@@ -26337,7 +26451,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "jobs.cancelled": "Se canceló {label}.",
     "jobs.undo": "Deshacer",
     "keyTimeline.analyze": "Mostrar cambios de tonalidad",
-    "keyTimeline.changes": { one: "La tonalidad cambia una vez. Serato dice {serato}.", other: "La tonalidad cambia {count} veces. Serato dice {serato}." },
+    "keyTimeline.changes": {
+      one: "La tonalidad cambia una vez. Serato dice {serato}.",
+      other: "La tonalidad cambia {count} veces. Serato dice {serato}."
+    },
     "keyTimeline.heading": "Cambios de tonalidad",
     "keyTimeline.none": "No se pudo oír una tonalidad en esta pista.",
     "keyTimeline.notYet": "Aún sin analizar. El campo de tonalidad de Serato no cambia.",
@@ -27433,7 +27550,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "snapshots.pruned": "Copia podada.",
     "snapshots.outsideChange": "Algo ajeno a esta app cambió la carpeta de Serato. Se guardó una instantánea después de ese cambio. Deshacer restaura la instantánea anterior.",
     "snapshots.outsideChangeLexicon": "Lexicon cambió la carpeta de Serato. Se guardó una instantánea después de ese cambio. Deshacer restaura la instantánea anterior.",
-    "snapshots.spotifyAnalyzed": { one: "Serato analizó {count} tema de Spotify", other: "Serato analizó {count} temas de Spotify" },
+    "snapshots.spotifyAnalyzed": {
+      one: "Serato analizó {count} tema de Spotify",
+      other: "Serato analizó {count} temas de Spotify"
+    },
     "snapshots.includeSpotifyAnalysis": "Incluir el análisis de Spotify",
     "snapshots.includeSecrets": "Guardar la clave guardada",
     "snapshots.partDatabase": "Base de datos de la biblioteca",
@@ -27498,8 +27618,14 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "snapshots.putBackCrate": "Devolver esta caja",
     "snapshots.putBackCrateNamed": "Devolver {name}",
     "snapshots.whatChanged": "Qué cambió: {files}",
-    "soundSort.done": { one: "1 pista ordenada por sonido.", other: "{count} pistas ordenadas por sonido." },
-    "soundSort.doneSome": { one: "{shaped} pistas ordenadas por sonido. 1 pista aún no tiene forma de onda y queda al final.", other: "{shaped} pistas ordenadas por sonido. {count} pistas aún no tienen forma de onda y quedan al final." },
+    "soundSort.done": {
+      one: "1 pista ordenada por sonido.",
+      other: "{count} pistas ordenadas por sonido."
+    },
+    "soundSort.doneSome": {
+      one: "{shaped} pistas ordenadas por sonido. 1 pista aún no tiene forma de onda y queda al final.",
+      other: "{shaped} pistas ordenadas por sonido. {count} pistas aún no tienen forma de onda y quedan al final."
+    },
     "soundSort.restore": "Deshacer orden por sonido",
     "soundSort.sort": "Ordenar por sonido",
     "soundSort.tooFew": "Ordenar por sonido necesita al menos dos pistas en la lista.",
@@ -29135,10 +29261,22 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "rekordbox.previous": "Colección de rekordbox desde la última exportación (opcional)",
     "rekordbox.previousPlaceholder": "Ruta completa al XML de la colección",
     "tooltip.rekordboxPrevious": "En rekordbox, elige Archivo > Exportar colección en formato xml guárdalo en tu carpeta de usuario y pega la ruta completa de ese archivo. Las entradas de listas, cues y etiquetas que quitaste o cambiaste en rekordbox desde la última exportación de crateCraft se quedan como las tiene rekordbox. Los cambios en ambos lados se listan, no se combinan. El archivo solo se lee.",
-    "folderSync.keptOut": { one: "{count} pista que quitaste de este crate en Serato sigue fuera.", other: "{count} pistas que quitaste de este crate en Serato siguen fuera." },
-    "folderSync.leftAlone": { one: "{count} pista que agregaste en Serato se queda.", other: "{count} pistas que agregaste en Serato se quedan." },
-    "tags.heldTheirs": { one: "{count} pista que cambiaste en Serato después de que crateCraft la escribió se queda como la dejaste.", other: "{count} pistas que cambiaste en Serato después de que crateCraft las escribió se quedan como las dejaste." },
-    "tags.heldRemoved": { one: "{count} campo que vaciaste en Serato se queda vacío.", other: "{count} campos que vaciaste en Serato se quedan vacíos." },
+    "folderSync.keptOut": {
+      one: "{count} pista que quitaste de este crate en Serato sigue fuera.",
+      other: "{count} pistas que quitaste de este crate en Serato siguen fuera."
+    },
+    "folderSync.leftAlone": {
+      one: "{count} pista que agregaste en Serato se queda.",
+      other: "{count} pistas que agregaste en Serato se quedan."
+    },
+    "tags.heldTheirs": {
+      one: "{count} pista que cambiaste en Serato después de que crateCraft la escribió se queda como la dejaste.",
+      other: "{count} pistas que cambiaste en Serato después de que crateCraft las escribió se quedan como las dejaste."
+    },
+    "tags.heldRemoved": {
+      one: "{count} campo que vaciaste en Serato se queda vacío.",
+      other: "{count} campos que vaciaste en Serato se quedan vacíos."
+    },
     "tags.heldConflict": "Pista {id}, {field}: Serato tiene {serato}, crateCraft escribió {last} la última vez y la ortografía guardada ahora es {saved}. No se escribe. Cámbiala a mano si quieres la ortografía guardada.",
     "tags.heldLabel": "Se dejan como los cambiaste en Serato",
     "error.rekordbox_record_expired": "Esa vista previa de exportación ya no está abierta. Exporta de nuevo.",
@@ -29151,12 +29289,30 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "writeType.crate_rename": "Renombrar un crate",
     "writeType.crate_reorder": "Reordenar las pistas de un crate",
     "writeType.crate_delete": "Eliminar un crate",
-    "files.stemsMove": { one: "{count} archivo de stems se mueve con la pista.", other: "{count} archivos de stems se mueven con la pista." },
-    "files.stemsTrash": { one: "{count} archivo de stems va a la Papelera con la pista.", other: "{count} archivos de stems van a la Papelera con la pista." },
-    "files.stemsCrate": { one: "{count} entrada del crate Stems se actualiza en la misma escritura.", other: "{count} entradas del crate Stems se actualizan en la misma escritura." },
-    "merge.stemsTrash": { one: "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.", other: "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van." },
-    "merge.stemsCrate": { one: "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.", other: "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar." },
-    "gig.orphanedStems": { one: "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.", other: "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación." },
+    "files.stemsMove": {
+      one: "{count} archivo de stems se mueve con la pista.",
+      other: "{count} archivos de stems se mueven con la pista."
+    },
+    "files.stemsTrash": {
+      one: "{count} archivo de stems va a la Papelera con la pista.",
+      other: "{count} archivos de stems van a la Papelera con la pista."
+    },
+    "files.stemsCrate": {
+      one: "{count} entrada del crate Stems se actualiza en la misma escritura.",
+      other: "{count} entradas del crate Stems se actualizan en la misma escritura."
+    },
+    "merge.stemsTrash": {
+      one: "Con Mover a la Papelera, {count} archivo de stems junto a una copia quitada también se va.",
+      other: "Con Mover a la Papelera, {count} archivos de stems junto a las copias quitadas también se van."
+    },
+    "merge.stemsCrate": {
+      one: "Se quita {count} entrada del crate Stems de una copia quitada, así Serato no la vuelve a agregar.",
+      other: "Se quitan {count} entradas del crate Stems de las copias quitadas, así Serato no las vuelve a agregar."
+    },
+    "gig.orphanedStems": {
+      one: "{count} archivo de stems o entrada del crate Stems no tiene pista: {names}. Esto no cambia la puntuación.",
+      other: "{count} archivos de stems o entradas del crate Stems no tienen pista: {names}. Esto no cambia la puntuación."
+    },
     "gig.hiddenSubcrates": "Una subcaja está oculta en Serato porque falta el archivo de su caja padre. Esto no cambia la puntuación de listo.",
     "error.rekordbox_collection_outside": "Elige un archivo .xml de colección de rekordbox dentro de tu carpeta de usuario.",
     "error.history_session_missing": "Esa sesión de historial no está en la biblioteca.",
@@ -29256,7 +29412,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbdrift.need": "Elige un pendrive para comparar.",
     "usbdrift.unreachable": "No se pudo alcanzar el servidor de la biblioteca. Comprueba que está en marcha y vuelve a intentarlo",
     "usbdrift.none": "Las dos bibliotecas tienen las mismas listas y pistas.",
-    "usbdrift.drift": { one: "{count} lista difiere entre las dos bibliotecas.", other: "{count} listas difieren entre las dos bibliotecas." },
+    "usbdrift.drift": {
+      one: "{count} lista difiere entre las dos bibliotecas.",
+      other: "{count} listas difieren entre las dos bibliotecas."
+    },
     "usbdrift.fix": "Conecta este pendrive a rekordbox 7.3 antes del bolo.",
     "usbdrift.hunch": "Sigue sin verificarse si la exportación de crateCraft deja alguna vez las dos bibliotecas en un pendrive sin pasar por rekordbox.",
     "usbdrift.coverage": "Device Library: {device}. OneLibrary: {library}.",
@@ -29411,7 +29570,58 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbPreset.cratesLabel": "Cajas de este preajuste USB",
     "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
     "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
-    "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada."
+    "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada.",
+    "error.never_export_not_saved": "No se pudo guardar la lista Nunca exportar.",
+    "error.never_export_too_many": "Ya no se pueden guardar más reglas de Nunca exportar.",
+    "error.never_export_kind": "Una regla de Nunca exportar es una caja, una carpeta o una etiqueta.",
+    "error.never_export_folder": "Esa ruta de carpeta no es válida.",
+    "error.never_export_tag": "Una regla de etiqueta necesita género, agrupación o comentarios, y un valor.",
+    "neverExport.title": "Nunca exportar",
+    "neverExport.intro": "Las pistas de estas cajas, carpetas o etiquetas quedan fuera de las exportaciones a USB, del XML de Rekordbox, de las listas M3U y de las cajas de copia actualizables. Tu biblioteca y tus propias cajas no cambian.",
+    "neverExport.empty": "No hay cajas, carpetas ni etiquetas en la lista Nunca exportar.",
+    "neverExport.kind": "Tipo de regla",
+    "neverExport.kindCrate": "Caja",
+    "neverExport.kindFolder": "Carpeta",
+    "neverExport.kindTag": "Etiqueta",
+    "neverExport.crate": "Caja",
+    "neverExport.pickCrate": "Elige una caja",
+    "neverExport.folder": "Ruta de carpeta",
+    "neverExport.field": "Campo de etiqueta",
+    "neverExport.fieldGenre": "Género",
+    "neverExport.fieldGrouping": "Agrupación",
+    "neverExport.fieldComments": "Comentarios",
+    "neverExport.value": "Valor de etiqueta",
+    "neverExport.add": "Añadir a Nunca exportar",
+    "neverExport.remove": "Quitar",
+    "neverExport.saved": "Lista Nunca exportar guardada.",
+    "neverExport.removed": "Quitada de la lista Nunca exportar.",
+    "neverExport.loadFailed": "No se pudo cargar la lista Nunca exportar.",
+    "neverExport.skip": "Incluir esta vez las pistas de Nunca exportar",
+    "neverExport.skipHelp": "La lista sigue guardada. Esta exportación incluye esas pistas. La biblioteca no cambia.",
+    "neverExport.skipped": "La lista Nunca exportar se desactivó para esta exportación.",
+    "neverExport.leftOut": {
+      one: "{count} pista quedó fuera por la lista Nunca exportar.",
+      other: "{count} pistas quedaron fuera por la lista Nunca exportar."
+    },
+    "neverExport.leftOutOne": "Fuera ({rule}): {track}.",
+    "neverExport.renamed": "La caja Nunca exportar {name} se renombró a {live}.",
+    "neverExport.deleted": "Falta la caja Nunca exportar {name}. Las pistas de esa caja no se reconocieron por id.",
+    "neverExport.folderGone": "La carpeta Nunca exportar {path} no coincide con ninguna pista.",
+    "neverExport.tagGone": "La etiqueta Nunca exportar {field} {value} no coincide con ninguna pista.",
+    "neverExport.untitled": "Sin título",
+    "neverExport.ruleCrate": "Caja {name}",
+    "neverExport.ruleFolder": "Carpeta {path}",
+    "neverExport.ruleTag": "Etiqueta {field} {value}",
+    "tooltip.neverExportSkip": "Incluye en esta exportación las pistas de la lista Nunca exportar. La lista guardada se queda. La biblioteca no cambia.",
+    "tooltip.neverExportKind": "Elige si esta regla de Nunca exportar es una caja, una ruta de carpeta o una etiqueta.",
+    "tooltip.neverExportCrate": "Las pistas de esta caja y sus subcajas quedan fuera de las exportaciones y de las cajas de copia actualizables.",
+    "tooltip.neverExportFolder": "Las pistas cuya ruta guardada está en esta carpeta quedan fuera de las exportaciones y de las cajas de copia actualizables.",
+    "tooltip.neverExportField": "Usa género, agrupación o comentarios para esta etiqueta de Nunca exportar.",
+    "tooltip.neverExportValue": "Las pistas con este valor de etiqueta quedan fuera de las exportaciones y de las cajas de copia actualizables.",
+    "tooltip.neverExportAdd": "Guarda esta caja, carpeta o etiqueta en la lista Nunca exportar. La biblioteca no cambia.",
+    "tooltip.neverExportRemove": "Quita esta regla de la lista Nunca exportar. La caja y sus pistas siguen en la biblioteca.",
+    "tooltip.neverExportUsbSkip": "Incluye las pistas de Nunca exportar en esta escritura al stick. La lista guardada se queda. La biblioteca no cambia.",
+    "tooltip.neverExportLocalSkip": "Incluye las pistas de Nunca exportar en esta copia local. La lista guardada se queda. La caja original no cambia."
   };
 
   // src/lib/i18n.ts
@@ -29910,6 +30120,16 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     memoryCues: spec("tooltip.memoryCues"),
     hotLoops: spec("tooltip.hotLoops"),
     omitThirdPartyCues: spec("tooltip.omitThirdPartyCues"),
+    neverExportSkip: spec("tooltip.neverExportSkip"),
+    neverExportKind: spec("tooltip.neverExportKind"),
+    neverExportCrate: spec("tooltip.neverExportCrate"),
+    neverExportFolder: spec("tooltip.neverExportFolder"),
+    neverExportField: spec("tooltip.neverExportField"),
+    neverExportValue: spec("tooltip.neverExportValue"),
+    neverExportAdd: spec("tooltip.neverExportAdd"),
+    neverExportRemove: spec("tooltip.neverExportRemove"),
+    neverExportUsbSkip: spec("tooltip.neverExportUsbSkip"),
+    neverExportLocalSkip: spec("tooltip.neverExportLocalSkip"),
     rekordboxKey: spec("tooltip.rekordboxKey"),
     rekordboxPrevious: spec("tooltip.rekordboxPrevious"),
     importM3u: spec("tooltip.importM3u"),

@@ -147,12 +147,13 @@ export function rekordboxExportUrl(report: boolean, changes = false) {
   const memory = el("rekordbox-memory").checked ? "1" : "0";
   const hotLoops = el("rekordbox-hot-loops").checked ? "1" : "0";
   const omitThirdParty = el("rekordbox-omit-third-party").checked ? "1" : "0";
+  const neverExport = el("rekordbox-never-export-skip").checked ? "0" : "1";
   const key = el("rekordbox-key").value;
   const frozen = frozenParam(frozenChoice);
   const previousPath = el("rekordbox-previous").value.trim();
   const previous = previousPath ? `&previous=${encodeURIComponent(previousPath)}` : "";
   const only = changes ? "&changes=1" : "";
-  const base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&omit_third_party=${omitThirdParty}&key=${encodeURIComponent(key)}${frozen}${previous}${only}`;
+  const base = `/api/export.rekordbox.xml?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&memory=${memory}&hot_loops=${hotLoops}&omit_third_party=${omitThirdParty}&never_export=${neverExport}&key=${encodeURIComponent(key)}${frozen}${previous}${only}`;
   return report ? `${base}&report=1` : base;
 }
 
@@ -1430,6 +1431,9 @@ export function wireDialogs(): void {
   el("rekordbox-hot-loops").addEventListener("change", saveExportBar);
   el("rekordbox-memory").addEventListener("change", saveExportBar);
   el("rekordbox-omit-third-party").addEventListener("change", saveExportBar);
+  el("rekordbox-never-export-skip").addEventListener("change", () => {
+    if (el("rekordbox-dialog").open) requestRekordboxReport();
+  });
   el("rekordbox-key").addEventListener("change", saveExportBar);
   el("rekordbox-previous").addEventListener("change", () => {
     if (el("rekordbox-dialog").open) requestRekordboxReport();

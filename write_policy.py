@@ -64,6 +64,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("loudness.py", "Writes loudness-cache.json beside settings."),
     ("mix_compat.py", "Writes mix-compat.json beside settings."),
     ("music_mirror.py", "Copies library audio onto a folder the DJ picks."),
+    ("never_export.py", "Writes never-export.json beside settings."),
     ("played_tonight.py", "Writes played-tonight.json and played-tonight-undo.json beside settings."),
     ("portable_smart.py", "Writes smart crates on a stick and can put the previous bytes back."),
     ("protected_fields.py", "Writes the protected-fields choice beside settings."),

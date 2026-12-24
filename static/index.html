@@ -315,6 +315,7 @@
             </label>
             <label><input id="usb-preset-hotcues" type="checkbox"> <span data-i18n="usbPreset.hotcues">Hot cue colors</span></label>
             <label><input id="usb-preset-clear" type="checkbox"> <span data-i18n="usbPreset.clear">Clear playlists already on the stick</span></label>
+            <label><input id="usb-preset-never-export-skip" type="checkbox"> <span data-i18n="neverExport.skip">Include Never export tracks this time</span></label>
           </div>
           <div class="browser-bar">
             <button id="usb-preset-save" type="button" data-i18n="usbPreset.save">Save preset</button>
@@ -1291,6 +1292,13 @@
           <span data-i18n="rekordbox.omitThirdParty">Leave third-party cues out</span>
         </label>
         <span id="rekordbox-omit-third-party-help" class="rekordbox-help" data-i18n="rekordbox.omitThirdPartyHelp">Unverified name match. Unrecognized cues stay. Originals stay.</span>
+      </span>
+      <span class="rekordbox-option rekordbox-never-export-skip">
+        <label>
+          <input id="rekordbox-never-export-skip" type="checkbox" aria-describedby="rekordbox-never-export-skip-help">
+          <span data-i18n="neverExport.skip">Include Never export tracks this time</span>
+        </label>
+        <span id="rekordbox-never-export-skip-help" class="rekordbox-help" data-i18n="neverExport.skipHelp">The list stays saved. This export includes those tracks. The library is not changed.</span>
       </span>
       <label class="rekordbox-option">
         <span class="visually-hidden" data-i18n="rekordbox.keyNotation">Rekordbox key notation</span>

@@ -534,7 +534,7 @@ export function playlistCrate(): number | "all" | null {
  */
 function downloadM3u(crate: number | "all", stale: boolean): void {
   const link = document.createElement("a");
-  link.href = `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`;
+  link.href = `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&never_export=1`;
   link.download = "crate.m3u";
   link.click();
   if (stale) writeNotice(t("sessionFlush.mayMiss"), "info");

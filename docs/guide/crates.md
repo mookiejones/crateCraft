@@ -152,7 +152,7 @@ The default name is **BPM bands**, **Keys**, **Genres**, or **Genre families**. 
 
 ## Local copy
 
-**Local copy** is under **More**. It makes a crate of the local tracks in the selected crate. Streaming tracks stay in the original crate. The new crate is the crate name plus `local`, under `_crateCraft generated` / `Local copies`. A crate that is already all local, all streaming, or already inside that generated folder is not copied. Quit Serato DJ Pro first. A re-run replaces only that local copy.
+**Local copy** is under **More**. It makes a crate of the local tracks in the selected crate. Streaming tracks stay in the original crate. Tracks on the **Never export** list stay out of that copy, and the preview names them. The new crate is the crate name plus `local`, under `_crateCraft generated` / `Local copies`. A crate that is already all local, all streaming, or already inside that generated folder is not copied. Quit Serato DJ Pro first. A re-run replaces only that local copy.
 
 ## Auto cues
 
