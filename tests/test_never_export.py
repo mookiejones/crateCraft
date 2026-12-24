@@ -37,6 +37,21 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _m3u_names(playlist: str) -> list[str]:
+    """Return file names of playlist entries, ignoring comment lines.
+
+    M3U paths use the platform separator, so Windows writes
+    ``Music\\same-a.mp3`` under the home folder. The file name is the
+    same on every system.
+    """
+    names: list[str] = []
+    for line in playlist.splitlines():
+        if not line or line.startswith("#"):
+            continue
+        names.append(Path(line.replace("\\", "/")).name)
+    return names
+
+
 def _crate(name: str, assets: list[int]) -> dict[str, object]:
     made = library.crate_action({"action": "create", "name": name, "assets": assets})
     crate_id = int(cast(int, made["id"]))
@@ -116,9 +131,9 @@ class NeverExportExportTests(unittest.TestCase):
             self.assertIn("same-b.mp3", xml_text)
             self.assertTrue(any("Never export" in line for line in report))
             self.assertTrue(any("crate Incoming" in line for line in report))
-            self.assertNotIn("Music/same-a.mp3", playlist)
+            self.assertEqual(_m3u_names(playlist), ["same-b.mp3"])
             self.assertIn("# omitted, never export (crate Incoming):", playlist)
-            self.assertIn("Music/same-b.mp3", playlist)
+            self.assertNotIn("same-a.mp3", _m3u_names(playlist))
             from contextlib import closing
 
             with closing(library.read_conn()) as conn:
@@ -158,7 +173,7 @@ class NeverExportExportTests(unittest.TestCase):
             playlist = library.export_m3u(SPACE, None, never_export=False)
             self.assertIn("same-a.mp3", xml_text)
             self.assertTrue(any("turned off for this export" in line for line in report))
-            self.assertIn("Music/same-a.mp3", playlist)
+            self.assertEqual(_m3u_names(playlist), ["same-a.mp3", "same-b.mp3"])
             self.assertIn("# never export list turned off for this export", playlist)
             self.assertEqual(_digest(temp.db), _digest(temp.db))
 
