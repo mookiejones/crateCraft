@@ -3978,6 +3978,7 @@
   "error.stick_rekordbox_source": "Choose a rekordbox stick.",
   "error.stick_rekordbox_undo_changed": "The stick changed after the restore. Nothing was written.",
   "error.stick_rekordbox_undo_missing": "That stick restore cannot be undone.",
+  "error.stick_rekordbox_put_back_incomplete": "The stick was not fully put back.",
   "error.stick_rekordbox_verify": "The restore did not match. The stick was put back.",
   "stickRekordbox.audio": "Audio files are not copied or restored by this path.",
   "stickRekordbox.folder": "PreMerge folder",

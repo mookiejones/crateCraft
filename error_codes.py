@@ -334,6 +334,7 @@ ERROR_CODES: dict[str, str] = {
     "That DeviceLibBackupPreMerge folder was not found.": "stick_rekordbox_premerge_missing",
     "That DeviceLibBackupPreMerge folder is missing an export file.": "stick_rekordbox_premerge_incomplete",
     "The restore did not match. The stick was put back.": "stick_rekordbox_verify",
+    "The stick was not fully put back.": "stick_rekordbox_put_back_incomplete",
     "That stick restore cannot be undone.": "stick_rekordbox_undo_missing",
     "The stick changed after the restore. Nothing was written.": "stick_rekordbox_undo_changed",
     "The stick snapshot could not be saved. Nothing was written.": "stick_rekordbox_snapshot",

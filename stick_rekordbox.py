@@ -36,6 +36,7 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -74,6 +75,7 @@ PREMERGE_INCOMPLETE = "That DeviceLibBackupPreMerge folder is missing an export 
 SERATO_RUNNING = "Quit Serato DJ Pro first. Nothing was changed."
 REKORDBOX_RUNNING = "Quit rekordbox first. Nothing was changed."
 VERIFY_FAILED = "The restore did not match. The stick was put back."
+PUT_BACK_INCOMPLETE = "The stick was not fully put back."
 UNDO_MISSING = "That stick restore cannot be undone."
 UNDO_CHANGED = "The stick changed after the restore. Nothing was written."
 SNAPSHOT_REASON = "before rekordbox stick restore"
@@ -514,7 +516,7 @@ def write_export_databases(
             export_library=export_library,
         )
     except (OSError, LibraryError) as exc:
-        _put_undo(root, rekordbox, undo_id)
+        _rollback_stick(root, rekordbox, undo_id)
         if isinstance(exc, LibraryError) and exc.message in {SHORTCUT, EXPORT_WRITE_FAILED}:
             raise
         raise LibraryError(EXPORT_WRITE_FAILED, 409) from exc
@@ -634,7 +636,7 @@ def restore(
         _publish_exports(origin, rekordbox, plan)
         _read_back(origin, rekordbox, plan)
     except (OSError, LibraryError) as exc:
-        _put_undo(root, rekordbox, undo_id)
+        _rollback_stick(root, rekordbox, undo_id)
         if isinstance(exc, LibraryError) and exc.message == VERIFY_FAILED:
             raise
         raise LibraryError(VERIFY_FAILED, 409) from exc
@@ -1314,6 +1316,38 @@ def _partial_path(target: Path) -> Path:
     return tmp
 
 
+def _rollback_tmp(target: Path) -> Path:
+    """Return a writable rollback path that is not a shortcut or a folder.
+
+    A shortcut at the usual partial name is removed without following it.
+    A folder at that name is left, and a fresh sibling name is used.
+    """
+    preferred = target.with_name(f".{target.name}.partial")
+    if preferred.is_symlink():
+        preferred.unlink()
+    if preferred.exists() and (preferred.is_symlink() or not preferred.is_file()):
+        handle, raw = tempfile.mkstemp(
+            prefix=f".{target.name}.",
+            suffix=".rollback",
+            dir=str(target.parent),
+        )
+        os.close(handle)
+        path = Path(raw)
+        if path.is_symlink():
+            path.unlink()
+            raise LibraryError(SHORTCUT, 400)
+        return path
+    return preferred
+
+
+def _rollback_stick(drive: Path, rekordbox: Path, undo_id: str) -> None:
+    """Put the pre-write stick bytes back, or say the put-back did not finish."""
+    try:
+        _put_undo(drive, rekordbox, undo_id)
+    except (OSError, LibraryError) as exc:
+        raise LibraryError(PUT_BACK_INCOMPLETE, 409) from exc
+
+
 def _publish_bytes(rekordbox: Path, name: str, data: bytes) -> None:
     if name != "export.pdb":
         raise LibraryError(NEEDS_EXPORT_BYTES, 400)
@@ -1483,22 +1517,45 @@ def _read_back(
             raise LibraryError(VERIFY_FAILED, 409)
 
 
+def _put_undo_one(folder: Path, rekordbox: Path, name: str) -> None:
+    """Restore one snapshotted stick file, or remove a file the undo did not save."""
+    live = _child(rekordbox, name)
+    saved = folder / name
+    target = live if live is not None else rekordbox / name
+    if saved.is_file():
+        if target.is_symlink():
+            raise LibraryError(SHORTCUT, 400)
+        tmp = _rollback_tmp(target)
+        try:
+            if tmp.is_symlink():
+                raise LibraryError(SHORTCUT, 400)
+            shutil.copy2(saved, tmp)
+            if tmp.is_symlink():
+                raise LibraryError(SHORTCUT, 400)
+            tmp.replace(target)
+        except (OSError, LibraryError):
+            if tmp.is_symlink() or (tmp.exists() and tmp.is_file()):
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+            raise
+    elif live is not None and live.is_file() and not live.is_symlink():
+        live.unlink()
+
+
 def _put_undo(drive: Path, rekordbox: Path, undo_id: str) -> None:
     folder = _undo_dir(drive, undo_id)
     if not folder.is_dir():
         raise LibraryError(UNDO_MISSING, 409)
+    failed = False
     for name in SNAPSHOT_NAMES:
-        live = _child(rekordbox, name)
-        saved = folder / name
-        target = live if live is not None else rekordbox / name
-        if saved.is_file():
-            if target.is_symlink():
-                raise LibraryError(SHORTCUT, 400)
-            tmp = _partial_path(target)
-            shutil.copy2(saved, tmp)
-            tmp.replace(target)
-        elif live is not None and live.is_file() and not live.is_symlink():
-            live.unlink()
+        try:
+            _put_undo_one(folder, rekordbox, name)
+        except (OSError, LibraryError):
+            failed = True
+    if failed:
+        raise LibraryError(PUT_BACK_INCOMPLETE, 409)
 
 
 if __name__ == "__main__":

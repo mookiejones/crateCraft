@@ -287,6 +287,71 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(caught.exception.message, stick_rekordbox.VERIFY_FAILED)
         self.assertEqual(_stamp(self.folder), before)
 
+    def _assert_restore_put_back(self, before: dict[str, bytes], outside: Path | None = None) -> None:
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"changed")
+        self.assertEqual((self.folder / "exportSyncCore.db").read_bytes(), b"sync-new")
+        self.assertEqual((self.folder / "exportSyncCore.db-wal").read_bytes(), before["exportSyncCore.db-wal"])
+        self.assertEqual((self.folder / "exportSyncCore.db-shm").read_bytes(), before["exportSyncCore.db-shm"])
+        if outside is not None:
+            self.assertEqual(outside.read_bytes(), b"keep-me")
+
+    def test_restore_partial_symlink_puts_the_sync_files_back(self) -> None:
+        _write(self.folder / "export.pdb", b"changed")
+        before = _stamp(self.folder)
+        outside = self.root / "outside-restore"
+        outside.write_bytes(b"keep-me")
+        partial = self.folder / ".export.pdb.partial"
+        partial.symlink_to(outside)
+        with self.assertRaises(LibraryError) as caught:
+            self._restore()
+        self.assertEqual(caught.exception.message, stick_rekordbox.VERIFY_FAILED)
+        self.assertNotIn("Nothing was written", caught.exception.message)
+        self._assert_restore_put_back(before, outside)
+        self.assertFalse(partial.is_symlink())
+
+    def test_restore_broken_partial_symlink_puts_the_sync_files_back(self) -> None:
+        _write(self.folder / "export.pdb", b"changed")
+        before = _stamp(self.folder)
+        partial = self.folder / ".export.pdb.partial"
+        partial.symlink_to(self.root / "missing-outside")
+        with self.assertRaises(LibraryError) as caught:
+            self._restore()
+        self.assertEqual(caught.exception.message, stick_rekordbox.VERIFY_FAILED)
+        self.assertNotIn("Nothing was written", caught.exception.message)
+        self._assert_restore_put_back(before)
+        self.assertFalse((self.root / "missing-outside").exists())
+
+    def test_restore_partial_folder_puts_the_sync_files_back(self) -> None:
+        _write(self.folder / "export.pdb", b"changed")
+        before = _stamp(self.folder)
+        partial = self.folder / ".export.pdb.partial"
+        partial.mkdir()
+        with self.assertRaises(LibraryError) as caught:
+            self._restore()
+        self.assertEqual(caught.exception.message, stick_rekordbox.VERIFY_FAILED)
+        self.assertNotIn("Nothing was written", caught.exception.message)
+        self._assert_restore_put_back(before)
+        self.assertTrue(partial.is_dir())
+
+    def test_restore_reports_when_rollback_cannot_finish(self) -> None:
+        real = stick_rekordbox._put_undo_one
+
+        def fail_sync(folder: Path, rekordbox: Path, name: str) -> None:
+            if name.startswith("exportSyncCore"):
+                raise OSError("sync restore blocked")
+            real(folder, rekordbox, name)
+
+        with mock.patch.object(
+            stick_rekordbox,
+            "_read_back",
+            side_effect=LibraryError(stick_rekordbox.VERIFY_FAILED, 409),
+        ), mock.patch.object(stick_rekordbox, "_put_undo_one", side_effect=fail_sync):
+            with self.assertRaises(LibraryError) as caught:
+                self._restore()
+        self.assertEqual(caught.exception.message, stick_rekordbox.PUT_BACK_INCOMPLETE)
+        self.assertNotIn("Nothing was written", caught.exception.message)
+        self.assertNotEqual(caught.exception.message, stick_rekordbox.VERIFY_FAILED)
+
     def test_undo_puts_the_pre_restore_bytes_back(self) -> None:
         report = self._restore()
         undo_id = str(report["undo_id"])
@@ -475,6 +540,18 @@ class WiringTests(unittest.TestCase):
         self.assertEqual(
             error_codes.ERROR_CODES[stick_rekordbox.SNAPSHOT_INCOMPLETE],
             "stick_rekordbox_incomplete",
+        )
+        self.assertEqual(
+            error_codes.ERROR_CODES[stick_rekordbox.PUT_BACK_INCOMPLETE],
+            "stick_rekordbox_put_back_incomplete",
+        )
+        self.assertEqual(
+            english["error.stick_rekordbox_put_back_incomplete"],
+            stick_rekordbox.PUT_BACK_INCOMPLETE,
+        )
+        self.assertNotEqual(
+            spanish["error.stick_rekordbox_put_back_incomplete"],
+            english["error.stick_rekordbox_put_back_incomplete"],
         )
         self.assertEqual(english["error.stick_rekordbox_source"], stick_rekordbox.CHOOSE_STICK)
         self.assertEqual(
@@ -695,19 +772,49 @@ class ExportWriteSyncTests(unittest.TestCase):
         self.assertEqual(outside.read_bytes(), b"keep-me")
         self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
         self.assertTrue((self.folder / "exportSyncCore.db").is_file())
-        partial.unlink()
+        if partial.is_symlink() or partial.exists():
+            partial.unlink()
         result = self._write(export_pdb=b"pdb-two")
         outside.write_bytes(b"keep-me")
         partial.symlink_to(outside)
-        with self.assertRaises(LibraryError):
-            stick_rekordbox.undo(
-                str(self.stick),
-                str(result["undo_id"]),
-                confirm=True,
-                serato_running=lambda: False,
-                rekordbox_open=lambda: False,
-            )
+        undone = stick_rekordbox.undo(
+            str(self.stick),
+            str(result["undo_id"]),
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+        )
+        self.assertIs(undone["written"], True)
         self.assertEqual(outside.read_bytes(), b"keep-me")
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
+        self.assertEqual((self.folder / "exportSyncCore.db").read_bytes(), b"sync-one")
+
+    def test_write_rollback_puts_sync_back_when_partial_becomes_a_symlink(self) -> None:
+        outside = self.root / "outside-write-rollback"
+        outside.write_bytes(b"keep-me")
+
+        def fail_after_symlink(*_args: object, **_kwargs: object) -> None:
+            partial = self.folder / ".export.pdb.partial"
+            if not partial.is_symlink():
+                if partial.exists():
+                    partial.unlink()
+                partial.symlink_to(outside)
+            raise LibraryError(stick_rekordbox.EXPORT_WRITE_FAILED, 409)
+
+        with mock.patch.object(
+            stick_rekordbox,
+            "_read_back_export_write",
+            side_effect=fail_after_symlink,
+        ):
+            with self.assertRaises(LibraryError) as caught:
+                self._write(export_pdb=b"pdb-two")
+        self.assertEqual(caught.exception.message, stick_rekordbox.EXPORT_WRITE_FAILED)
+        self.assertNotIn("Nothing was written", caught.exception.message)
+        self.assertEqual(outside.read_bytes(), b"keep-me")
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
+        self.assertEqual((self.folder / "exportSyncCore.db").read_bytes(), b"sync-one")
+        self.assertEqual((self.folder / "exportSyncCore.db-wal").read_bytes(), b"wal-one")
+        self.assertEqual((self.folder / "exportSyncCore.db-shm").read_bytes(), b"shm-one")
 
     def test_uppercase_export_pdb_keeps_one_spelling(self) -> None:
         upper = self.folder / "EXPORT.PDB"

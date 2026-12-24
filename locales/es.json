@@ -3978,6 +3978,7 @@
   "error.stick_rekordbox_source": "Elige un stick de rekordbox.",
   "error.stick_rekordbox_undo_changed": "El stick cambió después de la restauración. No se escribió nada.",
   "error.stick_rekordbox_undo_missing": "Esa restauración del stick no se puede deshacer.",
+  "error.stick_rekordbox_put_back_incomplete": "El stick no se restauró por completo.",
   "error.stick_rekordbox_verify": "La restauración no coincidió. El stick se volvió a dejar como estaba.",
   "stickRekordbox.audio": "Esta vía no copia ni restaura los archivos de audio.",
   "stickRekordbox.folder": "Carpeta PreMerge",
