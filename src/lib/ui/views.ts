@@ -41,6 +41,7 @@ import { loadStale, showStaleFailure } from "../gig/stale";
 import { loadUsbDrift, showUsbDriftFailure } from "../gig/usb-drift";
 import { loadDjay, showDjayFailure } from "../gig/djay";
 import { loadChecklist, showChecklistFailure } from "../gig/checklist";
+import { loadRollback, showRollbackFailure } from "../gig/rollback";
 import { loadHealth, mountHealthListChrome, showHealthFailure } from "../health/health";
 import { healthListNote } from "../health/health-list";
 import { loadHistoryStats, showHistoryStatsFailure } from "../history/history-stats";
@@ -586,6 +587,7 @@ export function renderShell() {
   const staleMode = state.mode === "stale";
   const usbdriftMode = state.mode === "usbdrift";
   const checklistMode = state.mode === "checklist";
+  const rollbackMode = state.mode === "rollback";
   const healthMode = state.mode === "health";
   const statsMode = state.mode === "stats";
   const compareMode = state.mode === "compare";
@@ -632,7 +634,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || rollbackMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -650,6 +652,7 @@ export function renderShell() {
   el("stale-panel").hidden = !staleMode;
   el("usbdrift-panel").hidden = !usbdriftMode;
   el("checklist-panel").hidden = !checklistMode;
+  el("rollback-panel").hidden = !rollbackMode;
   paintPrepLocks();
   paintUsbPresetLocks();
   el("health-panel").hidden = !healthMode;
@@ -719,6 +722,10 @@ export function renderShell() {
   }
   if (checklistMode) {
     el("mode-note").textContent = t("mode.checklist");
+    document.querySelector(".rules")?.remove();
+  }
+  if (rollbackMode) {
+    el("mode-note").textContent = t("mode.rollback");
     document.querySelector(".rules")?.remove();
   }
   if (healthMode) {
@@ -2885,6 +2892,7 @@ export function setMode(mode: string) {
   if (mode === "stale") loadStale().catch(showStaleFailure);
   if (mode === "usbdrift") loadUsbDrift().catch(showUsbDriftFailure);
   if (mode === "checklist") loadChecklist().catch(showChecklistFailure);
+  if (mode === "rollback") loadRollback().catch(showRollbackFailure);
   if (mode === "health") loadHealth().catch(showHealthFailure);
   if (mode === "stats") loadHistoryStats().catch(showHistoryStatsFailure);
   if (mode === "scan") loadScan("quick").catch(showScanFailure);
@@ -3105,6 +3113,7 @@ export function wireLibrary(): void {
     if (state.mode === "stale") jobs.push(loadStale().catch(showStaleFailure));
     if (state.mode === "usbdrift") jobs.push(loadUsbDrift().catch(showUsbDriftFailure));
     if (state.mode === "checklist") jobs.push(loadChecklist().catch(showChecklistFailure));
+    if (state.mode === "rollback") jobs.push(loadRollback().catch(showRollbackFailure));
     if (state.mode === "health") jobs.push(loadHealth().catch(showHealthFailure));
     if (state.mode === "stats") jobs.push(loadHistoryStats().catch(showHistoryStatsFailure));
     if (state.mode === "scan") jobs.push(loadScan().catch(showScanFailure));
@@ -3169,6 +3178,7 @@ export function wireLibrary(): void {
       if (state.mode === "stale") return loadStale().catch(showStaleFailure);
       if (state.mode === "usbdrift") return loadUsbDrift().catch(showUsbDriftFailure);
       if (state.mode === "checklist") return loadChecklist().catch(showChecklistFailure);
+      if (state.mode === "rollback") return loadRollback().catch(showRollbackFailure);
       if (state.mode === "health") return loadHealth().catch(showHealthFailure);
       if (state.mode === "stats") return loadHistoryStats().catch(showHistoryStatsFailure);
       if (state.mode === "scan") return loadScan().catch(showScanFailure);

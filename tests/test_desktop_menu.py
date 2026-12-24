@@ -60,6 +60,7 @@ RAIL_KEYS = (
     "view.stale",
     "view.usbdrift",
     "view.checklist",
+    "view.rollback",
 )
 
 
@@ -348,6 +349,7 @@ class DesktopMenuTests(unittest.TestCase):
                     catalog["view.stale"],
                     catalog["view.usbdrift"],
                     catalog["view.checklist"],
+                    catalog["view.rollback"],
                 ],
             )
             space = _child_menu(music, catalog["space.label"])

@@ -25236,7 +25236,36 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbPreset.cratesLabel": "Crates in this USB preset",
     "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
     "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
-    "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written."
+    "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written.",
+    "view.rollback": "Roll back Serato",
+    "tooltip.viewRollback": "Snapshot both databases and every drive, read the Flexible-only warning, then open Serato's archive. crateCraft does not uninstall Serato.",
+    "mode.rollback": "Read-only until you confirm the snapshot. Serato is not uninstalled.",
+    "rollback.refresh": "Refresh",
+    "tooltip.rollbackRefresh": "Reads the Flexible-only warning and whether Serato is open. Nothing is copied.",
+    "rollback.snapshot": "Snapshot the library",
+    "tooltip.rollbackSnapshot": "Saves both databases and every connected drive's _Serato_ folder. Serato must be quit. Nothing is uninstalled.",
+    "rollback.archive": "Serato archive download",
+    "tooltip.rollbackArchive": "Opens Serato's official archive after the snapshot. crateCraft does not download or install that file.",
+    "rollback.intro": "Quit Serato, snapshot both databases and every drive's _Serato_ folder, read the Flexible-only warning, then open Serato's archive. crateCraft does not uninstall or downgrade Serato.",
+    "rollback.promise": "Serato says: If you open a track in an earlier version of Serato DJ Pro, it uses your previous Beatgrid. If the track only has a Flexible Beatgrid, no Beatgrid will show. That note covers grids, not edits made in the newer version, so snapshot first.",
+    "rollback.flexibleWarn": "A downgrade is not safe for tracks that only have a Flexible Beatgrid. Older Serato will not show a grid for those tracks. Lucid and Flexible beatgrid storage is not parsed.",
+    "rollback.hardware": "Discontinued hardware last supported on Serato DJ Pro 2.5.5 (Rane SL2, SL3, SL4, and SIXTY-ONE, TWO, FOUR, and EIGHT) also uses this archive.",
+    "rollback.neverUninstall": "This helper does not uninstall or downgrade Serato.",
+    "rollback.quitFirst": "Quit Serato DJ Pro before this snapshot. Serato DJ is still running, so nothing was copied.",
+    "rollback.flexibleCount": {
+      one: "{count} track has no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for that track.",
+      other: "{count} tracks have no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for those tracks."
+    },
+    "rollback.flexibleNone": "No present local file is missing a classic Beatgrid. A Flexible-only grid would still be hidden in older Serato, and that storage is not parsed.",
+    "rollback.confirm": "Save a snapshot of both databases and every connected drive's _Serato_ folder? Serato must stay quit. crateCraft will not uninstall Serato.",
+    "rollback.busy": "Saving the snapshot…",
+    "rollback.saved": "Snapshot saved. Open Serato's archive download next. crateCraft does not install that version.",
+    "rollback.ready": "Read the warning, then snapshot. The archive link appears after the snapshot finishes.",
+    "rollback.unreachable": "Couldn't reach the library server. Check it's running, then try again",
+    "error.rollback_serato_running": "Quit Serato DJ Pro before this snapshot. Serato DJ is still running, so nothing was copied.",
+    "error.rollback_snapshot_unfinished": "The snapshot was not finished.",
+    "error.rollback_snapshot_incomplete": "The snapshot did not include both databases and every connected drive's _Serato_ folder.",
+    "error.rollback_library_unreadable": "The library could not be read for the rollback check."
   };
 
   // locales/es.json
@@ -29411,7 +29440,36 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbPreset.cratesLabel": "Cajas de este preajuste USB",
     "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
     "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
-    "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada."
+    "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada.",
+    "view.rollback": "Volver a una versión anterior de Serato",
+    "tooltip.viewRollback": "Haz una copia de las dos bases y de cada unidad, lee el aviso de rejillas solo Flexible y abre el archivo de Serato. crateCraft no desinstala Serato.",
+    "mode.rollback": "Solo lectura hasta que confirmes la copia. Serato no se desinstala.",
+    "rollback.refresh": "Actualizar",
+    "tooltip.rollbackRefresh": "Lee el aviso de rejillas solo Flexible y si Serato está abierto. No se copia nada.",
+    "rollback.snapshot": "Copiar la biblioteca",
+    "tooltip.rollbackSnapshot": "Guarda las dos bases y la carpeta _Serato_ de cada unidad conectada. Serato debe estar cerrado. No se desinstala nada.",
+    "rollback.archive": "Descarga del archivo de Serato",
+    "tooltip.rollbackArchive": "Abre el archivo oficial de Serato después de la copia. crateCraft no descarga ni instala ese archivo.",
+    "rollback.intro": "Cierra Serato, copia las dos bases y la carpeta _Serato_ de cada unidad, lee el aviso de rejillas solo Flexible y abre el archivo de Serato. crateCraft no desinstala ni baja de versión Serato.",
+    "rollback.promise": "Serato dice: si abres una pista en una versión anterior de Serato DJ Pro, usa tu Beatgrid anterior. Si la pista solo tiene un Beatgrid Flexible, no se mostrará ningún Beatgrid. Esa nota cubre las rejillas, no los cambios hechos en la versión nueva, así que copia primero.",
+    "rollback.flexibleWarn": "Bajar de versión no es seguro para las pistas que solo tienen un Beatgrid Flexible. Serato anterior no mostrará una rejilla en esas pistas. El almacenamiento de Beatgrid Lucid y Flexible no se lee.",
+    "rollback.hardware": "El hardware descatalogado compatible por última vez con Serato DJ Pro 2.5.5 (Rane SL2, SL3, SL4 y SIXTY-ONE, TWO, FOUR y EIGHT) también usa este archivo.",
+    "rollback.neverUninstall": "Esta ayuda no desinstala ni baja de versión Serato.",
+    "rollback.quitFirst": "Cierra Serato DJ Pro antes de esta copia. Serato DJ sigue abierto, así que no se copió nada.",
+    "rollback.flexibleCount": {
+      one: "{count} pista no tiene un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esa pista.",
+      other: "{count} pistas no tienen un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esas pistas."
+    },
+    "rollback.flexibleNone": "Ningún archivo local presente carece de un Beatgrid clásico. Una rejilla solo Flexible seguiría oculta en Serato anterior, y ese almacenamiento no se lee.",
+    "rollback.confirm": "¿Guardar una copia de las dos bases y de la carpeta _Serato_ de cada unidad conectada? Serato debe seguir cerrado. crateCraft no desinstalará Serato.",
+    "rollback.busy": "Guardando la copia…",
+    "rollback.saved": "Copia guardada. Abre después la descarga del archivo de Serato. crateCraft no instala esa versión.",
+    "rollback.ready": "Lee el aviso y luego copia. El enlace del archivo aparece cuando la copia termina.",
+    "rollback.unreachable": "No se pudo contactar con el servidor de la biblioteca. Comprueba que está en marcha e inténtalo de nuevo",
+    "error.rollback_serato_running": "Cierra Serato DJ Pro antes de esta copia. Serato DJ sigue abierto, así que no se copió nada.",
+    "error.rollback_snapshot_unfinished": "La copia no se terminó.",
+    "error.rollback_snapshot_incomplete": "La copia no incluyó las dos bases y la carpeta _Serato_ de cada unidad conectada.",
+    "error.rollback_library_unreadable": "No se pudo leer la biblioteca para la comprobación de vuelta atrás."
   };
 
   // src/lib/i18n.ts
@@ -30195,6 +30253,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     viewStale: spec("tooltip.viewStale"),
     viewUsbdrift: spec("tooltip.viewUsbdrift"),
     viewChecklist: spec("tooltip.viewChecklist"),
+    viewRollback: spec("tooltip.viewRollback"),
+    rollbackRefresh: spec("tooltip.rollbackRefresh"),
+    rollbackSnapshot: spec("tooltip.rollbackSnapshot"),
+    rollbackArchive: spec("tooltip.rollbackArchive"),
     checklistStick: spec("tooltip.checklistStick"),
     checklistSecond: spec("tooltip.checklistSecond"),
     checklistRefresh: spec("tooltip.checklistRefresh"),

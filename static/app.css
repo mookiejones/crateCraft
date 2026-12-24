@@ -2768,13 +2768,18 @@ dialog .settings-field select {
   margin: var(--space-2) 0;
 }
 
-.gig-update-links a {
+.gig-update-links a,
+a.gig-update-links {
   display: inline-flex;
   align-items: center;
   min-height: var(--space-6);
   color: var(--color-text);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+a.gig-update-links[hidden] {
+  display: none;
 }
 
 .gig-kicker {

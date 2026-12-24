@@ -65,6 +65,11 @@ ERROR_CODES: dict[str, str] = {
     "There is not enough disk space to back up the library.": "backup_no_space",
     "Quit Serato DJ Pro before backing up drive crates. "
     "Serato DJ is still running, so nothing was copied.": "backup_serato_running",
+    "Quit Serato DJ Pro before this snapshot. "
+    "Serato DJ is still running, so nothing was copied.": "rollback_serato_running",
+    "The snapshot was not finished.": "rollback_snapshot_unfinished",
+    "The snapshot did not include both databases and every connected drive's _Serato_ folder.": "rollback_snapshot_incomplete",
+    "The library could not be read for the rollback check.": "rollback_library_unreadable",
     "That request is not valid.": "invalid_request",
     "That export preview is no longer open. Export again.": "rekordbox_record_expired",
     "Name the rekordbox collection with a full path.": "rekordbox_collection_relative",
