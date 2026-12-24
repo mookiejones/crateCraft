@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sqlite3
 import sys
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -51,10 +53,11 @@ SERATO_RUNNING = (
     "Quit Serato DJ Pro before this snapshot. "
     "Serato DJ is still running, so nothing was copied."
 )
-NEED_CONFIRM = "Confirm the snapshot before it is saved."
 SNAPSHOT_UNFINISHED = "The snapshot was not finished."
 SNAPSHOT_INCOMPLETE = "The snapshot did not include both databases and every connected drive's _Serato_ folder."
+LIBRARY_UNREADABLE = "The library could not be read for the rollback check."
 UNKNOWN_ACTION = "That action is not available."
+_EXCLUDED_FOLDED = frozenset({"export backups", "lexicon"})
 ROW_CAP = 50
 SNAPSHOT_REASON = "Before rolling Serato back."
 HARDWARE_NOTE = (
@@ -79,8 +82,8 @@ def preview(
         is running, and Flexible-only candidates. Nothing is written.
 
     Raises:
-        library.LibraryError: Unknown space, or a library that cannot be
-            opened read-only.
+        library.LibraryError: Unknown space, a library that cannot be
+            opened read-only, or a corrupt ``master.sqlite``.
     """
     running = _running(serato_running)
     tracks, skipped = _flexible_candidates(space)
@@ -141,7 +144,11 @@ def take_snapshot(
         raise library.LibraryError(SERATO_RUNNING, status=409)
     opened = store if store is not None else snapshots.current_store()
     info = opened.take("manual", SNAPSHOT_REASON)
+    if _running(serato_running):
+        raise library.LibraryError(SERATO_RUNNING, status=409)
     snapshot_id = str(info.get("id") or "")
+    if not snapshot_id:
+        raise library.LibraryError(SNAPSHOT_UNFINISHED, status=500)
     complete = _completeness(opened, snapshot_id)
     if not complete["complete"]:
         raise library.LibraryError(SNAPSHOT_INCOMPLETE, status=500)
@@ -226,7 +233,10 @@ def _flexible_candidates(space: str) -> tuple[list[dict[str, object]], int]:
             "No Serato library was found on this computer.",
             status=404,
         )
-    conn = gig_check.open_read_only(database)
+    try:
+        conn = gig_check.open_read_only(database)
+    except sqlite3.DatabaseError as exc:
+        raise library.LibraryError(LIBRARY_UNREADABLE, status=409) from exc
     try:
         space_row = conn.execute("SELECT id FROM space WHERE name = ?", (space,)).fetchone()
         if space_row is None:
@@ -242,6 +252,8 @@ def _flexible_candidates(space: str) -> tuple[list[dict[str, object]], int]:
             """,
             (space,),
         ).fetchall()
+    except sqlite3.DatabaseError as exc:
+        raise library.LibraryError(LIBRARY_UNREADABLE, status=409) from exc
     finally:
         conn.close()
     mounts = volumes.Mounts()
@@ -291,8 +303,10 @@ def _completeness(
 
     Returns:
         ``complete``, ``master``, ``root``, and ``drives``. ``root`` is
-        true when ``root.sqlite`` was absent or was copied. Each drive
-        row names the drive and whether it was present and copied.
+        true only when ``root.sqlite`` is absent or was copied. A symlink
+        at ``root.sqlite``, at a drive's ``_Serato_`` folder, or at a
+        crate file inside that folder is incomplete. Each drive row names
+        the drive and whether it was present and copied.
     """
     folder = store._snapshot_dir(snapshot_id) if snapshot_id else Path()
     finished = bool(snapshot_id) and is_complete(folder)
@@ -300,9 +314,11 @@ def _completeness(
     database = manifest.get("database") if isinstance(manifest.get("database"), dict) else {}
     master_ok = isinstance(database, dict) and isinstance(database.get("master"), dict)
     root_path = store.master.resolve().parent / "root.sqlite"
-    root_present = root_path.is_file() and not root_path.is_symlink()
-    root_ok = (not root_present) or (
-        isinstance(database, dict) and isinstance(database.get("root"), dict)
+    root_linked = root_path.is_symlink()
+    root_present = root_path.is_file() and not root_linked
+    root_ok = (not root_linked) and (
+        (not root_present)
+        or (isinstance(database, dict) and isinstance(database.get("root"), dict))
     )
     recorded = {
         str(item.get("drive_id")): item
@@ -310,11 +326,24 @@ def _completeness(
         if isinstance(item, dict)
     }
     drives: list[dict[str, object]] = []
-    drives_ok = True
+    drives_ok = not _discovered_symlink_serato(store)
     for spec in store._drive_specs():
         row = recorded.get(spec.drive_id)
-        copied = isinstance(row, dict) and (
-            (not spec.present) or bool(row.get("present"))
+        root = spec.serato_root
+        linked = root is not None and root.is_symlink()
+        skipped = (
+            spec.present
+            and root is not None
+            and not linked
+            and root.is_dir()
+            and _folder_has_symlink(root)
+        )
+        copied = (
+            isinstance(row, dict)
+            and (not spec.present or bool(row.get("present")))
+            and not linked
+            and not skipped
+            and (not spec.present or _copied_drive_files(root, row))
         )
         if spec.present and not copied:
             drives_ok = False
@@ -331,6 +360,102 @@ def _completeness(
         "root": root_ok,
         "drives": drives,
     }
+
+
+def _copied_drive_files(root: Path | None, row: Mapping[str, object]) -> bool:
+    """Return whether the manifest lists every regular file the snapshot copies.
+
+    Args:
+        root: The drive's ``_Serato_`` folder.
+        row: The drive record from the snapshot manifest.
+
+    Returns:
+        True when the root is a real directory and every file
+        ``snapshots._iter_serato_files`` would copy is in the record.
+    """
+    if root is None or root.is_symlink() or not root.is_dir():
+        return False
+    recorded = {
+        str(item.get("path"))
+        for item in row.get("files", [])
+        if isinstance(item, dict)
+    }
+    expected = {rel for rel, _path in snapshots._iter_serato_files(root)}
+    return expected <= recorded
+
+
+def _folder_has_symlink(root: Path) -> bool:
+    """Return whether a real ``_Serato_`` tree contains a skipped symlink.
+
+    Export Backups and Lexicon are not entered, matching the snapshot copy.
+
+    Args:
+        root: A ``_Serato_`` directory that is not itself a symlink.
+
+    Returns:
+        True when a file or folder inside the tree is a symlink.
+    """
+    if root.is_symlink() or not root.is_dir():
+        return root.is_symlink()
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        current = Path(dirpath)
+        kept: list[str] = []
+        for name in dirnames:
+            child = current / name
+            if name.casefold() in _EXCLUDED_FOLDED:
+                continue
+            if child.is_symlink():
+                return True
+            kept.append(name)
+        dirnames[:] = kept
+        for name in filenames:
+            if (current / name).is_symlink():
+                return True
+    return False
+
+
+def _discovered_symlink_serato(store: snapshots.SnapshotStore) -> bool:
+    """Return whether drive discovery skipped a symlink ``_Serato_`` folder.
+
+    Discovery omits a ``_Serato_`` folder that is a symlink, so that drive
+    never appears in the snapshot specs. The live library is the only
+    process that discovers drives. A relocated test library does not scan
+    the host.
+
+    Args:
+        store: Store that just saved the snapshot.
+
+    Returns:
+        True when a connected volume's ``_Serato_`` folder is a symlink.
+    """
+    if store.drives is not None or not snapshots._using_live_library():
+        return False
+    music = Path.home() / "Music" / "_Serato_"
+    if music.is_symlink():
+        return True
+    candidates: list[Path] = []
+    if sys.platform == "darwin":
+        volumes = Path("/Volumes")
+        if volumes.is_dir():
+            candidates.extend(path / "_Serato_" for path in volumes.iterdir() if path.is_dir())
+    elif sys.platform == "win32":
+        for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+            candidates.append(Path(f"{letter}:/") / "_Serato_")
+    else:
+        for base in (Path("/media"), Path("/mnt"), Path("/run/media")):
+            if not base.is_dir():
+                continue
+            for owner in base.iterdir():
+                if owner.is_dir():
+                    candidates.extend(path / "_Serato_" for path in owner.iterdir() if path.is_dir())
+                candidates.append(owner / "_Serato_")
+    for path in candidates:
+        try:
+            if path.is_symlink():
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def _manifest(folder: Path) -> dict[str, object]:

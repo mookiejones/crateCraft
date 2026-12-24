@@ -8,9 +8,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SeratoRollbackReport } from "../lib/api-types";
 import { el } from "../lib/dom";
 import { loadRollback, unmountRollback, wireRollback } from "../lib/gig/rollback";
+import { openConfirm } from "../lib/ui/shared-dialog";
 import { t } from "../lib/i18n";
 import { applyStaticTooltips } from "../lib/ui/tooltip";
 import { installPage } from "./test-page";
+
+vi.mock("../lib/ui/shared-dialog", async () => {
+  const actual = await vi.importActual<typeof import("../lib/ui/shared-dialog")>(
+    "../lib/ui/shared-dialog",
+  );
+  return { ...actual, openConfirm: vi.fn() };
+});
 
 const preview: SeratoRollbackReport = {
   preview: true,
@@ -39,6 +47,7 @@ beforeEach(() => {
   installPage();
   applyStaticTooltips(document);
   wireRollback();
+  vi.mocked(openConfirm).mockReset();
 });
 
 afterEach(() => {
@@ -81,5 +90,48 @@ describe("roll back Serato", () => {
     const tab = document.querySelector("[data-view='rollback']");
     expect(tab instanceof HTMLElement ? tab.dataset.tooltipKey : "").toBe("tooltip.viewRollback");
     expect(t("tooltip.viewRollback")).not.toBe(t("view.rollback"));
+  });
+
+  it("names one Flexible-only track in the singular", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(preview)));
+    await loadRollback();
+    expect(el("rollback-report").textContent).toContain(t("rollback.flexibleCount", { count: 1 }));
+    expect(t("rollback.flexibleCount", { count: 1 })).toContain("1 track has");
+    expect(t("rollback.flexibleCount", { count: 1 })).not.toContain("1 tracks");
+  });
+
+  it("confirms the snapshot, shows the archive link, and keeps it after Refresh", async () => {
+    const saved: SeratoRollbackReport = {
+      ...preview,
+      preview: false,
+      written: true,
+      complete: true,
+      snapshot_id: "snap-1",
+    };
+    vi.mocked(openConfirm).mockResolvedValue(true);
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (init?.method === "POST" && url.includes("/api/serato-rollback")) {
+        return jsonResponse(saved);
+      }
+      return jsonResponse(preview);
+    }));
+    await loadRollback();
+    expect(el("rollback-archive").hidden).toBe(true);
+    el("rollback-snapshot").click();
+    await vi.waitFor(() => {
+      expect(openConfirm).toHaveBeenCalledWith({
+        title: t("rollback.snapshot"),
+        message: t("rollback.confirm"),
+        confirmLabel: t("rollback.snapshot"),
+      });
+      expect(el("rollback-archive").hidden).toBe(false);
+    });
+    expect(el("rollback-status").textContent).toBe(t("rollback.saved"));
+    el("rollback-refresh").click();
+    await vi.waitFor(() => {
+      expect(el("rollback-archive").hidden).toBe(false);
+    });
+    expect(el("rollback-status").textContent).toBe(t("rollback.saved"));
   });
 });

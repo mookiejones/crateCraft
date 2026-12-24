@@ -67,9 +67,9 @@ ERROR_CODES: dict[str, str] = {
     "Serato DJ is still running, so nothing was copied.": "backup_serato_running",
     "Quit Serato DJ Pro before this snapshot. "
     "Serato DJ is still running, so nothing was copied.": "rollback_serato_running",
-    "Confirm the snapshot before it is saved.": "rollback_need_confirm",
     "The snapshot was not finished.": "rollback_snapshot_unfinished",
     "The snapshot did not include both databases and every connected drive's _Serato_ folder.": "rollback_snapshot_incomplete",
+    "The library could not be read for the rollback check.": "rollback_library_unreadable",
     "That request is not valid.": "invalid_request",
     "That export preview is no longer open. Export again.": "rekordbox_record_expired",
     "Name the rekordbox collection with a full path.": "rekordbox_collection_relative",

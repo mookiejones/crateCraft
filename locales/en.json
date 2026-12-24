@@ -4185,7 +4185,10 @@
   "rollback.hardware": "Discontinued hardware last supported on Serato DJ Pro 2.5.5 (Rane SL2, SL3, SL4, and SIXTY-ONE, TWO, FOUR, and EIGHT) also uses this archive.",
   "rollback.neverUninstall": "This helper does not uninstall or downgrade Serato.",
   "rollback.quitFirst": "Quit Serato DJ Pro before this snapshot. Serato DJ is still running, so nothing was copied.",
-  "rollback.flexibleCount": "{count} tracks have no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for those tracks.",
+  "rollback.flexibleCount": {
+    "one": "{count} track has no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for that track.",
+    "other": "{count} tracks have no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for those tracks."
+  },
   "rollback.flexibleNone": "No present local file is missing a classic Beatgrid. A Flexible-only grid would still be hidden in older Serato, and that storage is not parsed.",
   "rollback.confirm": "Save a snapshot of both databases and every connected drive's _Serato_ folder? Serato must stay quit. crateCraft will not uninstall Serato.",
   "rollback.busy": "Saving the snapshot…",
@@ -4193,7 +4196,7 @@
   "rollback.ready": "Read the warning, then snapshot. The archive link appears after the snapshot finishes.",
   "rollback.unreachable": "Couldn't reach the library server. Check it's running, then try again",
   "error.rollback_serato_running": "Quit Serato DJ Pro before this snapshot. Serato DJ is still running, so nothing was copied.",
-  "error.rollback_need_confirm": "Confirm the snapshot before it is saved.",
   "error.rollback_snapshot_unfinished": "The snapshot was not finished.",
-  "error.rollback_snapshot_incomplete": "The snapshot did not include both databases and every connected drive's _Serato_ folder."
+  "error.rollback_snapshot_incomplete": "The snapshot did not include both databases and every connected drive's _Serato_ folder.",
+  "error.rollback_library_unreadable": "The library could not be read for the rollback check."
 }

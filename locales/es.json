@@ -4185,7 +4185,10 @@
   "rollback.hardware": "El hardware descatalogado compatible por última vez con Serato DJ Pro 2.5.5 (Rane SL2, SL3, SL4 y SIXTY-ONE, TWO, FOUR y EIGHT) también usa este archivo.",
   "rollback.neverUninstall": "Esta ayuda no desinstala ni baja de versión Serato.",
   "rollback.quitFirst": "Cierra Serato DJ Pro antes de esta copia. Serato DJ sigue abierto, así que no se copió nada.",
-  "rollback.flexibleCount": "{count} pistas no tienen un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esas pistas.",
+  "rollback.flexibleCount": {
+    "one": "{count} pista no tiene un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esa pista.",
+    "other": "{count} pistas no tienen un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esas pistas."
+  },
   "rollback.flexibleNone": "Ningún archivo local presente carece de un Beatgrid clásico. Una rejilla solo Flexible seguiría oculta en Serato anterior, y ese almacenamiento no se lee.",
   "rollback.confirm": "¿Guardar una copia de las dos bases y de la carpeta _Serato_ de cada unidad conectada? Serato debe seguir cerrado. crateCraft no desinstalará Serato.",
   "rollback.busy": "Guardando la copia…",
@@ -4193,7 +4196,7 @@
   "rollback.ready": "Lee el aviso y luego copia. El enlace del archivo aparece cuando la copia termina.",
   "rollback.unreachable": "No se pudo contactar con el servidor de la biblioteca. Comprueba que está en marcha e inténtalo de nuevo",
   "error.rollback_serato_running": "Cierra Serato DJ Pro antes de esta copia. Serato DJ sigue abierto, así que no se copió nada.",
-  "error.rollback_need_confirm": "Confirma la copia antes de guardarla.",
   "error.rollback_snapshot_unfinished": "La copia no se terminó.",
-  "error.rollback_snapshot_incomplete": "La copia no incluyó las dos bases y la carpeta _Serato_ de cada unidad conectada."
+  "error.rollback_snapshot_incomplete": "La copia no incluyó las dos bases y la carpeta _Serato_ de cada unidad conectada.",
+  "error.rollback_library_unreadable": "No se pudo leer la biblioteca para la comprobación de vuelta atrás."
 }

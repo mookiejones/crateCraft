@@ -216,6 +216,150 @@ class RollbackPreviewTests(unittest.TestCase):
         self.assertEqual(report["archive_url"], "https://serato.com/dj/pro/downloads/archive")
         self.assertFalse(report["uninstalls"])
 
+    def test_symlink_root_sqlite_is_not_a_complete_snapshot(self) -> None:
+        """A symlinked root.sqlite is left out, so the snapshot is incomplete."""
+        with TempLibrary() as temp:
+            real = temp.root / "root-real.sqlite"
+            real.write_bytes(temp.db.read_bytes())
+            link = temp.db.parent / "root.sqlite"
+            try:
+                link.symlink_to(real)
+            except OSError:
+                self.skipTest("symlinks are not available")
+            store = _quiet(SnapshotStore(temp.db, drives=[]))
+            with self.assertRaises(library.LibraryError) as caught:
+                serato_rollback.take_snapshot(
+                    library.LIBRARY_SPACE,
+                    confirm=True,
+                    serato_running=lambda: False,
+                    store=store,
+                )
+            saved = store.list_snapshots()
+            folder = store._snapshot_dir(str(saved[0]["id"]))
+            manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(caught.exception.message, serato_rollback.SNAPSHOT_INCOMPLETE)
+        self.assertIsNone(manifest["database"]["root"])
+
+    def test_symlink_drive_serato_folder_is_not_a_complete_snapshot(self) -> None:
+        """A drive whose _Serato_ folder is a symlink copies no crates."""
+        with TempLibrary() as temp:
+            music = temp.root / "usb"
+            real = temp.root / "real-serato"
+            crates = real / "Subcrates"
+            crates.mkdir(parents=True)
+            (crates / "Gig.crate").write_bytes(b"crate")
+            music.mkdir()
+            linked = music / "_Serato_"
+            try:
+                linked.symlink_to(real, target_is_directory=True)
+            except OSError:
+                self.skipTest("symlinks are not available")
+            store = _quiet(SnapshotStore(temp.db, [DriveSpec(
+                drive_id="tour",
+                label="Tour",
+                serato_root=linked,
+                music_root=music,
+                role="external",
+                present=True,
+            )]))
+            with self.assertRaises(library.LibraryError) as caught:
+                serato_rollback.take_snapshot(
+                    library.LIBRARY_SPACE,
+                    confirm=True,
+                    serato_running=lambda: False,
+                    store=store,
+                )
+            saved = store.list_snapshots()
+            folder = store._snapshot_dir(str(saved[0]["id"]))
+            manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(caught.exception.message, serato_rollback.SNAPSHOT_INCOMPLETE)
+        self.assertEqual(manifest["drives"][0]["files"], [])
+
+    def test_symlink_crate_inside_serato_is_not_a_complete_snapshot(self) -> None:
+        """A symlinked crate file is skipped, so the snapshot is incomplete."""
+        with TempLibrary() as temp:
+            music = temp.root / "usb"
+            serato = music / "_Serato_"
+            crates = serato / "Subcrates"
+            crates.mkdir(parents=True)
+            real = crates / "Gig.crate"
+            real.write_bytes(b"crate")
+            link = crates / "Alias.crate"
+            try:
+                link.symlink_to(real)
+            except OSError:
+                self.skipTest("symlinks are not available")
+            store = _quiet(SnapshotStore(temp.db, [DriveSpec(
+                drive_id="tour",
+                label="Tour",
+                serato_root=serato,
+                music_root=music,
+                role="external",
+                present=True,
+            )]))
+            with self.assertRaises(library.LibraryError) as caught:
+                serato_rollback.take_snapshot(
+                    library.LIBRARY_SPACE,
+                    confirm=True,
+                    serato_running=lambda: False,
+                    store=store,
+                )
+        self.assertEqual(caught.exception.message, serato_rollback.SNAPSHOT_INCOMPLETE)
+
+    def test_live_discovery_notices_a_symlink_serato_folder(self) -> None:
+        """Discovery skips a symlink _Serato_, and the helper still refuses it."""
+        with TempLibrary() as temp:
+            home = temp.root / "home"
+            music = home / "Music"
+            real = temp.root / "real-serato"
+            real.mkdir()
+            music.mkdir(parents=True)
+            linked = music / "_Serato_"
+            try:
+                linked.symlink_to(real, target_is_directory=True)
+            except OSError:
+                self.skipTest("symlinks are not available")
+            store = _quiet(SnapshotStore(temp.db))
+            with mock.patch("snapshots._using_live_library", return_value=True):
+                with mock.patch("snapshots.discover_drives", return_value=[]):
+                    with mock.patch("pathlib.Path.home", return_value=home):
+                        self.assertTrue(serato_rollback._discovered_symlink_serato(store))
+                        with self.assertRaises(library.LibraryError) as caught:
+                            serato_rollback.take_snapshot(
+                                library.LIBRARY_SPACE,
+                                confirm=True,
+                                serato_running=lambda: False,
+                                store=store,
+                            )
+        self.assertEqual(caught.exception.message, serato_rollback.SNAPSHOT_INCOMPLETE)
+
+    def test_snapshot_refuses_when_serato_starts_during_the_copy(self) -> None:
+        """Serato is checked again after the snapshot copy."""
+        with TempLibrary() as temp:
+            store = _quiet(SnapshotStore(temp.db, drives=[]))
+            checks = iter((False, True))
+            with self.assertRaises(library.LibraryError) as caught:
+                serato_rollback.take_snapshot(
+                    library.LIBRARY_SPACE,
+                    confirm=True,
+                    serato_running=lambda: next(checks),
+                    store=store,
+                )
+        self.assertEqual(caught.exception.status, 409)
+        self.assertEqual(caught.exception.message, serato_rollback.SERATO_RUNNING)
+
+    def test_corrupt_library_is_a_coded_read_error(self) -> None:
+        """A corrupt master.sqlite does not raise a bare SQLite error."""
+        with TempLibrary() as temp:
+            temp.db.write_bytes(b"not a database")
+            with self.assertRaises(library.LibraryError) as caught:
+                serato_rollback.preview(
+                    library.LIBRARY_SPACE,
+                    serato_running=lambda: False,
+                )
+        self.assertEqual(caught.exception.message, serato_rollback.LIBRARY_UNREADABLE)
+        self.assertEqual(caught.exception.status, 409)
+
     def test_source_never_uninstalls_or_fetches_the_archive(self) -> None:
         """The helper does not uninstall Serato or download the archive."""
         text = Path(serato_rollback.__file__).read_text(encoding="utf-8")

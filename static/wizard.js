@@ -25252,7 +25252,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "rollback.hardware": "Discontinued hardware last supported on Serato DJ Pro 2.5.5 (Rane SL2, SL3, SL4, and SIXTY-ONE, TWO, FOUR, and EIGHT) also uses this archive.",
     "rollback.neverUninstall": "This helper does not uninstall or downgrade Serato.",
     "rollback.quitFirst": "Quit Serato DJ Pro before this snapshot. Serato DJ is still running, so nothing was copied.",
-    "rollback.flexibleCount": "{count} tracks have no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for those tracks.",
+    "rollback.flexibleCount": {
+      one: "{count} track has no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for that track.",
+      other: "{count} tracks have no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for those tracks."
+    },
     "rollback.flexibleNone": "No present local file is missing a classic Beatgrid. A Flexible-only grid would still be hidden in older Serato, and that storage is not parsed.",
     "rollback.confirm": "Save a snapshot of both databases and every connected drive's _Serato_ folder? Serato must stay quit. crateCraft will not uninstall Serato.",
     "rollback.busy": "Saving the snapshot…",
@@ -25260,9 +25263,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "rollback.ready": "Read the warning, then snapshot. The archive link appears after the snapshot finishes.",
     "rollback.unreachable": "Couldn't reach the library server. Check it's running, then try again",
     "error.rollback_serato_running": "Quit Serato DJ Pro before this snapshot. Serato DJ is still running, so nothing was copied.",
-    "error.rollback_need_confirm": "Confirm the snapshot before it is saved.",
     "error.rollback_snapshot_unfinished": "The snapshot was not finished.",
-    "error.rollback_snapshot_incomplete": "The snapshot did not include both databases and every connected drive's _Serato_ folder."
+    "error.rollback_snapshot_incomplete": "The snapshot did not include both databases and every connected drive's _Serato_ folder.",
+    "error.rollback_library_unreadable": "The library could not be read for the rollback check."
   };
 
   // locales/es.json
@@ -29453,7 +29456,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "rollback.hardware": "El hardware descatalogado compatible por última vez con Serato DJ Pro 2.5.5 (Rane SL2, SL3, SL4 y SIXTY-ONE, TWO, FOUR y EIGHT) también usa este archivo.",
     "rollback.neverUninstall": "Esta ayuda no desinstala ni baja de versión Serato.",
     "rollback.quitFirst": "Cierra Serato DJ Pro antes de esta copia. Serato DJ sigue abierto, así que no se copió nada.",
-    "rollback.flexibleCount": "{count} pistas no tienen un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esas pistas.",
+    "rollback.flexibleCount": {
+      one: "{count} pista no tiene un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esa pista.",
+      other: "{count} pistas no tienen un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esas pistas."
+    },
     "rollback.flexibleNone": "Ningún archivo local presente carece de un Beatgrid clásico. Una rejilla solo Flexible seguiría oculta en Serato anterior, y ese almacenamiento no se lee.",
     "rollback.confirm": "¿Guardar una copia de las dos bases y de la carpeta _Serato_ de cada unidad conectada? Serato debe seguir cerrado. crateCraft no desinstalará Serato.",
     "rollback.busy": "Guardando la copia…",
@@ -29461,9 +29467,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "rollback.ready": "Lee el aviso y luego copia. El enlace del archivo aparece cuando la copia termina.",
     "rollback.unreachable": "No se pudo contactar con el servidor de la biblioteca. Comprueba que está en marcha e inténtalo de nuevo",
     "error.rollback_serato_running": "Cierra Serato DJ Pro antes de esta copia. Serato DJ sigue abierto, así que no se copió nada.",
-    "error.rollback_need_confirm": "Confirma la copia antes de guardarla.",
     "error.rollback_snapshot_unfinished": "La copia no se terminó.",
-    "error.rollback_snapshot_incomplete": "La copia no incluyó las dos bases y la carpeta _Serato_ de cada unidad conectada."
+    "error.rollback_snapshot_incomplete": "La copia no incluyó las dos bases y la carpeta _Serato_ de cada unidad conectada.",
+    "error.rollback_library_unreadable": "No se pudo leer la biblioteca para la comprobación de vuelta atrás."
   };
 
   // src/lib/i18n.ts

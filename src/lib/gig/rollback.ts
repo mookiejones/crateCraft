@@ -68,8 +68,8 @@ export async function loadRollback(): Promise<void> {
       fail(serverMessage(payload, t("rollback.unreachable")));
       return;
     }
-    last = payload;
-    paint(payload);
+    last = keepSavedSnapshot(payload);
+    paint(last);
     el("rollback-report").focus();
   } catch (error) {
     if (mine !== token) return;
@@ -129,6 +129,22 @@ async function snapshotThenArchive(): Promise<void> {
     busy = false;
     paintLock();
   }
+}
+
+function keepSavedSnapshot(payload: SeratoRollbackReport): SeratoRollbackReport {
+  if (last?.written && last.complete && last.snapshot_id) {
+    const kept: SeratoRollbackReport = {
+      ...payload,
+      preview: false,
+      written: true,
+      complete: true,
+      snapshot_id: last.snapshot_id,
+    };
+    const archive = last.archive_url ?? payload.archive_url;
+    if (archive) kept.archive_url = archive;
+    return kept;
+  }
+  return payload;
 }
 
 function paint(report: SeratoRollbackReport): void {
