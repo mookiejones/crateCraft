@@ -10,6 +10,7 @@
 import { repaintDialogs } from "./dialogs";
 import { repaintGig } from "../gig/gig";
 import { repaintUsbPresets } from "../gig/usb-presets";
+import { repaintLostAndFound } from "../gig/lost-and-found";
 import { repaintCloud } from "../gig/cloud";
 import { repaintDrift } from "../gig/drift";
 import { repaintOctave } from "../gig/octave";
@@ -66,6 +67,7 @@ export function repaintAll(): void {
   if (state.mode === "gig") {
     repaintGig();
     repaintUsbPresets();
+    repaintLostAndFound();
   }
   if (state.mode === "cloud") repaintCloud();
   if (state.mode === "drift") repaintDrift();

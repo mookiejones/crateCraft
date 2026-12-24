@@ -157,6 +157,17 @@ export interface ElementIds {
   "usb-preset-undo": HTMLButtonElement;
   "usb-preset-status": HTMLParagraphElement;
   "usb-preset-report": HTMLDivElement;
+  "lost-found-panel": HTMLElement;
+  "lost-found-opt-in": HTMLInputElement;
+  "lost-found-name": HTMLInputElement;
+  "lost-found-phone": HTMLInputElement;
+  "lost-found-other": HTMLInputElement;
+  "lost-found-stick": HTMLSelectElement;
+  "lost-found-preview": HTMLButtonElement;
+  "lost-found-apply": HTMLButtonElement;
+  "lost-found-undo": HTMLButtonElement;
+  "lost-found-status": HTMLParagraphElement;
+  "lost-found-report": HTMLDivElement;
   "portable-panel": HTMLElement;
   "portable-drive": HTMLSelectElement;
   "portable-check": HTMLButtonElement;
