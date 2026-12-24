@@ -184,10 +184,13 @@ class StickImportTests(unittest.TestCase):
             self.assertIn("From stick", names)
             self.assertIn("Friday", names)
             self.assertGreater(_asset_count(temp.db), 2)
+            # The writer stores the real path. macOS temp folders are reached
+            # through /var, which resolves to /private/var.
+            portable = library._portable_for_existing_file(str(copied.resolve()))
             with closing(sqlite3.connect(temp.db)) as conn:
                 row = conn.execute(
                     "SELECT name, artist FROM asset WHERE portable_id = ?",
-                    (str(copied),),
+                    (portable,),
                 ).fetchone()
             self.assertIsNotNone(row)
             self.assertEqual(row[0], "Fresh")
@@ -530,6 +533,34 @@ class StickImportTests(unittest.TestCase):
                 listed["crates"][0]["tracks"][0]["path"],
                 str((stick / "Music" / "fresh.mp3").resolve()),
             )
+
+    def test_copied_track_keeps_tags_when_dest_is_reached_through_a_symlink(self) -> None:
+        with TempLibrary() as temp:
+            stick = temp.root / "SERATO STICK"
+            track = stick / "Music" / "fresh.mp3"
+            _id3(track, _payload([(0, 1500, "Drop")]), title="Fresh", artist="DJ")
+            crates = stick / "_Serato_" / "Subcrates"
+            crates.mkdir(parents=True)
+            (crates / "Friday.crate").write_bytes(BUILDER.crate_bytes(["Music/fresh.mp3"]))
+            real = Path(self._dest_home.name) / "real"
+            real.mkdir()
+            link = Path(self._dest_home.name) / "link"
+            link.symlink_to(real)
+            dest = link / "From stick"
+            applied = stick_import.apply(str(stick), str(dest), library.LIBRARY_SPACE)
+            self.assertTrue(applied["written"])
+            copied = dest / "Music" / "fresh.mp3"
+            self.assertTrue(copied.is_file())
+            portable = library._portable_for_existing_file(str(copied.resolve()))
+            with closing(sqlite3.connect(temp.db)) as conn:
+                row = conn.execute(
+                    "SELECT name, artist FROM asset WHERE portable_id = ?",
+                    (portable,),
+                ).fetchone()
+            self.assertIsNotNone(row)
+            self.assertEqual(row[0], "Fresh")
+            self.assertEqual(row[1], "DJ")
+            self.assertNotEqual(str(copied), str(copied.resolve()))
 
     def test_docs_name_the_route(self) -> None:
         architecture = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
