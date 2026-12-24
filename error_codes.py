@@ -353,7 +353,7 @@ ERROR_CODES: dict[str, str] = {
     "That music folder is a shortcut. Nothing was written.": "usb_preset_music_link",
     "That write would leave the DJ folders and the chosen music folder. Nothing was written.": "usb_preset_outside",
     "Playlists already on the stick stay until you confirm clearing them.": "usb_preset_clear_needed",
-    "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written.": "usb_preset_conflict",
+    "A playlist already on the stick could not be read. Nothing was written.": "usb_preset_unreadable",
     "The stick plan changed. Review it again. Nothing was written.": "usb_preset_fingerprint",
     "That PIONEER folder is a shortcut. Nothing was written.": "usb_preset_pioneer_link",
     "That USB preset write cannot be undone.": "usb_preset_undo_missing",

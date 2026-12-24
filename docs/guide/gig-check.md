@@ -39,7 +39,7 @@ This check does not change rekordbox. It does not write a USB stick. The score d
 
 ## USB stick presets
 
-**USB stick presets** sits on Ready. Save a named pack, such as **Black tie** or **House party**: the crates, the music folder on the stick, whether to write Serato crates and rekordbox playlists, and player settings remembered on this computer. **Preview stick write** lists what would change and writes nothing. **Clear playlists already on the stick** starts off. Apply asks before clearing. Cancel leaves those playlists. If leaving them would have to change a same-named playlist, the write stops. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. Other folders on the stick stay. An archive drive is refused. The stick is never formatted. Quit Serato and rekordbox first. **Undo preset write** puts the stick back if it has not changed since.
+**USB stick presets** sits on Ready. Save a named pack, such as **Black tie** or **House party**: the crates, the music folder on the stick, whether to write Serato crates and rekordbox playlists, and player settings remembered on this computer. **Preview stick write** lists what would change and writes nothing. **Clear playlists already on the stick** starts off. Apply asks before clearing. Cancel leaves those playlists. A playlist with the same name is updated in place. With no earlier record of that write, tracks already on the stick stay, and a track missing from that playlist is not added back. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. Other folders on the stick stay. An archive drive is refused. The stick is never formatted. Quit Serato and rekordbox first. **Undo preset write** puts the stick back if it has not changed since.
 
 ## Tonight crates
 

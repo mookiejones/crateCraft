@@ -2641,6 +2641,7 @@ class Handler(BaseHTTPRequestHandler):
                 smart_crates: list[dict[str, object]] = []
                 flush = session_flush.read_now()
                 loss: list[str] = []
+                identity: dict[str, object] = {}
                 xml_text, report = rekordbox.export_rekordbox(
                     space,
                     crate_id,
@@ -2653,6 +2654,7 @@ class Handler(BaseHTTPRequestHandler):
                     codes_out=loss,
                     previous=query_text(query, "previous", "") or None,
                     changes_only=changes_only,
+                    identity_out=identity,
                 )
                 filename = "rekordbox-changes.xml" if changes_only else "rekordbox.xml"
                 if (query_text(query, "report", "") or "") == "1":
@@ -2665,6 +2667,9 @@ class Handler(BaseHTTPRequestHandler):
                             "smart_crates": smart_crates,
                             "session_flush": flush,
                             "loss_codes": loss,
+                            "playlists_updated": identity.get("updated_count", 0),
+                            "playlists_added": identity.get("added_count", 0),
+                            "playlists_suffixed": identity.get("suffixed", []),
                         }
                     )
                     return
