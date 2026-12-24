@@ -95,6 +95,7 @@ import checkpoints
 import cue_edit
 import auto_cues
 import stick_backup
+import stick_clone
 import stick_cues
 import stick_health
 import stick_masters
@@ -2272,6 +2273,17 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self.send_json(stick_backup.preview(source, dest))
                 return
+            if parsed.path == "/api/stick-clone":
+                source = query_text(query, "source", "") or ""
+                dest = query_text(query, "dest", "") or ""
+                mode = query_text(query, "mode", "clone") or "clone"
+                if not source.strip():
+                    raise library.LibraryError(stick_clone.SOURCE_MISSING)
+                if not dest.strip():
+                    self.send_json(stick_clone.listing(source))
+                    return
+                self.send_json(stick_clone.preview(source, dest, mode=mode))
+                return
             if parsed.path == "/api/stick-masters":
                 stick = query_text(query, "stick", "") or ""
                 fmt = query_text(query, "format", "wav") or "wav"
@@ -2953,6 +2965,7 @@ class Handler(BaseHTTPRequestHandler):
                     mirroring = parsed.path == "/api/music-mirror"
                     staging = parsed.path == "/api/lan-stage"
                     sticking_backup = parsed.path == "/api/stick-backup"
+                    cloning = parsed.path == "/api/stick-clone"
                     rekording = parsed.path == "/api/stick-rekordbox"
                     mastering = parsed.path == "/api/stick-masters"
                     syncing = parsed.path == "/api/laptop-sync"
@@ -3175,6 +3188,13 @@ class Handler(BaseHTTPRequestHandler):
                             sticking_backup
                             and (
                                 payload.get("action") in ("preview", "copy")
+                                or payload.get("confirm") is not True
+                            )
+                        )
+                        or (
+                            cloning
+                            and (
+                                payload.get("action") in ("preview", "clone", "copy", "undo")
                                 or payload.get("confirm") is not True
                             )
                         )
@@ -3463,6 +3483,8 @@ class Handler(BaseHTTPRequestHandler):
                             telemetry.capture(telemetry.EVENT_CRATE_CREATED)
                     elif sticking_backup:
                         result = stick_backup.action(dict(payload))
+                    elif cloning:
+                        result = stick_clone.action(dict(payload))
                     elif rekording:
                         result = stick_rekordbox.action(dict(payload))
                     elif mastering:

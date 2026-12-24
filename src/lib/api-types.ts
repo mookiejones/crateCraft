@@ -1814,6 +1814,42 @@ export interface StickRekordboxReport {
   };
 }
 
+export interface StickCloneNameRow {
+  name?: string;
+  rel?: string;
+  kind?: string;
+  smart?: boolean;
+  track_count?: number;
+}
+
+export interface StickCloneReport {
+  source?: string;
+  dest?: string;
+  mode?: string;
+  preview?: boolean;
+  written?: boolean;
+  copied?: number;
+  verified?: boolean;
+  snapshot_id?: string;
+  copy_count?: number;
+  skip_count?: number;
+  missing_count?: number;
+  failed_count?: number;
+  bytes?: number;
+  free_bytes?: number | null;
+  occupied?: boolean;
+  different_library?: boolean;
+  needs_confirm?: boolean;
+  track_count?: number;
+  fingerprint?: string;
+  crates?: StickCloneNameRow[];
+  playlists?: StickCloneNameRow[];
+  selected_crates?: string[];
+  selected_playlists?: string[];
+  error?: string;
+  code?: string;
+}
+
 export interface StickBackupReport {
   source?: string;
   dest?: string;

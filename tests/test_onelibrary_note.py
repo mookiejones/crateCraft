@@ -11,7 +11,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTE = ROOT / "docs" / "onelibrary.md"
-READ_ONLY_MENTIONS = {"stale_stick.py", "stick_health.py", "stick_rekordbox.py", "usb_playlist_drift.py"}
+READ_ONLY_MENTIONS = {
+    "stale_stick.py",
+    "stick_health.py",
+    "stick_rekordbox.py",
+    "usb_playlist_drift.py",
+    # Byte-copies an existing stick file. Does not encrypt or invent rows.
+    "stick_clone.py",
+}
 
 
 class OneLibraryNoteTests(unittest.TestCase):
@@ -37,7 +44,8 @@ class OneLibraryNoteTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             if "sqlcipher" in text.lower():
                 offenders.append(path.name)
-            # Read-only checks may name the file; nothing else may touch it.
+            # Read-only checks may name the file. stick_clone.py may copy
+            # an existing file byte for byte. Nothing else may touch it.
             if "exportLibrary.db" in text and path.name not in READ_ONLY_MENTIONS:
                 offenders.append(path.name)
         self.assertEqual(offenders, [])

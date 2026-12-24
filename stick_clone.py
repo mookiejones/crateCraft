@@ -1,0 +1,1298 @@
+#!/usr/bin/env python3
+"""Clone a gig USB onto a second USB, or copy selected crates stick to stick (#644).
+
+The source stick is only read. The laptop Serato library is not opened
+for writing and is not changed. Preview lists playlists, track count,
+size, and free space on the target. Apply copies through a partial file,
+hash-checks every copied file, snapshots the target first, and puts the
+previous target bytes back when verify fails. Undo restores that
+snapshot when the target still matches the write.
+
+A full clone copies music, ``_Serato_``, and ``PIONEER``. A selective
+copy takes named Serato crates or rekordbox playlists, copies those
+tracks (cues, grids, and artwork stay in the audio bytes), copies
+analysis files, and rewrites path prefixes in the target stick's
+plaintext databases. Encrypted OneLibrary files are copied as bytes
+and are not rewritten.
+
+``python3 stick_clone.py SOURCE DEST`` prints the preview as JSON.
+``--clone`` or ``--copy`` writes after confirm.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+import uuid
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+
+import app_config
+import drive_roles
+import folder_sync
+import library
+import other_dj
+import path_forms
+import snapshots
+import stick_backup
+import volumes
+from library import LibraryError
+
+ACTIONS = frozenset({"preview", "clone", "copy", "undo"})
+MODES = frozenset({"clone", "copy"})
+ROW_CAP = 200
+CHUNK = 1024 * 1024
+SNAPSHOT_DIR = "stick-clone-snapshots"
+JOURNAL_NAME = "journal.json"
+SERATO_DIR = "_Serato_"
+PIONEER_DIR = "PIONEER"
+SKIP_DIR_NAMES = frozenset(
+    {
+        "system volume information",
+        "$recycle.bin",
+        ".trashes",
+        ".spotlight-v100",
+        ".fseventsd",
+        ".temporaryitems",
+        ".documentrevisions-v100",
+    }
+)
+REWRITE_SUFFIXES = frozenset({".crate", ".scrate"})
+REWRITE_NAMES = frozenset(
+    {"database v2", "export.pdb", "exportext.pdb"}
+)
+NO_REWRITE_NAMES = frozenset(
+    {
+        "exportlibrary.db",
+        "exportlibrary.db-wal",
+        "exportlibrary.db-shm",
+        "exportsynccore.db",
+        "exportsynccore.db-wal",
+        "exportsynccore.db-shm",
+    }
+)
+
+SOURCE_MISSING = "Choose a gig stick to copy from."
+SOURCE_EMPTY = "That stick has no Serato or rekordbox library."
+DEST_MISSING = "Choose a second USB stick."
+DEST_SOURCE = "The target stick cannot be the source stick."
+DEST_SAME_DISK = "The target cannot be the same disk as the source stick."
+DEST_ARCHIVE = "An archive drive is never written. Nothing was changed."
+DEST_SPACE = "The target stick does not have enough free space. Nothing was written."
+DEST_LIBRARY = "A different library is already on the target. Confirm to snapshot it, then write."
+NEEDS_CONFIRM = "Confirm before the target stick is written."
+NEEDS_SELECTION = "Choose at least one crate or playlist to copy."
+SERATO_RUNNING = "Quit Serato DJ Pro first. Nothing was changed."
+REKORDBOX_RUNNING = "Quit rekordbox first. Nothing was changed."
+SNAPSHOT_FAILED = "The target stick snapshot could not be saved. Nothing was written."
+VERIFY_FAILED = "The copy did not match. The previous target stick was put back."
+UNDO_MISSING = "That stick clone cannot be undone."
+UNDO_CHANGED = "The target stick changed after the clone. Nothing was written."
+SHORTCUT = "That stick path is a shortcut. Nothing was written."
+FINGERPRINT = "The clone plan changed. Review it again. Nothing was written."
+
+RunningFn = Callable[[], bool]
+
+
+def snapshot_root() -> Path:
+    """Return ``stick-clone-snapshots`` beside settings. The folder is not created."""
+    return app_config.config_dir() / SNAPSHOT_DIR
+
+
+def _normalized(path: Path) -> Path:
+    """Resolve so ``/var`` and ``/private/var`` compare as one folder."""
+    try:
+        return path.resolve(strict=False)
+    except OSError:
+        return path
+
+
+def _hash_file(path: Path) -> str | None:
+    """SHA-256 of a file, or None when it cannot be read."""
+    digest = hashlib.sha256()
+    try:
+        with path.open("rb") as handle:
+            while True:
+                chunk = handle.read(CHUNK)
+                if not chunk:
+                    break
+                digest.update(chunk)
+    except OSError:
+        return None
+    return digest.hexdigest()
+
+
+def _hash_bytes(data: bytes) -> str:
+    """SHA-256 of bytes already in memory."""
+    return hashlib.sha256(data).hexdigest()
+
+
+def _device_id(path: Path) -> int | None:
+    """``st_dev`` for a path, or None when stat fails."""
+    try:
+        probe = path if path.exists() else path.parent
+        return probe.stat().st_dev
+    except OSError:
+        return None
+
+
+def _is_file(path: Path) -> bool:
+    """True when path is a regular file and not a shortcut."""
+    try:
+        return path.is_file() and not path.is_symlink()
+    except OSError:
+        return False
+
+
+def _absolute_under_drive(value: str) -> str:
+    """Normalize a caller path and require it stay on its drive root."""
+    expanded = os.path.expanduser(value)
+    normalized = os.path.normpath(os.path.abspath(expanded))
+    root = os.path.abspath(os.path.splitdrive(normalized)[0] + os.sep)
+    if not normalized.startswith(root):
+        raise LibraryError(folder_sync.FOLDER_UNREADABLE)
+    return normalized
+
+
+def _open_stick(value: object, *, missing: str) -> Path:
+    """Resolve a stick root. Does not write.
+
+    Args:
+        value: Caller path.
+        missing: Sentence when the path is blank or not a folder.
+
+    Returns:
+        Resolved stick root.
+
+    Raises:
+        LibraryError: Missing path, shortcut, or unreadable folder.
+    """
+    if not isinstance(value, str) or not value.strip():
+        raise LibraryError(missing)
+    if "\x00" in value or len(value.strip()) > 4096:
+        raise LibraryError(folder_sync.FOLDER_UNREADABLE)
+    path = Path(_absolute_under_drive(value.strip()))
+    try:
+        if path.is_symlink():
+            raise LibraryError(SHORTCUT)
+        if not path.is_dir():
+            raise LibraryError(missing)
+    except LibraryError:
+        raise
+    except OSError as exc:
+        raise LibraryError(folder_sync.FOLDER_UNREADABLE) from exc
+    return _normalized(path)
+
+
+def _has_serato(root: Path) -> bool:
+    """True when ``_Serato_`` is a real directory."""
+    folder = root / SERATO_DIR
+    try:
+        return folder.is_dir() and not folder.is_symlink()
+    except OSError:
+        return False
+
+
+def _has_pioneer(root: Path) -> bool:
+    """True when ``PIONEER`` is a real directory."""
+    folder = root / PIONEER_DIR
+    try:
+        return folder.is_dir() and not folder.is_symlink()
+    except OSError:
+        return False
+
+
+def _open_source(value: object) -> Path:
+    """Resolve the source stick. Needs ``_Serato_`` or ``PIONEER``."""
+    root = _open_stick(value, missing=SOURCE_MISSING)
+    if not _has_serato(root) and not _has_pioneer(root):
+        raise LibraryError(SOURCE_EMPTY)
+    return root
+
+
+def _role_for(root: Path) -> str:
+    """Saved drive role, or ``unset``."""
+    volume = volumes.volume_of(str(root))
+    key = volume.root if volume is not None else str(root)
+    return drive_roles.get_role(key)
+
+
+def _open_dest(value: object, source: Path) -> Path:
+    """Resolve the target stick and refuse source, same disk, and archive."""
+    dest = _open_stick(value, missing=DEST_MISSING)
+    if dest == source:
+        raise LibraryError(DEST_SOURCE)
+    if folder_sync.rel_parts(source.parts, dest.parts) is not None:
+        raise LibraryError(DEST_SOURCE)
+    if folder_sync.rel_parts(dest.parts, source.parts) is not None:
+        raise LibraryError(DEST_SOURCE)
+    source_dev = _device_id(source)
+    dest_dev = _device_id(dest)
+    if source_dev is not None and dest_dev is not None and source_dev == dest_dev:
+        raise LibraryError(DEST_SAME_DISK)
+    if _role_for(dest) == "archive":
+        raise LibraryError(DEST_ARCHIVE)
+    library_file = Path(library.MASTER).expanduser()
+    try:
+        library_dir = library_file.resolve(strict=False).parent
+    except OSError:
+        library_dir = library_file.parent
+    if folder_sync.rel_parts(library_dir.parts, dest.parts) is not None:
+        raise LibraryError(stick_backup.DEST_LIBRARY)
+    return dest
+
+
+def _walk_files(root: Path) -> tuple[list[tuple[str, Path]], bool]:
+    """List regular files under ``root`` without following links."""
+    found: list[tuple[str, Path]] = []
+    unreadable = False
+    root_text = str(root)
+    try:
+        if root.is_symlink() or not root.is_dir():
+            return found, False
+    except OSError:
+        return found, True
+
+    def onerror(_error: OSError) -> None:
+        nonlocal unreadable
+        unreadable = True
+
+    try:
+        for dirpath, dirnames, filenames in os.walk(
+            root_text, followlinks=False, onerror=onerror
+        ):
+            if not (dirpath == root_text or dirpath.startswith(root_text + os.sep)):
+                dirnames[:] = []
+                continue
+            kept: list[str] = []
+            for name in dirnames:
+                if name in (".", "..") or name.casefold() in SKIP_DIR_NAMES:
+                    continue
+                child = os.path.join(dirpath, name)
+                if not child.startswith(root_text + os.sep):
+                    continue
+                if os.path.islink(child):
+                    continue
+                kept.append(name)
+            dirnames[:] = kept
+            for name in filenames:
+                if name in (".", "..") or "\x00" in name:
+                    continue
+                joined = os.path.join(dirpath, name)
+                if not joined.startswith(root_text + os.sep):
+                    continue
+                path = Path(joined)
+                if path.is_symlink() or not path.is_file():
+                    continue
+                try:
+                    rel = path.relative_to(root).as_posix()
+                except ValueError:
+                    continue
+                found.append((rel, path))
+    except OSError:
+        unreadable = True
+    return found, unreadable
+
+
+def _crate_label(path: Path) -> str:
+    """Display name of a crate file."""
+    return path.stem
+
+
+def list_crates(source: Path) -> list[dict[str, object]]:
+    """Serato crates on the source stick. Smart crates list no tracks."""
+    serato = source / SERATO_DIR
+    found: list[dict[str, object]] = []
+    if not _has_serato(source):
+        return found
+    for folder_name in ("Subcrates", "SmartCrates"):
+        folder = serato / folder_name
+        try:
+            if not folder.is_dir() or folder.is_symlink():
+                continue
+            children = sorted(folder.iterdir(), key=lambda item: item.name.casefold())
+        except OSError:
+            continue
+        for child in children:
+            if child.is_symlink() or not child.is_file():
+                continue
+            suffix = child.suffix.casefold()
+            if suffix not in {".crate", ".scrate"}:
+                continue
+            tracks: list[str] = []
+            if suffix == ".crate":
+                try:
+                    tracks = snapshots.parse_serato_bytes(child.read_bytes())
+                except OSError:
+                    tracks = []
+            found.append(
+                {
+                    "name": _crate_label(child),
+                    "rel": child.relative_to(source).as_posix(),
+                    "kind": "serato",
+                    "smart": suffix == ".scrate",
+                    "tracks": tracks,
+                    "track_count": len(tracks),
+                }
+            )
+    return found
+
+
+def _rekordbox_dir(root: Path) -> Path | None:
+    """``PIONEER/rekordbox`` when it is a real directory."""
+    pioneer = root / PIONEER_DIR
+    folder = pioneer / "rekordbox"
+    try:
+        if pioneer.is_symlink() or folder.is_symlink():
+            return None
+        if folder.is_dir():
+            return folder
+    except OSError:
+        return None
+    return None
+
+
+def list_playlists(source: Path) -> list[dict[str, object]]:
+    """Rekordbox playlists from Device Library and OneLibrary, read-only."""
+    import usb_playlist_drift
+
+    found: list[dict[str, object]] = []
+    seen: set[str] = set()
+    rekordbox = _rekordbox_dir(source)
+    if rekordbox is None:
+        return found
+    pdb = rekordbox / "export.pdb"
+    if _is_file(pdb):
+        try:
+            rows = usb_playlist_drift.read_playlists_pdb(pdb.read_bytes())
+        except (OSError, ValueError):
+            rows = []
+        for row in rows:
+            name = str(row.get("name") or "")
+            key = path_forms.form_key(name)
+            if not name or key in seen:
+                continue
+            seen.add(key)
+            tracks = [str(item) for item in row.get("tracks") or [] if item]
+            found.append(
+                {
+                    "name": name,
+                    "rel": "PIONEER/rekordbox/export.pdb",
+                    "kind": "rekordbox",
+                    "tracks": tracks,
+                    "track_count": len(tracks),
+                }
+            )
+    library_db = rekordbox / "exportLibrary.db"
+    if _is_file(library_db):
+        wal_path = rekordbox / "exportLibrary.db-wal"
+        wal = wal_path.read_bytes() if _is_file(wal_path) else None
+        try:
+            rows = usb_playlist_drift.read_playlists_onelibrary(
+                library_db.read_bytes(), wal
+            )
+        except (OSError, ValueError):
+            rows = []
+        for row in rows:
+            name = str(row.get("name") or "")
+            key = path_forms.form_key(name)
+            if not name or key in seen:
+                continue
+            seen.add(key)
+            tracks = [str(item) for item in row.get("tracks") or [] if item]
+            found.append(
+                {
+                    "name": name,
+                    "rel": "PIONEER/rekordbox/exportLibrary.db",
+                    "kind": "onelibrary",
+                    "tracks": tracks,
+                    "track_count": len(tracks),
+                }
+            )
+    return found
+
+
+def listing(source: object) -> dict[str, object]:
+    """Crates, playlists, and connected drives for one source stick.
+
+    Does not write. Does not open the laptop library.
+    """
+    stick = _open_source(source)
+    crates = list_crates(stick)
+    playlists = list_playlists(stick)
+    files, unreadable = _walk_files(stick)
+    size = 0
+    for _rel, path in files:
+        try:
+            size += path.stat().st_size
+        except OSError:
+            unreadable = True
+    return {
+        "source": str(stick),
+        "crates": [
+            {key: row[key] for key in ("name", "rel", "kind", "smart", "track_count")}
+            for row in crates
+        ],
+        "playlists": [
+            {key: row[key] for key in ("name", "rel", "kind", "track_count")}
+            for row in playlists
+        ],
+        "connected": drive_roles.connected_drives(),
+        "track_files": len(files),
+        "bytes": size,
+        "unreadable": unreadable,
+        "preview": True,
+        "written": False,
+    }
+
+
+def _rel_on_stick(source: Path, stored: str) -> str | None:
+    """Map a stored crate or playlist path onto a stick-relative path."""
+    text = stored.replace("\\", "/").strip()
+    if not text or "\x00" in text:
+        return None
+    source_text = str(source).replace("\\", "/")
+    if text.startswith(source_text + "/"):
+        text = text[len(source_text) + 1 :]
+    elif text.casefold().startswith(source_text.casefold() + "/"):
+        text = text[len(source_text) + 1 :]
+    if text.startswith("/"):
+        text = text.lstrip("/")
+    parts = Path(text).parts
+    if not parts or stick_backup._unsafe_rel_parts(parts):
+        return None
+    candidate = source.joinpath(*parts)
+    if not stick_backup._under_base(source, candidate):
+        return None
+    if _is_file(candidate):
+        return candidate.relative_to(source).as_posix()
+    found = _find_casefold(source, Path(*parts).as_posix())
+    if found is not None:
+        return found
+    # Rekordbox often stores /Contents/... while the file sits at Contents/...
+    return Path(*parts).as_posix()
+
+
+def _find_casefold(root: Path, rel: str) -> str | None:
+    """Return the stored relative path when only the letter case differs."""
+    current = root
+    walked: list[str] = []
+    for part in Path(rel).parts:
+        try:
+            names = os.listdir(current)
+        except OSError:
+            return None
+        match = next((name for name in names if name.casefold() == part.casefold()), None)
+        if match is None:
+            return None
+        walked.append(match)
+        current = current / match
+    if not _is_file(current):
+        return None
+    return Path(*walked).as_posix()
+
+
+def _selected_names(value: object) -> list[str]:
+    """Normalize a list of crate or playlist names."""
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise LibraryError("That request is not valid.", 400)
+    names: list[str] = []
+    seen: set[str] = set()
+    for item in value:
+        if not isinstance(item, str):
+            raise LibraryError("That request is not valid.", 400)
+        name = item.strip()
+        if not name or "\x00" in name or len(name) > 200:
+            raise LibraryError("That request is not valid.", 400)
+        key = path_forms.form_key(name)
+        if key in seen:
+            continue
+        seen.add(key)
+        names.append(name)
+    return names
+
+
+def _match_named(
+    rows: Sequence[Mapping[str, object]], names: Sequence[str]
+) -> list[Mapping[str, object]]:
+    """Return rows whose name matches one of ``names``."""
+    wanted = {path_forms.form_key(name) for name in names}
+    found: list[Mapping[str, object]] = []
+    for row in rows:
+        key = path_forms.form_key(str(row.get("name") or ""))
+        if key in wanted:
+            found.append(row)
+    return found
+
+
+def _needs_rewrite(rel: str) -> bool:
+    """True when this copied file may hold a stick path prefix."""
+    name = Path(rel).name.casefold()
+    if name in NO_REWRITE_NAMES:
+        return False
+    if name in REWRITE_NAMES:
+        return True
+    return Path(rel).suffix.casefold() in REWRITE_SUFFIXES
+
+
+def rewrite_paths(data: bytes, source: Path, dest: Path) -> bytes:
+    """Replace source stick path prefixes with the target stick.
+
+    Encrypted OneLibrary bytes are not passed here. UTF-8, UTF-16-BE, and
+    UTF-16-LE prefixes are rewritten, with both slash styles.
+
+    Args:
+        data: File bytes from the source stick.
+        source: Source stick root.
+        dest: Target stick root.
+
+    Returns:
+        Bytes with path prefixes rewritten. Unchanged when no prefix matched.
+    """
+    dest_posix = str(dest).replace("\\", "/")
+    dest_windows = str(dest).replace("/", "\\")
+    out = data
+    for src_text in _path_forms(source):
+        dest_text = dest_windows if "\\" in src_text and "/" not in src_text else dest_posix
+        if src_text == dest_text:
+            continue
+        out = out.replace(src_text.encode("utf-8"), dest_text.encode("utf-8"))
+        out = out.replace(src_text.encode("utf-16-be"), dest_text.encode("utf-16-be"))
+        out = out.replace(src_text.encode("utf-16-le"), dest_text.encode("utf-16-le"))
+    return out
+
+
+def _path_forms(root: Path) -> tuple[str, ...]:
+    """Slash variants of a stick root used in stored paths."""
+    text = str(root)
+    posix = text.replace("\\", "/")
+    windows = text.replace("/", "\\")
+    forms = [text, posix, windows]
+    if posix.endswith("/"):
+        forms.append(posix.rstrip("/"))
+    unique: list[str] = []
+    for item in forms:
+        if item and item not in unique:
+            unique.append(item)
+    return tuple(unique)
+
+
+def _library_mark(root: Path) -> str:
+    """Stable mark of the library files on a stick. Empty when none."""
+    parts: list[str] = []
+    database = root / SERATO_DIR / "database V2"
+    if _is_file(database):
+        digest = _hash_file(database)
+        if digest:
+            parts.append("v2:" + digest)
+    rekordbox = _rekordbox_dir(root)
+    if rekordbox is not None:
+        pdb = rekordbox / "export.pdb"
+        if _is_file(pdb):
+            digest = _hash_file(pdb)
+            if digest:
+                parts.append("pdb:" + digest)
+        library_db = rekordbox / "exportLibrary.db"
+        if _is_file(library_db):
+            digest = _hash_file(library_db)
+            if digest:
+                parts.append("ol:" + digest)
+    crates = list_crates(root)
+    if crates:
+        names = ",".join(sorted(str(row["name"]) for row in crates))
+        parts.append("crates:" + names)
+    return "|".join(parts)
+
+
+def _target_occupied(dest: Path) -> bool:
+    """True when the target already holds a library or music files."""
+    if _has_serato(dest) or _has_pioneer(dest):
+        return True
+    files, _bad = _walk_files(dest)
+    return bool(files)
+
+
+def _different_library(source: Path, dest: Path) -> bool:
+    """True when the target holds a library that is not this source."""
+    if not _target_occupied(dest):
+        return False
+    source_mark = _library_mark(source)
+    dest_mark = _library_mark(dest)
+    if not dest_mark:
+        return True
+    return dest_mark != source_mark
+
+
+def _free_bytes(dest: Path) -> int | None:
+    """Free space on the target, or None when it cannot be read."""
+    try:
+        return int(shutil.disk_usage(dest).free)
+    except OSError:
+        return None
+
+
+def _plan_files(
+    source: Path,
+    dest: Path,
+    *,
+    mode: str,
+    crates: Sequence[str],
+    playlists: Sequence[str],
+) -> dict[str, object]:
+    """Build the copy list. Nothing is written."""
+    files, unreadable = _walk_files(source)
+    crate_rows = list_crates(source)
+    playlist_rows = list_playlists(source)
+    wanted_rels: set[str] | None = None
+    selected_crates: list[str] = []
+    selected_playlists: list[str] = []
+    track_paths: list[str] = []
+    if mode == "copy":
+        if not crates and not playlists:
+            raise LibraryError(NEEDS_SELECTION)
+        chosen_crates = _match_named(crate_rows, crates)
+        chosen_playlists = _match_named(playlist_rows, playlists)
+        if crates and len(chosen_crates) != len(crates):
+            raise LibraryError(NEEDS_SELECTION)
+        if playlists and len(chosen_playlists) != len(playlists):
+            raise LibraryError(NEEDS_SELECTION)
+        wanted_rels = set()
+        for row in chosen_crates:
+            selected_crates.append(str(row["name"]))
+            wanted_rels.add(str(row["rel"]))
+            for stored in row.get("tracks") or []:
+                rel = _rel_on_stick(source, str(stored))
+                if rel:
+                    wanted_rels.add(rel)
+                    track_paths.append(rel)
+        for row in chosen_playlists:
+            selected_playlists.append(str(row["name"]))
+            for stored in row.get("tracks") or []:
+                rel = _rel_on_stick(source, str(stored))
+                if rel:
+                    wanted_rels.add(rel)
+                    track_paths.append(rel)
+        # Databases, analysis, and remaining _Serato_ files keep ratings,
+        # comments, cues, and grids playable on the target.
+        for rel, _path in files:
+            folded = rel.replace("\\", "/")
+            top = folded.split("/", 1)[0]
+            if top in {SERATO_DIR, PIONEER_DIR}:
+                if top == SERATO_DIR and folded.casefold().endswith((".crate", ".scrate")):
+                    if rel not in wanted_rels and not any(
+                        path_forms.form_key(rel) == path_forms.form_key(str(item["rel"]))
+                        for item in chosen_crates
+                    ):
+                        continue
+                wanted_rels.add(rel)
+    copy: list[dict[str, object]] = []
+    skipped: list[dict[str, object]] = []
+    missing: list[dict[str, object]] = []
+    bytes_needed = 0
+    fat = stick_backup.fat_family(_filesystem(source))
+    for rel, path in files:
+        if wanted_rels is not None and rel not in wanted_rels:
+            if not any(
+                path_forms.form_key(rel) == path_forms.form_key(item) for item in wanted_rels
+            ):
+                continue
+        dest_path = stick_backup._dest_for(dest, rel)
+        if dest_path is None:
+            missing.append({"rel": rel, "reason": "unsafe"})
+            continue
+        if not _is_file(path):
+            missing.append({"rel": rel, "reason": "missing"})
+            continue
+        item = {
+            "rel": rel,
+            "file": Path(rel).name,
+            "source": str(path),
+            "dest": str(dest_path),
+            "rewrite": _needs_rewrite(rel),
+        }
+        if _is_file(dest_path) and not item["rewrite"] and stick_backup.files_match(
+            path, dest_path, fat=fat
+        ):
+            skipped.append(item)
+            continue
+        try:
+            bytes_needed += path.stat().st_size
+        except OSError:
+            missing.append({"rel": rel, "reason": "unreadable"})
+            continue
+        copy.append(item)
+    for rel in track_paths:
+        candidate = source / rel
+        if not _is_file(candidate):
+            missing.append({"rel": rel, "reason": "missing"})
+    free = _free_bytes(dest)
+    occupied = _target_occupied(dest)
+    different = _different_library(source, dest)
+    fingerprint = _fingerprint(source, dest, mode, selected_crates, selected_playlists, copy)
+    return {
+        "copy": copy,
+        "skipped": skipped,
+        "missing": missing,
+        "copy_count": len(copy),
+        "skip_count": len(skipped),
+        "missing_count": len(missing),
+        "bytes": bytes_needed,
+        "free_bytes": free,
+        "occupied": occupied,
+        "different_library": different,
+        "needs_confirm": occupied,
+        "selected_crates": selected_crates,
+        "selected_playlists": selected_playlists,
+        "crates": [
+            {key: row[key] for key in ("name", "rel", "kind", "smart", "track_count")}
+            for row in crate_rows
+        ],
+        "playlists": [
+            {key: row[key] for key in ("name", "rel", "kind", "track_count")}
+            for row in playlist_rows
+        ],
+        "track_count": len({path_forms.form_key(item) for item in track_paths})
+        if mode == "copy"
+        else len(files),
+        "unreadable": unreadable,
+        "fingerprint": fingerprint,
+        "fat_tolerance": fat,
+    }
+
+
+def _filesystem(root: Path) -> str | None:
+    """Filesystem name for FAT mtime compare."""
+    import drive_check
+
+    try:
+        return drive_check.detect_filesystem(root)
+    except OSError:
+        return None
+
+
+def _fingerprint(
+    source: Path,
+    dest: Path,
+    mode: str,
+    crates: Sequence[str],
+    playlists: Sequence[str],
+    copy: Sequence[Mapping[str, object]],
+) -> str:
+    """Hash of the plan the DJ previewed."""
+    payload = {
+        "source": str(source),
+        "dest": str(dest),
+        "mode": mode,
+        "crates": list(crates),
+        "playlists": list(playlists),
+        "rels": [str(row.get("rel") or "") for row in copy],
+    }
+    text = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _public_plan(
+    source: Path,
+    dest: Path,
+    mode: str,
+    plan: Mapping[str, object],
+    *,
+    preview: bool,
+    written: bool,
+    copied: int = 0,
+    verified: bool = False,
+    snapshot_id: str = "",
+    failed: Sequence[Mapping[str, object]] | None = None,
+) -> dict[str, object]:
+    """JSON the page reads."""
+    copy = plan.get("copy") if isinstance(plan.get("copy"), list) else []
+    skipped = plan.get("skipped") if isinstance(plan.get("skipped"), list) else []
+    missing = plan.get("missing") if isinstance(plan.get("missing"), list) else []
+    failed_rows = list(failed or [])
+    return {
+        "source": str(source),
+        "dest": str(dest),
+        "mode": mode,
+        "preview": preview,
+        "written": written,
+        "copied": copied,
+        "verified": verified,
+        "snapshot_id": snapshot_id,
+        "copy": copy[:ROW_CAP],
+        "copy_count": plan.get("copy_count", len(copy)),
+        "skipped": skipped[:ROW_CAP],
+        "skip_count": plan.get("skip_count", len(skipped)),
+        "missing": missing[:ROW_CAP],
+        "missing_count": plan.get("missing_count", len(missing)),
+        "failed": failed_rows[:ROW_CAP],
+        "failed_count": len(failed_rows),
+        "bytes": plan.get("bytes", 0),
+        "free_bytes": plan.get("free_bytes"),
+        "occupied": plan.get("occupied") is True,
+        "different_library": plan.get("different_library") is True,
+        "needs_confirm": plan.get("needs_confirm") is True,
+        "selected_crates": plan.get("selected_crates") or [],
+        "selected_playlists": plan.get("selected_playlists") or [],
+        "crates": plan.get("crates") or [],
+        "playlists": plan.get("playlists") or [],
+        "track_count": plan.get("track_count", 0),
+        "fingerprint": plan.get("fingerprint", ""),
+        "unreadable": plan.get("unreadable") is True,
+    }
+
+
+def preview(
+    source: object,
+    dest: object,
+    *,
+    mode: str = "clone",
+    crates: object = None,
+    playlists: object = None,
+) -> dict[str, object]:
+    """Read-only clone or copy plan.
+
+    Args:
+        source: Source stick root.
+        dest: Target stick root.
+        mode: ``clone`` or ``copy``.
+        crates: Selected Serato crate names for ``copy``.
+        playlists: Selected rekordbox playlist names for ``copy``.
+
+    Returns:
+        Plan with ``preview`` true. Nothing is written.
+    """
+    if mode not in MODES:
+        raise LibraryError("That request is not valid.", 400)
+    stick = _open_source(source)
+    target = _open_dest(dest, stick)
+    plan = _plan_files(
+        stick,
+        target,
+        mode=mode,
+        crates=_selected_names(crates),
+        playlists=_selected_names(playlists),
+    )
+    free = plan.get("free_bytes")
+    needed = int(plan.get("bytes") or 0)
+    if isinstance(free, int) and needed > free:
+        plan = dict(plan)
+        plan["no_space"] = True
+    return _public_plan(stick, target, mode, plan, preview=True, written=False)
+
+
+def _require_apps(
+    *,
+    serato_running: RunningFn | None,
+    rekordbox_running: RunningFn | None,
+) -> None:
+    """Refuse a write while Serato or rekordbox is open."""
+    serato = snapshots.serato_dj_running if serato_running is None else serato_running
+    rekordbox = other_dj.rekordbox_running if rekordbox_running is None else rekordbox_running
+    if serato():
+        raise LibraryError(SERATO_RUNNING, 409)
+    if rekordbox():
+        raise LibraryError(REKORDBOX_RUNNING, 409)
+
+
+def _snapshot_target(dest: Path) -> str:
+    """Copy the current target stick beside settings. Dest is not written.
+
+    Returns:
+        Snapshot id.
+
+    Raises:
+        LibraryError: When the copy cannot be saved.
+    """
+    snap_id = uuid.uuid4().hex
+    folder = snapshot_root() / snap_id
+    try:
+        folder.mkdir(parents=True, exist_ok=False)
+        files, unreadable = _walk_files(dest)
+        if unreadable:
+            raise OSError("unreadable")
+        manifest: list[dict[str, str]] = []
+        for rel, path in files:
+            target = folder / "files" / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, target)
+            digest = _hash_file(target)
+            source_digest = _hash_file(path)
+            if digest is None or digest != source_digest:
+                raise OSError("snapshot hash")
+            manifest.append({"rel": rel, "sha256": digest})
+        payload = {
+            "id": snap_id,
+            "dest": str(dest),
+            "files": manifest,
+        }
+        (folder / JOURNAL_NAME).write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise LibraryError(SNAPSHOT_FAILED, 409) from exc
+    try:
+        import stick_rekordbox
+
+        stick_rekordbox.snapshot_before_write(str(dest))
+    except LibraryError:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
+    except OSError as exc:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise LibraryError(SNAPSHOT_FAILED, 409) from exc
+    return snap_id
+
+
+def _load_journal(snapshot_id: str) -> dict[str, object] | None:
+    """Read one clone journal, or None when it is missing."""
+    if not snapshot_id or "/" in snapshot_id or "\\" in snapshot_id or ".." in snapshot_id:
+        return None
+    path = snapshot_root() / snapshot_id / JOURNAL_NAME
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    return payload
+
+
+def _restore_snapshot(dest: Path, snapshot_id: str) -> None:
+    """Put the snapshotted target bytes back and remove files the write added."""
+    journal = _load_journal(snapshot_id)
+    if journal is None:
+        raise LibraryError(UNDO_MISSING, 409)
+    folder = snapshot_root() / snapshot_id / "files"
+    kept = {
+        path_forms.form_key(str(row.get("rel") or ""))
+        for row in journal.get("files") or []
+        if isinstance(row, dict)
+    }
+    current, _bad = _walk_files(dest)
+    for rel, path in current:
+        if path_forms.form_key(rel) not in kept:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+    for row in journal.get("files") or []:
+        if not isinstance(row, dict):
+            continue
+        rel = str(row.get("rel") or "")
+        saved = folder / rel
+        target = stick_backup._dest_for(dest, rel)
+        if target is None or not _is_file(saved):
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(saved, target)
+
+
+def _publish_one(
+    source_file: Path,
+    dest_file: Path,
+    *,
+    source_root: Path,
+    dest_root: Path,
+    rewrite: bool,
+) -> str:
+    """Copy one file through a partial, rewrite paths when asked, and hash-check.
+
+    Returns:
+        ``copied`` or ``failed``.
+    """
+    before = _hash_file(source_file)
+    if before is None:
+        return "failed"
+    dest_file.parent.mkdir(parents=True, exist_ok=True)
+    partial = dest_file.with_name(dest_file.name + ".cratecraft-partial")
+    try:
+        if partial.exists():
+            partial.unlink()
+        shutil.copy2(source_file, partial)
+        after_source = _hash_file(source_file)
+        copied_hash = _hash_file(partial)
+        if after_source != before or copied_hash != before:
+            partial.unlink(missing_ok=True)
+            return "failed"
+        if rewrite:
+            data = partial.read_bytes()
+            rewritten = rewrite_paths(data, source_root, dest_root)
+            if rewritten != data:
+                partial.write_bytes(rewritten)
+        os.replace(partial, dest_file)
+    except OSError:
+        try:
+            partial.unlink(missing_ok=True)
+        except OSError:
+            pass
+        return "failed"
+    if rewrite:
+        expected = rewrite_paths(source_file.read_bytes(), source_root, dest_root)
+        if _hash_file(dest_file) != _hash_bytes(expected):
+            return "failed"
+        if dest_file.suffix.casefold() in REWRITE_SUFFIXES or dest_file.name.casefold() == "database v2":
+            snapshots.parse_serato_bytes(dest_file.read_bytes())
+    else:
+        if _hash_file(dest_file) != before:
+            return "failed"
+        if _hash_file(source_file) != before:
+            return "failed"
+    return "copied"
+
+
+def apply(
+    source: object,
+    dest: object,
+    *,
+    mode: str = "clone",
+    crates: object = None,
+    playlists: object = None,
+    confirm: bool = False,
+    fingerprint: object = None,
+    serato_running: RunningFn | None = None,
+    rekordbox_running: RunningFn | None = None,
+) -> dict[str, object]:
+    """Write the clone or selective copy onto the target stick.
+
+    Preview when ``confirm`` is not true. The source stick is never written.
+    """
+    plan_report = preview(
+        source, dest, mode=mode, crates=crates, playlists=playlists
+    )
+    if not confirm:
+        return plan_report
+    stick = _open_source(source)
+    target = _open_dest(dest, stick)
+    _require_apps(serato_running=serato_running, rekordbox_running=rekordbox_running)
+    plan = _plan_files(
+        stick,
+        target,
+        mode=mode,
+        crates=_selected_names(crates),
+        playlists=_selected_names(playlists),
+    )
+    if isinstance(fingerprint, str) and fingerprint and fingerprint != plan.get("fingerprint"):
+        raise LibraryError(FINGERPRINT, 409)
+    free = plan.get("free_bytes")
+    needed = int(plan.get("bytes") or 0)
+    if isinstance(free, int) and needed > free:
+        raise LibraryError(DEST_SPACE)
+    if plan.get("different_library") is True and confirm is not True:
+        raise LibraryError(DEST_LIBRARY, 409)
+    source_stamp = _tree_stamp(stick)
+    library_stamp = _library_stamp()
+    snapshot_id = _snapshot_target(target)
+    copied = 0
+    failed: list[dict[str, object]] = []
+    published: list[tuple[Path, str]] = []
+    try:
+        for item in plan["copy"] if isinstance(plan["copy"], list) else []:
+            if not isinstance(item, dict):
+                continue
+            src = Path(str(item.get("source") or ""))
+            dest_path = Path(str(item.get("dest") or ""))
+            if not stick_backup._under_base(stick, src):
+                failed.append({"rel": item.get("rel"), "reason": "outside"})
+                continue
+            if not stick_backup._under_base(target, dest_path):
+                failed.append({"rel": item.get("rel"), "reason": "outside"})
+                continue
+            result = _publish_one(
+                src,
+                dest_path,
+                source_root=stick,
+                dest_root=target,
+                rewrite=item.get("rewrite") is True,
+            )
+            if result != "copied":
+                failed.append({"rel": item.get("rel"), "reason": "verify"})
+                break
+            digest = _hash_file(dest_path) or ""
+            published.append((dest_path, digest))
+            copied += 1
+        if failed or _tree_stamp(stick) != source_stamp or _library_stamp() != library_stamp:
+            _restore_snapshot(target, snapshot_id)
+            raise LibraryError(VERIFY_FAILED, 409)
+    except LibraryError:
+        raise
+    except OSError as exc:
+        _restore_snapshot(target, snapshot_id)
+        raise LibraryError(VERIFY_FAILED, 409) from exc
+    _remember_published(snapshot_id, published)
+    return _public_plan(
+        stick,
+        target,
+        mode,
+        plan,
+        preview=False,
+        written=True,
+        copied=copied,
+        verified=True,
+        snapshot_id=snapshot_id,
+        failed=failed,
+    )
+
+
+def _remember_published(snapshot_id: str, published: Sequence[tuple[Path, str]]) -> None:
+    """Record hashes of files this write published, for undo."""
+    journal = _load_journal(snapshot_id)
+    if journal is None:
+        return
+    journal["published"] = [
+        {"path": str(path), "sha256": digest} for path, digest in published
+    ]
+    path = snapshot_root() / snapshot_id / JOURNAL_NAME
+    path.write_text(json.dumps(journal, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _tree_stamp(root: Path) -> list[tuple[str, int, str]]:
+    """Relative path, size, and hash for every regular file under ``root``."""
+    rows: list[tuple[str, int, str]] = []
+    files, _bad = _walk_files(root)
+    for rel, path in files:
+        try:
+            size = path.stat().st_size
+        except OSError:
+            size = -1
+        rows.append((rel, size, _hash_file(path) or ""))
+    return sorted(rows)
+
+
+def _library_stamp() -> tuple[int, int] | None:
+    """Size and mtime of the laptop library file, or None when it is absent."""
+    master = Path(library.MASTER)
+    try:
+        if not master.is_file():
+            return None
+        stat = master.stat()
+        return (stat.st_size, stat.st_mtime_ns)
+    except OSError:
+        return None
+
+
+def undo(
+    dest: object,
+    snapshot_id: object,
+    *,
+    confirm: bool = False,
+    serato_running: RunningFn | None = None,
+    rekordbox_running: RunningFn | None = None,
+) -> dict[str, object]:
+    """Put the target stick back to the snapshot taken before the write."""
+    target = _open_stick(dest, missing=DEST_MISSING)
+    if not isinstance(snapshot_id, str) or not snapshot_id:
+        raise LibraryError(UNDO_MISSING, 409)
+    journal = _load_journal(snapshot_id)
+    if journal is None or str(journal.get("dest") or "") != str(target):
+        raise LibraryError(UNDO_MISSING, 409)
+    report = {
+        "dest": str(target),
+        "snapshot_id": snapshot_id,
+        "preview": not confirm,
+        "written": False,
+        "verified": False,
+    }
+    if not confirm:
+        return report
+    _require_apps(serato_running=serato_running, rekordbox_running=rekordbox_running)
+    published = journal.get("published")
+    if isinstance(published, list):
+        for row in published:
+            if not isinstance(row, dict):
+                continue
+            path = Path(str(row.get("path") or ""))
+            digest = str(row.get("sha256") or "")
+            if digest and _hash_file(path) != digest:
+                raise LibraryError(UNDO_CHANGED, 409)
+    _restore_snapshot(target, snapshot_id)
+    report["preview"] = False
+    report["written"] = True
+    report["verified"] = True
+    return report
+
+
+def action(
+    payload: Mapping[str, object],
+    *,
+    serato_running: RunningFn | None = None,
+    rekordbox_running: RunningFn | None = None,
+) -> dict[str, object]:
+    """Run one ``POST /api/stick-clone`` request."""
+    kind = payload.get("action")
+    if kind == "undo":
+        return undo(
+            payload.get("dest"),
+            payload.get("snapshot_id"),
+            confirm=payload.get("confirm") is True,
+            serato_running=serato_running,
+            rekordbox_running=rekordbox_running,
+        )
+    mode = "clone" if kind in (None, "preview", "clone") else "copy" if kind == "copy" else ""
+    if kind == "preview":
+        raw_mode = payload.get("mode")
+        mode = str(raw_mode) if raw_mode in MODES else "clone"
+        return preview(
+            payload.get("source"),
+            payload.get("dest"),
+            mode=mode,
+            crates=payload.get("crates"),
+            playlists=payload.get("playlists"),
+        )
+    if kind in ("clone", "copy"):
+        return apply(
+            payload.get("source"),
+            payload.get("dest"),
+            mode=kind,
+            crates=payload.get("crates"),
+            playlists=payload.get("playlists"),
+            confirm=payload.get("confirm") is True,
+            fingerprint=payload.get("fingerprint"),
+            serato_running=serato_running,
+            rekordbox_running=rekordbox_running,
+        )
+    raise LibraryError("That action is not available.")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Print a clone preview, or write with ``--clone`` / ``--copy``."""
+    parser = argparse.ArgumentParser(
+        description="Clone a gig USB to a second USB without writing the source."
+    )
+    parser.add_argument("source")
+    parser.add_argument("dest")
+    parser.add_argument("--clone", action="store_true")
+    parser.add_argument("--copy", action="store_true")
+    parser.add_argument("--crate", action="append", default=[])
+    parser.add_argument("--playlist", action="append", default=[])
+    parser.add_argument("--confirm", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.clone or args.copy:
+            result = apply(
+                args.source,
+                args.dest,
+                mode="copy" if args.copy else "clone",
+                crates=args.crate,
+                playlists=args.playlist,
+                confirm=args.confirm,
+            )
+        else:
+            result = preview(args.source, args.dest, mode="clone")
+    except LibraryError as exc:
+        print(exc.message, file=sys.stderr)
+        return 1
+    json.dump(result, sys.stdout, indent=2, ensure_ascii=False)
+    sys.stdout.write("\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
