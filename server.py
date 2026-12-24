@@ -33,6 +33,7 @@ import audio_stream
 import batch_run
 import bitrate_check
 import bpm_sanity
+import flac_seek
 import cloud_files
 import crate_compare
 import cull
@@ -2383,6 +2384,15 @@ class Handler(BaseHTTPRequestHandler):
                 bpm_sanity.require_crate(crate_id)
                 self.send_json(bpm_sanity.scan(Path(library.MASTER), space, crate_id))
                 return
+            if parsed.path == "/api/flac-seek":
+                drive = query_text(query, "drive", "") or None
+                if drive:
+                    self.send_json(flac_seek.scan(Path(library.MASTER), library.LIBRARY_SPACE, None, drive))
+                    return
+                space = require_space(query_text(query, "space"))
+                crate_id = crate_query(query_text(query, "crate", "all") or "all")
+                self.send_json(flac_seek.scan(Path(library.MASTER), space, crate_id))
+                return
             if parsed.path == "/api/player-compat":
                 space = require_space(query_text(query, "space"))
                 crate_id = crate_query(query_text(query, "crate", "all") or "all")
@@ -2936,6 +2946,7 @@ class Handler(BaseHTTPRequestHandler):
                     covering = parsed.path == "/api/album-art"
                     bitrate_crate = parsed.path == "/api/bitrate-check"
                     bpm_check = parsed.path == "/api/bpm-sanity"
+                    flac_seeking = parsed.path == "/api/flac-seek"
                     cueing = parsed.path == "/api/suspicious-cues"
                     cue_editing = parsed.path == "/api/cue-edit"
                     auto_cueing = parsed.path == "/api/auto-cues"
@@ -3117,6 +3128,13 @@ class Handler(BaseHTTPRequestHandler):
                         or (covering and payload.get("action") == "embed" and payload.get("confirm") is not True)
                         or (bitrate_crate and payload.get("action") == "preview")
                         or (bpm_check and payload.get("confirm") is not True)
+                        or (
+                            flac_seeking
+                            and (
+                                payload.get("action") == "preview"
+                                or payload.get("confirm") is not True
+                            )
+                        )
                         or (cueing and payload.get("action") == "preview")
                         or (cueing and payload.get("action") == "apply" and payload.get("confirm") is not True)
                         or (cue_editing and payload.get("action") == "preview")
@@ -3387,6 +3405,11 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = bpm_sanity.action(request)
+                    elif flac_seeking:
+                        request = dict(payload)
+                        if request.get("space") is not None:
+                            request["space"] = require_space(optional_text(payload.get("space")))
+                        result = flac_seek.action(request)
                     elif venue_guard:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))

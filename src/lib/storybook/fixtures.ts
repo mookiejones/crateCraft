@@ -17,6 +17,7 @@ import type {
   TagClusterPlan,
   TagClusters,
   BpmSanityReport,
+  FlacSeekReport,
   CloudFilesReport,
   PlayerCompatReport,
   TempoDriftReport,
@@ -443,6 +444,28 @@ export const driftReport: TempoDriftReport = {
   ],
 };
 
+export const flacSeekReport: FlacSeekReport = {
+  scope: "crate",
+  crate: 5,
+  drive: "",
+  checked: 2,
+  skipped: 0,
+  missing: 1,
+  too_little_padding: 0,
+  files: [
+    {
+      id: 4,
+      name: "No Table",
+      artist: "A",
+      file: "plain.flac",
+      can_fix: true,
+      reason: "",
+      padding: 4096,
+    },
+  ],
+  read_only: true,
+};
+
 export const octaveReport: BpmSanityReport = {
   crate: 5,
   checked: 8,
@@ -529,6 +552,7 @@ export function gigValue(partial: Partial<GigContextValue> = {}): GigContextValu
     cloud: { report: cloudReport, scope: "Friday" },
     drift: { report: driftReport, scope: "Friday" },
     octave: { report: octaveReport, scope: "Friday", busy: false },
+    flacseek: { report: flacSeekReport, scope: "Friday", busy: false },
     players: { report: playersReport, scope: "Friday", show: "problems" },
     portable: {
       report: driveReport,

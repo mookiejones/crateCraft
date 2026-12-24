@@ -35,6 +35,7 @@
 [Engine crates](Engine-Crates)
 [Streaming repair](Streaming-Repair)
 [BPM check](BPM-Check)
+[FLAC seek tables](FLAC-Seek-Tables)
 [Loudness flags](Loudness-Flags)
 [Cloud-only](Cloud-Only)
 [Stick check](Stick-Check)

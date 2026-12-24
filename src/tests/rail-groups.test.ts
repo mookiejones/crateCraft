@@ -68,6 +68,7 @@ describe("rail groups", () => {
       "stick",
       "drift",
       "octave",
+      "flacseek",
       "players",
       "djay",
       "prep",

@@ -1487,6 +1487,40 @@ export interface BpmSanityWrite {
   beatgrid: string;
 }
 
+export interface FlacSeekFile {
+  id: number | null;
+  name: string;
+  artist: string;
+  file: string;
+  can_fix: boolean;
+  reason: string;
+  padding: number;
+}
+
+export interface FlacSeekReport {
+  scope: string;
+  crate: number | null;
+  drive: string;
+  checked: number;
+  skipped: number;
+  missing: number;
+  too_little_padding: number;
+  files: FlacSeekFile[];
+  read_only: boolean;
+  error?: string;
+  code?: string;
+}
+
+export interface FlacSeekWrite {
+  ok?: boolean;
+  written?: boolean;
+  preview?: boolean;
+  files?: string[];
+  count?: number;
+  snapshot_id?: string | null;
+  writable?: FlacSeekFile[];
+}
+
 export interface PlayerCompatDocument {
   code: string;
   url: string;

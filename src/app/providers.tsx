@@ -129,6 +129,7 @@ import {
 import { getCloudSnapshot, subscribeCloud } from "../lib/gig/cloud";
 import { getDriftSnapshot, subscribeDrift } from "../lib/gig/drift";
 import { getOctaveSnapshot, subscribeOctave } from "../lib/gig/octave";
+import { getFlacSeekSnapshot, subscribeFlacSeek } from "../lib/gig/flac-seek";
 import { getPlayersSnapshot, subscribePlayers } from "../lib/gig/players";
 import { portableSnapshot, subscribePortable } from "../lib/gig/portable";
 import { getStickSnapshot, subscribeStick } from "../lib/gig/stick-health";
@@ -314,6 +315,7 @@ function readGigValue(): GigContextValue {
     cloud: getCloudSnapshot(),
     drift: getDriftSnapshot(),
     octave: getOctaveSnapshot(),
+    flacseek: getFlacSeekSnapshot(),
     players: getPlayersSnapshot(),
     portable: portableSnapshot(),
     stick: getStickSnapshot(),
@@ -506,6 +508,7 @@ export function GigProvider({ children }: { children: ReactNode }) {
     const stopCloud = subscribeCloud(refresh);
     const stopDrift = subscribeDrift(refresh);
     const stopOctave = subscribeOctave(refresh);
+    const stopFlacSeek = subscribeFlacSeek(refresh);
     const stopPlayers = subscribePlayers(refresh);
     const stopPortable = subscribePortable(refresh);
     const stopStick = subscribeStick(refresh);
@@ -514,6 +517,7 @@ export function GigProvider({ children }: { children: ReactNode }) {
       stopCloud();
       stopDrift();
       stopOctave();
+      stopFlacSeek();
       stopPlayers();
       stopPortable();
       stopStick();
