@@ -373,6 +373,35 @@ def matching_ids(
     return [int(row[0]) for row in rows if int(row[0]) not in recent]
 
 
+def copy_ids(
+    conn: sqlite3.Connection,
+    space: str,
+    preset: Mapping[str, object],
+    now: float | None = None,
+    *,
+    never_export: bool = True,
+) -> list[int]:
+    """Return matching ids for a refreshable copy crate.
+
+    Native smart crates do not use this. The Never export list leaves
+    tracks out of the copy. The source library is not changed.
+
+    Args:
+        conn: Open connection.
+        space: Space name.
+        preset: A preset from :func:`normalize`.
+        now: Unix time used for ``unplayed``.
+        never_export: False includes Never export tracks for this copy.
+
+    Returns:
+        Asset ids in the same order as :func:`matching_ids`.
+    """
+    import never_export as never_export_list
+
+    ids = matching_ids(conn, space, preset, now)
+    return never_export_list.filter_ids(conn, space, ids, enabled=never_export)
+
+
 def _store_path() -> Path:
     """Return ``preset-crates.json`` beside ``settings.json``.
 
@@ -491,7 +520,17 @@ def preview(space: str, preset: object) -> dict[str, object]:
     blob = smart_rules.to_native(clean, space, _live_choice(preset))
     native = blob is not None
     with closing(library.read_conn()) as conn:
-        ids = smart_rules.asset_ids(conn, space, blob) if blob is not None else matching_ids(conn, space, clean)
+        ids = smart_rules.asset_ids(conn, space, blob) if blob is not None else copy_ids(conn, space, clean)
+        never_report: dict[str, object] | None = None
+        if not native:
+            import never_export as never_export_list
+
+            matched = matching_ids(conn, space, clean)
+            rows = []
+            if matched:
+                marks = ",".join("?" * len(matched))
+                rows = list(conn.execute(f"SELECT * FROM asset WHERE id IN ({marks})", matched))
+            never_report = never_export_list.classify(conn, space, rows, enabled=True)
     return {
         "ok": True,
         "preset": clean,
@@ -499,6 +538,7 @@ def preview(space: str, preset: object) -> dict[str, object]:
         "count": len(ids),
         "ids": ids[:PREVIEW_LIMIT],
         "native": native,
+        "never_export": never_report,
     }
 
 
@@ -655,7 +695,7 @@ def create(space: str, preset: object, parent: int | None = None, name: str = ""
         Returns:
             The result dict.
         """
-        ids = smart_rules.asset_ids(conn, space, blob) if native else matching_ids(conn, space, clean)
+        ids = smart_rules.asset_ids(conn, space, blob) if native else copy_ids(conn, space, clean)
         created = library._create_crate(conn, space, parent, label, native, blob)
         crate_id = created["id"]
         if not isinstance(crate_id, int):
@@ -845,7 +885,7 @@ def _plan(conn: sqlite3.Connection, crate_id: int, space: str, preset: Mapping[s
         ``(wanted, added, removed)``: the matching ids, the ids to add, and
         the ids to remove. Both change lists are empty when the crate is current.
     """
-    wanted = matching_ids(conn, space, preset)
+    wanted = copy_ids(conn, space, preset)
     current = _members(conn, crate_id)
     keep = set(wanted)
     have = set(current)

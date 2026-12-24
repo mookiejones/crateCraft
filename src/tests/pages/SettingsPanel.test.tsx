@@ -88,6 +88,8 @@ describe("SettingsPanel context", () => {
     expect(host.querySelector("#language-select")?.getAttribute("data-tooltip-key")).toBe("tooltip.language");
     expect(host.querySelector("#colorway-select")?.getAttribute("data-tooltip-key")).toBe("tooltip.colorway");
     expect(host.querySelector("#telemetry-toggle")?.getAttribute("data-tooltip-key")).toBe("tooltip.telemetry");
+    expect(host.querySelector("#never-export-add")?.getAttribute("data-tooltip-key")).toBe("tooltip.neverExportAdd");
+    expect(host.querySelector("#never-export-title")?.textContent).toBe(t("neverExport.title"));
     const proof = host.querySelector("#mui-theme-proof");
     expect(proof).not.toBeNull();
     expect(proof?.getAttribute("data-colorway")).toBe("serato-like");
@@ -260,7 +262,7 @@ describe("SettingsPanel context", () => {
     await vi.waitFor(() => {
       expect(el("shortcuts-status").textContent).not.toBe("");
     });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls.every((call) => String((call as unknown[])[0]).startsWith("/api/never-export"))).toBe(true);
     expect(shortcutRow("play-pause").textContent).toMatch(/W/);
   });
 
@@ -292,7 +294,9 @@ describe("SettingsPanel context", () => {
     await vi.waitFor(() => {
       expect(fetchMock).toHaveBeenCalled();
     });
-    expect(settingsBody(fetchMock.mock.calls[0])).toEqual({ acoustid_user_key: "user-key-1" });
+    const acoustidCall = fetchMock.mock.calls.find((call) => String((call as unknown[])[0]) === "/api/settings");
+    expect(acoustidCall).toBeDefined();
+    expect(settingsBody(acoustidCall)).toEqual({ acoustid_user_key: "user-key-1" });
     await vi.waitFor(() => {
       expect(el("acoustid-status").textContent).toBe(t("settings.acoustidSaved"));
     });

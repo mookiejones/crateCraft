@@ -40,6 +40,8 @@ What can leave, and only after you choose share and only when a key is present, 
 
 **Language** switches the whole page at once. **Same as the system** follows your computer's language. English and Spanish are included.
 
+**Never export** keeps tracks in named crates, folders, or tags out of M3U, Rekordbox, USB stick presets, and refreshable copy crates. A folder uses the stored path from its start, such as `Music/Incoming`. Another spelling of the same file stays out too. The export preview names each track left out and the rule. **Include Never export tracks this time** applies to one export. A renamed or missing crate is named. The library and your own crates stay as they are.
+
 **Verified copies before delete** is how many complete copies must remain before **Prune** or a duplicate-group delete (2 unless you change it, 1 to 9). Unplugged or untrusted drives, and a snapshot whose hash check failed, do not count. **Untrusted volume names** is a comma-separated list of drive names that never count. A unique file delete on Organize files is not gated that way.
 
 **Your AcoustID key** is a password field. **Save AcoustID key** stores it on this computer, or removes it when the field is empty. Until a key is saved, the line under the field says **Add your free AcoustID key.** Nothing is sent until you confirm a lookup. No audio is uploaded. There is no paid plan. The key is not shown again after you save it.
