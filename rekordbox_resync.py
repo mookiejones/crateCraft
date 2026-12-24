@@ -23,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree
@@ -444,6 +445,63 @@ def _copy(mark: ElementTree.Element) -> ElementTree.Element:
         A new element with the same attributes.
     """
     return ElementTree.Element(mark.tag, dict(mark.attrib))
+
+
+def playlist_identity(
+    document: ElementTree.Element,
+    theirs: ElementTree.Element | None,
+    base: last_written.ExportRecord | None,
+) -> dict[str, object]:
+    """Count playlists this export updates in place versus adds.
+
+    Identity is the playlist name and folder path under ROOT. A playlist
+    the DJ renamed in the destination is not matched under the old name,
+    and this export does not rename it back. No ``Playlist (1)`` suffix
+    is invented.
+
+    Args:
+        document: The export about to be written.
+        theirs: Collection exported from rekordbox, or None.
+        base: Last recorded export, or None.
+
+    Returns:
+        ``updated``, ``added``, counts, and an empty ``suffixed`` list.
+    """
+    ours = _playlist_paths(document)
+    if theirs is not None:
+        dest = set(_playlist_paths(theirs))
+    elif base is not None:
+        dest = set(base.playlists)
+    else:
+        dest = set()
+    updated = sorted(path for path in ours if path in dest)
+    added = sorted(path for path in ours if path not in dest)
+    return {
+        "updated": updated,
+        "added": added,
+        "updated_count": len(updated),
+        "added_count": len(added),
+        "suffixed": [],
+    }
+
+
+def identity_lines(identity: Mapping[str, object]) -> list[str]:
+    """Say how many playlists this export updates or adds.
+
+    Args:
+        identity: From :func:`playlist_identity`.
+
+    Returns:
+        One report sentence. Names stay stable. No ``(1)`` copy is named
+        as created.
+    """
+    updated = int(identity.get("updated_count") or 0)
+    added = int(identity.get("added_count") or 0)
+    return [
+        f"{updated} playlists updated in place, {added} playlists added. "
+        "Names and folder paths stay as they are. "
+        "This export does not create a Playlist (1) copy."
+    ]
 
 
 def report_lines(result: Resync, asked: bool) -> list[str]:

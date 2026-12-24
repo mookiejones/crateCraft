@@ -260,21 +260,45 @@ export async function saveRekordboxExport(): Promise<void> {
 }
 
 /**
- * Fill the export dialog list with one item per loss-report line.
+ * Fill the export dialog list with playlist counts, then each loss-report line.
  *
- * Text is set with textContent. An empty report leaves the list empty.
+ * Text is set with textContent. The counts line is always first.
  *
- * @param {string[]} lines Sentences from the export.
- * @returns {void}
+ * @param lines Sentences from the export.
+ * @param updated Playlists whose name and folder path already exist.
+ * @param added Playlists this export adds.
+ * @returns Nothing.
  */
-function fillRekordboxReport(lines: string[]) {
+function fillRekordboxReport(
+  lines: string[],
+  updated = 0,
+  added = 0,
+): void {
   const list = el("rekordbox-report");
   list.replaceChildren();
+  const identity = document.createElement("li");
+  identity.textContent = t("rekordbox.identity", { updated, added });
+  list.append(identity);
   for (const line of lines) {
     const item = document.createElement("li");
     item.textContent = line;
     list.append(item);
   }
+}
+
+/**
+ * Read updated and added playlist counts from a Rekordbox report.
+ *
+ * @param body Report JSON from the export.
+ * @returns Counts. Missing fields are zero.
+ */
+function rekordboxIdentity(body: { playlists_updated?: unknown; playlists_added?: unknown }): {
+  updated: number;
+  added: number;
+} {
+  const updated = typeof body.playlists_updated === "number" ? body.playlists_updated : 0;
+  const added = typeof body.playlists_added === "number" ? body.playlists_added : 0;
+  return { updated, added };
 }
 
 /**
@@ -336,7 +360,8 @@ function fetchRekordboxReport(): void {
       rekordboxFilename = typeof body.filename === "string" && body.filename ? body.filename : "rekordbox.xml";
       rekordboxFullXml = rekordboxXml;
       rekordboxFullToken = rekordboxRecordToken;
-      fillRekordboxReport(body.report || []);
+      const counts = rekordboxIdentity(body);
+      fillRekordboxReport(body.report || [], counts.updated, counts.added);
       smartRows = readSmartCrates(body);
       paintRekordboxSmart();
       const flush = body.session_flush as SessionFlush | undefined;
@@ -1495,7 +1520,8 @@ export function wireDialogs(): void {
         rekordboxChangesXml = body.xml;
         rekordboxChangesToken = typeof body.record_token === "string" ? body.record_token : "";
         rekordboxChangesShown = true;
-        fillRekordboxReport(body.report || []);
+        const counts = rekordboxIdentity(body);
+        fillRekordboxReport(body.report || [], counts.updated, counts.added);
         el("rekordbox-status").textContent = t("rekordbox.changesReady");
       })
       .catch((error) => {
