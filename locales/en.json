@@ -3644,6 +3644,7 @@
   "stickClone.modeClone": "Full clone",
   "stickClone.modeCopy": "Selected crates or playlists",
   "stickClone.needPreview": "Preview this plan before writing.",
+  "stickClone.noSpace": "The target stick does not have enough free space.",
   "stickClone.playlists": "Playlists",
   "stickClone.preview": "Preview",
   "stickClone.skipped": "{count} files already match.",

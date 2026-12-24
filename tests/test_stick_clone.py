@@ -522,6 +522,56 @@ class StickCloneSafetyTests(StickCloneTests):
             names = sorted(path.name for path in dest.iterdir())
             self.assertEqual(names.count("Music") + names.count("music"), 1)
 
+    def test_failed_readback_removes_the_published_file(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            real_publish = stick_clone._publish_one
+
+            def publish_then_corrupt(
+                source_file: Path,
+                dest_file: Path,
+                **kwargs: object,
+            ) -> str:
+                result = real_publish(source_file, dest_file, **kwargs)
+                if dest_file.name == "Gig.crate" and dest_file.is_file():
+                    dest_file.write_bytes(b"corrupted")
+                    return "failed"
+                return result
+
+            with self._separate_disks(), mock.patch(
+                "stick_clone._publish_one", side_effect=publish_then_corrupt
+            ):
+                with self.assertRaisesRegex(LibraryError, "put back"):
+                    self._previewed_apply(source, dest, mode="clone")
+            self.assertFalse((dest / "_Serato_" / "Subcrates" / "Gig.crate").exists())
+            self.assertFalse((dest / "Music" / "track.mp3").exists())
+
+    def test_undo_removes_clone_when_target_folder_case_differs(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            (dest / "music").mkdir(parents=True)
+            (dest / "_serato_").mkdir()
+            with self._separate_disks():
+                report = self._previewed_apply(source, dest, mode="clone")
+                preview = stick_clone.undo(
+                    str(dest), report["snapshot_id"], confirm=False
+                )
+                extras = [str(item) for item in preview.get("extra_files") or []]
+                self.assertFalse(any(item.casefold().endswith("track.mp3") for item in extras))
+                undone = stick_clone.undo(
+                    str(dest), report["snapshot_id"], confirm=True
+                )
+            self.assertTrue(undone["verified"])
+            leftover = [
+                path
+                for path in dest.rglob("*")
+                if path.is_file() and path.name.casefold() in {"track.mp3", "gig.crate", "database v2"}
+            ]
+            self.assertEqual(leftover, [])
+
 
 if __name__ == "__main__":
     unittest.main()

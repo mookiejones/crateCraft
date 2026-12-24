@@ -15779,6 +15779,7 @@ Error generating stack: ` + x.message + `
         "stickClone.modeClone": "Full clone",
         "stickClone.modeCopy": "Selected crates or playlists",
         "stickClone.needPreview": "Preview this plan before writing.",
+        "stickClone.noSpace": "The target stick does not have enough free space.",
         "stickClone.playlists": "Playlists",
         "stickClone.preview": "Preview",
         "stickClone.skipped": "{count} files already match.",
@@ -20005,6 +20006,7 @@ Error generating stack: ` + x.message + `
         "stickClone.modeClone": "Clonado completo",
         "stickClone.modeCopy": "Cajas o listas elegidas",
         "stickClone.needPreview": "Haz una vista previa de este plan antes de escribir.",
+        "stickClone.noSpace": "El stick de destino no tiene espacio libre suficiente.",
         "stickClone.playlists": "Listas",
         "stickClone.preview": "Vista previa",
         "stickClone.skipped": "{count} archivos ya coinciden.",
@@ -97092,7 +97094,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           free: report.free_bytes ?? 0
         })
       ];
-      return report.different_library && bits.push(t("stickClone.different")), (report.skip_count ?? 0) > 0 && bits.push(t("stickClone.skipped", { count: report.skip_count ?? 0 })), (report.failed_count ?? 0) > 0 && bits.push(t("stickClone.failed", { count: report.failed_count ?? 0 })), bits.join(" ");
+      return report.different_library && bits.push(t("stickClone.different")), report.no_space && bits.push(t("stickClone.noSpace")), (report.skip_count ?? 0) > 0 && bits.push(t("stickClone.skipped", { count: report.skip_count ?? 0 })), (report.failed_count ?? 0) > 0 && bits.push(t("stickClone.failed", { count: report.failed_count ?? 0 })), bits.join(" ");
     }
     return "";
   }

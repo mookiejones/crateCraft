@@ -67,4 +67,67 @@ describe("StickClonePanel", () => {
     });
     expect(fetchMock).toHaveBeenCalled();
   });
+
+  it("keeps clone disabled until a preview of the same target", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("dest=")) {
+        return new Response(
+          JSON.stringify({
+            preview: true,
+            dest: "/Volumes/USB2",
+            mode: "clone",
+            fingerprint: "plan-1",
+            track_count: 1,
+            bytes: 4,
+            free_bytes: 9,
+            different_library: true,
+            crates: [],
+            playlists: [],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          preview: true,
+          crates: [{ name: "Gig", track_count: 1 }],
+          playlists: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    flushSync(() => {
+      root.render(createElement(AppProviders, { children: createElement(StickClonePanel) }));
+    });
+    await act(async () => {
+      setStickDrive("/Volumes/STICK");
+    });
+    await act(async () => {
+      await drainReactScheduler();
+    });
+    const dest = host.querySelector("#stick-clone-dest") as HTMLInputElement;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    await act(async () => {
+      setValue?.call(dest, "/Volumes/USB2");
+      dest.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const write = host.querySelector("#stick-clone-write") as HTMLButtonElement;
+    expect(write.disabled).toBe(true);
+    await act(async () => {
+      (host.querySelector("#stick-clone-preview") as HTMLButtonElement).click();
+    });
+    await act(async () => {
+      await drainReactScheduler();
+    });
+    expect(host.textContent).toContain(t("stickClone.different"));
+    expect(write.disabled).toBe(true);
+    const confirm = host.querySelector("#stick-clone-confirm-different") as HTMLInputElement;
+    expect(confirm).not.toBeNull();
+    await act(async () => {
+      confirm.click();
+    });
+    expect(write.disabled).toBe(false);
+  });
 });

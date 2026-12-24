@@ -32,6 +32,7 @@ export function stickCloneStatusText(report: StickCloneReport | null): string {
       }),
     ];
     if (report.different_library) bits.push(t("stickClone.different"));
+    if (report.no_space) bits.push(t("stickClone.noSpace"));
     if ((report.skip_count ?? 0) > 0) {
       bits.push(t("stickClone.skipped", { count: report.skip_count ?? 0 }));
     }

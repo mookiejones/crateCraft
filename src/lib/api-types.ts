@@ -1842,6 +1842,7 @@ export interface StickCloneReport {
   needs_confirm?: boolean;
   extra_files?: string[];
   extra_count?: number;
+  no_space?: boolean;
   track_count?: number;
   fingerprint?: string;
   crates?: StickCloneNameRow[];

@@ -3644,6 +3644,7 @@
   "stickClone.modeClone": "Clonado completo",
   "stickClone.modeCopy": "Cajas o listas elegidas",
   "stickClone.needPreview": "Haz una vista previa de este plan antes de escribir.",
+  "stickClone.noSpace": "El stick de destino no tiene espacio libre suficiente.",
   "stickClone.playlists": "Listas",
   "stickClone.preview": "Vista previa",
   "stickClone.skipped": "{count} archivos ya coinciden.",

@@ -27,6 +27,7 @@ import json
 import os
 import shutil
 import sys
+import unicodedata
 import uuid
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -1010,6 +1011,7 @@ def _public_plan(
         "track_count": plan.get("track_count", 0),
         "fingerprint": plan.get("fingerprint", ""),
         "unreadable": plan.get("unreadable") is True,
+        "no_space": plan.get("no_space") is True,
     }
 
 
@@ -1096,6 +1098,7 @@ def _snapshot_target(dest: Path) -> str:
             "id": snap_id,
             "dest": str(dest),
             "files": manifest,
+            "dirs": _list_dirs(dest),
         }
         (folder / JOURNAL_NAME).write_text(
             json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
@@ -1131,6 +1134,49 @@ def _load_journal(snapshot_id: str) -> dict[str, object] | None:
     return payload
 
 
+def _list_dirs(root: Path) -> list[str]:
+    """Relative directories under ``root``, without following links."""
+    found: list[str] = []
+    root_text = str(root)
+    for dirpath, dirnames, _filenames in os.walk(root_text, followlinks=False):
+        kept: list[str] = []
+        for name in dirnames:
+            child = os.path.join(dirpath, name)
+            if os.path.islink(child):
+                continue
+            kept.append(name)
+            try:
+                found.append(Path(child).relative_to(root).as_posix())
+            except ValueError:
+                continue
+        dirnames[:] = kept
+    return found
+
+
+def _drop_empty_dirs(dest: Path, journal: Mapping[str, object]) -> None:
+    """Remove empty folders this write created. Snapshot folders stay."""
+    kept = {
+        _stick_key(str(item))
+        for item in journal.get("dirs") or []
+        if isinstance(item, str)
+    }
+    current = _list_dirs(dest)
+    for rel in sorted(current, key=lambda item: item.count("/"), reverse=True):
+        if _stick_key(rel) in kept:
+            continue
+        folder = dest / rel
+        try:
+            if folder.is_dir() and not folder.is_symlink() and not any(folder.iterdir()):
+                folder.rmdir()
+        except OSError:
+            pass
+
+
+def _stick_key(rel: str) -> str:
+    """Identity of one stick path. USB and Mac volumes ignore case."""
+    return unicodedata.normalize("NFC", rel.replace("\\", "/")).casefold()
+
+
 def _published_rels(dest: Path, journal: Mapping[str, object]) -> set[str]:
     """Relative paths this clone wrote, from the journal."""
     found: set[str] = set()
@@ -1142,11 +1188,11 @@ def _published_rels(dest: Path, journal: Mapping[str, object]) -> set[str]:
             continue
         rel = str(row.get("rel") or "")
         if rel:
-            found.add(path_forms.form_key(rel))
+            found.add(_stick_key(rel))
             continue
         path = Path(str(row.get("path") or ""))
         try:
-            found.add(path_forms.form_key(path.relative_to(dest).as_posix()))
+            found.add(_stick_key(path.relative_to(dest).as_posix()))
         except ValueError:
             continue
     return found
@@ -1155,7 +1201,7 @@ def _published_rels(dest: Path, journal: Mapping[str, object]) -> set[str]:
 def _extra_files(dest: Path, journal: Mapping[str, object]) -> list[str]:
     """Target files that are neither in the snapshot nor written by the clone."""
     kept = {
-        path_forms.form_key(str(row.get("rel") or ""))
+        _stick_key(str(row.get("rel") or ""))
         for row in journal.get("files") or []
         if isinstance(row, dict)
     }
@@ -1163,7 +1209,7 @@ def _extra_files(dest: Path, journal: Mapping[str, object]) -> list[str]:
     extras: list[str] = []
     current, _bad = _walk_files(dest)
     for rel, _path in current:
-        key = path_forms.form_key(rel)
+        key = _stick_key(rel)
         if key in kept or key in written:
             continue
         extras.append(rel)
@@ -1181,18 +1227,18 @@ def _restore_snapshot(
         raise LibraryError(UNDO_MISSING, 409)
     folder = snapshot_root() / snapshot_id / "files"
     kept = {
-        path_forms.form_key(str(row.get("rel") or ""))
+        _stick_key(str(row.get("rel") or ""))
         for row in journal.get("files") or []
         if isinstance(row, dict)
     }
     written = (
-        {path_forms.form_key(rel) for rel in written_rels}
+        {_stick_key(rel) for rel in written_rels}
         if written_rels is not None
         else _published_rels(dest, journal)
     )
     current, _bad = _walk_files(dest)
     for rel, path in current:
-        key = path_forms.form_key(rel)
+        key = _stick_key(rel)
         if key in kept or key not in written:
             continue
         _refuse_link_chain(dest, path)
@@ -1205,10 +1251,11 @@ def _restore_snapshot(
             continue
         rel = str(row.get("rel") or "")
         saved = folder / rel
-        target = stick_backup._dest_for(dest, rel)
+        target = _dest_path(dest, rel)
         if target is None or not _is_file(saved):
             continue
         _copy_nofollow(saved, target, dest)
+    _drop_empty_dirs(dest, journal)
 
 
 def _publish_one(
@@ -1345,12 +1392,14 @@ def apply(
                 dest_root=target,
                 rewrite=item.get("rewrite") is True,
             )
+            actual = _existing_spelling(target, rel) or rel
+            if os.path.lexists(dest_path) and not _is_link(dest_path):
+                written_rels.append(actual)
             if result != "copied":
                 failed.append({"rel": item.get("rel"), "reason": "verify"})
                 break
             digest = _hash_file(dest_path) or ""
-            published.append((dest_path, digest, rel))
-            written_rels.append(rel)
+            published.append((dest_path, digest, actual))
             copied += 1
         if failed or _tree_stamp(stick) != source_stamp or _library_stamp() != library_stamp:
             _restore_snapshot(target, snapshot_id, written_rels)
