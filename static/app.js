@@ -2930,14 +2930,14 @@ Error generating stack: ` + x.message + `
         return value;
       }
       var AbortControllerLocal = typeof AbortController < "u" ? AbortController : function() {
-        var listeners23 = [], signal = this.signal = {
+        var listeners24 = [], signal = this.signal = {
           aborted: !1,
           addEventListener: function(type, listener) {
-            listeners23.push(listener);
+            listeners24.push(listener);
           }
         };
         this.abort = function() {
-          signal.aborted = !0, listeners23.forEach(function(listener) {
+          signal.aborted = !0, listeners24.forEach(function(listener) {
             return listener();
           });
         };
@@ -2992,28 +2992,28 @@ Error generating stack: ` + x.message + `
       function pingEngtangledActionScope() {
         if (--currentEntangledPendingCount === 0 && (entangledTransitionTypes = null, currentEntangledListeners !== null)) {
           currentEntangledActionThenable !== null && (currentEntangledActionThenable.status = "fulfilled");
-          var listeners23 = currentEntangledListeners;
+          var listeners24 = currentEntangledListeners;
           currentEntangledListeners = null, currentEntangledLane = 0, currentEntangledActionThenable = null;
-          for (var i = 0; i < listeners23.length; i++) (0, listeners23[i])();
+          for (var i = 0; i < listeners24.length; i++) (0, listeners24[i])();
         }
       }
       function chainThenableValue(thenable, result) {
-        var listeners23 = [], thenableWithOverride = {
+        var listeners24 = [], thenableWithOverride = {
           status: "pending",
           value: null,
           reason: null,
           then: function(resolve) {
-            listeners23.push(resolve);
+            listeners24.push(resolve);
           }
         };
         return thenable.then(
           function() {
             thenableWithOverride.status = "fulfilled", thenableWithOverride.value = result;
-            for (var i = 0; i < listeners23.length; i++) (0, listeners23[i])(result);
+            for (var i = 0; i < listeners24.length; i++) (0, listeners24[i])(result);
           },
           function(error2) {
-            for (thenableWithOverride.status = "rejected", thenableWithOverride.reason = error2, error2 = 0; error2 < listeners23.length; error2++)
-              (0, listeners23[error2])(void 0);
+            for (thenableWithOverride.status = "rejected", thenableWithOverride.reason = error2, error2 = 0; error2 < listeners24.length; error2++)
+              (0, listeners24[error2])(void 0);
           }
         ), thenableWithOverride;
       }
@@ -9408,13 +9408,13 @@ Error generating stack: ` + x.message + `
         };
       }
       function accumulateTwoPhaseListeners(targetFiber, reactName) {
-        for (var captureName = reactName + "Capture", listeners23 = []; targetFiber !== null; ) {
+        for (var captureName = reactName + "Capture", listeners24 = []; targetFiber !== null; ) {
           var _instance2 = targetFiber, stateNode = _instance2.stateNode;
-          if (_instance2 = _instance2.tag, _instance2 !== 5 && _instance2 !== 26 && _instance2 !== 27 || stateNode === null || (_instance2 = getListener(targetFiber, captureName), _instance2 != null && listeners23.unshift(
+          if (_instance2 = _instance2.tag, _instance2 !== 5 && _instance2 !== 26 && _instance2 !== 27 || stateNode === null || (_instance2 = getListener(targetFiber, captureName), _instance2 != null && listeners24.unshift(
             createDispatchListener(targetFiber, _instance2, stateNode)
-          ), _instance2 = getListener(targetFiber, reactName), _instance2 != null && listeners23.push(
+          ), _instance2 = getListener(targetFiber, reactName), _instance2 != null && listeners24.push(
             createDispatchListener(targetFiber, _instance2, stateNode)
-          )), targetFiber.tag === 3) return listeners23;
+          )), targetFiber.tag === 3) return listeners24;
           targetFiber = targetFiber.return;
         }
         return [];
@@ -9427,16 +9427,16 @@ Error generating stack: ` + x.message + `
         return inst || null;
       }
       function accumulateEnterLeaveListenersForEvent(dispatchQueue, event, target, common2, inCapturePhase) {
-        for (var registrationName = event._reactName, listeners23 = []; target !== null && target !== common2; ) {
+        for (var registrationName = event._reactName, listeners24 = []; target !== null && target !== common2; ) {
           var _instance3 = target, alternate = _instance3.alternate, stateNode = _instance3.stateNode;
           if (_instance3 = _instance3.tag, alternate !== null && alternate === common2) break;
-          _instance3 !== 5 && _instance3 !== 26 && _instance3 !== 27 || stateNode === null || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), stateNode != null && listeners23.unshift(
+          _instance3 !== 5 && _instance3 !== 26 && _instance3 !== 27 || stateNode === null || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), stateNode != null && listeners24.unshift(
             createDispatchListener(target, stateNode, alternate)
-          )) : inCapturePhase || (stateNode = getListener(target, registrationName), stateNode != null && listeners23.push(
+          )) : inCapturePhase || (stateNode = getListener(target, registrationName), stateNode != null && listeners24.push(
             createDispatchListener(target, stateNode, alternate)
           ))), target = target.return;
         }
-        listeners23.length !== 0 && dispatchQueue.push({ event, listeners: listeners23 });
+        listeners24.length !== 0 && dispatchQueue.push({ event, listeners: listeners24 });
       }
       var NORMALIZE_NEWLINES_REGEX = /\r\n?/g, NORMALIZE_NULL_AND_REPLACEMENT_REGEX = /\u0000|\uFFFD/g;
       function normalizeMarkupForTextOrAttribute(markup) {
@@ -10468,8 +10468,8 @@ Error generating stack: ` + x.message + `
         var signal = null, cleanup = null;
         if (!(optionsOrUseCapture != null && typeof optionsOrUseCapture != "boolean" && (signal = optionsOrUseCapture.signal || null, signal !== null && signal.aborted))) {
           this._eventListeners === null && (this._eventListeners = []);
-          var listeners23 = this._eventListeners;
-          if (indexOfEventListener(listeners23, type, listener, optionsOrUseCapture) === -1) {
+          var listeners24 = this._eventListeners;
+          if (indexOfEventListener(listeners24, type, listener, optionsOrUseCapture) === -1) {
             var fragmentInstance = this, attachedListener = listener;
             optionsOrUseCapture != null && typeof optionsOrUseCapture != "boolean" && optionsOrUseCapture.once === !0 && (attachedListener = function(event) {
               fragmentInstance.removeEventListener(
@@ -10482,7 +10482,7 @@ Error generating stack: ` + x.message + `
               type,
               listener,
               optionsOrUseCapture
-            ), signal.addEventListener("abort", cleanup, { once: !0 }), cleanup = signal.removeEventListener.bind(signal, "abort", cleanup)), signal = getAttachOptions(optionsOrUseCapture), listeners23.push({
+            ), signal.addEventListener("abort", cleanup, { once: !0 }), cleanup = signal.removeEventListener.bind(signal, "abort", cleanup)), signal = getAttachOptions(optionsOrUseCapture), listeners24.push({
               type,
               listener,
               optionsOrUseCapture,
@@ -10497,7 +10497,7 @@ Error generating stack: ` + x.message + `
               signal
             );
           }
-          this._eventListeners = listeners23;
+          this._eventListeners = listeners24;
         }
       };
       function addEventListenerToChild(child, type, listener, optionsOrUseCapture) {
@@ -10508,14 +10508,14 @@ Error generating stack: ` + x.message + `
         ), !1;
       }
       FragmentInstance.prototype.removeEventListener = function(type, listener, optionsOrUseCapture) {
-        var listeners23 = this._eventListeners;
-        if (listeners23 !== null && (listener = indexOfEventListener(
-          listeners23,
+        var listeners24 = this._eventListeners;
+        if (listeners24 !== null && (listener = indexOfEventListener(
+          listeners24,
           type,
           listener,
           optionsOrUseCapture
         ), listener !== -1)) {
-          var _listeners$index = listeners23[listener];
+          var _listeners$index = listeners24[listener];
           optionsOrUseCapture = _listeners$index.attachedListener;
           var cleanup = _listeners$index.cleanup;
           _listeners$index = getAttachOptions(_listeners$index.optionsOrUseCapture), traverseVisibleInstancesAndTextInstances(
@@ -10525,7 +10525,7 @@ Error generating stack: ` + x.message + `
             type,
             optionsOrUseCapture,
             _listeners$index
-          ), listeners23.splice(listener, 1), cleanup !== null && cleanup();
+          ), listeners24.splice(listener, 1), cleanup !== null && cleanup();
         }
       };
       function removeEventListenerFromChild(child, type, listener, optionsOrUseCapture) {
@@ -12517,6 +12517,39 @@ Error generating stack: ` + x.message + `
         },
         "octave.summaryClear": "Stored BPMs in this crate sit near one tempo.",
         "octave.unreachable": "Couldn't reach the library server. Check it's running, then press Check again",
+        "flacseek.heading": "FLAC seek tables",
+        "flacseek.intro": "Lists FLAC files with no seek table. Add seek tables writes a 10-second table into existing padding after you confirm. File size, modified time, and audio stay the same. A file with too little padding is left alone.",
+        "flacseek.checking": "Checking FLAC seek tables…",
+        "flacseek.unreadable": "The FLAC seek-table check could not be read.",
+        "flacseek.unreachable": "Couldn't reach the library server. Check it's running, then press Check again",
+        "flacseek.paddingNote": "A seek table is written only into padding the file already has. The audio is not rewritten.",
+        "flacseek.tooLittle": {
+          one: "{count} file has too little padding and will be left alone.",
+          other: "{count} files have too little padding and will be left alone."
+        },
+        "flacseek.summary": {
+          one: "{count} FLAC file has no seek table.",
+          other: "{count} FLAC files have no seek table."
+        },
+        "flacseek.empty": "Every FLAC file in this check already has a seek table.",
+        "flacseek.canFix": "Can add a table in padding",
+        "flacseek.padding": "Too little padding",
+        "flacseek.column.track": "Track",
+        "flacseek.column.file": "File",
+        "flacseek.column.status": "Status",
+        "flacseek.apply": "Add seek tables",
+        "flacseek.applyLabel": "Add seek tables to FLAC files that have enough padding",
+        "flacseek.undo": "Undo seek tables",
+        "flacseek.undoLabel": "Undo the last seek-table write",
+        "flacseek.confirmTitle": "Add seek tables",
+        "flacseek.confirm": "Write a seek table into {count} FLAC files. Size, modified time, and audio stay the same. Files: {files}.",
+        "flacseek.written": {
+          one: "Wrote a seek table into {count} FLAC file.",
+          other: "Wrote a seek table into {count} FLAC files."
+        },
+        "flacseek.undoTitle": "Undo seek tables",
+        "flacseek.undoConfirm": "Put the FLAC files back to the copies saved before the write.",
+        "flacseek.undone": "The FLAC files were put back.",
         "octave.unreadable": "The BPM check could not be read.",
         "octave.written": "Saved {suggested} BPM for {name}. Only the stored BPM changed.",
         "duplicates.readFailed": "Could not read duplicates.",
@@ -12566,6 +12599,15 @@ Error generating stack: ` + x.message + `
         "error.energy_needs_crate": "Choose a crate for an energy check.",
         "error.tempo_needs_crate": "Choose a crate for a tempo check.",
         "error.bpm_needs_crate": "Choose a crate for a BPM check.",
+        "error.flac_seek_needs_confirm": "Confirm the seek-table write before it is saved.",
+        "error.flac_seek_needs_drive": "Choose a stick to scan for FLAC seek tables.",
+        "error.flac_seek_padding": "This FLAC file does not have enough padding for a seek table.",
+        "error.flac_seek_nothing": "No FLAC file in this list can take a seek table.",
+        "error.flac_seek_did_not_stick": "The seek table did not stick. The file was put back.",
+        "error.flac_seek_audio_changed": "The audio frames changed, so the file was put back.",
+        "error.flac_seek_needs_preview": "Preview the seek-table write before it is saved.",
+        "error.flac_seek_preview_stale": "The seek-table preview changed. Review it again. Nothing was written.",
+        "error.flac_seek_undo_stale": "The file is no longer the one this write saved. Nothing was put back.",
         "error.bpm_not_flagged": "That track is not half or double the crate.",
         "error.bpm_fix_mismatch": "That fix does not match this track.",
         "error.bpm_needs_confirm": "Confirm the BPM change before it is saved.",
@@ -13613,6 +13655,7 @@ Error generating stack: ` + x.message + `
         "mode.compare": "Pick two crates. Saving a crate writes the library. Quit Serato first.",
         "mode.drift": "Read-only. This check does not change the library.",
         "mode.octave": "Writes only the stored BPM, after you confirm. The beatgrid is left alone.",
+        "mode.flacseek": "Read-only until you confirm. A seek table is written into existing padding. Size, modified time, and audio stay the same.",
         "mode.duplicates": "Same title, artist, and length within 4 seconds. Select a copy, then merge the others into it.",
         "mode.files": "Files on disk. Cue points stay in the audio file. Crates follow the path.",
         "mode.gig": "Read-only. This check does not change the library.",
@@ -15102,6 +15145,10 @@ Error generating stack: ` + x.message + `
         "tooltip.driftRefresh": "Run the tempo check again on the selected crate.",
         "tooltip.octaveRefresh": "Run the BPM check again on the selected crate.",
         "tooltip.octaveFix": "Double or halve the stored BPM. The beatgrid is left alone.",
+        "tooltip.flacseekRefresh": "Look again for FLAC files that have no seek table.",
+        "tooltip.flacseekApply": "Write a 10-second seek table into existing padding. Size, modified time, and audio stay the same.",
+        "tooltip.flacseekUndo": "Put back the FLAC files from before the seek-table write.",
+        "tooltip.viewFlacseek": "List FLAC files with no seek table. Adding a table is optional and keeps the file size.",
         "tooltip.viewDuplicates": "Show tracks that look like copies of each other.",
         "tooltip.viewFiles": "Show files on disk. Ctrl/Cmd+3.",
         "tooltip.viewGig": "Check the library before a gig. Read-only.",
@@ -15190,6 +15237,7 @@ Error generating stack: ` + x.message + `
         "view.drift": "Tempo drift",
         "view.cloud": "Cloud-only",
         "view.octave": "BPM check",
+        "view.flacseek": "FLAC seek tables",
         "view.duplicates": "Duplicates",
         "view.files": "Organize files",
         "view.gig": "Ready",
@@ -16698,6 +16746,39 @@ Error generating stack: ` + x.message + `
         "octave.unreachable": "No se pudo alcanzar el servidor de la biblioteca. Comprueba que está en marcha y pulsa Volver a comprobar",
         "octave.unreadable": "No se pudo leer la comprobación de BPM.",
         "octave.written": "Se guardó {suggested} BPM en {name}. Solo cambió el BPM guardado.",
+        "flacseek.heading": "Tablas de búsqueda FLAC",
+        "flacseek.intro": "Lista archivos FLAC sin tabla de búsqueda. Añadir tablas escribe una tabla cada 10 segundos en el relleno que ya existe, después de confirmar. El tamaño, la fecha y el audio se quedan igual. Un archivo con poco relleno se deja como está.",
+        "flacseek.checking": "Comprobando tablas de búsqueda FLAC…",
+        "flacseek.unreadable": "No se pudo leer la comprobación de tablas de búsqueda FLAC.",
+        "flacseek.unreachable": "No se pudo alcanzar el servidor de la biblioteca. Comprueba que está en marcha y pulsa Volver a comprobar",
+        "flacseek.paddingNote": "La tabla de búsqueda se escribe solo en el relleno que el archivo ya tiene. El audio no se reescribe.",
+        "flacseek.tooLittle": {
+          one: "{count} archivo tiene poco relleno y se deja como está.",
+          other: "{count} archivos tienen poco relleno y se dejan como están."
+        },
+        "flacseek.summary": {
+          one: "{count} archivo FLAC no tiene tabla de búsqueda.",
+          other: "{count} archivos FLAC no tienen tabla de búsqueda."
+        },
+        "flacseek.empty": "Todos los archivos FLAC de esta comprobación ya tienen tabla de búsqueda.",
+        "flacseek.canFix": "Se puede añadir una tabla en el relleno",
+        "flacseek.padding": "Poco relleno",
+        "flacseek.column.track": "Pista",
+        "flacseek.column.file": "Archivo",
+        "flacseek.column.status": "Estado",
+        "flacseek.apply": "Añadir tablas de búsqueda",
+        "flacseek.applyLabel": "Añadir tablas de búsqueda a los archivos FLAC que tienen bastante relleno",
+        "flacseek.undo": "Deshacer tablas de búsqueda",
+        "flacseek.undoLabel": "Deshacer la última escritura de tablas de búsqueda",
+        "flacseek.confirmTitle": "Añadir tablas de búsqueda",
+        "flacseek.confirm": "Escribe una tabla de búsqueda en {count} archivos FLAC. El tamaño, la fecha y el audio se quedan igual. Archivos: {files}.",
+        "flacseek.written": {
+          one: "Se escribió una tabla de búsqueda en {count} archivo FLAC.",
+          other: "Se escribió una tabla de búsqueda en {count} archivos FLAC."
+        },
+        "flacseek.undoTitle": "Deshacer tablas de búsqueda",
+        "flacseek.undoConfirm": "Devuelve los archivos FLAC a las copias guardadas antes de la escritura.",
+        "flacseek.undone": "Los archivos FLAC se restauraron.",
         "duplicates.readFailed": "No se pudieron leer los duplicados.",
         "error.action_unavailable": "Esa acción no está disponible.",
         "error.crate_salvage_outside": "Ese archivo no está dentro de una carpeta _Serato_.",
@@ -16745,6 +16826,15 @@ Error generating stack: ` + x.message + `
         "error.energy_needs_crate": "Elige una caja para comprobar la energía.",
         "error.tempo_needs_crate": "Elige una caja para comprobar el tempo.",
         "error.bpm_needs_crate": "Elige una caja para comprobar el BPM.",
+        "error.flac_seek_needs_confirm": "Confirma la escritura de la tabla de búsqueda antes de guardarla.",
+        "error.flac_seek_needs_drive": "Elige una memoria USB para buscar tablas FLAC.",
+        "error.flac_seek_padding": "Este archivo FLAC no tiene bastante relleno para una tabla de búsqueda.",
+        "error.flac_seek_nothing": "Ningún archivo FLAC de esta lista puede recibir una tabla de búsqueda.",
+        "error.flac_seek_did_not_stick": "La tabla de búsqueda no se quedó. El archivo se restauró.",
+        "error.flac_seek_audio_changed": "Los fotogramas de audio cambiaron, así que el archivo se restauró.",
+        "error.flac_seek_needs_preview": "Previsualiza la escritura de la tabla de búsqueda antes de guardarla.",
+        "error.flac_seek_preview_stale": "La vista previa de la tabla de búsqueda cambió. Revísala otra vez. No se escribió nada.",
+        "error.flac_seek_undo_stale": "El archivo ya no es el que guardó esta escritura. No se restauró nada.",
         "error.bpm_not_flagged": "Esa pista no está a la mitad ni al doble de la caja.",
         "error.bpm_fix_mismatch": "Esa corrección no coincide con esta pista.",
         "error.bpm_needs_confirm": "Confirma el cambio de BPM antes de guardarlo.",
@@ -17792,6 +17882,7 @@ Error generating stack: ` + x.message + `
         "mode.compare": "Elige dos crates. Guardar una crate escribe en la biblioteca. Cierra Serato primero.",
         "mode.drift": "Solo lectura. Esta comprobación no cambia la biblioteca.",
         "mode.octave": "Escribe solo el BPM guardado, después de confirmar. La rejilla de beats se queda igual.",
+        "mode.flacseek": "Solo lectura hasta que confirmes. La tabla de búsqueda se escribe en el relleno que ya existe. El tamaño, la fecha y el audio se quedan igual.",
         "mode.duplicates": "Mismo título, artista y duración, con 4 segundos de margen. Selecciona una copia y combina las demás en ella.",
         "mode.files": "Archivos en el disco. Los cues se quedan en el archivo de audio. Las cajas siguen la ruta.",
         "mode.gig": "Solo lectura. Esta comprobación no cambia la biblioteca.",
@@ -19281,6 +19372,10 @@ Error generating stack: ` + x.message + `
         "tooltip.driftRefresh": "Vuelve a comprobar el tempo de la caja seleccionada.",
         "tooltip.octaveRefresh": "Vuelve a comprobar el BPM de la caja seleccionada.",
         "tooltip.octaveFix": "Dobla o parte a la mitad el BPM guardado. La rejilla de beats se queda igual.",
+        "tooltip.flacseekRefresh": "Vuelve a buscar archivos FLAC que no tienen tabla de búsqueda.",
+        "tooltip.flacseekApply": "Escribe una tabla de búsqueda cada 10 segundos en el relleno que ya existe. El tamaño, la fecha y el audio se quedan igual.",
+        "tooltip.flacseekUndo": "Devuelve los archivos FLAC a como estaban antes de escribir la tabla.",
+        "tooltip.viewFlacseek": "Lista archivos FLAC sin tabla de búsqueda. Añadir una tabla es opcional y no cambia el tamaño.",
         "tooltip.viewDuplicates": "Muestra pistas que parecen copias unas de otras.",
         "tooltip.viewFiles": "Muestra los archivos del disco. Ctrl/Cmd+3.",
         "tooltip.viewGig": "Comprueba la biblioteca antes del bolo. Solo lectura. No cambia nada.",
@@ -19369,6 +19464,7 @@ Error generating stack: ` + x.message + `
         "view.drift": "Tempo inestable",
         "view.cloud": "Solo en la nube",
         "view.octave": "Comprobar BPM",
+        "view.flacseek": "Tablas de búsqueda FLAC",
         "view.duplicates": "Duplicados",
         "view.files": "Organizar archivos",
         "view.gig": "Listo",
@@ -20527,8 +20623,8 @@ Error generating stack: ` + x.message + `
     return document.addEventListener(LOCALE_EVENT, handler), () => document.removeEventListener(LOCALE_EVENT, handler);
   }
   function pseudo(text2) {
-    let body2 = text2.split(/(\{[a-zA-Z0-9_]+\})/).map((part) => part.startsWith("{") ? part : part.replace(/[a-zA-Z]/g, (ch) => ACCENTS[ch] ?? ch)).join(""), letters = text2.replace(/\{[a-zA-Z0-9_]+\}/g, "").length, pad = "~".repeat(Math.max(1, Math.ceil(letters * 0.3)));
-    return `[${body2} ${pad}]`;
+    let body3 = text2.split(/(\{[a-zA-Z0-9_]+\})/).map((part) => part.startsWith("{") ? part : part.replace(/[a-zA-Z]/g, (ch) => ACCENTS[ch] ?? ch)).join(""), letters = text2.replace(/\{[a-zA-Z0-9_]+\}/g, "").length, pad = "~".repeat(Math.max(1, Math.ceil(letters * 0.3)));
+    return `[${body3} ${pad}]`;
   }
   function catalogFor(locale) {
     return locale === PSEUDO ? CATALOGS.en : CATALOGS[locale];
@@ -20575,8 +20671,8 @@ Error generating stack: ` + x.message + `
     let key = `writeType.${writeType}`;
     return hasKey(key) ? { ...params, action: t(key) } : params;
   }
-  function serverMessage(body2, fallback) {
-    return typeof body2?.code == "string" ? codedText(body2.error || fallback, body2.code, body2.params) : body2?.error || fallback;
+  function serverMessage(body3, fallback) {
+    return typeof body3?.code == "string" ? codedText(body3.error || fallback, body3.code, body3.params) : body3?.error || fallback;
   }
   function applyStatic(root2) {
     let count = 0;
@@ -20867,21 +20963,21 @@ Error generating stack: ` + x.message + `
   function isRecord(value) {
     return typeof value == "object" && value !== null && !Array.isArray(value);
   }
-  async function postJSON(url, body2) {
+  async function postJSON(url, body3) {
     let response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body2)
+      body: JSON.stringify(body3)
     }), payload = await readJSONOr(response, {});
     if (!response.ok) {
-      if (response.status === 409 && payload.code === "library_changed" && !(isRecord(body2) && body2.force === !0)) {
+      if (response.status === 409 && payload.code === "library_changed" && !(isRecord(body3) && body3.force === !0)) {
         let { openConfirm: openConfirm2 } = await Promise.resolve().then(() => (init_shared_dialog(), shared_dialog_exports));
         if (await openConfirm2({
           title: t("write.forceTitle"),
           message: t("write.forceConfirm"),
           confirmLabel: t("write.forceWrite")
-        }) && isRecord(body2))
-          return postJSON(url, { ...body2, force: !0 });
+        }) && isRecord(body3))
+          return postJSON(url, { ...body3, force: !0 });
       }
       let error2 = new Error(serverMessage(payload, t("error.requestStatus", { status: String(response.status) })));
       throw error2.status = response.status, error2.payload = payload, error2;
@@ -20947,6 +21043,7 @@ Error generating stack: ` + x.message + `
       drift: tips.viewDrift,
       cloud: tips.viewCloud,
       octave: tips.viewOctave,
+      flacseek: tips.viewFlacseek,
       players: tips.viewPlayers,
       djay: tips.viewDjay,
       prep: tips.viewPrep,
@@ -21107,6 +21204,8 @@ Error generating stack: ` + x.message + `
       "drift-refresh": tips.driftRefresh,
       "cloud-refresh": tips.cloudRefresh,
       "octave-refresh": tips.octaveRefresh,
+      "flacseek-refresh": tips.flacseekRefresh,
+      "flacseek-tab": tips.viewFlacseek,
       "players-refresh": tips.playersRefresh,
       "djay-run": tips.djayRun,
       "players-target": tips.playersTarget,
@@ -21930,6 +22029,10 @@ Error generating stack: ` + x.message + `
         stickBeforeExport: spec("tooltip.stickBeforeExport"),
         driftRefresh: spec("tooltip.driftRefresh"),
         octaveRefresh: spec("tooltip.octaveRefresh"),
+        flacseekRefresh: spec("tooltip.flacseekRefresh"),
+        flacseekApply: spec("tooltip.flacseekApply"),
+        flacseekUndo: spec("tooltip.flacseekUndo"),
+        viewFlacseek: spec("tooltip.viewFlacseek"),
         playersRefresh: spec("tooltip.playersRefresh"),
         djayRun: spec("tooltip.djayRun"),
         playersTarget: spec("tooltip.playersTarget"),
@@ -22510,6 +22613,7 @@ Error generating stack: ` + x.message + `
         cloudToken: 0,
         driftToken: 0,
         octaveToken: 0,
+        flacseekToken: 0,
         playersToken: 0,
         stickToken: 0,
         healthToken: 0,
@@ -23435,14 +23539,14 @@ Error generating stack: ` + x.message + `
   function setsEqual(left3, right3) {
     return left3.size !== right3.length ? !1 : right3.every((id) => left3.has(id));
   }
-  function applyReport(body2) {
-    if (!Array.isArray(body2.ids) || !Array.isArray(body2.overlay)) return;
-    let canUndo = typeof body2.snapshot_id == "string" && body2.snapshot_id !== "";
-    setsEqual(snapshot2.ids, body2.ids) && setsEqual(snapshot2.overlay, body2.overlay) && snapshot2.canUndo === canUndo || (snapshot2 = {
-      ids: new Set(body2.ids),
-      overlay: new Set(body2.overlay),
+  function applyReport(body3) {
+    if (!Array.isArray(body3.ids) || !Array.isArray(body3.overlay)) return;
+    let canUndo = typeof body3.snapshot_id == "string" && body3.snapshot_id !== "";
+    setsEqual(snapshot2.ids, body3.ids) && setsEqual(snapshot2.overlay, body3.overlay) && snapshot2.canUndo === canUndo || (snapshot2 = {
+      ids: new Set(body3.ids),
+      overlay: new Set(body3.overlay),
       canUndo,
-      count: body2.ids.length
+      count: body3.ids.length
     }, emit4());
   }
   function getPlayedTonight() {
@@ -23458,34 +23562,34 @@ Error generating stack: ` + x.message + `
   }
   async function refreshPlayedTonight(space) {
     try {
-      let response = await fetch(`/api/played-tonight?space=${encodeURIComponent(space)}`), body2 = await response.json();
+      let response = await fetch(`/api/played-tonight?space=${encodeURIComponent(space)}`), body3 = await response.json();
       if (!response.ok) return;
-      applyReport(body2);
+      applyReport(body3);
     } catch {
     }
   }
-  function noticeFor(body2, saved) {
-    if (isQueuedWrite(body2)) {
+  function noticeFor(body3, saved) {
+    if (isQueuedWrite(body3)) {
       setNotice(t("playedTonight.queued"));
       return;
     }
     setNotice(saved);
   }
   async function markPlayedTonight(trackId3, space) {
-    let body2 = await postJSON("/api/played-tonight", {
+    let body3 = await postJSON("/api/played-tonight", {
       action: "mark",
       space,
       id: trackId3
     });
-    applyReport(body2), setNotice(t("playedTonight.marked")), await refreshPlayedTonight(space);
+    applyReport(body3), setNotice(t("playedTonight.marked")), await refreshPlayedTonight(space);
   }
   async function clearPlayedTonight(trackId3, space) {
-    let body2 = await postJSON("/api/played-tonight", {
+    let body3 = await postJSON("/api/played-tonight", {
       action: "clear",
       space,
       id: trackId3
     });
-    applyReport(body2), setNotice(t("playedTonight.cleared")), await refreshPlayedTonight(space);
+    applyReport(body3), setNotice(t("playedTonight.cleared")), await refreshPlayedTonight(space);
   }
   async function savePlayedTonightCrate(space) {
     let preview = await postJSON("/api/played-tonight", {
@@ -23555,8 +23659,8 @@ Error generating stack: ` + x.message + `
   });
 
   // src/lib/crates/crate-pins.ts
-  function apply(body2) {
-    body2.space === state.space && (state.cratePins = Array.isArray(body2.pins) ? body2.pins : [], emitCrates());
+  function apply(body3) {
+    body3.space === state.space && (state.cratePins = Array.isArray(body3.pins) ? body3.pins : [], emitCrates());
   }
   async function loadCratePins(space) {
     try {
@@ -23567,9 +23671,9 @@ Error generating stack: ` + x.message + `
     }
   }
   async function toggleCratePin(id) {
-    let crate = state.crates.find((row) => row.id === id), pinned = isPinned(state.cratePins, state.crates, id) || !crate && state.cratePins.some((pin) => pin.id === id), body2 = pinned ? { action: "unpin", space: state.space, id } : { action: "pin", space: state.space, id, added: crate?.added ?? null, name: crate?.name ?? "" };
+    let crate = state.crates.find((row) => row.id === id), pinned = isPinned(state.cratePins, state.crates, id) || !crate && state.cratePins.some((pin) => pin.id === id), body3 = pinned ? { action: "unpin", space: state.space, id } : { action: "pin", space: state.space, id, added: crate?.added ?? null, name: crate?.name ?? "" };
     try {
-      apply(await postJSON("/api/crate-pins", body2)), setNotice(t(pinned ? "cratePins.unpinned" : "cratePins.pinned", { name: crate?.name ?? "" }));
+      apply(await postJSON("/api/crate-pins", body3)), setNotice(t(pinned ? "cratePins.unpinned" : "cratePins.pinned", { name: crate?.name ?? "" }));
     } catch (error2) {
       setNotice(failureOf(error2).message, "error");
     }
@@ -36389,18 +36493,18 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // node_modules/@mui/utils/useValueAsRef/useValueAsRef.mjs
   function useValueAsRef(value) {
-    let latest28 = useLazyRef(() => createValueRef(value)).current;
-    return latest28.next = value, useEnhancedEffect_default(latest28.effect), latest28;
+    let latest29 = useLazyRef(() => createValueRef(value)).current;
+    return latest29.next = value, useEnhancedEffect_default(latest29.effect), latest29;
   }
   function createValueRef(value) {
-    let latest28 = {
+    let latest29 = {
       current: value,
       next: value,
       effect: () => {
-        latest28.current = latest28.next;
+        latest29.current = latest29.next;
       }
     };
-    return latest28;
+    return latest29;
   }
   var init_useValueAsRef = __esm({
     "node_modules/@mui/utils/useValueAsRef/useValueAsRef.mjs"() {
@@ -42833,8 +42937,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }
     return current3 = normalizeBatch(payload), emit5(), current3;
   }
-  async function postBatch(body2) {
-    let payload = await postJSON("/api/batch", body2);
+  async function postBatch(body3) {
+    let payload = await postJSON("/api/batch", body3);
     return current3 = normalizeBatch(payload), emit5(), current3;
   }
   async function queueCrate(id) {
@@ -43081,8 +43185,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       if (!(spacing2 > 0)) continue;
       let first = Math.max(0, Math.ceil((startSeconds - marker.positionSeconds) / spacing2 - 1e-9)), lastExclusive = Math.ceil((endSeconds - marker.positionSeconds) / spacing2 - 1e-9);
       if (lastExclusive <= first) continue;
-      let emit16 = Math.min(lastExclusive, first + MAX_TICKS);
-      pushRange(ticks, marker.positionSeconds, spacing2, beatIndex, emit16, startSeconds, endSeconds, first);
+      let emit17 = Math.min(lastExclusive, first + MAX_TICKS);
+      pushRange(ticks, marker.positionSeconds, spacing2, beatIndex, emit17, startSeconds, endSeconds, first);
     }
     return ticks;
   }
@@ -43577,12 +43681,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     });
   }
   async function restoreSampleRun(sampleId, overwrite) {
-    let body2 = {
+    let body3 = {
       action: "restore",
       sample_id: sampleId,
       confirm: !0
     };
-    return overwrite && (body2.overwrite = !0), postJSON("/api/sample-run", body2);
+    return overwrite && (body3.overwrite = !0), postJSON("/api/sample-run", body3);
   }
   function stripSlash(path) {
     return path.replace(/[\\/]+$/, "");
@@ -43626,12 +43730,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return postJSON("/api/files", { action: "retry", id, confirm: !0 });
   }
   function restoreUnfinished(id, overwrite) {
-    let body2 = {
+    let body3 = {
       action: "restore",
       id,
       confirm: !0
     };
-    return overwrite && (body2.overwrite = !0), postJSON("/api/files", body2);
+    return overwrite && (body3.overwrite = !0), postJSON("/api/files", body3);
   }
   function parseUnfinished(value) {
     if (!Array.isArray(value)) return [];
@@ -43871,9 +43975,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     dialogStatus = value, emitFiles();
   }
   async function reviewFiles() {
-    let body2 = filesBody(!1);
+    let body3 = filesBody(!1);
     dialogStatus = t("files.checking"), emitFiles();
-    let payload = await postJSON("/api/files", body2);
+    let payload = await postJSON("/api/files", body3);
     filesPreview = payload, dialogStatus = payload.ok ? "" : serverMessage(payload, t("files.notSaved")), payload.serato && bridge.applyStatus(payload.serato), emitFiles();
   }
   function closeFilesDialog() {
@@ -43951,26 +44055,26 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     failure.status === 409 && !sampleHold(failure.payload?.code) && bridge.lockDown(error2), dialogStatus = failure.message, emitFiles();
   }
   function filesBody(confirm) {
-    let body2 = { action: filesAction };
-    if (confirm && (body2.confirm = !0), filesAction === "rename") {
+    let body3 = { action: filesAction };
+    if (confirm && (body3.confirm = !0), filesAction === "rename") {
       let selected3 = selectedFiles();
-      body2.path = selected3[0]?.path || state.filesPickPaths[0], body2.name = dialogName;
+      body3.path = selected3[0]?.path || state.filesPickPaths[0], body3.name = dialogName;
     } else if (filesAction === "move")
-      body2.paths = state.filesPickPaths.length ? [...state.filesPickPaths] : selectedFiles().map((entry2) => entry2.path), body2.destination = state.filesPath;
+      body3.paths = state.filesPickPaths.length ? [...state.filesPickPaths] : selectedFiles().map((entry2) => entry2.path), body3.destination = state.filesPath;
     else if (filesAction === "move_folder")
-      body2.path = state.filesPickSource || state.filesPath, body2.destination = state.filesPath;
+      body3.path = state.filesPickSource || state.filesPath, body3.destination = state.filesPath;
     else if (filesAction === "replace") {
       let selected3 = selectedFiles();
-      body2.path = selected3[0]?.path || "", body2.replacement = dialogReplacement.trim();
+      body3.path = selected3[0]?.path || "", body3.replacement = dialogReplacement.trim();
     } else if (filesAction === "delete")
-      body2.paths = selectedFiles().map((entry2) => entry2.path);
+      body3.paths = selectedFiles().map((entry2) => entry2.path);
     else if (filesAction === "rename_from_tags")
       if (filesTagScope === "crate") {
         let crate = state.activeCrate;
-        typeof crate == "number" && (body2.crate = crate, body2.space = state.space);
+        typeof crate == "number" && (body3.crate = crate, body3.space = state.space);
       } else
-        body2.paths = selectedFiles().map((entry2) => entry2.path);
-    return body2;
+        body3.paths = selectedFiles().map((entry2) => entry2.path);
+    return body3;
   }
   function startRename(trigger) {
     if (selectedFiles().length !== 1) {
@@ -44032,7 +44136,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     paths,
     optimizeWarning
   }) {
-    let [dismissed2, setDismissed] = (0, import_react26.useState)(!1), [confirming3, setConfirming] = (0, import_react26.useState)(!1), [busy12, setBusy2] = (0, import_react26.useState)(!1), [progress, setProgress] = (0, import_react26.useState)(null), [failures, setFailures] = (0, import_react26.useState)([]), showWarning = optimizeWarning && !dismissed2, id = (suffix) => `${idPrefix}-${suffix}`;
+    let [dismissed2, setDismissed] = (0, import_react26.useState)(!1), [confirming3, setConfirming] = (0, import_react26.useState)(!1), [busy13, setBusy2] = (0, import_react26.useState)(!1), [progress, setProgress] = (0, import_react26.useState)(null), [failures, setFailures] = (0, import_react26.useState)([]), showWarning = optimizeWarning && !dismissed2, id = (suffix) => `${idPrefix}-${suffix}`;
     async function preview() {
       setBusy2(!0);
       try {
@@ -44075,7 +44179,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           type: "button",
           id: id("download"),
           ref: tooltipRef(tips.cloudDownload),
-          disabled: busy12,
+          disabled: busy13,
           onClick: () => {
             preview();
           },
@@ -44090,7 +44194,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             id: id("download-confirm"),
             ref: tooltipRef(tips.cloudConfirm),
-            disabled: busy12,
+            disabled: busy13,
             onClick: () => {
               confirmDownload();
             },
@@ -44103,7 +44207,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             id: id("download-cancel"),
             ref: tooltipRef(tips.cloudCancel),
-            disabled: busy12,
+            disabled: busy13,
             onClick: () => setConfirming(!1),
             children: t("cloud.downloadCancel")
           }
@@ -44120,7 +44224,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             id: id("optimize-dismiss"),
             ref: tooltipRef(tips.cloudOptimizeDismiss),
-            disabled: busy12,
+            disabled: busy13,
             onClick: () => {
               dismiss2();
             },
@@ -46581,8 +46685,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // node_modules/@popperjs/core/lib/dom-utils/getDocumentRect.js
   function getDocumentRect(element) {
-    var _element$ownerDocumen, html = getDocumentElement(element), winScroll = getWindowScroll(element), body2 = (_element$ownerDocumen = element.ownerDocument) == null ? void 0 : _element$ownerDocumen.body, width2 = max(html.scrollWidth, html.clientWidth, body2 ? body2.scrollWidth : 0, body2 ? body2.clientWidth : 0), height2 = max(html.scrollHeight, html.clientHeight, body2 ? body2.scrollHeight : 0, body2 ? body2.clientHeight : 0), x = -winScroll.scrollLeft + getWindowScrollBarX(element), y = -winScroll.scrollTop;
-    return getComputedStyle2(body2 || html).direction === "rtl" && (x += max(html.clientWidth, body2 ? body2.clientWidth : 0) - width2), {
+    var _element$ownerDocumen, html = getDocumentElement(element), winScroll = getWindowScroll(element), body3 = (_element$ownerDocumen = element.ownerDocument) == null ? void 0 : _element$ownerDocumen.body, width2 = max(html.scrollWidth, html.clientWidth, body3 ? body3.scrollWidth : 0, body3 ? body3.clientWidth : 0), height2 = max(html.scrollHeight, html.clientHeight, body3 ? body3.scrollHeight : 0, body3 ? body3.clientHeight : 0), x = -winScroll.scrollLeft + getWindowScrollBarX(element), y = -winScroll.scrollTop;
+    return getComputedStyle2(body3 || html).direction === "rtl" && (x += max(html.clientWidth, body3 ? body3.clientWidth : 0) - width2), {
       width: width2,
       height: height2,
       x,
@@ -59626,7 +59730,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       slotProps,
       clearButton,
       headerFilterMenu
-    } = props, other = _objectWithoutPropertiesLoose(props, _excluded29), textFieldProps = slotProps?.root, filterTimeout = useTimeout(), [filterValueState, setFilterValueState] = React154.useState(sanitizeFilterItemValue(item.value)), [applying2, setIsApplying] = React154.useState(!1), id = useId(), rootProps = useGridRootProps(), debounceMs = disableDebounce ? 0 : rootProps.filterDebounceMs, onFilterChange = React154.useCallback((event) => {
+    } = props, other = _objectWithoutPropertiesLoose(props, _excluded29), textFieldProps = slotProps?.root, filterTimeout = useTimeout(), [filterValueState, setFilterValueState] = React154.useState(sanitizeFilterItemValue(item.value)), [applying3, setIsApplying] = React154.useState(!1), id = useId(), rootProps = useGridRootProps(), debounceMs = disableDebounce ? 0 : rootProps.filterDebounceMs, onFilterChange = React154.useCallback((event) => {
       let value = sanitizeFilterItemValue(event.target.value);
       setFilterValueState(value);
       let newItem = _extends({}, item, {
@@ -59654,7 +59758,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         disabled,
         slotProps: _extends({}, textFieldProps?.slotProps, {
           input: _extends({
-            endAdornment: applying2 && debounceMs > 0 ? /* @__PURE__ */ (0, import_jsx_runtime123.jsx)(rootProps.slots.loadIcon, {
+            endAdornment: applying3 && debounceMs > 0 ? /* @__PURE__ */ (0, import_jsx_runtime123.jsx)(rootProps.slots.loadIcon, {
               fontSize: "small",
               color: "action"
             }) : null
@@ -61817,7 +61921,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
       tabIndex,
       disabled,
       disableDebounce = !1
-    } = props, other = _objectWithoutPropertiesLoose(props, _excluded40), rootSlotProps = slotProps?.root.slotProps, filterTimeout = useTimeout(), [filterValueState, setFilterValueState] = React168.useState(() => convertFilterItemValueToInputValue(item.value, type)), [applying2, setIsApplying] = React168.useState(!1), id = useId(), rootProps = useGridRootProps(), debounceMs = disableDebounce ? 0 : rootProps.filterDebounceMs, onFilterChange = React168.useCallback((event) => {
+    } = props, other = _objectWithoutPropertiesLoose(props, _excluded40), rootSlotProps = slotProps?.root.slotProps, filterTimeout = useTimeout(), [filterValueState, setFilterValueState] = React168.useState(() => convertFilterItemValueToInputValue(item.value, type)), [applying3, setIsApplying] = React168.useState(!1), id = useId(), rootProps = useGridRootProps(), debounceMs = disableDebounce ? 0 : rootProps.filterDebounceMs, onFilterChange = React168.useCallback((event) => {
       filterTimeout.clear();
       let value = event.target.value;
       setFilterValueState(value);
@@ -61848,7 +61952,7 @@ return result$$;`.replaceAll("$$", String(filterItemsApplierId)));
         inputRef: focusElementRef,
         slotProps: _extends({}, rootSlotProps, {
           input: _extends({
-            endAdornment: applying2 && debounceMs > 0 ? /* @__PURE__ */ (0, import_jsx_runtime136.jsx)(rootProps.slots.loadIcon, {
+            endAdornment: applying3 && debounceMs > 0 ? /* @__PURE__ */ (0, import_jsx_runtime136.jsx)(rootProps.slots.loadIcon, {
               fontSize: "small",
               color: "action"
             }) : null
@@ -93605,8 +93709,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function fieldEditFingerprint(request) {
     return `${request.ids.join(",")}|${request.field}|${request.value}|${request.files ? "1" : "0"}`;
   }
-  function fieldEditApplyReady(plan, previewed, current5, writable, busy12) {
-    return !plan || !previewed || !writable || busy12 || plan.changes.length === 0 ? !1 : fieldEditFingerprint(previewed) === fieldEditFingerprint(current5);
+  function fieldEditApplyReady(plan, previewed, current5, writable, busy13) {
+    return !plan || !previewed || !writable || busy13 || plan.changes.length === 0 ? !1 : fieldEditFingerprint(previewed) === fieldEditFingerprint(current5);
   }
   function fieldEditSelectedText(count) {
     return t("fieldEdit.selected", { count });
@@ -93914,11 +94018,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     trackId: trackId3,
     variant
   }) {
-    let night = usePlayedTonight(), [busy12, setBusy2] = (0, import_react34.useState)(!1);
+    let night = usePlayedTonight(), [busy13, setBusy2] = (0, import_react34.useState)(!1);
     if (trackId3 === null) return null;
     let inOverlay = night.overlay.has(trackId3), label = inOverlay ? t("playedTonight.clear") : t("playedTonight.markAction"), tip = inOverlay ? tips.playedTonightClear : tips.playedTonightButton;
     async function run(task) {
-      if (!busy12) {
+      if (!busy13) {
         setBusy2(!0);
         try {
           await task();
@@ -93939,7 +94043,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": label,
           ref: tooltipRef(tip),
-          disabled: busy12,
+          disabled: busy13,
           onClick: () => {
             let space = playedTonightSpace();
             run(
@@ -93956,7 +94060,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": t("playedTonight.save"),
           ref: tooltipRef(tips.playedTonightSave),
-          disabled: busy12,
+          disabled: busy13,
           onClick: () => {
             run(() => savePlayedTonightCrate(playedTonightSpace()));
           },
@@ -93970,7 +94074,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": t("playedTonight.undo"),
           ref: tooltipRef(tips.playedTonightUndo),
-          disabled: busy12,
+          disabled: busy13,
           onClick: () => {
             run(() => undoPlayedTonightCrate(playedTonightSpace()));
           },
@@ -94496,11 +94600,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           this.disposed = !0, this.token += 1, this.detach(), this.root?.unmount(), this.root = null;
         }
         async load(id, mine) {
-          let overview = this.fetchOverview(id), body2 = this.fetchWaveform(id);
+          let overview = this.fetchOverview(id), body3 = this.fetchWaveform(id);
           overview.then((serato) => {
             mine !== this.token || !serato || serato.length === 0 || this.overviewSource !== "computed" && (this.seratoColumns = serato, this.overviewSource = "serato", this.overviewHit && (this.overviewHit.dataset.waveformOverview = "serato"), this.overviewCache = null, this.overviewKey = "", this.pushUi(), this.paint());
           });
-          let waveform2 = await body2;
+          let waveform2 = await body3;
           if (mine === this.token) {
             if (waveform2 === "unavailable") {
               this.parsed = null, this.tiles = null, this.setPhase("unavailable"), this.paint();
@@ -95453,7 +95557,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return EDIT_FIELDS.includes(value) ? value : "genre";
   }
   function FieldEditorBar({ selectedIds }) {
-    let list = useTrackList(), [field2, setField] = (0, import_react42.useState)("genre"), [value, setValue] = (0, import_react42.useState)(""), [plan, setPlan] = (0, import_react42.useState)(null), [previewed, setPreviewed] = (0, import_react42.useState)(null), [busy12, setBusy2] = (0, import_react42.useState)(!1), [status5, setStatus] = (0, import_react42.useState)(""), [writeFiles, setWriteFiles] = (0, import_react42.useState)(!1), idsKey = selectedIds.join(",");
+    let list = useTrackList(), [field2, setField] = (0, import_react42.useState)("genre"), [value, setValue] = (0, import_react42.useState)(""), [plan, setPlan] = (0, import_react42.useState)(null), [previewed, setPreviewed] = (0, import_react42.useState)(null), [busy13, setBusy2] = (0, import_react42.useState)(!1), [status5, setStatus] = (0, import_react42.useState)(""), [writeFiles, setWriteFiles] = (0, import_react42.useState)(!1), idsKey = selectedIds.join(",");
     (0, import_react42.useEffect)(() => {
       let count = idsKey === "" ? 0 : idsKey.split(",").filter(Boolean).length;
       setPlan(null), setPreviewed(null), setBusy2(!1), setStatus(fieldEditShows(count) ? fieldEditSelectedText(count) : "");
@@ -95461,7 +95565,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let current5 = (0, import_react42.useMemo)(
       () => ({ ids: [...selectedIds], field: field2, value, files: writeFiles }),
       [selectedIds, field2, value, writeFiles]
-    ), applyReady = fieldEditApplyReady(plan, previewed, current5, list.writable, busy12);
+    ), applyReady = fieldEditApplyReady(plan, previewed, current5, list.writable, busy13);
     if (!fieldEditShows(selectedIds.length)) return null;
     async function onPreview() {
       let fieldNode = document.querySelector("#field-edit-field"), valueNode = document.querySelector("#field-edit-value"), nextField = asEditField(fieldNode?.value ?? field2), nextValue = valueNode?.value ?? value;
@@ -95488,7 +95592,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     async function onApply() {
-      if (fieldEditApplyReady(plan, previewed, current5, list.writable, busy12)) {
+      if (fieldEditApplyReady(plan, previewed, current5, list.writable, busy13)) {
         setBusy2(!0);
         try {
           await applyFieldEdit(current5.ids, current5.field, current5.value, writeFiles);
@@ -95507,7 +95611,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           {
             id: "field-edit-field",
             value: field2,
-            disabled: busy12,
+            disabled: busy13,
             ref: tooltipRef2(tips.fieldEditField),
             onChange: (event) => setField(asEditField(event.currentTarget.value)),
             children: EDIT_FIELDS.map((name) => /* @__PURE__ */ (0, import_jsx_runtime251.jsx)("option", { value: name, children: fieldEditLabel(name) }, name))
@@ -95522,7 +95626,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "field-edit-value",
             type: "text",
             value,
-            disabled: busy12,
+            disabled: busy13,
             ref: tooltipRef2(tips.fieldEditValue),
             onChange: (event) => setValue(event.currentTarget.value),
             onInput: (event) => setValue(event.currentTarget.value)
@@ -95536,7 +95640,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "field-edit-write-files",
             type: "checkbox",
             checked: writeFiles,
-            disabled: busy12,
+            disabled: busy13,
             ref: tooltipRef2(tips.fieldEditWriteFiles),
             onChange: (event) => setWriteFiles(event.currentTarget.checked)
           }
@@ -95552,7 +95656,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           variant: "outlined",
           sx: BUTTON_SX,
           ref: tooltipRef2(tips.fieldEditPreview),
-          disabled: busy12,
+          disabled: busy13,
           onClick: () => {
             onPreview();
           },
@@ -96318,6 +96422,278 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   });
 
+  // src/lib/gig/flac-seek-apply.ts
+  function onFlacSeekReload(reload) {
+    reloadFlacSeek = reload;
+  }
+  function onFlacSeekBusy(mark) {
+    markBusy2 = mark;
+  }
+  function flacSeekSnapshot() {
+    return lastSnapshot;
+  }
+  function body2(action, confirm) {
+    return {
+      action,
+      space: state.space,
+      crate: state.activeCrate === "all" ? "all" : state.activeCrate,
+      confirm
+    };
+  }
+  async function applyFlacSeek() {
+    if (!applying2) {
+      applying2 = !0, markBusy2(!0);
+      try {
+        let plan = await postJSON("/api/flac-seek", body2("preview", !1)), writable = Array.isArray(plan.writable) ? plan.writable : [], count = writable.length, files = writable.map((row) => row.rel || row.file).join(", ");
+        if (!await openConfirm({
+          title: t("flacseek.confirmTitle"),
+          message: t("flacseek.confirm", { count, files }),
+          confirmLabel: t("flacseek.apply")
+        })) return;
+        let written = await postJSON("/api/flac-seek", {
+          ...body2("apply", !0),
+          files: writable.map((row) => ({
+            id: row.id,
+            file: row.file,
+            rel: row.rel || row.file,
+            fingerprint: row.fingerprint
+          }))
+        });
+        lastSnapshot = typeof written.snapshot_id == "string" ? written.snapshot_id : null, await reloadFlacSeek();
+        let message = t("flacseek.written", { count: written.count ?? count });
+        el("flacseek-status").textContent = message, setNotice(message);
+      } catch (error2) {
+        failureOf(error2).status === 409 && bridge.lockDown(error2), el("flacseek-status").textContent = failureOf(error2).message;
+      } finally {
+        applying2 = !1, markBusy2(!1);
+      }
+    }
+  }
+  async function undoFlacSeek() {
+    if (!(applying2 || !lastSnapshot)) {
+      applying2 = !0, markBusy2(!0);
+      try {
+        if (!await openConfirm({
+          title: t("flacseek.undoTitle"),
+          message: t("flacseek.undoConfirm"),
+          confirmLabel: t("flacseek.undo")
+        })) return;
+        await postJSON("/api/flac-seek", {
+          action: "undo",
+          confirm: !0,
+          snapshot_id: lastSnapshot
+        }), lastSnapshot = null, await reloadFlacSeek();
+        let message = t("flacseek.undone");
+        el("flacseek-status").textContent = message, setNotice(message);
+      } catch (error2) {
+        failureOf(error2).status === 409 && bridge.lockDown(error2), el("flacseek-status").textContent = failureOf(error2).message;
+      } finally {
+        applying2 = !1, markBusy2(!1);
+      }
+    }
+  }
+  var applying2, lastSnapshot, reloadFlacSeek, markBusy2, init_flac_seek_apply = __esm({
+    "src/lib/gig/flac-seek-apply.ts"() {
+      "use strict";
+      init_api();
+      init_bridge();
+      init_dom();
+      init_i18n();
+      init_state();
+      init_notice_store();
+      init_shared_dialog();
+      applying2 = !1, lastSnapshot = null, reloadFlacSeek = async () => {
+      }, markBusy2 = () => {
+      };
+    }
+  });
+
+  // src/lib/gig/flac-seek-view.ts
+  function flacSeekScopeLabel() {
+    return state.activeCrate === "all" ? t("gig.wholeSpace") : state.crates.find((row) => row.id === state.activeCrate)?.name || t("gig.wholeSpace");
+  }
+  function flacSeekViewRows(files) {
+    return files.map((file, index) => ({
+      id: String(file.id ?? `${file.file}-${index}`),
+      title: file.name || file.file,
+      file: file.file,
+      status: file.can_fix ? t("flacseek.canFix") : t("flacseek.padding"),
+      canFix: !!file.can_fix
+    }));
+  }
+  var init_flac_seek_view = __esm({
+    "src/lib/gig/flac-seek-view.ts"() {
+      "use strict";
+      init_i18n();
+      init_state();
+    }
+  });
+
+  // src/pages/FlacSeekReport.tsx
+  function flacSeekColumns() {
+    return [
+      {
+        field: "title",
+        headerName: t("flacseek.column.track"),
+        flex: 1.2,
+        minWidth: 160
+      },
+      {
+        field: "file",
+        headerName: t("flacseek.column.file"),
+        flex: 0.8,
+        minWidth: 120
+      },
+      {
+        field: "status",
+        headerName: t("flacseek.column.status"),
+        flex: 1,
+        minWidth: 160
+      }
+    ];
+  }
+  function FlacSeekReport() {
+    let { flacseek } = useGig(), payload = flacseek.report;
+    if (!payload) return null;
+    let files = payload.files || [], rows = flacSeekViewRows(files), canWrite = files.some((file) => file.can_fix);
+    return /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)(import_jsx_runtime256.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("flacseek.paddingNote") }),
+      payload.too_little_padding > 0 ? /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("flacseek.tooLittle", { count: payload.too_little_padding }) }) : null,
+      files.length ? /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)(import_jsx_runtime256.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("flacseek.summary", { count: files.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(ReportGrid, { rows, columns: flacSeekColumns(), getRowId: (row) => row.id })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("flacseek.empty") }),
+      /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)("p", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(
+          Button_default,
+          {
+            size: "small",
+            type: "button",
+            disabled: flacseek.busy || !canWrite,
+            "aria-label": t("flacseek.applyLabel"),
+            ref: tooltipRef2(tips.flacseekApply),
+            onClick: () => {
+              applyFlacSeek();
+            },
+            children: t("flacseek.apply")
+          }
+        ),
+        " ",
+        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(
+          Button_default,
+          {
+            size: "small",
+            type: "button",
+            disabled: flacseek.busy || !flacSeekSnapshot(),
+            "aria-label": t("flacseek.undoLabel"),
+            ref: tooltipRef2(tips.flacseekUndo),
+            onClick: () => {
+              undoFlacSeek();
+            },
+            children: t("flacseek.undo")
+          }
+        )
+      ] })
+    ] });
+  }
+  var import_jsx_runtime256, init_FlacSeekReport = __esm({
+    "src/pages/FlacSeekReport.tsx"() {
+      "use strict";
+      init_Button2();
+      init_GigContext();
+      init_ReportGrid();
+      init_flac_seek_apply();
+      init_flac_seek_view();
+      init_i18n();
+      init_tooltip_ref();
+      init_tooltip_strings();
+      import_jsx_runtime256 = __toESM(require_jsx_runtime(), 1);
+    }
+  });
+
+  // src/lib/gig/flac-seek.ts
+  function emit11() {
+    let snapshot5 = getFlacSeekSnapshot();
+    for (let listener of listeners16) listener(snapshot5);
+  }
+  function setFlacSeekBusy(value) {
+    busy2 = value, emit11();
+  }
+  function beginBusy4() {
+    let button = el("flacseek-refresh");
+    button.disabled = !0, button.setAttribute("aria-busy", "true"), el("flacseek-panel").setAttribute("aria-busy", "true"), el("flacseek-status").textContent = t("flacseek.checking");
+  }
+  function endBusy4() {
+    let button = el("flacseek-refresh");
+    button.disabled = !1, button.setAttribute("aria-busy", "false"), el("flacseek-panel").setAttribute("aria-busy", "false");
+  }
+  function failStatus4(message) {
+    el("flacseek-status").textContent = message;
+  }
+  function updateScope4() {
+    el("flacseek-scope").textContent = flacSeekScopeLabel();
+  }
+  function getFlacSeekSnapshot() {
+    return { report: latest4, scope: flacSeekScopeLabel(), busy: busy2 };
+  }
+  function subscribeFlacSeek(listener) {
+    return listeners16.add(listener), () => {
+      listeners16.delete(listener);
+    };
+  }
+  function wireFlacSeek() {
+    let panel = el("flacseek-panel");
+    panel.dataset.flacseekWired !== "true" && (panel.dataset.flacseekWired = "true", onFlacSeekReload(() => loadFlacSeek()), onFlacSeekBusy(setFlacSeekBusy), el("flacseek-refresh").addEventListener("click", () => {
+      loadFlacSeek();
+    }), islandRoot5 = mountIsland(el("flacseek-report"), (0, import_react47.createElement)(FlacSeekReport)));
+  }
+  async function loadFlacSeek() {
+    let token11 = ++state.flacseekToken;
+    beginBusy4();
+    let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate);
+    try {
+      let response = await fetch(
+        `/api/flac-seek?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
+      );
+      if (token11 !== state.flacseekToken) return;
+      let payload = await readJSON(response).catch(() => null);
+      if (token11 !== state.flacseekToken) return;
+      if (!response.ok || payload === null) {
+        failStatus4(serverMessage(payload, t("flacseek.unreadable"))), settle = "retry";
+        return;
+      }
+      latest4 = payload, el("flacseek-status").textContent = "", updateScope4(), emit11(), settle = "report";
+    } catch {
+      if (token11 !== state.flacseekToken) return;
+      failStatus4(t("flacseek.unreachable")), settle = "retry";
+    } finally {
+      if (token11 !== state.flacseekToken) return;
+      endBusy4(), settle === "retry" && el("flacseek-refresh").focus(), settle === "report" && el("flacseek-report").focus();
+    }
+  }
+  function showFlacSeekFailure(error2) {
+    let message = error2 instanceof Error && error2.message ? error2.message : t("flacseek.unreadable");
+    failStatus4(message), endBusy4(), el("flacseek-refresh").focus();
+  }
+  function repaintFlacSeek() {
+    updateScope4(), emit11();
+  }
+  var import_react47, listeners16, latest4, busy2, islandRoot5, init_flac_seek = __esm({
+    "src/lib/gig/flac-seek.ts"() {
+      "use strict";
+      import_react47 = __toESM(require_react(), 1);
+      init_api();
+      init_mount();
+      init_FlacSeekReport();
+      init_dom();
+      init_i18n();
+      init_state();
+      init_flac_seek_apply();
+      init_flac_seek_view();
+      listeners16 = /* @__PURE__ */ new Set(), latest4 = null, busy2 = !1, islandRoot5 = null;
+    }
+  });
+
   // src/lib/gig/players-view.ts
   function playersScopeLabel() {
     return state.activeCrate === "all" ? t("gig.wholeSpace") : state.crates.find((row) => row.id === state.activeCrate)?.name || t("gig.wholeSpace");
@@ -96458,15 +96834,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/pages/PlayerCompatReport.tsx
   function VerdictMark({ verdict, label, rowId }) {
     let hatch = `players-hatch-${rowId}`;
-    return /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)("span", { className: "verdict", "data-verdict": verdict, children: [
-      verdict === "wont_play" ? /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("pattern", { id: hatch, width: "4", height: "4", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)", children: /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("line", { x1: "0", y1: "0", x2: "0", y2: "4", stroke: "currentColor", strokeWidth: "1.5" }) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("path", { d: "M8 1.2 14.5 14.2H1.5Z", fill: `url(#${hatch})`, stroke: "currentColor", strokeWidth: "1.4" })
+    return /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)("span", { className: "verdict", "data-verdict": verdict, children: [
+      verdict === "wont_play" ? /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("pattern", { id: hatch, width: "4", height: "4", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)", children: /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("line", { x1: "0", y1: "0", x2: "0", y2: "4", stroke: "currentColor", strokeWidth: "1.5" }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("path", { d: "M8 1.2 14.5 14.2H1.5Z", fill: `url(#${hatch})`, stroke: "currentColor", strokeWidth: "1.4" })
       ] }) : null,
-      verdict === "check_first" ? /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("path", { d: "M8 1.5 14.5 8 8 14.5 1.5 8Z", fill: "none", stroke: "currentColor", strokeWidth: "1.6" }) }) : null,
-      verdict === "will_play" ? /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6" }) }) : null,
-      verdict === "unknown" ? /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeDasharray: "2 2" }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("span", { children: label })
+      verdict === "check_first" ? /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("path", { d: "M8 1.5 14.5 8 8 14.5 1.5 8Z", fill: "none", stroke: "currentColor", strokeWidth: "1.6" }) }) : null,
+      verdict === "will_play" ? /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6" }) }) : null,
+      verdict === "unknown" ? /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeDasharray: "2 2" }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("span", { children: label })
     ] });
   }
   function playerColumns() {
@@ -96478,7 +96854,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         headerName: t("players.column.result"),
         flex: 0.7,
         minWidth: 130,
-        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(VerdictMark, { verdict: params.row.verdict, label: params.row.result, rowId: params.row.id })
+        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(VerdictMark, { verdict: params.row.verdict, label: params.row.result, rowId: params.row.id })
       },
       { field: "reason", headerName: t("players.column.reason"), flex: 1.6, minWidth: 220 },
       { field: "fix", headerName: t("players.column.fix"), flex: 1.2, minWidth: 180 }
@@ -96487,65 +96863,65 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function PlayerCompatReport() {
     let { players } = useGig(), payload = players.report;
     if (!payload)
-      return /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)(import_jsx_runtime256.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)("p", { className: "gig-note verdict", "data-verdict": "unknown", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeDasharray: "2 2" }) }),
+      return /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)(import_jsx_runtime257.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)("p", { className: "gig-note verdict", "data-verdict": "unknown", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("circle", { cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeDasharray: "2 2" }) }),
           t("players.notChecked")
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("players.notCheckedDetail") })
+        /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t("players.notCheckedDetail") })
       ] });
     let rows = playersViewRows(payload, players.show), counts = payload.counts, docs = payload.documents.map((item) => item.code).join(", ");
-    return /* @__PURE__ */ (0, import_jsx_runtime256.jsxs)(import_jsx_runtime256.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("players.caveat") }),
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("players.manual", { docs }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("players.filesystems", { listed: payload.filesystems.join(", ") }) }),
-      payload.filesystems_not_supported.length ? /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("players.filesystemsAbsent", { absent: payload.filesystems_not_supported.join(", ") }) }) : null,
-      payload.notes.map((code) => /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: noteText(code) }, code)),
-      /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("players.summary", {
+    return /* @__PURE__ */ (0, import_jsx_runtime257.jsxs)(import_jsx_runtime257.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t("players.caveat") }),
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t("players.manual", { docs }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t("players.filesystems", { listed: payload.filesystems.join(", ") }) }),
+      payload.filesystems_not_supported.length ? /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t("players.filesystemsAbsent", { absent: payload.filesystems_not_supported.join(", ") }) }) : null,
+      payload.notes.map((code) => /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: noteText(code) }, code)),
+      /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t("players.summary", {
         wont: counts.wont_play,
         check: counts.check_first,
         ok: counts.will_play,
         unknown: counts.unknown
       }) }),
-      rows.length ? /* @__PURE__ */ (0, import_jsx_runtime256.jsx)(ReportGrid, { rows, columns: playerColumns(), getRowId: (row) => row.id }) : /* @__PURE__ */ (0, import_jsx_runtime256.jsx)("p", { className: "gig-note", children: t("players.emptyFilter") })
+      rows.length ? /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(ReportGrid, { rows, columns: playerColumns(), getRowId: (row) => row.id }) : /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("p", { className: "gig-note", children: t("players.emptyFilter") })
     ] });
   }
-  var import_jsx_runtime256, init_PlayerCompatReport = __esm({
+  var import_jsx_runtime257, init_PlayerCompatReport = __esm({
     "src/pages/PlayerCompatReport.tsx"() {
       "use strict";
       init_GigContext();
       init_ReportGrid();
       init_players_view();
       init_i18n();
-      import_jsx_runtime256 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime257 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/lib/gig/players.ts
-  function emit11() {
+  function emit12() {
     let snapshot5 = getPlayersSnapshot();
-    for (let listener of listeners16) listener(snapshot5);
+    for (let listener of listeners17) listener(snapshot5);
   }
-  function beginBusy4() {
+  function beginBusy5() {
     let button = el("players-refresh");
     button.disabled = !0, button.setAttribute("aria-busy", "true"), el("players-panel").setAttribute("aria-busy", "true"), el("players-status").textContent = t("players.checking");
   }
-  function endBusy4() {
+  function endBusy5() {
     let button = el("players-refresh");
     button.disabled = !1, button.setAttribute("aria-busy", "false"), el("players-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus4(message) {
+  function failStatus5(message) {
     el("players-status").textContent = message;
   }
-  function updateScope4() {
+  function updateScope5() {
     el("players-scope").textContent = playersScopeLabel();
   }
   function getPlayersSnapshot() {
-    return { report: latest4, scope: playersScopeLabel(), show: show2 };
+    return { report: latest5, scope: playersScopeLabel(), show: show2 };
   }
   function subscribePlayers(listener) {
-    return listeners16.add(listener), () => {
-      listeners16.delete(listener);
+    return listeners17.add(listener), () => {
+      listeners17.delete(listener);
     };
   }
   function wirePlayers() {
@@ -96555,12 +96931,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), el("players-target").addEventListener("change", () => {
       loadPlayers();
     }), el("players-show").addEventListener("change", () => {
-      show2 = el("players-show").value || "problems", emit11();
-    }), islandRoot5 = mountIsland(el("players-report"), (0, import_react47.createElement)(PlayerCompatReport)));
+      show2 = el("players-show").value || "problems", emit12();
+    }), islandRoot6 = mountIsland(el("players-report"), (0, import_react48.createElement)(PlayerCompatReport)));
   }
   async function loadPlayers() {
     let token11 = ++state.playersToken;
-    beginBusy4();
+    beginBusy5();
     let settle = "none", player2 = el("players-target").value || "club", params = new URLSearchParams({
       space: state.space,
       player: player2,
@@ -96573,29 +96949,29 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.playersToken) return;
       if (!response.ok || payload === null) {
-        failStatus4(serverMessage(payload, t("players.unreadable"))), settle = "retry";
+        failStatus5(serverMessage(payload, t("players.unreadable"))), settle = "retry";
         return;
       }
-      latest4 = payload, el("players-status").textContent = "", updateScope4(), emit11(), settle = "report";
+      latest5 = payload, el("players-status").textContent = "", updateScope5(), emit12(), settle = "report";
     } catch {
       if (token11 !== state.playersToken) return;
-      failStatus4(t("players.unreachable")), settle = "retry";
+      failStatus5(t("players.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.playersToken) return;
-      endBusy4(), settle === "retry" && el("players-refresh").focus(), settle === "report" && el("players-report").focus();
+      endBusy5(), settle === "retry" && el("players-refresh").focus(), settle === "report" && el("players-report").focus();
     }
   }
   function showPlayersFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("players.unreadable");
-    failStatus4(message), endBusy4(), el("players-refresh").focus();
+    failStatus5(message), endBusy5(), el("players-refresh").focus();
   }
   function repaintPlayers() {
-    updateScope4(), emit11();
+    updateScope5(), emit12();
   }
-  var import_react47, listeners16, latest4, show2, islandRoot5, init_players = __esm({
+  var import_react48, listeners17, latest5, show2, islandRoot6, init_players = __esm({
     "src/lib/gig/players.ts"() {
       "use strict";
-      import_react47 = __toESM(require_react(), 1);
+      import_react48 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_PlayerCompatReport();
@@ -96603,7 +96979,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_state();
       init_players_view();
-      listeners16 = /* @__PURE__ */ new Set(), latest4 = null, show2 = "problems", islandRoot5 = null;
+      listeners17 = /* @__PURE__ */ new Set(), latest5 = null, show2 = "problems", islandRoot6 = null;
     }
   });
 
@@ -96655,7 +97031,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         headerName: t("portable.column.problem"),
         flex: 1,
         minWidth: 140,
-        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("span", { className: "portable-kind", children: params.value })
+        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("span", { className: "portable-kind", children: params.value })
       },
       {
         field: "crate",
@@ -96674,22 +97050,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         headerName: t("portable.column.fix"),
         flex: 1.4,
         minWidth: 160,
-        renderCell: (params) => params.value ? /* @__PURE__ */ (0, import_jsx_runtime257.jsx)("span", { className: "portable-fix", children: String(params.value) }) : null
+        renderCell: (params) => params.value ? /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("span", { className: "portable-fix", children: String(params.value) }) : null
       }
     ];
   }
   function PortableReport() {
     let { portable } = useGig(), report = portable.report, rows = report ? portableViewRows(report) : [], columns = portableColumns();
-    return rows.length ? /* @__PURE__ */ (0, import_jsx_runtime257.jsx)(ReportGrid, { rows, columns, getRowId: (row) => row.id }) : null;
+    return rows.length ? /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(ReportGrid, { rows, columns, getRowId: (row) => row.id }) : null;
   }
-  var import_jsx_runtime257, init_PortableReport = __esm({
+  var import_jsx_runtime258, init_PortableReport = __esm({
     "src/pages/PortableReport.tsx"() {
       "use strict";
       init_GigContext();
       init_ReportGrid();
       init_i18n();
       init_portable_view();
-      import_jsx_runtime257 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime258 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -96701,11 +97077,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let parts = drive.replace(/[\\/]+$/, "").split(/[\\/]/).filter(Boolean);
     return parts[parts.length - 1] ?? drive;
   }
-  function parseStickCueReport(body2) {
-    if (!isRecord3(body2) || typeof body2.status != "string") return null;
+  function parseStickCueReport(body3) {
+    if (!isRecord3(body3) || typeof body3.status != "string") return null;
     let cues2 = [];
-    if (Array.isArray(body2.cues))
-      for (let row of body2.cues)
+    if (Array.isArray(body3.cues))
+      for (let row of body3.cues)
         !isRecord3(row) || typeof row.file != "string" || typeof row.index != "number" || cues2.push({
           file: row.file,
           index: row.index,
@@ -96715,23 +97091,23 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           skip: typeof row.skip == "string" ? row.skip : null
         });
     let skipped = [];
-    if (Array.isArray(body2.skipped))
-      for (let row of body2.skipped)
+    if (Array.isArray(body3.skipped))
+      for (let row of body3.skipped)
         !isRecord3(row) || typeof row.file != "string" || typeof row.skip != "string" || skipped.push({ file: row.file, skip: row.skip });
-    let count = typeof body2.count == "number" ? body2.count : cues2.filter((cue) => cue.skip === null).length;
+    let count = typeof body3.count == "number" ? body3.count : cues2.filter((cue) => cue.skip === null).length;
     return {
-      preview: body2.preview === !0,
-      written: body2.written === !0,
-      status: body2.status,
-      libraryStatus: typeof body2.library_status == "string" ? body2.library_status : "",
-      drive: typeof body2.drive == "string" ? body2.drive : "",
+      preview: body3.preview === !0,
+      written: body3.written === !0,
+      status: body3.status,
+      libraryStatus: typeof body3.library_status == "string" ? body3.library_status : "",
+      drive: typeof body3.drive == "string" ? body3.drive : "",
       count,
       cues: cues2,
       skipped
     };
   }
-  async function postStick(body2) {
-    let payload = await postJSON("/api/stick-cues", body2), report = parseStickCueReport(payload);
+  async function postStick(body3) {
+    let payload = await postJSON("/api/stick-cues", body3), report = parseStickCueReport(payload);
     if (!report) throw new Error(t("error.requestFailed"));
     return report;
   }
@@ -96834,8 +97210,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickBackupPanel.tsx
   function StickBackupPanel() {
-    let live = (0, import_react48.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react48.useState)(""), [report, setReport] = (0, import_react48.useState)(null), [error2, setError] = (0, import_react48.useState)(""), [busy12, setBusy2] = (0, import_react48.useState)(!1), tokenRef = (0, import_react48.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy12;
-    (0, import_react48.useEffect)(() => {
+    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react49.useState)(""), [report, setReport] = (0, import_react49.useState)(null), [error2, setError] = (0, import_react49.useState)(""), [busy13, setBusy2] = (0, import_react49.useState)(!1), tokenRef = (0, import_react49.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy13;
+    (0, import_react49.useEffect)(() => {
       if (!source2) {
         setReport(null);
         return;
@@ -96864,10 +97240,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         token11 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime258.jsxs)("section", { id: "stick-backup", className: "operations", "aria-labelledby": "stick-backup-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("h2", { id: "stick-backup-heading", className: "operations-heading", children: t("stickBackup.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("p", { className: "notice", children: t("stickBackup.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime259.jsxs)("section", { id: "stick-backup", className: "operations", "aria-labelledby": "stick-backup-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("h2", { id: "stick-backup-heading", className: "operations-heading", children: t("stickBackup.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("p", { className: "notice", children: t("stickBackup.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
         TextField_default,
         {
           id: "stick-backup-dest",
@@ -96881,8 +97257,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           onChange: (event) => setDest(event.target.value)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime258.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime259.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
           Button_default,
           {
             id: "stick-backup-preview",
@@ -96898,7 +97274,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickBackup.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime258.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
           Button_default,
           {
             id: "stick-backup-copy",
@@ -96915,13 +97291,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime258.jsx)("p", { id: "stick-backup-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || stickBackupStatusText(report) || t("stickBackup.never") })
+      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("p", { id: "stick-backup-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || stickBackupStatusText(report) || t("stickBackup.never") })
     ] });
   }
-  var import_react48, import_jsx_runtime258, BUTTON_SX2, init_StickBackupPanel = __esm({
+  var import_react49, import_jsx_runtime259, BUTTON_SX2, init_StickBackupPanel = __esm({
     "src/components/StickBackupPanel.tsx"() {
       "use strict";
-      import_react48 = __toESM(require_react(), 1);
+      import_react49 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_TextField2();
@@ -96932,7 +97308,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_portable();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime258 = __toESM(require_jsx_runtime(), 1), BUTTON_SX2 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime259 = __toESM(require_jsx_runtime(), 1), BUTTON_SX2 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -96956,11 +97332,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), response = await fetch(`/api/stick-masters?${params.toString()}`);
     return await readReport(response);
   }
-  async function postStickMasters(body2) {
+  async function postStickMasters(body3) {
     return await postJSON("/api/stick-masters", {
-      ...body2,
-      stick: body2.stick.trim(),
-      crate: body2.crate === void 0 ? "all" : body2.crate
+      ...body3,
+      stick: body3.stick.trim(),
+      crate: body3.crate === void 0 ? "all" : body3.crate
     });
   }
   var init_stick_masters = __esm({
@@ -97001,7 +97377,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickMastersPanel.tsx
   function StickMastersPanel() {
-    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react49.useState)("wav"), [report, setReport] = (0, import_react49.useState)(null), [error2, setError] = (0, import_react49.useState)(""), [busy12, setBusy2] = (0, import_react49.useState)(!1);
+    let live = (0, import_react50.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react50.useState)("wav"), [report, setReport] = (0, import_react50.useState)(null), [error2, setError] = (0, import_react50.useState)(""), [busy13, setBusy2] = (0, import_react50.useState)(!1);
     async function review() {
       setBusy2(!0), setError("");
       try {
@@ -97056,11 +97432,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     let detail3 = error2 || stickMastersStatus(report), tracks = report?.tracks ?? [], skipped = report?.skipped ?? [];
-    return /* @__PURE__ */ (0, import_jsx_runtime259.jsxs)("section", { id: "stick-masters", className: "operations", "aria-labelledby": "stick-masters-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("h2", { id: "stick-masters-heading", className: "operations-heading", children: t("stickMasters.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("p", { className: "notice", children: t("stickMasters.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime259.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime260.jsxs)("section", { id: "stick-masters", className: "operations", "aria-labelledby": "stick-masters-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("h2", { id: "stick-masters-heading", className: "operations-heading", children: t("stickMasters.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("p", { className: "notice", children: t("stickMasters.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime260.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
           Button_default,
           {
             id: "stick-masters-wav",
@@ -97076,7 +97452,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickMasters.wav")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
           Button_default,
           {
             id: "stick-masters-aiff",
@@ -97092,7 +97468,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickMasters.aiff")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
           Button_default,
           {
             id: "stick-masters-review",
@@ -97100,7 +97476,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy12,
+            disabled: busy13,
             ref: tooltipRef2(tips.stickMastersReview),
             onClick: () => {
               review();
@@ -97108,7 +97484,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickMasters.review")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
           Button_default,
           {
             id: "stick-masters-write",
@@ -97116,7 +97492,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy12,
+            disabled: busy13,
             ref: tooltipRef2(tips.stickMastersWrite),
             onClick: () => {
               write2();
@@ -97124,7 +97500,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickMasters.write")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
           Button_default,
           {
             id: "stick-masters-undo",
@@ -97132,7 +97508,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy12,
+            disabled: busy13,
             ref: tooltipRef2(tips.stickMastersUndo),
             onClick: () => {
               undo();
@@ -97141,15 +97517,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("p", { id: "stick-masters-status", className: "notice", role: "status", "aria-live": "polite", children: detail3 }),
-      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("ul", { id: "stick-masters-list", children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("li", { children: stickMastersRow(track.name || track.file || "", track.rel || "") }, `${track.rel ?? ""}-${track.id ?? track.file ?? ""}`)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("ul", { id: "stick-masters-skipped", children: skipped.map((row) => /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("li", { children: stickMastersSkip(row.file || row.name || "", row.reason || "", format) }, `${row.file ?? ""}-${row.reason ?? ""}`)) })
+      /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("p", { id: "stick-masters-status", className: "notice", role: "status", "aria-live": "polite", children: detail3 }),
+      /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("ul", { id: "stick-masters-list", children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("li", { children: stickMastersRow(track.name || track.file || "", track.rel || "") }, `${track.rel ?? ""}-${track.id ?? track.file ?? ""}`)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("ul", { id: "stick-masters-skipped", children: skipped.map((row) => /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("li", { children: stickMastersSkip(row.file || row.name || "", row.reason || "", format) }, `${row.file ?? ""}-${row.reason ?? ""}`)) })
     ] });
   }
-  var import_react49, import_jsx_runtime259, BUTTON_SX3, init_StickMastersPanel = __esm({
+  var import_react50, import_jsx_runtime260, BUTTON_SX3, init_StickMastersPanel = __esm({
     "src/components/StickMastersPanel.tsx"() {
       "use strict";
-      import_react49 = __toESM(require_react(), 1);
+      import_react50 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_api();
@@ -97162,7 +97538,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_notice_store();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime259 = __toESM(require_jsx_runtime(), 1), BUTTON_SX3 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime260 = __toESM(require_jsx_runtime(), 1), BUTTON_SX3 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -97177,8 +97553,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
     return payload;
   }
-  async function postStickRekordbox(body2) {
-    return await postJSON("/api/stick-rekordbox", body2);
+  async function postStickRekordbox(body3) {
+    return await postJSON("/api/stick-rekordbox", body3);
   }
   var init_stick_rekordbox = __esm({
     "src/lib/gig/stick-rekordbox.ts"() {
@@ -97211,8 +97587,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickRekordboxPanel.tsx
   function StickRekordboxPanel() {
-    let live = (0, import_react50.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), drive = portableDriveRoot(live.stickDrive || ""), [report, setReport] = (0, import_react50.useState)(null), [error2, setError] = (0, import_react50.useState)(""), [busy12, setBusy2] = (0, import_react50.useState)(!1), [premergeFolder, setPremergeFolder] = (0, import_react50.useState)(""), [usePremerge, setUsePremerge] = (0, import_react50.useState)(!1), tokenRef = (0, import_react50.useRef)(0), ready = !!drive && !busy12;
-    (0, import_react50.useEffect)(() => {
+    let live = (0, import_react51.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), drive = portableDriveRoot(live.stickDrive || ""), [report, setReport] = (0, import_react51.useState)(null), [error2, setError] = (0, import_react51.useState)(""), [busy13, setBusy2] = (0, import_react51.useState)(!1), [premergeFolder, setPremergeFolder] = (0, import_react51.useState)(""), [usePremerge, setUsePremerge] = (0, import_react51.useState)(!1), tokenRef = (0, import_react51.useRef)(0), ready = !!drive && !busy13;
+    (0, import_react51.useEffect)(() => {
       if (!drive) {
         setReport(null);
         return;
@@ -97224,11 +97600,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         token11 === tokenRef.current && setError(failureOf(caught).message);
       });
     }, [drive]);
-    async function run(body2) {
+    async function run(body3) {
       let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
-        let payload = await postStickRekordbox({ drive, ...body2 });
+        let payload = await postStickRekordbox({ drive, ...body3 });
         if (token11 !== tokenRef.current) return;
         setReport(payload);
       } catch (caught) {
@@ -97265,12 +97641,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       });
     }
     let canRestore = ready && (restoreSource === "snapshot" ? !!report?.snapshot_id : !!premergeFolder);
-    return /* @__PURE__ */ (0, import_jsx_runtime260.jsxs)("section", { id: "stick-rekordbox", className: "operations", "aria-labelledby": "stick-rekordbox-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("h2", { id: "stick-rekordbox-heading", className: "operations-heading", children: t("stickRekordbox.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("p", { className: "notice", children: t("stickRekordbox.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("p", { className: "notice", children: t("stickRekordbox.audio") }),
-      /* @__PURE__ */ (0, import_jsx_runtime260.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime261.jsxs)("section", { id: "stick-rekordbox", className: "operations", "aria-labelledby": "stick-rekordbox-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)("h2", { id: "stick-rekordbox-heading", className: "operations-heading", children: t("stickRekordbox.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)("p", { className: "notice", children: t("stickRekordbox.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)("p", { className: "notice", children: t("stickRekordbox.audio") }),
+      /* @__PURE__ */ (0, import_jsx_runtime261.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
           Button_default,
           {
             id: "stick-rekordbox-snapshot",
@@ -97286,7 +97662,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickRekordbox.snapshot")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
           Button_default,
           {
             id: "stick-rekordbox-preview",
@@ -97306,7 +97682,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickRekordbox.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
           Button_default,
           {
             id: "stick-rekordbox-restore",
@@ -97322,7 +97698,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stickRekordbox.restore")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
           Button_default,
           {
             id: "stick-rekordbox-undo",
@@ -97339,11 +97715,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      stickRekordboxHasPremerge(report) ? /* @__PURE__ */ (0, import_jsx_runtime260.jsxs)(Stack_default, { spacing: 1, sx: { mt: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
+      stickRekordboxHasPremerge(report) ? /* @__PURE__ */ (0, import_jsx_runtime261.jsxs)(Stack_default, { spacing: 1, sx: { mt: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
           FormControlLabel_default,
           {
-            control: /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
+            control: /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
               Checkbox_default,
               {
                 id: "stick-rekordbox-premerge",
@@ -97357,7 +97733,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             label: t("stickRekordbox.premerge")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
           TextField_default,
           {
             id: "stick-rekordbox-folder",
@@ -97368,17 +97744,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             disabled: !usePremerge,
             inputRef: tooltipRef2(tips.stickRekordboxFolder),
             onChange: (event) => setPremergeFolder(event.target.value),
-            children: folders.map((folder) => /* @__PURE__ */ (0, import_jsx_runtime260.jsx)(MenuItem_default, { value: folder.name ?? "", children: folder.name }, folder.name))
+            children: folders.map((folder) => /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(MenuItem_default, { value: folder.name ?? "", children: folder.name }, folder.name))
           }
         )
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime260.jsx)("p", { id: "stick-rekordbox-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || stickRekordboxStatusText(report) })
+      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)("p", { id: "stick-rekordbox-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || stickRekordboxStatusText(report) })
     ] });
   }
-  var import_react50, import_jsx_runtime260, BUTTON_SX4, init_StickRekordboxPanel = __esm({
+  var import_react51, import_jsx_runtime261, BUTTON_SX4, init_StickRekordboxPanel = __esm({
     "src/components/StickRekordboxPanel.tsx"() {
       "use strict";
-      import_react50 = __toESM(require_react(), 1);
+      import_react51 = __toESM(require_react(), 1);
       init_Button2();
       init_Checkbox2();
       init_FormControlLabel2();
@@ -97392,7 +97768,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_portable();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime260 = __toESM(require_jsx_runtime(), 1), BUTTON_SX4 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime261 = __toESM(require_jsx_runtime(), 1), BUTTON_SX4 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -97415,7 +97791,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     surface,
     report: reportOverride
   }) {
-    let live = (0, import_react51.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), report = reportOverride !== void 0 ? reportOverride : live.stickReport ?? null, status5 = reportOverride !== void 0 ? "" : live.stickStatus ?? "", listed = listedStickCues(report), suffix = surface === "files" ? "-files" : "", titleId = `stick-title${suffix}`, statusId = `stick-status${suffix}`, listId = `stick-list${suffix}`, detail3 = status5;
+    let live = (0, import_react52.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), report = reportOverride !== void 0 ? reportOverride : live.stickReport ?? null, status5 = reportOverride !== void 0 ? "" : live.stickStatus ?? "", listed = listedStickCues(report), suffix = surface === "files" ? "-files" : "", titleId = `stick-title${suffix}`, statusId = `stick-status${suffix}`, listId = `stick-list${suffix}`, detail3 = status5;
     !detail3 && report && (detail3 = libraryNote(report), !detail3 && report.status === "ready" && listed.length === 0 && (detail3 = t("stick.empty")));
     async function review() {
       let drive = portableSnapshot().stickDrive ?? "";
@@ -97438,10 +97814,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setStickCueState(portableSnapshot().stickReport ?? null, message), setNotice(message, "error");
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime261.jsxs)("section", { className: "operations", "aria-labelledby": titleId, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)("h3", { id: titleId, className: "operations-heading", children: t("stick.title") }),
-      /* @__PURE__ */ (0, import_jsx_runtime261.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime262.jsxs)("section", { className: "operations", "aria-labelledby": titleId, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("h3", { id: titleId, className: "operations-heading", children: t("stick.title") }),
+      /* @__PURE__ */ (0, import_jsx_runtime262.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(
           Button_default,
           {
             id: surface === "files" ? "stick-review-files" : "stick-review",
@@ -97456,7 +97832,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("stick.review")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(
           Button_default,
           {
             id: surface === "files" ? "stick-import-files" : "stick-import",
@@ -97472,23 +97848,23 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)("p", { id: statusId, className: "notice", role: "status", "aria-live": "polite", children: detail3 }),
-      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)("ul", { id: listId, children: listed.map((cue) => /* @__PURE__ */ (0, import_jsx_runtime261.jsx)("li", { children: cueText(cue) }, `${cue.file}-${cue.index}`)) })
+      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("p", { id: statusId, className: "notice", role: "status", "aria-live": "polite", children: detail3 }),
+      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("ul", { id: listId, children: listed.map((cue) => /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("li", { children: cueText(cue) }, `${cue.file}-${cue.index}`)) })
     ] });
   }
   function PortableFindings() {
-    return /* @__PURE__ */ (0, import_jsx_runtime261.jsxs)(import_jsx_runtime261.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(PortableReport, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(StickMastersPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(StickRekordboxPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(StickBackupPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime261.jsx)(StickCuePanel, { surface: "gig" })
+    return /* @__PURE__ */ (0, import_jsx_runtime262.jsxs)(import_jsx_runtime262.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(PortableReport, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(StickMastersPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(StickRekordboxPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(StickBackupPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(StickCuePanel, { surface: "gig" })
     ] });
   }
-  var import_react51, import_jsx_runtime261, BUTTON_SX5, init_StickCuePanel = __esm({
+  var import_react52, import_jsx_runtime262, BUTTON_SX5, init_StickCuePanel = __esm({
     "src/components/StickCuePanel.tsx"() {
       "use strict";
-      import_react51 = __toESM(require_react(), 1);
+      import_react52 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_PortableReport();
@@ -97503,7 +97879,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_StickRekordboxPanel();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime261 = __toESM(require_jsx_runtime(), 1), BUTTON_SX5 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime262 = __toESM(require_jsx_runtime(), 1), BUTTON_SX5 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -97524,8 +97900,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/lib/gig/portable-smart.ts
   function postPortableSmart(drive, action, extra = {}) {
-    let body2 = { action, drive, space: state.space };
-    return extra.overwrite === !0 && (body2.overwrite = !0), extra.confirm === !0 && (body2.confirm = !0), postJSON("/api/portable-smart", body2);
+    let body3 = { action, drive, space: state.space };
+    return extra.overwrite === !0 && (body3.overwrite = !0), extra.confirm === !0 && (body3.confirm = !0), postJSON("/api/portable-smart", body3);
   }
   var init_portable_smart = __esm({
     "src/lib/gig/portable-smart.ts"() {
@@ -97538,21 +97914,21 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/lib/gig/portable.ts
   function emitPortable() {
     snapshot4 = {
-      report: latest5,
+      report: latest6,
       status: statusText,
       stickReport,
       stickStatus,
       stickDrive,
       smartConfirm: showConfirm,
       smartOverwrite: showOverwrite,
-      smartBusy: busy2
+      smartBusy: busy3
     };
-    for (let listener of listeners17) listener(snapshot4);
+    for (let listener of listeners18) listener(snapshot4);
     emitFiles();
   }
   function subscribePortable(listener) {
-    return listeners17.add(listener), () => {
-      listeners17.delete(listener);
+    return listeners18.add(listener), () => {
+      listeners18.delete(listener);
     };
   }
   function portableSnapshot() {
@@ -97626,7 +98002,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     typeof dialog.showModal == "function" && !dialog.open && dialog.showModal(), await runPortableCheck(path);
   }
   async function loadPortableView() {
-    wirePortable(), beginBusy5(), paintStatus(t("portable.checking"));
+    wirePortable(), beginBusy6(), paintStatus(t("portable.checking"));
     let settle = "none";
     try {
       lastRoots = (await fetchLibraryRoots()).roots, paintDrivePicker(lastRoots);
@@ -97639,13 +98015,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     } catch (error2) {
       fail(error2 instanceof Error && error2.message ? error2.message : t("portable.unreadable")), settle = "retry";
     } finally {
-      if (!islandRoot6) return;
-      endBusy5(), settle === "retry" && el("portable-check").focus(), settle === "report" && el("portable-view-verdict").focus();
+      if (!islandRoot7) return;
+      endBusy6(), settle === "retry" && el("portable-check").focus(), settle === "report" && el("portable-view-verdict").focus();
     }
   }
   function showPortableFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("portable.unreadable");
-    fail(message), endBusy5(), el("portable-check").focus();
+    fail(message), endBusy6(), el("portable-check").focus();
   }
   function repaintPortable() {
     for (let button of document.querySelectorAll(".files-portable")) {
@@ -97653,7 +98029,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let name = button.dataset.portableName ?? "";
       name && button.setAttribute("aria-label", t("portable.checkLabel", { name }));
     }
-    el("portable-check").textContent = t("portable.check"), lastRoots.length && paintDrivePicker(lastRoots), latest5 && renderPortableReport(latest5);
+    el("portable-check").textContent = t("portable.check"), lastRoots.length && paintDrivePicker(lastRoots), latest6 && renderPortableReport(latest6);
   }
   function wirePortable() {
     let dialog = el("portable-dialog");
@@ -97673,41 +98049,41 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       confirmPortableRestore();
     }), el("portable-smart-overwrite").addEventListener("click", () => {
       overwritePortableSmart();
-    }), islandRoot6 = mountIsland(el("portable-view-findings"), (0, import_react52.createElement)(PortableFindings)));
+    }), islandRoot7 = mountIsland(el("portable-view-findings"), (0, import_react53.createElement)(PortableFindings)));
   }
   function renderPortableReport(report) {
-    latest5 = report;
+    latest6 = report;
     let verdictText = report.missing_drive ? t("portable.missing") : report.ready ? t("portable.ready") : t("portable.notReady");
     el("portable-view-verdict").textContent = verdictText, el("portable-view-summary").textContent = report.summary, el("portable-view-status").textContent = "", statusText = "", emitPortable();
   }
   async function runPortableCheck(path) {
     wirePortable();
     let drive = portableDriveRoot(path), mine = ++token2;
-    if (latest5 = null, lastDrive = drive, showConfirm = !1, showOverwrite = !1, setStickDrive(drive), stickReport = null, stickStatus = "", clearReport(), paintStatus(t("portable.checking")), paintSmartButtons(), !drive) {
+    if (latest6 = null, lastDrive = drive, showConfirm = !1, showOverwrite = !1, setStickDrive(drive), stickReport = null, stickStatus = "", clearReport(), paintStatus(t("portable.checking")), paintSmartButtons(), !drive) {
       fail(t("portable.unreadable"));
       return;
     }
-    beginBusy5();
+    beginBusy6();
     try {
       let response = await fetch(`/api/drive-check?drive=${encodeURIComponent(drive)}`);
       if (mine !== token2) return;
-      let body2 = await readJSON(response).catch(() => null);
+      let body3 = await readJSON(response).catch(() => null);
       if (mine !== token2) return;
       if (!response.ok) {
-        fail(serverMessage(errorBody(body2), t("portable.unreadable")));
+        fail(serverMessage(errorBody(body3), t("portable.unreadable")));
         return;
       }
-      let report = parseDriveReport(body2);
+      let report = parseDriveReport(body3);
       if (!report) {
         fail(t("portable.unreadable"));
         return;
       }
-      latest5 = report, paintStatus(""), renderPortableReport(report);
+      latest6 = report, paintStatus(""), renderPortableReport(report);
     } catch {
       if (mine !== token2) return;
       fail(t("portable.unreachable"));
     } finally {
-      mine === token2 && endBusy5();
+      mine === token2 && endBusy6();
     }
   }
   function paintDrivePicker(roots) {
@@ -97728,7 +98104,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     note2.textContent = missing.map((root2) => t("portable.offlineNamed", { name: root2.label })).join(" ");
   }
   function fail(message) {
-    latest5 = null, clearReport(), paintStatus(message);
+    latest6 = null, clearReport(), paintStatus(message);
   }
   function clearReport() {
     el("portable-view-verdict").textContent = "", el("portable-view-summary").textContent = "";
@@ -97736,13 +98112,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function paintStatus(message) {
     statusText = message, el("portable-view-status").textContent = message, emitPortable();
   }
-  function beginBusy5() {
-    busy2 = !0;
+  function beginBusy6() {
+    busy3 = !0;
     let button = el("portable-check");
     button.disabled = !0, button.setAttribute("aria-busy", "true"), el("portable-panel").setAttribute("aria-busy", "true"), paintSmartButtons(), emitPortable();
   }
-  function endBusy5() {
-    busy2 = !1;
+  function endBusy6() {
+    busy3 = !1;
     let button = el("portable-check");
     button.disabled = !hasConnected, button.setAttribute("aria-busy", "false"), el("portable-panel").setAttribute("aria-busy", "false"), paintSmartButtons(), emitPortable();
   }
@@ -97774,7 +98150,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       paintStatus(t("portable.unreadable"));
       return;
     }
-    lastDrive = drive, beginBusy5(), paintStatus(t("portable.smartBusy"));
+    lastDrive = drive, beginBusy6(), paintStatus(t("portable.smartBusy"));
     try {
       let result = await postPortableSmart(drive, action, extra);
       showConfirm = !1, showOverwrite = !1;
@@ -97783,7 +98159,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     } catch (error2) {
       showConfirm = !1, showOverwrite = !1, paintStatus(error2 instanceof Error && error2.message ? error2.message : t("portable.unreadable"));
     } finally {
-      endBusy5();
+      endBusy6();
     }
   }
   function smartStatus2(result) {
@@ -97792,7 +98168,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return result.action === "copy" ? (result.written && bits.push(t("portable.smartCopied")), result.needs_overwrite && bits.push(t("portable.smartKept")), bits.length || bits.push(t("portable.smartNothing"))) : result.action === "preview" ? bits.push(result.needs_confirm ? t("portable.smartNeedsConfirm") : t("portable.smartPreview")) : result.written ? bits.push(t("portable.smartRestored")) : result.needs_confirm ? bits.push(t("portable.smartNeedsConfirm")) : bits.push(t("portable.smartNothing")), fallback.length && bits.push(`${fallback.map((crate) => crate.name).join(", ")}. ${t("portable.smartFallback")}`), bits.join(" ");
   }
   function paintSmartButtons() {
-    let locked = busy2 || !hasConnected;
+    let locked = busy3 || !hasConnected;
     el("portable-smart-copy").disabled = locked, el("portable-smart-restore").disabled = locked, el("portable-smart-confirm").disabled = locked, el("portable-smart-overwrite").disabled = locked, el("portable-smart-confirm").hidden = !showConfirm, el("portable-smart-overwrite").hidden = !showOverwrite;
   }
   function isRecord4(value) {
@@ -97803,13 +98179,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function errorBody(value) {
     if (!isRecord4(value)) return null;
-    let body2 = {};
-    return typeof value.error == "string" && (body2.error = value.error), typeof value.code == "string" && (body2.code = value.code), body2.error === void 0 && body2.code === void 0 ? null : body2;
+    let body3 = {};
+    return typeof value.error == "string" && (body3.error = value.error), typeof value.code == "string" && (body3.code = value.code), body3.error === void 0 && body3.code === void 0 ? null : body3;
   }
-  var import_react52, FINDING_CAP, islandRoot6, token2, latest5, stickReport, stickStatus, stickDrive, lastRoots, opener, hasConnected, statusText, lastDrive, busy2, showConfirm, showOverwrite, listeners17, snapshot4, init_portable = __esm({
+  var import_react53, FINDING_CAP, islandRoot7, token2, latest6, stickReport, stickStatus, stickDrive, lastRoots, opener, hasConnected, statusText, lastDrive, busy3, showConfirm, showOverwrite, listeners18, snapshot4, init_portable = __esm({
     "src/lib/gig/portable.ts"() {
       "use strict";
-      import_react52 = __toESM(require_react(), 1);
+      import_react53 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_StickCuePanel();
@@ -97821,7 +98197,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_strings();
       init_portable_smart();
       init_portable_view();
-      FINDING_CAP = 100, islandRoot6 = null, token2 = 0, latest5 = null, stickReport = null, stickStatus = "", stickDrive = "", lastRoots = [], opener = null, hasConnected = !1, statusText = "", lastDrive = "", busy2 = !1, showConfirm = !1, showOverwrite = !1, listeners17 = /* @__PURE__ */ new Set(), snapshot4 = {
+      FINDING_CAP = 100, islandRoot7 = null, token2 = 0, latest6 = null, stickReport = null, stickStatus = "", stickDrive = "", lastRoots = [], opener = null, hasConnected = !1, statusText = "", lastDrive = "", busy3 = !1, showConfirm = !1, showOverwrite = !1, listeners18 = /* @__PURE__ */ new Set(), snapshot4 = {
         report: null,
         status: "",
         stickReport: null,
@@ -97862,7 +98238,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/pages/StickHealthPanel.tsx
   function CoverageLine({ item }) {
     let mark = coverageMark(item), state2 = mark === "unchecked" ? t("stick.coverage.unchecked") : t("stick.coverage.checked"), extra = mark === "pass" ? t("stick.coverage.pass") : t("stick.coverage.notPass");
-    return /* @__PURE__ */ (0, import_jsx_runtime262.jsxs)("li", { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime263.jsxs)("li", { children: [
       t(coverageNameKey(item.id)),
       ": ",
       state2,
@@ -97876,9 +98252,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       free: sizeLabel(report.free_bytes),
       total: sizeLabel(report.total_bytes)
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime262.jsxs)(import_jsx_runtime262.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("p", { className: dying ? "stick-dying" : "gig-note", role: dying ? "alert" : void 0, children: t(verdictKey(report.status)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime262.jsxs)("p", { className: "gig-note", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime263.jsxs)(import_jsx_runtime263.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime263.jsx)("p", { className: dying ? "stick-dying" : "gig-note", role: dying ? "alert" : void 0, children: t(verdictKey(report.status)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime263.jsxs)("p", { className: "gig-note", children: [
         t("stick.partition"),
         ": ",
         t(partitionLabelKey(report.partition_map)),
@@ -97889,35 +98265,35 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         ". ",
         free
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("p", { className: "gig-note", children: t("stick.sample", { count: report.sample_count, seconds: report.seconds }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("p", { className: "gig-note", children: t(formatBlockedKey(report.format_blocked)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("p", { className: "gig-note", children: t("stick.onelibrary") }),
-      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("h3", { className: "gig-note", children: t("stick.coverageHeading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime262.jsx)("ul", { children: report.coverage.map((item) => /* @__PURE__ */ (0, import_jsx_runtime262.jsx)(CoverageLine, { item }, item.id)) })
+      /* @__PURE__ */ (0, import_jsx_runtime263.jsx)("p", { className: "gig-note", children: t("stick.sample", { count: report.sample_count, seconds: report.seconds }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime263.jsx)("p", { className: "gig-note", children: t(formatBlockedKey(report.format_blocked)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime263.jsx)("p", { className: "gig-note", children: t("stick.onelibrary") }),
+      /* @__PURE__ */ (0, import_jsx_runtime263.jsx)("h3", { className: "gig-note", children: t("stick.coverageHeading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime263.jsx)("ul", { children: report.coverage.map((item) => /* @__PURE__ */ (0, import_jsx_runtime263.jsx)(CoverageLine, { item }, item.id)) })
     ] });
   }
-  var import_jsx_runtime262, init_StickHealthPanel = __esm({
+  var import_jsx_runtime263, init_StickHealthPanel = __esm({
     "src/pages/StickHealthPanel.tsx"() {
       "use strict";
       init_GigContext();
       init_stick_health_view();
       init_format();
       init_i18n();
-      import_jsx_runtime262 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime263 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/lib/gig/stick-health.ts
-  function emit12() {
+  function emit13() {
     let snapshot5 = getStickSnapshot();
-    for (let listener of listeners18) listener(snapshot5);
+    for (let listener of listeners19) listener(snapshot5);
   }
   function getStickSnapshot() {
-    return { report: latest6, drives: drives.slice(), status: statusText2, busy: busy3 };
+    return { report: latest7, drives: drives.slice(), status: statusText2, busy: busy4 };
   }
   function subscribeStick(listener) {
-    return listeners18.add(listener), () => {
-      listeners18.delete(listener);
+    return listeners19.add(listener), () => {
+      listeners19.delete(listener);
     };
   }
   function paintDrives() {
@@ -97929,101 +98305,101 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
     previous2 && [...select.options].some((option) => option.value === previous2) && (select.value = previous2), select.disabled = drives.length === 0;
   }
-  function beginBusy6() {
-    busy3 = !0;
+  function beginBusy7() {
+    busy4 = !0;
     let button = el("stick-run");
-    button.disabled = !0, button.setAttribute("aria-busy", "true"), el("stick-panel").setAttribute("aria-busy", "true"), el("stick-status").textContent = t("stick.checking"), emit12();
+    button.disabled = !0, button.setAttribute("aria-busy", "true"), el("stick-panel").setAttribute("aria-busy", "true"), el("stick-status").textContent = t("stick.checking"), emit13();
   }
-  function endBusy6() {
-    busy3 = !1;
+  function endBusy7() {
+    busy4 = !1;
     let button = el("stick-run");
-    button.disabled = drives.length === 0, button.setAttribute("aria-busy", "false"), el("stick-panel").setAttribute("aria-busy", "false"), emit12();
+    button.disabled = drives.length === 0, button.setAttribute("aria-busy", "false"), el("stick-panel").setAttribute("aria-busy", "false"), emit13();
   }
   function wireStick() {
     let panel = el("stick-panel");
     panel.dataset.stickWired !== "true" && (panel.dataset.stickWired = "true", el("stick-run").addEventListener("click", () => {
       let path = el("stick-drive").value;
       if (!path) {
-        statusText2 = t("stick.noDrives"), el("stick-status").textContent = statusText2, emit12();
+        statusText2 = t("stick.noDrives"), el("stick-status").textContent = statusText2, emit13();
         return;
       }
       runStickCheck(path);
-    }), islandRoot7 = mountIsland(el("stick-report"), (0, import_react53.createElement)(StickHealthPanel)));
+    }), islandRoot8 = mountIsland(el("stick-report"), (0, import_react54.createElement)(StickHealthPanel)));
   }
   async function loadStickView() {
     wireStick();
     let token11 = ++state.stickToken;
-    beginBusy6();
+    beginBusy7();
     try {
       let response = await fetch("/api/stick-health");
       if (token11 !== state.stickToken) return;
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.stickToken) return;
       if (!response.ok || payload === null || !Array.isArray(payload.drives)) {
-        statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy6();
+        statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy7();
         return;
       }
-      drives = payload.drives.filter((row) => typeof row.path == "string" && row.path !== ""), paintDrives(), statusText2 = drives.length ? "" : t("stick.noDrives"), el("stick-status").textContent = statusText2, endBusy6(), drives.length === 1 && drives[0] && await runStickCheck(drives[0].path);
+      drives = payload.drives.filter((row) => typeof row.path == "string" && row.path !== ""), paintDrives(), statusText2 = drives.length ? "" : t("stick.noDrives"), el("stick-status").textContent = statusText2, endBusy7(), drives.length === 1 && drives[0] && await runStickCheck(drives[0].path);
     } catch {
       if (token11 !== state.stickToken) return;
-      statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy6();
+      statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy7();
     }
   }
   async function runStickCheck(path) {
     wireStick();
     let token11 = ++state.stickToken;
-    beginBusy6();
+    beginBusy7();
     try {
       let response = await fetch(`/api/stick-health?drive=${encodeURIComponent(path)}`);
       if (token11 !== state.stickToken) return;
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.stickToken) return;
       if (!response.ok || payload === null || typeof payload.status != "string") {
-        statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy6(), el("stick-run").focus();
+        statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy7(), el("stick-run").focus();
         return;
       }
-      latest6 = payload, statusText2 = "", el("stick-status").textContent = "", endBusy6(), el("stick-report").focus();
+      latest7 = payload, statusText2 = "", el("stick-status").textContent = "", endBusy7(), el("stick-report").focus();
     } catch {
       if (token11 !== state.stickToken) return;
-      statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy6(), el("stick-run").focus();
+      statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy7(), el("stick-run").focus();
     }
   }
   function showStickFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("stick.unreadable");
     statusText2 = message;
     let status5 = document.getElementById("stick-status");
-    status5 && (status5.textContent = message), busy3 = !1, emit12();
+    status5 && (status5.textContent = message), busy4 = !1, emit13();
   }
   function repaintStick() {
-    emit12();
+    emit13();
   }
-  var import_react53, listeners18, latest6, drives, statusText2, busy3, islandRoot7, init_stick_health = __esm({
+  var import_react54, listeners19, latest7, drives, statusText2, busy4, islandRoot8, init_stick_health = __esm({
     "src/lib/gig/stick-health.ts"() {
       "use strict";
-      import_react53 = __toESM(require_react(), 1);
+      import_react54 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_StickHealthPanel();
       init_dom();
       init_i18n();
       init_state();
-      listeners18 = /* @__PURE__ */ new Set(), latest6 = null, drives = [], statusText2 = "", busy3 = !1, islandRoot7 = null;
+      listeners19 = /* @__PURE__ */ new Set(), latest7 = null, drives = [], statusText2 = "", busy4 = !1, islandRoot8 = null;
     }
   });
 
   // src/lib/health/health-events.ts
   function subscribeHealth(listener) {
-    return listeners19.add(listener), () => {
-      listeners19.delete(listener);
+    return listeners20.add(listener), () => {
+      listeners20.delete(listener);
     };
   }
   function emitHealth() {
-    for (let listener of [...listeners19]) listener();
+    for (let listener of [...listeners20]) listener();
   }
-  var listeners19, init_health_events = __esm({
+  var listeners20, init_health_events = __esm({
     "src/lib/health/health-events.ts"() {
       "use strict";
-      listeners19 = /* @__PURE__ */ new Set();
+      listeners20 = /* @__PURE__ */ new Set();
     }
   });
 
@@ -98081,7 +98457,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/Dialog/Dialog.mjs
-  var React293, import_jsx_runtime263, DialogBackdrop, useUtilityClasses105, DialogRoot, DialogContainer, DialogPaper, Dialog, Dialog_default, init_Dialog = __esm({
+  var React293, import_jsx_runtime264, DialogBackdrop, useUtilityClasses105, DialogRoot, DialogContainer, DialogPaper, Dialog, Dialog_default, init_Dialog = __esm({
     "node_modules/@mui/material/Dialog/Dialog.mjs"() {
       "use client";
       React293 = __toESM(require_react(), 1);
@@ -98100,7 +98476,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DefaultPropsProvider4();
       init_useSlot();
       init_focusable();
-      import_jsx_runtime263 = __toESM(require_jsx_runtime(), 1), DialogBackdrop = styled_default2(Backdrop_default, {
+      import_jsx_runtime264 = __toESM(require_jsx_runtime(), 1), DialogBackdrop = styled_default2(Backdrop_default, {
         name: "MuiDialog",
         slot: "Backdrop"
       })({
@@ -98364,7 +98740,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             role: "presentation"
           }
         });
-        return /* @__PURE__ */ (0, import_jsx_runtime263.jsx)(RootSlot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(RootSlot, {
           closeAfterTransition: !0,
           slots: {
             backdrop: BackdropSlot
@@ -98380,15 +98756,15 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           onClick: handleBackdropClick,
           ...rootSlotProps,
           ...other,
-          children: /* @__PURE__ */ (0, import_jsx_runtime263.jsx)(TransitionSlot, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(TransitionSlot, {
             ...transitionSlotProps,
-            children: /* @__PURE__ */ (0, import_jsx_runtime263.jsx)(ContainerSlot, {
+            children: /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(ContainerSlot, {
               onMouseDown: handleMouseDown,
               ...containerSlotProps,
-              children: /* @__PURE__ */ (0, import_jsx_runtime263.jsx)(PaperSlot, {
+              children: /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(PaperSlot, {
                 as: PaperComponent,
                 ...paperSlotProps,
-                children: /* @__PURE__ */ (0, import_jsx_runtime263.jsx)(DialogContext_default.Provider, {
+                children: /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(DialogContext_default.Provider, {
                   value: dialogContextValue,
                   children
                 })
@@ -98421,7 +98797,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/DialogContent/DialogContent.mjs
-  var React294, import_jsx_runtime264, useUtilityClasses106, DialogContentRoot, DialogContent, DialogContent_default, init_DialogContent = __esm({
+  var React294, import_jsx_runtime265, useUtilityClasses106, DialogContentRoot, DialogContent, DialogContent_default, init_DialogContent = __esm({
     "node_modules/@mui/material/DialogContent/DialogContent.mjs"() {
       "use client";
       React294 = __toESM(require_react(), 1);
@@ -98432,7 +98808,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DefaultPropsProvider4();
       init_dialogContentClasses();
       init_dialogTitleClasses();
-      import_jsx_runtime264 = __toESM(require_jsx_runtime(), 1), useUtilityClasses106 = (ownerState) => {
+      import_jsx_runtime265 = __toESM(require_jsx_runtime(), 1), useUtilityClasses106 = (ownerState) => {
         let {
           classes: classes2,
           dividers
@@ -98491,7 +98867,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           ...props,
           dividers
         }, classes2 = useUtilityClasses106(ownerState);
-        return /* @__PURE__ */ (0, import_jsx_runtime264.jsx)(DialogContentRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(DialogContentRoot, {
           className: clsx_default(classes2.root, className),
           ownerState,
           ref,
@@ -98521,10 +98897,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     contentRef,
     onRoot
   }) {
-    let open = isSharedDialogOpen(id), rootRef = (0, import_react54.useRef)(null);
-    return (0, import_react54.useLayoutEffect)(() => {
+    let open = isSharedDialogOpen(id), rootRef = (0, import_react55.useRef)(null);
+    return (0, import_react55.useLayoutEffect)(() => {
       rootRef.current?.setAttribute("data-open", open ? "true" : "false");
-    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(
+    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(
       Dialog_default,
       {
         open,
@@ -98541,18 +98917,18 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onClose: (_event, reason) => {
           reason !== "backdropClick" && setSharedDialogOpen(id, !1);
         },
-        children: /* @__PURE__ */ (0, import_jsx_runtime265.jsx)(DialogContent_default, { ref: contentRef, sx: { p: 0 }, children })
+        children: /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(DialogContent_default, { ref: contentRef, sx: { p: 0 }, children })
       }
     );
   }
-  var import_react54, import_jsx_runtime265, init_CenteredDialog = __esm({
+  var import_react55, import_jsx_runtime266, init_CenteredDialog = __esm({
     "src/components/CenteredDialog.tsx"() {
       "use strict";
-      import_react54 = __toESM(require_react(), 1);
+      import_react55 = __toESM(require_react(), 1);
       init_Dialog2();
       init_DialogContent2();
       init_shared_dialog();
-      import_jsx_runtime265 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime266 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -98569,7 +98945,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/DialogActions/DialogActions.mjs
-  var React295, import_jsx_runtime266, useUtilityClasses107, DialogActionsRoot, DialogActions, DialogActions_default, init_DialogActions = __esm({
+  var React295, import_jsx_runtime267, useUtilityClasses107, DialogActionsRoot, DialogActions, DialogActions_default, init_DialogActions = __esm({
     "node_modules/@mui/material/DialogActions/DialogActions.mjs"() {
       "use client";
       React295 = __toESM(require_react(), 1);
@@ -98578,7 +98954,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_zero_styled();
       init_DefaultPropsProvider4();
       init_dialogActionsClasses();
-      import_jsx_runtime266 = __toESM(require_jsx_runtime(), 1), useUtilityClasses107 = (ownerState) => {
+      import_jsx_runtime267 = __toESM(require_jsx_runtime(), 1), useUtilityClasses107 = (ownerState) => {
         let {
           classes: classes2,
           disableSpacing
@@ -98623,7 +98999,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           ...props,
           disableSpacing
         }, classes2 = useUtilityClasses107(ownerState);
-        return /* @__PURE__ */ (0, import_jsx_runtime266.jsx)(DialogActionsRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(DialogActionsRoot, {
           className: clsx_default(classes2.root, className),
           ownerState,
           ref,
@@ -98654,7 +99030,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/DialogContentText/DialogContentText.mjs
-  var React296, import_jsx_runtime267, useUtilityClasses108, DialogContentTextRoot, DialogContentText, DialogContentText_default, init_DialogContentText = __esm({
+  var React296, import_jsx_runtime268, useUtilityClasses108, DialogContentTextRoot, DialogContentText, DialogContentText_default, init_DialogContentText = __esm({
     "node_modules/@mui/material/DialogContentText/DialogContentText.mjs"() {
       "use client";
       React296 = __toESM(require_react(), 1);
@@ -98665,7 +99041,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DefaultPropsProvider4();
       init_Typography2();
       init_dialogContentTextClasses();
-      import_jsx_runtime267 = __toESM(require_jsx_runtime(), 1), useUtilityClasses108 = (ownerState) => {
+      import_jsx_runtime268 = __toESM(require_jsx_runtime(), 1), useUtilityClasses108 = (ownerState) => {
         let {
           classes: classes2
         } = ownerState, composedClasses = composeClasses({
@@ -98689,7 +99065,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className,
           ...ownerState
         } = props, classes2 = useUtilityClasses108(ownerState);
-        return /* @__PURE__ */ (0, import_jsx_runtime267.jsx)(DialogContentTextRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(DialogContentTextRoot, {
           component: "p",
           variant: "body1",
           color: "textSecondary",
@@ -98712,7 +99088,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   });
 
   // node_modules/@mui/material/DialogTitle/DialogTitle.mjs
-  var React297, import_jsx_runtime268, useUtilityClasses109, DialogTitleRoot, DialogTitle, DialogTitle_default, init_DialogTitle = __esm({
+  var React297, import_jsx_runtime269, useUtilityClasses109, DialogTitleRoot, DialogTitle, DialogTitle_default, init_DialogTitle = __esm({
     "node_modules/@mui/material/DialogTitle/DialogTitle.mjs"() {
       "use client";
       React297 = __toESM(require_react(), 1);
@@ -98723,7 +99099,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_DefaultPropsProvider4();
       init_dialogTitleClasses();
       init_DialogContext();
-      import_jsx_runtime268 = __toESM(require_jsx_runtime(), 1), useUtilityClasses109 = (ownerState) => {
+      import_jsx_runtime269 = __toESM(require_jsx_runtime(), 1), useUtilityClasses109 = (ownerState) => {
         let {
           classes: classes2
         } = ownerState;
@@ -98747,7 +99123,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         } = props, ownerState = props, classes2 = useUtilityClasses109(ownerState), {
           titleId = idProp
         } = React297.useContext(DialogContext_default);
-        return /* @__PURE__ */ (0, import_jsx_runtime268.jsx)(DialogTitleRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(DialogTitleRoot, {
           component: "h2",
           className: clsx_default(classes2.root, className),
           ownerState,
@@ -98771,17 +99147,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/components/ConfirmDialog.tsx
   function ConfirmDialog() {
     let prompt = getConfirm(), open = isSharedDialogOpen("confirm-dialog");
-    return /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(
       CenteredDialog,
       {
         id: "confirm-dialog",
         labelledBy: "confirm-title",
         describedBy: "confirm-message",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(DialogTitle_default, { id: "confirm-title", children: prompt.title }),
-          /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(DialogContentText_default, { id: "confirm-message", sx: { px: 3, pb: 1 }, children: prompt.message }),
-          /* @__PURE__ */ (0, import_jsx_runtime269.jsxs)(DialogActions_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(DialogTitle_default, { id: "confirm-title", children: prompt.title }),
+          /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(DialogContentText_default, { id: "confirm-message", sx: { px: 3, pb: 1 }, children: prompt.message }),
+          /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(DialogActions_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
               Button_default,
               {
                 id: "confirm-cancel",
@@ -98794,7 +99170,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: prompt.cancelLabel || t("common.cancel")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime269.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
               Button_default,
               {
                 id: "confirm-confirm",
@@ -98814,7 +99190,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     );
   }
-  var import_jsx_runtime269, init_ConfirmDialog = __esm({
+  var import_jsx_runtime270, init_ConfirmDialog = __esm({
     "src/components/ConfirmDialog.tsx"() {
       "use strict";
       init_Button2();
@@ -98826,16 +99202,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_ref();
       init_tooltip_strings();
       init_CenteredDialog();
-      import_jsx_runtime269 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime270 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/components/CratePromptDialog.tsx
   function CratePromptDialog() {
     let prompt = getCratePrompt(), open = isSharedDialogOpen("crate-prompt-dialog"), ready = !!prompt.value.trim(), pathMode = !!prompt.fieldLabel;
-    return /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(CenteredDialog, { id: "crate-prompt-dialog", labelledBy: "crate-prompt-title", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(DialogTitle_default, { id: "crate-prompt-title", children: prompt.title }),
-      /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime271.jsxs)(CenteredDialog, { id: "crate-prompt-dialog", labelledBy: "crate-prompt-title", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(DialogTitle_default, { id: "crate-prompt-title", children: prompt.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
         TextField_default,
         {
           id: "crate-prompt-input",
@@ -98852,10 +99228,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         }
       ),
-      prompt.showOverwrite ? /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
+      prompt.showOverwrite ? /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
         FormControlLabel_default,
         {
-          control: /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
+          control: /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
             Checkbox_default,
             {
               id: "overwrite-same-name",
@@ -98867,10 +99243,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           label: t("crates.overwriteSameName")
         }
       ) : null,
-      prompt.showOverwrite ? /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
+      prompt.showOverwrite ? /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
         FormControlLabel_default,
         {
-          control: /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
+          control: /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
             Checkbox_default,
             {
               id: "stick-confirm",
@@ -98882,8 +99258,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           label: t("crates.stickConfirm")
         }
       ) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime270.jsxs)(DialogActions_default, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime271.jsxs)(DialogActions_default, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
           Button_default,
           {
             id: "crate-prompt-cancel",
@@ -98894,7 +99270,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             children: t("common.cancel")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime270.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
           Button_default,
           {
             id: "crate-prompt-confirm",
@@ -98910,7 +99286,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ] })
     ] });
   }
-  var import_jsx_runtime270, init_CratePromptDialog = __esm({
+  var import_jsx_runtime271, init_CratePromptDialog = __esm({
     "src/components/CratePromptDialog.tsx"() {
       "use strict";
       init_Button2();
@@ -98924,7 +99300,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_tooltip_ref();
       init_tooltip_strings();
       init_CenteredDialog();
-      import_jsx_runtime270 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime271 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -98971,9 +99347,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     labelledBy,
     describedBy
   }) {
-    return (0, import_react55.useLayoutEffect)(() => {
+    return (0, import_react56.useLayoutEffect)(() => {
       adoptNative(id), placeBucket(id, null);
-    }, [id]), /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(
+    }, [id]), /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
       CenteredDialog,
       {
         id,
@@ -98993,26 +99369,26 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     );
   }
   function SharedDialogs() {
-    let [, setEpoch] = (0, import_react55.useState)(0);
-    return (0, import_react55.useEffect)(() => subscribeSharedDialogs(() => {
+    let [, setEpoch] = (0, import_react56.useState)(0);
+    return (0, import_react56.useEffect)(() => subscribeSharedDialogs(() => {
       (0, import_react_dom4.flushSync)(() => {
         setEpoch((value) => value + 1);
       });
-    }), []), /* @__PURE__ */ (0, import_jsx_runtime271.jsxs)(import_jsx_runtime271.Fragment, { children: [
-      ADOPTED.map((dialog) => /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(AdoptedDialog, { ...dialog }, dialog.id)),
-      /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(CratePromptDialog, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime271.jsx)(ConfirmDialog, {})
+    }), []), /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(import_jsx_runtime272.Fragment, { children: [
+      ADOPTED.map((dialog) => /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(AdoptedDialog, { ...dialog }, dialog.id)),
+      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(CratePromptDialog, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ConfirmDialog, {})
     ] });
   }
-  var import_react55, import_react_dom4, import_jsx_runtime271, ADOPTED, buckets, init_SharedDialogs = __esm({
+  var import_react56, import_react_dom4, import_jsx_runtime272, ADOPTED, buckets, init_SharedDialogs = __esm({
     "src/pages/SharedDialogs.tsx"() {
       "use strict";
-      import_react55 = __toESM(require_react(), 1), import_react_dom4 = __toESM(require_react_dom(), 1);
+      import_react56 = __toESM(require_react(), 1), import_react_dom4 = __toESM(require_react_dom(), 1);
       init_CenteredDialog();
       init_ConfirmDialog();
       init_CratePromptDialog();
       init_shared_dialog();
-      import_jsx_runtime271 = __toESM(require_jsx_runtime(), 1), ADOPTED = [
+      import_jsx_runtime272 = __toESM(require_jsx_runtime(), 1), ADOPTED = [
         { id: "consent-dialog", labelledBy: "consent-title", describedBy: "consent-body" },
         { id: "merge-dialog", labelledBy: "merge-title", describedBy: "merge-intro" },
         { id: "album-art-dialog", labelledBy: "album-art-title", describedBy: "album-art-intro" },
@@ -99038,16 +99414,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let host2 = document.getElementById("shared-dialogs");
     if (!(host2 instanceof HTMLElement)) return;
     let nativeLeft = !!document.querySelector("dialog#rekordbox-dialog");
-    islandRoot8 && islandHost === host2 && host2.isConnected && !nativeLeft || (safeUnmount(islandRoot8), islandRoot8 = mountIsland(host2, (0, import_react56.createElement)(SharedDialogs)), islandHost = host2);
+    islandRoot9 && islandHost === host2 && host2.isConnected && !nativeLeft || (safeUnmount(islandRoot9), islandRoot9 = mountIsland(host2, (0, import_react57.createElement)(SharedDialogs)), islandHost = host2);
   }
-  var import_react56, islandRoot8, islandHost, init_shared_dialog_mount = __esm({
+  var import_react57, islandRoot9, islandHost, init_shared_dialog_mount = __esm({
     "src/lib/ui/shared-dialog-mount.tsx"() {
       "use strict";
-      import_react56 = __toESM(require_react(), 1);
+      import_react57 = __toESM(require_react(), 1);
       init_mount();
       init_SharedDialogs();
       init_shared_dialog();
-      islandRoot8 = null, islandHost = null;
+      islandRoot9 = null, islandHost = null;
       bindSharedDialogMount(mountSharedDialogs);
     }
   });
@@ -99062,7 +99438,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   async function openAlbumArt(id) {
     if (!(!Number.isInteger(id) || id <= 0) && (mountSharedDialogs(), typeof el("album-art-dialog").showModal == "function")) {
-      trackId2 = id, latest7 = null, busy4 = !0, paintDialog(), el("album-art-dialog").open || el("album-art-dialog").showModal(), el("album-art-cancel").focus();
+      trackId2 = id, latest8 = null, busy5 = !0, paintDialog(), el("album-art-dialog").open || el("album-art-dialog").showModal(), el("album-art-cancel").focus();
       try {
         let plan = await postJSON("/api/album-art", {
           action: "preview",
@@ -99070,14 +99446,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           id
         });
         if (trackId2 !== id) return;
-        latest7 = plan, el("album-art-status").textContent = plan.candidates.length ? "" : t("health.artNone"), paintDialog();
+        latest8 = plan, el("album-art-status").textContent = plan.candidates.length ? "" : t("health.artNone"), paintDialog();
         let first = el("album-art-choices").querySelector("input");
         first instanceof HTMLInputElement ? first.focus() : el("album-art-cancel").focus();
       } catch (error2) {
         if (trackId2 !== id) return;
-        failStatus5(failureOf(error2).message), el("album-art-cancel").focus();
+        failStatus6(failureOf(error2).message), el("album-art-cancel").focus();
       } finally {
-        trackId2 === id && (busy4 = !1), paintDialog();
+        trackId2 === id && (busy5 = !1), paintDialog();
       }
     }
   }
@@ -99086,8 +99462,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   async function embedCover() {
     let id = trackId2, chosen4 = selectedRelease();
-    if (!(id === null || !chosen4 || !state.writable || busy4)) {
-      busy4 = !0, paintDialog();
+    if (!(id === null || !chosen4 || !state.writable || busy5)) {
+      busy5 = !0, paintDialog();
       try {
         let written = await postJSON("/api/album-art", {
           action: "embed",
@@ -99097,25 +99473,25 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           confirm: !0
         });
         if (isQueuedWrite(written)) {
-          el("album-art-dialog").close(), failStatus5(t("gigLock.queued"));
+          el("album-art-dialog").close(), failStatus6(t("gigLock.queued"));
           return;
         }
-        latest7 = written, busy4 = !1, el("album-art-dialog").close(), onWrote?.();
+        latest8 = written, busy5 = !1, el("album-art-dialog").close(), onWrote?.();
       } catch (error2) {
         let failed = failureOf(error2);
-        failStatus5(failed.message), failed.status === 409 && bridge.lockDown(error2);
+        failStatus6(failed.message), failed.status === 409 && bridge.lockDown(error2);
       } finally {
-        busy4 = !1, paintDialog();
+        busy5 = !1, paintDialog();
       }
     }
   }
   function paintDialog() {
-    let plan = latest7;
+    let plan = latest8;
     el("album-art-track").textContent = plan ? t("health.row", { title: [plan.artist, plan.name].filter(Boolean).join(" — ") || plan.file }) : t("health.artLooking");
     let list = el("album-art-choices"), selected3 = selectedRelease();
     list.replaceChildren(), (plan?.candidates ?? []).forEach((candidate, index) => {
       list.append(choiceRow(candidate, selected3, index === 0));
-    }), busy4 && !plan && (el("album-art-status").textContent = t("health.artLooking")), syncEmbedEnabled();
+    }), busy5 && !plan && (el("album-art-status").textContent = t("health.artLooking")), syncEmbedEnabled();
   }
   function choiceRow(candidate, selected3, fallback) {
     let row = document.createElement("label");
@@ -99134,12 +99510,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function syncEmbedEnabled() {
     let button = el("album-art-embed");
-    button.disabled = busy4 || !state.writable || selectedRelease() === null;
+    button.disabled = busy5 || !state.writable || selectedRelease() === null;
   }
-  function failStatus5(message) {
+  function failStatus6(message) {
     el("album-art-status").textContent = message;
   }
-  var latest7, trackId2, busy4, onWrote, init_album_art = __esm({
+  var latest8, trackId2, busy5, onWrote, init_album_art = __esm({
     "src/lib/health/album-art.ts"() {
       "use strict";
       init_api();
@@ -99151,7 +99527,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_shared_dialog_mount();
       init_tooltip();
       init_tooltip_strings();
-      latest7 = null, trackId2 = null, busy4 = !1, onWrote = null;
+      latest8 = null, trackId2 = null, busy5 = !1, onWrote = null;
     }
   });
 
@@ -99244,7 +99620,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/pages/HealthPanel.tsx
   function useSectionOpen(start2) {
-    let [open, setOpen] = (0, import_react57.useState)(start2);
+    let [open, setOpen] = (0, import_react58.useState)(start2);
     return {
       expanded: open,
       onChange: (_event, next3) => {
@@ -99265,7 +99641,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onNavigate
   }) {
     let count = section2?.count ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -99273,9 +99649,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label, count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(AccordionDetails_default, { children: [
-            action === "missing" ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label, count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(AccordionDetails_default, { children: [
+            action === "missing" ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99288,8 +99664,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.openMissing")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("li", { className: findArt ? "health-art-row" : "", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("li", { className: findArt ? "health-art-row" : "", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
                 Button_default,
                 {
                   type: "button",
@@ -99303,7 +99679,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                   children: trackLine(track)
                 }
               ),
-              findArt ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+              findArt ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
                 Button_default,
                 {
                   type: "button",
@@ -99320,7 +99696,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 }
               ) : null
             ] }, track.id)) }),
-            count > tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - tracks.length }) }) : null
+            count > tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - tracks.length }) }) : null
           ] })
         ]
       }
@@ -99331,7 +99707,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onNavigate
   }) {
     let count = section2?.count ?? 0, dismissed2 = section2?.dismissed ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0 || dismissed2 > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -99339,12 +99715,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.quality"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("ul", { children: tracks.map((track) => {
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.quality"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("ul", { children: tracks.map((track) => {
               let line2 = qualityLine(track.quality);
-              return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("li", { className: "health-art-row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("li", { className: "health-art-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
                   Button_default,
                   {
                     type: "button",
@@ -99358,8 +99734,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                     children: trackLine(track)
                   }
                 ),
-                line2 ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("span", { className: "gig-note", children: line2 }) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+                line2 ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("span", { className: "gig-note", children: line2 }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
                   Button_default,
                   {
                     type: "button",
@@ -99377,7 +99753,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 )
               ] }, track.id);
             }) }),
-            dismissed2 > 0 ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+            dismissed2 > 0 ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99392,7 +99768,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.showDismissed")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.qualityNote") })
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.qualityNote") })
           ] })
         ]
       }
@@ -99402,7 +99778,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section: section2,
     onReload
   }) {
-    let count = section2?.count ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react57.useState)(""), [busy12, setBusy2] = (0, import_react57.useState)(!1), [canApply3, setCanApply] = (0, import_react57.useState)(!1);
+    let count = section2?.count ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react58.useState)(""), [busy13, setBusy2] = (0, import_react58.useState)(!1), [canApply3, setCanApply] = (0, import_react58.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -99425,7 +99801,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -99433,9 +99809,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.suspiciousCues"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.suspiciousCues"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99444,14 +99820,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.suspiciousCues),
                 "data-health-action": "cues-preview",
-                disabled: busy12,
+                disabled: busy13,
                 onClick: () => {
                   review();
                 },
                 children: t("health.reviewCues")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99460,17 +99836,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.suspiciousCues),
                 "data-health-action": "cues-apply",
-                disabled: busy12 || !canApply3,
+                disabled: busy13 || !canApply3,
                 onClick: () => {
                   removeDuplicates();
                 },
                 children: t("health.applyCues")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.cuesNote") }),
-            note2 ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: note2 }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("li", { children: trackLine(track) }, track.id)) }),
-            count > tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - tracks.length }) }) : null
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.cuesNote") }),
+            note2 ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: note2 }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("li", { children: trackLine(track) }, track.id)) }),
+            count > tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - tracks.length }) }) : null
           ] })
         ]
       }
@@ -99478,7 +99854,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function Bitrate({ onNavigate }) {
     let accordion = useSectionOpen(!0);
-    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -99486,9 +99862,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("health.bitrate") }),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("health.bitrate") }),
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99501,7 +99877,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.openBitrate")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.bitrateNote") })
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.bitrateNote") })
           ] })
         ]
       }
@@ -99512,7 +99888,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onNavigate
   }) {
     let count = section2?.count ?? 0, files = section2?.files ?? [], accordion = useSectionOpen(count > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -99520,9 +99896,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.unused"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.unused"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99535,8 +99911,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.openFiles")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("ul", { children: files.map((row) => /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("li", { children: t("health.fileRow", { file: row.file }) }, row.path || row.file)) }),
-            count > files.length ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - files.length }) }) : null
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("ul", { children: files.map((row) => /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("li", { children: t("health.fileRow", { file: row.file }) }, row.path || row.file)) }),
+            count > files.length ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - files.length }) }) : null
           ] })
         ]
       }
@@ -99544,7 +99920,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function ReviewCrates() {
     let health = useHealth(), scan2 = health.reviewScan, tracks = scan2?.uncrated.tracks ?? [], files = scan2?.orphans.files ?? [], count = (scan2?.uncrated.count ?? 0) + (scan2?.orphans.count ?? 0), accordion = useSectionOpen(!1), canFill = scan2 !== null && count > 0 && !health.reviewBusy;
-    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -99552,9 +99928,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthReview), children: t("gig.groupCount", { label: t("health.review"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthReview), children: t("gig.groupCount", { label: t("health.review"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99570,7 +99946,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.review")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99586,7 +99962,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.reviewFill")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99602,12 +99978,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.reviewUndo")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.reviewNote") }),
-            health.reviewStatus ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", role: "status", children: health.reviewStatus }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { children: t("health.reviewUncrated") }),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.reviewNote") }),
+            health.reviewStatus ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", role: "status", children: health.reviewStatus }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { children: t("health.reviewUncrated") }),
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("ul", { children: tracks.map((track) => /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("li", { children: [
               t("health.reviewRow", { artist: track.artist, name: track.name }),
-              /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
                 Button_default,
                 {
                   type: "button",
@@ -99624,11 +100000,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 }
               )
             ] }, track.id)) }),
-            scan2 !== null && scan2.uncrated.count === 0 ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.reviewEmpty") }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { children: t("health.reviewOrphans") }),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("ul", { children: files.map((row) => /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("li", { children: [
+            scan2 !== null && scan2.uncrated.count === 0 ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.reviewEmpty") }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { children: t("health.reviewOrphans") }),
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("ul", { children: files.map((row) => /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("li", { children: [
               t("health.reviewFile", { file: row.file }),
-              /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
                 Button_default,
                 {
                   type: "button",
@@ -99654,7 +100030,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section: section2,
     onReload
   }) {
-    let count = section2?.count ?? 0, groups = section2?.groups ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react57.useState)(""), [busy12, setBusy2] = (0, import_react57.useState)(!1), [canApply3, setCanApply] = (0, import_react57.useState)(!1);
+    let count = section2?.count ?? 0, groups = section2?.groups ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react58.useState)(""), [busy13, setBusy2] = (0, import_react58.useState)(!1), [canApply3, setCanApply] = (0, import_react58.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -99679,7 +100055,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -99687,9 +100063,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthPathForms), children: t("gig.groupCount", { label: t("health.pathForms"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthPathForms), children: t("gig.groupCount", { label: t("health.pathForms"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99698,14 +100074,14 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.healthPathFormsReview),
                 "data-health-action": "path-forms-preview",
-                disabled: busy12,
+                disabled: busy13,
                 onClick: () => {
                   review();
                 },
                 children: t("health.pathFormsReview")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99714,17 +100090,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.healthPathFormsConfirm),
                 "data-health-action": "path-forms-apply",
-                disabled: busy12 || !canApply3,
+                disabled: busy13 || !canApply3,
                 onClick: () => {
                   keepOne();
                 },
                 children: t("health.pathFormsConfirm")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.pathFormsNote") }),
-            note2 ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: note2 }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("ul", { children: groups.flatMap(
-              (group) => group.paths.filter((entry2) => !entry2.keep).map((entry2) => /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("li", { children: t("health.pathFormRow", { path: entry2.path }) }, `${group.keep_id}-${entry2.id}`))
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.pathFormsNote") }),
+            note2 ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: note2 }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("ul", { children: groups.flatMap(
+              (group) => group.paths.filter((entry2) => !entry2.keep).map((entry2) => /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("li", { children: t("health.pathFormRow", { path: entry2.path }) }, `${group.keep_id}-${entry2.id}`))
             ) })
           ] })
         ]
@@ -99736,7 +100112,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     onNavigate
   }) {
     let count = section2?.count ?? 0, groups = section2?.groups ?? [], accordion = useSectionOpen(count > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(
       Accordion_default,
       {
         className: "health-accordion",
@@ -99744,9 +100120,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         onChange: accordion.onChange,
         ...ACCORDION_SX,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.duplicates"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.healthSection), children: t("gig.groupCount", { label: t("health.duplicates"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
               Button_default,
               {
                 type: "button",
@@ -99759,11 +100135,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 children: t("health.openDuplicates")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("ul", { children: groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("li", { children: t("health.duplicateRow", {
+            /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("ul", { children: groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("li", { children: t("health.duplicateRow", {
               title: [group.artist, group.name].filter(Boolean).join(" — ") || group.name,
               count: group.ids.length
             }) }, group.ids.join(","))) }),
-            count > groups.length ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - groups.length }) }) : null
+            count > groups.length ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.more", { count: count - groups.length }) }) : null
           ] })
         ]
       }
@@ -99771,11 +100147,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   function HealthPanel() {
     let health = useHealth(), payload = health.healthReport, listed = 0;
-    return payload && (listed += payload.missing.count, listed += payload.no_bpm.count, listed += payload.no_key.count, listed += payload.no_beatgrid.count, listed += payload.no_artwork.count, listed += payload.suspicious_cues.count, listed += payload.empty_genre.count, listed += payload.no_crate.count, listed += payload.unused.count, listed += payload.duplicates.count, listed += payload.path_forms?.count ?? 0, listed += payload.quality.count, listed += payload.quality.dismissed), /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(import_jsx_runtime272.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("h2", { id: "health-heading", className: "visually-hidden", children: t("health.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)("div", { className: "browser-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { id: "health-scope", className: "files-path", children: health.healthScope }),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+    return payload && (listed += payload.missing.count, listed += payload.no_bpm.count, listed += payload.no_key.count, listed += payload.no_beatgrid.count, listed += payload.no_artwork.count, listed += payload.suspicious_cues.count, listed += payload.empty_genre.count, listed += payload.no_crate.count, listed += payload.unused.count, listed += payload.duplicates.count, listed += payload.path_forms?.count ?? 0, listed += payload.quality.count, listed += payload.quality.dismissed), /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(import_jsx_runtime273.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("h2", { id: "health-heading", className: "visually-hidden", children: t("health.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)("div", { className: "browser-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { id: "health-scope", className: "files-path", children: health.healthScope }),
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
           Button_default,
           {
             id: "health-refresh",
@@ -99793,12 +100169,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { id: "health-hint", className: "gig-note", children: t("health.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { id: "health-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.healthStatus }),
-      /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("div", { id: "health-report", className: "gig-report", tabIndex: -1, children: payload ? /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(import_jsx_runtime272.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.summary", { count: payload.checked }) }),
-        SECTIONS.map((spec2) => /* @__PURE__ */ (0, import_jsx_runtime272.jsxs)(import_react57.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { id: "health-hint", className: "gig-note", children: t("health.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { id: "health-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.healthStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("div", { id: "health-report", className: "gig-report", tabIndex: -1, children: payload ? /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(import_jsx_runtime273.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.summary", { count: payload.checked }) }),
+        SECTIONS.map((spec2) => /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(import_react58.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
             Section,
             {
               label: t(spec2.label),
@@ -99808,22 +100184,22 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
               onNavigate: health.navigate
             }
           ),
-          spec2.key === "no_artwork" ? /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(SuspiciousCues, { section: payload.suspicious_cues, onReload: health.loadHealth }) : null
+          spec2.key === "no_artwork" ? /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(SuspiciousCues, { section: payload.suspicious_cues, onReload: health.loadHealth }) : null
         ] }, spec2.key)),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(Unused, { section: payload.unused, onNavigate: health.navigate }),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(ReviewCrates, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(PathForms, { section: payload.path_forms, onReload: health.loadHealth }),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(Duplicates, { section: payload.duplicates, onNavigate: health.navigate }),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(Quality, { section: payload.quality, onNavigate: health.navigate }),
-        /* @__PURE__ */ (0, import_jsx_runtime272.jsx)(Bitrate, { onNavigate: health.navigate }),
-        listed ? null : /* @__PURE__ */ (0, import_jsx_runtime272.jsx)("p", { className: "gig-note", children: t("health.clear") })
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(Unused, { section: payload.unused, onNavigate: health.navigate }),
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(ReviewCrates, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(PathForms, { section: payload.path_forms, onReload: health.loadHealth }),
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(Duplicates, { section: payload.duplicates, onNavigate: health.navigate }),
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(Quality, { section: payload.quality, onNavigate: health.navigate }),
+        /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(Bitrate, { onNavigate: health.navigate }),
+        listed ? null : /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("p", { className: "gig-note", children: t("health.clear") })
       ] }) : null })
     ] });
   }
-  var import_react57, import_jsx_runtime272, BUTTON_SX6, ACCORDION_SX, SECTIONS, init_HealthPanel = __esm({
+  var import_react58, import_jsx_runtime273, BUTTON_SX6, ACCORDION_SX, SECTIONS, init_HealthPanel = __esm({
     "src/pages/HealthPanel.tsx"() {
       "use strict";
-      import_react57 = __toESM(require_react(), 1);
+      import_react58 = __toESM(require_react(), 1);
       init_Accordion2();
       init_AccordionDetails2();
       init_AccordionSummary2();
@@ -99838,7 +100214,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime272 = __toESM(require_jsx_runtime(), 1), BUTTON_SX6 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX = {
+      import_jsx_runtime273 = __toESM(require_jsx_runtime(), 1), BUTTON_SX6 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX = {
         disableGutters: !0,
         square: !0,
         elevation: 0,
@@ -99859,8 +100235,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/pages/HealthListChrome.tsx
   function HealthListChrome() {
     let health = useHealth();
-    return /* @__PURE__ */ (0, import_jsx_runtime273.jsxs)(import_jsx_runtime273.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("div", { id: "duplicate-actions", className: "crate-actions", hidden: !health.mergeVisible, children: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)(import_jsx_runtime274.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("div", { id: "duplicate-actions", className: "crate-actions", hidden: !health.mergeVisible, children: /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
         Button_default,
         {
           id: "merge-duplicates",
@@ -99873,7 +100249,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           children: t("merge.title")
         }
       ) }),
-      /* @__PURE__ */ (0, import_jsx_runtime273.jsx)("div", { id: "relink-actions", className: "crate-actions", hidden: !health.relinkVisible, children: /* @__PURE__ */ (0, import_jsx_runtime273.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("div", { id: "relink-actions", className: "crate-actions", hidden: !health.relinkVisible, children: /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
         Button_default,
         {
           id: "open-relink",
@@ -99888,7 +100264,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       ) })
     ] });
   }
-  var import_jsx_runtime273, BUTTON_SX7, init_HealthListChrome = __esm({
+  var import_jsx_runtime274, BUTTON_SX7, init_HealthListChrome = __esm({
     "src/pages/HealthListChrome.tsx"() {
       "use strict";
       init_Button2();
@@ -99896,16 +100272,16 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_HealthContext();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime273 = __toESM(require_jsx_runtime(), 1), BUTTON_SX7 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime274 = __toESM(require_jsx_runtime(), 1), BUTTON_SX7 = { textTransform: "none", minHeight: 44 };
     }
   });
 
   // src/lib/health/health.ts
   function getHealthSnapshot() {
     return {
-      healthReport: latest8,
+      healthReport: latest9,
       healthStatus: status,
-      healthBusy: busy5,
+      healthBusy: busy6,
       healthScope: crateScopeLabel()
     };
   }
@@ -99915,17 +100291,17 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function wireHealth(navigate) {
     go = navigate;
     let panel = el("health-panel");
-    panelRoot && panelHost !== panel && (panelRoot.unmount(), panelRoot = void 0), panelHost = panel, panelRoot = mountIsland(panel, (0, import_react58.createElement)(HealthPanel), panelRoot), mountHealthListChrome(), albumArtWired || (albumArtWired = !0, wireAlbumArt(() => {
+    panelRoot && panelHost !== panel && (panelRoot.unmount(), panelRoot = void 0), panelHost = panel, panelRoot = mountIsland(panel, (0, import_react59.createElement)(HealthPanel), panelRoot), mountHealthListChrome(), albumArtWired || (albumArtWired = !0, wireAlbumArt(() => {
       loadHealth();
     }));
   }
   function mountHealthListChrome() {
     let host2 = document.getElementById("health-list-chrome");
-    host2 instanceof HTMLElement && (listRoot && listHost !== host2 && (listRoot.unmount(), listRoot = void 0), listHost = host2, listRoot = mountIsland(host2, (0, import_react58.createElement)(HealthListChrome), listRoot), emitHealth());
+    host2 instanceof HTMLElement && (listRoot && listHost !== host2 && (listRoot.unmount(), listRoot = void 0), listHost = host2, listRoot = mountIsland(host2, (0, import_react59.createElement)(HealthListChrome), listRoot), emitHealth());
   }
   async function loadHealth() {
     let token11 = ++state.healthToken;
-    beginBusy7();
+    beginBusy8();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate);
     try {
       let response = await fetch(
@@ -99935,38 +100311,38 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.healthToken) return;
       if (!response.ok || payload === null) {
-        failStatus6(serverMessage(payload, t("health.unreadable"))), settle = "retry";
+        failStatus7(serverMessage(payload, t("health.unreadable"))), settle = "retry";
         return;
       }
-      latest8 = payload, status = "", emitHealth(), settle = "report";
+      latest9 = payload, status = "", emitHealth(), settle = "report";
     } catch {
       if (token11 !== state.healthToken) return;
-      failStatus6(t("health.unreachable")), settle = "retry";
+      failStatus7(t("health.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.healthToken) return;
-      endBusy7(), settle === "retry" && el("health-refresh").focus(), settle === "report" && el("health-report").focus();
+      endBusy8(), settle === "retry" && el("health-refresh").focus(), settle === "report" && el("health-report").focus();
     }
   }
   function showHealthFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("health.unreadable");
-    failStatus6(message), endBusy7(), el("health-refresh").focus();
+    failStatus7(message), endBusy8(), el("health-refresh").focus();
   }
   function repaintHealth() {
     emitHealth(), repaintAlbumArt();
   }
-  function beginBusy7() {
-    busy5 = !0, status = t("health.checking"), el("health-panel").setAttribute("aria-busy", "true"), emitHealth();
+  function beginBusy8() {
+    busy6 = !0, status = t("health.checking"), el("health-panel").setAttribute("aria-busy", "true"), emitHealth();
   }
-  function endBusy7() {
-    busy5 = !1, el("health-panel").setAttribute("aria-busy", "false"), emitHealth();
+  function endBusy8() {
+    busy6 = !1, el("health-panel").setAttribute("aria-busy", "false"), emitHealth();
   }
-  function failStatus6(message) {
+  function failStatus7(message) {
     status = message, emitHealth();
   }
-  var import_react58, latest8, status, busy5, go, panelRoot, panelHost, listRoot, listHost, albumArtWired, init_health = __esm({
+  var import_react59, latest9, status, busy6, go, panelRoot, panelHost, listRoot, listHost, albumArtWired, init_health = __esm({
     "src/lib/health/health.ts"() {
       "use strict";
-      import_react58 = __toESM(require_react(), 1);
+      import_react59 = __toESM(require_react(), 1);
       init_album_art();
       init_api();
       init_mount();
@@ -99977,7 +100353,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_health_list();
       init_i18n();
       init_state();
-      latest8 = null, status = "", busy5 = !1, go = null, panelHost = null, listHost = null, albumArtWired = !1;
+      latest9 = null, status = "", busy6 = !1, go = null, panelHost = null, listHost = null, albumArtWired = !1;
     }
   });
 
@@ -99988,7 +100364,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function getReviewSnapshot() {
     return {
       reviewScan: scan,
-      reviewBusy: busy6,
+      reviewBusy: busy7,
       reviewStatus: status2,
       reviewSnapshotId: snapshotId
     };
@@ -100015,10 +100391,10 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     };
   }
   async function loadReview() {
-    if (!busy6) {
-      busy6 = !0, status2 = "", publish();
+    if (!busy7) {
+      busy7 = !0, status2 = "", publish();
       try {
-        let response = await fetch(`/api/review-crates?space=${encodeURIComponent(state.space)}`), body2 = await response.json(), next3 = asScan(body2);
+        let response = await fetch(`/api/review-crates?space=${encodeURIComponent(state.space)}`), body3 = await response.json(), next3 = asScan(body3);
         if (!response.ok || next3 === null) {
           status2 = t("health.reviewUnreadable");
           return;
@@ -100027,7 +100403,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       } catch {
         status2 = t("health.reviewUnreadable");
       } finally {
-        busy6 = !1, publish();
+        busy7 = !1, publish();
       }
     }
   }
@@ -100042,53 +100418,53 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     });
   }
   async function fillReview() {
-    if (busy6 || scan === null) return;
+    if (busy7 || scan === null) return;
     let uncrated = scan.uncrated.count > 0, orphans = scan.orphans.count > 0;
     if (!(!uncrated && !orphans || !await openConfirm({
       title: t("health.reviewFillTitle"),
       message: t("health.reviewFillConfirm"),
       confirmLabel: t("health.reviewFill")
     }))) {
-      busy6 = !0, publish();
+      busy7 = !0, publish();
       try {
-        let body2 = await postJSON("/api/review-crates", {
+        let body3 = await postJSON("/api/review-crates", {
           action: "apply",
           confirm: !0,
           space: state.space,
           uncrated,
           orphans
-        }), next3 = asScan(body2);
-        next3 !== null && (scan = next3), typeof body2.snapshot_id == "string" && body2.snapshot_id && (snapshotId = body2.snapshot_id), status2 = body2.written ? t("health.reviewFilled") : t("health.reviewEmpty");
+        }), next3 = asScan(body3);
+        next3 !== null && (scan = next3), typeof body3.snapshot_id == "string" && body3.snapshot_id && (snapshotId = body3.snapshot_id), status2 = body3.written ? t("health.reviewFilled") : t("health.reviewEmpty");
       } catch (error2) {
         status2 = error2 instanceof Error ? error2.message : t("health.reviewUnreadable");
       } finally {
-        busy6 = !1, publish();
+        busy7 = !1, publish();
       }
     }
   }
   async function undoReview() {
-    if (busy6 || !snapshotId || !await openConfirm({
+    if (busy7 || !snapshotId || !await openConfirm({
       title: t("health.reviewUndo"),
       message: t("health.reviewFillConfirm"),
       confirmLabel: t("health.reviewUndo")
     })) return;
     let id = snapshotId;
-    busy6 = !0, publish();
+    busy7 = !0, publish();
     try {
-      let body2 = await postJSON("/api/review-crates", {
+      let body3 = await postJSON("/api/review-crates", {
         action: "undo",
         confirm: !0,
         snapshot_id: id,
         space: state.space
       });
-      body2.written && (snapshotId = null), status2 = body2.written ? t("health.reviewFilled") : t("health.reviewUnreadable");
+      body3.written && (snapshotId = null), status2 = body3.written ? t("health.reviewFilled") : t("health.reviewUnreadable");
     } catch (error2) {
       status2 = error2 instanceof Error ? error2.message : t("health.reviewUnreadable");
     } finally {
-      busy6 = !1, publish();
+      busy7 = !1, publish();
     }
   }
-  var scan, busy6, status2, snapshotId, init_review_crates = __esm({
+  var scan, busy7, status2, snapshotId, init_review_crates = __esm({
     "src/lib/health/review-crates.ts"() {
       "use strict";
       init_api();
@@ -100096,7 +100472,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       init_i18n();
       init_shared_dialog();
       init_health_events();
-      scan = null, busy6 = !1, status2 = "", snapshotId = null;
+      scan = null, busy7 = !1, status2 = "", snapshotId = null;
     }
   });
 
@@ -100236,8 +100612,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/WrappedDialog.tsx
   function useLocaleTick2() {
-    let [locale, setLocale2] = (0, import_react59.useState)(getLocale);
-    return (0, import_react59.useEffect)(() => onLocaleChange(setLocale2), []), locale;
+    let [locale, setLocale2] = (0, import_react60.useState)(getLocale);
+    return (0, import_react60.useEffect)(() => onLocaleChange(setLocale2), []), locale;
   }
   function pngHref(canvas) {
     try {
@@ -100248,8 +100624,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }
   }
   function WrappedDialog({ report, onClose }) {
-    let locale = useLocaleTick2(), cards = (0, import_react59.useMemo)(() => wrappedCards(report), [report, locale]), [status5, setStatus] = (0, import_react59.useState)("");
-    (0, import_react59.useEffect)(() => {
+    let locale = useLocaleTick2(), cards = (0, import_react60.useMemo)(() => wrappedCards(report), [report, locale]), [status5, setStatus] = (0, import_react60.useState)("");
+    (0, import_react60.useEffect)(() => {
       let nodes = document.querySelectorAll("[data-wrapped='card'] canvas");
       cards.forEach((card, index) => {
         let canvas = nodes.item(index);
@@ -100290,7 +100666,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         setStatus(t("wrapped.copyFailed"));
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(
       Dialog_default,
       {
         open: !0,
@@ -100302,12 +100678,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         maxWidth: "md",
         "aria-labelledby": "wrapped-title",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(DialogTitle_default, { id: "wrapped-title", children: t("wrapped.title", { year: String(report.year) }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(DialogContentText_default, { children: t("wrapped.local") }),
-            /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("p", { role: "status", "aria-live": "polite", children: status5 }),
-            cards.map((card) => /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("figure", { "data-wrapped": "card", style: { margin: "16px 0" }, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(DialogTitle_default, { id: "wrapped-title", children: t("wrapped.title", { year: String(report.year) }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(DialogContent_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(DialogContentText_default, { children: t("wrapped.local") }),
+            /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("p", { role: "status", "aria-live": "polite", children: status5 }),
+            cards.map((card) => /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("figure", { "data-wrapped": "card", style: { margin: "16px 0" }, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
                 "canvas",
                 {
                   width: 1080,
@@ -100316,11 +100692,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                   style: { width: "270px", height: "auto", maxWidth: "100%" }
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime274.jsx)("figcaption", { className: "visually-hidden", style: { whiteSpace: "pre-line" }, children: `${card.heading}
+              /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("figcaption", { className: "visually-hidden", style: { whiteSpace: "pre-line" }, children: `${card.heading}
 ${card.lines.join(`
 `)}` }),
-              /* @__PURE__ */ (0, import_jsx_runtime274.jsxs)("div", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("div", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
                   Button_default,
                   {
                     type: "button",
@@ -100332,7 +100708,7 @@ ${card.lines.join(`
                     children: t("wrapped.save")
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
                   Button_default,
                   {
                     type: "button",
@@ -100347,7 +100723,7 @@ ${card.lines.join(`
               ] })
             ] }, card.id))
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(DialogActions_default, { children: /* @__PURE__ */ (0, import_jsx_runtime274.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(DialogActions_default, { children: /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
             Button_default,
             {
               type: "button",
@@ -100361,10 +100737,10 @@ ${card.lines.join(`
       }
     );
   }
-  var import_react59, import_jsx_runtime274, BUTTON_SX8, init_WrappedDialog = __esm({
+  var import_react60, import_jsx_runtime275, BUTTON_SX8, init_WrappedDialog = __esm({
     "src/components/WrappedDialog.tsx"() {
       "use strict";
-      import_react59 = __toESM(require_react(), 1);
+      import_react60 = __toESM(require_react(), 1);
       init_Button2();
       init_Dialog2();
       init_DialogActions2();
@@ -100375,13 +100751,13 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime274 = __toESM(require_jsx_runtime(), 1), BUTTON_SX8 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime275 = __toESM(require_jsx_runtime(), 1), BUTTON_SX8 = { textTransform: "none", minHeight: 44 };
     }
   });
 
   // src/pages/StatsPanel.tsx
   function useSectionOpen2(start2) {
-    let [open, setOpen] = (0, import_react60.useState)(start2);
+    let [open, setOpen] = (0, import_react61.useState)(start2);
     return {
       expanded: open,
       onChange: (_event, next3) => {
@@ -100390,20 +100766,20 @@ ${card.lines.join(`
     };
   }
   function noteLine(text2) {
-    return /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("p", { className: "gig-note", children: text2 });
+    return /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("p", { className: "gig-note", children: text2 });
   }
   function StatsTable({
     headers,
     rows
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)("table", { className: "stats-table", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("tr", { children: headers.map((key) => /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("th", { scope: "col", children: t(key) }, key)) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("tbody", { children: rows.map((cells, index) => /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("tr", { children: cells.map((cell, cellIndex) => /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("td", { children: cell }, `${index}:${cellIndex}`)) }, cells.join("\0") + String(index))) })
+    return /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)("table", { className: "stats-table", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("tr", { children: headers.map((key) => /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("th", { scope: "col", children: t(key) }, key)) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("tbody", { children: rows.map((cells, index) => /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("tr", { children: cells.map((cell, cellIndex) => /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("td", { children: cell }, `${index}:${cellIndex}`)) }, cells.join("\0") + String(index))) })
     ] });
   }
   function TrackGroup({ rows }) {
     let accordion = useSectionOpen2(rows.length > 0), shown = rows.slice(0, LIST_CAP2);
-    return /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)(
       Accordion_default,
       {
         className: "gig-group",
@@ -100411,9 +100787,9 @@ ${card.lines.join(`
         onChange: accordion.onChange,
         ...ACCORDION_SX2,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.tracks"), count: rows.length }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(AccordionDetails_default, { children: rows.length ? /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(import_jsx_runtime275.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.tracks"), count: rows.length }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(AccordionDetails_default, { children: rows.length ? /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)(import_jsx_runtime276.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(
               StatsTable,
               {
                 headers: ["column.title", "column.artist", "column.plays", "column.lastPlayed"],
@@ -100433,7 +100809,7 @@ ${card.lines.join(`
   }
   function ArtistGroup({ rows }) {
     let accordion = useSectionOpen2(rows.length > 0), shown = rows.slice(0, LIST_CAP2);
-    return /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)(
       Accordion_default,
       {
         className: "gig-group",
@@ -100441,9 +100817,9 @@ ${card.lines.join(`
         onChange: accordion.onChange,
         ...ACCORDION_SX2,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.artists"), count: rows.length }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(AccordionDetails_default, { children: rows.length ? /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(import_jsx_runtime275.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.artists"), count: rows.length }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(AccordionDetails_default, { children: rows.length ? /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)(import_jsx_runtime276.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(
               StatsTable,
               {
                 headers: ["column.artist", "column.plays", "stats.artistTracks", "column.lastPlayed"],
@@ -100467,7 +100843,7 @@ ${card.lines.join(`
     idleDays
   }) {
     let stats = useStats(), accordion = useSectionOpen2(count > 0), shown = rows.slice(0, LIST_CAP2), extra = count > rows.length ? count - rows.length : rows.length > LIST_CAP2 ? rows.length - LIST_CAP2 : 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)(
       Accordion_default,
       {
         className: "gig-group",
@@ -100475,10 +100851,10 @@ ${card.lines.join(`
         onChange: accordion.onChange,
         ...ACCORDION_SX2,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.idle"), count }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(AccordionDetails_default, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label: t("stats.idle"), count }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)(AccordionDetails_default, { children: [
             noteLine(t("stats.idleHint", { days: idleDays })),
-            /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(
               Button_default,
               {
                 type: "button",
@@ -100494,10 +100870,10 @@ ${card.lines.join(`
                 children: t("stats.idleCrate")
               }
             ),
-            count ? /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(import_jsx_runtime275.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("ul", { children: shown.map((row, index) => {
+            count ? /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)(import_jsx_runtime276.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("ul", { children: shown.map((row, index) => {
                 let last5 = row.last_played == null ? t("stats.never") : clockLabel(row.last_played) || "—";
-                return /* @__PURE__ */ (0, import_jsx_runtime275.jsx)("li", { children: t("stats.idleRow", {
+                return /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("li", { children: t("stats.idleRow", {
                   title: [row.artist, row.name].filter(Boolean).join(" — ") || row.name || "—",
                   last: last5
                 }) }, `${row.id ?? row.asset_id ?? index}:${row.name ?? ""}`);
@@ -100513,17 +100889,17 @@ ${card.lines.join(`
     let { report } = useStats();
     if (!report) return null;
     let plays = report.plays ?? 0, sessions = report.sessions ?? 0, idleDays = report.idle_days ?? 365, idleCount = report.not_played_count ?? 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime275.jsxs)(import_jsx_runtime275.Fragment, { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)(import_jsx_runtime276.Fragment, { children: [
       noteLine(plays ? t("stats.summary", { plays, sessions }) : t("stats.empty")),
-      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(TrackGroup, { rows: report.top_tracks ?? [] }),
-      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(ArtistGroup, { rows: report.top_artists ?? [] }),
-      /* @__PURE__ */ (0, import_jsx_runtime275.jsx)(IdleGroup, { rows: report.not_played ?? [], count: idleCount, idleDays })
+      /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(TrackGroup, { rows: report.top_tracks ?? [] }),
+      /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(ArtistGroup, { rows: report.top_artists ?? [] }),
+      /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(IdleGroup, { rows: report.not_played ?? [], count: idleCount, idleDays })
     ] });
   }
-  var import_react60, import_jsx_runtime275, LIST_CAP2, BUTTON_SX9, ACCORDION_SX2, init_StatsPanel = __esm({
+  var import_react61, import_jsx_runtime276, LIST_CAP2, BUTTON_SX9, ACCORDION_SX2, init_StatsPanel = __esm({
     "src/pages/StatsPanel.tsx"() {
       "use strict";
-      import_react60 = __toESM(require_react(), 1);
+      import_react61 = __toESM(require_react(), 1);
       init_Accordion2();
       init_AccordionDetails2();
       init_AccordionSummary2();
@@ -100534,7 +100910,7 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime275 = __toESM(require_jsx_runtime(), 1), LIST_CAP2 = 100, BUTTON_SX9 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX2 = {
+      import_jsx_runtime276 = __toESM(require_jsx_runtime(), 1), LIST_CAP2 = 100, BUTTON_SX9 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX2 = {
         disableGutters: !0,
         square: !0,
         elevation: 0,
@@ -100617,7 +100993,7 @@ ${card.lines.join(`
       if (!host2.isConnected) return;
       status5.textContent = "", wrappedRoot = mountIsland(
         host2,
-        (0, import_react61.createElement)(WrappedDialog, {
+        (0, import_react62.createElement)(WrappedDialog, {
           report: payload,
           onClose: () => {
             closeWrapped();
@@ -100635,19 +101011,19 @@ ${card.lines.join(`
       button.disabled = !1;
     }
   }
-  function emit13() {
-    for (let listener of [...listeners20]) listener();
+  function emit14() {
+    for (let listener of [...listeners21]) listener();
   }
   function getStatsSnapshot() {
     return {
-      report: latest9,
+      report: latest10,
       crateBusy,
       writable: state.writable
     };
   }
   function subscribeStats(listener) {
-    return listeners20.add(listener), () => {
-      listeners20.delete(listener);
+    return listeners21.add(listener), () => {
+      listeners21.delete(listener);
     };
   }
   function wireHistoryStats() {
@@ -100657,7 +101033,7 @@ ${card.lines.join(`
         panelRoot2.unmount();
       } catch {
       }
-      panelRoot2 = void 0, latest9 = null, crateBusy = !1;
+      panelRoot2 = void 0, latest10 = null, crateBusy = !1;
     }
     if (panel.dataset.statsWired !== "true") {
       panel.dataset.statsWired = "true", el("stats-refresh").addEventListener("click", () => {
@@ -100673,11 +101049,11 @@ ${card.lines.join(`
         openWrapped();
       }), syncPeriodFields();
     }
-    reportHost = report, panelRoot2 = mountIsland(report, (0, import_react61.createElement)(StatsPanel), panelRoot2);
+    reportHost = report, panelRoot2 = mountIsland(report, (0, import_react62.createElement)(StatsPanel), panelRoot2);
   }
   async function loadHistoryStats() {
     let token11 = ++state.statsToken;
-    beginBusy8();
+    beginBusy9();
     let settle = "none";
     try {
       let response = await fetch(`/api/history-stats?${currentQuery()}`);
@@ -100685,24 +101061,24 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.statsToken) return;
       if (!response.ok || payload === null) {
-        failStatus7(serverMessage(payload, t("stats.unreadable"))), settle = "retry";
+        failStatus8(serverMessage(payload, t("stats.unreadable"))), settle = "retry";
         return;
       }
-      latest9 = payload, el("stats-status").textContent = "", el("stats-scope").textContent = t("gig.wholeSpace"), emit13(), settle = "report";
+      latest10 = payload, el("stats-status").textContent = "", el("stats-scope").textContent = t("gig.wholeSpace"), emit14(), settle = "report";
     } catch {
       if (token11 !== state.statsToken) return;
-      failStatus7(t("stats.unreachable")), settle = "retry";
+      failStatus8(t("stats.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.statsToken) return;
-      endBusy8(), settle === "retry" && el("stats-refresh").focus(), settle === "report" && el("stats-report").focus();
+      endBusy9(), settle === "retry" && el("stats-refresh").focus(), settle === "report" && el("stats-report").focus();
     }
   }
   function showHistoryStatsFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("stats.unreadable");
-    failStatus7(message), endBusy8(), el("stats-refresh").focus();
+    failStatus8(message), endBusy9(), el("stats-refresh").focus();
   }
   function repaintHistoryStats() {
-    el("stats-scope").textContent = t("gig.wholeSpace"), syncPeriodFields(), emit13();
+    el("stats-scope").textContent = t("gig.wholeSpace"), syncPeriodFields(), emit14();
   }
   function currentPeriod() {
     let value = el("stats-period").value;
@@ -100721,21 +101097,21 @@ ${card.lines.join(`
     let custom = currentPeriod() === "custom";
     el("stats-from").disabled = !custom, el("stats-to").disabled = !custom;
   }
-  function beginBusy8() {
+  function beginBusy9() {
     let button = el("stats-refresh");
     button.disabled = !0, button.setAttribute("aria-busy", "true"), el("stats-panel").setAttribute("aria-busy", "true"), el("stats-status").textContent = t("stats.checking");
   }
-  function endBusy8() {
+  function endBusy9() {
     let button = el("stats-refresh");
     button.disabled = !1, button.setAttribute("aria-busy", "false"), el("stats-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus7(message) {
+  function failStatus8(message) {
     el("stats-status").textContent = message;
   }
   async function makeIdleCrate() {
     if (crateBusy) return;
     let idleDays = idleDaysFromInput(el("stats-idle-days").value), name = t("stats.idleCrateName", { days: idleDays });
-    crateBusy = !0, emit13();
+    crateBusy = !0, emit14();
     try {
       let preview = await postJSON("/api/history-stats", {
         action: "preview",
@@ -100778,13 +101154,13 @@ ${card.lines.join(`
       }
       el("stats-status").textContent = failureOf(error2).message;
     } finally {
-      crateBusy = !1, emit13();
+      crateBusy = !1, emit14();
     }
   }
-  var import_react61, listeners20, latest9, crateBusy, panelRoot2, reportHost, wrappedRoot, wrappedHost, wrappedToken, init_history_stats = __esm({
+  var import_react62, listeners21, latest10, crateBusy, panelRoot2, reportHost, wrappedRoot, wrappedHost, wrappedToken, init_history_stats = __esm({
     "src/lib/history/history-stats.ts"() {
       "use strict";
-      import_react61 = __toESM(require_react(), 1);
+      import_react62 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_WrappedDialog();
@@ -100797,7 +101173,7 @@ ${card.lines.join(`
       init_shared_dialog();
       init_history_stats_view();
       init_wrapped_cards();
-      listeners20 = /* @__PURE__ */ new Set(), latest9 = null, crateBusy = !1, reportHost = null, wrappedHost = null, wrappedToken = 0;
+      listeners21 = /* @__PURE__ */ new Set(), latest10 = null, crateBusy = !1, reportHost = null, wrappedHost = null, wrappedToken = 0;
     }
   });
 
@@ -100812,22 +101188,22 @@ ${card.lines.join(`
     onSelectId
   }) {
     ensureGridDom();
-    let hostRef = (0, import_react62.useRef)(null), locale = getLocale(), localeText = (0, import_react62.useMemo)(() => gridLocaleText3(locale), [locale]), [page, setPage] = (0, import_react62.useState)(0), maxPage = Math.max(0, Math.ceil(rows.length / GRID_PAGE_SIZE) - 1), paginationModel = (0, import_react62.useMemo)(
+    let hostRef = (0, import_react63.useRef)(null), locale = getLocale(), localeText = (0, import_react63.useMemo)(() => gridLocaleText3(locale), [locale]), [page, setPage] = (0, import_react63.useState)(0), maxPage = Math.max(0, Math.ceil(rows.length / GRID_PAGE_SIZE) - 1), paginationModel = (0, import_react63.useMemo)(
       () => ({ page: Math.min(page, maxPage), pageSize: GRID_PAGE_SIZE }),
       [page, maxPage]
-    ), hideFooter = rows.length <= GRID_PAGE_SIZE, rowSelectionModel = (0, import_react62.useMemo)(() => ({
+    ), hideFooter = rows.length <= GRID_PAGE_SIZE, rowSelectionModel = (0, import_react63.useMemo)(() => ({
       type: "include",
       ids: selectedId == null ? /* @__PURE__ */ new Set() : /* @__PURE__ */ new Set([selectedId])
     }), [selectedId]);
-    (0, import_react62.useLayoutEffect)(() => {
+    (0, import_react63.useLayoutEffect)(() => {
       setPage(0);
-    }, [rows.length]), (0, import_react62.useLayoutEffect)(() => {
+    }, [rows.length]), (0, import_react63.useLayoutEffect)(() => {
       let node2 = hostRef.current;
       if (!node2) return;
       attachGridTooltips(node2);
       let observer = new MutationObserver(() => attachGridTooltips(node2));
       return observer.observe(node2, { subtree: !0, childList: !0 }), () => observer.disconnect();
-    }, [columns, rows, locale, paginationModel]), (0, import_react62.useEffect)(() => {
+    }, [columns, rows, locale, paginationModel]), (0, import_react63.useEffect)(() => {
       let node2 = hostRef.current;
       node2 && attachGridTooltips(node2);
     }, [columns, rows, locale, paginationModel]);
@@ -100839,7 +101215,7 @@ ${card.lines.join(`
       let id = [...next3.ids][0];
       id == null || id === selectedId || onSelectId(id);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("div", { ref: hostRef, className: "health-grid", style: { width: "100%" }, children: /* @__PURE__ */ (0, import_jsx_runtime276.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("div", { ref: hostRef, className: "health-grid", style: { width: "100%" }, children: /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(
       DataGrid2,
       {
         rows,
@@ -100875,17 +101251,17 @@ ${card.lines.join(`
       }
     ) });
   }
-  var import_react62, import_jsx_runtime276, init_HealthDataGrid = __esm({
+  var import_react63, import_jsx_runtime277, init_HealthDataGrid = __esm({
     "src/components/HealthDataGrid.tsx"() {
       "use strict";
-      import_react62 = __toESM(require_react(), 1);
+      import_react63 = __toESM(require_react(), 1);
       init_x_data_grid();
       init_locales();
       init_i18n();
       init_state();
       init_grid_dom_stubs();
       init_TrackListWindow();
-      import_jsx_runtime276 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime277 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -100920,10 +101296,10 @@ ${card.lines.join(`
 
   // src/pages/ScanPanel.tsx
   function ScanPanel() {
-    let health = useHealth(), payload = health.scanReport, problems = payload?.problems ?? [], rows = (0, import_react63.useMemo)(
+    let health = useHealth(), payload = health.scanReport, problems = payload?.problems ?? [], rows = (0, import_react64.useMemo)(
       () => problems.map((item) => ({ ...item, id: item.id })),
       [problems]
-    ), columns = (0, import_react63.useMemo)(() => [
+    ), columns = (0, import_react64.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -100945,11 +101321,11 @@ ${card.lines.join(`
         valueGetter: (_value, row) => scanProblemDetail(row)
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(import_jsx_runtime277.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("h2", { id: "scan-heading", className: "visually-hidden", children: t("scan.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)("div", { className: "browser-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { id: "scan-scope", className: "files-path", children: health.scanScope }),
-        /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(import_jsx_runtime278.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("h2", { id: "scan-heading", className: "visually-hidden", children: t("scan.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("div", { className: "browser-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { id: "scan-scope", className: "files-path", children: health.scanScope }),
+        /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
           Button_default,
           {
             id: "scan-quick",
@@ -100966,7 +101342,7 @@ ${card.lines.join(`
             children: t("scan.checkQuick")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
           Button_default,
           {
             id: "scan-full",
@@ -100984,20 +101360,20 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { id: "scan-hint", className: "gig-note", children: t("scan.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { id: "scan-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.scanStatus }),
-      /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("div", { id: "scan-report", className: "gig-report", tabIndex: -1, children: payload ? /* @__PURE__ */ (0, import_jsx_runtime277.jsxs)(import_jsx_runtime277.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { className: "gig-note", children: problems.length ? t("scan.summary", { checked: payload.checked, count: problems.length }) : t("scan.summaryClear", { checked: payload.checked }) }),
-        payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { className: "gig-note", children: t("scan.notFound", { count: payload.not_found }) }) : null,
-        payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { className: "gig-note", children: t("scan.unchecked", { count: payload.unchecked }) }) : null,
-        problems.length ? /* @__PURE__ */ (0, import_jsx_runtime277.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime277.jsx)("p", { className: "gig-note", children: t("scan.empty") })
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { id: "scan-hint", className: "gig-note", children: t("scan.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { id: "scan-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.scanStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("div", { id: "scan-report", className: "gig-report", tabIndex: -1, children: payload ? /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(import_jsx_runtime278.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { className: "gig-note", children: problems.length ? t("scan.summary", { checked: payload.checked, count: problems.length }) : t("scan.summaryClear", { checked: payload.checked }) }),
+        payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { className: "gig-note", children: t("scan.notFound", { count: payload.not_found }) }) : null,
+        payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { className: "gig-note", children: t("scan.unchecked", { count: payload.unchecked }) }) : null,
+        problems.length ? /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { className: "gig-note", children: t("scan.empty") })
       ] }) : null })
     ] });
   }
-  var import_react63, import_jsx_runtime277, BUTTON_SX10, init_ScanPanel = __esm({
+  var import_react64, import_jsx_runtime278, BUTTON_SX10, init_ScanPanel = __esm({
     "src/pages/ScanPanel.tsx"() {
       "use strict";
-      import_react63 = __toESM(require_react(), 1);
+      import_react64 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_HealthContext();
@@ -101005,16 +101381,16 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime277 = __toESM(require_jsx_runtime(), 1), BUTTON_SX10 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime278 = __toESM(require_jsx_runtime(), 1), BUTTON_SX10 = { textTransform: "none", minHeight: 44 };
     }
   });
 
   // src/lib/health/scan.ts
   function getScanSnapshot() {
     return {
-      scanReport: latest10,
+      scanReport: latest11,
       scanStatus: status3,
-      scanBusy: busy7,
+      scanBusy: busy8,
       scanScope: crateScopeLabel(),
       scanFullDisabled: state.activeCrate === "all",
       scanExpanded: expanded
@@ -101025,14 +101401,14 @@ ${card.lines.join(`
   }
   function wireScan() {
     let panel = el("scan-panel");
-    panelRoot3 && panelHost2 !== panel && (panelRoot3.unmount(), panelRoot3 = void 0), panelHost2 = panel, panelRoot3 = mountIsland(panel, (0, import_react64.createElement)(ScanPanel), panelRoot3);
+    panelRoot3 && panelHost2 !== panel && (panelRoot3.unmount(), panelRoot3 = void 0), panelHost2 = panel, panelRoot3 = mountIsland(panel, (0, import_react65.createElement)(ScanPanel), panelRoot3);
   }
   async function loadScan(depth) {
     let chosen4 = resolveDepth(depth), token11 = ++state.scanToken;
-    beginBusy9();
+    beginBusy10();
     let settle = "none";
     if (chosen4 === "full" && state.activeCrate === "all") {
-      failStatus8(t("error.scan_full_needs_crate")), endBusy9(), el("scan-full").focus();
+      failStatus9(t("error.scan_full_needs_crate")), endBusy10(), el("scan-full").focus();
       return;
     }
     lastDepth = chosen4;
@@ -101045,21 +101421,21 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.scanToken) return;
       if (!response.ok || payload === null) {
-        failStatus8(serverMessage(payload, t("scan.unreadable"))), settle = "retry";
+        failStatus9(serverMessage(payload, t("scan.unreadable"))), settle = "retry";
         return;
       }
-      latest10 = payload, expanded.clear(), status3 = "", emitHealth(), settle = "report";
+      latest11 = payload, expanded.clear(), status3 = "", emitHealth(), settle = "report";
     } catch {
       if (token11 !== state.scanToken) return;
-      failStatus8(t("scan.unreachable")), settle = "retry";
+      failStatus9(t("scan.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.scanToken) return;
-      endBusy9(), settle === "retry" && el("scan-quick").focus(), settle === "report" && el("scan-report").focus();
+      endBusy10(), settle === "retry" && el("scan-quick").focus(), settle === "report" && el("scan-report").focus();
     }
   }
   function showScanFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("scan.unreadable");
-    failStatus8(message), endBusy9(), el("scan-quick").focus();
+    failStatus9(message), endBusy10(), el("scan-quick").focus();
   }
   function repaintScan() {
     emitHealth();
@@ -101067,19 +101443,19 @@ ${card.lines.join(`
   function resolveDepth(depth) {
     return depth === "quick" || depth === "full" ? depth : lastDepth === "full" && state.activeCrate === "all" ? "quick" : lastDepth;
   }
-  function beginBusy9() {
-    busy7 = !0, status3 = t("scan.checking"), el("scan-panel").setAttribute("aria-busy", "true"), emitHealth();
+  function beginBusy10() {
+    busy8 = !0, status3 = t("scan.checking"), el("scan-panel").setAttribute("aria-busy", "true"), emitHealth();
   }
-  function endBusy9() {
-    busy7 = !1, el("scan-panel").setAttribute("aria-busy", "false"), emitHealth();
+  function endBusy10() {
+    busy8 = !1, el("scan-panel").setAttribute("aria-busy", "false"), emitHealth();
   }
-  function failStatus8(message) {
+  function failStatus9(message) {
     status3 = message, emitHealth();
   }
-  var import_react64, latest10, status3, busy7, lastDepth, expanded, panelRoot3, panelHost2, init_scan = __esm({
+  var import_react65, latest11, status3, busy8, lastDepth, expanded, panelRoot3, panelHost2, init_scan = __esm({
     "src/lib/health/scan.ts"() {
       "use strict";
-      import_react64 = __toESM(require_react(), 1);
+      import_react65 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_ScanPanel();
@@ -101088,7 +101464,7 @@ ${card.lines.join(`
       init_health_list();
       init_i18n();
       init_state();
-      latest10 = null, status3 = "", busy7 = !1, lastDepth = "quick", expanded = /* @__PURE__ */ new Set(), panelHost2 = null;
+      latest11 = null, status3 = "", busy8 = !1, lastDepth = "quick", expanded = /* @__PURE__ */ new Set(), panelHost2 = null;
     }
   });
 
@@ -101194,8 +101570,8 @@ ${card.lines.join(`
     paused,
     revision
   }) {
-    let space = state.space, [report, setReport] = (0, import_react65.useState)(null), [status5, setStatus] = (0, import_react65.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react65.useState)(""), [drop, setDrop] = (0, import_react65.useState)(""), [genre, setGenre] = (0, import_react65.useState)(""), [parent, setParent] = (0, import_react65.useState)(""), [field2, setField] = (0, import_react65.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react65.useState)(!1), [plan, setPlan] = (0, import_react65.useState)(null), [busy12, setBusy2] = (0, import_react65.useState)(!1);
-    (0, import_react65.useEffect)(() => {
+    let space = state.space, [report, setReport] = (0, import_react66.useState)(null), [status5, setStatus] = (0, import_react66.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react66.useState)(""), [drop, setDrop] = (0, import_react66.useState)(""), [genre, setGenre] = (0, import_react66.useState)(""), [parent, setParent] = (0, import_react66.useState)(""), [field2, setField] = (0, import_react66.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react66.useState)(!1), [plan, setPlan] = (0, import_react66.useState)(null), [busy13, setBusy2] = (0, import_react66.useState)(!1);
+    (0, import_react66.useEffect)(() => {
       let controller = new AbortController(), alive = !0;
       return (async () => {
         try {
@@ -101210,7 +101586,7 @@ ${card.lines.join(`
         alive = !1, controller.abort();
       };
     }, [revision, space]);
-    let names = report ? Object.keys(report.parents).sort((left3, right3) => left3.localeCompare(right3)) : [], selected3 = names.includes(genre) ? genre : names[0] ?? "", targets = report && selected3 ? moveTargets(report.parents, selected3) : [], parentValue = parent !== "" && targets.includes(parent) ? parent : "", locked = paused || busy12;
+    let names = report ? Object.keys(report.parents).sort((left3, right3) => left3.localeCompare(right3)) : [], selected3 = names.includes(genre) ? genre : names[0] ?? "", targets = report && selected3 ? moveTargets(report.parents, selected3) : [], parentValue = parent !== "" && targets.includes(parent) ? parent : "", locked = paused || busy13;
     async function move(name, nextParent) {
       if (!(!name || locked)) {
         setBusy2(!0);
@@ -101287,13 +101663,13 @@ ${card.lines.join(`
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy12, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("h3", { id: "genre-families-heading", children: t("families.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { className: "gig-note", children: t("families.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { id: "genre-families-status", className: "gig-status", role: "status", "aria-live": "polite", children: status5 }),
-      report && report.families.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("p", { className: "gig-note", children: t("families.empty") }) : null,
-      report && report.families.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("div", { className: "genre-family-list", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy13, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("h3", { id: "genre-families-heading", children: t("families.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { className: "gig-note", children: t("families.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "genre-families-status", className: "gig-status", role: "status", "aria-live": "polite", children: status5 }),
+      report && report.families.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { className: "gig-note", children: t("families.empty") }) : null,
+      report && report.families.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("div", { className: "genre-family-list", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
           "div",
           {
             className: "genre-family",
@@ -101305,10 +101681,10 @@ ${card.lines.join(`
             onDrop: (event) => {
               onDrop(event, null);
             },
-            children: /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("span", { ref: tooltipRef2(tips.familiesRoot), children: t("families.root") })
+            children: /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("span", { ref: tooltipRef2(tips.familiesRoot), children: t("families.root") })
           }
         ),
-        report.families.map((family) => /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(
+        report.families.map((family) => /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(
           "div",
           {
             className: "genre-family",
@@ -101321,7 +101697,7 @@ ${card.lines.join(`
               onDrop(event, family.name);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
                 "button",
                 {
                   type: "button",
@@ -101334,9 +101710,9 @@ ${card.lines.join(`
                   children: family.name
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("span", { children: t("families.tracks", { count: family.tracks }) }),
-              family.children.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("ul", { children: family.children.map((child) => /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("li", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("span", { children: t("families.tracks", { count: family.tracks }) }),
+              family.children.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("ul", { children: family.children.map((child) => /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("li", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
                   "button",
                   {
                     type: "button",
@@ -101349,17 +101725,17 @@ ${card.lines.join(`
                     children: child.name
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("span", { children: t("families.tracks", { count: child.tracks }) })
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("span", { children: t("families.tracks", { count: child.tracks }) })
               ] }, child.name)) }) : null
             ]
           },
           family.name
         ))
       ] }) : null,
-      names.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("div", { className: "tags-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("label", { htmlFor: "genre-family-genre", children: [
+      names.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("div", { className: "tags-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("label", { htmlFor: "genre-family-genre", children: [
           t("families.genre"),
-          /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
             "select",
             {
               id: "genre-family-genre",
@@ -101369,13 +101745,13 @@ ${card.lines.join(`
               onChange: (event) => {
                 setGenre(event.target.value), setParent("");
               },
-              children: names.map((name) => /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("option", { value: name, children: name }, name))
+              children: names.map((name) => /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("option", { value: name, children: name }, name))
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("label", { htmlFor: "genre-family-parent", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("label", { htmlFor: "genre-family-parent", children: [
           t("families.moveTo"),
-          /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(
             "select",
             {
               id: "genre-family-parent",
@@ -101384,13 +101760,13 @@ ${card.lines.join(`
               ref: tooltipRef2(tips.familiesMoveTo),
               onChange: (event) => setParent(event.target.value),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("option", { value: "", children: t("families.root") }),
-                targets.map((name) => /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("option", { value: name, children: name }, name))
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("option", { value: "", children: t("families.root") }),
+                targets.map((name) => /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("option", { value: name, children: name }, name))
               ]
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
           Button_default,
           {
             id: "genre-family-move",
@@ -101407,9 +101783,9 @@ ${card.lines.join(`
             children: t("families.move")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("label", { htmlFor: "genre-family-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("label", { htmlFor: "genre-family-field", children: [
           t("families.field"),
-          /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(
             "select",
             {
               id: "genre-family-field",
@@ -101421,14 +101797,14 @@ ${card.lines.join(`
                 (next3 === "grouping" || next3 === "comments") && (setField(next3), setPlan(null));
               },
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("option", { value: "grouping", children: t("families.field.grouping") }),
-                /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("option", { value: "comments", children: t("families.field.comments") })
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("option", { value: "grouping", children: t("families.field.grouping") }),
+                /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("option", { value: "comments", children: t("families.field.comments") })
               ]
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("label", { className: "tags-write-files", htmlFor: "genre-family-overwrite", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("label", { className: "tags-write-files", htmlFor: "genre-family-overwrite", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
             "input",
             {
               id: "genre-family-overwrite",
@@ -101443,7 +101819,7 @@ ${card.lines.join(`
           ),
           t("families.overwrite")
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
           Button_default,
           {
             id: "genre-family-preview",
@@ -101460,7 +101836,7 @@ ${card.lines.join(`
             children: t("families.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime278.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
           Button_default,
           {
             id: "genre-family-apply",
@@ -101478,16 +101854,16 @@ ${card.lines.join(`
           }
         )
       ] }) : null,
-      plan && (plan.changes.length > 0 || plan.blocked.length > 0) ? /* @__PURE__ */ (0, import_jsx_runtime278.jsxs)("ul", { id: "genre-families-plan", children: [
-        plan.changes.map((change) => /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("li", { children: t("families.changeRow", { id: change.id, to: change.to }) }, `change-${String(change.id)}`)),
-        plan.blocked.map((change) => /* @__PURE__ */ (0, import_jsx_runtime278.jsx)("li", { children: t("families.blockedRow", { id: change.id, from: change.from }) }, `blocked-${String(change.id)}`))
+      plan && (plan.changes.length > 0 || plan.blocked.length > 0) ? /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("ul", { id: "genre-families-plan", children: [
+        plan.changes.map((change) => /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("li", { children: t("families.changeRow", { id: change.id, to: change.to }) }, `change-${String(change.id)}`)),
+        plan.blocked.map((change) => /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("li", { children: t("families.blockedRow", { id: change.id, from: change.from }) }, `blocked-${String(change.id)}`))
       ] }) : null
     ] });
   }
-  var import_react65, import_jsx_runtime278, BUTTON_SX11, init_GenreFamilies = __esm({
+  var import_react66, import_jsx_runtime279, BUTTON_SX11, init_GenreFamilies = __esm({
     "src/components/GenreFamilies.tsx"() {
       "use strict";
-      import_react65 = __toESM(require_react(), 1);
+      import_react66 = __toESM(require_react(), 1);
       init_Button2();
       init_api();
       init_genre_families();
@@ -101495,7 +101871,7 @@ ${card.lines.join(`
       init_state();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime278 = __toESM(require_jsx_runtime(), 1), BUTTON_SX11 = {
+      import_jsx_runtime279 = __toESM(require_jsx_runtime(), 1), BUTTON_SX11 = {
         textTransform: "none",
         minHeight: 44,
         color: "var(--color-text)",
@@ -101519,15 +101895,15 @@ ${card.lines.join(`
   }) {
     if (!isActive(job) || job == null) return null;
     let line2 = progressText(job), determinate = job.total > 0, value = determinate ? Math.min(100, job.done / job.total * 100) : 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)(
       Box_default,
       {
         id: "job-progress",
         "aria-live": "polite",
         sx: { display: "grid", gap: 1, mt: 1, width: "100%" },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "job-progress-text", children: line2 }),
-          /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("p", { id: "job-progress-text", children: line2 }),
+          /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
             LinearProgress_default,
             {
               variant: determinate ? "determinate" : "indeterminate",
@@ -101535,7 +101911,7 @@ ${card.lines.join(`
               "aria-label": line2
             }
           ),
-          job.cancelable && onCancel ? /* @__PURE__ */ (0, import_jsx_runtime279.jsx)(
+          job.cancelable && onCancel ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
             Button_default,
             {
               type: "button",
@@ -101551,7 +101927,7 @@ ${card.lines.join(`
       }
     );
   }
-  var import_jsx_runtime279, init_JobProgress = __esm({
+  var import_jsx_runtime280, init_JobProgress = __esm({
     "src/components/JobProgress.tsx"() {
       "use strict";
       init_Box4();
@@ -101561,7 +101937,7 @@ ${card.lines.join(`
       init_job_view();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime279 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime280 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -101642,7 +102018,7 @@ ${card.lines.join(`
   // src/pages/TagsPanel.tsx
   function DiffLines({ plan }) {
     let lines = previewLines(plan.changes).slice(0, LIST_CAP3);
-    return lines.length ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("ul", { children: lines.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("li", { children: line2 }, line2)) }) : null;
+    return lines.length ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("ul", { children: lines.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("li", { children: line2 }, line2)) }) : null;
   }
   function MappingCard({
     plan,
@@ -101650,11 +102026,11 @@ ${card.lines.join(`
     onApply
   }) {
     let held = mappingHeldLines(plan);
-    return !plan.changes.length && !held.length ? null : /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("div", { className: "tags-mappings", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("p", { className: "gig-note", children: mappingPreviewSummary(plan) }),
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(DiffLines, { plan }),
-      held.length ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("ul", { className: "tags-held", "aria-label": t("tags.heldLabel"), children: held.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("li", { children: line2 }, line2)) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("div", { className: "tags-actions", children: /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+    return !plan.changes.length && !held.length ? null : /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("div", { className: "tags-mappings", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { className: "gig-note", children: mappingPreviewSummary(plan) }),
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(DiffLines, { plan }),
+      held.length ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("ul", { className: "tags-held", "aria-label": t("tags.heldLabel"), children: held.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("li", { children: line2 }, line2)) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("div", { className: "tags-actions", children: /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
         Button_default,
         {
           type: "button",
@@ -101675,10 +102051,10 @@ ${card.lines.join(`
     canApply: canApply3,
     onApply
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)(import_jsx_runtime280.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("p", { className: "gig-note", children: titlesSummary(plan.changes.length) }),
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(DiffLines, { plan }),
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("div", { className: "tags-actions", children: /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)(import_jsx_runtime281.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { className: "gig-note", children: titlesSummary(plan.changes.length) }),
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(DiffLines, { plan }),
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("div", { className: "tags-actions", children: /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
         Button_default,
         {
           type: "button",
@@ -101698,16 +102074,16 @@ ${card.lines.join(`
     group,
     chosen: chosen4,
     plan,
-    busy: busy12,
+    busy: busy13,
     canApply: canApply3,
     onPreview,
     onApply,
     onSelect
   }) {
     let jobs2 = useJobs(), running = jobs2.running?.kind === "tag_spelling" ? jobs2.running : null, showPlan = plan && plan.value === chosen4;
-    return /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("div", { className: "tags-cluster-chrome", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("ul", { className: "tags-spellings", children: group.spellings.map((spelling) => /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("label", { className: "tags-spelling", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("div", { className: "tags-cluster-chrome", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("ul", { className: "tags-spellings", children: group.spellings.map((spelling) => /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("label", { className: "tags-spelling", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
           "input",
           {
             ref: tooltipRef2(tips.tagsSpelling),
@@ -101715,15 +102091,15 @@ ${card.lines.join(`
             name: `tags-${group.key}`,
             value: spelling.value,
             checked: spelling.value === chosen4,
-            disabled: busy12,
+            disabled: busy13,
             onChange: (event) => onSelect(event.currentTarget.value)
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("span", { children: spellingLabel(spelling.value, spelling.count, spelling.value === group.suggested) })
+        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("span", { children: spellingLabel(spelling.value, spelling.count, spelling.value === group.suggested) })
       ] }) }, spelling.value)) }),
-      showPlan ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(DiffLines, { plan }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("div", { className: "tags-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+      showPlan ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(DiffLines, { plan }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("div", { className: "tags-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
           Button_default,
           {
             type: "button",
@@ -101733,12 +102109,12 @@ ${card.lines.join(`
             ref: tooltipRef2(tips.tagsPreview),
             "data-tags-action": "preview",
             "data-key": group.key,
-            disabled: busy12 || !chosen4,
+            disabled: busy13 || !chosen4,
             onClick: onPreview,
             children: t("tags.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
           Button_default,
           {
             type: "button",
@@ -101749,13 +102125,13 @@ ${card.lines.join(`
             "data-tags-action": "apply",
             "data-key": group.key,
             disabled: !canApply3 || !!(plan && plan.value === chosen4 && !plan.changes.length),
-            startIcon: busy12 ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
+            startIcon: busy13 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
             onClick: onApply,
             children: t("tags.apply")
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
         JobProgress,
         {
           job: running,
@@ -101767,7 +102143,7 @@ ${card.lines.join(`
     ] });
   }
   function TagsPanel() {
-    let health = useHealth(), field2 = health.tagsField, groups = health.tagsClusters?.groups ?? [], [selectedKey, setSelectedKey] = (0, import_react66.useState)(""), selected3 = groups.find((row) => row.key === selectedKey) ?? groups[0];
+    let health = useHealth(), field2 = health.tagsField, groups = health.tagsClusters?.groups ?? [], [selectedKey, setSelectedKey] = (0, import_react67.useState)(""), selected3 = groups.find((row) => row.key === selectedKey) ?? groups[0];
     function onField(next3) {
       health.tagsField !== next3 && (health.setTagsField(next3), health.loadTags());
     }
@@ -101775,10 +102151,10 @@ ${card.lines.join(`
       let plan = health.tagsPlans.get(key), group = groups.find((row) => row.key === key), value = health.tagsSelected.get(key) ?? group?.suggested ?? "";
       return !!(plan && plan.value === value && plan.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== key);
     }
-    let canApplyTitles = !!(health.titlePlan?.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== TITLE_KEY), canApplyMappings = !!(health.mappingPlan?.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== MAPPING_KEY), rows = (0, import_react66.useMemo)(
+    let canApplyTitles = !!(health.titlePlan?.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== TITLE_KEY), canApplyMappings = !!(health.mappingPlan?.changes.length && health.tagsWritable && !health.tagsBusy && health.tagsActionKey !== MAPPING_KEY), rows = (0, import_react67.useMemo)(
       () => groups.map((group) => ({ ...group, id: group.key })),
       [groups]
-    ), columns = (0, import_react66.useMemo)(() => [
+    ), columns = (0, import_react67.useMemo)(() => [
       {
         field: "suggested",
         headerName: t("tags.column.suggested"),
@@ -101799,12 +102175,12 @@ ${card.lines.join(`
         valueGetter: (_value, row) => row.spellings.length
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)(import_jsx_runtime280.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("h2", { id: "tags-heading", className: "visually-hidden", children: t("tags.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("div", { className: "browser-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("p", { id: "tags-scope", className: "files-path", children: t("gig.wholeSpace") }),
-        /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("div", { id: "tags-fields", role: "group", "aria-label": t("tags.field"), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)(import_jsx_runtime281.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("h2", { id: "tags-heading", className: "visually-hidden", children: t("tags.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("div", { className: "browser-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { id: "tags-scope", className: "files-path", children: t("gig.wholeSpace") }),
+        /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("div", { id: "tags-fields", role: "group", "aria-label": t("tags.field"), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
             Button_default,
             {
               id: "tags-genre",
@@ -101820,7 +102196,7 @@ ${card.lines.join(`
               children: t("tags.genre")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
             Button_default,
             {
               id: "tags-artist",
@@ -101836,7 +102212,7 @@ ${card.lines.join(`
               children: t("tags.artist")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
             Button_default,
             {
               id: "tags-titles",
@@ -101853,7 +102229,7 @@ ${card.lines.join(`
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
           Button_default,
           {
             id: "tags-refresh",
@@ -101870,8 +102246,8 @@ ${card.lines.join(`
             children: t("gig.checkAgain")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("label", { className: "tags-write-files", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("label", { className: "tags-write-files", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
             "input",
             {
               id: "tags-write-files",
@@ -101884,10 +102260,10 @@ ${card.lines.join(`
           t("tags.writeFiles")
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("p", { id: "tags-hint", className: "gig-note", children: field2 === "titles" ? t("tags.introTitles") : t("tags.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("p", { id: "tags-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.tagsStatus }),
-      /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)("div", { id: "tags-report", className: "gig-report", tabIndex: -1, children: [
-        field2 === "genre" ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { id: "tags-hint", className: "gig-note", children: field2 === "titles" ? t("tags.introTitles") : t("tags.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { id: "tags-status", className: "gig-status", role: "status", "aria-live": "polite", children: health.tagsStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)("div", { id: "tags-report", className: "gig-report", tabIndex: -1, children: [
+        field2 === "genre" ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
           GenreFamilies,
           {
             writable: health.tagsWritable,
@@ -101895,12 +102271,12 @@ ${card.lines.join(`
             revision: health.tagsClusters
           }
         ) : null,
-        field2 === "titles" && health.titlePlan ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(TitlesReport, { plan: health.titlePlan, canApply: canApplyTitles, onApply: () => {
+        field2 === "titles" && health.titlePlan ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(TitlesReport, { plan: health.titlePlan, canApply: canApplyTitles, onApply: () => {
           health.applyTitles();
         } }) : null,
-        field2 !== "titles" && health.tagsClusters ? /* @__PURE__ */ (0, import_jsx_runtime280.jsxs)(import_jsx_runtime280.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime280.jsx)("p", { className: "gig-note", children: tagsSummary(field2, health.tagsClusters.values ?? 0, groups.length) }),
-          health.mappingPlan ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+        field2 !== "titles" && health.tagsClusters ? /* @__PURE__ */ (0, import_jsx_runtime281.jsxs)(import_jsx_runtime281.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime281.jsx)("p", { className: "gig-note", children: tagsSummary(field2, health.tagsClusters.values ?? 0, groups.length) }),
+          health.mappingPlan ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
             MappingCard,
             {
               plan: health.mappingPlan,
@@ -101910,7 +102286,7 @@ ${card.lines.join(`
               }
             }
           ) : null,
-          selected3 ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+          selected3 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
             ClusterActions,
             {
               group: selected3,
@@ -101927,7 +102303,7 @@ ${card.lines.join(`
               onSelect: (value) => health.selectSpelling(selected3.key, value)
             }
           ) : null,
-          selected3 ? /* @__PURE__ */ (0, import_jsx_runtime280.jsx)(
+          selected3 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(
             HealthDataGrid,
             {
               rows,
@@ -101940,10 +102316,10 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_react66, import_jsx_runtime280, LIST_CAP3, TITLE_KEY, MAPPING_KEY, BUTTON_SX12, init_TagsPanel = __esm({
+  var import_react67, import_jsx_runtime281, LIST_CAP3, TITLE_KEY, MAPPING_KEY, BUTTON_SX12, init_TagsPanel = __esm({
     "src/pages/TagsPanel.tsx"() {
       "use strict";
-      import_react66 = __toESM(require_react(), 1);
+      import_react67 = __toESM(require_react(), 1);
       init_Button2();
       init_CircularProgress2();
       init_GenreFamilies();
@@ -101955,7 +102331,7 @@ ${card.lines.join(`
       init_tags_view();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime280 = __toESM(require_jsx_runtime(), 1), LIST_CAP3 = 100, TITLE_KEY = "clean", MAPPING_KEY = "saved", BUTTON_SX12 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime281 = __toESM(require_jsx_runtime(), 1), LIST_CAP3 = 100, TITLE_KEY = "clean", MAPPING_KEY = "saved", BUTTON_SX12 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -101966,7 +102342,7 @@ ${card.lines.join(`
   function getTagsSnapshot() {
     return {
       tagsField: field,
-      tagsClusters: latest11,
+      tagsClusters: latest12,
       titlePlan,
       mappingPlan,
       tagsPlans: plans,
@@ -101987,11 +102363,11 @@ ${card.lines.join(`
   function wireTags() {
     field = "genre";
     let panel = el("tags-panel");
-    panelRoot4 && panelHost3 !== panel && (panelRoot4.unmount(), panelRoot4 = void 0), panelHost3 = panel, panelRoot4 = mountIsland(panel, (0, import_react67.createElement)(TagsPanel), panelRoot4);
+    panelRoot4 && panelHost3 !== panel && (panelRoot4.unmount(), panelRoot4 = void 0), panelHost3 = panel, panelRoot4 = mountIsland(panel, (0, import_react68.createElement)(TagsPanel), panelRoot4);
   }
   async function loadTags() {
     let token11 = ++state.tagsToken;
-    plans.clear(), selectedByKey.clear(), openKeys.clear(), beginBusy10();
+    plans.clear(), selectedByKey.clear(), openKeys.clear(), beginBusy11();
     let settle = "none";
     try {
       if (field === "titles") {
@@ -102000,7 +102376,7 @@ ${card.lines.join(`
           space: state.space
         }));
         if (token11 !== state.tagsToken) return;
-        titlePlan = payload, latest11 = null, mappingPlan = null, status4 = titlesPreviewSummary(payload), settle = "report";
+        titlePlan = payload, latest12 = null, mappingPlan = null, status4 = titlesPreviewSummary(payload), settle = "report";
       } else {
         let response = await fetch(
           `/api/tag-clusters?space=${encodeURIComponent(state.space)}&field=${encodeURIComponent(field)}`
@@ -102009,23 +102385,23 @@ ${card.lines.join(`
         let payload = await readJSON(response).catch(() => null);
         if (token11 !== state.tagsToken) return;
         if (!response.ok || payload === null) {
-          failStatus9(serverMessage(payload, t("tags.unreadable"))), settle = "retry";
+          failStatus10(serverMessage(payload, t("tags.unreadable"))), settle = "retry";
           return;
         }
-        if (latest11 = payload, titlePlan = null, mappingPlan = await readMappingPreview(token11), token11 !== state.tagsToken) return;
+        if (latest12 = payload, titlePlan = null, mappingPlan = await readMappingPreview(token11), token11 !== state.tagsToken) return;
         status4 = "", settle = "report";
       }
     } catch (error2) {
       if (token11 !== state.tagsToken) return;
-      error2 instanceof TypeError ? failStatus9(t("tags.unreachable")) : failStatus9(failureOf(error2).message), settle = "retry";
+      error2 instanceof TypeError ? failStatus10(t("tags.unreachable")) : failStatus10(failureOf(error2).message), settle = "retry";
     } finally {
       if (token11 !== state.tagsToken) return;
-      endBusy10(), emitHealth(), settle === "retry" && el("tags-refresh").focus(), settle === "report" && el("tags-report").focus();
+      endBusy11(), emitHealth(), settle === "retry" && el("tags-refresh").focus(), settle === "report" && el("tags-report").focus();
     }
   }
   function showTagsFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("tags.unreadable");
-    failStatus9(message), endBusy10(), el("tags-refresh").focus();
+    failStatus10(message), endBusy11(), el("tags-refresh").focus();
   }
   function repaintTags() {
     emitHealth();
@@ -102043,7 +102419,7 @@ ${card.lines.join(`
         }));
         plans.set(key, plan), status4 = previewSummary(plan), emitHealth(), applyButton(key)?.focus();
       } catch (error2) {
-        failStatus9(failureOf(error2).message);
+        failStatus10(failureOf(error2).message);
       } finally {
         actionKey = "", emitHealth();
       }
@@ -102052,7 +102428,7 @@ ${card.lines.join(`
   async function applyGroup(key) {
     let plan = plans.get(key), value = selectedValue(key);
     if (!(!plan || !value || plan.value !== value || !plan.changes.length || !state.writable)) {
-      actionKey = key, panelBusy = !0, beginBusy10(), emitHealth();
+      actionKey = key, panelBusy = !0, beginBusy11(), emitHealth();
       try {
         let written = await startJob(filesPayload({
           kind: "tag_spelling",
@@ -102069,18 +102445,18 @@ ${card.lines.join(`
           failApply(new Error(toastText(job)));
           return;
         }
-        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy10(), await loadTags(), status4 = toastText(job), emitHealth();
+        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy11(), await loadTags(), status4 = toastText(job), emitHealth();
       } catch (error2) {
         failApply(error2);
       } finally {
-        actionKey = "", panelBusy = !1, endBusy10(), emitHealth();
+        actionKey = "", panelBusy = !1, endBusy11(), emitHealth();
       }
     }
   }
   async function applyMappings() {
     let plan = mappingPlan;
     if (!(!plan || !plan.changes.length || !state.writable)) {
-      actionKey = MAPPING_KEY2, panelBusy = !0, beginBusy10(), emitHealth();
+      actionKey = MAPPING_KEY2, panelBusy = !0, beginBusy11(), emitHealth();
       try {
         let written = await postJSON("/api/tag-clusters", filesPayload({
           action: "refresh-apply",
@@ -102090,18 +102466,18 @@ ${card.lines.join(`
           status4 = t("gigLock.queued"), setNotice(t("gigLock.queued"));
           return;
         }
-        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy10(), await loadTags(), status4 = mappingWrittenSummary(written), emitHealth();
+        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy11(), await loadTags(), status4 = mappingWrittenSummary(written), emitHealth();
       } catch (error2) {
         failApply(error2);
       } finally {
-        actionKey = "", panelBusy = !1, endBusy10(), emitHealth();
+        actionKey = "", panelBusy = !1, endBusy11(), emitHealth();
       }
     }
   }
   async function applyTitles() {
     let plan = titlePlan;
     if (!(!plan || !plan.changes.length || !state.writable)) {
-      actionKey = TITLE_KEY2, panelBusy = !0, beginBusy10(), emitHealth();
+      actionKey = TITLE_KEY2, panelBusy = !0, beginBusy11(), emitHealth();
       try {
         let written = await postJSON("/api/tag-clusters", filesPayload({
           action: "clean-apply",
@@ -102111,18 +102487,18 @@ ${card.lines.join(`
           status4 = t("gigLock.queued"), setNotice(t("gigLock.queued"));
           return;
         }
-        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy10(), await loadTags(), status4 = titlesWrittenSummary(written), emitHealth();
+        await bridge.reloadLibrary(), actionKey = "", panelBusy = !1, endBusy11(), await loadTags(), status4 = titlesWrittenSummary(written), emitHealth();
       } catch (error2) {
         failApply(error2);
       } finally {
-        actionKey = "", panelBusy = !1, endBusy10(), emitHealth();
+        actionKey = "", panelBusy = !1, endBusy11(), emitHealth();
       }
     }
   }
-  function beginBusy10() {
+  function beginBusy11() {
     panelBusy = !0, el("tags-panel").setAttribute("aria-busy", "true"), status4 = field === "titles" ? t("tags.checkingTitles") : t("tags.checking"), emitHealth();
   }
-  function endBusy10() {
+  function endBusy11() {
     panelBusy = !1, el("tags-panel").setAttribute("aria-busy", "false"), emitHealth();
   }
   function asMappingPlan(payload) {
@@ -102141,15 +102517,15 @@ ${card.lines.join(`
       return token11 !== state.tagsToken, null;
     }
   }
-  function failStatus9(message) {
+  function failStatus10(message) {
     status4 = message, emitHealth();
   }
   function failApply(error2) {
     let failed = failureOf(error2);
-    failStatus9(failed.message), setNotice(failed.message, "error"), failed.status === 409 && bridge.lockDown(error2);
+    failStatus10(failed.message), setNotice(failed.message, "error"), failed.status === 409 && bridge.lockDown(error2);
   }
   function groupByKey(key) {
-    return latest11?.groups?.find((group) => group.key === key);
+    return latest12?.groups?.find((group) => group.key === key);
   }
   function selectedValue(key) {
     let group = groupByKey(key);
@@ -102161,10 +102537,10 @@ ${card.lines.join(`
   function cssEscape(value) {
     return typeof CSS < "u" && typeof CSS.escape == "function" ? CSS.escape(value) : value.replace(/[^a-zA-Z0-9_-]/g, "\\$&");
   }
-  var import_react67, TITLE_KEY2, MAPPING_KEY2, latest11, titlePlan, mappingPlan, plans, selectedByKey, openKeys, field, status4, panelBusy, actionKey, panelRoot4, panelHost3, init_tags = __esm({
+  var import_react68, TITLE_KEY2, MAPPING_KEY2, latest12, titlePlan, mappingPlan, plans, selectedByKey, openKeys, field, status4, panelBusy, actionKey, panelRoot4, panelHost3, init_tags = __esm({
     "src/lib/health/tags.ts"() {
       "use strict";
-      import_react67 = __toESM(require_react(), 1);
+      import_react68 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_job_store();
@@ -102179,7 +102555,7 @@ ${card.lines.join(`
       init_notice_store();
       init_tags_view();
       TITLE_KEY2 = "clean", MAPPING_KEY2 = "saved";
-      latest11 = null, titlePlan = null, mappingPlan = null, plans = /* @__PURE__ */ new Map(), selectedByKey = /* @__PURE__ */ new Map(), openKeys = /* @__PURE__ */ new Set(), field = "genre", status4 = "", panelBusy = !1, actionKey = "", panelHost3 = null;
+      latest12 = null, titlePlan = null, mappingPlan = null, plans = /* @__PURE__ */ new Map(), selectedByKey = /* @__PURE__ */ new Map(), openKeys = /* @__PURE__ */ new Set(), field = "genre", status4 = "", panelBusy = !1, actionKey = "", panelHost3 = null;
     }
   });
 
@@ -102188,18 +102564,18 @@ ${card.lines.join(`
     value,
     children
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(SnapshotsContext, { value, children });
+    return /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(SnapshotsContext, { value, children });
   }
   function useSnapshots() {
-    let value = (0, import_react68.useContext)(SnapshotsContext);
+    let value = (0, import_react69.useContext)(SnapshotsContext);
     if (value === null)
       throw new Error("useSnapshots must be used within SnapshotsProvider");
     return value;
   }
-  var import_react68, import_jsx_runtime281, SnapshotsContext, init_SnapshotsContext = __esm({
+  var import_react69, import_jsx_runtime282, SnapshotsContext, init_SnapshotsContext = __esm({
     "src/containers/SnapshotsContext.tsx"() {
       "use strict";
-      import_react68 = __toESM(require_react(), 1), import_jsx_runtime281 = __toESM(require_jsx_runtime(), 1), SnapshotsContext = (0, import_react68.createContext)(null);
+      import_react69 = __toESM(require_react(), 1), import_jsx_runtime282 = __toESM(require_jsx_runtime(), 1), SnapshotsContext = (0, import_react69.createContext)(null);
     }
   });
 
@@ -102266,15 +102642,15 @@ ${card.lines.join(`
     value,
     children
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime282.jsx)(WizardContext, { value, children });
+    return /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(WizardContext, { value, children });
   }
-  var import_react69, import_jsx_runtime282, WizardContext, init_WizardContext = __esm({
+  var import_react70, import_jsx_runtime283, WizardContext, init_WizardContext = __esm({
     "src/containers/WizardContext.tsx"() {
       "use strict";
-      import_react69 = __toESM(require_react(), 1);
+      import_react70 = __toESM(require_react(), 1);
       init_wizard();
-      import_jsx_runtime282 = __toESM(require_jsx_runtime(), 1);
-      WizardContext = (0, import_react69.createContext)(null);
+      import_jsx_runtime283 = __toESM(require_jsx_runtime(), 1);
+      WizardContext = (0, import_react70.createContext)(null);
     }
   });
 
@@ -102418,53 +102794,53 @@ ${card.lines.join(`
   // src/pages/RestoreDialog.tsx
   function CueSide({ cue, slot }) {
     let color2 = slotColor(slot, cue?.color);
-    return /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)("span", { className: cue ? "cue-diff-side" : "cue-diff-side marker-empty", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("span", { className: "swatch", style: color2 ? { background: color2 } : void 0 }),
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("span", { children: cueSummary(cue, t("markers.cueEmpty")) })
+    return /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)("span", { className: cue ? "cue-diff-side" : "cue-diff-side marker-empty", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("span", { className: "swatch", style: color2 ? { background: color2 } : void 0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("span", { children: cueSummary(cue, t("markers.cueEmpty")) })
     ] });
   }
   function CueDiffRow({ diff }) {
     let empty = t("markers.cueEmpty"), beforeText = cueSummary(diff.before, empty), afterText = cueSummary(diff.after, empty);
-    return /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(
       "p",
       {
         className: "cue-diff",
         "aria-label": `${t("markers.cue", { number: diff.slot + 1 })}: ${t("plan.cueDiff", { before: beforeText, after: afterText })}`,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("span", { className: "marker-slot", children: String(diff.slot + 1) }),
-          /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(CueSide, { cue: diff.before, slot: diff.slot }),
-          /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
-          /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(CueSide, { cue: diff.after, slot: diff.slot })
+          /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("span", { className: "marker-slot", children: String(diff.slot + 1) }),
+          /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(CueSide, { cue: diff.before, slot: diff.slot }),
+          /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
+          /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(CueSide, { cue: diff.after, slot: diff.slot })
         ]
       }
     );
   }
   function PlanLine({ label, rows }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: planLineText(label, rows) });
+    return /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: planLineText(label, rows) });
   }
   function ChangedCrates({ rows }) {
     let items = rows || [], label = t("plan.cratesChanged");
-    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(import_jsx_runtime283.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: planLineText(label, items) }),
-      items.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: crateContentsText(row) }, `${row.path ?? row.name ?? ""}:${index}`))
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: t("plan.none", { label }) });
+    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(import_jsx_runtime284.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: planLineText(label, items) }),
+      items.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: crateContentsText(row) }, `${row.path ?? row.name ?? ""}:${index}`))
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: t("plan.none", { label }) });
   }
   function CueDiffs({ label, rows }) {
     let items = rows || [];
-    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(import_jsx_runtime283.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: t("plan.files", { label, count: items.length }) }),
-      items.slice(0, 12).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: fileName(item.path || "") }),
-        cueDiffRows(item.before, item.after).map((diff) => /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(CueDiffRow, { diff }, `${diff.slot}:${diff.before?.start_ms ?? ""}:${diff.after?.start_ms ?? ""}`))
+    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(import_jsx_runtime284.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: t("plan.files", { label, count: items.length }) }),
+      items.slice(0, 12).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: fileName(item.path || "") }),
+        cueDiffRows(item.before, item.after).map((diff) => /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(CueDiffRow, { diff }, `${diff.slot}:${diff.before?.start_ms ?? ""}:${diff.after?.start_ms ?? ""}`))
       ] }, `${item.path ?? ""}:${index}`))
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: t("plan.none", { label }) });
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: t("plan.none", { label }) });
   }
   function FrameDiffs({ label, rows }) {
     let items = rows || [];
-    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(import_jsx_runtime283.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: t("plan.files", { label, count: items.length }) }),
-      items.slice(0, 12).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: fileName(item.path || "") }, `${item.path ?? ""}:${index}`))
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: t("plan.none", { label }) });
+    return items.length ? /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(import_jsx_runtime284.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: t("plan.files", { label, count: items.length }) }),
+      items.slice(0, 12).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: fileName(item.path || "") }, `${item.path ?? ""}:${index}`))
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: t("plan.none", { label }) });
   }
   function PartCheck({
     id,
@@ -102475,10 +102851,10 @@ ${card.lines.join(`
     onChange
   }) {
     let label = t(labelKey);
-    return /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
       FormControlLabel_default,
       {
-        control: /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+        control: /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
           Checkbox_default,
           {
             checked,
@@ -102501,13 +102877,13 @@ ${card.lines.join(`
       plan.restore_blocked,
       plan.restore_blocked_code,
       messageParams(plan.restore_blocked_params)
-    ) : "", reading = snapshots.planOpen && !plan, item = snapshots.snapshots.find((row) => row.id === snapshots.snapshotPlanId), secretsAllowed2 = item?.contains_secrets === !0, selectedCount = Number(snapshots.restoreDatabase) + Number(snapshots.restoreDrives) + Number(snapshots.restoreFrames) + Number(secretsAllowed2 && snapshots.restoreSecrets), overlap = plan?.overlap, overlapNone = overlap?.level === "none", [differentOk, setDifferentOk] = (0, import_react70.useState)(!1);
-    (0, import_react70.useEffect)(() => {
+    ) : "", reading = snapshots.planOpen && !plan, item = snapshots.snapshots.find((row) => row.id === snapshots.snapshotPlanId), secretsAllowed2 = item?.contains_secrets === !0, selectedCount = Number(snapshots.restoreDatabase) + Number(snapshots.restoreDrives) + Number(snapshots.restoreFrames) + Number(secretsAllowed2 && snapshots.restoreSecrets), overlap = plan?.overlap, overlapNone = overlap?.level === "none", [differentOk, setDifferentOk] = (0, import_react71.useState)(!1);
+    (0, import_react71.useEffect)(() => {
       setDifferentOk(!1);
     }, [snapshots.snapshotPlanId, overlap?.level]);
     let confirmDisabled = snapshots.confirming || reading || !!plan?.restore_blocked || selectedCount === 0 || overlapNone && !differentOk, blockText = reading ? t("snapshots.readingPlan") : blocked || (plan != null && plan.dry_run ? t("plan.nothingChanged") : ""), touched = (item?.touched ?? []).filter((name) => name.length > 0), touchedLine = touched.length ? t("snapshots.whatChanged", { files: touched.join(", ") }) : "";
-    return /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(import_jsx_runtime283.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(import_jsx_runtime284.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(
         Dialog_default,
         {
           open: snapshots.planOpen,
@@ -102521,12 +102897,12 @@ ${card.lines.join(`
           fullWidth: !0,
           slotProps: { paper: { id: "snapshot-dialog" } },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(DialogTitle_default, { id: "snapshot-title", component: "h2", children: t("snapshots.restoreTitle") }),
-            /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(DialogContent_default, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(DialogContentText_default, { id: "snapshot-intro", children: t("snapshots.restoreIntro") }),
-              touchedLine ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "snapshot-touched", children: touchedLine }) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)("div", { id: "snapshot-parts", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(DialogTitle_default, { id: "snapshot-title", component: "h2", children: t("snapshots.restoreTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(DialogContent_default, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(DialogContentText_default, { id: "snapshot-intro", children: t("snapshots.restoreIntro") }),
+              touchedLine ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { id: "snapshot-touched", children: touchedLine }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)("div", { id: "snapshot-parts", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                   PartCheck,
                   {
                     id: "restore-part-database",
@@ -102537,7 +102913,7 @@ ${card.lines.join(`
                     onChange: snapshots.setRestorePart
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                   PartCheck,
                   {
                     id: "restore-part-drives",
@@ -102548,7 +102924,7 @@ ${card.lines.join(`
                     onChange: snapshots.setRestorePart
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                   PartCheck,
                   {
                     id: "restore-part-frames",
@@ -102559,7 +102935,7 @@ ${card.lines.join(`
                     onChange: snapshots.setRestorePart
                   }
                 ),
-                secretsAllowed2 ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+                secretsAllowed2 ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                   PartCheck,
                   {
                     id: "restore-part-secrets",
@@ -102571,9 +102947,9 @@ ${card.lines.join(`
                   }
                 ) : null
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("div", { id: "snapshot-plan", "aria-live": "polite", children: plan ? /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(import_jsx_runtime283.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "snapshot-kept", children: keptLaterLine(plan.kept_crates, plan.kept_tracks) }),
-                overlap && overlap.snapshot_tracks > 0 ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("div", { id: "snapshot-plan", "aria-live": "polite", children: plan ? /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(import_jsx_runtime284.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { id: "snapshot-kept", children: keptLaterLine(plan.kept_crates, plan.kept_tracks) }),
+                overlap && overlap.snapshot_tracks > 0 ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                   "p",
                   {
                     id: "snapshot-overlap",
@@ -102582,10 +102958,10 @@ ${card.lines.join(`
                     children: overlapCountText(overlap)
                   }
                 ) : null,
-                overlapNone ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+                overlapNone ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                   FormControlLabel_default,
                   {
-                    control: /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+                    control: /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                       Checkbox_default,
                       {
                         checked: differentOk,
@@ -102602,29 +102978,29 @@ ${card.lines.join(`
                     label: t("snapshots.differentLibrary")
                   }
                 ) : null,
-                plan.kept_undatable === !0 ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "snapshot-kept-undatable", children: t("snapshots.keptUndatable") }) : null,
-                typeof plan.kept_cues == "string" && plan.kept_cues.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "snapshot-kept-cues", children: t("snapshots.cueNotKept") }) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.cratesAdded"), rows: plan.crates?.added }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.cratesRemoved"), rows: plan.crates?.removed }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(ChangedCrates, { rows: plan.crates?.changed }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.cratesUnavailable"), rows: plan.crates?.unavailable }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.cratesRegistered"), rows: plan.crates_registered }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.cratesSkipped"), rows: plan.crates_skipped }),
-                plan.registration_warning ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: codedText(plan.registration_warning, plan.registration_warning_code) }) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.tracksAdded"), rows: plan.tracks?.added }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.tracksRemoved"), rows: plan.tracks?.removed }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.tracksUnavailable"), rows: plan.tracks?.unavailable }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(CueDiffs, { label: t("plan.cueChanges"), rows: plan.cues }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(FrameDiffs, { label: t("plan.gridChanges"), rows: plan.grids }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.deletedCrates"), rows: plan.deleted?.crates }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.deletedTracks"), rows: plan.deleted?.tracks }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.deletedCues"), rows: plan.deleted?.cues }),
-                /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids }),
-                (plan.analysis ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { children: row.path }, `${row.id ?? ""}-${row.path ?? ""}`)),
-                (plan.spotify_analysis_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+                plan.kept_undatable === !0 ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { id: "snapshot-kept-undatable", children: t("snapshots.keptUndatable") }) : null,
+                typeof plan.kept_cues == "string" && plan.kept_cues.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { id: "snapshot-kept-cues", children: t("snapshots.cueNotKept") }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.cratesAdded"), rows: plan.crates?.added }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.cratesRemoved"), rows: plan.crates?.removed }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(ChangedCrates, { rows: plan.crates?.changed }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.cratesUnavailable"), rows: plan.crates?.unavailable }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.cratesRegistered"), rows: plan.crates_registered }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.cratesSkipped"), rows: plan.crates_skipped }),
+                plan.registration_warning ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: codedText(plan.registration_warning, plan.registration_warning_code) }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.tracksAdded"), rows: plan.tracks?.added }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.tracksRemoved"), rows: plan.tracks?.removed }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.tracksUnavailable"), rows: plan.tracks?.unavailable }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(CueDiffs, { label: t("plan.cueChanges"), rows: plan.cues }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(FrameDiffs, { label: t("plan.gridChanges"), rows: plan.grids }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.deletedCrates"), rows: plan.deleted?.crates }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.deletedTracks"), rows: plan.deleted?.tracks }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.deletedCues"), rows: plan.deleted?.cues }),
+                /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(PlanLine, { label: t("plan.deletedGrids"), rows: plan.deleted?.grids }),
+                (plan.analysis ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { children: row.path }, `${row.id ?? ""}-${row.path ?? ""}`)),
+                (plan.spotify_analysis_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                   FormControlLabel_default,
                   {
-                    control: /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+                    control: /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                       Checkbox_default,
                       {
                         checked: snapshots.includeSpotifyAnalysis,
@@ -102646,9 +103022,9 @@ ${card.lines.join(`
                   }
                 ) : null
               ] }) : null }),
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "snapshot-block", className: "dialog-note", role: "status", children: blockText }),
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "snapshot-status", className: "dialog-status", role: "status", "aria-live": "polite", children: snapshots.planStatus }),
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { id: "snapshot-block", className: "dialog-note", role: "status", children: blockText }),
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { id: "snapshot-status", className: "dialog-status", role: "status", "aria-live": "polite", children: snapshots.planStatus }),
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                 JobProgress,
                 {
                   job: restoreJob,
@@ -102658,8 +103034,8 @@ ${card.lines.join(`
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                 Button_default,
                 {
                   id: "snapshot-cancel",
@@ -102669,7 +103045,7 @@ ${card.lines.join(`
                   children: t("common.cancel")
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                 Button_default,
                 {
                   id: "snapshot-exact",
@@ -102688,7 +103064,7 @@ ${card.lines.join(`
                   children: t("snapshots.exactRewind")
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                 Button_default,
                 {
                   id: "snapshot-confirm",
@@ -102696,7 +103072,7 @@ ${card.lines.join(`
                   variant: "contained",
                   ref: tooltipRef2(tips.snapshotConfirm),
                   disabled: confirmDisabled,
-                  startIcon: snapshots.confirming ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
+                  startIcon: snapshots.confirming ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
                   onClick: () => {
                     snapshots.confirmSnapshotRestore(!1, differentOk).catch((error2) => snapshots.setSnapshotDialogStatus(failureOf(error2).message));
                   },
@@ -102707,7 +103083,7 @@ ${card.lines.join(`
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(
         Dialog_default,
         {
           open: snapshots.feedbackOpen,
@@ -102720,12 +103096,12 @@ ${card.lines.join(`
           fullWidth: !0,
           slotProps: { paper: { id: "restore-feedback-dialog" } },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(DialogTitle_default, { id: "restore-feedback-title", component: "h2", children: t("snapshots.feedbackTitle") }),
-            /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(DialogContent_default, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(DialogTitle_default, { id: "restore-feedback-title", component: "h2", children: t("snapshots.feedbackTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(DialogContent_default, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                 FormControlLabel_default,
                 {
-                  control: /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+                  control: /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                     Checkbox_default,
                     {
                       checked: snapshots.feedbackMissing,
@@ -102742,7 +103118,7 @@ ${card.lines.join(`
                   label: t("snapshots.feedbackMissing")
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                 TextField_default,
                 {
                   id: "restore-feedback-note",
@@ -102754,11 +103130,11 @@ ${card.lines.join(`
                   onInput: (event) => snapshots.setFeedbackNote(event.target.value)
                 }
               ),
-              snapshots.feedbackReceiptSummary ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "restore-receipt-text", children: snapshots.feedbackReceiptSummary }) : null,
-              snapshots.feedbackStatus ? /* @__PURE__ */ (0, import_jsx_runtime283.jsx)("p", { id: "restore-feedback-status", className: "dialog-status", role: "status", children: snapshots.feedbackStatus }) : null
+              snapshots.feedbackReceiptSummary ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { id: "restore-receipt-text", children: snapshots.feedbackReceiptSummary }) : null,
+              snapshots.feedbackStatus ? /* @__PURE__ */ (0, import_jsx_runtime284.jsx)("p", { id: "restore-feedback-status", className: "dialog-status", role: "status", children: snapshots.feedbackStatus }) : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime283.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime284.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                 Button_default,
                 {
                   id: "restore-view-receipt",
@@ -102771,7 +103147,7 @@ ${card.lines.join(`
                   children: t("snapshots.viewReceipt")
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                 Button_default,
                 {
                   id: "restore-feedback-dismiss",
@@ -102782,7 +103158,7 @@ ${card.lines.join(`
                   children: t("snapshots.feedbackDismiss")
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime283.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(
                 Button_default,
                 {
                   id: "restore-feedback-submit",
@@ -102802,10 +103178,10 @@ ${card.lines.join(`
       )
     ] });
   }
-  var import_react70, import_jsx_runtime283, init_RestoreDialog = __esm({
+  var import_react71, import_jsx_runtime284, init_RestoreDialog = __esm({
     "src/pages/RestoreDialog.tsx"() {
       "use strict";
-      import_react70 = __toESM(require_react(), 1);
+      import_react71 = __toESM(require_react(), 1);
       init_Button2();
       init_Checkbox2();
       init_CircularProgress2();
@@ -102825,7 +103201,7 @@ ${card.lines.join(`
       init_restore_view();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime283 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime284 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -102862,7 +103238,7 @@ ${card.lines.join(`
   });
 
   // node_modules/@mui/material/ListItemSecondaryAction/ListItemSecondaryAction.mjs
-  var React298, import_jsx_runtime284, useUtilityClasses110, ListItemSecondaryActionRoot, ListItemSecondaryAction, ListItemSecondaryAction_default, init_ListItemSecondaryAction = __esm({
+  var React298, import_jsx_runtime285, useUtilityClasses110, ListItemSecondaryActionRoot, ListItemSecondaryAction, ListItemSecondaryAction_default, init_ListItemSecondaryAction = __esm({
     "node_modules/@mui/material/ListItemSecondaryAction/ListItemSecondaryAction.mjs"() {
       "use client";
       React298 = __toESM(require_react(), 1);
@@ -102872,7 +103248,7 @@ ${card.lines.join(`
       init_DefaultPropsProvider4();
       init_ListContext();
       init_listItemSecondaryActionClasses();
-      import_jsx_runtime284 = __toESM(require_jsx_runtime(), 1), useUtilityClasses110 = (ownerState) => {
+      import_jsx_runtime285 = __toESM(require_jsx_runtime(), 1), useUtilityClasses110 = (ownerState) => {
         let {
           disableGutters,
           classes: classes2
@@ -102914,7 +103290,7 @@ ${card.lines.join(`
           ...props,
           disableGutters: context.disableGutters
         }, classes2 = useUtilityClasses110(ownerState);
-        return /* @__PURE__ */ (0, import_jsx_runtime284.jsx)(ListItemSecondaryActionRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(ListItemSecondaryActionRoot, {
           as: component,
           className: clsx_default(classes2.root, className),
           ownerState,
@@ -102936,7 +103312,7 @@ ${card.lines.join(`
   });
 
   // node_modules/@mui/material/ListItem/ListItem.mjs
-  var React299, import_jsx_runtime285, overridesResolver3, useUtilityClasses111, ListItemRoot, StyledListItemSecondaryAction, ListItem, ListItem_default, init_ListItem = __esm({
+  var React299, import_jsx_runtime286, overridesResolver3, useUtilityClasses111, ListItemRoot, StyledListItemSecondaryAction, ListItem, ListItem_default, init_ListItem = __esm({
     "node_modules/@mui/material/ListItem/ListItem.mjs"() {
       "use client";
       React299 = __toESM(require_react(), 1);
@@ -102951,7 +103327,7 @@ ${card.lines.join(`
       init_ListItemButton();
       init_ListItemSecondaryAction2();
       init_utils2();
-      import_jsx_runtime285 = __toESM(require_jsx_runtime(), 1), overridesResolver3 = (props, styles5) => {
+      import_jsx_runtime286 = __toESM(require_jsx_runtime(), 1), overridesResolver3 = (props, styles5) => {
         let {
           ownerState
         } = props;
@@ -103111,11 +103487,11 @@ ${card.lines.join(`
           ownerState,
           className: classes2.secondaryAction
         });
-        return /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(ListContext_default.Provider, {
+        return /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(ListContext_default.Provider, {
           value: childContext,
-          children: /* @__PURE__ */ (0, import_jsx_runtime285.jsxs)(RootSlot, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime286.jsxs)(RootSlot, {
             ...rootSlotProps,
-            children: [childrenProp, secondaryAction && /* @__PURE__ */ (0, import_jsx_runtime285.jsx)(SecondaryActionSlot, {
+            children: [childrenProp, secondaryAction && /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(SecondaryActionSlot, {
               ...secondaryActionSlotProps,
               children: secondaryAction
             })]
@@ -103135,8 +103511,8 @@ ${card.lines.join(`
 
   // src/lib/snapshots/snapshot-columns.tsx
   function restoreCell(params, handlers) {
-    return /* @__PURE__ */ (0, import_jsx_runtime286.jsxs)(import_jsx_runtime286.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)(import_jsx_runtime287.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
         Button_default,
         {
           type: "button",
@@ -103148,7 +103524,7 @@ ${card.lines.join(`
           children: t("snapshots.reviewRestore")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
         Button_default,
         {
           type: "button",
@@ -103161,7 +103537,7 @@ ${card.lines.join(`
           children: t("snapshots.prune")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
         Button_default,
         {
           type: "button",
@@ -103174,7 +103550,7 @@ ${card.lines.join(`
           children: t("snapshots.label")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
         Button_default,
         {
           type: "button",
@@ -103188,7 +103564,7 @@ ${card.lines.join(`
           children: params.row.held ? t("snapshots.release") : t("snapshots.hold")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime286.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
         Button_default,
         {
           type: "button",
@@ -103246,7 +103622,7 @@ ${card.lines.join(`
       }
     ];
   }
-  var import_jsx_runtime286, init_snapshot_columns = __esm({
+  var import_jsx_runtime287, init_snapshot_columns = __esm({
     "src/lib/snapshots/snapshot-columns.tsx"() {
       "use strict";
       init_Button2();
@@ -103254,7 +103630,7 @@ ${card.lines.join(`
       init_tooltip_ref();
       init_tooltip_strings();
       init_restore_view();
-      import_jsx_runtime286 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime287 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -103267,10 +103643,10 @@ ${card.lines.join(`
     }
     return payload;
   }
-  async function postLanStage(body2) {
+  async function postLanStage(body3) {
     return await postJSON("/api/lan-stage", {
       space: state.space,
-      ...body2
+      ...body3
     });
   }
   var init_lan_stage = __esm({
@@ -103342,15 +103718,15 @@ ${card.lines.join(`
 
   // src/components/LanStagePanel.tsx
   function LanStagePanel() {
-    let [host2, setHost] = (0, import_react71.useState)(""), [port, setPort] = (0, import_react71.useState)("8766"), [code, setCode] = (0, import_react71.useState)(""), [selected3, setSelected] = (0, import_react71.useState)([]), [previewIds, setPreviewIds] = (0, import_react71.useState)([]), [fingerprint, setFingerprint] = (0, import_react71.useState)(""), [report, setReport] = (0, import_react71.useState)(null), [status5, setStatus] = (0, import_react71.useState)(null), [inboxId, setInboxId] = (0, import_react71.useState)(""), [acceptReady, setAcceptReady] = (0, import_react71.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react71.useState)(!1), [error2, setError] = (0, import_react71.useState)(""), [busy12, setBusy2] = (0, import_react71.useState)(!1), tokenRef = (0, import_react71.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host2.trim() !== "" && Number.isInteger(portNumber), snapshotId8 = report?.snapshot_id || status5?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
+    let [host2, setHost] = (0, import_react72.useState)(""), [port, setPort] = (0, import_react72.useState)("8766"), [code, setCode] = (0, import_react72.useState)(""), [selected3, setSelected] = (0, import_react72.useState)([]), [previewIds, setPreviewIds] = (0, import_react72.useState)([]), [fingerprint, setFingerprint] = (0, import_react72.useState)(""), [report, setReport] = (0, import_react72.useState)(null), [status5, setStatus] = (0, import_react72.useState)(null), [inboxId, setInboxId] = (0, import_react72.useState)(""), [acceptReady, setAcceptReady] = (0, import_react72.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react72.useState)(!1), [error2, setError] = (0, import_react72.useState)(""), [busy13, setBusy2] = (0, import_react72.useState)(!1), tokenRef = (0, import_react72.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host2.trim() !== "" && Number.isInteger(portNumber), snapshotId8 = report?.snapshot_id || status5?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
     function toggleCrate4(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id)), setFingerprint(""), setPreviewIds([]);
     }
-    async function run(body2) {
+    async function run(body3) {
       let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
-        let payload = await postLanStage(body2);
+        let payload = await postLanStage(body3);
         return token11 !== tokenRef.current ? null : isQueuedWrite(payload) ? (setNotice(t("gigLock.queued")), payload) : (setReport(payload), payload);
       } catch (caught) {
         return token11 !== tokenRef.current || setError(failureOf(caught).message), null;
@@ -103375,12 +103751,12 @@ ${card.lines.join(`
       }
     }
     let line2 = error2 || addedText(report) || stageStatusText(report), problems = [...report?.skipped ?? [], ...report?.failed ?? [], ...report?.unmatched ?? []];
-    return /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)("section", { id: "lan-stage", className: "operations", "aria-labelledby": "lan-stage-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("h2", { id: "lan-stage-heading", className: "operations-heading", children: t("lanStage.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { className: "notice", children: t("lanStage.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { className: "notice", children: t("lanStage.never") }),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)("section", { id: "lan-stage", className: "operations", "aria-labelledby": "lan-stage-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("h2", { id: "lan-stage-heading", className: "operations-heading", children: t("lanStage.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { className: "notice", children: t("lanStage.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { className: "notice", children: t("lanStage.never") }),
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-listen",
@@ -103388,7 +103764,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12,
+            disabled: busy13,
             ref: tooltipRef2(tips.lanStageListen),
             onClick: () => {
               run({ action: "listen" }).then((payload) => {
@@ -103398,7 +103774,7 @@ ${card.lines.join(`
             children: t("lanStage.listen")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-stop",
@@ -103406,7 +103782,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12,
+            disabled: busy13,
             ref: tooltipRef2(tips.lanStageStop),
             onClick: () => {
               run({ action: "stop" }).then((payload) => {
@@ -103416,7 +103792,7 @@ ${card.lines.join(`
             children: t("lanStage.stop")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-refresh",
@@ -103424,7 +103800,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12,
+            disabled: busy13,
             ref: tooltipRef2(tips.lanStageRefresh),
             onClick: () => {
               refresh();
@@ -103433,8 +103809,8 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { id: "lan-stage-listen-status", className: "notice", role: "status", children: listeningText(status5) }),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { id: "lan-stage-listen-status", className: "notice", role: "status", children: listeningText(status5) }),
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)(
         TextField_default,
         {
           id: "lan-stage-inbox",
@@ -103443,7 +103819,7 @@ ${card.lines.join(`
           size: "small",
           fullWidth: !0,
           value: inboxId,
-          disabled: busy12 || !(status5?.inbox && status5.inbox.length),
+          disabled: busy13 || !(status5?.inbox && status5.inbox.length),
           slotProps: { htmlInput: { "aria-label": t("lanStage.inboxLabel") } },
           inputRef: tooltipRef2(tips.lanStageInbox),
           onChange: (event) => {
@@ -103451,8 +103827,8 @@ ${card.lines.join(`
           },
           sx: { mt: 1 },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(MenuItem_default, { value: "", children: t("lanStage.inboxEmpty") }),
-            (status5?.inbox ?? []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(MenuItem_default, { value: item.id ?? "", children: t("lanStage.inbox", {
+            /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(MenuItem_default, { value: "", children: t("lanStage.inboxEmpty") }),
+            (status5?.inbox ?? []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(MenuItem_default, { value: item.id ?? "", children: t("lanStage.inbox", {
               label: item.label || item.id || "",
               files: item.file_count ?? 0,
               size: byteText(item.byte_count ?? 0)
@@ -103460,8 +103836,8 @@ ${card.lines.join(`
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-accept",
@@ -103469,7 +103845,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12 || !inboxId,
+            disabled: busy13 || !inboxId,
             ref: tooltipRef2(tips.lanStageAccept),
             onClick: () => {
               run({ action: "accept", id: inboxId, confirm: !1 }).then((payload) => {
@@ -103479,7 +103855,7 @@ ${card.lines.join(`
             children: t("lanStage.accept")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-accept-confirm",
@@ -103487,7 +103863,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12 || !acceptReady || !inboxId,
+            disabled: busy13 || !acceptReady || !inboxId,
             ref: tooltipRef2(tips.lanStageConfirmAccept),
             onClick: () => {
               run({ action: "accept", id: inboxId, confirm: !0 }).then((payload) => {
@@ -103497,7 +103873,7 @@ ${card.lines.join(`
             children: t("lanStage.confirmAccept")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-undo",
@@ -103505,7 +103881,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12 || !snapshotId8,
+            disabled: busy13 || !snapshotId8,
             ref: tooltipRef2(tips.lanStageUndo),
             onClick: () => {
               run({ action: "undo", id: inboxId, snapshot_id: snapshotId8, confirm: !0 }).then(() => {
@@ -103515,7 +103891,7 @@ ${card.lines.join(`
             children: t("lanStage.undo")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-discard",
@@ -103523,7 +103899,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12 || !inboxId,
+            disabled: busy13 || !inboxId,
             ref: tooltipRef2(tips.lanStageDiscard),
             onClick: () => {
               setDiscardArmed(!0);
@@ -103531,7 +103907,7 @@ ${card.lines.join(`
             children: t("lanStage.discard")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-discard-confirm",
@@ -103539,7 +103915,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12 || !discardArmed || !inboxId,
+            disabled: busy13 || !discardArmed || !inboxId,
             ref: tooltipRef2(tips.lanStageConfirmDiscard),
             onClick: () => {
               run({ action: "discard", id: inboxId, confirm: !0 }).then((payload) => {
@@ -103550,7 +103926,7 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
         TextField_default,
         {
           id: "lan-stage-host",
@@ -103565,7 +103941,7 @@ ${card.lines.join(`
           sx: { mt: 1 }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
         TextField_default,
         {
           id: "lan-stage-port",
@@ -103580,7 +103956,7 @@ ${card.lines.join(`
           sx: { mt: 1 }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
         TextField_default,
         {
           id: "lan-stage-code",
@@ -103595,17 +103971,17 @@ ${card.lines.join(`
           sx: { mt: 1 }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)("div", { id: "lan-stage-crates", role: "group", "aria-label": t("lanStage.crates"), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { className: "field-label", children: t("lanStage.crates") }),
-        crates.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { className: "notice", children: t("lanStage.noCrates") }) : /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("ul", { className: "history-rescue-session-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)("div", { id: "lan-stage-crates", role: "group", "aria-label": t("lanStage.crates"), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { className: "field-label", children: t("lanStage.crates") }),
+        crates.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { className: "notice", children: t("lanStage.noCrates") }) : /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("ul", { className: "history-rescue-session-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           FormControlLabel_default,
           {
-            control: /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+            control: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
               Checkbox_default,
               {
                 size: "small",
                 checked: selected3.includes(crate.id),
-                disabled: busy12,
+                disabled: busy13,
                 onChange: (event) => toggleCrate4(crate.id, event.target.checked),
                 slotProps: {
                   input: {
@@ -103620,8 +103996,8 @@ ${card.lines.join(`
           }
         ) }, crate.id)) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-preview",
@@ -103629,7 +104005,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12 || !canPreview(selected3),
+            disabled: busy13 || !canPreview(selected3),
             ref: tooltipRef2(tips.lanStagePreview),
             onClick: () => {
               run({ action: "preview", crates: selected3 }).then((payload) => {
@@ -103639,7 +104015,7 @@ ${card.lines.join(`
             children: t("lanStage.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime287.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
           Button_default,
           {
             id: "lan-stage-send",
@@ -103647,7 +104023,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy12 || !sendReady,
+            disabled: busy13 || !sendReady,
             ref: tooltipRef2(tips.lanStageSend),
             onClick: () => {
               run({
@@ -103664,18 +104040,18 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("p", { id: "lan-stage-status", className: "notice", role: "status", "aria-live": "polite", children: line2 }),
-      problems.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime287.jsx)("ul", { id: "lan-stage-problems", children: problems.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime287.jsxs)("li", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { id: "lan-stage-status", className: "notice", role: "status", "aria-live": "polite", children: line2 }),
+      problems.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("ul", { id: "lan-stage-problems", children: problems.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)("li", { children: [
         (item.name || item.file || "") + (item.artist ? ` — ${item.artist}` : ""),
         ": ",
         reasonText2(item.reason_code)
       ] }, `${item.file ?? "file"}-${index}`)) }) : null
     ] });
   }
-  var import_react71, import_jsx_runtime287, BUTTON_SX13, init_LanStagePanel = __esm({
+  var import_react72, import_jsx_runtime288, BUTTON_SX13, init_LanStagePanel = __esm({
     "src/components/LanStagePanel.tsx"() {
       "use strict";
-      import_react71 = __toESM(require_react(), 1);
+      import_react72 = __toESM(require_react(), 1);
       init_Button2();
       init_Checkbox2();
       init_FormControlLabel2();
@@ -103691,7 +104067,7 @@ ${card.lines.join(`
       init_notice_store();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime287 = __toESM(require_jsx_runtime(), 1), BUTTON_SX13 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime288 = __toESM(require_jsx_runtime(), 1), BUTTON_SX13 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -103779,7 +104155,7 @@ ${card.lines.join(`
 
   // src/components/LaptopSyncPanel.tsx
   function LaptopSyncPanel() {
-    let [drive, setDrive] = (0, import_react72.useState)(""), [verify, setVerify] = (0, import_react72.useState)(!1), [seen, setSeen] = (0, import_react72.useState)(""), [report, setReport] = (0, import_react72.useState)(null), [error2, setError] = (0, import_react72.useState)(""), [busy12, setBusy2] = (0, import_react72.useState)(!1), tokenRef = (0, import_react72.useRef)(0), ready = hasSyncDrive(drive) && !busy12, fresh = seen === drive && report?.fingerprint;
+    let [drive, setDrive] = (0, import_react73.useState)(""), [verify, setVerify] = (0, import_react73.useState)(!1), [seen, setSeen] = (0, import_react73.useState)(""), [report, setReport] = (0, import_react73.useState)(null), [error2, setError] = (0, import_react73.useState)(""), [busy13, setBusy2] = (0, import_react73.useState)(!1), tokenRef = (0, import_react73.useRef)(0), ready = hasSyncDrive(drive) && !busy13, fresh = seen === drive && report?.fingerprint;
     async function preview(direction) {
       let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -103844,10 +104220,10 @@ ${card.lines.join(`
       String(row.reason || "unknown"),
       !0
     ));
-    return /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)("section", { id: "laptop-sync", className: "operations", "aria-labelledby": "laptop-sync-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("h2", { id: "laptop-sync-heading", className: "operations-heading", children: t("laptopSync.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { className: "notice", children: t("laptopSync.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)("section", { id: "laptop-sync", className: "operations", "aria-labelledby": "laptop-sync-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("h2", { id: "laptop-sync-heading", className: "operations-heading", children: t("laptopSync.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "notice", children: t("laptopSync.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
         TextField_default,
         {
           id: "laptop-sync-drive",
@@ -103863,10 +104239,10 @@ ${card.lines.join(`
           }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
         FormControlLabel_default,
         {
-          control: /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
+          control: /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
             Checkbox_default,
             {
               checked: verify,
@@ -103883,8 +104259,8 @@ ${card.lines.join(`
           label: t("laptopSync.verify")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime288.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
           Button_default,
           {
             id: "laptop-sync-preview-drive",
@@ -103901,7 +104277,7 @@ ${card.lines.join(`
             children: t("laptopSync.previewDrive")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
           Button_default,
           {
             id: "laptop-sync-copy-drive",
@@ -103918,7 +104294,7 @@ ${card.lines.join(`
             children: t("laptopSync.copyDrive")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
           Button_default,
           {
             id: "laptop-sync-preview-mac",
@@ -103935,7 +104311,7 @@ ${card.lines.join(`
             children: t("laptopSync.previewMac")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
           Button_default,
           {
             id: "laptop-sync-copy-mac",
@@ -103952,7 +104328,7 @@ ${card.lines.join(`
             children: t("laptopSync.copyMac")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime288.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
           Button_default,
           {
             id: "laptop-sync-undo",
@@ -103960,7 +104336,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX14,
-            disabled: busy12 || !report?.snapshot_id,
+            disabled: busy13 || !report?.snapshot_id,
             "aria-label": t("laptopSync.undo"),
             ref: tooltipRef2(tips.laptopSyncUndo),
             onClick: () => {
@@ -103970,15 +104346,15 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("p", { id: "laptop-sync-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || syncStatusText(report) }),
-      failed.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("ul", { id: "laptop-sync-failed", children: failed.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("li", { children: line2 }, line2)) }) : null,
-      skipped.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("ul", { id: "laptop-sync-skipped", children: skipped.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime288.jsx)("li", { children: line2 }, line2)) }) : null
+      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { id: "laptop-sync-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || syncStatusText(report) }),
+      failed.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("ul", { id: "laptop-sync-failed", children: failed.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("li", { children: line2 }, line2)) }) : null,
+      skipped.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("ul", { id: "laptop-sync-skipped", children: skipped.map((line2) => /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("li", { children: line2 }, line2)) }) : null
     ] });
   }
-  var import_react72, import_jsx_runtime288, BUTTON_SX14, init_LaptopSyncPanel = __esm({
+  var import_react73, import_jsx_runtime289, BUTTON_SX14, init_LaptopSyncPanel = __esm({
     "src/components/LaptopSyncPanel.tsx"() {
       "use strict";
-      import_react72 = __toESM(require_react(), 1);
+      import_react73 = __toESM(require_react(), 1);
       init_Button2();
       init_Checkbox2();
       init_FormControlLabel2();
@@ -103990,7 +104366,7 @@ ${card.lines.join(`
       init_laptop_sync_view();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime288 = __toESM(require_jsx_runtime(), 1), BUTTON_SX14 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime289 = __toESM(require_jsx_runtime(), 1), BUTTON_SX14 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -104044,7 +104420,7 @@ ${card.lines.join(`
 
   // src/components/MusicMirrorPanel.tsx
   function MusicMirrorPanel() {
-    let [dest, setDest] = (0, import_react73.useState)(""), [report, setReport] = (0, import_react73.useState)(null), [error2, setError] = (0, import_react73.useState)(""), [busy12, setBusy2] = (0, import_react73.useState)(!1), tokenRef = (0, import_react73.useRef)(0), ready = hasMirrorDest(dest) && !busy12;
+    let [dest, setDest] = (0, import_react74.useState)(""), [report, setReport] = (0, import_react74.useState)(null), [error2, setError] = (0, import_react74.useState)(""), [busy13, setBusy2] = (0, import_react74.useState)(!1), tokenRef = (0, import_react74.useRef)(0), ready = hasMirrorDest(dest) && !busy13;
     async function run(action, confirm) {
       let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -104063,10 +104439,10 @@ ${card.lines.join(`
         token11 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)("section", { id: "music-mirror", className: "operations", "aria-labelledby": "music-mirror-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("h2", { id: "music-mirror-heading", className: "operations-heading", children: t("musicMirror.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { className: "notice", children: t("musicMirror.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)("section", { id: "music-mirror", className: "operations", "aria-labelledby": "music-mirror-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("h2", { id: "music-mirror-heading", className: "operations-heading", children: t("musicMirror.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "notice", children: t("musicMirror.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
         TextField_default,
         {
           id: "music-mirror-dest",
@@ -104080,8 +104456,8 @@ ${card.lines.join(`
           onChange: (event) => setDest(event.target.value)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
           Button_default,
           {
             id: "music-mirror-preview",
@@ -104097,7 +104473,7 @@ ${card.lines.join(`
             children: t("musicMirror.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
           Button_default,
           {
             id: "music-mirror-copy",
@@ -104113,7 +104489,7 @@ ${card.lines.join(`
             children: t("musicMirror.copy")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
           Button_default,
           {
             id: "music-mirror-restore",
@@ -104129,7 +104505,7 @@ ${card.lines.join(`
             children: t("musicMirror.restore")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
           Button_default,
           {
             id: "music-mirror-crate",
@@ -104145,7 +104521,7 @@ ${card.lines.join(`
             children: t("musicMirror.crate")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime289.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
           Button_default,
           {
             id: "music-mirror-relink",
@@ -104162,13 +104538,13 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime289.jsx)("p", { id: "music-mirror-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || mirrorStatusText(report) })
+      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { id: "music-mirror-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || mirrorStatusText(report) })
     ] });
   }
-  var import_react73, import_jsx_runtime289, BUTTON_SX15, init_MusicMirrorPanel = __esm({
+  var import_react74, import_jsx_runtime290, BUTTON_SX15, init_MusicMirrorPanel = __esm({
     "src/components/MusicMirrorPanel.tsx"() {
       "use strict";
-      import_react73 = __toESM(require_react(), 1);
+      import_react74 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_TextField2();
@@ -104180,7 +104556,7 @@ ${card.lines.join(`
       init_music_mirror_view();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime289 = __toESM(require_jsx_runtime(), 1), BUTTON_SX15 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime290 = __toESM(require_jsx_runtime(), 1), BUTTON_SX15 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -104190,8 +104566,8 @@ ${card.lines.join(`
   }
   function TrashActions({ item }) {
     let snapshots = useSnapshots(), cancelOff = item.label === "cancelled", purgeOff = item.label !== "due";
-    return /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)("div", { className: "trash-actions", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("span", { ref: tooltipRef2(tips.trashRestore), children: /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)("div", { className: "trash-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("span", { ref: tooltipRef2(tips.trashRestore), children: /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
         Button_default,
         {
           id: `trash-restore-${item.id}`,
@@ -104203,7 +104579,7 @@ ${card.lines.join(`
           children: t("snapshots.trashRestore")
         }
       ) }),
-      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("span", { ref: tooltipRef2(tips.trashCancel), children: /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("span", { ref: tooltipRef2(tips.trashCancel), children: /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
         Button_default,
         {
           id: `trash-cancel-${item.id}`,
@@ -104216,7 +104592,7 @@ ${card.lines.join(`
           children: t("snapshots.trashCancel")
         }
       ) }),
-      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("span", { ref: tooltipRef2(tips.trashPurge), children: /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("span", { ref: tooltipRef2(tips.trashPurge), children: /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
         Button_default,
         {
           id: `trash-purge-${item.id}`,
@@ -104233,16 +104609,16 @@ ${card.lines.join(`
   }
   function TrashHeldList() {
     let snapshots = useSnapshots();
-    return /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)("section", { id: "trash-held", "aria-labelledby": "trash-held-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("h2", { id: "trash-held-heading", children: t("snapshots.trashHeading") }),
-      snapshots.trash.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("p", { className: "empty-list", children: t("snapshots.trashEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("ul", { children: snapshots.trash.map((item) => /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("span", { children: item.name }),
-        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)("span", { children: heldNote(item) }),
-        /* @__PURE__ */ (0, import_jsx_runtime290.jsx)(TrashActions, { item })
+    return /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)("section", { id: "trash-held", "aria-labelledby": "trash-held-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("h2", { id: "trash-held-heading", children: t("snapshots.trashHeading") }),
+      snapshots.trash.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "empty-list", children: t("snapshots.trashEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("ul", { children: snapshots.trash.map((item) => /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("span", { children: item.name }),
+        /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("span", { children: heldNote(item) }),
+        /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(TrashActions, { item })
       ] }, item.id)) })
     ] });
   }
-  var import_jsx_runtime290, init_TrashHeldList = __esm({
+  var import_jsx_runtime291, init_TrashHeldList = __esm({
     "src/components/TrashHeldList.tsx"() {
       "use strict";
       init_Button2();
@@ -104250,7 +104626,7 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime290 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime291 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -104271,8 +104647,8 @@ ${card.lines.join(`
     return payload;
   }
   async function postWriteQueue(action, confirm = !1, id) {
-    let body2 = { action };
-    return confirm && (body2.confirm = !0), id && (body2.id = id), await postJSON("/api/write-queue", body2);
+    let body3 = { action };
+    return confirm && (body3.confirm = !0), id && (body3.id = id), await postJSON("/api/write-queue", body3);
   }
   var init_write_queue = __esm({
     "src/lib/snapshots/write-queue.ts"() {
@@ -104302,7 +104678,7 @@ ${card.lines.join(`
 
   // src/components/GigLockPanel.tsx
   function GigLockPanel() {
-    let [listing3, setListing] = (0, import_react74.useState)(null), [error2, setError] = (0, import_react74.useState)(""), [busy12, setBusy2] = (0, import_react74.useState)(!1), tokenRef = (0, import_react74.useRef)(0);
+    let [listing3, setListing] = (0, import_react75.useState)(null), [error2, setError] = (0, import_react75.useState)(""), [busy13, setBusy2] = (0, import_react75.useState)(!1), tokenRef = (0, import_react75.useRef)(0);
     async function load() {
       let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -104331,15 +104707,15 @@ ${card.lines.join(`
         token11 === tokenRef.current && setBusy2(!1);
       }
     }
-    (0, import_react74.useEffect)(() => {
+    (0, import_react75.useEffect)(() => {
       load();
     }, []);
     let pending3 = listing3?.pending ?? [], undo = listing3?.undo ?? [], locked = listing3?.locked === !0, hasPending = pending3.length > 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)("section", { id: "gig-lock-queue", className: "operations", "aria-labelledby": "gig-lock-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("h2", { id: "gig-lock-heading", className: "operations-heading", children: t("gigLock.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { className: "notice", children: t("gigLock.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)("section", { id: "gig-lock-queue", className: "operations", "aria-labelledby": "gig-lock-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("h2", { id: "gig-lock-heading", className: "operations-heading", children: t("gigLock.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { className: "notice", children: t("gigLock.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
           Button_default,
           {
             id: "gig-lock-preview",
@@ -104347,7 +104723,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy12 || !hasPending,
+            disabled: busy13 || !hasPending,
             ref: tooltipRef2(tips.gigLockPreview),
             onClick: () => {
               run("preview");
@@ -104355,7 +104731,7 @@ ${card.lines.join(`
             children: t("gigLock.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
           Button_default,
           {
             id: "gig-lock-apply",
@@ -104363,7 +104739,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy12 || locked || !hasPending,
+            disabled: busy13 || locked || !hasPending,
             ref: tooltipRef2(tips.gigLockApply),
             onClick: () => {
               run("apply", !0);
@@ -104371,7 +104747,7 @@ ${card.lines.join(`
             children: t("gigLock.apply")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
           Button_default,
           {
             id: "gig-lock-drop",
@@ -104379,7 +104755,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy12 || !hasPending,
+            disabled: busy13 || !hasPending,
             ref: tooltipRef2(tips.gigLockDrop),
             onClick: () => {
               run("drop");
@@ -104388,20 +104764,20 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("ul", { className: "operations-list", children: pending3.map((item) => /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)("li", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("ul", { className: "operations-list", children: pending3.map((item) => /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)("li", { children: [
         item.label,
         item.conflict && item.layer ? ` ${t("gigLock.conflict", { layer: item.layer })}` : ""
       ] }, String(item.id))) }),
-      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("ul", { className: "operations-list", children: undo.map((item) => /* @__PURE__ */ (0, import_jsx_runtime291.jsxs)("li", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("ul", { className: "operations-list", children: undo.map((item) => /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)("li", { children: [
         item.label,
-        /* @__PURE__ */ (0, import_jsx_runtime291.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
           Button_default,
           {
             type: "button",
             size: "small",
             variant: "outlined",
             sx: { ...BUTTON_SX16, ml: 1 },
-            disabled: busy12 || locked || !item.id,
+            disabled: busy13 || locked || !item.id,
             ref: tooltipRef2(tips.gigLockUndo),
             onClick: () => {
               item.id && run("undo", !0, item.id);
@@ -104410,13 +104786,13 @@ ${card.lines.join(`
           }
         )
       ] }, String(item.id))) }),
-      /* @__PURE__ */ (0, import_jsx_runtime291.jsx)("p", { id: "gig-lock-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || queueStatusText(listing3) })
+      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { id: "gig-lock-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || queueStatusText(listing3) })
     ] });
   }
-  var import_react74, import_jsx_runtime291, BUTTON_SX16, init_GigLockPanel = __esm({
+  var import_react75, import_jsx_runtime292, BUTTON_SX16, init_GigLockPanel = __esm({
     "src/components/GigLockPanel.tsx"() {
       "use strict";
-      import_react74 = __toESM(require_react(), 1);
+      import_react75 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_api();
@@ -104425,7 +104801,7 @@ ${card.lines.join(`
       init_write_queue_view();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime291 = __toESM(require_jsx_runtime(), 1), BUTTON_SX16 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime292 = __toESM(require_jsx_runtime(), 1), BUTTON_SX16 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -104433,15 +104809,15 @@ ${card.lines.join(`
   function BatchPanel() {
     let batch = useBatch();
     useCrates();
-    let [error2, setError] = (0, import_react75.useState)(""), [busy12, setBusy2] = (0, import_react75.useState)(!1), listing3 = batch.listing, queued = listing3.queue.length > 0, canDest = canQueueActiveCrate();
-    (0, import_react75.useEffect)(() => {
+    let [error2, setError] = (0, import_react76.useState)(""), [busy13, setBusy2] = (0, import_react76.useState)(!1), listing3 = batch.listing, queued = listing3.queue.length > 0, canDest = canQueueActiveCrate();
+    (0, import_react76.useEffect)(() => {
       refreshBatch().catch(() => {
       });
     }, []);
-    async function run(body2) {
+    async function run(body3) {
       setBusy2(!0), setError("");
       try {
-        await batch.postBatch(body2);
+        await batch.postBatch(body3);
       } catch (caught) {
         setError(failureOf(caught).message);
       } finally {
@@ -104449,12 +104825,12 @@ ${card.lines.join(`
       }
     }
     let destination = listing3.destination ? t("batch.destination", { name: listing3.destination.name || String(listing3.destination.id) }) : t("batch.noDestination"), preview = listing3.preview, status5 = error2 || (preview ? `${t("batch.first", { name: preview.first.name || String(preview.first.id) })} ${t("batch.wouldAdd", { count: preview.would_add })}` : queued ? listing3.queue.map((item) => item.name || String(item.id)).join(", ") : t("batch.empty"));
-    return /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)("section", { id: "batch-queue", className: "operations", "aria-labelledby": "batch-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("h2", { id: "batch-heading", className: "operations-heading", children: t("batch.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { className: "notice", children: t("batch.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { id: "batch-destination-label", className: "notice", children: destination }),
-      /* @__PURE__ */ (0, import_jsx_runtime292.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)("section", { id: "batch-queue", className: "operations", "aria-labelledby": "batch-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("h2", { id: "batch-heading", className: "operations-heading", children: t("batch.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { className: "notice", children: t("batch.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { id: "batch-destination-label", className: "notice", children: destination }),
+      /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
           Button_default,
           {
             id: "batch-destination",
@@ -104462,7 +104838,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy12 || !canDest,
+            disabled: busy13 || !canDest,
             ref: tooltipRef2(tips.batchDestination),
             onClick: () => {
               let id = activeCrateId();
@@ -104471,7 +104847,7 @@ ${card.lines.join(`
             children: t("batch.useCrate")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
           Button_default,
           {
             id: "batch-preview",
@@ -104479,7 +104855,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy12 || !queued || listing3.destination === null,
+            disabled: busy13 || !queued || listing3.destination === null,
             ref: tooltipRef2(tips.batchPreview),
             onClick: () => {
               run({ action: "preview" });
@@ -104487,7 +104863,7 @@ ${card.lines.join(`
             children: t("batch.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
           Button_default,
           {
             id: "batch-apply",
@@ -104495,7 +104871,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy12 || preview === null,
+            disabled: busy13 || preview === null,
             ref: tooltipRef2(tips.batchApply),
             onClick: () => {
               run({ action: "apply", confirm: !0 });
@@ -104503,7 +104879,7 @@ ${card.lines.join(`
             children: t("batch.apply")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
           Button_default,
           {
             id: "batch-cancel",
@@ -104511,7 +104887,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy12 || !queued && listing3.destination === null && preview === null,
+            disabled: busy13 || !queued && listing3.destination === null && preview === null,
             ref: tooltipRef2(tips.batchCancel),
             onClick: () => {
               run({ action: "cancel" });
@@ -104519,7 +104895,7 @@ ${card.lines.join(`
             children: t("batch.cancel")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime292.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
           Button_default,
           {
             id: "batch-undo",
@@ -104527,7 +104903,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy12 || !listing3.can_undo,
+            disabled: busy13 || !listing3.can_undo,
             ref: tooltipRef2(tips.batchUndo),
             onClick: () => {
               run({ action: "undo", confirm: !0 });
@@ -104536,13 +104912,13 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime292.jsx)("p", { id: "batch-status", className: "notice", role: "status", "aria-live": "polite", children: status5 })
+      /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { id: "batch-status", className: "notice", role: "status", "aria-live": "polite", children: status5 })
     ] });
   }
-  var import_react75, import_jsx_runtime292, BUTTON_SX17, init_BatchPanel = __esm({
+  var import_react76, import_jsx_runtime293, BUTTON_SX17, init_BatchPanel = __esm({
     "src/components/BatchPanel.tsx"() {
       "use strict";
-      import_react75 = __toESM(require_react(), 1);
+      import_react76 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_BatchContext();
@@ -104553,7 +104929,7 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime292 = __toESM(require_jsx_runtime(), 1), BUTTON_SX17 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime293 = __toESM(require_jsx_runtime(), 1), BUTTON_SX17 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -104565,12 +104941,12 @@ ${card.lines.join(`
     return postJSON("/api/snapshots", { action: "checkpoint-changes", id });
   }
   function putBackCheckpoint(id, path) {
-    let body2 = {
+    let body3 = {
       action: "checkpoint-put",
       id,
       confirm: !0
     };
-    return path && (body2.path = path), postJSON("/api/snapshots", body2);
+    return path && (body3.path = path), postJSON("/api/snapshots", body3);
   }
   var CHECKPOINT_TOOLS, init_checkpoint = __esm({
     "src/lib/snapshots/checkpoint.ts"() {
@@ -104590,15 +104966,15 @@ ${card.lines.join(`
     return rows;
   }
   function CheckpointPanel() {
-    let [tool, setTool] = (0, import_react76.useState)("Lexicon"), [snapshotId8, setSnapshotId] = (0, import_react76.useState)(""), [changes, setChanges] = (0, import_react76.useState)(null), [action, setAction] = (0, import_react76.useState)(""), [status5, setStatus] = (0, import_react76.useState)("");
+    let [tool, setTool] = (0, import_react77.useState)("Lexicon"), [snapshotId8, setSnapshotId] = (0, import_react77.useState)(""), [changes, setChanges] = (0, import_react77.useState)(null), [action, setAction] = (0, import_react77.useState)(""), [status5, setStatus] = (0, import_react77.useState)("");
     async function refresh(id) {
       setChanges(await checkpointChanges(id));
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)("section", { id: "checkpoint-panel", "aria-label": t("snapshots.changesHeading"), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { id: "checkpoint-automatic", className: "notice", ref: tooltipRef2(tips.checkpointAutomatic), children: t("snapshots.checkpointAutomatic") }),
-      /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)("div", { className: "browser-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("label", { htmlFor: "checkpoint-tool", children: t("snapshots.checkpointTool") }),
-        /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)("section", { id: "checkpoint-panel", "aria-label": t("snapshots.changesHeading"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { id: "checkpoint-automatic", className: "notice", ref: tooltipRef2(tips.checkpointAutomatic), children: t("snapshots.checkpointAutomatic") }),
+      /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)("div", { className: "browser-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("label", { htmlFor: "checkpoint-tool", children: t("snapshots.checkpointTool") }),
+        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
           "select",
           {
             id: "checkpoint-tool",
@@ -104610,10 +104986,10 @@ ${card.lines.join(`
               let next3 = CHECKPOINT_TOOLS.find((item) => item === event.target.value);
               next3 && setTool(next3);
             },
-            children: CHECKPOINT_TOOLS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("option", { value: item, children: item }, item))
+            children: CHECKPOINT_TOOLS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("option", { value: item, children: item }, item))
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
           Button_default,
           {
             id: "checkpoint-take",
@@ -104629,20 +105005,20 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)("div", { id: "checkpoint-changes", ref: tooltipRef2(tips.checkpointChanges), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { className: "files-path", children: t("snapshots.changesHeading") }),
-        changes == null ? null : changes.renamed.length + changes.emptied.length + changes.moved.length + changes.added.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { className: "empty-list", children: t("snapshots.changesEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime293.jsxs)("ul", { children: [
-          changes.renamed.map((row) => /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("li", { children: t("snapshots.changeRenamed", { from_name: row.from_name, to_name: row.to_name }) }, `${row.from_path}-${row.to_path}`)),
-          changes.emptied.map((row) => /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("li", { children: t("snapshots.changeEmptied", { name: row.name }) }, row.path)),
-          changes.moved.map((row) => /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("li", { children: t("snapshots.changeMoved", {
+      /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)("div", { id: "checkpoint-changes", ref: tooltipRef2(tips.checkpointChanges), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "files-path", children: t("snapshots.changesHeading") }),
+        changes == null ? null : changes.renamed.length + changes.emptied.length + changes.moved.length + changes.added.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "empty-list", children: t("snapshots.changesEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)("ul", { children: [
+          changes.renamed.map((row) => /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: t("snapshots.changeRenamed", { from_name: row.from_name, to_name: row.to_name }) }, `${row.from_path}-${row.to_path}`)),
+          changes.emptied.map((row) => /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: t("snapshots.changeEmptied", { name: row.name }) }, row.path)),
+          changes.moved.map((row) => /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: t("snapshots.changeMoved", {
             track: row.track,
             from_name: row.from_name,
             to_name: row.to_name
           }) }, `${row.from_path}-${row.track}`)),
-          changes.added.map((row) => /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("li", { children: t("snapshots.changeAdded", { name: row.name }) }, row.path))
+          changes.added.map((row) => /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: t("snapshots.changeAdded", { name: row.name }) }, row.path))
         ] })
       ] }),
-      changes == null ? null : putBackPaths(changes).map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
+      changes == null ? null : putBackPaths(changes).map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
         Button_default,
         {
           id: `checkpoint-put-${index}`,
@@ -104659,7 +105035,7 @@ ${card.lines.join(`
         },
         row.path
       )),
-      /* @__PURE__ */ (0, import_jsx_runtime293.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
         Button_default,
         {
           id: "checkpoint-put-all",
@@ -104674,13 +105050,13 @@ ${card.lines.join(`
           children: action === "put" ? t("snapshots.checkpointPutting") : t("snapshots.putBackAll")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime293.jsx)("p", { id: "checkpoint-status", className: "notice", role: "status", "aria-live": "polite", children: status5 })
+      /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { id: "checkpoint-status", className: "notice", role: "status", "aria-live": "polite", children: status5 })
     ] });
   }
-  var import_react76, import_jsx_runtime293, init_CheckpointPanel = __esm({
+  var import_react77, import_jsx_runtime294, init_CheckpointPanel = __esm({
     "src/components/CheckpointPanel.tsx"() {
       "use strict";
-      import_react76 = __toESM(require_react(), 1);
+      import_react77 = __toESM(require_react(), 1);
       init_Button2();
       init_api();
       init_i18n();
@@ -104688,7 +105064,7 @@ ${card.lines.join(`
       init_restore();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime293 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime294 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -104704,8 +105080,8 @@ ${card.lines.join(`
     }
     return payload;
   }
-  async function postSalvage(body2) {
-    return await postJSON("/api/crate-salvage", body2);
+  async function postSalvage(body3) {
+    return await postJSON("/api/crate-salvage", body3);
   }
   var init_crate_salvage = __esm({
     "src/lib/snapshots/crate-salvage.ts"() {
@@ -104751,7 +105127,7 @@ ${card.lines.join(`
     return `${row.title ? `${row.title} — ` : ""}${row.path} · ${sourceLabel(row.source)}`;
   }
   function CrateSalvagePanel() {
-    let [path, setPath] = (0, import_react77.useState)(""), [report, setReport] = (0, import_react77.useState)(null), [error2, setError] = (0, import_react77.useState)(""), [busy12, setBusy2] = (0, import_react77.useState)(!1), tokenRef = (0, import_react77.useRef)(0), trimmed = path.trim(), ready = canApply(report);
+    let [path, setPath] = (0, import_react78.useState)(""), [report, setReport] = (0, import_react78.useState)(null), [error2, setError] = (0, import_react78.useState)(""), [busy13, setBusy2] = (0, import_react78.useState)(!1), tokenRef = (0, import_react78.useRef)(0), trimmed = path.trim(), ready = canApply(report);
     async function analyze() {
       let token11 = ++tokenRef.current;
       setBusy2(!0), setError("");
@@ -104819,10 +105195,10 @@ ${card.lines.join(`
         token11 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)("section", { id: "crate-salvage", className: "operations", "aria-labelledby": "crate-salvage-heading", "aria-busy": busy12, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("h2", { id: "crate-salvage-heading", className: "operations-heading", children: t("crateSalvage.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { className: "notice", children: t("crateSalvage.intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)("section", { id: "crate-salvage", className: "operations", "aria-labelledby": "crate-salvage-heading", "aria-busy": busy13, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("h2", { id: "crate-salvage-heading", className: "operations-heading", children: t("crateSalvage.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "notice", children: t("crateSalvage.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
         TextField_default,
         {
           id: "crate-salvage-path",
@@ -104831,7 +105207,7 @@ ${card.lines.join(`
           fullWidth: !0,
           value: path,
           autoComplete: "off",
-          disabled: busy12,
+          disabled: busy13,
           slotProps: { htmlInput: { spellCheck: !1, "aria-label": t("crateSalvage.path") } },
           inputRef: tooltipRef2(tips.crateSalvagePath),
           onChange: (event) => {
@@ -104839,8 +105215,8 @@ ${card.lines.join(`
           }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
           Button_default,
           {
             id: "crate-salvage-analyze",
@@ -104848,7 +105224,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy12 || trimmed === "",
+            disabled: busy13 || trimmed === "",
             "aria-label": t("crateSalvage.analyze"),
             ref: tooltipRef2(tips.crateSalvageAnalyze),
             onClick: () => {
@@ -104857,7 +105233,7 @@ ${card.lines.join(`
             children: t("crateSalvage.analyze")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
           Button_default,
           {
             id: "crate-salvage-preview",
@@ -104865,7 +105241,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy12 || trimmed === "",
+            disabled: busy13 || trimmed === "",
             "aria-label": t("crateSalvage.preview"),
             ref: tooltipRef2(tips.crateSalvagePreview),
             onClick: () => {
@@ -104874,7 +105250,7 @@ ${card.lines.join(`
             children: t("crateSalvage.preview")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
           Button_default,
           {
             id: "crate-salvage-apply",
@@ -104882,7 +105258,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy12 || !ready,
+            disabled: busy13 || !ready,
             "aria-label": t("crateSalvage.apply"),
             ref: tooltipRef2(tips.crateSalvageApply),
             onClick: () => {
@@ -104891,7 +105267,7 @@ ${card.lines.join(`
             children: t("crateSalvage.apply")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
           Button_default,
           {
             id: "crate-salvage-undo",
@@ -104899,7 +105275,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy12 || !report?.snapshot_id,
+            disabled: busy13 || !report?.snapshot_id,
             "aria-label": t("crateSalvage.undo"),
             ref: tooltipRef2(tips.crateSalvageUndo),
             onClick: () => {
@@ -104909,22 +105285,22 @@ ${card.lines.join(`
           }
         )
       ] }),
-      report?.message ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { id: "crate-salvage-status", role: "status", children: codedText(report.message, report.code) }) : null,
-      error2 ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("p", { id: "crate-salvage-error", role: "alert", children: error2 }) : null,
-      report ? /* @__PURE__ */ (0, import_jsx_runtime294.jsxs)(import_jsx_runtime294.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("h3", { id: "crate-salvage-readable", children: t("crateSalvage.readable") }),
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("ul", { "aria-labelledby": "crate-salvage-readable", children: (report.readable ?? []).length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: t("crateSalvage.nothing") }) : (report.readable ?? []).map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: recordLine(row) }, `${row.path}-${row.source}-${index}`)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("h3", { id: "crate-salvage-unreadable", children: t("crateSalvage.unreadable") }),
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("ul", { "aria-labelledby": "crate-salvage-unreadable", children: (report.unreadable ?? []).length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: t("crateSalvage.nothing") }) : (report.unreadable ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: row.name }, row.name)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("h3", { id: "crate-salvage-filled", children: t("crateSalvage.filled") }),
-        /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("ul", { "aria-labelledby": "crate-salvage-filled", children: (report.filled ?? []).length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: t("crateSalvage.nothing") }) : (report.filled ?? []).map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime294.jsx)("li", { children: recordLine(row) }, `${row.path}-${row.source}-fill-${index}`)) })
+      report?.message ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { id: "crate-salvage-status", role: "status", children: codedText(report.message, report.code) }) : null,
+      error2 ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { id: "crate-salvage-error", role: "alert", children: error2 }) : null,
+      report ? /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)(import_jsx_runtime295.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("h3", { id: "crate-salvage-readable", children: t("crateSalvage.readable") }),
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("ul", { "aria-labelledby": "crate-salvage-readable", children: (report.readable ?? []).length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("li", { children: t("crateSalvage.nothing") }) : (report.readable ?? []).map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("li", { children: recordLine(row) }, `${row.path}-${row.source}-${index}`)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("h3", { id: "crate-salvage-unreadable", children: t("crateSalvage.unreadable") }),
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("ul", { "aria-labelledby": "crate-salvage-unreadable", children: (report.unreadable ?? []).length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("li", { children: t("crateSalvage.nothing") }) : (report.unreadable ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("li", { children: row.name }, row.name)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("h3", { id: "crate-salvage-filled", children: t("crateSalvage.filled") }),
+        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("ul", { "aria-labelledby": "crate-salvage-filled", children: (report.filled ?? []).length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("li", { children: t("crateSalvage.nothing") }) : (report.filled ?? []).map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("li", { children: recordLine(row) }, `${row.path}-${row.source}-fill-${index}`)) })
       ] }) : null
     ] });
   }
-  var import_react77, import_jsx_runtime294, BUTTON_SX18, init_CrateSalvagePanel = __esm({
+  var import_react78, import_jsx_runtime295, BUTTON_SX18, init_CrateSalvagePanel = __esm({
     "src/components/CrateSalvagePanel.tsx"() {
       "use strict";
-      import_react77 = __toESM(require_react(), 1);
+      import_react78 = __toESM(require_react(), 1);
       init_Button2();
       init_Stack3();
       init_TextField2();
@@ -104935,7 +105311,7 @@ ${card.lines.join(`
       init_shared_dialog();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime294 = __toESM(require_jsx_runtime(), 1), BUTTON_SX18 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime295 = __toESM(require_jsx_runtime(), 1), BUTTON_SX18 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -104945,17 +105321,17 @@ ${card.lines.join(`
     onRestore
   }) {
     let status5 = home2.safe_until ? t("snapshots.safeUntil", { time: home2.safe_until }) : t("snapshots.safeUntilNone");
-    return /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)("section", { id: "restore-home", "aria-labelledby": "restore-deleted-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { id: "restore-safe-until", role: "status", children: status5 }),
-      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { id: "restore-files-note", children: t("snapshots.filesNotRestored") }),
-      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)("section", { id: "restore-home", "aria-labelledby": "restore-deleted-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "restore-safe-until", role: "status", children: status5 }),
+      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "restore-files-note", children: t("snapshots.filesNotRestored") }),
+      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
         "div",
         {
           id: "snapshot-strip",
           role: "img",
           "aria-label": t("snapshots.stripLabel"),
           ref: tooltipRef2(tips.snapshotStrip),
-          children: home2.strip.map((bar) => /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
+          children: home2.strip.map((bar) => /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
             "span",
             {
               className: "snapshot-strip-bar",
@@ -104971,10 +105347,10 @@ ${card.lines.join(`
           ))
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("h3", { id: "restore-deleted-heading", children: t("snapshots.recentlyDeleted") }),
-      home2.deleted.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { id: "restore-deleted-empty", children: t("snapshots.recentlyDeletedEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("ul", { id: "restore-deleted", children: home2.deleted.map((row) => /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("span", { children: row.restore_name }),
-        /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("h3", { id: "restore-deleted-heading", children: t("snapshots.recentlyDeleted") }),
+      home2.deleted.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "restore-deleted-empty", children: t("snapshots.recentlyDeletedEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("ul", { id: "restore-deleted", children: home2.deleted.map((row) => /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("span", { children: row.restore_name }),
+        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
           Button_default,
           {
             id: `restore-crate-${row.path.replace(/\//g, "-")}`,
@@ -104990,14 +105366,14 @@ ${card.lines.join(`
       ] }, `${row.snapshot_id}:${row.path}`)) })
     ] });
   }
-  var import_jsx_runtime295, init_RestoreHome = __esm({
+  var import_jsx_runtime296, init_RestoreHome = __esm({
     "src/components/RestoreHome.tsx"() {
       "use strict";
       init_Button2();
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime295 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime296 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -105012,11 +105388,11 @@ ${card.lines.join(`
     return snapshots.snapshotLoading ? t("snapshots.reading") : snapshots.snapshotError ? snapshots.snapshotError : snapshots.statusOverride ? snapshots.statusOverride : snapshots.snapshotMessage ? t(snapshots.snapshotMessage) : "";
   }
   function EmptySnapshots() {
-    return /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { className: "empty-list", children: t("snapshots.empty") });
+    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { className: "empty-list", children: t("snapshots.empty") });
   }
   function SnapshotsPanel() {
     ensureGridDom();
-    let snapshots = useSnapshots(), locale = getLocale(), writeBlock = snapshots.writeBlock ? codedText(snapshots.writeBlock, snapshots.writeBlockCode, snapshots.writeBlockParams) : "", undoId = snapshots.snapshotUndo?.restore_id, failed = snapshots.operations[snapshots.operations.length - 1]?.result === "rollback_failed", openSnapshotPlan2 = snapshots.openSnapshotPlan, pruneSnapshot2 = snapshots.pruneSnapshot, labelSnapshot2 = snapshots.labelSnapshot, holdSnapshot2 = snapshots.holdSnapshot, compareSnapshot2 = snapshots.compareSnapshot, failSnapshots2 = snapshots.failSnapshots, setSnapshotDialogStatus2 = snapshots.setSnapshotDialogStatus, columns = (0, import_react78.useMemo)(
+    let snapshots = useSnapshots(), locale = getLocale(), writeBlock = snapshots.writeBlock ? codedText(snapshots.writeBlock, snapshots.writeBlockCode, snapshots.writeBlockParams) : "", undoId = snapshots.snapshotUndo?.restore_id, failed = snapshots.operations[snapshots.operations.length - 1]?.result === "rollback_failed", openSnapshotPlan2 = snapshots.openSnapshotPlan, pruneSnapshot2 = snapshots.pruneSnapshot, labelSnapshot2 = snapshots.labelSnapshot, holdSnapshot2 = snapshots.holdSnapshot, compareSnapshot2 = snapshots.compareSnapshot, failSnapshots2 = snapshots.failSnapshots, setSnapshotDialogStatus2 = snapshots.setSnapshotDialogStatus, columns = (0, import_react79.useMemo)(
       () => snapshotColumns({
         onRestore: (snapshotId8) => {
           openSnapshotPlan2(snapshotId8).catch((error2) => setSnapshotDialogStatus2(failureOf(error2).message));
@@ -105044,20 +105420,20 @@ ${card.lines.join(`
         failSnapshots2,
         setSnapshotDialogStatus2
       ]
-    ), localeText = (0, import_react78.useMemo)(() => gridLocaleText4(locale), [locale]), operations = (0, import_react78.useMemo)(
+    ), localeText = (0, import_react79.useMemo)(() => gridLocaleText4(locale), [locale]), operations = (0, import_react79.useMemo)(
       () => [...snapshots.operations].reverse(),
       [snapshots.operations]
-    ), listRef = (0, import_react78.useRef)(null);
-    return (0, import_react78.useLayoutEffect)(() => {
+    ), listRef = (0, import_react79.useRef)(null);
+    return (0, import_react79.useLayoutEffect)(() => {
       let node2 = listRef.current;
       if (!node2) return;
       attachGridTooltips(node2);
       let observer = new MutationObserver(() => attachGridTooltips(node2));
       return observer.observe(node2, { subtree: !0, childList: !0 }), () => observer.disconnect();
-    }, [columns, snapshots.snapshots, locale]), /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)(import_jsx_runtime296.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)("div", { className: "browser-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "snapshots-heading", className: "files-path", children: t("view.snapshots") }),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+    }, [columns, snapshots.snapshots, locale]), /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)(import_jsx_runtime297.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)("div", { className: "browser-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { id: "snapshots-heading", className: "files-path", children: t("view.snapshots") }),
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
           Button_default,
           {
             id: "snapshots-refresh",
@@ -105069,7 +105445,7 @@ ${card.lines.join(`
             children: t("common.refresh")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
           Button_default,
           {
             id: "snapshots-take",
@@ -105083,10 +105459,10 @@ ${card.lines.join(`
             children: snapshots.taking ? t("snapshots.saving") : t("snapshots.take")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
           FormControlLabel_default,
           {
-            control: /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+            control: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
               Checkbox_default,
               {
                 checked: snapshots.includeSecrets,
@@ -105103,7 +105479,7 @@ ${card.lines.join(`
             label: t("snapshots.includeSecrets")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
           Button_default,
           {
             id: "snapshots-drives",
@@ -105118,13 +105494,13 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(CheckpointPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "snapshots-same-drive", className: "notice", ref: tooltipRef2(tips.snapshotsSameDrive), children: t("snapshots.sameDrive") }),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "snapshots-drives-note", className: "notice", role: "status", children: driveNote(snapshots.backingDrives, snapshots.driveNoteError, snapshots.driveBackup) }),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "snapshots-block", className: "notice", role: "status", hidden: !writeBlock, children: writeBlock }),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)("div", { id: "snapshots-undo", className: "snapshot-undo", hidden: !undoId, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "snapshots-undo-text", children: outsideChangeText(snapshots.snapshotUndo) }),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(CheckpointPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { id: "snapshots-same-drive", className: "notice", ref: tooltipRef2(tips.snapshotsSameDrive), children: t("snapshots.sameDrive") }),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { id: "snapshots-drives-note", className: "notice", role: "status", children: driveNote(snapshots.backingDrives, snapshots.driveNoteError, snapshots.driveBackup) }),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { id: "snapshots-block", className: "notice", role: "status", hidden: !writeBlock, children: writeBlock }),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)("div", { id: "snapshots-undo", className: "snapshot-undo", hidden: !undoId, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { id: "snapshots-undo-text", children: outsideChangeText(snapshots.snapshotUndo) }),
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
           Button_default,
           {
             id: "snapshots-undo-button",
@@ -105137,8 +105513,8 @@ ${card.lines.join(`
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "snapshots-status", className: "notice", role: "status", "aria-live": "polite", children: listStatus(snapshots) }),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { id: "snapshots-status", className: "notice", role: "status", "aria-live": "polite", children: listStatus(snapshots) }),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
         RestoreHome,
         {
           home: snapshots.home,
@@ -105147,7 +105523,7 @@ ${card.lines.join(`
           }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
         "div",
         {
           id: "snapshots-list",
@@ -105159,7 +105535,7 @@ ${card.lines.join(`
             listRef.current = element, tooltipRef2(tips.snapshotsList)(element);
           },
           style: { flex: "none", height: 320, width: "100%", minWidth: 640 },
-          children: snapshots.snapshotError ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+          children: snapshots.snapshotError ? /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
             Button_default,
             {
               type: "button",
@@ -105169,7 +105545,7 @@ ${card.lines.join(`
               },
               children: t("common.tryAgain")
             }
-          ) : /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+          ) : /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
             DataGrid2,
             {
               rows: [...snapshots.snapshots],
@@ -105200,17 +105576,17 @@ ${card.lines.join(`
           )
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(TrashHeldList, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(MusicMirrorPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(LaptopSyncPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(LanStagePanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(GigLockPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(BatchPanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(CrateSalvagePanel, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)("section", { id: "operations", className: "operations", "aria-labelledby": "operations-heading", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsxs)("div", { className: "browser-bar", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("h2", { id: "operations-heading", className: "operations-heading", children: t("operations.heading") }),
-          /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(TrashHeldList, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(MusicMirrorPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(LaptopSyncPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(LanStagePanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(GigLockPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(BatchPanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(CrateSalvagePanel, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)("section", { id: "operations", className: "operations", "aria-labelledby": "operations-heading", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)("div", { className: "browser-bar", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("h2", { id: "operations-heading", className: "operations-heading", children: t("operations.heading") }),
+          /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
             Button_default,
             {
               id: "operations-refresh",
@@ -105224,9 +105600,9 @@ ${card.lines.join(`
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "operations-alert", className: "operations-alert", role: "alert", hidden: !failed, children: failed ? t("operations.rollbackFailed") : "" }),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)("p", { id: "operations-status", className: "notice", role: "status", "aria-live": "polite", children: snapshots.operationsLoading && snapshots.operations.length === 0 ? t("operations.reading") : snapshots.operationsError }),
-        /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { id: "operations-alert", className: "operations-alert", role: "alert", hidden: !failed, children: failed ? t("operations.rollbackFailed") : "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("p", { id: "operations-status", className: "notice", role: "status", "aria-live": "polite", children: snapshots.operationsLoading && snapshots.operations.length === 0 ? t("operations.reading") : snapshots.operationsError }),
+        /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
           List_default,
           {
             id: "operations-list",
@@ -105236,7 +105612,7 @@ ${card.lines.join(`
             tabIndex: 0,
             ref: tooltipRef2(tips.operationsList),
             dense: !0,
-            children: snapshots.operationsError ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(ListItem_default, { children: /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+            children: snapshots.operationsError ? /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(ListItem_default, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
               Button_default,
               {
                 type: "button",
@@ -105247,13 +105623,13 @@ ${card.lines.join(`
                 },
                 children: t("common.tryAgain")
               }
-            ) }) : snapshots.operationsLoading && snapshots.operations.length === 0 ? null : snapshots.operations.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(ListItem_default, { children: /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(ListItemText_default, { primary: t("operations.empty") }) }) : operations.map((item, index) => {
+            ) }) : snapshots.operationsLoading && snapshots.operations.length === 0 ? null : snapshots.operations.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(ListItem_default, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(ListItemText_default, { primary: t("operations.empty") }) }) : operations.map((item, index) => {
               let copy2 = operationCardText(item);
-              return /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(
                 ListItem_default,
                 {
                   className: "operation-card snapshot-card",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime296.jsx)(ListItemText_default, { primary: copy2.title, secondary: copy2.detail || void 0 })
+                  children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(ListItemText_default, { primary: copy2.title, secondary: copy2.detail || void 0 })
                 },
                 `${item.time ?? ""}:${item.action ?? ""}:${item.target ?? ""}:${index}`
               );
@@ -105263,10 +105639,10 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_react78, import_jsx_runtime296, init_SnapshotsPanel = __esm({
+  var import_react79, import_jsx_runtime297, init_SnapshotsPanel = __esm({
     "src/pages/SnapshotsPanel.tsx"() {
       "use strict";
-      import_react78 = __toESM(require_react(), 1);
+      import_react79 = __toESM(require_react(), 1);
       init_Button2();
       init_Checkbox2();
       init_FormControlLabel2();
@@ -105294,7 +105670,7 @@ ${card.lines.join(`
       init_CheckpointPanel();
       init_CrateSalvagePanel();
       init_RestoreHome();
-      import_jsx_runtime296 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime297 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -105484,12 +105860,12 @@ ${card.lines.join(`
     };
   }
   function subscribe2(listener) {
-    return listeners21.add(listener), () => {
-      listeners21.delete(listener);
+    return listeners22.add(listener), () => {
+      listeners22.delete(listener);
     };
   }
-  function emit14() {
-    for (let listener of [...listeners21]) listener();
+  function emit15() {
+    for (let listener of [...listeners22]) listener();
   }
   function bindHost(host2, node2) {
     if (!host2) return;
@@ -105497,7 +105873,7 @@ ${card.lines.join(`
     hosts.set(host2, mountIsland(host2, node2, existing));
   }
   function mountSnapshots() {
-    bindHost(document.getElementById("snapshots-panel"), (0, import_react79.createElement)(SnapshotsPanel)), bindHost(document.getElementById("snapshot-dialog-host"), (0, import_react79.createElement)(RestoreDialog));
+    bindHost(document.getElementById("snapshots-panel"), (0, import_react80.createElement)(SnapshotsPanel)), bindHost(document.getElementById("snapshot-dialog-host"), (0, import_react80.createElement)(RestoreDialog));
   }
   function ensureMounted() {
     mountSnapshots();
@@ -105507,7 +105883,7 @@ ${card.lines.join(`
     foot && (foot.textContent = state.snapshotLoading ? t("snapshots.reading") : t("snapshots.count", { count: state.snapshots.length }));
   }
   function paint() {
-    ensureMounted(), updateCrateFoot(), emit14();
+    ensureMounted(), updateCrateFoot(), emit15();
   }
   async function loadSnapshots() {
     state.snapshotLoading = !0, state.snapshotError = "", statusOverride = "";
@@ -105753,14 +106129,14 @@ ${card.lines.join(`
         planStatus = t("snapshots.choosePart"), confirming = !1, paint();
         return;
       }
-      let body2 = {
+      let body3 = {
         kind: "snapshot_restore",
         id: state.snapshotPlanId,
         confirm: !0,
         parts
       };
-      exact && (body2.restore_mode = "exact", body2.exact_confirm = !0), confirmDifferent && (body2.confirm_different_library = !0);
-      let result = await startJob(body2);
+      exact && (body3.restore_mode = "exact", body3.exact_confirm = !0), confirmDifferent && (body3.confirm_different_library = !0);
+      let result = await startJob(body3);
       if (isQueuedWrite(result)) {
         statusOverride = t("gigLock.queued"), setNotice(t("gigLock.queued")), closePlan();
         return;
@@ -105781,10 +106157,10 @@ ${card.lines.join(`
       confirming = !1, paint();
     }
   }
-  var import_react79, reloadLibrary, hosts, listeners21, lastPlan, planOpen, includeSpotifyAnalysis, includeSecrets, restoreDatabase, restoreDrives, restoreFrames, restoreSecrets, feedbackOpen, feedbackReceiptId, feedbackMissing, feedbackNote, feedbackReceiptSummary, feedbackStatus, feedbackBusy, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, compareAnchor, home, init_restore = __esm({
+  var import_react80, reloadLibrary, hosts, listeners22, lastPlan, planOpen, includeSpotifyAnalysis, includeSecrets, restoreDatabase, restoreDrives, restoreFrames, restoreSecrets, feedbackOpen, feedbackReceiptId, feedbackMissing, feedbackNote, feedbackReceiptSummary, feedbackStatus, feedbackBusy, planStatus, taking, backingDrives, confirming, driveNoteError, statusOverride, compareAnchor, home, init_restore = __esm({
     "src/lib/snapshots/restore.ts"() {
       "use strict";
-      import_react79 = __toESM(require_react(), 1);
+      import_react80 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_job_store();
@@ -105800,7 +106176,7 @@ ${card.lines.join(`
       init_session_flush();
       reloadLibrary = async () => {
       };
-      hosts = /* @__PURE__ */ new WeakMap(), listeners21 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, includeSpotifyAnalysis = !1, includeSecrets = !1, restoreDatabase = !0, restoreDrives = !0, restoreFrames = !0, restoreSecrets = !1, feedbackOpen = !1, feedbackReceiptId = "", feedbackMissing = !1, feedbackNote = "", feedbackReceiptSummary = "", feedbackStatus = "", feedbackBusy = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "", compareAnchor = "", home = emptyRestoreHome();
+      hosts = /* @__PURE__ */ new WeakMap(), listeners22 = /* @__PURE__ */ new Set(), lastPlan = null, planOpen = !1, includeSpotifyAnalysis = !1, includeSecrets = !1, restoreDatabase = !0, restoreDrives = !0, restoreFrames = !0, restoreSecrets = !1, feedbackOpen = !1, feedbackReceiptId = "", feedbackMissing = !1, feedbackNote = "", feedbackReceiptSummary = "", feedbackStatus = "", feedbackBusy = !1, planStatus = "", taking = !1, backingDrives = !1, confirming = !1, driveNoteError = "", statusOverride = "", compareAnchor = "", home = emptyRestoreHome();
     }
   });
 
@@ -105860,6 +106236,7 @@ ${card.lines.join(`
       cloud: getCloudSnapshot(),
       drift: getDriftSnapshot(),
       octave: getOctaveSnapshot(),
+      flacseek: getFlacSeekSnapshot(),
       players: getPlayersSnapshot(),
       portable: portableSnapshot(),
       stick: getStickSnapshot(),
@@ -105945,14 +106322,14 @@ ${card.lines.join(`
     };
   }
   function PlayerProvider2({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readPlayerValue);
-    (0, import_react80.useEffect)(() => subscribe(() => {
+    let [value, setValue] = (0, import_react81.useState)(readPlayerValue);
+    (0, import_react81.useEffect)(() => subscribe(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readPlayerValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(PlayerProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(PlayerProvider, { value: current5, children });
   }
   function readHistoryValue() {
     return {
@@ -105967,14 +106344,14 @@ ${card.lines.join(`
     };
   }
   function HistoryProvider2({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readHistoryValue);
-    (0, import_react80.useEffect)(() => subscribeHistory(() => {
+    let [value, setValue] = (0, import_react81.useState)(readHistoryValue);
+    (0, import_react81.useEffect)(() => subscribeHistory(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readHistoryValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(HistoryProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(HistoryProvider, { value: current5, children });
   }
   function readStatsValue() {
     return {
@@ -105983,33 +106360,33 @@ ${card.lines.join(`
     };
   }
   function StatsRoot({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readStatsValue);
-    (0, import_react80.useLayoutEffect)(() => subscribeStats(() => {
+    let [value, setValue] = (0, import_react81.useState)(readStatsValue);
+    (0, import_react81.useLayoutEffect)(() => subscribeStats(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readStatsValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(StatsProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(StatsProvider, { value: current5, children });
   }
   function GigProvider({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readGigValue);
-    (0, import_react80.useEffect)(() => {
+    let [value, setValue] = (0, import_react81.useState)(readGigValue);
+    (0, import_react81.useEffect)(() => {
       let refresh = () => {
         (0, import_react_dom5.flushSync)(() => {
           setValue(readGigValue());
         });
-      }, stopGig = subscribeGig(refresh), stopCloud = subscribeCloud(refresh), stopDrift = subscribeDrift(refresh), stopOctave = subscribeOctave(refresh), stopPlayers = subscribePlayers(refresh), stopPortable = subscribePortable(refresh), stopStick = subscribeStick(refresh);
+      }, stopGig = subscribeGig(refresh), stopCloud = subscribeCloud(refresh), stopDrift = subscribeDrift(refresh), stopOctave = subscribeOctave(refresh), stopFlacSeek = subscribeFlacSeek(refresh), stopPlayers = subscribePlayers(refresh), stopPortable = subscribePortable(refresh), stopStick = subscribeStick(refresh);
       return () => {
-        stopGig(), stopCloud(), stopDrift(), stopOctave(), stopPlayers(), stopPortable(), stopStick();
+        stopGig(), stopCloud(), stopDrift(), stopOctave(), stopFlacSeek(), stopPlayers(), stopPortable(), stopStick();
       };
     }, []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(GigStateProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(GigStateProvider, { value: current5, children });
   }
   function FilesProvider2({ children }) {
-    let hostRef = (0, import_react80.useRef)(null), [value, setValue] = (0, import_react80.useState)(readFilesValue);
-    (0, import_react80.useEffect)(() => {
+    let hostRef = (0, import_react81.useRef)(null), [value, setValue] = (0, import_react81.useState)(readFilesValue);
+    (0, import_react81.useEffect)(() => {
       let refresh = () => {
         hostRef.current?.isConnected && (0, import_react_dom5.flushSync)(() => {
           setValue(readFilesValue());
@@ -106019,25 +106396,25 @@ ${card.lines.join(`
         unsub(), document.removeEventListener(LOCALE_EVENT, refresh);
       };
     }, []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsxs)(FilesProvider, { value: current5, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime297.jsx)("span", { ref: hostRef, hidden: !0 }),
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsxs)(FilesProvider, { value: current5, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime298.jsx)("span", { ref: hostRef, hidden: !0 }),
       children
     ] });
   }
   function CrateProvider2({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readCrateValue);
-    (0, import_react80.useEffect)(() => subscribeCrates(() => {
+    let [value, setValue] = (0, import_react81.useState)(readCrateValue);
+    (0, import_react81.useEffect)(() => subscribeCrates(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readCrateValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(CrateProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(CrateProvider, { value: current5, children });
   }
   function SettingsProvider2({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readSettingsValue);
-    (0, import_react80.useEffect)(() => {
+    let [value, setValue] = (0, import_react81.useState)(readSettingsValue);
+    (0, import_react81.useEffect)(() => {
       let refresh = () => {
         (0, import_react_dom5.flushSync)(() => {
           setValue(readSettingsValue());
@@ -106047,8 +106424,8 @@ ${card.lines.join(`
         stopStore(), stopLocale();
       };
     }, []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(SettingsProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(SettingsProvider, { value: current5, children });
   }
   function readTrackListValue() {
     return {
@@ -106057,14 +106434,14 @@ ${card.lines.join(`
     };
   }
   function TrackListRoot({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readTrackListValue);
-    (0, import_react80.useLayoutEffect)(() => subscribeTrackList(() => {
+    let [value, setValue] = (0, import_react81.useState)(readTrackListValue);
+    (0, import_react81.useLayoutEffect)(() => subscribeTrackList(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readTrackListValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(TrackListProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(TrackListProvider, { value: current5, children });
   }
   function readSnapshotsValue() {
     return {
@@ -106097,18 +106474,18 @@ ${card.lines.join(`
     };
   }
   function SnapshotsProvider2({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readSnapshotsValue);
-    (0, import_react80.useEffect)(() => subscribe2(() => {
+    let [value, setValue] = (0, import_react81.useState)(readSnapshotsValue);
+    (0, import_react81.useEffect)(() => subscribe2(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readSnapshotsValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(SnapshotsProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(SnapshotsProvider, { value: current5, children });
   }
   function WizardProvider2({ children }) {
-    let value = (0, import_react80.useMemo)(() => idleWizardValue(), []);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(WizardProvider, { value, children });
+    let value = (0, import_react81.useMemo)(() => idleWizardValue(), []);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(WizardProvider, { value, children });
   }
   function readHealthValue() {
     return {
@@ -106136,27 +106513,27 @@ ${card.lines.join(`
     };
   }
   function HealthProvider2({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readHealthValue);
-    (0, import_react80.useLayoutEffect)(() => subscribeHealth(() => {
+    let [value, setValue] = (0, import_react81.useState)(readHealthValue);
+    (0, import_react81.useLayoutEffect)(() => subscribeHealth(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readHealthValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(HealthProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(HealthProvider, { value: current5, children });
   }
   function readNoticeValue() {
     return { notice: getNotice(), dismiss: dismissNotice };
   }
   function NoticeProvider2({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readNoticeValue);
-    (0, import_react80.useLayoutEffect)(() => subscribeNotice(() => {
+    let [value, setValue] = (0, import_react81.useState)(readNoticeValue);
+    (0, import_react81.useLayoutEffect)(() => subscribeNotice(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readNoticeValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(NoticeProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(NoticeProvider, { value: current5, children });
   }
   function readBatchValue() {
     return {
@@ -106167,14 +106544,14 @@ ${card.lines.join(`
     };
   }
   function BatchProvider2({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readBatchValue);
-    (0, import_react80.useLayoutEffect)(() => subscribeBatch(() => {
+    let [value, setValue] = (0, import_react81.useState)(readBatchValue);
+    (0, import_react81.useLayoutEffect)(() => subscribeBatch(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readBatchValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(BatchProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(BatchProvider, { value: current5, children });
   }
   function readJobValue() {
     return {
@@ -106191,22 +106568,22 @@ ${card.lines.join(`
     };
   }
   function JobProvider2({ children }) {
-    let [value, setValue] = (0, import_react80.useState)(readJobValue);
-    (0, import_react80.useLayoutEffect)(() => subscribeJobs(() => {
+    let [value, setValue] = (0, import_react81.useState)(readJobValue);
+    (0, import_react81.useLayoutEffect)(() => subscribeJobs(() => {
       (0, import_react_dom5.flushSync)(() => {
         setValue(readJobValue());
       });
     }), []);
-    let current5 = (0, import_react80.useMemo)(() => value, [value]);
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(JobProvider, { value: current5, children });
+    let current5 = (0, import_react81.useMemo)(() => value, [value]);
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(JobProvider, { value: current5, children });
   }
   function AppProviders({ children }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(MuiThemeRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(NoticeProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(BatchProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(JobProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(PlayerProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(CrateProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(WaveformProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(GigProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(FilesProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(HistoryProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(StatsRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(SettingsProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(TrackListRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(SnapshotsProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(WizardProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime297.jsx)(HealthProvider2, { children }) }) }) }) }) }) }) }) }) }) }) }) }) }) }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(MuiThemeRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(NoticeProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(BatchProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(JobProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(PlayerProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(CrateProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(WaveformProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(GigProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(FilesProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(HistoryProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(StatsRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(SettingsProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(TrackListRoot, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(SnapshotsProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(WizardProvider2, { children: /* @__PURE__ */ (0, import_jsx_runtime298.jsx)(HealthProvider2, { children }) }) }) }) }) }) }) }) }) }) }) }) }) }) }) });
   }
-  var import_react80, import_react_dom5, import_jsx_runtime297, init_providers = __esm({
+  var import_react81, import_react_dom5, import_jsx_runtime298, init_providers = __esm({
     "src/app/providers.tsx"() {
       "use strict";
-      import_react80 = __toESM(require_react(), 1), import_react_dom5 = __toESM(require_react_dom(), 1);
+      import_react81 = __toESM(require_react(), 1), import_react_dom5 = __toESM(require_react_dom(), 1);
       init_api();
       init_mui_theme_root();
       init_CrateContext();
@@ -106229,6 +106606,7 @@ ${card.lines.join(`
       init_cloud();
       init_drift();
       init_octave();
+      init_flac_seek();
       init_players();
       init_portable();
       init_stick_health();
@@ -106249,7 +106627,7 @@ ${card.lines.join(`
       init_settings();
       init_state();
       init_track_list_store();
-      import_jsx_runtime297 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime298 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -106257,15 +106635,15 @@ ${card.lines.join(`
   function mountIsland(host2, node2, existing) {
     let root2 = existing ?? (0, import_client.createRoot)(host2);
     return (0, import_react_dom6.flushSync)(() => {
-      root2.render(/* @__PURE__ */ (0, import_jsx_runtime298.jsx)(AppProviders, { children: node2 }));
+      root2.render(/* @__PURE__ */ (0, import_jsx_runtime299.jsx)(AppProviders, { children: node2 }));
     }), root2;
   }
-  var import_react_dom6, import_client, import_jsx_runtime298, init_mount = __esm({
+  var import_react_dom6, import_client, import_jsx_runtime299, init_mount = __esm({
     "src/app/mount.tsx"() {
       "use strict";
       import_react_dom6 = __toESM(require_react_dom(), 1), import_client = __toESM(require_client(), 1);
       init_providers();
-      import_jsx_runtime298 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime299 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -106425,14 +106803,14 @@ ${card.lines.join(`
   // src/components/GigLoudness.tsx
   function GigLoudness({ loudness }) {
     let gig = useGig();
-    return /* @__PURE__ */ (0, import_jsx_runtime299.jsxs)("section", { id: "gig-loudness", className: "gig-loudness", "aria-labelledby": "gig-loudness-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("h4", { id: "gig-loudness-heading", className: "detail-kicker", children: t("gig.loudnessHeading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", role: "status", children: loudnessSummary(loudness) }),
-      loudness.outliers.length ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("ul", { className: "gig-loudness-list", children: loudness.outliers.map((row) => /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("li", { children: loudnessOutlierLine(row) }, row.path)) }) : null,
-      loudness.unmeasured ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("gig.loudnessUnmeasured", { count: loudness.unmeasured }) }) : null,
-      loudness.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("gig.loudnessUnreadable", { count: loudness.unreadable }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime299.jsx)("p", { className: "gig-note", children: t("gig.structureUnavailable") }),
-      loudness.unmeasured ? /* @__PURE__ */ (0, import_jsx_runtime299.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)("section", { id: "gig-loudness", className: "gig-loudness", "aria-labelledby": "gig-loudness-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("h4", { id: "gig-loudness-heading", className: "detail-kicker", children: t("gig.loudnessHeading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", role: "status", children: loudnessSummary(loudness) }),
+      loudness.outliers.length ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("ul", { className: "gig-loudness-list", children: loudness.outliers.map((row) => /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("li", { children: loudnessOutlierLine(row) }, row.path)) }) : null,
+      loudness.unmeasured ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("gig.loudnessUnmeasured", { count: loudness.unmeasured }) }) : null,
+      loudness.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("gig.loudnessUnreadable", { count: loudness.unreadable }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("gig.structureUnavailable") }),
+      loudness.unmeasured ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(
         "button",
         {
           type: "button",
@@ -106444,7 +106822,7 @@ ${card.lines.join(`
       ) : null
     ] });
   }
-  var import_jsx_runtime299, init_GigLoudness = __esm({
+  var import_jsx_runtime300, init_GigLoudness = __esm({
     "src/components/GigLoudness.tsx"() {
       "use strict";
       init_GigContext();
@@ -106452,7 +106830,7 @@ ${card.lines.join(`
       init_loudness_view();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime299 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime300 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -106493,15 +106871,15 @@ ${card.lines.join(`
     let problems = report.problems || [];
     if (!problems.length) return null;
     let good = report.good_snapshot, restoreBlocked = state.seratoRunning || !!state.writeBlock;
-    return /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)("section", { id: "gig-library-readable", className: "gig-readable", "aria-labelledby": "gig-readable-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("h4", { id: "gig-readable-heading", className: "detail-kicker", children: t("gig.readableHeading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", role: "status", children: t("gig.readableLead") }),
-      /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("ul", { className: "gig-readable-list", children: problems.map((problem) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)("section", { id: "gig-library-readable", className: "gig-readable", "aria-labelledby": "gig-readable-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("h4", { id: "gig-readable-heading", className: "detail-kicker", children: t("gig.readableHeading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", role: "status", children: t("gig.readableLead") }),
+      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("ul", { className: "gig-readable-list", children: problems.map((problem) => {
         let name = problem.name || t("gig.readableUnknown"), issue = problem.issue || "unreadable", kind2 = problem.kind || "crate", drive = problem.drive;
-        return /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)("li", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("span", { children: problemLine(kind2, name, issue, drive) }),
+        return /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)("li", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("span", { children: problemLine(kind2, name, issue, drive) }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
             "button",
             {
               type: "button",
@@ -106514,9 +106892,9 @@ ${card.lines.join(`
           )
         ] }, `${kind2}:${name}:${drive || ""}`);
       }) }),
-      good?.id ? /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)(import_jsx_runtime300.Fragment, { children: [
-        good.label ? /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("gig.readableSnapshot", { label: good.label }) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(
+      good?.id ? /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(import_jsx_runtime301.Fragment, { children: [
+        good.label ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: t("gig.readableSnapshot", { label: good.label }) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
           "button",
           {
             type: "button",
@@ -106530,10 +106908,10 @@ ${card.lines.join(`
             children: t("gig.readableRestore")
           }
         )
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime300.jsxs)(import_jsx_runtime300.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", role: "status", children: t("gig.readableNoSnapshot") }),
-        /* @__PURE__ */ (0, import_jsx_runtime300.jsx)("p", { className: "gig-note", children: t("gig.readableSalvage") }),
-        /* @__PURE__ */ (0, import_jsx_runtime300.jsx)(
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(import_jsx_runtime301.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", role: "status", children: t("gig.readableNoSnapshot") }),
+        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: t("gig.readableSalvage") }),
+        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
           "button",
           {
             type: "button",
@@ -106547,7 +106925,7 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_jsx_runtime300, ISSUE_KEYS, init_LibraryReadablePanel = __esm({
+  var import_jsx_runtime301, ISSUE_KEYS, init_LibraryReadablePanel = __esm({
     "src/components/LibraryReadablePanel.tsx"() {
       "use strict";
       init_i18n();
@@ -106556,7 +106934,7 @@ ${card.lines.join(`
       init_tooltip();
       init_tooltip_strings();
       init_state();
-      import_jsx_runtime300 = __toESM(require_jsx_runtime(), 1), ISSUE_KEYS = {
+      import_jsx_runtime301 = __toESM(require_jsx_runtime(), 1), ISSUE_KEYS = {
         "truncated-header": "gig.readableIssue.truncatedHeader",
         "truncated-body": "gig.readableIssue.truncatedBody",
         unreadable: "gig.readableIssue.unreadable",
@@ -106603,8 +106981,8 @@ ${card.lines.join(`
   }
   function GigActions({ primary, stepIndex: stepIndex2 }) {
     let gig = useGig();
-    return /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)("div", { className: "gig-actions", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)("div", { className: "gig-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
         "button",
         {
           type: "button",
@@ -106615,7 +106993,7 @@ ${card.lines.join(`
           children: t("common.back")
         }
       ),
-      primary ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+      primary ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
         "button",
         {
           type: "button",
@@ -106626,7 +107004,7 @@ ${card.lines.join(`
           children: primary
         }
       ) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
         "button",
         {
           type: "button",
@@ -106640,9 +107018,9 @@ ${card.lines.join(`
   }
   function GigUpdate({ payload }) {
     let view2 = updateSafetyView(payload.update_safety);
-    return view2 ? /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)("section", { className: "gig-update", "aria-labelledby": "gig-update-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { id: "gig-update-heading", className: "gig-kicker", children: t("gig.updateSafety") }),
-      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+    return view2 ? /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)("section", { className: "gig-update", "aria-labelledby": "gig-update-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { id: "gig-update-heading", className: "gig-kicker", children: t("gig.updateSafety") }),
+      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
         "p",
         {
           className: view2.verdict === "not_cleared" ? "gig-update-line not-cleared" : "gig-update-line",
@@ -106650,11 +107028,11 @@ ${card.lines.join(`
           children: view2.line
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: view2.combo }),
-      view2.reasons.length ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("ul", { children: view2.reasons.map((reason, index) => /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("li", { children: reason }, `${index}:${reason}`)) }) : null,
-      view2.warnings.map((warning, index) => /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-update-fresh", role: "status", children: warning }, `${index}:${warning}`)),
-      /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)("p", { className: "gig-update-links", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: view2.combo }),
+      view2.reasons.length ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("ul", { children: view2.reasons.map((reason, index) => /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("li", { children: reason }, `${index}:${reason}`)) }) : null,
+      view2.warnings.map((warning, index) => /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-update-fresh", role: "status", children: warning }, `${index}:${warning}`)),
+      /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)("p", { className: "gig-update-links", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
           "a",
           {
             href: SERATO_DOWNLOADS,
@@ -106664,7 +107042,7 @@ ${card.lines.join(`
             children: t("gig.updateDownloads")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
           "a",
           {
             href: MACOS_27_ARTICLE,
@@ -106674,7 +107052,7 @@ ${card.lines.join(`
             children: t("gig.updateSupport")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
           "a",
           {
             href: LEXICON_UPDATES,
@@ -106692,12 +107070,12 @@ ${card.lines.join(`
       label,
       key === "tags_edited" ? tagEditLines(changes) : changes?.[key] || []
     ]).filter(([, lines]) => lines.length > 0), snapshotId8 = payload.snapshot_id?.trim() ?? "", canRevert = !!snapshotId8 && groups.length > 0, revertBlocked = state.seratoRunning || !!state.writeBlock;
-    return /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(import_jsx_runtime301.Fragment, { children: [
-      note2 ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: note2 }) : null,
-      !changes && !note2 ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: t("gig.noSnapshot") }) : null,
-      groups.map(([label, lines]) => /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(GigDetailsGroup, { label: t(label), lines }, label)),
-      changes && groups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: t(GIG_STEPS[GIG_STEP_COUNT - 1].empty) }) : null,
-      canRevert ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(import_jsx_runtime302.Fragment, { children: [
+      note2 ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: note2 }) : null,
+      !changes && !note2 ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("gig.noSnapshot") }) : null,
+      groups.map(([label, lines]) => /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(GigDetailsGroup, { label: t(label), lines }, label)),
+      changes && groups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t(GIG_STEPS[GIG_STEP_COUNT - 1].empty) }) : null,
+      canRevert ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
         "button",
         {
           type: "button",
@@ -106719,41 +107097,41 @@ ${card.lines.join(`
       count: freeze.track_count,
       categories: freeze.categories.join(", ")
     }) : "";
-    return /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(import_jsx_runtime301.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(import_jsx_runtime302.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(
         "p",
         {
           className: "gig-score",
           "aria-label": t("gig.scoreLabel", { score: payload.score, verdict: verdictWord }),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("span", { className: "gig-score-value", children: t("gig.score", { score: payload.score }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("span", { className: payload.ready ? "gig-verdict" : "gig-verdict not-ready", children: t(payload.ready ? "gig.verdictReady" : "gig.verdictNotReady") })
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("span", { className: "gig-score-value", children: t("gig.score", { score: payload.score }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("span", { className: payload.ready ? "gig-verdict" : "gig-verdict not-ready", children: t(payload.ready ? "gig.verdictReady" : "gig.verdictNotReady") })
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(GigUpdate, { payload }),
-      payload.session_flush?.crates_pending_flush ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { id: "gig-session-flush", className: "gig-note", role: "status", children: t("sessionFlush.mayMiss") }) : null,
-      freezeText ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { id: "gig-deck-freeze", className: "gig-note", role: "status", children: freezeText }) : null,
-      orphanedStemsText(payload) ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { id: "gig-orphaned-stems", className: "gig-note", role: "status", children: orphanedStemsText(payload) }) : null,
-      (payload.holding_it_back || []).some((item) => item.code === "hidden_subcrates") ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { id: "gig-hidden-subcrates", className: "gig-note", role: "status", children: t("gig.hiddenSubcrates") }) : null,
-      payload.loudness ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(GigLoudness, { loudness: payload.loudness }) : null,
-      payload.library_readable ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(LibraryReadablePanel, { report: payload.library_readable }) : null,
-      done ? /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(import_jsx_runtime301.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t("gig.done") }),
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("div", { id: "gig-ready-art", className: "gig-art-slot", "data-slot": "gig-ready", "aria-hidden": "true" }),
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-done", children: t(payload.ready ? "gig.doneReady" : "gig.doneNotReady", {
+      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(GigUpdate, { payload }),
+      payload.session_flush?.crates_pending_flush ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { id: "gig-session-flush", className: "gig-note", role: "status", children: t("sessionFlush.mayMiss") }) : null,
+      freezeText ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { id: "gig-deck-freeze", className: "gig-note", role: "status", children: freezeText }) : null,
+      orphanedStemsText(payload) ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { id: "gig-orphaned-stems", className: "gig-note", role: "status", children: orphanedStemsText(payload) }) : null,
+      (payload.holding_it_back || []).some((item) => item.code === "hidden_subcrates") ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { id: "gig-hidden-subcrates", className: "gig-note", role: "status", children: t("gig.hiddenSubcrates") }) : null,
+      payload.loudness ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(GigLoudness, { loudness: payload.loudness }) : null,
+      payload.library_readable ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(LibraryReadablePanel, { report: payload.library_readable }) : null,
+      done ? /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(import_jsx_runtime302.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t("gig.done") }),
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("div", { id: "gig-ready-art", className: "gig-art-slot", "data-slot": "gig-ready", "aria-hidden": "true" }),
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-done", children: t(payload.ready ? "gig.doneReady" : "gig.doneNotReady", {
           score: payload.score,
           crate,
           time
         }) }),
-        holding.length ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(GigDetailsGroup, { label: t("gig.holding"), lines: holding }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(GigActions, { primary: null, stepIndex: gig.stepIndex })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(import_jsx_runtime301.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-kicker", children: t("gig.stepOf", { index: gig.stepIndex + 1, total: GIG_STEP_COUNT }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t(step.title) }),
-        step?.title === "gig.cloud" ? /* @__PURE__ */ (0, import_jsx_runtime301.jsxs)(import_jsx_runtime301.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: t("gig.cloudGuidance") }),
-          /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(
+        holding.length ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(GigDetailsGroup, { label: t("gig.holding"), lines: holding }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(GigActions, { primary: null, stepIndex: gig.stepIndex })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(import_jsx_runtime302.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-kicker", children: t("gig.stepOf", { index: gig.stepIndex + 1, total: GIG_STEP_COUNT }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("h3", { id: "gig-step-heading", tabIndex: -1, children: t(step.title) }),
+        step?.title === "gig.cloud" ? /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(import_jsx_runtime302.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("gig.cloudGuidance") }),
+          /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
             CloudDownloadControls,
             {
               idPrefix: "gig-cloud",
@@ -106763,12 +107141,12 @@ ${card.lines.join(`
             }
           )
         ] }) : null,
-        gig.stepIndex === GIG_STEP_COUNT - 1 ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(GigSince, { payload }) : lines.length ? /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(GigDetailsGroup, { label: t(step.title), lines }) : /* @__PURE__ */ (0, import_jsx_runtime301.jsx)("p", { className: "gig-note", children: t(step.empty) }),
-        /* @__PURE__ */ (0, import_jsx_runtime301.jsx)(GigActions, { primary: t(step.action), stepIndex: gig.stepIndex })
+        gig.stepIndex === GIG_STEP_COUNT - 1 ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(GigSince, { payload }) : lines.length ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(GigDetailsGroup, { label: t(step.title), lines }) : /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t(step.empty) }),
+        /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(GigActions, { primary: t(step.action), stepIndex: gig.stepIndex })
       ] })
     ] });
   }
-  var import_jsx_runtime301, init_GigReport = __esm({
+  var import_jsx_runtime302, init_GigReport = __esm({
     "src/pages/GigReport.tsx"() {
       "use strict";
       init_i18n();
@@ -106784,13 +107162,13 @@ ${card.lines.join(`
       init_GigLoudness();
       init_LibraryReadablePanel();
       init_stems_view();
-      import_jsx_runtime301 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime302 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/lib/gig/tonight.ts
   function setBusy(active2, status5) {
-    busy8 = active2;
+    busy9 = active2;
     for (let id of ["tonight-build", "tonight-undo"]) {
       let button = el(id);
       button.disabled = active2, button.setAttribute("aria-busy", active2 ? "true" : "false");
@@ -106798,7 +107176,7 @@ ${card.lines.join(`
     status5 && (el("gig-status").textContent = status5);
   }
   async function buildTonightCrates() {
-    if (!busy8) {
+    if (!busy9) {
       setBusy(!0, t("gig.tonightBusy"));
       try {
         let preview = await postJSON("/api/tonight", {
@@ -106853,7 +107231,7 @@ ${card.lines.join(`
     }
   }
   async function undoTonightCrates() {
-    if (!busy8) {
+    if (!busy9) {
       setBusy(!0, t("gig.tonightUndoing"));
       try {
         let probe = await postJSON("/api/tonight", {
@@ -106900,7 +107278,7 @@ ${card.lines.join(`
       }
     }
   }
-  var busy8, init_tonight = __esm({
+  var busy9, init_tonight = __esm({
     "src/lib/gig/tonight.ts"() {
       "use strict";
       init_api();
@@ -106910,46 +107288,46 @@ ${card.lines.join(`
       init_i18n();
       init_state();
       init_shared_dialog();
-      busy8 = !1;
+      busy9 = !1;
     }
   });
 
   // src/lib/gig/gig.ts
-  function emit15() {
+  function emit16() {
     let snapshot5 = getGigSnapshot();
-    for (let listener of listeners22) listener(snapshot5);
+    for (let listener of listeners23) listener(snapshot5);
   }
   function focusHeading() {
     let headingNode = document.getElementById("gig-step-heading");
     headingNode instanceof HTMLElement && headingNode.focus();
   }
-  function beginBusy11() {
+  function beginBusy12() {
     let button = el("gig-refresh");
     button.disabled = !0, button.setAttribute("aria-busy", "true"), el("gig-panel").setAttribute("aria-busy", "true"), el("gig-status").textContent = t("gig.checking");
   }
-  function endBusy11() {
+  function endBusy12() {
     let button = el("gig-refresh");
     button.disabled = !1, button.setAttribute("aria-busy", "false"), el("gig-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus10(message) {
+  function failStatus11(message) {
     el("gig-status").textContent = message;
   }
-  function updateScope5(payload) {
+  function updateScope6(payload) {
     el("gig-scope").textContent = gigScopeLabel(payload);
   }
   function getGigSnapshot() {
-    return { report: latest12, stepIndex, checkedAt };
+    return { report: latest13, stepIndex, checkedAt };
   }
   function subscribeGig(listener) {
-    return listeners22.add(listener), () => {
-      listeners22.delete(listener);
+    return listeners23.add(listener), () => {
+      listeners23.delete(listener);
     };
   }
   function nextGigStep() {
-    latest12 && (stepIndex = Math.min(stepIndex + 1, GIG_STEP_COUNT), emit15(), focusHeading());
+    latest13 && (stepIndex = Math.min(stepIndex + 1, GIG_STEP_COUNT), emit16(), focusHeading());
   }
   function backGigStep() {
-    latest12 && (stepIndex = Math.max(0, stepIndex - 1), emit15(), focusHeading());
+    latest13 && (stepIndex = Math.max(0, stepIndex - 1), emit16(), focusHeading());
   }
   function exitGigCheck() {
     exitGig();
@@ -106965,13 +107343,13 @@ ${card.lines.join(`
       buildTonightCrates();
     }), el("tonight-undo").addEventListener("click", () => {
       undoTonightCrates();
-    }), mountIsland(el("gig-report"), (0, import_react81.createElement)(GigReport)));
+    }), mountIsland(el("gig-report"), (0, import_react82.createElement)(GigReport)));
   }
   async function loadGigCheck(keepStep = !1, measureLoudness = !1) {
     if (state.seratoRunning && await confirmFreshCrates() === "cancel")
       return;
     let token11 = ++state.gigToken;
-    keepStep || (stepIndex = 0), beginBusy11();
+    keepStep || (stepIndex = 0), beginBusy12();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate), target = el("gig-target").value || "unknown";
     try {
       let response = await fetch(
@@ -106981,16 +107359,16 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.gigToken) return;
       if (!response.ok || payload === null) {
-        failStatus10(serverMessage(payload, t("gig.unreadable"))), settle = "retry";
+        failStatus11(serverMessage(payload, t("gig.unreadable"))), settle = "retry";
         return;
       }
-      checkedAt = /* @__PURE__ */ new Date(), latest12 = payload, el("gig-status").textContent = "", updateScope5(payload), emit15(), settle = "heading";
+      checkedAt = /* @__PURE__ */ new Date(), latest13 = payload, el("gig-status").textContent = "", updateScope6(payload), emit16(), settle = "heading";
     } catch {
       if (token11 !== state.gigToken) return;
-      failStatus10(t("gig.unreachable")), settle = "retry";
+      failStatus11(t("gig.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.gigToken) return;
-      endBusy11(), settle === "retry" && el("gig-refresh").focus(), settle === "heading" && focusHeading();
+      endBusy12(), settle === "retry" && el("gig-refresh").focus(), settle === "heading" && focusHeading();
     }
   }
   function measureGigLoudness() {
@@ -106998,15 +107376,15 @@ ${card.lines.join(`
   }
   function showGigFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("gig.unreadable");
-    failStatus10(message), endBusy11(), el("gig-refresh").focus();
+    failStatus11(message), endBusy12(), el("gig-refresh").focus();
   }
   function repaintGig() {
-    latest12 && (updateScope5(latest12), emit15());
+    latest13 && (updateScope6(latest13), emit16());
   }
-  var import_react81, listeners22, stepIndex, latest12, checkedAt, exitGig, init_gig = __esm({
+  var import_react82, listeners23, stepIndex, latest13, checkedAt, exitGig, init_gig = __esm({
     "src/lib/gig/gig.ts"() {
       "use strict";
-      import_react81 = __toESM(require_react(), 1);
+      import_react82 = __toESM(require_react(), 1);
       init_api();
       init_mount();
       init_GigReport();
@@ -107016,7 +107394,7 @@ ${card.lines.join(`
       init_session_flush();
       init_state();
       init_tonight();
-      listeners22 = /* @__PURE__ */ new Set(), stepIndex = 0, latest12 = null, checkedAt = null, exitGig = () => {
+      listeners23 = /* @__PURE__ */ new Set(), stepIndex = 0, latest13 = null, checkedAt = null, exitGig = () => {
       };
     }
   });
@@ -107070,8 +107448,8 @@ ${card.lines.join(`
     paintLocks();
   }
   function paintLocks() {
-    let locked = !state.writable || busy9;
-    el("usb-preset-preview").disabled = busy9, el("usb-preset-apply").disabled = locked, el("usb-preset-undo").disabled = locked, el("usb-preset-save").disabled = busy9, el("usb-preset-delete").disabled = busy9;
+    let locked = !state.writable || busy10;
+    el("usb-preset-preview").disabled = busy10, el("usb-preset-apply").disabled = locked, el("usb-preset-undo").disabled = locked, el("usb-preset-save").disabled = busy10, el("usb-preset-delete").disabled = busy10;
   }
   function fail2(message) {
     el("usb-preset-status").textContent = message, setNotice(message, "error");
@@ -107132,13 +107510,13 @@ ${card.lines.join(`
     };
   }
   async function savePreset() {
-    busy9 = !0, paintLocks();
+    busy10 = !0, paintLocks();
     try {
       await postJSON("/api/usb-presets", { action: "save", ...draft() }), el("usb-preset-status").textContent = t("usbPreset.savedOk"), await loadUsbPresets();
     } catch (error2) {
       handle(error2);
     } finally {
-      busy9 = !1, paintLocks();
+      busy10 = !1, paintLocks();
     }
   }
   async function deletePreset() {
@@ -107147,13 +107525,13 @@ ${card.lines.join(`
       fail2(t("usbPreset.needPreset"));
       return;
     }
-    busy9 = !0, paintLocks();
+    busy10 = !0, paintLocks();
     try {
       await postJSON("/api/usb-presets", { action: "delete", id }), el("usb-preset-status").textContent = t("usbPreset.deleted"), await loadUsbPresets();
     } catch (error2) {
       handle(error2);
     } finally {
-      busy9 = !1, paintLocks();
+      busy10 = !1, paintLocks();
     }
   }
   function chosen() {
@@ -107181,7 +107559,7 @@ ${card.lines.join(`
   async function previewPreset() {
     let pair2 = chosen();
     if (pair2) {
-      busy9 = !0, paintLocks();
+      busy10 = !0, paintLocks();
       try {
         let wantsClear = el("usb-preset-clear").checked, plan = await postJSON("/api/usb-presets", {
           action: "preview",
@@ -107194,7 +107572,7 @@ ${card.lines.join(`
       } catch (error2) {
         handle(error2);
       } finally {
-        busy9 = !1, paintLocks();
+        busy10 = !1, paintLocks();
       }
     }
   }
@@ -107202,7 +107580,7 @@ ${card.lines.join(`
     if (!state.writable) return;
     let pair2 = chosen();
     if (pair2) {
-      busy9 = !0, paintLocks();
+      busy10 = !0, paintLocks();
       try {
         let wantsClear = el("usb-preset-clear").checked, plan = await postJSON("/api/usb-presets", {
           action: "preview",
@@ -107245,18 +107623,18 @@ ${card.lines.join(`
           clear_playlists: confirmClear,
           confirm_clear: confirmClear
         });
-        lastSnapshot = written.snapshot_id || "", el("usb-preset-status").textContent = written.written ? t("usbPreset.applied") : t("usbPreset.empty"), paintPlan(written);
+        lastSnapshot2 = written.snapshot_id || "", el("usb-preset-status").textContent = written.written ? t("usbPreset.applied") : t("usbPreset.empty"), paintPlan(written);
       } catch (error2) {
         handle(error2);
       } finally {
-        busy9 = !1, paintLocks();
+        busy10 = !1, paintLocks();
       }
     }
   }
   async function undoPreset() {
     if (!state.writable) return;
     let stick = el("usb-preset-stick").value;
-    if (!stick || !lastSnapshot) {
+    if (!stick || !lastSnapshot2) {
       fail2(t("usbPreset.undoNone"));
       return;
     }
@@ -107265,18 +107643,18 @@ ${card.lines.join(`
       message: t("usbPreset.undoConfirm"),
       confirmLabel: t("usbPreset.undo")
     })) {
-      busy9 = !0, paintLocks();
+      busy10 = !0, paintLocks();
       try {
         await postJSON("/api/usb-presets", {
           action: "undo",
           confirm: !0,
           stick,
-          snapshot_id: lastSnapshot
-        }), lastSnapshot = "", el("usb-preset-status").textContent = t("usbPreset.undone");
+          snapshot_id: lastSnapshot2
+        }), lastSnapshot2 = "", el("usb-preset-status").textContent = t("usbPreset.undone");
       } catch (error2) {
         handle(error2);
       } finally {
-        busy9 = !1, paintLocks();
+        busy10 = !1, paintLocks();
       }
     }
   }
@@ -107288,7 +107666,7 @@ ${card.lines.join(`
     }
     fail2(failed.message);
   }
-  var token3, listing, busy9, lastSnapshot, init_usb_presets = __esm({
+  var token3, listing, busy10, lastSnapshot2, init_usb_presets = __esm({
     "src/lib/gig/usb-presets.ts"() {
       "use strict";
       init_api();
@@ -107298,7 +107676,7 @@ ${card.lines.join(`
       init_state();
       init_shared_dialog();
       init_notice_store();
-      token3 = 0, listing = null, busy9 = !1, lastSnapshot = "";
+      token3 = 0, listing = null, busy10 = !1, lastSnapshot2 = "";
     }
   });
 
@@ -107351,8 +107729,8 @@ ${card.lines.join(`
     paintLocks2();
   }
   function paintLocks2() {
-    let locked = !state.writable || busy10;
-    el("prep-sync").disabled = locked, el("prep-go").disabled = locked, el("prep-remember").disabled = busy10;
+    let locked = !state.writable || busy11;
+    el("prep-sync").disabled = locked, el("prep-go").disabled = locked, el("prep-remember").disabled = busy11;
   }
   function fail3(message) {
     el("prep-status").textContent = message, setNotice(message, "error");
@@ -107386,7 +107764,7 @@ ${card.lines.join(`
       fail3(t("prep.empty"));
       return;
     }
-    busy10 = !0, paintLocks2();
+    busy11 = !0, paintLocks2();
     try {
       await postJSON("/api/drive-roles", {
         action: "set",
@@ -107397,14 +107775,14 @@ ${card.lines.join(`
     } catch (error2) {
       handle2(error2);
     } finally {
-      busy10 = !1, paintLocks2();
+      busy11 = !1, paintLocks2();
     }
   }
   async function runSync() {
     if (!state.writable) return;
     let chosen4 = pair();
     if (chosen4) {
-      busy10 = !0, paintLocks2();
+      busy11 = !0, paintLocks2();
       try {
         let result = await postJSON("/api/drive-roles", {
           action: "sync",
@@ -107418,7 +107796,7 @@ ${card.lines.join(`
       } catch (error2) {
         handle2(error2);
       } finally {
-        busy10 = !1, paintLocks2();
+        busy11 = !1, paintLocks2();
       }
     }
   }
@@ -107426,7 +107804,7 @@ ${card.lines.join(`
     if (!state.writable) return;
     let chosen4 = pair();
     if (chosen4) {
-      busy10 = !0, paintLocks2(), el("prep-status").textContent = t("prep.running");
+      busy11 = !0, paintLocks2(), el("prep-status").textContent = t("prep.running");
       try {
         let result = await postJSON("/api/drive-roles", {
           action: "prep",
@@ -107437,7 +107815,7 @@ ${card.lines.join(`
       } catch (error2) {
         handle2(error2);
       } finally {
-        busy10 = !1, paintLocks2();
+        busy11 = !1, paintLocks2();
       }
     }
   }
@@ -107449,7 +107827,7 @@ ${card.lines.join(`
     }
     fail3(failed.message);
   }
-  var token4, listing2, busy10, init_prep = __esm({
+  var token4, listing2, busy11, init_prep = __esm({
     "src/lib/gig/prep.ts"() {
       "use strict";
       init_api();
@@ -107458,7 +107836,7 @@ ${card.lines.join(`
       init_i18n();
       init_state();
       init_notice_store();
-      token4 = 0, listing2 = null, busy10 = !1;
+      token4 = 0, listing2 = null, busy11 = !1;
     }
   });
 
@@ -107826,12 +108204,12 @@ ${card.lines.join(`
   async function saveNote(id, note2) {
     await postBody({ action: "note", id, note: note2 });
   }
-  async function postBody(body2) {
+  async function postBody(body3) {
     let mine = ++token8;
     el("checklist-panel").setAttribute("aria-busy", "true");
     try {
       let payload = await postJSON("/api/gig-checklist", {
-        ...body2,
+        ...body3,
         stick: el("checklist-stick").value.trim(),
         second: el("checklist-second").value.trim()
       });
@@ -107848,15 +108226,15 @@ ${card.lines.join(`
       mine === token8 && el("checklist-panel").setAttribute("aria-busy", "false");
     }
   }
-  function paint6(body2) {
+  function paint6(body3) {
     let ready = el("checklist-ready");
     ready.textContent = t("checklist.ready", {
-      done: body2.ready ?? 0,
-      total: body2.total ?? 0,
-      percent: body2.percent ?? 0
+      done: body3.ready ?? 0,
+      total: body3.total ?? 0,
+      percent: body3.percent ?? 0
     }), el("checklist-status").textContent = "";
     let items = /* @__PURE__ */ new Map();
-    for (let phase2 of body2.phases ?? [])
+    for (let phase2 of body3.phases ?? [])
       for (let item of phase2.items ?? [])
         item.id && items.set(item.id, item);
     for (let row2 of ROWS) {
@@ -107865,7 +108243,7 @@ ${card.lines.join(`
       let note2 = el(row2.note);
       document.activeElement !== note2 && (note2.value = item?.note ?? "");
     }
-    let next3 = el("checklist-next"), target = body2.next;
+    let next3 = el("checklist-next"), target = body3.next;
     if (!target?.id) {
       next3.textContent = t("checklist.allDone");
       return;
@@ -107946,9 +108324,9 @@ ${card.lines.join(`
     cratePlan: cratePlan3,
     writable
   }) {
-    return cratePlan3 ? cratePlan3.written && cratePlan3.saved ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("bitrate.written", { count: cratePlan3.added, name: cratePlan3.name }) }) : cratePlan3.added ? /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(import_jsx_runtime302.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("bitrate.preview", { count: cratePlan3.added, name: cratePlan3.name }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(
+    return cratePlan3 ? cratePlan3.written && cratePlan3.saved ? /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("bitrate.written", { count: cratePlan3.added, name: cratePlan3.name }) }) : cratePlan3.added ? /* @__PURE__ */ (0, import_jsx_runtime303.jsxs)(import_jsx_runtime303.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("bitrate.preview", { count: cratePlan3.added, name: cratePlan3.name }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime303.jsx)(
         Button_default,
         {
           type: "button",
@@ -107961,17 +108339,17 @@ ${card.lines.join(`
           children: t("bitrate.confirmCrate")
         }
       )
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("bitrate.previewEmpty") }) : null;
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("bitrate.previewEmpty") }) : null;
   }
   function BitrateReport({
     payload,
     cratePlan: cratePlan3,
     writable
   }) {
-    let suspects = payload.suspects || [], rows = (0, import_react82.useMemo)(
+    let suspects = payload.suspects || [], rows = (0, import_react83.useMemo)(
       () => suspects.map((item) => ({ ...item, id: item.id })),
       [suspects]
-    ), columns = (0, import_react82.useMemo)(() => [
+    ), columns = (0, import_react83.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -108000,27 +108378,27 @@ ${card.lines.join(`
         valueGetter: (_value, row) => bitrateDetail(row)
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime302.jsxs)(import_jsx_runtime302.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: suspects.length ? t("bitrate.summary", { checked: payload.checked, count: suspects.length }) : t("bitrate.summaryClear", { checked: payload.checked }) }),
-      payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("bitrate.notFound", { count: payload.not_found }) }) : null,
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("bitrate.unreadableFiles", { count: payload.unreadable }) }) : null,
-      payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("bitrate.unchecked", { count: payload.unchecked }) }) : null,
-      payload.too_quiet ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("bitrate.tooQuiet", { count: payload.too_quiet }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(PlanNote, { cratePlan: cratePlan3, writable }),
-      suspects.length ? /* @__PURE__ */ (0, import_jsx_runtime302.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime302.jsx)("p", { className: "gig-note", children: t("bitrate.empty") })
+    return /* @__PURE__ */ (0, import_jsx_runtime303.jsxs)(import_jsx_runtime303.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: suspects.length ? t("bitrate.summary", { checked: payload.checked, count: suspects.length }) : t("bitrate.summaryClear", { checked: payload.checked }) }),
+      payload.not_found ? /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("bitrate.notFound", { count: payload.not_found }) }) : null,
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("bitrate.unreadableFiles", { count: payload.unreadable }) }) : null,
+      payload.unchecked ? /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("bitrate.unchecked", { count: payload.unchecked }) }) : null,
+      payload.too_quiet ? /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("bitrate.tooQuiet", { count: payload.too_quiet }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime303.jsx)(PlanNote, { cratePlan: cratePlan3, writable }),
+      suspects.length ? /* @__PURE__ */ (0, import_jsx_runtime303.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("bitrate.empty") })
     ] });
   }
-  var import_react82, import_jsx_runtime302, BUTTON_SX19, init_BitrateReport = __esm({
+  var import_react83, import_jsx_runtime303, BUTTON_SX19, init_BitrateReport = __esm({
     "src/pages/BitrateReport.tsx"() {
       "use strict";
-      import_react82 = __toESM(require_react(), 1);
+      import_react83 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_bitrate_view();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime302 = __toESM(require_jsx_runtime(), 1), BUTTON_SX19 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime303 = __toESM(require_jsx_runtime(), 1), BUTTON_SX19 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -108038,10 +108416,10 @@ ${card.lines.join(`
   }
   async function loadBitrate() {
     let token11 = ++state.bitrateToken;
-    cratePlan = null, beginBusy12();
+    cratePlan = null, beginBusy13();
     let settle = "none";
     if (state.activeCrate === "all") {
-      failStatus11(t("error.bitrate_needs_crate")), endBusy12(), el("bitrate-refresh").focus();
+      failStatus12(t("error.bitrate_needs_crate")), endBusy13(), el("bitrate-refresh").focus();
       return;
     }
     let crate = String(state.activeCrate);
@@ -108053,28 +108431,28 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.bitrateToken) return;
       if (!response.ok || payload === null) {
-        failStatus11(serverMessage(payload, t("bitrate.unreadable"))), settle = "retry";
+        failStatus12(serverMessage(payload, t("bitrate.unreadable"))), settle = "retry";
         return;
       }
-      latest13 = payload, el("bitrate-status").textContent = "", renderBitrateReport(payload), settle = "report";
+      latest14 = payload, el("bitrate-status").textContent = "", renderBitrateReport(payload), settle = "report";
     } catch {
       if (token11 !== state.bitrateToken) return;
-      failStatus11(t("bitrate.unreachable")), settle = "retry";
+      failStatus12(t("bitrate.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.bitrateToken) return;
-      endBusy12(), settle === "retry" && el("bitrate-refresh").focus(), settle === "report" && el("bitrate-report").focus();
+      endBusy13(), settle === "retry" && el("bitrate-refresh").focus(), settle === "report" && el("bitrate-report").focus();
     }
   }
   function showBitrateFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("bitrate.unreadable");
-    failStatus11(message), endBusy12(), el("bitrate-refresh").focus();
+    failStatus12(message), endBusy13(), el("bitrate-refresh").focus();
   }
   function renderBitrateReport(payload) {
     el("bitrate-scope").textContent = scopeLabel();
     let report = el("bitrate-report");
     reportRoot && reportHost2 !== report && (reportRoot.unmount(), reportRoot = void 0), reportHost2 = report, reportRoot = mountIsland(
       report,
-      (0, import_react83.createElement)(BitrateReport, {
+      (0, import_react84.createElement)(BitrateReport, {
         payload,
         cratePlan,
         writable: state.writable
@@ -108083,15 +108461,15 @@ ${card.lines.join(`
     );
   }
   function repaintBitrate() {
-    el("bitrate-scope").textContent = scopeLabel(), latest13 && renderBitrateReport(latest13);
+    el("bitrate-scope").textContent = scopeLabel(), latest14 && renderBitrateReport(latest14);
   }
   async function previewCrate() {
     if (state.activeCrate === "all") {
-      failStatus11(t("error.bitrate_needs_crate")), el("bitrate-refresh").focus();
+      failStatus12(t("error.bitrate_needs_crate")), el("bitrate-refresh").focus();
       return;
     }
     let token11 = ++state.bitrateToken;
-    beginBusy12("preview");
+    beginBusy13("preview");
     try {
       let payload = await postJSON("/api/bitrate-check", {
         action: "preview",
@@ -108099,19 +108477,19 @@ ${card.lines.join(`
         crate: state.activeCrate
       });
       if (token11 !== state.bitrateToken) return;
-      cratePlan = payload, latest13 = payload, el("bitrate-status").textContent = payload.added ? t("bitrate.preview", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), (el("bitrate-report").querySelector("[data-bitrate-action='confirm']") ?? el("bitrate-save")).focus();
+      cratePlan = payload, latest14 = payload, el("bitrate-status").textContent = payload.added ? t("bitrate.preview", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), (el("bitrate-report").querySelector("[data-bitrate-action='confirm']") ?? el("bitrate-save")).focus();
     } catch (error2) {
       if (token11 !== state.bitrateToken) return;
-      failStatus11(failureOf(error2).message), el("bitrate-save").focus();
+      failStatus12(failureOf(error2).message), el("bitrate-save").focus();
     } finally {
       if (token11 !== state.bitrateToken) return;
-      endBusy12();
+      endBusy13();
     }
   }
   async function createCrate() {
     if (!cratePlan || !cratePlan.added || state.activeCrate === "all") return;
     let token11 = ++state.bitrateToken;
-    beginBusy12("create");
+    beginBusy13("create");
     try {
       let payload = await postJSON("/api/bitrate-check", {
         action: "create",
@@ -108124,17 +108502,17 @@ ${card.lines.join(`
         return;
       }
       if (await bridge.reloadLibrary(), token11 !== state.bitrateToken) return;
-      cratePlan = payload, latest13 = payload, el("bitrate-status").textContent = payload.written ? t("bitrate.written", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), el("bitrate-report").focus();
+      cratePlan = payload, latest14 = payload, el("bitrate-status").textContent = payload.written ? t("bitrate.written", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), el("bitrate-report").focus();
     } catch (error2) {
       if (token11 !== state.bitrateToken) return;
       let failed = failureOf(error2);
-      failStatus11(failed.message), failed.status === 409 && bridge.lockDown(error2), el("bitrate-save").focus();
+      failStatus12(failed.message), failed.status === 409 && bridge.lockDown(error2), el("bitrate-save").focus();
     } finally {
       if (token11 !== state.bitrateToken) return;
-      endBusy12();
+      endBusy13();
     }
   }
-  function beginBusy12(kind2 = "check") {
+  function beginBusy13(kind2 = "check") {
     for (let id of ["bitrate-refresh", "bitrate-save"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
@@ -108143,22 +108521,22 @@ ${card.lines.join(`
     let status5 = kind2 === "create" ? t("bitrate.saving") : kind2 === "preview" ? t("bitrate.checking") : t("bitrate.checking");
     el("bitrate-status").textContent = status5;
   }
-  function endBusy12() {
+  function endBusy13() {
     let noCrate = state.activeCrate === "all", refresh = el("bitrate-refresh");
     refresh.disabled = noCrate, refresh.setAttribute("aria-busy", "false");
-    let save3 = el("bitrate-save"), flagged = !!latest13?.suspects.length;
+    let save3 = el("bitrate-save"), flagged = !!latest14?.suspects.length;
     save3.disabled = noCrate || !flagged, save3.setAttribute("aria-busy", "false"), el("bitrate-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus11(message) {
+  function failStatus12(message) {
     el("bitrate-status").textContent = message;
   }
   function scopeLabel() {
     return state.activeCrate === "all" ? t("gig.wholeSpace") : state.crates.find((row) => row.id === state.activeCrate)?.name || t("gig.wholeSpace");
   }
-  var import_react83, latest13, cratePlan, reportRoot, reportHost2, init_bitrate = __esm({
+  var import_react84, latest14, cratePlan, reportRoot, reportHost2, init_bitrate = __esm({
     "src/lib/health/bitrate.ts"() {
       "use strict";
-      import_react83 = __toESM(require_react(), 1);
+      import_react84 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -108167,7 +108545,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest13 = null, cratePlan = null, reportHost2 = null;
+      latest14 = null, cratePlan = null, reportHost2 = null;
     }
   });
 
@@ -108180,10 +108558,10 @@ ${card.lines.join(`
     return pairLabel(proposed.name ?? "", proposed.artist ?? "");
   }
   function LostTagsPanel({ payload }) {
-    let fixes = payload.fixes || [], rows = (0, import_react84.useMemo)(
+    let fixes = payload.fixes || [], rows = (0, import_react85.useMemo)(
       () => fixes.map((item) => ({ ...item, id: item.asset_id })),
       [fixes]
-    ), columns = (0, import_react84.useMemo)(() => [
+    ), columns = (0, import_react85.useMemo)(() => [
       {
         field: "path",
         headerName: t("lost.column.path"),
@@ -108205,19 +108583,19 @@ ${card.lines.join(`
         valueGetter: (_value, row) => proposedLabel(row.proposed)
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime303.jsxs)(import_jsx_runtime303.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: fixes.length ? t("lost.summary", { checked: payload.checked, count: fixes.length }) : t("lost.summaryClear", { checked: payload.checked }) }),
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("lost.unreadableFiles", { count: payload.unreadable }) }) : null,
-      fixes.length ? /* @__PURE__ */ (0, import_jsx_runtime303.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime303.jsx)("p", { className: "gig-note", children: t("lost.empty") })
+    return /* @__PURE__ */ (0, import_jsx_runtime304.jsxs)(import_jsx_runtime304.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("p", { className: "gig-note", children: fixes.length ? t("lost.summary", { checked: payload.checked, count: fixes.length }) : t("lost.summaryClear", { checked: payload.checked }) }),
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("p", { className: "gig-note", children: t("lost.unreadableFiles", { count: payload.unreadable }) }) : null,
+      fixes.length ? /* @__PURE__ */ (0, import_jsx_runtime304.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("p", { className: "gig-note", children: t("lost.empty") })
     ] });
   }
-  var import_react84, import_jsx_runtime303, init_LostTagsPanel = __esm({
+  var import_react85, import_jsx_runtime304, init_LostTagsPanel = __esm({
     "src/pages/LostTagsPanel.tsx"() {
       "use strict";
-      import_react84 = __toESM(require_react(), 1);
+      import_react85 = __toESM(require_react(), 1);
       init_HealthDataGrid();
       init_i18n();
-      import_jsx_runtime303 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime304 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -108232,7 +108610,7 @@ ${card.lines.join(`
   }
   async function loadLostTags() {
     let token11 = ++state.lostToken;
-    beginBusy13("check");
+    beginBusy14("check");
     let settle = "none";
     try {
       let response = await fetch(
@@ -108242,38 +108620,38 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.lostToken) return;
       if (!response.ok || payload === null) {
-        failStatus12(serverMessage(payload, t("lost.unreadable"))), settle = "retry";
+        failStatus13(serverMessage(payload, t("lost.unreadable"))), settle = "retry";
         return;
       }
-      latest14 = payload, el("lost-status").textContent = "", renderLostTagsReport(payload), settle = "report";
+      latest15 = payload, el("lost-status").textContent = "", renderLostTagsReport(payload), settle = "report";
     } catch {
       if (token11 !== state.lostToken) return;
-      failStatus12(t("lost.unreachable")), settle = "retry";
+      failStatus13(t("lost.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.lostToken) return;
-      endBusy13(), settle === "retry" && el("lost-refresh").focus(), settle === "report" && el("lost-report").focus();
+      endBusy14(), settle === "retry" && el("lost-refresh").focus(), settle === "report" && el("lost-report").focus();
     }
   }
   function showLostTagsFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("lost.unreadable");
-    failStatus12(message), endBusy13(), el("lost-refresh").focus();
+    failStatus13(message), endBusy14(), el("lost-refresh").focus();
   }
   function renderLostTagsReport(payload) {
     el("lost-scope").textContent = t("gig.wholeSpace");
     let report = el("lost-report");
     reportRoot2 && reportHost3 !== report && (reportRoot2.unmount(), reportRoot2 = void 0), reportHost3 = report, reportRoot2 = mountIsland(
       report,
-      (0, import_react85.createElement)(LostTagsPanel, { payload }),
+      (0, import_react86.createElement)(LostTagsPanel, { payload }),
       reportRoot2
     );
   }
   function repaintLostTags() {
-    el("lost-scope").textContent = t("gig.wholeSpace"), latest14 && renderLostTagsReport(latest14);
+    el("lost-scope").textContent = t("gig.wholeSpace"), latest15 && renderLostTagsReport(latest15);
   }
   async function applyLostTags() {
-    if (!latest14?.fixes.length || !state.writable) return;
+    if (!latest15?.fixes.length || !state.writable) return;
     let token11 = ++state.lostToken;
-    beginBusy13("apply");
+    beginBusy14("apply");
     try {
       let payload = await postJSON("/api/lost-tags", {
         action: "apply",
@@ -108293,39 +108671,39 @@ ${card.lines.join(`
       let remaining = await readJSON(response).catch(() => null);
       if (token11 !== state.lostToken) return;
       if (!response.ok || remaining === null) {
-        failStatus12(serverMessage(remaining, t("lost.unreadable"))), el("lost-refresh").focus();
+        failStatus13(serverMessage(remaining, t("lost.unreadable"))), el("lost-refresh").focus();
         return;
       }
-      latest14 = remaining, el("lost-status").textContent = writtenCount ? t("lost.written", { count: writtenCount }) : "", renderLostTagsReport(remaining), el("lost-report").focus();
+      latest15 = remaining, el("lost-status").textContent = writtenCount ? t("lost.written", { count: writtenCount }) : "", renderLostTagsReport(remaining), el("lost-report").focus();
     } catch (error2) {
       if (token11 !== state.lostToken) return;
       let failed = failureOf(error2);
-      failStatus12(failed.message), failed.status === 409 && bridge.lockDown(error2), el("lost-apply").focus();
+      failStatus13(failed.message), failed.status === 409 && bridge.lockDown(error2), el("lost-apply").focus();
     } finally {
       if (token11 !== state.lostToken) return;
-      endBusy13();
+      endBusy14();
     }
   }
-  function beginBusy13(kind2) {
+  function beginBusy14(kind2) {
     for (let id of ["lost-refresh", "lost-apply"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("lost-panel").setAttribute("aria-busy", "true"), el("lost-status").textContent = kind2 === "apply" ? t("lost.applying") : t("lost.checking");
   }
-  function endBusy13() {
+  function endBusy14() {
     let refresh = el("lost-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
     let apply2 = el("lost-apply");
-    apply2.disabled = !state.writable || !latest14?.fixes.length, apply2.setAttribute("aria-busy", "false"), el("lost-panel").setAttribute("aria-busy", "false");
+    apply2.disabled = !state.writable || !latest15?.fixes.length, apply2.setAttribute("aria-busy", "false"), el("lost-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus12(message) {
+  function failStatus13(message) {
     el("lost-status").textContent = message;
   }
-  var import_react85, latest14, reportRoot2, reportHost3, init_lost_tags = __esm({
+  var import_react86, latest15, reportRoot2, reportHost3, init_lost_tags = __esm({
     "src/lib/health/lost-tags.ts"() {
       "use strict";
-      import_react85 = __toESM(require_react(), 1);
+      import_react86 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -108334,7 +108712,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest14 = null, reportHost3 = null;
+      latest15 = null, reportHost3 = null;
     }
   });
 
@@ -108352,16 +108730,16 @@ ${card.lines.join(`
     onToggle: onToggle2
   }) {
     let changes = preview.changes || [], staleCount = preview.stale?.length ?? 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime304.jsxs)(import_jsx_runtime304.Fragment, { children: [
-      staleCount ? /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("p", { className: "gig-note", children: t("sheet.stale", { count: staleCount }) }) : null,
-      changes.length ? /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("ul", { className: "gig-note", children: changes.map((change) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)(import_jsx_runtime305.Fragment, { children: [
+      staleCount ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { className: "gig-note", children: t("sheet.stale", { count: staleCount }) }) : null,
+      changes.length ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("ul", { className: "gig-note", children: changes.map((change) => {
         let key = cellKey(change), label = t("sheet.cell", {
           column: columnLabel(change.column),
           before: change.before || "—",
           after: change.after || "—"
         });
-        return /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime304.jsxs)("label", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime304.jsx)(
+        return /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)("label", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(
             "input",
             {
               type: "checkbox",
@@ -108372,18 +108750,18 @@ ${card.lines.join(`
               onChange: (event) => onToggle2(key, event.target.checked)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("span", { children: label })
+          /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("span", { children: label })
         ] }) }, key);
-      }) }) : /* @__PURE__ */ (0, import_jsx_runtime304.jsx)("p", { className: "gig-note", children: t("sheet.empty") })
+      }) }) : /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { className: "gig-note", children: t("sheet.empty") })
     ] });
   }
-  var import_jsx_runtime304, COLUMN_KEY, init_SheetTagsPanel = __esm({
+  var import_jsx_runtime305, COLUMN_KEY, init_SheetTagsPanel = __esm({
     "src/pages/SheetTagsPanel.tsx"() {
       "use strict";
       init_i18n();
       init_tooltip_strings();
       init_tooltip();
-      import_jsx_runtime304 = __toESM(require_jsx_runtime(), 1), COLUMN_KEY = {
+      import_jsx_runtime305 = __toESM(require_jsx_runtime(), 1), COLUMN_KEY = {
         artist: "sheet.col.artist",
         title: "sheet.col.title",
         album: "sheet.col.album",
@@ -108411,14 +108789,14 @@ ${card.lines.join(`
     }));
   }
   async function loadSheetTags() {
-    paintScope(), latest15 ? renderSheet(latest15) : clearReport2(), endBusy14();
+    paintScope(), latest16 ? renderSheet(latest16) : clearReport2(), endBusy15();
   }
   function showSheetTagsFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("sheet.unreadable");
-    failStatus13(message), endBusy14(), el("sheet-file").focus();
+    failStatus14(message), endBusy15(), el("sheet-file").focus();
   }
   function repaintSheetTags() {
-    paintScope(), latest15 && renderSheet(latest15);
+    paintScope(), latest16 && renderSheet(latest16);
   }
   function unmountSheetTags() {
     if (reportRoot3) {
@@ -108435,7 +108813,7 @@ ${card.lines.join(`
   }
   async function importSheetFile(file) {
     let mine = ++token9;
-    beginBusy14(t("sheet.reading"));
+    beginBusy15(t("sheet.reading"));
     try {
       let next3 = await sourceOf(file);
       if (mine !== token9) return;
@@ -108450,18 +108828,18 @@ ${card.lines.join(`
         el("sheet-status").textContent = t("gigLock.queued");
         return;
       }
-      source = next3, accepted = /* @__PURE__ */ new Set(), latest15 = payload, el("sheet-status").textContent = "", renderSheet(payload), el("sheet-report").focus();
+      source = next3, accepted = /* @__PURE__ */ new Set(), latest16 = payload, el("sheet-status").textContent = "", renderSheet(payload), el("sheet-report").focus();
     } catch (error2) {
       if (mine !== token9) return;
-      failStatus13(failureOf(error2).message || t("sheet.unreadable")), el("sheet-file").focus();
+      failStatus14(failureOf(error2).message || t("sheet.unreadable")), el("sheet-file").focus();
     } finally {
-      mine === token9 && endBusy14();
+      mine === token9 && endBusy15();
     }
   }
   async function applySheetTags() {
-    if (!canApply2() || !source || !latest15) return;
+    if (!canApply2() || !source || !latest16) return;
     let mine = ++token9;
-    beginBusy14(t("sheet.applying"));
+    beginBusy15(t("sheet.applying"));
     try {
       let payload = await postJSON("/api/sheet-tags", {
         action: "apply",
@@ -108477,7 +108855,7 @@ ${card.lines.join(`
       }
       let count = typeof payload.written == "number" ? payload.written : 0;
       if (count && await bridge.reloadLibrary(), mine !== token9) return;
-      accepted = /* @__PURE__ */ new Set(), latest15 = { ...payload, written: count }, el("sheet-status").textContent = count ? t("sheet.written", { count }) : "";
+      accepted = /* @__PURE__ */ new Set(), latest16 = { ...payload, written: count }, el("sheet-status").textContent = count ? t("sheet.written", { count }) : "";
       let again = await postJSON("/api/sheet-tags", {
         action: "preview",
         space: state.space,
@@ -108485,13 +108863,13 @@ ${card.lines.join(`
         ...source
       });
       if (mine !== token9) return;
-      latest15 = again, renderSheet(again), el("sheet-report").focus();
+      latest16 = again, renderSheet(again), el("sheet-report").focus();
     } catch (error2) {
       if (mine !== token9) return;
       let failed = failureOf(error2);
-      failStatus13(failed.message), failed.status === 409 && bridge.lockDown(error2), el("sheet-apply").focus();
+      failStatus14(failed.message), failed.status === 409 && bridge.lockDown(error2), el("sheet-apply").focus();
     } finally {
-      mine === token9 && endBusy14();
+      mine === token9 && endBusy15();
     }
   }
   function downloadSheet(kind2) {
@@ -108535,7 +108913,7 @@ ${card.lines.join(`
     let report = el("sheet-report");
     reportRoot3 && reportHost4 !== report && (reportRoot3.unmount(), reportRoot3 = void 0), reportHost4 = report, reportRoot3 = mountIsland(
       report,
-      (0, import_react86.createElement)(SheetTagsPanel, {
+      (0, import_react87.createElement)(SheetTagsPanel, {
         preview: payload,
         acceptedKeys: [...accepted],
         onToggle
@@ -108547,19 +108925,19 @@ ${card.lines.join(`
     unmountSheetTags(), el("sheet-report").replaceChildren();
   }
   function onToggle(key, on) {
-    on ? accepted.add(key) : accepted.delete(key), latest15 && renderSheet(latest15), endBusy14();
+    on ? accepted.add(key) : accepted.delete(key), latest16 && renderSheet(latest16), endBusy15();
   }
   function canApply2() {
     return state.writable && accepted.size > 0 && source !== null;
   }
-  function beginBusy14(message) {
+  function beginBusy15(message) {
     for (let id of ["sheet-csv", "sheet-xlsx", "sheet-apply"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("sheet-file").disabled = !0, el("sheet-panel").setAttribute("aria-busy", "true"), el("sheet-status").textContent = message;
   }
-  function endBusy14() {
+  function endBusy15() {
     for (let id of ["sheet-csv", "sheet-xlsx"]) {
       let button = el(id);
       button.disabled = !1, button.setAttribute("aria-busy", "false");
@@ -108567,13 +108945,13 @@ ${card.lines.join(`
     let apply2 = el("sheet-apply");
     apply2.disabled = !canApply2(), apply2.setAttribute("aria-busy", "false"), el("sheet-file").disabled = !1, el("sheet-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus13(message) {
+  function failStatus14(message) {
     el("sheet-status").textContent = message;
   }
-  var import_react86, latest15, source, accepted, reportRoot3, reportHost4, token9, init_sheet_tags = __esm({
+  var import_react87, latest16, source, accepted, reportRoot3, reportHost4, token9, init_sheet_tags = __esm({
     "src/lib/health/sheet-tags.ts"() {
       "use strict";
-      import_react86 = __toESM(require_react(), 1);
+      import_react87 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -108582,7 +108960,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest15 = null, source = null, accepted = /* @__PURE__ */ new Set(), reportHost4 = null, token9 = 0;
+      latest16 = null, source = null, accepted = /* @__PURE__ */ new Set(), reportHost4 = null, token9 = 0;
     }
   });
 
@@ -108591,10 +108969,10 @@ ${card.lines.join(`
     return source2 === "tag" ? t("energy.source.tag") : t("energy.source.audio");
   }
   function EnergyPanel({ payload }) {
-    let fixes = payload.fixes || [], rows = (0, import_react87.useMemo)(
+    let fixes = payload.fixes || [], rows = (0, import_react88.useMemo)(
       () => fixes.map((item) => ({ ...item, id: item.asset_id })),
       [fixes]
-    ), columns = (0, import_react87.useMemo)(() => [
+    ), columns = (0, import_react88.useMemo)(() => [
       {
         field: "path",
         headerName: t("energy.column.path"),
@@ -108621,19 +108999,19 @@ ${card.lines.join(`
         minWidth: 120
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime305.jsxs)(import_jsx_runtime305.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { className: "gig-note", children: fixes.length ? t("energy.summary", { checked: payload.checked, count: fixes.length }) : t("energy.summaryClear", { checked: payload.checked }) }),
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { className: "gig-note", children: t("energy.unreadableFiles", { count: payload.unreadable }) }) : null,
-      fixes.length ? /* @__PURE__ */ (0, import_jsx_runtime305.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime305.jsx)("p", { className: "gig-note", children: t("energy.empty") })
+    return /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(import_jsx_runtime306.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "gig-note", children: fixes.length ? t("energy.summary", { checked: payload.checked, count: fixes.length }) : t("energy.summaryClear", { checked: payload.checked }) }),
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "gig-note", children: t("energy.unreadableFiles", { count: payload.unreadable }) }) : null,
+      fixes.length ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "gig-note", children: t("energy.empty") })
     ] });
   }
-  var import_react87, import_jsx_runtime305, init_EnergyPanel = __esm({
+  var import_react88, import_jsx_runtime306, init_EnergyPanel = __esm({
     "src/pages/EnergyPanel.tsx"() {
       "use strict";
-      import_react87 = __toESM(require_react(), 1);
+      import_react88 = __toESM(require_react(), 1);
       init_HealthDataGrid();
       init_i18n();
-      import_jsx_runtime305 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime306 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -108648,10 +109026,10 @@ ${card.lines.join(`
   }
   async function loadEnergy() {
     let token11 = ++state.energyToken;
-    beginBusy15("check");
+    beginBusy16("check");
     let settle = "none";
     if (state.activeCrate === "all") {
-      failStatus14(t("error.energy_needs_crate")), endBusy15(), el("energy-refresh").focus();
+      failStatus15(t("error.energy_needs_crate")), endBusy16(), el("energy-refresh").focus();
       return;
     }
     let crate = String(state.activeCrate);
@@ -108663,38 +109041,38 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.energyToken) return;
       if (!response.ok || payload === null) {
-        failStatus14(serverMessage(payload, t("energy.unreadable"))), settle = "retry";
+        failStatus15(serverMessage(payload, t("energy.unreadable"))), settle = "retry";
         return;
       }
-      latest16 = payload, el("energy-status").textContent = "", renderEnergyReport(payload), settle = "report";
+      latest17 = payload, el("energy-status").textContent = "", renderEnergyReport(payload), settle = "report";
     } catch {
       if (token11 !== state.energyToken) return;
-      failStatus14(t("energy.unreachable")), settle = "retry";
+      failStatus15(t("energy.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.energyToken) return;
-      endBusy15(), settle === "retry" && el("energy-refresh").focus(), settle === "report" && el("energy-report").focus();
+      endBusy16(), settle === "retry" && el("energy-refresh").focus(), settle === "report" && el("energy-report").focus();
     }
   }
   function showEnergyFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("energy.unreadable");
-    failStatus14(message), endBusy15(), el("energy-refresh").focus();
+    failStatus15(message), endBusy16(), el("energy-refresh").focus();
   }
   function renderEnergyReport(payload) {
     el("energy-scope").textContent = scopeLabel2();
     let report = el("energy-report");
     reportRoot4 && reportHost5 !== report && (reportRoot4.unmount(), reportRoot4 = void 0), reportHost5 = report, reportRoot4 = mountIsland(
       report,
-      (0, import_react88.createElement)(EnergyPanel, { payload }),
+      (0, import_react89.createElement)(EnergyPanel, { payload }),
       reportRoot4
     );
   }
   function repaintEnergy() {
-    el("energy-scope").textContent = scopeLabel2(), latest16 && renderEnergyReport(latest16);
+    el("energy-scope").textContent = scopeLabel2(), latest17 && renderEnergyReport(latest17);
   }
   async function applyEnergy() {
-    if (state.activeCrate === "all" || !latest16?.fixes.length || !state.writable) return;
+    if (state.activeCrate === "all" || !latest17?.fixes.length || !state.writable) return;
     let token11 = ++state.energyToken, crate = state.activeCrate;
-    beginBusy15("apply");
+    beginBusy16("apply");
     try {
       let payload = await postJSON("/api/energy", {
         action: "apply",
@@ -108715,42 +109093,42 @@ ${card.lines.join(`
       let remaining = await readJSON(response).catch(() => null);
       if (token11 !== state.energyToken) return;
       if (!response.ok || remaining === null) {
-        failStatus14(serverMessage(remaining, t("energy.unreadable"))), el("energy-refresh").focus();
+        failStatus15(serverMessage(remaining, t("energy.unreadable"))), el("energy-refresh").focus();
         return;
       }
-      latest16 = remaining, el("energy-status").textContent = writtenCount ? t("energy.written", { count: writtenCount }) : "", renderEnergyReport(remaining), el("energy-report").focus();
+      latest17 = remaining, el("energy-status").textContent = writtenCount ? t("energy.written", { count: writtenCount }) : "", renderEnergyReport(remaining), el("energy-report").focus();
     } catch (error2) {
       if (token11 !== state.energyToken) return;
       let failed = failureOf(error2);
-      failStatus14(failed.message), failed.status === 409 && bridge.lockDown(error2), el("energy-apply").focus();
+      failStatus15(failed.message), failed.status === 409 && bridge.lockDown(error2), el("energy-apply").focus();
     } finally {
       if (token11 !== state.energyToken) return;
-      endBusy15();
+      endBusy16();
     }
   }
-  function beginBusy15(kind2) {
+  function beginBusy16(kind2) {
     for (let id of ["energy-refresh", "energy-apply"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("energy-panel").setAttribute("aria-busy", "true"), el("energy-status").textContent = kind2 === "apply" ? t("energy.applying") : t("energy.checking");
   }
-  function endBusy15() {
+  function endBusy16() {
     let noCrate = state.activeCrate === "all", refresh = el("energy-refresh");
     refresh.disabled = noCrate, refresh.setAttribute("aria-busy", "false");
     let apply2 = el("energy-apply");
-    apply2.disabled = noCrate || !state.writable || !latest16?.fixes.length, apply2.setAttribute("aria-busy", "false"), el("energy-panel").setAttribute("aria-busy", "false");
+    apply2.disabled = noCrate || !state.writable || !latest17?.fixes.length, apply2.setAttribute("aria-busy", "false"), el("energy-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus14(message) {
+  function failStatus15(message) {
     el("energy-status").textContent = message;
   }
   function scopeLabel2() {
     return state.activeCrate === "all" ? t("crates.allTracks") : state.crates.find((row) => row.id === state.activeCrate)?.name || t("crates.selectedCrate");
   }
-  var import_react88, latest16, reportRoot4, reportHost5, init_energy = __esm({
+  var import_react89, latest17, reportRoot4, reportHost5, init_energy = __esm({
     "src/lib/health/energy.ts"() {
       "use strict";
-      import_react88 = __toESM(require_react(), 1);
+      import_react89 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -108759,7 +109137,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest16 = null, reportHost5 = null;
+      latest17 = null, reportHost5 = null;
     }
   });
 
@@ -108773,10 +109151,10 @@ ${card.lines.join(`
     writable,
     confirmReady
   }) {
-    let tracks = payload.tracks || [], rows = (0, import_react89.useMemo)(
+    let tracks = payload.tracks || [], rows = (0, import_react90.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.id })),
       [tracks]
-    ), columns = (0, import_react89.useMemo)(() => [
+    ), columns = (0, import_react90.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -108798,12 +109176,12 @@ ${card.lines.join(`
         valueGetter: (_value, row) => row.cleared.length ? row.cleared.join(", ") : "—"
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)(import_jsx_runtime306.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "gig-note", children: tracks.length ? t("reanalyze.summary", { count: tracks.length }) : t("reanalyze.summaryClear") }),
-      /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "gig-note", children: t("reanalyze.markersNote") }),
-      payload.locked?.length ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "gig-note", children: t("reanalyze.lockedNote", { count: payload.locked.length }) }) : null,
-      confirmReady ? /* @__PURE__ */ (0, import_jsx_runtime306.jsxs)("p", { className: "gig-note", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)(import_jsx_runtime307.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: tracks.length ? t("reanalyze.summary", { count: tracks.length }) : t("reanalyze.summaryClear") }),
+      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("reanalyze.markersNote") }),
+      payload.locked?.length ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("reanalyze.lockedNote", { count: payload.locked.length }) }) : null,
+      confirmReady ? /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)("p", { className: "gig-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
           Button_default,
           {
             type: "button",
@@ -108819,19 +109197,19 @@ ${card.lines.join(`
         " ",
         t("reanalyze.confirmHint")
       ] }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime306.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime306.jsx)("p", { className: "gig-note", children: t("reanalyze.empty") })
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("reanalyze.empty") })
     ] });
   }
-  var import_react89, import_jsx_runtime306, BUTTON_SX20, init_ReanalyzePanel = __esm({
+  var import_react90, import_jsx_runtime307, BUTTON_SX20, init_ReanalyzePanel = __esm({
     "src/pages/ReanalyzePanel.tsx"() {
       "use strict";
-      import_react89 = __toESM(require_react(), 1);
+      import_react90 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime306 = __toESM(require_jsx_runtime(), 1), BUTTON_SX20 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime307 = __toESM(require_jsx_runtime(), 1), BUTTON_SX20 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -108856,10 +109234,10 @@ ${card.lines.join(`
   }
   async function loadReanalyze() {
     let token11 = ++state.reanalyzeToken;
-    beginBusy16("check");
+    beginBusy17("check");
     let settle = "none";
     if (state.activeCrate === "all") {
-      failStatus15(t("error.reanalyze_needs_crate")), endBusy16(), el("reanalyze-refresh").focus();
+      failStatus16(t("error.reanalyze_needs_crate")), endBusy17(), el("reanalyze-refresh").focus();
       return;
     }
     let crate = String(state.activeCrate), clearFrames = clearFramesOn(), includeLocked = includeLockedOn();
@@ -108871,28 +109249,28 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.reanalyzeToken) return;
       if (!response.ok || payload === null) {
-        failStatus15(serverMessage(payload, t("reanalyze.loadFailed"))), settle = "retry";
+        failStatus16(serverMessage(payload, t("reanalyze.loadFailed"))), settle = "retry";
         return;
       }
-      latest17 = payload, el("reanalyze-status").textContent = "", renderReanalyzeReport(payload), settle = "report";
+      latest18 = payload, el("reanalyze-status").textContent = "", renderReanalyzeReport(payload), settle = "report";
     } catch {
       if (token11 !== state.reanalyzeToken) return;
-      failStatus15(t("reanalyze.unreachable")), settle = "retry";
+      failStatus16(t("reanalyze.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.reanalyzeToken) return;
-      endBusy16(), settle === "retry" && el("reanalyze-refresh").focus(), settle === "report" && el("reanalyze-report").focus();
+      endBusy17(), settle === "retry" && el("reanalyze-refresh").focus(), settle === "report" && el("reanalyze-report").focus();
     }
   }
   function showReanalyzeFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("reanalyze.loadFailed");
-    failStatus15(message), endBusy16(), el("reanalyze-refresh").focus();
+    failStatus16(message), endBusy17(), el("reanalyze-refresh").focus();
   }
   function renderReanalyzeReport(payload) {
     el("reanalyze-scope").textContent = scopeLabel3();
     let report = el("reanalyze-report");
     reportRoot5 && reportHost6 !== report && (reportRoot5.unmount(), reportRoot5 = void 0), reportHost6 = report, reportRoot5 = mountIsland(
       report,
-      (0, import_react90.createElement)(ReanalyzePanel, {
+      (0, import_react91.createElement)(ReanalyzePanel, {
         payload,
         writable: state.writable,
         confirmReady: !!(payload.preview && payload.count && state.writable)
@@ -108901,15 +109279,15 @@ ${card.lines.join(`
     );
   }
   function repaintReanalyze() {
-    el("reanalyze-scope").textContent = scopeLabel3(), latest17 && renderReanalyzeReport(latest17);
+    el("reanalyze-scope").textContent = scopeLabel3(), latest18 && renderReanalyzeReport(latest18);
   }
   async function previewReanalyze() {
     if (state.activeCrate === "all") {
-      failStatus15(t("error.reanalyze_needs_crate"));
+      failStatus16(t("error.reanalyze_needs_crate"));
       return;
     }
     let token11 = ++state.reanalyzeToken;
-    beginBusy16("preview");
+    beginBusy17("preview");
     try {
       let payload = await postJSON("/api/reanalyze", {
         action: "preview",
@@ -108919,28 +109297,28 @@ ${card.lines.join(`
         include_locked: includeLockedOn()
       });
       if (token11 !== state.reanalyzeToken) return;
-      latest17 = payload, el("reanalyze-status").textContent = payload.count ? t("reanalyze.previewReady", { count: payload.count }) : t("reanalyze.previewEmpty"), renderReanalyzeReport(payload), el("reanalyze-report").focus();
+      latest18 = payload, el("reanalyze-status").textContent = payload.count ? t("reanalyze.previewReady", { count: payload.count }) : t("reanalyze.previewEmpty"), renderReanalyzeReport(payload), el("reanalyze-report").focus();
     } catch (error2) {
       if (token11 !== state.reanalyzeToken) return;
       let failed = failureOf(error2);
-      failStatus15(failed.message), el("reanalyze-preview").focus();
+      failStatus16(failed.message), el("reanalyze-preview").focus();
     } finally {
       if (token11 !== state.reanalyzeToken) return;
-      endBusy16();
+      endBusy17();
     }
   }
   async function applyReanalyze() {
-    if (state.activeCrate === "all" || !latest17?.count || !state.writable || !latest17.preview) return;
+    if (state.activeCrate === "all" || !latest18?.count || !state.writable || !latest18.preview) return;
     let token11 = ++state.reanalyzeToken, crate = state.activeCrate;
-    beginBusy16("apply");
+    beginBusy17("apply");
     try {
       let payload = await postJSON("/api/reanalyze", {
         action: "apply",
         confirm: !0,
         space: state.space,
         crate,
-        clear_frames: latest17.clear_frames !== !1,
-        include_locked: latest17.include_locked === !0
+        clear_frames: latest18.clear_frames !== !1,
+        include_locked: latest18.include_locked === !0
       });
       if (token11 !== state.reanalyzeToken) return;
       if (isQueuedWrite(payload)) {
@@ -108949,20 +109327,20 @@ ${card.lines.join(`
       }
       let writtenCount = payload.written ? payload.count : 0;
       if (await bridge.reloadLibrary(), token11 !== state.reanalyzeToken) return;
-      latest17 = payload;
+      latest18 = payload;
       let writtenText = writtenCount ? t("reanalyze.written", { count: writtenCount }) : "", driveText = payload.drive_absent ? t("reanalyze.driveAbsent") : "";
       el("reanalyze-status").textContent = [writtenText, driveText].filter(Boolean).join(" "), renderReanalyzeReport(payload), el("reanalyze-report").focus();
     } catch (error2) {
       if (token11 !== state.reanalyzeToken) return;
       let failed = failureOf(error2);
-      failStatus15(failed.message), failed.status === 409 && bridge.lockDown(error2), el("reanalyze-preview").focus();
+      failStatus16(failed.message), failed.status === 409 && bridge.lockDown(error2), el("reanalyze-preview").focus();
     } finally {
       if (token11 !== state.reanalyzeToken) return;
-      endBusy16();
+      endBusy17();
     }
   }
   function dropStalePreview() {
-    latest17?.preview && (latest17 = { ...latest17, preview: !1 }, el("reanalyze-status").textContent = t("reanalyze.optionsChanged"), renderReanalyzeReport(latest17));
+    latest18?.preview && (latest18 = { ...latest18, preview: !1 }, el("reanalyze-status").textContent = t("reanalyze.optionsChanged"), renderReanalyzeReport(latest18));
   }
   function clearFramesOn() {
     return document.getElementById("reanalyze-clear-frames")?.checked !== !1;
@@ -108970,30 +109348,30 @@ ${card.lines.join(`
   function includeLockedOn() {
     return document.getElementById("reanalyze-include-locked")?.checked === !0;
   }
-  function beginBusy16(kind2) {
+  function beginBusy17(kind2) {
     for (let id of ["reanalyze-refresh", "reanalyze-preview"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("reanalyze-panel").setAttribute("aria-busy", "true"), kind2 === "check" && (el("reanalyze-status").textContent = t("reanalyze.checking")), kind2 === "preview" && (el("reanalyze-status").textContent = t("reanalyze.previewing")), kind2 === "apply" && (el("reanalyze-status").textContent = t("reanalyze.applying"));
   }
-  function endBusy16() {
+  function endBusy17() {
     for (let id of ["reanalyze-refresh", "reanalyze-preview"]) {
       let button = el(id);
       button.disabled = !1, button.removeAttribute("aria-busy");
     }
     el("reanalyze-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus15(message) {
+  function failStatus16(message) {
     el("reanalyze-status").textContent = message;
   }
   function scopeLabel3() {
     return state.activeCrate === "all" ? t("crates.allTracks") : state.crates.find((row) => row.id === state.activeCrate)?.name || t("crates.allTracks");
   }
-  var import_react90, latest17, reportRoot5, reportHost6, init_reanalyze = __esm({
+  var import_react91, latest18, reportRoot5, reportHost6, init_reanalyze = __esm({
     "src/lib/health/reanalyze.ts"() {
       "use strict";
-      import_react90 = __toESM(require_react(), 1);
+      import_react91 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -109002,7 +109380,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest17 = null, reportHost6 = null;
+      latest18 = null, reportHost6 = null;
     }
   });
 
@@ -109020,10 +109398,10 @@ ${card.lines.join(`
     reanalyzePlan: reanalyzePlan2,
     writable
   }) {
-    let changed = payload.changed || [], rows = (0, import_react91.useMemo)(
+    let changed = payload.changed || [], rows = (0, import_react92.useMemo)(
       () => changed.map((item) => ({ ...item, id: item.id })),
       [changed]
-    ), columns = (0, import_react91.useMemo)(() => [
+    ), columns = (0, import_react92.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -109045,27 +109423,27 @@ ${card.lines.join(`
         valueGetter: (_value, row) => row.reasons.map(reasonLabel).join(", ")
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)(import_jsx_runtime307.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: changed.length ? t("audio.summary", { checked: payload.checked, count: changed.length }) : t("audio.summaryClear", { checked: payload.checked }) }),
-      payload.offline ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("audio.offline", { count: payload.offline }) }) : null,
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("audio.unreadableFiles", { count: payload.unreadable }) }) : null,
-      changed.length ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("audio.warning") }) : null,
-      reanalyzePlan2 ? /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)("p", { className: "gig-note", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)(import_jsx_runtime308.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: changed.length ? t("audio.summary", { checked: payload.checked, count: changed.length }) : t("audio.summaryClear", { checked: payload.checked }) }),
+      payload.offline ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("audio.offline", { count: payload.offline }) }) : null,
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("audio.unreadableFiles", { count: payload.unreadable }) }) : null,
+      changed.length ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("audio.warning") }) : null,
+      reanalyzePlan2 ? /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)("p", { className: "gig-note", children: [
         t("audio.reanalyzePreview", { count: reanalyzePlan2.count }),
         " ",
         t("audio.reanalyzeNote")
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(PlanNote2, { cratePlan: cratePlan3, writable }),
-      changed.length ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("audio.empty") })
+      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(PlanNote2, { cratePlan: cratePlan3, writable }),
+      changed.length ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("audio.empty") })
     ] });
   }
   function PlanNote2({
     cratePlan: cratePlan3,
     writable
   }) {
-    return cratePlan3 ? cratePlan3.written && cratePlan3.saved ? /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("audio.written", { count: cratePlan3.added ?? 0, name: cratePlan3.name ?? "" }) }) : cratePlan3.added ? /* @__PURE__ */ (0, import_jsx_runtime307.jsxs)(import_jsx_runtime307.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("audio.preview", { count: cratePlan3.added, name: cratePlan3.name ?? "" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime307.jsx)(
+    return cratePlan3 ? cratePlan3.written && cratePlan3.saved ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("audio.written", { count: cratePlan3.added ?? 0, name: cratePlan3.name ?? "" }) }) : cratePlan3.added ? /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)(import_jsx_runtime308.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("audio.preview", { count: cratePlan3.added, name: cratePlan3.name ?? "" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
         Button_default,
         {
           type: "button",
@@ -109078,18 +109456,18 @@ ${card.lines.join(`
           children: t("audio.confirmCrate")
         }
       )
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime307.jsx)("p", { className: "gig-note", children: t("audio.previewEmpty") }) : null;
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("audio.previewEmpty") }) : null;
   }
-  var import_react91, import_jsx_runtime307, BUTTON_SX21, init_AudioChangedPanel = __esm({
+  var import_react92, import_jsx_runtime308, BUTTON_SX21, init_AudioChangedPanel = __esm({
     "src/pages/AudioChangedPanel.tsx"() {
       "use strict";
-      import_react91 = __toESM(require_react(), 1);
+      import_react92 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime307 = __toESM(require_jsx_runtime(), 1), BUTTON_SX21 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime308 = __toESM(require_jsx_runtime(), 1), BUTTON_SX21 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -109109,7 +109487,7 @@ ${card.lines.join(`
   }
   async function loadAudioChanged() {
     let token11 = ++state.audioToken;
-    cratePlan2 = null, reanalyzePlan = null, beginBusy17("check");
+    cratePlan2 = null, reanalyzePlan = null, beginBusy18("check");
     let settle = "none";
     try {
       let response = await fetch(
@@ -109119,28 +109497,28 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.audioToken) return;
       if (!response.ok || payload === null) {
-        failStatus16(serverMessage(payload, t("audio.loadFailed"))), settle = "retry";
+        failStatus17(serverMessage(payload, t("audio.loadFailed"))), settle = "retry";
         return;
       }
-      latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), settle = "report";
+      latest19 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), settle = "report";
     } catch {
       if (token11 !== state.audioToken) return;
-      failStatus16(t("audio.unreachable")), settle = "retry";
+      failStatus17(t("audio.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.audioToken) return;
-      endBusy17(), settle === "retry" && el("audio-refresh").focus(), settle === "report" && el("audio-report").focus();
+      endBusy18(), settle === "retry" && el("audio-refresh").focus(), settle === "report" && el("audio-report").focus();
     }
   }
   function showAudioChangedFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("audio.loadFailed");
-    failStatus16(message), endBusy17(), el("audio-refresh").focus();
+    failStatus17(message), endBusy18(), el("audio-refresh").focus();
   }
   function renderAudioChangedReport(payload) {
     el("audio-scope").textContent = t("gig.wholeSpace");
     let report = el("audio-report");
     reportRoot6 && reportHost7 !== report && (reportRoot6.unmount(), reportRoot6 = void 0), reportHost7 = report, reportRoot6 = mountIsland(
       report,
-      (0, import_react92.createElement)(AudioChangedPanel, {
+      (0, import_react93.createElement)(AudioChangedPanel, {
         payload,
         cratePlan: cratePlan2,
         reanalyzePlan,
@@ -109150,12 +109528,12 @@ ${card.lines.join(`
     );
   }
   function repaintAudioChanged() {
-    el("audio-scope").textContent = t("gig.wholeSpace"), latest18 && renderAudioChangedReport(latest18);
+    el("audio-scope").textContent = t("gig.wholeSpace"), latest19 && renderAudioChangedReport(latest19);
   }
   async function previewCrate2() {
-    if (!latest18?.changed?.length || !state.writable) return;
+    if (!latest19?.changed?.length || !state.writable) return;
     let token11 = ++state.audioToken;
-    reanalyzePlan = null, beginBusy17("save");
+    reanalyzePlan = null, beginBusy18("save");
     try {
       let payload = await postJSON("/api/audio-changed", {
         action: "preview",
@@ -109166,19 +109544,19 @@ ${card.lines.join(`
         el("audio-status").textContent = t("gigLock.queued");
         return;
       }
-      cratePlan2 = payload, latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
+      cratePlan2 = payload, latest19 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
     } catch (error2) {
       if (token11 !== state.audioToken) return;
-      failStatus16(failureOf(error2).message), el("audio-save").focus();
+      failStatus17(failureOf(error2).message), el("audio-save").focus();
     } finally {
       if (token11 !== state.audioToken) return;
-      endBusy17();
+      endBusy18();
     }
   }
   async function createCrate2() {
     if (!state.writable) return;
     let token11 = ++state.audioToken;
-    beginBusy17("confirm");
+    beginBusy18("confirm");
     try {
       let payload = await postJSON("/api/audio-changed", {
         action: "create",
@@ -109190,39 +109568,39 @@ ${card.lines.join(`
         el("audio-status").textContent = t("gigLock.queued");
         return;
       }
-      cratePlan2 = payload, reanalyzePlan = null, latest18 = payload;
+      cratePlan2 = payload, reanalyzePlan = null, latest19 = payload;
       let added = payload.added ?? 0;
       if (el("audio-status").textContent = payload.written ? t("audio.written", { count: added, name: payload.name ?? "" }) : "", renderAudioChangedReport(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.audioToken) return;
       el("audio-report").focus();
     } catch (error2) {
       if (token11 !== state.audioToken) return;
       let failed = failureOf(error2);
-      failStatus16(failed.message), failed.status === 409 && bridge.lockDown(error2), el("audio-save").focus();
+      failStatus17(failed.message), failed.status === 409 && bridge.lockDown(error2), el("audio-save").focus();
     } finally {
       if (token11 !== state.audioToken) return;
-      endBusy17();
+      endBusy18();
     }
   }
   async function previewReanalyze2() {
-    if (!latest18?.changed?.length) return;
+    if (!latest19?.changed?.length) return;
     let token11 = ++state.audioToken;
-    beginBusy17("reanalyze");
+    beginBusy18("reanalyze");
     try {
       let payload = await postJSON("/api/audio-changed", {
         action: "reanalyze",
         space: state.space
       });
       if (token11 !== state.audioToken) return;
-      reanalyzePlan = payload, latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
+      reanalyzePlan = payload, latest19 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
     } catch (error2) {
       if (token11 !== state.audioToken) return;
-      failStatus16(failureOf(error2).message), el("audio-reanalyze").focus();
+      failStatus17(failureOf(error2).message), el("audio-reanalyze").focus();
     } finally {
       if (token11 !== state.audioToken) return;
-      endBusy17();
+      endBusy18();
     }
   }
-  function beginBusy17(kind2) {
+  function beginBusy18(kind2) {
     for (let id of BUTTONS) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
@@ -109233,21 +109611,21 @@ ${card.lines.join(`
     let status5 = kind2 === "save" ? t("audio.saving") : kind2 === "confirm" ? t("audio.confirming") : kind2 === "reanalyze" ? t("audio.reanalyzing") : t("audio.checking");
     el("audio-status").textContent = status5;
   }
-  function endBusy17() {
+  function endBusy18() {
     let refresh = el("audio-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
     let save3 = el("audio-save");
-    save3.disabled = !state.writable || !latest18?.changed?.length, save3.setAttribute("aria-busy", "false");
+    save3.disabled = !state.writable || !latest19?.changed?.length, save3.setAttribute("aria-busy", "false");
     let reanalyze = el("audio-reanalyze");
-    reanalyze.disabled = !latest18?.changed?.length, reanalyze.setAttribute("aria-busy", "false"), el("audio-panel").setAttribute("aria-busy", "false");
+    reanalyze.disabled = !latest19?.changed?.length, reanalyze.setAttribute("aria-busy", "false"), el("audio-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus16(message) {
+  function failStatus17(message) {
     el("audio-status").textContent = message;
   }
-  var import_react92, latest18, cratePlan2, reanalyzePlan, reportRoot6, reportHost7, BUTTONS, init_audio_changed = __esm({
+  var import_react93, latest19, cratePlan2, reanalyzePlan, reportRoot6, reportHost7, BUTTONS, init_audio_changed = __esm({
     "src/lib/health/audio-changed.ts"() {
       "use strict";
-      import_react92 = __toESM(require_react(), 1);
+      import_react93 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -109256,7 +109634,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest18 = null, cratePlan2 = null, reanalyzePlan = null, reportHost7 = null, BUTTONS = ["audio-refresh", "audio-save", "audio-reanalyze"];
+      latest19 = null, cratePlan2 = null, reanalyzePlan = null, reportHost7 = null, BUTTONS = ["audio-refresh", "audio-save", "audio-reanalyze"];
     }
   });
 
@@ -109271,10 +109649,10 @@ ${card.lines.join(`
     confirmReset: confirmReset2,
     writable
   }) {
-    let tracks = payload.tracks || [], rows = (0, import_react93.useMemo)(
+    let tracks = payload.tracks || [], rows = (0, import_react94.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.id })),
       [tracks]
-    ), columns = (0, import_react93.useMemo)(() => [
+    ), columns = (0, import_react94.useMemo)(() => [
       {
         field: "track",
         headerName: t("health.column.track"),
@@ -109295,18 +109673,18 @@ ${card.lines.join(`
         minWidth: 120
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)(import_jsx_runtime308.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: tracks.length ? t("gain.summary", { checked: payload.checked, count: tracks.length }) : t("gain.summaryClear", { checked: payload.checked }) }),
-      payload.offline ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("gain.offline", { count: payload.offline }) }) : null,
-      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("gain.unreadable", { count: payload.unreadable }) }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("gain.note") }) : null,
-      confirmCrate2 ? /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)(import_jsx_runtime308.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("gain.previewCrate", {
+    return /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: tracks.length ? t("gain.summary", { checked: payload.checked, count: tracks.length }) : t("gain.summaryClear", { checked: payload.checked }) }),
+      payload.offline ? /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("gain.offline", { count: payload.offline }) }) : null,
+      payload.unreadable ? /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("gain.unreadable", { count: payload.unreadable }) }) : null,
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("gain.note") }) : null,
+      confirmCrate2 ? /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("gain.previewCrate", {
           count: tracks.length,
           folder: payload.folder,
           name: payload.name
         }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
           Button_default,
           {
             type: "button",
@@ -109320,9 +109698,9 @@ ${card.lines.join(`
           }
         )
       ] }) : null,
-      confirmReset2 ? /* @__PURE__ */ (0, import_jsx_runtime308.jsxs)(import_jsx_runtime308.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("gain.previewReset", { count: tracks.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(
+      confirmReset2 ? /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("gain.previewReset", { count: tracks.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
           Button_default,
           {
             type: "button",
@@ -109336,19 +109714,19 @@ ${card.lines.join(`
           }
         )
       ] }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime308.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime308.jsx)("p", { className: "gig-note", children: t("gain.empty") })
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("gain.empty") })
     ] });
   }
-  var import_react93, import_jsx_runtime308, BUTTON_SX22, init_GainChangedPanel = __esm({
+  var import_react94, import_jsx_runtime309, BUTTON_SX22, init_GainChangedPanel = __esm({
     "src/pages/GainChangedPanel.tsx"() {
       "use strict";
-      import_react93 = __toESM(require_react(), 1);
+      import_react94 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime308 = __toESM(require_jsx_runtime(), 1), BUTTON_SX22 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime309 = __toESM(require_jsx_runtime(), 1), BUTTON_SX22 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -109358,9 +109736,9 @@ ${card.lines.join(`
     panel.dataset.gainWired !== "true" && (panel.dataset.gainWired = "true", el("gain-refresh").addEventListener("click", () => {
       loadGainChanged();
     }), el("gain-save").addEventListener("click", () => {
-      confirmReset = !1, confirmCrate = !0, latest19 && renderGainChangedReport(latest19), el("gain-report").focus();
+      confirmReset = !1, confirmCrate = !0, latest20 && renderGainChangedReport(latest20), el("gain-report").focus();
     }), el("gain-reset").addEventListener("click", () => {
-      confirmCrate = !1, confirmReset = !0, latest19 && renderGainChangedReport(latest19), el("gain-report").focus();
+      confirmCrate = !1, confirmReset = !0, latest20 && renderGainChangedReport(latest20), el("gain-report").focus();
     }), el("gain-undo").addEventListener("click", () => {
       undoReset();
     }), el("gain-report").addEventListener("click", (event) => {
@@ -109370,7 +109748,7 @@ ${card.lines.join(`
   }
   async function loadGainChanged() {
     let token11 = ++state.gainToken;
-    confirmCrate = !1, confirmReset = !1, beginBusy18("check");
+    confirmCrate = !1, confirmReset = !1, beginBusy19("check");
     let settle = "none";
     try {
       let response = await fetch(
@@ -109384,24 +109762,24 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.gainToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("gain.loadFailed"));
-      latest19 = payload, el("gain-status").textContent = "", renderGainChangedReport(payload), settle = "report";
+      latest20 = payload, el("gain-status").textContent = "", renderGainChangedReport(payload), settle = "report";
     } catch (error2) {
       if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token11 === state.gainToken && endBusy18(), settle === "report" && el("gain-report").focus();
+      token11 === state.gainToken && endBusy19(), settle === "report" && el("gain-report").focus();
     }
   }
   function showGainChangedFailure(error2) {
     let failed = failureOf(error2), message = failed.message || t("gain.loadFailed");
-    el("gain-status").textContent = message, endBusy18(), failed.status === 409 && bridge.lockDown(error2), el("gain-refresh").focus();
+    el("gain-status").textContent = message, endBusy19(), failed.status === 409 && bridge.lockDown(error2), el("gain-refresh").focus();
   }
   function renderGainChangedReport(payload) {
     el("gain-scope").textContent = t("gig.wholeSpace");
     let report = el("gain-report");
     reportRoot7 && reportHost8 !== report && (reportRoot7.unmount(), reportRoot7 = void 0), reportHost8 = report, reportRoot7 = mountIsland(
       report,
-      (0, import_react94.createElement)(GainChangedPanel, {
+      (0, import_react95.createElement)(GainChangedPanel, {
         payload,
         confirmCrate,
         confirmReset,
@@ -109411,12 +109789,12 @@ ${card.lines.join(`
     );
   }
   function repaintGainChanged() {
-    el("gain-scope").textContent = t("gig.wholeSpace"), latest19 && renderGainChangedReport(latest19);
+    el("gain-scope").textContent = t("gig.wholeSpace"), latest20 && renderGainChangedReport(latest20);
   }
   async function createCrate3() {
-    if (!state.writable || !latest19?.tracks.length) return;
+    if (!state.writable || !latest20?.tracks.length) return;
     let token11 = ++state.gainToken;
-    beginBusy18("crate");
+    beginBusy19("crate");
     try {
       let payload = await postJSON("/api/gain-changed", {
         action: "create",
@@ -109428,7 +109806,7 @@ ${card.lines.join(`
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
-      confirmCrate = !1, latest19 = payload;
+      confirmCrate = !1, latest20 = payload;
       let added = payload.added ?? payload.tracks.length;
       if (el("gain-status").textContent = payload.written ? t("gain.writtenCrate", { count: added, folder: payload.folder, name: payload.name }) : t("gain.previewEmpty"), renderGainChangedReport(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.gainToken) return;
       el("gain-report").focus();
@@ -109436,13 +109814,13 @@ ${card.lines.join(`
       if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token11 === state.gainToken && endBusy18();
+      token11 === state.gainToken && endBusy19();
     }
   }
   async function resetGain() {
-    if (!state.writable || !latest19?.tracks.length) return;
+    if (!state.writable || !latest20?.tracks.length) return;
     let token11 = ++state.gainToken;
-    beginBusy18("reset");
+    beginBusy19("reset");
     try {
       let payload = await postJSON("/api/gain-changed", {
         action: "reset",
@@ -109454,20 +109832,20 @@ ${card.lines.join(`
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
-      confirmReset = !1, snapshotId2 = payload.snapshot_id || snapshotId2, latest19 = payload;
+      confirmReset = !1, snapshotId2 = payload.snapshot_id || snapshotId2, latest20 = payload;
       let count = payload.reset ?? 0;
       el("gain-status").textContent = payload.written ? t("gain.resetDone", { count }) : t("gain.previewEmpty"), renderGainChangedReport(payload), el("gain-report").focus();
     } catch (error2) {
       if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token11 === state.gainToken && endBusy18();
+      token11 === state.gainToken && endBusy19();
     }
   }
   async function undoReset() {
     if (!state.writable || !snapshotId2) return;
     let token11 = ++state.gainToken;
-    beginBusy18("undo");
+    beginBusy19("undo");
     try {
       let payload = await postJSON("/api/gain-changed", {
         action: "undo",
@@ -109485,10 +109863,10 @@ ${card.lines.join(`
       if (token11 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token11 === state.gainToken && endBusy18();
+      token11 === state.gainToken && endBusy19();
     }
   }
-  function beginBusy18(kind2) {
+  function beginBusy19(kind2) {
     for (let id of BUTTONS2) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
@@ -109497,20 +109875,20 @@ ${card.lines.join(`
     let status5 = kind2 === "crate" ? t("gain.saving") : kind2 === "reset" ? t("gain.resetting") : kind2 === "undo" ? t("gain.undoing") : t("gain.checking");
     el("gain-status").textContent = status5;
   }
-  function endBusy18() {
+  function endBusy19() {
     let refresh = el("gain-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
-    let listed = !!latest19?.tracks.length, save3 = el("gain-save");
+    let listed = !!latest20?.tracks.length, save3 = el("gain-save");
     save3.disabled = !state.writable || !listed, save3.setAttribute("aria-busy", "false");
     let reset = el("gain-reset");
     reset.disabled = !state.writable || !listed, reset.setAttribute("aria-busy", "false");
     let undo = el("gain-undo");
     undo.disabled = !state.writable || !snapshotId2, undo.setAttribute("aria-busy", "false"), el("gain-panel").setAttribute("aria-busy", "false");
   }
-  var import_react94, latest19, confirmCrate, confirmReset, snapshotId2, reportRoot7, reportHost8, BUTTONS2, init_gain_changed = __esm({
+  var import_react95, latest20, confirmCrate, confirmReset, snapshotId2, reportRoot7, reportHost8, BUTTONS2, init_gain_changed = __esm({
     "src/lib/health/gain-changed.ts"() {
       "use strict";
-      import_react94 = __toESM(require_react(), 1);
+      import_react95 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -109519,7 +109897,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest19 = null, confirmCrate = !1, confirmReset = !1, snapshotId2 = "", reportHost8 = null, BUTTONS2 = ["gain-refresh", "gain-save", "gain-reset", "gain-undo"];
+      latest20 = null, confirmCrate = !1, confirmReset = !1, snapshotId2 = "", reportHost8 = null, BUTTONS2 = ["gain-refresh", "gain-save", "gain-reset", "gain-undo"];
     }
   });
 
@@ -109535,16 +109913,16 @@ ${card.lines.join(`
     writable,
     onToggle: onToggle2
   }) {
-    let tracks = payload.tracks || [], chosen4 = tracks.filter((row) => row.disagree && accepted4.has(row.id)), picked = [...accepted4].sort((left3, right3) => left3 - right3).join(","), rows = (0, import_react95.useMemo)(
+    let tracks = payload.tracks || [], chosen4 = tracks.filter((row) => row.disagree && accepted4.has(row.id)), picked = [...accepted4].sort((left3, right3) => left3 - right3).join(","), rows = (0, import_react96.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.id })),
       [tracks]
-    ), columns = (0, import_react95.useMemo)(() => [
+    ), columns = (0, import_react96.useMemo)(() => [
       {
         field: "include",
         headerName: t("keychange.column.include"),
         width: 110,
         sortable: !1,
-        renderCell: (params) => params.row.disagree ? /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
+        renderCell: (params) => params.row.disagree ? /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
           "input",
           {
             type: "checkbox",
@@ -109580,12 +109958,12 @@ ${card.lines.join(`
         valueGetter: (_value, row) => row.file_key || t("keychange.noFileKey")
       }
     ], [accepted4, onToggle2, picked]);
-    return /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: payload.changed ? t("keychange.summary", { checked: payload.checked, count: payload.changed }) : t("keychange.summaryClear", { checked: payload.checked }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: payload.note }),
-      confirmRestore3 && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime309.jsxs)(import_jsx_runtime309.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("keychange.preview", { count: chosen4.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: payload.changed ? t("keychange.summary", { checked: payload.checked, count: payload.changed }) : t("keychange.summaryClear", { checked: payload.checked }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: payload.note }),
+      confirmRestore3 && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("keychange.preview", { count: chosen4.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
           Button_default,
           {
             type: "button",
@@ -109599,19 +109977,19 @@ ${card.lines.join(`
           }
         )
       ] }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime309.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime309.jsx)("p", { className: "gig-note", children: t("keychange.empty") })
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("keychange.empty") })
     ] });
   }
-  var import_react95, import_jsx_runtime309, BUTTON_SX23, init_KeyChangesPanel = __esm({
+  var import_react96, import_jsx_runtime310, BUTTON_SX23, init_KeyChangesPanel = __esm({
     "src/pages/KeyChangesPanel.tsx"() {
       "use strict";
-      import_react95 = __toESM(require_react(), 1);
+      import_react96 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime309 = __toESM(require_jsx_runtime(), 1), BUTTON_SX23 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime310 = __toESM(require_jsx_runtime(), 1), BUTTON_SX23 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -109623,11 +110001,11 @@ ${card.lines.join(`
     }), el("keychange-disagree").addEventListener("change", () => {
       disagreeOnly = el("keychange-disagree").checked, loadKeyChanges();
     }), el("keychange-restore").addEventListener("click", () => {
-      if (!chosen2(latest20).length) {
-        el("keychange-status").textContent = t("keychange.none"), confirmRestore = !1, latest20 && renderKeyChangesReport(latest20);
+      if (!chosen2(latest21).length) {
+        el("keychange-status").textContent = t("keychange.none"), confirmRestore = !1, latest21 && renderKeyChangesReport(latest21);
         return;
       }
-      confirmRestore = !0, latest20 && renderKeyChangesReport(latest20), el("keychange-report").focus();
+      confirmRestore = !0, latest21 && renderKeyChangesReport(latest21), el("keychange-report").focus();
     }), el("keychange-undo").addEventListener("click", () => {
       undoRestore();
     }), el("keychange-report").addEventListener("click", (event) => {
@@ -109637,7 +110015,7 @@ ${card.lines.join(`
   }
   async function loadKeyChanges() {
     let token11 = ++state.keychangeToken;
-    confirmRestore = !1, accepted2.clear(), beginBusy19("check");
+    confirmRestore = !1, accepted2.clear(), beginBusy20("check");
     let settle = "none";
     try {
       disagreeOnly = el("keychange-disagree").checked;
@@ -109652,24 +110030,24 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.keychangeToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("keychange.loadFailed"));
-      latest20 = payload, el("keychange-status").textContent = "", renderKeyChangesReport(payload), settle = "report";
+      latest21 = payload, el("keychange-status").textContent = "", renderKeyChangesReport(payload), settle = "report";
     } catch (error2) {
       if (token11 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token11 === state.keychangeToken && endBusy19(), settle === "report" && el("keychange-report").focus();
+      token11 === state.keychangeToken && endBusy20(), settle === "report" && el("keychange-report").focus();
     }
   }
   function showKeyChangesFailure(error2) {
     let failed = failureOf(error2), message = failed.message || t("keychange.loadFailed");
-    el("keychange-status").textContent = message, endBusy19(), failed.status === 409 && bridge.lockDown(error2), el("keychange-refresh").focus();
+    el("keychange-status").textContent = message, endBusy20(), failed.status === 409 && bridge.lockDown(error2), el("keychange-refresh").focus();
   }
   function renderKeyChangesReport(payload) {
     el("keychange-scope").textContent = t("gig.wholeSpace");
     let report = el("keychange-report");
     reportRoot8 && reportHost9 !== report && (reportRoot8.unmount(), reportRoot8 = void 0), reportHost9 = report, reportRoot8 = mountIsland(
       report,
-      (0, import_react96.createElement)(KeyChangesPanel, {
+      (0, import_react97.createElement)(KeyChangesPanel, {
         payload,
         accepted: new Set(accepted2),
         confirmRestore,
@@ -109680,19 +110058,19 @@ ${card.lines.join(`
     );
   }
   function repaintKeyChanges() {
-    el("keychange-scope").textContent = t("gig.wholeSpace"), latest20 && renderKeyChangesReport(latest20);
+    el("keychange-scope").textContent = t("gig.wholeSpace"), latest21 && renderKeyChangesReport(latest21);
   }
   function toggle(id) {
-    accepted2.has(id) ? accepted2.delete(id) : accepted2.add(id), confirmRestore = !1, latest20 && renderKeyChangesReport(latest20), endBusy19();
+    accepted2.has(id) ? accepted2.delete(id) : accepted2.add(id), confirmRestore = !1, latest21 && renderKeyChangesReport(latest21), endBusy20();
   }
   function chosen2(payload) {
     return payload ? payload.tracks.filter((row) => row.disagree && accepted2.has(row.id)) : [];
   }
   async function restoreKeys() {
-    let rows = chosen2(latest20);
+    let rows = chosen2(latest21);
     if (!state.writable || !rows.length) return;
     let token11 = ++state.keychangeToken;
-    beginBusy19("restore"), disagreeOnly = el("keychange-disagree").checked;
+    beginBusy20("restore"), disagreeOnly = el("keychange-disagree").checked;
     let expected = {};
     for (let row of rows) expected[String(row.id)] = row.new;
     try {
@@ -109709,20 +110087,20 @@ ${card.lines.join(`
         el("keychange-status").textContent = t("gigLock.queued");
         return;
       }
-      confirmRestore = !1, accepted2.clear(), snapshotId3 = payload.snapshot_id || snapshotId3, latest20 = payload;
+      confirmRestore = !1, accepted2.clear(), snapshotId3 = payload.snapshot_id || snapshotId3, latest21 = payload;
       let count = payload.restored ?? rows.length;
       el("keychange-status").textContent = payload.written ? t("keychange.restored", { count }) : t("keychange.none"), renderKeyChangesReport(payload), el("keychange-report").focus();
     } catch (error2) {
       if (token11 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token11 === state.keychangeToken && endBusy19();
+      token11 === state.keychangeToken && endBusy20();
     }
   }
   async function undoRestore() {
     if (!state.writable || !snapshotId3) return;
     let token11 = ++state.keychangeToken;
-    beginBusy19("undo");
+    beginBusy20("undo");
     try {
       let payload = await postJSON("/api/key-changes", {
         action: "undo",
@@ -109740,10 +110118,10 @@ ${card.lines.join(`
       if (token11 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token11 === state.keychangeToken && endBusy19();
+      token11 === state.keychangeToken && endBusy20();
     }
   }
-  function beginBusy19(kind2) {
+  function beginBusy20(kind2) {
     for (let id of BUTTONS3) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
@@ -109752,18 +110130,18 @@ ${card.lines.join(`
     let status5 = kind2 === "restore" ? t("keychange.restoring") : kind2 === "undo" ? t("keychange.undoing") : t("keychange.checking");
     el("keychange-status").textContent = status5;
   }
-  function endBusy19() {
+  function endBusy20() {
     let refresh = el("keychange-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
-    let restore = el("keychange-restore"), listed = !!latest20?.tracks.some((row) => row.disagree);
+    let restore = el("keychange-restore"), listed = !!latest21?.tracks.some((row) => row.disagree);
     restore.disabled = !state.writable || !listed, restore.setAttribute("aria-busy", "false");
     let undo = el("keychange-undo");
     undo.disabled = !state.writable || !snapshotId3, undo.setAttribute("aria-busy", "false"), el("keychange-panel").setAttribute("aria-busy", "false");
   }
-  var import_react96, latest20, confirmRestore, snapshotId3, accepted2, disagreeOnly, reportRoot8, reportHost9, BUTTONS3, init_key_changes = __esm({
+  var import_react97, latest21, confirmRestore, snapshotId3, accepted2, disagreeOnly, reportRoot8, reportHost9, BUTTONS3, init_key_changes = __esm({
     "src/lib/health/key-changes.ts"() {
       "use strict";
-      import_react96 = __toESM(require_react(), 1);
+      import_react97 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -109772,7 +110150,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest20 = null, confirmRestore = !1, snapshotId3 = "", accepted2 = /* @__PURE__ */ new Set(), disagreeOnly = !1, reportHost9 = null, BUTTONS3 = ["keychange-refresh", "keychange-restore", "keychange-undo"];
+      latest21 = null, confirmRestore = !1, snapshotId3 = "", accepted2 = /* @__PURE__ */ new Set(), disagreeOnly = !1, reportHost9 = null, BUTTONS3 = ["keychange-refresh", "keychange-restore", "keychange-undo"];
     }
   });
 
@@ -109818,16 +110196,16 @@ ${card.lines.join(`
     stored,
     onToggle: onToggle2
   }) {
-    let tracks = payload.tracks || [], chosen4 = tracks.filter((row) => accepted4.has(row.id)), picked = [...accepted4].sort((left3, right3) => left3 - right3).join(","), rows = (0, import_react97.useMemo)(
+    let tracks = payload.tracks || [], chosen4 = tracks.filter((row) => accepted4.has(row.id)), picked = [...accepted4].sort((left3, right3) => left3 - right3).join(","), rows = (0, import_react98.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.id })),
       [tracks]
-    ), columns = (0, import_react97.useMemo)(() => [
+    ), columns = (0, import_react98.useMemo)(() => [
       {
         field: "include",
         headerName: t("carried.column.include"),
         width: 110,
         sortable: !1,
-        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+        renderCell: (params) => /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
           "input",
           {
             type: "checkbox",
@@ -109865,13 +110243,13 @@ ${card.lines.join(`
         valueGetter: (_value, row) => fillSummary(row)
       }
     ], [accepted4, onToggle2, picked]);
-    return /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: tracks.length ? t("carried.summary", { checked: payload.checked, count: tracks.length }) : t("carried.summaryClear", { checked: payload.checked }) }),
-      provenanceLines(tracks).map((line2) => /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: line2 }, line2)),
-      (payload.skipped || []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("carried.line.skippedWav", { track: item.title.trim() || t("carried.trackFallback") }) }, `skip-${item.id}`)),
-      confirmApply2 && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("carried.previewApply", { count: chosen4.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: tracks.length ? t("carried.summary", { checked: payload.checked, count: tracks.length }) : t("carried.summaryClear", { checked: payload.checked }) }),
+      provenanceLines(tracks).map((line2) => /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: line2 }, line2)),
+      (payload.skipped || []).map((item) => /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: t("carried.line.skippedWav", { track: item.title.trim() || t("carried.trackFallback") }) }, `skip-${item.id}`)),
+      confirmApply2 && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: t("carried.previewApply", { count: chosen4.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
           Button_default,
           {
             type: "button",
@@ -109885,9 +110263,9 @@ ${card.lines.join(`
           }
         )
       ] }) : null,
-      confirmRestore3 && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime310.jsxs)(import_jsx_runtime310.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: t("carried.previewRestore", { count: chosen4.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(
+      confirmRestore3 && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: t("carried.previewRestore", { count: chosen4.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
           Button_default,
           {
             type: "button",
@@ -109901,19 +110279,19 @@ ${card.lines.join(`
           }
         )
       ] }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime310.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime310.jsx)("p", { className: "gig-note", children: stored ? t("carried.emptyStored") : t("carried.empty") })
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: stored ? t("carried.emptyStored") : t("carried.empty") })
     ] });
   }
-  var import_react97, import_jsx_runtime310, BUTTON_SX24, init_CarriedTagsPanel = __esm({
+  var import_react98, import_jsx_runtime311, BUTTON_SX24, init_CarriedTagsPanel = __esm({
     "src/pages/CarriedTagsPanel.tsx"() {
       "use strict";
-      import_react97 = __toESM(require_react(), 1);
+      import_react98 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime310 = __toESM(require_jsx_runtime(), 1), BUTTON_SX24 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime311 = __toESM(require_jsx_runtime(), 1), BUTTON_SX24 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -109923,18 +110301,18 @@ ${card.lines.join(`
     panel.dataset.carriedWired !== "true" && (panel.dataset.carriedWired = "true", el("carried-refresh").addEventListener("click", () => {
       loadCarriedTags();
     }), el("carried-apply").addEventListener("click", () => {
-      if (!chosen3(latest21).length) {
-        el("carried-status").textContent = t("carried.none"), confirmApply = !1, confirmRestore2 = !1, latest21 && renderCarriedTagsReport(latest21);
+      if (!chosen3(latest22).length) {
+        el("carried-status").textContent = t("carried.none"), confirmApply = !1, confirmRestore2 = !1, latest22 && renderCarriedTagsReport(latest22);
         return;
       }
-      confirmApply = !0, confirmRestore2 = !1, latest21 && renderCarriedTagsReport(latest21), el("carried-report").focus();
+      confirmApply = !0, confirmRestore2 = !1, latest22 && renderCarriedTagsReport(latest22), el("carried-report").focus();
     }), el("carried-restore").addEventListener("click", () => {
       loadStored().then(() => {
-        if (!chosen3(latest21).length) {
-          el("carried-status").textContent = t("carried.none"), confirmRestore2 = !1, latest21 && renderCarriedTagsReport(latest21);
+        if (!chosen3(latest22).length) {
+          el("carried-status").textContent = t("carried.none"), confirmRestore2 = !1, latest22 && renderCarriedTagsReport(latest22);
           return;
         }
-        confirmRestore2 = !0, confirmApply = !1, latest21 && renderCarriedTagsReport(latest21), el("carried-report").focus();
+        confirmRestore2 = !0, confirmApply = !1, latest22 && renderCarriedTagsReport(latest22), el("carried-report").focus();
       });
     }), el("carried-undo").addEventListener("click", () => {
       undoWrite();
@@ -109945,7 +110323,7 @@ ${card.lines.join(`
   }
   async function loadCarriedTags() {
     let token11 = ++state.carriedToken;
-    confirmApply = !1, confirmRestore2 = !1, accepted3.clear(), beginBusy20("check");
+    confirmApply = !1, confirmRestore2 = !1, accepted3.clear(), beginBusy21("check");
     let settle = "none";
     try {
       let collection = el("carried-collection").value.trim(), query = collection ? `/api/carried-tags?space=${encodeURIComponent(state.space)}&collection=${encodeURIComponent(collection)}` : `/api/carried-tags?space=${encodeURIComponent(state.space)}`;
@@ -109959,12 +110337,12 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.carriedToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("carried.loadFailed"));
-      latest21 = payload, el("carried-status").textContent = "", renderCarriedTagsReport(payload), settle = "report";
+      latest22 = payload, el("carried-status").textContent = "", renderCarriedTagsReport(payload), settle = "report";
     } catch (error2) {
       if (token11 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token11 === state.carriedToken && endBusy20(), settle === "report" && el("carried-report").focus();
+      token11 === state.carriedToken && endBusy21(), settle === "report" && el("carried-report").focus();
     }
   }
   async function loadStored() {
@@ -109979,7 +110357,7 @@ ${card.lines.join(`
     let payload = await readJSON(response).catch(() => null);
     if (token11 === state.carriedToken) {
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("carried.loadFailed"));
-      latest21 = payload, accepted3.clear();
+      latest22 = payload, accepted3.clear();
       for (let row of payload.tracks)
         row.restorable && accepted3.add(row.id);
       renderCarriedTagsReport(payload);
@@ -109987,14 +110365,14 @@ ${card.lines.join(`
   }
   function showCarriedTagsFailure(error2) {
     let failed = failureOf(error2), message = failed.message || t("carried.loadFailed");
-    el("carried-status").textContent = message, endBusy20(), failed.status === 409 && bridge.lockDown(error2), el("carried-refresh").focus();
+    el("carried-status").textContent = message, endBusy21(), failed.status === 409 && bridge.lockDown(error2), el("carried-refresh").focus();
   }
   function renderCarriedTagsReport(payload) {
     el("carried-scope").textContent = t("gig.wholeSpace");
     let report = el("carried-report");
     reportRoot9 && reportHost10 !== report && (reportRoot9.unmount(), reportRoot9 = void 0), reportHost10 = report, reportRoot9 = mountIsland(
       report,
-      (0, import_react98.createElement)(CarriedTagsPanel, {
+      (0, import_react99.createElement)(CarriedTagsPanel, {
         payload,
         accepted: new Set(accepted3),
         confirmApply,
@@ -110007,19 +110385,19 @@ ${card.lines.join(`
     );
   }
   function repaintCarriedTags() {
-    el("carried-scope").textContent = t("gig.wholeSpace"), latest21 && renderCarriedTagsReport(latest21);
+    el("carried-scope").textContent = t("gig.wholeSpace"), latest22 && renderCarriedTagsReport(latest22);
   }
   function toggle2(id) {
-    accepted3.has(id) ? accepted3.delete(id) : accepted3.add(id), confirmApply = !1, confirmRestore2 = !1, latest21 && renderCarriedTagsReport(latest21), endBusy20();
+    accepted3.has(id) ? accepted3.delete(id) : accepted3.add(id), confirmApply = !1, confirmRestore2 = !1, latest22 && renderCarriedTagsReport(latest22), endBusy21();
   }
   function chosen3(payload) {
     return payload ? payload.tracks.filter((row) => accepted3.has(row.id)) : [];
   }
   async function applyFills() {
-    let rows = chosen3(latest21);
+    let rows = chosen3(latest22);
     if (!state.writable || !rows.length) return;
     let token11 = ++state.carriedToken;
-    beginBusy20("apply");
+    beginBusy21("apply");
     try {
       let payload = await postJSON("/api/carried-tags", {
         action: "apply",
@@ -110034,19 +110412,19 @@ ${card.lines.join(`
         el("carried-status").textContent = t("gigLock.queued");
         return;
       }
-      confirmApply = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest21 = payload, showingStored = !1, el("carried-status").textContent = payload.written ? t("carried.applied", { count: payload.filled ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
+      confirmApply = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest22 = payload, showingStored = !1, el("carried-status").textContent = payload.written ? t("carried.applied", { count: payload.filled ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
     } catch (error2) {
       if (token11 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token11 === state.carriedToken && endBusy20();
+      token11 === state.carriedToken && endBusy21();
     }
   }
   async function restoreFills() {
-    let rows = chosen3(latest21);
+    let rows = chosen3(latest22);
     if (!state.writable || !rows.length) return;
     let token11 = ++state.carriedToken;
-    beginBusy20("restore");
+    beginBusy21("restore");
     try {
       let payload = await postJSON("/api/carried-tags", {
         action: "restore",
@@ -110059,18 +110437,18 @@ ${card.lines.join(`
         el("carried-status").textContent = t("gigLock.queued");
         return;
       }
-      confirmRestore2 = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest21 = payload, showingStored = !0, el("carried-status").textContent = payload.written ? t("carried.restored", { count: payload.restored ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
+      confirmRestore2 = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest22 = payload, showingStored = !0, el("carried-status").textContent = payload.written ? t("carried.restored", { count: payload.restored ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
     } catch (error2) {
       if (token11 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token11 === state.carriedToken && endBusy20();
+      token11 === state.carriedToken && endBusy21();
     }
   }
   async function undoWrite() {
     if (!state.writable || !snapshotId4) return;
     let token11 = ++state.carriedToken;
-    beginBusy20("undo");
+    beginBusy21("undo");
     try {
       let payload = await postJSON("/api/carried-tags", {
         action: "undo",
@@ -110088,10 +110466,10 @@ ${card.lines.join(`
       if (token11 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token11 === state.carriedToken && endBusy20();
+      token11 === state.carriedToken && endBusy21();
     }
   }
-  function beginBusy20(kind2) {
+  function beginBusy21(kind2) {
     for (let id of BUTTONS4) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
@@ -110100,20 +110478,20 @@ ${card.lines.join(`
     let status5 = kind2 === "apply" ? t("carried.applying") : kind2 === "restore" ? t("carried.restoring") : kind2 === "undo" ? t("carried.undoing") : t("carried.checking");
     el("carried-status").textContent = status5;
   }
-  function endBusy20() {
+  function endBusy21() {
     let refresh = el("carried-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
     let apply2 = el("carried-apply");
-    apply2.disabled = !state.writable || showingStored || !latest21?.tracks.length, apply2.setAttribute("aria-busy", "false");
+    apply2.disabled = !state.writable || showingStored || !latest22?.tracks.length, apply2.setAttribute("aria-busy", "false");
     let restore = el("carried-restore");
     restore.disabled = !state.writable, restore.setAttribute("aria-busy", "false");
     let undo = el("carried-undo");
     undo.disabled = !state.writable || !snapshotId4, undo.setAttribute("aria-busy", "false"), el("carried-panel").setAttribute("aria-busy", "false");
   }
-  var import_react98, latest21, confirmApply, confirmRestore2, snapshotId4, showingStored, accepted3, reportRoot9, reportHost10, BUTTONS4, init_carried_tags = __esm({
+  var import_react99, latest22, confirmApply, confirmRestore2, snapshotId4, showingStored, accepted3, reportRoot9, reportHost10, BUTTONS4, init_carried_tags = __esm({
     "src/lib/health/carried-tags.ts"() {
       "use strict";
-      import_react98 = __toESM(require_react(), 1);
+      import_react99 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -110122,7 +110500,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest21 = null, confirmApply = !1, confirmRestore2 = !1, snapshotId4 = "", showingStored = !1, accepted3 = /* @__PURE__ */ new Set(), reportHost10 = null, BUTTONS4 = ["carried-refresh", "carried-apply", "carried-restore", "carried-undo"];
+      latest22 = null, confirmApply = !1, confirmRestore2 = !1, snapshotId4 = "", showingStored = !1, accepted3 = /* @__PURE__ */ new Set(), reportHost10 = null, BUTTONS4 = ["carried-refresh", "carried-apply", "carried-restore", "carried-undo"];
     }
   });
 
@@ -110143,10 +110521,10 @@ ${card.lines.join(`
     onToggle: onToggle2
   }) {
     let crates = payload.crates || [], chosen4 = crates.filter((crate) => crate.restorable && selected3.has(crate.id));
-    return /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: crates.length ? t("broken.summary", { checked: payload.checked, count: crates.length }) : t("broken.summaryClear") }),
-      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
-        crate.restorable ? /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(import_jsx_runtime312.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: crates.length ? t("broken.summary", { checked: payload.checked, count: crates.length }) : t("broken.summaryClear") }),
+      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
+        crate.restorable ? /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
           "input",
           {
             type: "checkbox",
@@ -110157,17 +110535,17 @@ ${card.lines.join(`
             onChange: () => onToggle2(crate.id)
           }
         ) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("strong", { children: crate.path }),
+        /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("strong", { children: crate.path }),
           " — ",
           reasonLabel2(crate),
           " — ",
           sourceLabel3(crate)
         ] })
-      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: t("broken.empty") }),
-      confirm && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime311.jsxs)(import_jsx_runtime311.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)("p", { className: "gig-note", children: t("broken.preview", { count: chosen4.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime311.jsx)(
+      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: t("broken.empty") }),
+      confirm && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(import_jsx_runtime312.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: t("broken.preview", { count: chosen4.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
           Button_default,
           {
             type: "button",
@@ -110183,14 +110561,14 @@ ${card.lines.join(`
       ] }) : null
     ] });
   }
-  var import_jsx_runtime311, BUTTON_SX25, SOURCES, init_BrokenSmartPanel = __esm({
+  var import_jsx_runtime312, BUTTON_SX25, SOURCES, init_BrokenSmartPanel = __esm({
     "src/pages/BrokenSmartPanel.tsx"() {
       "use strict";
       init_Button2();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime311 = __toESM(require_jsx_runtime(), 1), BUTTON_SX25 = { textTransform: "none", minHeight: 44 }, SOURCES = {
+      import_jsx_runtime312 = __toESM(require_jsx_runtime(), 1), BUTTON_SX25 = { textTransform: "none", minHeight: 44 }, SOURCES = {
         snapshot: "broken.source.snapshot",
         backup: "broken.source.backup",
         sandbox: "broken.source.sandbox",
@@ -110217,7 +110595,7 @@ ${card.lines.join(`
   }
   async function loadBrokenSmart() {
     let token11 = ++state.brokenToken;
-    beginBusy21("check");
+    beginBusy22("check");
     let settle = "none";
     try {
       let response = await fetch(
@@ -110227,35 +110605,35 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.brokenToken) return;
       if (!response.ok || payload === null) {
-        failStatus17(serverMessage(payload, t("broken.unreadable"))), settle = "retry";
+        failStatus18(serverMessage(payload, t("broken.unreadable"))), settle = "retry";
         return;
       }
-      latest22 = payload, selected = new Set(
+      latest23 = payload, selected = new Set(
         (payload.crates || []).filter((crate) => crate.restorable).map((crate) => crate.id)
       ), el("broken-status").textContent = "", renderBrokenSmartReport(), settle = "report";
     } catch {
       if (token11 !== state.brokenToken) return;
-      failStatus17(t("broken.unreachable")), settle = "retry";
+      failStatus18(t("broken.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.brokenToken) return;
-      endBusy21(), settle === "retry" && el("broken-refresh").focus(), settle === "report" && el("broken-report").focus();
+      endBusy22(), settle === "retry" && el("broken-refresh").focus(), settle === "report" && el("broken-report").focus();
     }
   }
   function showBrokenSmartFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("broken.unreadable");
-    failStatus17(message), endBusy21(), el("broken-refresh").focus();
+    failStatus18(message), endBusy22(), el("broken-refresh").focus();
   }
   function repaintBrokenSmart() {
-    el("broken-scope").textContent = t("gig.wholeSpace"), latest22 && renderBrokenSmartReport();
+    el("broken-scope").textContent = t("gig.wholeSpace"), latest23 && renderBrokenSmartReport();
   }
   function renderBrokenSmartReport() {
-    if (!latest22) return;
+    if (!latest23) return;
     el("broken-scope").textContent = t("gig.wholeSpace");
     let report = el("broken-report");
     reportRoot10 && reportHost11 !== report && (reportRoot10.unmount(), reportRoot10 = void 0), reportHost11 = report, reportRoot10 = mountIsland(
       report,
-      (0, import_react99.createElement)(BrokenSmartPanel, {
-        payload: latest22,
+      (0, import_react100.createElement)(BrokenSmartPanel, {
+        payload: latest23,
         selected,
         confirm: confirming2,
         writable: state.writable,
@@ -110265,16 +110643,16 @@ ${card.lines.join(`
     );
   }
   function toggleCrate(id) {
-    confirming2 = !1, selected.has(id) ? selected.delete(id) : selected.add(id), renderBrokenSmartReport(), endBusy21();
+    confirming2 = !1, selected.has(id) ? selected.delete(id) : selected.add(id), renderBrokenSmartReport(), endBusy22();
   }
   function chosenIds() {
     return [...selected];
   }
   async function previewRepair() {
     let ids = chosenIds();
-    if (!latest22 || !ids.length || !state.writable) return;
+    if (!latest23 || !ids.length || !state.writable) return;
     let token11 = ++state.brokenToken;
-    beginBusy21("check");
+    beginBusy22("check");
     try {
       let payload = await postJSON("/api/broken-smart", {
         action: "preview",
@@ -110283,23 +110661,23 @@ ${card.lines.join(`
       });
       if (token11 !== state.brokenToken) return;
       if (payload.preview !== !0) {
-        failStatus17(serverMessage(payload, t("broken.unreadable")));
+        failStatus18(serverMessage(payload, t("broken.unreadable")));
         return;
       }
       confirming2 = !0, el("broken-status").textContent = "", renderBrokenSmartReport(), (document.querySelector("[data-broken-action='confirm']") ?? el("broken-report")).focus();
     } catch (error2) {
       if (token11 !== state.brokenToken) return;
-      failStatus17(failureOf(error2).message), el("broken-repair").focus();
+      failStatus18(failureOf(error2).message), el("broken-repair").focus();
     } finally {
       if (token11 !== state.brokenToken) return;
-      endBusy21();
+      endBusy22();
     }
   }
   async function confirmRepair() {
     let ids = chosenIds();
     if (!ids.length || !state.writable) return;
     let token11 = ++state.brokenToken;
-    beginBusy21("apply");
+    beginBusy22("apply");
     try {
       let payload = await postJSON("/api/broken-smart", {
         action: "apply",
@@ -110318,16 +110696,16 @@ ${card.lines.join(`
     } catch (error2) {
       if (token11 !== state.brokenToken) return;
       let failed = failureOf(error2);
-      failStatus17(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-repair").focus();
+      failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-repair").focus();
     } finally {
       if (token11 !== state.brokenToken) return;
-      endBusy21();
+      endBusy22();
     }
   }
   async function undoRepair() {
     if (!snapshotId5 || !state.writable) return;
     let token11 = ++state.brokenToken;
-    beginBusy21("apply");
+    beginBusy22("apply");
     try {
       let payload = await postJSON("/api/broken-smart", {
         action: "undo",
@@ -110344,10 +110722,10 @@ ${card.lines.join(`
     } catch (error2) {
       if (token11 !== state.brokenToken) return;
       let failed = failureOf(error2);
-      failStatus17(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-undo").focus();
+      failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-undo").focus();
     } finally {
       if (token11 !== state.brokenToken) return;
-      endBusy21();
+      endBusy22();
     }
   }
   async function refreshReport(token11) {
@@ -110358,22 +110736,22 @@ ${card.lines.join(`
     let payload = await readJSON(response).catch(() => null);
     if (token11 === state.brokenToken) {
       if (!response.ok || payload === null) {
-        failStatus17(serverMessage(payload, t("broken.unreadable")));
+        failStatus18(serverMessage(payload, t("broken.unreadable")));
         return;
       }
-      latest22 = payload, selected = new Set(
+      latest23 = payload, selected = new Set(
         (payload.crates || []).filter((crate) => crate.restorable).map((crate) => crate.id)
       ), renderBrokenSmartReport();
     }
   }
-  function beginBusy21(kind2) {
+  function beginBusy22(kind2) {
     for (let id of ["broken-refresh", "broken-repair", "broken-undo"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("broken-panel").setAttribute("aria-busy", "true"), el("broken-status").textContent = kind2 === "apply" ? t("broken.applying") : t("broken.checking");
   }
-  function endBusy21() {
+  function endBusy22() {
     let refresh = el("broken-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
     let repair = el("broken-repair");
@@ -110381,13 +110759,13 @@ ${card.lines.join(`
     let undo = el("broken-undo");
     undo.disabled = !state.writable || !snapshotId5, undo.setAttribute("aria-busy", "false"), el("broken-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus17(message) {
+  function failStatus18(message) {
     el("broken-status").textContent = message;
   }
-  var import_react99, latest22, selected, confirming2, snapshotId5, reportRoot10, reportHost11, init_broken_smart = __esm({
+  var import_react100, latest23, selected, confirming2, snapshotId5, reportRoot10, reportHost11, init_broken_smart = __esm({
     "src/lib/health/broken-smart.ts"() {
       "use strict";
-      import_react99 = __toESM(require_react(), 1);
+      import_react100 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -110396,7 +110774,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest22 = null, selected = /* @__PURE__ */ new Set(), confirming2 = !1, snapshotId5 = null, reportHost11 = null;
+      latest23 = null, selected = /* @__PURE__ */ new Set(), confirming2 = !1, snapshotId5 = null, reportHost11 = null;
     }
   });
 
@@ -110415,11 +110793,11 @@ ${card.lines.join(`
     onToggle: onToggle2
   }) {
     let crates = payload.crates || [], chosen4 = crates.filter((crate) => pending3 === null || !crate.toggleable || !selected3.has(crate.id) ? !1 : crate.live_updates !== pending3);
-    return /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(import_jsx_runtime312.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: crates.length ? t("live.summary", { checked: payload.checked, count: payload.heavy }) : t("live.empty") }),
-      crates.length ? /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: t("live.threshold", { rules: payload.heavy_rules, matches: payload.heavy_matches }) }) : null,
-      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
-        crate.toggleable ? /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(import_jsx_runtime313.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: crates.length ? t("live.summary", { checked: payload.checked, count: payload.heavy }) : t("live.empty") }),
+      crates.length ? /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("live.threshold", { rules: payload.heavy_rules, matches: payload.heavy_matches }) }) : null,
+      crates.length ? crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)("label", { className: "gig-note", style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44 }, children: [
+        crate.toggleable ? /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
           "input",
           {
             type: "checkbox",
@@ -110430,8 +110808,8 @@ ${card.lines.join(`
             onChange: () => onToggle2(crate.id)
           }
         ) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("strong", { children: crate.path }),
+        /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("strong", { children: crate.path }),
           " — ",
           flagLabel(crate),
           " — ",
@@ -110441,10 +110819,10 @@ ${card.lines.join(`
           crate.heavy ? ` — ${t("live.heavy")}` : "",
           crate.toggleable ? "" : ` — ${t("live.unknownNote")}`
         ] })
-      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: t("live.empty") }),
-      pending3 !== null && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime312.jsxs)(import_jsx_runtime312.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)("p", { className: "gig-note", children: pending3 ? t("live.previewOn", { count: chosen4.length }) : t("live.previewOff", { count: chosen4.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime312.jsx)(
+      ] }, crate.id)) : /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("live.empty") }),
+      pending3 !== null && chosen4.length ? /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(import_jsx_runtime313.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: pending3 ? t("live.previewOn", { count: chosen4.length }) : t("live.previewOff", { count: chosen4.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
           Button_default,
           {
             type: "button",
@@ -110460,14 +110838,14 @@ ${card.lines.join(`
       ] }) : null
     ] });
   }
-  var import_jsx_runtime312, BUTTON_SX26, init_LiveUpdatePanel = __esm({
+  var import_jsx_runtime313, BUTTON_SX26, init_LiveUpdatePanel = __esm({
     "src/pages/LiveUpdatePanel.tsx"() {
       "use strict";
       init_Button2();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime312 = __toESM(require_jsx_runtime(), 1), BUTTON_SX26 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime313 = __toESM(require_jsx_runtime(), 1), BUTTON_SX26 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -110490,7 +110868,7 @@ ${card.lines.join(`
   }
   async function loadLiveUpdate() {
     let token11 = ++state.liveToken;
-    beginBusy22("check");
+    beginBusy23("check");
     let settle = "none";
     try {
       let response = await fetch(
@@ -110500,40 +110878,40 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.liveToken) return;
       if (!response.ok || payload === null) {
-        failStatus18(serverMessage(payload, t("live.unreadable"))), settle = "retry";
+        failStatus19(serverMessage(payload, t("live.unreadable"))), settle = "retry";
         return;
       }
-      latest23 = payload, selected2 = initialSelection(payload), el("live-status").textContent = "", renderLiveUpdateReport(), settle = "report";
+      latest24 = payload, selected2 = initialSelection(payload), el("live-status").textContent = "", renderLiveUpdateReport(), settle = "report";
     } catch {
       if (token11 !== state.liveToken) return;
-      failStatus18(t("live.unreachable")), settle = "retry";
+      failStatus19(t("live.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.liveToken) return;
-      endBusy22(), settle === "retry" && el("live-refresh").focus(), settle === "report" && el("live-report").focus();
+      endBusy23(), settle === "retry" && el("live-refresh").focus(), settle === "report" && el("live-report").focus();
     }
   }
   function showLiveUpdateFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("live.unreadable");
-    failStatus18(message), endBusy22(), el("live-refresh").focus();
+    failStatus19(message), endBusy23(), el("live-refresh").focus();
   }
   function repaintLiveUpdate() {
-    el("live-scope").textContent = t("gig.wholeSpace"), latest23 && renderLiveUpdateReport();
+    el("live-scope").textContent = t("gig.wholeSpace"), latest24 && renderLiveUpdateReport();
   }
   function initialSelection(payload) {
     let crates = payload.crates || [], heavy = crates.filter((crate) => crate.heavy && crate.toggleable), picked = heavy.length ? heavy : crates.filter((crate) => crate.toggleable);
     return new Set(picked.map((crate) => crate.id));
   }
   function changingIds(live) {
-    return latest23 ? (latest23.crates || []).filter((crate) => crate.toggleable && selected2.has(crate.id) && crate.live_updates !== live).map((crate) => crate.id) : [];
+    return latest24 ? (latest24.crates || []).filter((crate) => crate.toggleable && selected2.has(crate.id) && crate.live_updates !== live).map((crate) => crate.id) : [];
   }
   function renderLiveUpdateReport() {
-    if (!latest23) return;
+    if (!latest24) return;
     el("live-scope").textContent = t("gig.wholeSpace");
     let report = el("live-report");
     reportRoot11 && reportHost12 !== report && (reportRoot11.unmount(), reportRoot11 = void 0), reportHost12 = report, reportRoot11 = mountIsland(
       report,
-      (0, import_react100.createElement)(LiveUpdatePanel, {
-        payload: latest23,
+      (0, import_react101.createElement)(LiveUpdatePanel, {
+        payload: latest24,
         selected: selected2,
         pending,
         writable: state.writable,
@@ -110543,16 +110921,16 @@ ${card.lines.join(`
     );
   }
   function toggleCrate2(id) {
-    pending = null, selected2.has(id) ? selected2.delete(id) : selected2.add(id), renderLiveUpdateReport(), endBusy22();
+    pending = null, selected2.has(id) ? selected2.delete(id) : selected2.add(id), renderLiveUpdateReport(), endBusy23();
   }
   async function previewToggle(live) {
     let ids = changingIds(live);
-    if (!latest23 || !ids.length || !state.writable) {
-      pending = null, latest23 && (failStatus18(t("live.nothing")), renderLiveUpdateReport(), endBusy22());
+    if (!latest24 || !ids.length || !state.writable) {
+      pending = null, latest24 && (failStatus19(t("live.nothing")), renderLiveUpdateReport(), endBusy23());
       return;
     }
     let token11 = ++state.liveToken;
-    beginBusy22("check");
+    beginBusy23("check");
     try {
       let payload = await postJSON("/api/live-update", {
         action: "preview",
@@ -110561,16 +110939,16 @@ ${card.lines.join(`
       });
       if (token11 !== state.liveToken) return;
       if (payload.preview !== !0) {
-        failStatus18(serverMessage(payload, t("live.unreadable")));
+        failStatus19(serverMessage(payload, t("live.unreadable")));
         return;
       }
       pending = live, el("live-status").textContent = "", renderLiveUpdateReport(), (document.querySelector("[data-live-action='confirm']") ?? el("live-report")).focus();
     } catch (error2) {
       if (token11 !== state.liveToken) return;
-      failStatus18(failureOf(error2).message), el(live ? "live-on" : "live-off").focus();
+      failStatus19(failureOf(error2).message), el(live ? "live-on" : "live-off").focus();
     } finally {
       if (token11 !== state.liveToken) return;
-      endBusy22();
+      endBusy23();
     }
   }
   async function confirmToggle() {
@@ -110578,7 +110956,7 @@ ${card.lines.join(`
     let live = pending, ids = changingIds(live);
     if (!ids.length || !state.writable) return;
     let token11 = ++state.liveToken;
-    beginBusy22("apply");
+    beginBusy23("apply");
     try {
       let payload = await postJSON("/api/live-update", {
         action: "apply",
@@ -110598,16 +110976,16 @@ ${card.lines.join(`
     } catch (error2) {
       if (token11 !== state.liveToken) return;
       let failed = failureOf(error2);
-      failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el(live ? "live-on" : "live-off").focus();
+      failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el(live ? "live-on" : "live-off").focus();
     } finally {
       if (token11 !== state.liveToken) return;
-      endBusy22();
+      endBusy23();
     }
   }
   async function undoToggle() {
     if (!snapshotId6 || !state.writable) return;
     let token11 = ++state.liveToken;
-    beginBusy22("apply");
+    beginBusy23("apply");
     try {
       let payload = await postJSON("/api/live-update", {
         action: "undo",
@@ -110624,10 +111002,10 @@ ${card.lines.join(`
     } catch (error2) {
       if (token11 !== state.liveToken) return;
       let failed = failureOf(error2);
-      failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el("live-undo").focus();
+      failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el("live-undo").focus();
     } finally {
       if (token11 !== state.liveToken) return;
-      endBusy22();
+      endBusy23();
     }
   }
   async function refreshReport2(token11) {
@@ -110638,20 +111016,20 @@ ${card.lines.join(`
     let payload = await readJSON(response).catch(() => null);
     if (token11 === state.liveToken) {
       if (!response.ok || payload === null) {
-        failStatus18(serverMessage(payload, t("live.unreadable")));
+        failStatus19(serverMessage(payload, t("live.unreadable")));
         return;
       }
-      latest23 = payload, selected2 = initialSelection(payload), renderLiveUpdateReport();
+      latest24 = payload, selected2 = initialSelection(payload), renderLiveUpdateReport();
     }
   }
-  function beginBusy22(kind2) {
+  function beginBusy23(kind2) {
     for (let id of ["live-refresh", "live-off", "live-on", "live-undo"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("live-panel").setAttribute("aria-busy", "true"), el("live-status").textContent = kind2 === "apply" ? t("live.turning") : t("live.checking");
   }
-  function endBusy22() {
+  function endBusy23() {
     let refresh = el("live-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
     let off = el("live-off"), on = el("live-on");
@@ -110659,13 +111037,13 @@ ${card.lines.join(`
     let undo = el("live-undo");
     undo.disabled = !state.writable || !snapshotId6, undo.setAttribute("aria-busy", "false"), el("live-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus18(message) {
+  function failStatus19(message) {
     el("live-status").textContent = message;
   }
-  var import_react100, latest23, selected2, pending, snapshotId6, reportRoot11, reportHost12, init_live_update = __esm({
+  var import_react101, latest24, selected2, pending, snapshotId6, reportRoot11, reportHost12, init_live_update = __esm({
     "src/lib/health/live-update.ts"() {
       "use strict";
-      import_react100 = __toESM(require_react(), 1);
+      import_react101 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -110674,7 +111052,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest23 = null, selected2 = /* @__PURE__ */ new Set(), pending = null, snapshotId6 = null, reportHost12 = null;
+      latest24 = null, selected2 = /* @__PURE__ */ new Set(), pending = null, snapshotId6 = null, reportHost12 = null;
     }
   });
 
@@ -110688,25 +111066,25 @@ ${card.lines.join(`
     writable
   }) {
     let crates = payload.crates || [], databases = (payload.databases || []).filter((row) => row.status !== "in_sync");
-    return /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(import_jsx_runtime313.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: payload.unverified }),
-      /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: crates.length || databases.length ? t("engine.summary", {
+    return /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(import_jsx_runtime314.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: payload.unverified }),
+      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: crates.length || databases.length ? t("engine.summary", {
         checked: payload.checked,
         missing: payload.missing,
         stale: payload.stale,
         synced: payload.in_sync
       }) : t("engine.empty") }),
-      crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)("p", { className: "gig-note", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("strong", { children: crate.path }),
+      crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)("p", { className: "gig-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("strong", { children: crate.path }),
         " — ",
         crate.folder,
         " — ",
         statusLabel(crate.status)
       ] }, `${crate.folder}-${crate.id}`)),
-      databases.map((row) => /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("engine.database", { folder: row.folder, status: statusLabel(row.status) }) }, row.folder)),
-      pending3 && (crates.length || databases.length) ? /* @__PURE__ */ (0, import_jsx_runtime313.jsxs)(import_jsx_runtime313.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)("p", { className: "gig-note", children: t("engine.preview", { count: crates.length }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime313.jsx)(
+      databases.map((row) => /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("engine.database", { folder: row.folder, status: statusLabel(row.status) }) }, row.folder)),
+      pending3 && (crates.length || databases.length) ? /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(import_jsx_runtime314.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("engine.preview", { count: crates.length }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
           Button_default,
           {
             type: "button",
@@ -110722,14 +111100,14 @@ ${card.lines.join(`
       ] }) : null
     ] });
   }
-  var import_jsx_runtime313, BUTTON_SX27, init_EngineCratesPanel = __esm({
+  var import_jsx_runtime314, BUTTON_SX27, init_EngineCratesPanel = __esm({
     "src/pages/EngineCratesPanel.tsx"() {
       "use strict";
       init_Button2();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime313 = __toESM(require_jsx_runtime(), 1), BUTTON_SX27 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime314 = __toESM(require_jsx_runtime(), 1), BUTTON_SX27 = { textTransform: "none", minHeight: 44 };
     }
   });
 
@@ -110750,7 +111128,7 @@ ${card.lines.join(`
   }
   async function loadEngineCrates() {
     let token11 = ++state.engineToken;
-    beginBusy23("check");
+    beginBusy24("check");
     let settle = "none";
     try {
       let response = await fetch(
@@ -110760,36 +111138,36 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.engineToken) return;
       if (!response.ok || payload === null) {
-        failStatus19(serverMessage(payload, t("engine.unreadable"))), settle = "retry";
+        failStatus20(serverMessage(payload, t("engine.unreadable"))), settle = "retry";
         return;
       }
-      latest24 = payload, pending2 = !1, el("engine-status").textContent = "", renderEngineReport(), settle = "report";
+      latest25 = payload, pending2 = !1, el("engine-status").textContent = "", renderEngineReport(), settle = "report";
     } catch {
       if (token11 !== state.engineToken) return;
-      failStatus19(t("engine.unreachable")), settle = "retry";
+      failStatus20(t("engine.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.engineToken) return;
-      endBusy23(), settle === "retry" && el("engine-refresh").focus(), settle === "report" && el("engine-report").focus();
+      endBusy24(), settle === "retry" && el("engine-refresh").focus(), settle === "report" && el("engine-report").focus();
     }
   }
   function showEngineCratesFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("engine.unreadable");
-    failStatus19(message), endBusy23(), el("engine-refresh").focus();
+    failStatus20(message), endBusy24(), el("engine-refresh").focus();
   }
   function repaintEngineCrates() {
-    el("engine-scope").textContent = t("gig.wholeSpace"), latest24 && renderEngineReport();
+    el("engine-scope").textContent = t("gig.wholeSpace"), latest25 && renderEngineReport();
   }
   function needsRepair(payload) {
     return (payload.crates || []).length > 0 || payload.database_stale;
   }
   function renderEngineReport() {
-    if (!latest24) return;
+    if (!latest25) return;
     el("engine-scope").textContent = t("gig.wholeSpace");
     let report = el("engine-report");
     reportRoot12 && reportHost13 !== report && (reportRoot12.unmount(), reportRoot12 = void 0), reportHost13 = report, reportRoot12 = mountIsland(
       report,
-      (0, import_react101.createElement)(EngineCratesPanel, {
-        payload: latest24,
+      (0, import_react102.createElement)(EngineCratesPanel, {
+        payload: latest25,
         pending: pending2,
         writable: state.writable
       }),
@@ -110797,12 +111175,12 @@ ${card.lines.join(`
     );
   }
   async function previewRepair2() {
-    if (!latest24 || !needsRepair(latest24) || !state.writable) {
-      pending2 = !1, latest24 && (failStatus19(t("engine.nothing")), renderEngineReport(), endBusy23());
+    if (!latest25 || !needsRepair(latest25) || !state.writable) {
+      pending2 = !1, latest25 && (failStatus20(t("engine.nothing")), renderEngineReport(), endBusy24());
       return;
     }
     let token11 = ++state.engineToken;
-    beginBusy23("check");
+    beginBusy24("check");
     try {
       let payload = await postJSON("/api/engine-crates", {
         action: "preview",
@@ -110810,22 +111188,22 @@ ${card.lines.join(`
       });
       if (token11 !== state.engineToken) return;
       if (payload.preview !== !0) {
-        failStatus19(serverMessage(payload, t("engine.unreadable")));
+        failStatus20(serverMessage(payload, t("engine.unreadable")));
         return;
       }
-      latest24 = payload, pending2 = !0, el("engine-status").textContent = "", renderEngineReport(), (document.querySelector("[data-engine-action='confirm']") ?? el("engine-report")).focus();
+      latest25 = payload, pending2 = !0, el("engine-status").textContent = "", renderEngineReport(), (document.querySelector("[data-engine-action='confirm']") ?? el("engine-report")).focus();
     } catch (error2) {
       if (token11 !== state.engineToken) return;
-      failStatus19(failureOf(error2).message), el("engine-repair").focus();
+      failStatus20(failureOf(error2).message), el("engine-repair").focus();
     } finally {
       if (token11 !== state.engineToken) return;
-      endBusy23();
+      endBusy24();
     }
   }
   async function confirmRepair2() {
     if (!pending2 || !state.writable) return;
     let token11 = ++state.engineToken;
-    beginBusy23("apply");
+    beginBusy24("apply");
     try {
       let payload = await postJSON("/api/engine-crates", {
         action: "apply",
@@ -110842,16 +111220,16 @@ ${card.lines.join(`
     } catch (error2) {
       if (token11 !== state.engineToken) return;
       let failed = failureOf(error2);
-      failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-repair").focus();
+      failStatus20(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-repair").focus();
     } finally {
       if (token11 !== state.engineToken) return;
-      endBusy23();
+      endBusy24();
     }
   }
   async function undoRepair2() {
     if (!snapshotId7 || !state.writable) return;
     let token11 = ++state.engineToken;
-    beginBusy23("apply");
+    beginBusy24("apply");
     try {
       let payload = await postJSON("/api/engine-crates", {
         action: "undo",
@@ -110868,10 +111246,10 @@ ${card.lines.join(`
     } catch (error2) {
       if (token11 !== state.engineToken) return;
       let failed = failureOf(error2);
-      failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-undo").focus();
+      failStatus20(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-undo").focus();
     } finally {
       if (token11 !== state.engineToken) return;
-      endBusy23();
+      endBusy24();
     }
   }
   async function refreshReport3(token11) {
@@ -110882,34 +111260,34 @@ ${card.lines.join(`
     let payload = await readJSON(response).catch(() => null);
     if (token11 === state.engineToken) {
       if (!response.ok || payload === null) {
-        failStatus19(serverMessage(payload, t("engine.unreadable")));
+        failStatus20(serverMessage(payload, t("engine.unreadable")));
         return;
       }
-      latest24 = payload, renderEngineReport();
+      latest25 = payload, renderEngineReport();
     }
   }
-  function beginBusy23(kind2) {
+  function beginBusy24(kind2) {
     for (let id of ["engine-refresh", "engine-repair", "engine-undo"]) {
       let button = el(id);
       button.disabled = !0, button.setAttribute("aria-busy", "true");
     }
     el("engine-panel").setAttribute("aria-busy", "true"), el("engine-status").textContent = kind2 === "apply" ? t("engine.repairing") : t("engine.checking");
   }
-  function endBusy23() {
+  function endBusy24() {
     let refresh = el("engine-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false");
     let repair = el("engine-repair");
-    repair.disabled = !state.writable || !latest24 || !needsRepair(latest24), repair.setAttribute("aria-busy", "false");
+    repair.disabled = !state.writable || !latest25 || !needsRepair(latest25), repair.setAttribute("aria-busy", "false");
     let undo = el("engine-undo");
     undo.disabled = !state.writable || !snapshotId7, undo.setAttribute("aria-busy", "false"), el("engine-panel").setAttribute("aria-busy", "false");
   }
-  function failStatus19(message) {
+  function failStatus20(message) {
     el("engine-status").textContent = message;
   }
-  var import_react101, latest24, pending2, snapshotId7, reportRoot12, reportHost13, init_engine_crates = __esm({
+  var import_react102, latest25, pending2, snapshotId7, reportRoot12, reportHost13, init_engine_crates = __esm({
     "src/lib/health/engine-crates.ts"() {
       "use strict";
-      import_react101 = __toESM(require_react(), 1);
+      import_react102 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -110918,7 +111296,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest24 = null, pending2 = !1, snapshotId7 = null, reportHost13 = null;
+      latest25 = null, pending2 = !1, snapshotId7 = null, reportHost13 = null;
     }
   });
 
@@ -110951,10 +111329,10 @@ ${card.lines.join(`
     confirmRepair: confirmRepair4,
     writable
   }) {
-    let tracks = payload.tracks || [], repairs = highSwaps(payload).length, rows = (0, import_react102.useMemo)(
+    let tracks = payload.tracks || [], repairs = highSwaps(payload).length, rows = (0, import_react103.useMemo)(
       () => tracks.map((item) => ({ ...item, id: item.asset_id })),
       [tracks]
-    ), columns = (0, import_react102.useMemo)(() => [
+    ), columns = (0, import_react103.useMemo)(() => [
       {
         field: "track",
         headerName: t("streams.column.track"),
@@ -110990,13 +111368,13 @@ ${card.lines.join(`
         valueGetter: (_value, row) => confidenceLabel(row)
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(import_jsx_runtime314.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: tracks.length ? t("streams.summary", { checked: tracks.length, count: repairs }) : t("streams.summaryClear", { checked: tracks.length }) }),
-      payload.truncated ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("streams.truncated") }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("streams.cuesKept") }) : null,
-      confirmRepair4 ? /* @__PURE__ */ (0, import_jsx_runtime314.jsxs)(import_jsx_runtime314.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("streams.preview", { count: repairs }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(import_jsx_runtime315.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "gig-note", children: tracks.length ? t("streams.summary", { checked: tracks.length, count: repairs }) : t("streams.summaryClear", { checked: tracks.length }) }),
+      payload.truncated ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "gig-note", children: t("streams.truncated") }) : null,
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "gig-note", children: t("streams.cuesKept") }) : null,
+      confirmRepair4 ? /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(import_jsx_runtime315.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "gig-note", children: t("streams.preview", { count: repairs }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
           Button_default,
           {
             type: "button",
@@ -111010,36 +111388,36 @@ ${card.lines.join(`
           }
         )
       ] }) : null,
-      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime314.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime314.jsx)("p", { className: "gig-note", children: t("streams.empty") })
+      tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(HealthDataGrid, { rows, columns }) : /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "gig-note", children: t("streams.empty") })
     ] });
   }
-  var import_react102, import_jsx_runtime314, BUTTON_SX28, init_StreamingSwapPanel = __esm({
+  var import_react103, import_jsx_runtime315, BUTTON_SX28, init_StreamingSwapPanel = __esm({
     "src/pages/StreamingSwapPanel.tsx"() {
       "use strict";
-      import_react102 = __toESM(require_react(), 1);
+      import_react103 = __toESM(require_react(), 1);
       init_Button2();
       init_HealthDataGrid();
       init_tooltip_ref();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime314 = __toESM(require_jsx_runtime(), 1), BUTTON_SX28 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime315 = __toESM(require_jsx_runtime(), 1), BUTTON_SX28 = { textTransform: "none", minHeight: 44 };
     }
   });
 
   // src/lib/health/streaming-swap.ts
-  function beginBusy24() {
+  function beginBusy25() {
     for (let id of BUTTONS5) {
       let button = document.getElementById(id);
       button instanceof HTMLButtonElement && (button.disabled = !0);
     }
     el("streams-panel").setAttribute("aria-busy", "true");
   }
-  function endBusy24() {
+  function endBusy25() {
     el("streams-panel").setAttribute("aria-busy", "false");
     let refresh = el("streams-refresh");
     refresh instanceof HTMLButtonElement && (refresh.disabled = !1);
     let repair = el("streams-repair");
-    repair instanceof HTMLButtonElement && (repair.disabled = !state.writable || highSwaps(latest25 || emptyPlan()).length === 0);
+    repair instanceof HTMLButtonElement && (repair.disabled = !state.writable || highSwaps(latest26 || emptyPlan()).length === 0);
   }
   function emptyPlan() {
     return {
@@ -111057,7 +111435,7 @@ ${card.lines.join(`
     panel.dataset.streamsWired !== "true" && (panel.dataset.streamsWired = "true", el("streams-refresh").addEventListener("click", () => {
       loadStreamingSwap();
     }), el("streams-repair").addEventListener("click", () => {
-      confirmRepair3 = !0, latest25 && renderStreamingSwap(latest25), el("streams-report").focus();
+      confirmRepair3 = !0, latest26 && renderStreamingSwap(latest26), el("streams-report").focus();
     }), el("streams-report").addEventListener("click", (event) => {
       let button = event.target.closest("[data-streams-action]");
       !button || button.disabled || button.dataset.streamsAction === "confirm-repair" && applyRepair();
@@ -111065,7 +111443,7 @@ ${card.lines.join(`
   }
   async function loadStreamingSwap() {
     let token11 = ++state.streamsToken;
-    confirmRepair3 = !1, beginBusy24(), el("streams-status").textContent = "";
+    confirmRepair3 = !1, beginBusy25(), el("streams-status").textContent = "";
     let settle = "none";
     try {
       let response = await fetch(`/api/streaming-swap?space=${encodeURIComponent(state.space)}`);
@@ -111076,41 +111454,41 @@ ${card.lines.join(`
         el("streams-status").textContent = serverMessage(payload, t("streams.loadFailed")), settle = "retry";
         return;
       }
-      latest25 = payload, renderStreamingSwap(payload), settle = "report";
+      latest26 = payload, renderStreamingSwap(payload), settle = "report";
     } catch {
       if (token11 !== state.streamsToken) return;
       el("streams-status").textContent = t("streams.unreachable"), settle = "retry";
     } finally {
       if (token11 !== state.streamsToken) return;
-      endBusy24(), settle === "retry" && el("streams-refresh").focus(), settle === "report" && el("streams-report").focus();
+      endBusy25(), settle === "retry" && el("streams-refresh").focus(), settle === "report" && el("streams-report").focus();
     }
   }
   function showStreamingSwapFailure(error2) {
     let failed = failureOf(error2);
-    el("streams-status").textContent = failed.message || t("streams.loadFailed"), endBusy24(), failed.status === 409 && bridge.lockDown(error2), el("streams-refresh").focus();
+    el("streams-status").textContent = failed.message || t("streams.loadFailed"), endBusy25(), failed.status === 409 && bridge.lockDown(error2), el("streams-refresh").focus();
   }
   function renderStreamingSwap(payload) {
     el("streams-scope").textContent = t("gig.wholeSpace");
     let report = el("streams-report");
     reportRoot13 && reportHost14 !== report && (reportRoot13.unmount(), reportRoot13 = void 0), reportHost14 = report, reportRoot13 = mountIsland(
       report,
-      (0, import_react103.createElement)(StreamingSwapPanel, {
+      (0, import_react104.createElement)(StreamingSwapPanel, {
         payload,
         confirmRepair: confirmRepair3,
         writable: state.writable
       }),
       reportRoot13
-    ), endBusy24();
+    ), endBusy25();
   }
   function repaintStreamingSwap() {
-    el("streams-scope").textContent = t("gig.wholeSpace"), latest25 && renderStreamingSwap(latest25);
+    el("streams-scope").textContent = t("gig.wholeSpace"), latest26 && renderStreamingSwap(latest26);
   }
   async function applyRepair() {
-    if (!latest25 || !state.writable) return;
-    let swaps = highSwaps(latest25);
+    if (!latest26 || !state.writable) return;
+    let swaps = highSwaps(latest26);
     if (!swaps.length) return;
-    let token11 = ++state.streamsToken, roots = latest25.roots;
-    beginBusy24();
+    let token11 = ++state.streamsToken, roots = latest26.roots;
+    beginBusy25();
     try {
       let payload = await postJSON("/api/streaming-swap", {
         action: "apply",
@@ -111124,19 +111502,19 @@ ${card.lines.join(`
         el("streams-status").textContent = t("gigLock.queued"), confirmRepair3 = !1;
         return;
       }
-      if (confirmRepair3 = !1, latest25 = payload, el("streams-status").textContent = payload.written ? t("streams.written", { count: payload.swaps?.length || swaps.length }) : t("streams.none"), renderStreamingSwap(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.streamsToken) return;
+      if (confirmRepair3 = !1, latest26 = payload, el("streams-status").textContent = payload.written ? t("streams.written", { count: payload.swaps?.length || swaps.length }) : t("streams.none"), renderStreamingSwap(payload), payload.written && await bridge.reloadLibrary(), token11 !== state.streamsToken) return;
       el("streams-report").focus();
     } catch (error2) {
       if (token11 !== state.streamsToken) return;
       showStreamingSwapFailure(error2);
     } finally {
-      token11 === state.streamsToken && endBusy24();
+      token11 === state.streamsToken && endBusy25();
     }
   }
-  var import_react103, latest25, confirmRepair3, reportRoot13, reportHost14, BUTTONS5, init_streaming_swap = __esm({
+  var import_react104, latest26, confirmRepair3, reportRoot13, reportHost14, BUTTONS5, init_streaming_swap = __esm({
     "src/lib/health/streaming-swap.ts"() {
       "use strict";
-      import_react103 = __toESM(require_react(), 1);
+      import_react104 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -111145,13 +111523,13 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest25 = null, confirmRepair3 = !1, reportHost14 = null, BUTTONS5 = ["streams-refresh", "streams-repair"];
+      latest26 = null, confirmRepair3 = !1, reportHost14 = null, BUTTONS5 = ["streams-refresh", "streams-repair"];
     }
   });
 
   // src/pages/CrateComparePanel.tsx
   function useSectionOpen3(start2) {
-    let [open, setOpen] = (0, import_react104.useState)(start2);
+    let [open, setOpen] = (0, import_react105.useState)(start2);
     return {
       expanded: open,
       onChange: (_event, next3) => {
@@ -111164,9 +111542,9 @@ ${card.lines.join(`
     label,
     tracks,
     writable,
-    busy: busy12
+    busy: busy13
   }) {
-    let accordion = useSectionOpen3(tracks.length > 0), columns = (0, import_react104.useMemo)(() => [
+    let accordion = useSectionOpen3(tracks.length > 0), columns = (0, import_react105.useMemo)(() => [
       {
         field: "name",
         headerName: t("column.title"),
@@ -111180,7 +111558,7 @@ ${card.lines.join(`
         minWidth: 140
       }
     ], []);
-    return /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(
       Accordion_default,
       {
         className: "gig-group",
@@ -111188,9 +111566,9 @@ ${card.lines.join(`
         onChange: accordion.onChange,
         ...ACCORDION_SX3,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label, count: tracks.length }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(AccordionDetails_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(AccordionSummary_default, { expandIcon: /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(ExpandMore_default, {}), ref: tooltipRef2(tips.gigGroup), children: t("gig.groupCount", { label, count: tracks.length }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(AccordionDetails_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
               Button_default,
               {
                 type: "button",
@@ -111199,11 +111577,11 @@ ${card.lines.join(`
                 sx: BUTTON_SX29,
                 ref: tooltipRef2(tips.compareSave),
                 "data-compare-set": setKey,
-                disabled: busy12 || !writable || tracks.length === 0,
+                disabled: busy13 || !writable || tracks.length === 0,
                 children: t("compare.save")
               }
             ),
-            tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(HealthDataGrid, { rows: tracks, columns }) : /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "gig-note", children: t("compare.empty") })
+            tracks.length ? /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(HealthDataGrid, { rows: tracks, columns }) : /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { className: "gig-note", children: t("compare.empty") })
           ] })
         ]
       }
@@ -111212,47 +111590,47 @@ ${card.lines.join(`
   function CrateComparePanel({
     payload,
     writable,
-    busy: busy12
+    busy: busy13
   }) {
     let both = payload.both || [], onlyA = payload.only_a || [], onlyB = payload.only_b || [], smart = payload.a.smart || payload.b.smart;
-    return /* @__PURE__ */ (0, import_jsx_runtime315.jsxs)(import_jsx_runtime315.Fragment, { children: [
-      smart ? /* @__PURE__ */ (0, import_jsx_runtime315.jsx)("p", { className: "gig-note", children: t("compare.smart") }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(import_jsx_runtime316.Fragment, { children: [
+      smart ? /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { className: "gig-note", children: t("compare.smart") }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
         SetGroup,
         {
           setKey: "both",
           label: t("compare.both"),
           tracks: both,
           writable,
-          busy: busy12
+          busy: busy13
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
         SetGroup,
         {
           setKey: "only_a",
           label: t("compare.onlyA", { name: payload.a.name }),
           tracks: onlyA,
           writable,
-          busy: busy12
+          busy: busy13
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime315.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
         SetGroup,
         {
           setKey: "only_b",
           label: t("compare.onlyB", { name: payload.b.name }),
           tracks: onlyB,
           writable,
-          busy: busy12
+          busy: busy13
         }
       )
     ] });
   }
-  var import_react104, import_jsx_runtime315, BUTTON_SX29, ACCORDION_SX3, init_CrateComparePanel = __esm({
+  var import_react105, import_jsx_runtime316, BUTTON_SX29, ACCORDION_SX3, init_CrateComparePanel = __esm({
     "src/pages/CrateComparePanel.tsx"() {
       "use strict";
-      import_react104 = __toESM(require_react(), 1);
+      import_react105 = __toESM(require_react(), 1);
       init_Accordion2();
       init_AccordionDetails2();
       init_AccordionSummary2();
@@ -111262,7 +111640,7 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime315 = __toESM(require_jsx_runtime(), 1), BUTTON_SX29 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX3 = {
+      import_jsx_runtime316 = __toESM(require_jsx_runtime(), 1), BUTTON_SX29 = { textTransform: "none", minHeight: 44 }, ACCORDION_SX3 = {
         disableGutters: !0,
         square: !0,
         elevation: 0,
@@ -111285,11 +111663,11 @@ ${card.lines.join(`
   }
   async function loadCrateCompare() {
     if (fillCrateSelects(), state.crates.length < 2) {
-      latest26 = null, failStatus20(t("compare.needTwo")), clearReport3();
+      latest27 = null, failStatus21(t("compare.needTwo")), clearReport3();
       return;
     }
     let token11 = ++state.compareToken;
-    beginBusy25("check");
+    beginBusy26("check");
     let settle = "none";
     try {
       let a = Number(el("compare-a").value), b = Number(el("compare-b").value), extra = el("compare-subcrates").checked ? "&subcrates=1" : "", response = await fetch(
@@ -111299,37 +111677,37 @@ ${card.lines.join(`
       let payload = await readJSON(response).catch(() => null);
       if (token11 !== state.compareToken) return;
       if (!response.ok || payload === null) {
-        failStatus20(serverMessage(payload, t("compare.unreadable"))), settle = "retry";
+        failStatus21(serverMessage(payload, t("compare.unreadable"))), settle = "retry";
         return;
       }
-      latest26 = payload, el("compare-status").textContent = "", renderCrateCompareReport(payload), settle = "report";
+      latest27 = payload, el("compare-status").textContent = "", renderCrateCompareReport(payload), settle = "report";
     } catch {
       if (token11 !== state.compareToken) return;
-      failStatus20(t("compare.unreachable")), settle = "retry";
+      failStatus21(t("compare.unreachable")), settle = "retry";
     } finally {
       if (token11 !== state.compareToken) return;
-      endBusy25(), settle === "retry" && el("compare-refresh").focus(), settle === "report" && el("compare-report").focus();
+      endBusy26(), settle === "retry" && el("compare-refresh").focus(), settle === "report" && el("compare-report").focus();
     }
   }
   function showCrateCompareFailure(error2) {
     let message = error2 instanceof Error && error2.message ? error2.message : t("compare.unreadable");
-    failStatus20(message), endBusy25(), el("compare-refresh").focus();
+    failStatus21(message), endBusy26(), el("compare-refresh").focus();
   }
   function renderCrateCompareReport(payload) {
     el("compare-scope").textContent = t("gig.wholeSpace");
     let report = el("compare-report");
     reportRoot14 && reportHost15 !== report && (reportRoot14.unmount(), reportRoot14 = void 0), reportHost15 = report, reportRoot14 = mountIsland(
       report,
-      (0, import_react105.createElement)(CrateComparePanel, {
+      (0, import_react106.createElement)(CrateComparePanel, {
         payload,
         writable: state.writable,
-        busy: busy11
+        busy: busy12
       }),
       reportRoot14
     );
   }
   function repaintCrateCompare() {
-    el("compare-scope").textContent = t("gig.wholeSpace"), latest26 && renderCrateCompareReport(latest26);
+    el("compare-scope").textContent = t("gig.wholeSpace"), latest27 && renderCrateCompareReport(latest27);
   }
   function fillCrateSelects() {
     let crates = state.crates, aSelect = el("compare-a"), bSelect = el("compare-b"), prevA = Number(aSelect.value), prevB = Number(bSelect.value);
@@ -111344,9 +111722,9 @@ ${card.lines.join(`
     return node2.value = String(crate.id), node2.textContent = crate.name, node2;
   }
   async function saveSet(setKey) {
-    if (!latest26 || !state.writable || !(latest26[setKey] || []).length) return;
+    if (!latest27 || !state.writable || !(latest27[setKey] || []).length) return;
     let token11 = ++state.compareToken;
-    beginBusy25("save");
+    beginBusy26("save");
     try {
       let payload = await postJSON("/api/crate-compare", {
         action: "create",
@@ -111362,25 +111740,25 @@ ${card.lines.join(`
         return;
       }
       if (await bridge.reloadLibrary(), token11 !== state.compareToken) return;
-      fillCrateSelects(), latest26 = payload, el("compare-status").textContent = payload.written ? t("compare.written", { count: payload.count, name: payload.name }) : t("compare.empty"), renderCrateCompareReport(payload), el("compare-report").focus();
+      fillCrateSelects(), latest27 = payload, el("compare-status").textContent = payload.written ? t("compare.written", { count: payload.count, name: payload.name }) : t("compare.empty"), renderCrateCompareReport(payload), el("compare-report").focus();
     } catch (error2) {
       if (token11 !== state.compareToken) return;
       let failed = failureOf(error2);
-      failStatus20(failed.message), failed.status === 409 && bridge.lockDown(error2), el("compare-report").focus();
+      failStatus21(failed.message), failed.status === 409 && bridge.lockDown(error2), el("compare-report").focus();
     } finally {
       if (token11 !== state.compareToken) return;
-      endBusy25();
+      endBusy26();
     }
   }
-  function beginBusy25(kind2) {
-    busy11 = !0;
+  function beginBusy26(kind2) {
+    busy12 = !0;
     let refresh = el("compare-refresh");
-    refresh.disabled = !0, refresh.setAttribute("aria-busy", "true"), el("compare-panel").setAttribute("aria-busy", "true"), el("compare-status").textContent = kind2 === "save" ? t("compare.saving") : t("compare.checking"), latest26 && renderCrateCompareReport(latest26);
+    refresh.disabled = !0, refresh.setAttribute("aria-busy", "true"), el("compare-panel").setAttribute("aria-busy", "true"), el("compare-status").textContent = kind2 === "save" ? t("compare.saving") : t("compare.checking"), latest27 && renderCrateCompareReport(latest27);
   }
-  function endBusy25() {
-    busy11 = !1;
+  function endBusy26() {
+    busy12 = !1;
     let refresh = el("compare-refresh");
-    refresh.disabled = !1, refresh.setAttribute("aria-busy", "false"), el("compare-panel").setAttribute("aria-busy", "false"), latest26 && renderCrateCompareReport(latest26);
+    refresh.disabled = !1, refresh.setAttribute("aria-busy", "false"), el("compare-panel").setAttribute("aria-busy", "false"), latest27 && renderCrateCompareReport(latest27);
   }
   function clearReport3() {
     if (el("compare-scope").textContent = t("gig.wholeSpace"), !!reportRoot14) {
@@ -111391,13 +111769,13 @@ ${card.lines.join(`
       reportRoot14 = void 0, reportHost15 = null, el("compare-report").replaceChildren();
     }
   }
-  function failStatus20(message) {
+  function failStatus21(message) {
     el("compare-status").textContent = message;
   }
-  var import_react105, latest26, busy11, reportRoot14, reportHost15, init_crate_compare = __esm({
+  var import_react106, latest27, busy12, reportRoot14, reportHost15, init_crate_compare = __esm({
     "src/lib/crates/crate-compare.ts"() {
       "use strict";
-      import_react105 = __toESM(require_react(), 1);
+      import_react106 = __toESM(require_react(), 1);
       init_api();
       init_queue_notice();
       init_mount();
@@ -111406,7 +111784,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest26 = null, busy11 = !1, reportHost15 = null;
+      latest27 = null, busy12 = !1, reportHost15 = null;
     }
   });
 
@@ -111418,7 +111796,7 @@ ${card.lines.join(`
   }
   function FilesDialog() {
     let files = useFiles(), action = files.dialogAction, preview = files.dialogPreview, receipt = preview?.sample === !0, sampleRequired = !!preview?.sample_required && !receipt, ready = !!(preview?.ok && files.writable && preview.needs_confirm) && !receipt, reviewHidden = action === "delete" || action === "move" || action === "move_folder" || action === "rename_from_tags", status5 = files.writable ? files.dialogStatus : document.getElementById("status")?.textContent ?? files.dialogStatus, confirmLabel = action === "delete" ? t("files.moveToTrash") : sampleRequired ? t("files.sampleRun") : t("common.confirm"), confirmTip = action === "delete" ? tips.filesMoveTrash : sampleRequired ? tips.filesSampleRun : tips.filesConfirm, summary = sampleSentence(preview?.summary);
-    return /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)(
       Dialog_default,
       {
         open: files.dialogOpen,
@@ -111433,18 +111811,18 @@ ${card.lines.join(`
         maxWidth: "sm",
         sx: { "& .MuiDialog-paper": { maxWidth: "42rem" } },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(DialogTitle_default, { id: "files-dialog-title", component: "h2", children: receipt ? t("files.sampleTitle") : t("files.reviewTitle") }),
-          /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(DialogContentText_default, { id: "files-summary", component: "p", children: summary }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(DialogContentText_default, { className: "dialog-note", component: "p", children: receipt ? t("files.sampleCancelNote") : t("files.nothingUntilConfirm") }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(DialogTitle_default, { id: "files-dialog-title", component: "h2", children: receipt ? t("files.sampleTitle") : t("files.reviewTitle") }),
+          /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)(DialogContent_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(DialogContentText_default, { id: "files-summary", component: "p", children: summary }),
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(DialogContentText_default, { className: "dialog-note", component: "p", children: receipt ? t("files.sampleCancelNote") : t("files.nothingUntilConfirm") }),
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               Box_default,
               {
                 id: "files-name-label",
                 className: "files-field",
                 hidden: action !== "rename",
                 sx: action !== "rename" ? { display: "none" } : void 0,
-                children: /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
                   TextField_default,
                   {
                     id: "files-name",
@@ -111458,14 +111836,14 @@ ${card.lines.join(`
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               Box_default,
               {
                 id: "files-replace-label",
                 className: "files-field",
                 hidden: action !== "replace",
                 sx: action !== "replace" ? { display: "none" } : void 0,
-                children: /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
                   TextField_default,
                   {
                     id: "files-replacement",
@@ -111480,25 +111858,25 @@ ${card.lines.join(`
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)("ul", { id: "files-changes", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)("ul", { id: "files-changes", children: [
               (preview?.changes || []).map((change, index) => {
                 let crates = Array.isArray(change.crates) && change.crates.length ? ` ${t("files.changeCrates", { crates: change.crates.join(", ") })}` : "", effect4 = change.effect === "trash" ? t("files.trash") : change.to;
-                return /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: `${change.from} → ${effect4}${crates}` }, `change-${index}`);
+                return /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("li", { children: `${change.from} → ${effect4}${crates}` }, `change-${index}`);
               }),
-              (preview?.skipped || []).map((skip2, index) => /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: skip2 }, `skip-${index}`)),
+              (preview?.skipped || []).map((skip2, index) => /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("li", { children: skip2 }, `skip-${index}`)),
               (preview?.left_alone || []).map((row, index) => {
                 let name = row.file || row.from || "", reason = sampleSentence(row.reason);
-                return /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: name ? `${name}: ${reason}` : reason }, `left-${index}`);
+                return /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("li", { children: name ? `${name}: ${reason}` : reason }, `left-${index}`);
               }),
-              (preview?.remaining_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: t("files.sampleRemaining", { count: Number(preview?.remaining_count) }) }, "remaining") : null,
-              preview?.more ? /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("li", { children: t("files.andMore", { count: Number(preview.more) }) }, "more") : null
+              (preview?.remaining_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("li", { children: t("files.sampleRemaining", { count: Number(preview?.remaining_count) }) }, "remaining") : null,
+              preview?.more ? /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("li", { children: t("files.andMore", { count: Number(preview.more) }) }, "more") : null
             ] }),
-            stemsLines(preview?.stems, preview?.changes?.some((change) => change.effect === "trash") ?? !1).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { className: "dialog-note files-stems", children: line2 }, `stems-${index}`)),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { id: "files-warning", className: "dialog-note", children: preview?.warning || "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)("p", { id: "files-dialog-status", className: "dialog-status", role: "status", "aria-live": "polite", children: status5 })
+            stemsLines(preview?.stems, preview?.changes?.some((change) => change.effect === "trash") ?? !1).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("p", { className: "dialog-note files-stems", children: line2 }, `stems-${index}`)),
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("p", { id: "files-warning", className: "dialog-note", children: preview?.warning || "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)("p", { id: "files-dialog-status", className: "dialog-status", role: "status", "aria-live": "polite", children: status5 })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime316.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)(DialogActions_default, { className: "dialog-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               Button_default,
               {
                 id: "files-cancel",
@@ -111508,7 +111886,7 @@ ${card.lines.join(`
                 children: t("common.cancel")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               Button_default,
               {
                 id: "files-review",
@@ -111522,7 +111900,7 @@ ${card.lines.join(`
                 children: t("files.review")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               Button_default,
               {
                 id: "files-confirm",
@@ -111540,7 +111918,7 @@ ${card.lines.join(`
                 children: confirmLabel
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               Button_default,
               {
                 id: "files-sample-accept",
@@ -111556,7 +111934,7 @@ ${card.lines.join(`
                 children: t("files.sampleAccept")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime316.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
               Button_default,
               {
                 id: "files-sample-restore",
@@ -111576,7 +111954,7 @@ ${card.lines.join(`
       }
     );
   }
-  var import_jsx_runtime316, init_FilesDialog = __esm({
+  var import_jsx_runtime317, init_FilesDialog = __esm({
     "src/pages/FilesDialog.tsx"() {
       "use strict";
       init_Box4();
@@ -111593,16 +111971,16 @@ ${card.lines.join(`
       init_sample_run();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime316 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime317 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // node_modules/@mui/material/internal/svg-icons/MoreHoriz.mjs
-  var import_jsx_runtime317, MoreHoriz_default, init_MoreHoriz = __esm({
+  var import_jsx_runtime318, MoreHoriz_default, init_MoreHoriz = __esm({
     "node_modules/@mui/material/internal/svg-icons/MoreHoriz.mjs"() {
       "use client";
       init_createSvgIcon2();
-      import_jsx_runtime317 = __toESM(require_jsx_runtime(), 1), MoreHoriz_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime317.jsx)("path", {
+      import_jsx_runtime318 = __toESM(require_jsx_runtime(), 1), MoreHoriz_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime318.jsx)("path", {
         d: "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
       }), "MoreHoriz");
     }
@@ -111618,12 +111996,12 @@ ${card.lines.join(`
       nativeButton,
       ...buttonBaseProps
     } = otherProps, ownerState = props;
-    return /* @__PURE__ */ (0, import_jsx_runtime318.jsx)("li", {
-      children: /* @__PURE__ */ (0, import_jsx_runtime318.jsx)(BreadcrumbCollapsedButton, {
+    return /* @__PURE__ */ (0, import_jsx_runtime319.jsx)("li", {
+      children: /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbCollapsedButton, {
         focusRipple: !0,
         ...buttonBaseProps,
         ownerState,
-        children: /* @__PURE__ */ (0, import_jsx_runtime318.jsx)(BreadcrumbCollapsedIcon, {
+        children: /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbCollapsedIcon, {
           as: slots.CollapsedIcon,
           ownerState,
           ...slotProps.collapsedIcon
@@ -111631,7 +112009,7 @@ ${card.lines.join(`
       })
     });
   }
-  var import_jsx_runtime318, BreadcrumbCollapsedButton, BreadcrumbCollapsedIcon, BreadcrumbCollapsed_default, init_BreadcrumbCollapsed = __esm({
+  var import_jsx_runtime319, BreadcrumbCollapsedButton, BreadcrumbCollapsedIcon, BreadcrumbCollapsed_default, init_BreadcrumbCollapsed = __esm({
     "node_modules/@mui/material/Breadcrumbs/BreadcrumbCollapsed.mjs"() {
       "use client";
       init_colorManipulator2();
@@ -111639,7 +112017,7 @@ ${card.lines.join(`
       init_memoTheme2();
       init_MoreHoriz();
       init_ButtonBase2();
-      import_jsx_runtime318 = __toESM(require_jsx_runtime(), 1), BreadcrumbCollapsedButton = styled_default2(ButtonBase_default, {
+      import_jsx_runtime319 = __toESM(require_jsx_runtime(), 1), BreadcrumbCollapsedButton = styled_default2(ButtonBase_default, {
         name: "MuiBreadcrumbCollapsed"
       })(memoTheme_default(({
         theme
@@ -111677,14 +112055,14 @@ ${card.lines.join(`
 
   // node_modules/@mui/material/Breadcrumbs/Breadcrumbs.mjs
   function insertSeparators(items, className, separator, ownerState) {
-    return items.reduce((acc, current5, index) => (acc.push(current5), index < items.length - 1 && acc.push(/* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbsSeparator, {
+    return items.reduce((acc, current5, index) => (acc.push(current5), index < items.length - 1 && acc.push(/* @__PURE__ */ (0, import_jsx_runtime320.jsx)(BreadcrumbsSeparator, {
       "aria-hidden": !0,
       className,
       ownerState,
       children: separator
     }, `separator-${index}`)), acc), []);
   }
-  var React300, import_jsx_runtime319, useUtilityClasses112, BreadcrumbsRoot, BreadcrumbsOl, BreadcrumbsSeparator, Breadcrumbs, Breadcrumbs_default, init_Breadcrumbs = __esm({
+  var React300, import_jsx_runtime320, useUtilityClasses112, BreadcrumbsRoot, BreadcrumbsOl, BreadcrumbsSeparator, Breadcrumbs, Breadcrumbs_default, init_Breadcrumbs = __esm({
     "node_modules/@mui/material/Breadcrumbs/Breadcrumbs.mjs"() {
       "use client";
       React300 = __toESM(require_react(), 1);
@@ -111696,7 +112074,7 @@ ${card.lines.join(`
       init_Typography2();
       init_BreadcrumbCollapsed();
       init_breadcrumbsClasses();
-      import_jsx_runtime319 = __toESM(require_jsx_runtime(), 1), useUtilityClasses112 = (ownerState) => {
+      import_jsx_runtime320 = __toESM(require_jsx_runtime(), 1), useUtilityClasses112 = (ownerState) => {
         let {
           classes: classes2
         } = ownerState;
@@ -111766,7 +112144,7 @@ ${card.lines.join(`
             let focusable = listRef.current.querySelector("a[href],button,[tabindex]");
             focusable && focusable.focus();
           };
-          return itemsBeforeCollapse + itemsAfterCollapse >= allItems2.length ? allItems2 : [...allItems2.slice(0, itemsBeforeCollapse), /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbCollapsed_default, {
+          return itemsBeforeCollapse + itemsAfterCollapse >= allItems2.length ? allItems2 : [...allItems2.slice(0, itemsBeforeCollapse), /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(BreadcrumbCollapsed_default, {
             "aria-label": expandText,
             slots: {
               CollapsedIcon: slots.CollapsedIcon
@@ -111776,18 +112154,18 @@ ${card.lines.join(`
             },
             onClick: handleClickExpand
           }, "ellipsis"), ...allItems2.slice(allItems2.length - itemsAfterCollapse, allItems2.length)];
-        }, allItems = React300.Children.toArray(children).filter((child) => /* @__PURE__ */ React300.isValidElement(child)).map((child, index) => /* @__PURE__ */ (0, import_jsx_runtime319.jsx)("li", {
+        }, allItems = React300.Children.toArray(children).filter((child) => /* @__PURE__ */ React300.isValidElement(child)).map((child, index) => /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("li", {
           className: classes2.li,
           children: child
         }, `child-${index}`));
-        return /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbsRoot, {
+        return /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(BreadcrumbsRoot, {
           ref,
           component,
           color: "textSecondary",
           className: clsx_default(classes2.root, className),
           ownerState,
           ...other,
-          children: /* @__PURE__ */ (0, import_jsx_runtime319.jsx)(BreadcrumbsOl, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(BreadcrumbsOl, {
             className: classes2.ol,
             ref: listRef,
             ownerState,
@@ -111808,7 +112186,7 @@ ${card.lines.join(`
 
   // src/components/UnfinishedWrites.tsx
   function UnfinishedWrites() {
-    let live = (0, import_react106.useRef)(!0), [rows, setRows] = (0, import_react106.useState)([]), [loaded, setLoaded] = (0, import_react106.useState)(!1), [working, setWorking] = (0, import_react106.useState)(null), [note2, setNote] = (0, import_react106.useState)(""), [overwrite, setOverwrite] = (0, import_react106.useState)(() => /* @__PURE__ */ new Set()), pull = (0, import_react106.useCallback)(async () => {
+    let live = (0, import_react107.useRef)(!0), [rows, setRows] = (0, import_react107.useState)([]), [loaded, setLoaded] = (0, import_react107.useState)(!1), [working, setWorking] = (0, import_react107.useState)(null), [note2, setNote] = (0, import_react107.useState)(""), [overwrite, setOverwrite] = (0, import_react107.useState)(() => /* @__PURE__ */ new Set()), pull = (0, import_react107.useCallback)(async () => {
       try {
         let next3 = await loadUnfinished();
         if (!live.current) return;
@@ -111818,7 +112196,7 @@ ${card.lines.join(`
         setRows([]), setLoaded(!0);
       }
     }, []);
-    (0, import_react106.useEffect)(() => {
+    (0, import_react107.useEffect)(() => {
       live.current = !0;
       let run = () => {
         pull();
@@ -111876,7 +112254,7 @@ ${card.lines.join(`
         live.current && setWorking(null);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(
       Box_default,
       {
         id: "files-unfinished",
@@ -111885,27 +112263,27 @@ ${card.lines.join(`
         "aria-labelledby": "files-unfinished-title",
         "aria-busy": !loaded || working !== null,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("h2", { id: "files-unfinished-title", children: t("files.unfinishedTitle") }),
-          loaded && rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { className: "files-empty", children: t("files.unfinishedEmpty") }) : null,
-          rows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("ul", { children: rows.map((row) => {
+          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("h2", { id: "files-unfinished-title", children: t("files.unfinishedTitle") }),
+          loaded && rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { className: "files-empty", children: t("files.unfinishedEmpty") }) : null,
+          rows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("ul", { children: rows.map((row) => {
             let name = unfinishedFileName(row.file);
-            return /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("span", { children: [
+            return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("li", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("span", { children: [
                 t("files.unfinishedFile"),
                 " ",
                 name
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("span", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("span", { children: [
                 t("files.unfinishedAttempted"),
                 " ",
                 row.attempted
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime320.jsxs)("span", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("span", { children: [
                 t("files.unfinishedReason"),
                 " ",
                 codedText(row.reason, row.code)
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
                 Button_default,
                 {
                   id: `files-unfinished-retry-${row.id}`,
@@ -111920,7 +112298,7 @@ ${card.lines.join(`
                   children: t("files.unfinishedRetry")
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime320.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
                 Button_default,
                 {
                   id: `files-unfinished-restore-${row.id}`,
@@ -111937,15 +112315,15 @@ ${card.lines.join(`
               )
             ] }, row.id);
           }) }) : null,
-          note2 ? /* @__PURE__ */ (0, import_jsx_runtime320.jsx)("p", { id: "files-unfinished-note", role: "status", children: note2 }) : null
+          note2 ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "files-unfinished-note", role: "status", children: note2 }) : null
         ]
       }
     );
   }
-  var import_react106, import_jsx_runtime320, init_UnfinishedWrites = __esm({
+  var import_react107, import_jsx_runtime321, init_UnfinishedWrites = __esm({
     "src/components/UnfinishedWrites.tsx"() {
       "use strict";
-      import_react106 = __toESM(require_react(), 1);
+      import_react107 = __toESM(require_react(), 1);
       init_Box4();
       init_Button2();
       init_api();
@@ -111956,7 +112334,7 @@ ${card.lines.join(`
       init_state();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime320 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime321 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -111967,7 +112345,7 @@ ${card.lines.join(`
     };
   }
   function FileIcon({ kind: kind2 }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
       "svg",
       {
         viewBox: "0 0 24 24",
@@ -111975,13 +112353,13 @@ ${card.lines.join(`
         height: "20",
         "aria-hidden": "true",
         className: `files-icon ${kind2 === "drive" ? "files-icon-drive" : "files-icon-folder"}`,
-        children: /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinejoin: "round", d: kind2 === "drive" ? "M5 8.5h14v8H5z M8 14.5h.01 M12 14.5h4" : "M4 8.5h6l2 2h8v7.5H4z" })
+        children: /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinejoin: "round", d: kind2 === "drive" ? "M5 8.5h14v8H5z M8 14.5h.01 M12 14.5h4" : "M4 8.5h6l2 2h8v7.5H4z" })
       }
     );
   }
   function FilesToolbar() {
     let files = useFiles(), crumbs = files.breadcrumb.length ? files.breadcrumb : files.atRoots || !files.path ? [{ name: t("files.roots"), path: "" }] : [{ name: files.path, path: files.path }];
-    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(
       Toolbar_default,
       {
         className: "browser-bar",
@@ -111990,7 +112368,7 @@ ${card.lines.join(`
         "aria-label": t("files.toolbar"),
         sx: { minHeight: 0, flexWrap: "wrap", gap: 1 },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
             Button_default,
             {
               id: "files-up",
@@ -112001,7 +112379,7 @@ ${card.lines.join(`
               children: t("common.up")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
             Breadcrumbs_default,
             {
               id: "files-path",
@@ -112013,7 +112391,7 @@ ${card.lines.join(`
                 minWidth: 0,
                 "& .MuiBreadcrumbs-ol": { flexWrap: "nowrap" }
               },
-              children: crumbs.map((crumb, index) => !(index === crumbs.length - 1) && crumb.path ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+              children: crumbs.map((crumb, index) => !(index === crumbs.length - 1) && crumb.path ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
                 Button_default,
                 {
                   type: "button",
@@ -112023,7 +112401,7 @@ ${card.lines.join(`
                   children: crumb.name
                 },
                 `${crumb.path}:${crumb.name}:${index}`
-              ) : /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+              ) : /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
                 Typography_default,
                 {
                   className: "files-crumb",
@@ -112035,7 +112413,7 @@ ${card.lines.join(`
               ))
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
             TextField_default,
             {
               id: "files-search",
@@ -112051,8 +112429,8 @@ ${card.lines.join(`
               onInput: (event) => files.onSearchInput(event.target.value)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(Button_default, { id: "files-refresh", type: "button", ref: tooltipRef9(tips.filesRefresh), onClick: () => files.refresh(), children: t("common.refresh") }),
-          /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(Button_default, { id: "files-refresh", type: "button", ref: tooltipRef9(tips.filesRefresh), onClick: () => files.refresh(), children: t("common.refresh") }),
+          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
             Button_default,
             {
               id: "files-elsewhere",
@@ -112071,8 +112449,8 @@ ${card.lines.join(`
     return path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path);
   }
   function FilesActions() {
-    let files = useFiles(), selected3 = files.selectedEntries, locked = files.locked, [leftFolder, setLeftFolder] = (0, import_react107.useState)(null), [leavingFolder, setLeavingFolder] = (0, import_react107.useState)(!1);
-    (0, import_react107.useEffect)(() => {
+    let files = useFiles(), selected3 = files.selectedEntries, locked = files.locked, [leftFolder, setLeftFolder] = (0, import_react108.useState)(null), [leavingFolder, setLeavingFolder] = (0, import_react108.useState)(!1);
+    (0, import_react108.useEffect)(() => {
       setLeftFolder(null);
     }, [files.path]);
     async function toggleLeaveFolder() {
@@ -112088,8 +112466,8 @@ ${card.lines.join(`
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(Box_default, { className: "files-actions", "aria-label": t("files.actionsLabel"), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(Box_default, { className: "files-actions", "aria-label": t("files.actionsLabel"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         Button_default,
         {
           id: "files-rename",
@@ -112100,7 +112478,7 @@ ${card.lines.join(`
           children: t("crates.rename")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         Button_default,
         {
           id: "files-rename-from-tags",
@@ -112112,7 +112490,7 @@ ${card.lines.join(`
           children: t("files.renameFromTags")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         Button_default,
         {
           id: "files-leave-folder",
@@ -112126,7 +112504,7 @@ ${card.lines.join(`
           children: t("files.leaveFolder")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         Button_default,
         {
           id: "files-move",
@@ -112137,7 +112515,7 @@ ${card.lines.join(`
           children: t("files.moveToFolder")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         Button_default,
         {
           id: "files-move-folder",
@@ -112148,7 +112526,7 @@ ${card.lines.join(`
           children: t("files.moveFolder")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         Button_default,
         {
           id: "files-replace",
@@ -112159,7 +112537,7 @@ ${card.lines.join(`
           children: t("files.replaceFile")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         Button_default,
         {
           id: "files-delete",
@@ -112170,7 +112548,7 @@ ${card.lines.join(`
           children: t("common.delete")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         Button_default,
         {
           id: "files-move-here",
@@ -112183,7 +112561,7 @@ ${card.lines.join(`
           children: t("files.moveHere")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         Button_default,
         {
           id: "files-pick-cancel",
@@ -112204,8 +112582,8 @@ ${card.lines.join(`
       entry2.missing ? "is-missing" : "",
       active2 ? "is-active" : ""
     ].filter(Boolean).join(" ");
-    return openKind ? /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("div", { className, role: "listitem", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(
+    return openKind ? /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("div", { className, role: "listitem", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(
         "button",
         {
           type: "button",
@@ -112220,19 +112598,19 @@ ${card.lines.join(`
             entry2.missing ? files.markActive(index) : files.openRow(entry2, index);
           },
           children: [
-            entry2.kind === "drive" || entry2.kind === "folder" ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FileIcon, { kind: entry2.kind === "drive" ? "drive" : "folder" }) : null,
-            entry2.detail && (entry2.kind === "folder" || entry2.kind === "drive") ? /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("span", { className: "files-root-copy", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-root-label", children: entry2.name }),
-              /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-root-detail", children: entry2.detail })
-            ] }) : /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(import_jsx_runtime321.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { children: entry2.name }),
-              entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null
+            entry2.kind === "drive" || entry2.kind === "folder" ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(FileIcon, { kind: entry2.kind === "drive" ? "drive" : "folder" }) : null,
+            entry2.detail && (entry2.kind === "folder" || entry2.kind === "drive") ? /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("span", { className: "files-root-copy", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "files-root-label", children: entry2.name }),
+              /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "files-root-detail", children: entry2.detail })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(import_jsx_runtime322.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { children: entry2.name }),
+              entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null
             ] }),
-            entry2.missing ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-badge", children: t("files.driveMissing") }) : null
+            entry2.missing ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "files-badge", children: t("files.driveMissing") }) : null
           ]
         }
       ),
-      entry2.removable && entry2.serato ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      entry2.removable && entry2.serato ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         "button",
         {
           type: "button",
@@ -112246,7 +112624,7 @@ ${card.lines.join(`
           children: t("portable.check")
         }
       ) : null
-    ] }) : entry2.kind !== "file" ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+    ] }) : entry2.kind !== "file" ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
       "button",
       {
         type: "button",
@@ -112258,8 +112636,8 @@ ${card.lines.join(`
         "aria-label": t("files.shortcut", { name: entry2.name }),
         children: t("files.shortcut", { name: entry2.name })
       }
-    ) }) : /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("label", { className: "files-file", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+    ) }) : /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("div", { className, role: "listitem", children: /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("label", { className: "files-file", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         "input",
         {
           ref: tooltipRef9(selectFile(entry2.name, entry2.path)),
@@ -112272,9 +112650,9 @@ ${card.lines.join(`
           onChange: (event) => files.toggleFile(entry2, index, event.currentTarget.checked)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-name", children: entry2.name }),
-      entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null,
-      entry2.in_library ? /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("span", { className: "files-badge", children: t("files.inLibrary") }) : null
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "files-name", children: entry2.name }),
+      entry2.detail ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "files-match-detail", children: entry2.detail }) : null,
+      entry2.in_library ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "files-badge", children: t("files.inLibrary") }) : null
     ] }) });
   }
   function visibleWindow(rowCount, scrollTop, viewHeight, rowHeight) {
@@ -112282,8 +112660,8 @@ ${card.lines.join(`
     return { start: start2, end: end2 };
   }
   function FilesList() {
-    let files = useFiles(), listRef = (0, import_react107.useRef)(null), [scrollTop, setScrollTop] = (0, import_react107.useState)(0), [viewHeight, setViewHeight] = (0, import_react107.useState)(600);
-    (0, import_react107.useLayoutEffect)(() => {
+    let files = useFiles(), listRef = (0, import_react108.useRef)(null), [scrollTop, setScrollTop] = (0, import_react108.useState)(0), [viewHeight, setViewHeight] = (0, import_react108.useState)(600);
+    (0, import_react108.useLayoutEffect)(() => {
       let list = listRef.current;
       if (!list) return;
       setViewHeight(list.clientHeight || 600), setScrollTop(list.scrollTop);
@@ -112296,17 +112674,17 @@ ${card.lines.join(`
     }, [files.rows, files.loading, files.error, files.atRoots, files.searching, files.active]);
     let rows = files.rows, { start: start2, end: end2 } = visibleWindow(rows.length, scrollTop, viewHeight, files.rowHeight), rowHeight = files.rowHeight, notes = [];
     files.loading && notes.push(files.atRoots ? t("files.readingRootsNote") : t("files.readingFolderNote")), files.error && notes.push(files.error), files.message && notes.push(files.message), files.truncated && notes.push(files.searching ? t("files.searchTruncated") : t("files.truncated"));
-    let ariaLabel = files.searching ? t("files.searchResults") : files.atRoots ? t("files.roots") : t("files.contents"), emptyLoading = files.loading && !rows.length, emptyError = !!files.error && !rows.length, emptyRoots = files.atRoots && !files.roots.length, emptyFolder = !rows.length, body2, tabIndex = 0;
+    let ariaLabel = files.searching ? t("files.searchResults") : files.atRoots ? t("files.roots") : t("files.contents"), emptyLoading = files.loading && !rows.length, emptyError = !!files.error && !rows.length, emptyRoots = files.atRoots && !files.roots.length, emptyFolder = !rows.length, body3, tabIndex = 0;
     if (emptyLoading) {
       let reading = files.searching ? t("files.searching") : files.atRoots ? t("files.readingRootsNote") : t("files.readingFolderNote");
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { className: "files-empty", children: reading });
+      body3 = /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { className: "files-empty", children: reading });
     } else if (emptyError)
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { className: "files-empty", children: files.error });
+      body3 = /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { className: "files-empty", children: files.error });
     else if (emptyRoots)
-      tabIndex = -1, body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)("div", { className: "files-empty-state", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("h2", { children: t("files.noRoots") }),
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { children: t("files.noRootsBody") }),
-        /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+      tabIndex = -1, body3 = /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("div", { className: "files-empty-state", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("h2", { children: t("files.noRoots") }),
+        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { children: t("files.noRootsBody") }),
+        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
           Button_default,
           {
             id: "files-run-setup",
@@ -112321,15 +112699,15 @@ ${card.lines.join(`
       ] });
     else if (emptyFolder) {
       let empty = files.searching ? t("files.noMatches", { query: files.query }) : t("files.empty");
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { className: "files-empty", children: empty });
+      body3 = /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { className: "files-empty", children: empty });
     } else {
       tabIndex = -1;
       let windowRows = [];
       for (let index = start2; index < end2; index += 1) {
         let entry2 = rows[index];
-        entry2 && windowRows.push(/* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FileRow, { entry: entry2, index }, `${entry2.path}:${index}`));
+        entry2 && windowRows.push(/* @__PURE__ */ (0, import_jsx_runtime322.jsx)(FileRow, { entry: entry2, index }, `${entry2.path}:${index}`));
       }
-      body2 = /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("div", { className: "files-spacer", style: { height: `${rows.length * rowHeight}px` }, children: /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("div", { className: "files-window", style: { transform: `translateY(${start2 * rowHeight}px)` }, children: windowRows }) });
+      body3 = /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("div", { className: "files-spacer", style: { height: `${rows.length * rowHeight}px` }, children: /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("div", { className: "files-window", style: { transform: `translateY(${start2 * rowHeight}px)` }, children: windowRows }) });
     }
     function onScroll2(event) {
       let node2 = event.currentTarget;
@@ -112340,10 +112718,10 @@ ${card.lines.join(`
     function onKey2(event) {
       files.onListKey(event.nativeEvent);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(import_jsx_runtime321.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "files-pick", className: "files-pick", hidden: !files.pick, children: t("files.chooseDestination") }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)("p", { id: "files-status", className: "notice", role: "status", "aria-live": "polite", children: notes.join(" ") }),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(import_jsx_runtime322.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "files-pick", className: "files-pick", hidden: !files.pick, children: t("files.chooseDestination") }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "files-status", className: "notice", role: "status", "aria-live": "polite", children: notes.join(" ") }),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
         "div",
         {
           id: "files-list",
@@ -112356,23 +112734,23 @@ ${card.lines.join(`
           tabIndex,
           onScroll: onScroll2,
           onKeyDown: onKey2,
-          children: body2
+          children: body3
         }
       )
     ] });
   }
   function FilesPanel() {
-    return /* @__PURE__ */ (0, import_jsx_runtime321.jsxs)(import_jsx_runtime321.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(UnfinishedWrites, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FilesToolbar, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FilesList, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime321.jsx)(FilesActions, {})
+    return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(import_jsx_runtime322.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(UnfinishedWrites, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(FilesToolbar, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(FilesList, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(FilesActions, {})
     ] });
   }
-  var import_react107, import_react_dom7, import_jsx_runtime321, FILE_OVERSCAN, init_FilesPanel = __esm({
+  var import_react108, import_react_dom7, import_jsx_runtime322, FILE_OVERSCAN, init_FilesPanel = __esm({
     "src/pages/FilesPanel.tsx"() {
       "use strict";
-      import_react107 = __toESM(require_react(), 1), import_react_dom7 = __toESM(require_react_dom(), 1);
+      import_react108 = __toESM(require_react(), 1), import_react_dom7 = __toESM(require_react_dom(), 1);
       init_Box4();
       init_Breadcrumbs2();
       init_Button2();
@@ -112389,42 +112767,42 @@ ${card.lines.join(`
       init_portable();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime321 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime322 = __toESM(require_jsx_runtime(), 1);
       FILE_OVERSCAN = 8;
     }
   });
 
   // src/components/PortableDialog.tsx
   function PortableDialog() {
-    let files = useFiles(), report = files.portableReport, busy12 = files.portableSmartBusy, verdict = "";
+    let files = useFiles(), report = files.portableReport, busy13 = files.portableSmartBusy, verdict = "";
     report && (report.missing_drive ? verdict = t("portable.missing") : report.ready ? verdict = t("portable.ready") : verdict = t("portable.notReady"));
     let shown = report ? report.findings.slice(0, FINDING_CAP) : [], hidden = report ? report.findings.length - shown.length : 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(import_jsx_runtime322.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("h2", { id: "portable-title", children: t("portable.title") }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-note", className: "dialog-note", children: t("portable.readOnly") }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-dialog-smart-note", className: "dialog-note", children: t("portable.smartNote") }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-verdict", children: verdict }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-summary", children: report?.summary ?? "" }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("ul", { id: "portable-findings", children: [
-        shown.map((finding, index) => /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("li", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "portable-kind", children: portableKindLabel(finding.kind) }),
-          finding.fix ? /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)(import_jsx_runtime322.Fragment, { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(import_jsx_runtime323.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("h2", { id: "portable-title", children: t("portable.title") }),
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { id: "portable-note", className: "dialog-note", children: t("portable.readOnly") }),
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { id: "portable-dialog-smart-note", className: "dialog-note", children: t("portable.smartNote") }),
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { id: "portable-verdict", children: verdict }),
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { id: "portable-summary", children: report?.summary ?? "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("ul", { id: "portable-findings", children: [
+        shown.map((finding, index) => /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("li", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { className: "portable-kind", children: portableKindLabel(finding.kind) }),
+          finding.fix ? /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(import_jsx_runtime323.Fragment, { children: [
             " ",
-            /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("span", { className: "portable-fix", children: finding.fix })
+            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { className: "portable-fix", children: finding.fix })
           ] }) : null
         ] }, `finding-${index}`)),
-        (report?.errors ?? []).map((error2, index) => /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("li", { children: error2.crate ? `${error2.crate}: ${error2.message}` : error2.message }, `error-${index}`)),
-        hidden > 0 ? /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("li", { children: t("files.andMore", { count: hidden }) }) : null
+        (report?.errors ?? []).map((error2, index) => /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("li", { children: error2.crate ? `${error2.crate}: ${error2.message}` : error2.message }, `error-${index}`)),
+        hidden > 0 ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("li", { children: t("files.andMore", { count: hidden }) }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)("p", { id: "portable-status", className: "dialog-status", role: "status", "aria-live": "polite", children: files.portableStatus }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(StickCuePanel, { surface: "files" }),
-      /* @__PURE__ */ (0, import_jsx_runtime322.jsxs)("div", { className: "dialog-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("p", { id: "portable-status", className: "dialog-status", role: "status", "aria-live": "polite", children: files.portableStatus }),
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(StickCuePanel, { surface: "files" }),
+      /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("div", { className: "dialog-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
           "button",
           {
             id: "portable-dialog-smart-copy",
             type: "button",
-            disabled: busy12,
+            disabled: busy13,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartCopy);
             },
@@ -112434,12 +112812,12 @@ ${card.lines.join(`
             children: t("portable.smartCopy")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
           "button",
           {
             id: "portable-dialog-smart-restore",
             type: "button",
-            disabled: busy12,
+            disabled: busy13,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartRestore);
             },
@@ -112449,13 +112827,13 @@ ${card.lines.join(`
             children: t("portable.smartRestore")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
           "button",
           {
             id: "portable-dialog-smart-confirm",
             type: "button",
             hidden: !files.portableSmartConfirm,
-            disabled: busy12,
+            disabled: busy13,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartConfirm);
             },
@@ -112465,13 +112843,13 @@ ${card.lines.join(`
             children: t("portable.smartConfirm")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
           "button",
           {
             id: "portable-dialog-smart-overwrite",
             type: "button",
             hidden: !files.portableSmartOverwrite,
-            disabled: busy12,
+            disabled: busy13,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartOverwrite);
             },
@@ -112481,7 +112859,7 @@ ${card.lines.join(`
             children: t("portable.smartOverwrite")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime322.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
           "button",
           {
             id: "portable-close",
@@ -112496,7 +112874,7 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_jsx_runtime322, init_PortableDialog = __esm({
+  var import_jsx_runtime323, init_PortableDialog = __esm({
     "src/components/PortableDialog.tsx"() {
       "use strict";
       init_FilesContext();
@@ -112505,7 +112883,7 @@ ${card.lines.join(`
       init_portable();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime322 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime323 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -112523,12 +112901,12 @@ ${card.lines.join(`
   }
   function mountFilesIslands() {
     let panel = el("files-panel"), dialog = el("files-dialog"), portable = el("portable-dialog");
-    panelRoot5 = mountIsland(panel, (0, import_react108.createElement)(FilesPanel), rootFor(panel, panelRoot5, panelHost4)), dialogRoot = mountIsland(dialog, (0, import_react108.createElement)(FilesDialog), rootFor(dialog, dialogRoot, dialogHost)), portableRoot = mountIsland(portable, (0, import_react108.createElement)(PortableDialog), rootFor(portable, portableRoot, portableHost)), panelHost4 = panel, dialogHost = dialog, portableHost = portable;
+    panelRoot5 = mountIsland(panel, (0, import_react109.createElement)(FilesPanel), rootFor(panel, panelRoot5, panelHost4)), dialogRoot = mountIsland(dialog, (0, import_react109.createElement)(FilesDialog), rootFor(dialog, dialogRoot, dialogHost)), portableRoot = mountIsland(portable, (0, import_react109.createElement)(PortableDialog), rootFor(portable, portableRoot, portableHost)), panelHost4 = panel, dialogHost = dialog, portableHost = portable;
   }
-  var import_react108, panelRoot5, dialogRoot, portableRoot, panelHost4, dialogHost, portableHost, init_files_mount = __esm({
+  var import_react109, panelRoot5, dialogRoot, portableRoot, panelHost4, dialogHost, portableHost, init_files_mount = __esm({
     "src/lib/files/files-mount.tsx"() {
       "use strict";
-      import_react108 = __toESM(require_react(), 1);
+      import_react109 = __toESM(require_react(), 1);
       init_mount();
       init_FilesDialog();
       init_FilesPanel();
@@ -112638,12 +113016,12 @@ ${card.lines.join(`
 
   // src/components/AutoCuesDialog.tsx
   function AutoCuesDialog({ open, space, crate, onClose, onLocked }) {
-    let [reply, setReply] = (0, import_react109.useState)(null), [error2, setError] = (0, import_react109.useState)(""), [loading, setLoading] = (0, import_react109.useState)(!1), [busy12, setBusy2] = (0, import_react109.useState)(!1), [done, setDone] = (0, import_react109.useState)(null), [undone, setUndone] = (0, import_react109.useState)(!1);
-    (0, import_react109.useEffect)(() => {
+    let [reply, setReply] = (0, import_react110.useState)(null), [error2, setError] = (0, import_react110.useState)(""), [loading, setLoading] = (0, import_react110.useState)(!1), [busy13, setBusy2] = (0, import_react110.useState)(!1), [done, setDone] = (0, import_react110.useState)(null), [undone, setUndone] = (0, import_react110.useState)(!1);
+    (0, import_react110.useEffect)(() => {
       if (!open || crate === null) return;
       let cancel = !1;
-      return setLoading(!0), setError(""), setReply(null), setDone(null), setUndone(!1), postJSON("/api/auto-cues", autoCuesBody("preview", space, crate)).then((body2) => {
-        cancel || (setReply(body2), setLoading(!1));
+      return setLoading(!0), setError(""), setReply(null), setDone(null), setUndone(!1), postJSON("/api/auto-cues", autoCuesBody("preview", space, crate)).then((body3) => {
+        cancel || (setReply(body3), setLoading(!1));
       }).catch((err) => {
         cancel || (setError(failureOf(err).message), setLoading(!1));
       }), () => {
@@ -112654,8 +113032,8 @@ ${card.lines.join(`
       if (crate !== null) {
         setBusy2(!0), setError("");
         try {
-          let body2 = await postJSON("/api/auto-cues", autoCuesBody("apply", space, crate));
-          setReply(body2), body2.written && body2.snapshot_id && setDone({ count: body2.written_ids?.length ?? 0, snapshot: body2.snapshot_id });
+          let body3 = await postJSON("/api/auto-cues", autoCuesBody("apply", space, crate));
+          setReply(body3), body3.written && body3.snapshot_id && setDone({ count: body3.written_ids?.length ?? 0, snapshot: body3.snapshot_id });
         } catch (err) {
           let failure = failureOf(err);
           setError(failure.message), failure.status === 409 && onLocked?.(err);
@@ -112680,7 +113058,7 @@ ${card.lines.join(`
     let ready = reply?.tracks.filter((track) => track.status === "ready") ?? [], summary = "";
     loading ? summary = t("autoCues.loading") : error2 ? summary = error2 : undone ? summary = t("autoCues.undone") : done ? summary = t("autoCues.done", { count: done.count }) : reply && (summary = autoCuesSummary(reply));
     let skipped = reply && !done && !loading ? autoCuesSkipped(reply) : "";
-    return /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(
       Dialog_default,
       {
         open,
@@ -112691,43 +113069,43 @@ ${card.lines.join(`
         fullWidth: !0,
         maxWidth: "sm",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogTitle_default, { id: "auto-cues-title", children: t("autoCues.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogContentText_default, { id: "auto-cues-summary", "aria-live": "polite", children: summary }),
-            skipped ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(DialogContentText_default, { id: "auto-cues-skipped", children: skipped }) : null,
-            !done && ready.length ? /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("ul", { id: "auto-cues-list", className: "auto-cues-list", "aria-label": t("autoCues.listLabel"), children: [
-              ready.slice(0, LIST_LIMIT).map((track) => /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)("li", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("strong", { children: track.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogTitle_default, { id: "auto-cues-title", children: t("autoCues.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogContent_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "auto-cues-summary", "aria-live": "polite", children: summary }),
+            skipped ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "auto-cues-skipped", children: skipped }) : null,
+            !done && ready.length ? /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("ul", { id: "auto-cues-list", className: "auto-cues-list", "aria-label": t("autoCues.listLabel"), children: [
+              ready.slice(0, LIST_LIMIT).map((track) => /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)("li", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("strong", { children: track.name }),
                 track.artist ? ` — ${track.artist}` : "",
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("br", {}),
-                /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("span", { className: "auto-cues-times", children: autoCuesLine(track, (ms) => lengthLabel(ms)) })
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("br", {}),
+                /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("span", { className: "auto-cues-times", children: autoCuesLine(track, (ms) => lengthLabel(ms)) })
               ] }, track.id)),
-              ready.length > LIST_LIMIT ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)("li", { children: t("autoCues.more", { count: ready.length - LIST_LIMIT }) }) : null
+              ready.length > LIST_LIMIT ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("li", { children: t("autoCues.more", { count: ready.length - LIST_LIMIT }) }) : null
             ] }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime323.jsxs)(DialogActions_default, { children: [
-            done && !undone ? /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogActions_default, { children: [
+            done && !undone ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               Button_default,
               {
                 id: "auto-cues-undo",
                 type: "button",
                 ref: tooltipRef2(tips.autoCuesUndo),
-                disabled: busy12,
+                disabled: busy13,
                 onClick: () => {
                   undo();
                 },
                 children: t("autoCues.undo")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(Button_default, { id: "auto-cues-cancel", type: "button", ref: tooltipRef2(tips.autoCuesClose), onClick: onClose, children: done ? t("common.close") : t("common.cancel") }),
-            done ? null : /* @__PURE__ */ (0, import_jsx_runtime323.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(Button_default, { id: "auto-cues-cancel", type: "button", ref: tooltipRef2(tips.autoCuesClose), onClick: onClose, children: done ? t("common.close") : t("common.cancel") }),
+            done ? null : /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
               Button_default,
               {
                 id: "auto-cues-apply",
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.autoCuesApply),
-                disabled: loading || busy12 || error2 !== "" || !autoCuesCanApply(reply),
+                disabled: loading || busy13 || error2 !== "" || !autoCuesCanApply(reply),
                 onClick: () => {
                   apply2();
                 },
@@ -112739,10 +113117,10 @@ ${card.lines.join(`
       }
     );
   }
-  var import_react109, import_jsx_runtime323, LIST_LIMIT, init_AutoCuesDialog = __esm({
+  var import_react110, import_jsx_runtime324, LIST_LIMIT, init_AutoCuesDialog = __esm({
     "src/components/AutoCuesDialog.tsx"() {
       "use strict";
-      import_react109 = __toESM(require_react(), 1);
+      import_react110 = __toESM(require_react(), 1);
       init_Button2();
       init_Dialog2();
       init_DialogActions2();
@@ -112755,7 +113133,7 @@ ${card.lines.join(`
       init_format();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime323 = __toESM(require_jsx_runtime(), 1), LIST_LIMIT = 50;
+      import_jsx_runtime324 = __toESM(require_jsx_runtime(), 1), LIST_LIMIT = 50;
     }
   });
 
@@ -112771,11 +113149,11 @@ ${card.lines.join(`
 
   // src/components/CullDialog.tsx
   function CullDialog({ open, space, crate, onClose, onLocked }) {
-    let [tracks, setTracks] = (0, import_react110.useState)([]), [index, setIndex] = (0, import_react110.useState)(0), [culled, setCulled] = (0, import_react110.useState)([]), [loading, setLoading] = (0, import_react110.useState)(!1), [error2, setError] = (0, import_react110.useState)(""), [busy12, setBusy2] = (0, import_react110.useState)(!1), [saved, setSaved] = (0, import_react110.useState)(null), [undone, setUndone] = (0, import_react110.useState)(!1), stopRef = (0, import_react110.useRef)(null), started = (0, import_react110.useRef)(!1);
+    let [tracks, setTracks] = (0, import_react111.useState)([]), [index, setIndex] = (0, import_react111.useState)(0), [culled, setCulled] = (0, import_react111.useState)([]), [loading, setLoading] = (0, import_react111.useState)(!1), [error2, setError] = (0, import_react111.useState)(""), [busy13, setBusy2] = (0, import_react111.useState)(!1), [saved, setSaved] = (0, import_react111.useState)(null), [undone, setUndone] = (0, import_react111.useState)(!1), stopRef = (0, import_react111.useRef)(null), started = (0, import_react111.useRef)(!1);
     function stopPreview() {
       stopRef.current = null, started.current && (pause(), started.current = !1);
     }
-    (0, import_react110.useEffect)(() => {
+    (0, import_react111.useEffect)(() => {
       if (!open) {
         stopRef.current = null, started.current && (pause(), started.current = !1);
         return;
@@ -112790,7 +113168,7 @@ ${card.lines.join(`
           snap.currentTime >= stop2.until && (stopRef.current = null, pause(), started.current = !1);
         }
       });
-    }, [open]), (0, import_react110.useEffect)(() => {
+    }, [open]), (0, import_react111.useEffect)(() => {
       if (!open || crate === null) return;
       let cancel = !1;
       setLoading(!0), setError(""), setTracks([]), setIndex(0), setCulled([]), setSaved(null), setUndone(!1);
@@ -112802,8 +113180,8 @@ ${card.lines.join(`
         });
         if (!response.ok) throw new Error(payload.error || t("error.requestFailed"));
         return payload;
-      }).then((body2) => {
-        cancel || (setTracks(body2.tracks), setLoading(!1));
+      }).then((body3) => {
+        cancel || (setTracks(body3.tracks), setLoading(!1));
       }).catch((err) => {
         cancel || (setError(failureOf(err).message), setLoading(!1));
       }), () => {
@@ -112812,7 +113190,7 @@ ${card.lines.join(`
     }, [open, space, crate]);
     let track = tracks[index] ?? null, atEnd = !loading && error2 === "" && tracks.length > 0 && track === null, barsOff = track?.bars_32_reason != null, dropOff = track?.drop_reason != null;
     function mark(keep) {
-      !track || busy12 || saved || (stopPreview(), setCulled((prev2) => keep ? prev2.filter((id) => id !== track.id) : prev2.includes(track.id) ? prev2 : [...prev2, track.id]), setIndex((current5) => current5 + 1));
+      !track || busy13 || saved || (stopPreview(), setCulled((prev2) => keep ? prev2.filter((id) => id !== track.id) : prev2.includes(track.id) ? prev2 : [...prev2, track.id]), setIndex((current5) => current5 + 1));
     }
     function playIntro() {
       track && (stopRef.current = null, started.current = !0, playFrom(track.id, track.intro_seconds));
@@ -112831,14 +113209,14 @@ ${card.lines.join(`
       if (!(crate === null || !confirmEnabled(culled.length))) {
         setBusy2(!0), setError(""), stopPreview();
         try {
-          let body2 = await postJSON("/api/cull", {
+          let body3 = await postJSON("/api/cull", {
             action: "apply",
             confirm: !0,
             space,
             crate,
             ids: culled
           });
-          body2.written && body2.snapshot_id ? setSaved(body2.snapshot_id) : setError(t("cull.nothingNew"));
+          body3.written && body3.snapshot_id ? setSaved(body3.snapshot_id) : setError(t("cull.nothingNew"));
         } catch (err) {
           let failure = failureOf(err);
           setError(failure.message), failure.status === 409 && onLocked?.(err);
@@ -112861,7 +113239,7 @@ ${card.lines.join(`
       }
     }
     let status5 = "";
-    return loading ? status5 = t("cull.loading") : undone ? status5 = t("cull.undone") : saved ? status5 = t("cull.saved") : error2 ? status5 = error2 : tracks.length === 0 ? status5 = t("cull.empty") : atEnd && (status5 = t("cull.doneSwipe")), /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(
+    return loading ? status5 = t("cull.loading") : undone ? status5 = t("cull.undone") : saved ? status5 = t("cull.saved") : error2 ? status5 = error2 : tracks.length === 0 ? status5 = t("cull.empty") : atEnd && (status5 = t("cull.doneSwipe")), /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(
       Dialog_default,
       {
         open,
@@ -112872,73 +113250,73 @@ ${card.lines.join(`
         fullWidth: !0,
         maxWidth: "sm",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogTitle_default, { id: "cull-title", children: t("cull.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogContent_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-safety", children: t("cull.safety") }),
-            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-count", "aria-live": "polite", children: t("cull.count", { count: culled.length }) }),
-            status5 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-status", "aria-live": "polite", children: status5 }) : null,
-            track ? /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogContentText_default, { id: "cull-track", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("strong", { children: track.title || t("cull.untitled") }),
+          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogTitle_default, { id: "cull-title", children: t("cull.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(DialogContent_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { id: "cull-safety", children: t("cull.safety") }),
+            /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { id: "cull-count", "aria-live": "polite", children: t("cull.count", { count: culled.length }) }),
+            status5 ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { id: "cull-status", "aria-live": "polite", children: status5 }) : null,
+            track ? /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(DialogContentText_default, { id: "cull-track", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("strong", { children: track.title || t("cull.untitled") }),
               track.artist ? ` — ${track.artist}` : "",
-              /* @__PURE__ */ (0, import_jsx_runtime324.jsx)("br", {}),
+              /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("br", {}),
               t("cull.position", { index: index + 1, total: tracks.length })
             ] }) : null,
-            track && barsOff ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-no-bpm", children: t("cull.noBpm") }) : null,
-            track && dropOff ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(DialogContentText_default, { id: "cull-no-cue", children: t("cull.noHotCue") }) : null
+            track && barsOff ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { id: "cull-no-bpm", children: t("cull.noBpm") }) : null,
+            track && dropOff ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { id: "cull-no-cue", children: t("cull.noHotCue") }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(DialogActions_default, { children: [
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(Button_default, { id: "cull-keep", type: "button", ref: tooltipRef2(tips.cullKeep), disabled: busy12, onClick: () => mark(!0), children: t("cull.keep") }) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(Button_default, { id: "cull-mark", type: "button", ref: tooltipRef2(tips.cullMark), disabled: busy12, onClick: () => mark(!1), children: t("cull.cull") }) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(Button_default, { id: "cull-intro", type: "button", ref: tooltipRef2(tips.cullIntro), disabled: busy12, onClick: playIntro, children: t("cull.intro") }) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(DialogActions_default, { children: [
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(Button_default, { id: "cull-keep", type: "button", ref: tooltipRef2(tips.cullKeep), disabled: busy13, onClick: () => mark(!0), children: t("cull.keep") }) : null,
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(Button_default, { id: "cull-mark", type: "button", ref: tooltipRef2(tips.cullMark), disabled: busy13, onClick: () => mark(!1), children: t("cull.cull") }) : null,
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(Button_default, { id: "cull-intro", type: "button", ref: tooltipRef2(tips.cullIntro), disabled: busy13, onClick: playIntro, children: t("cull.intro") }) : null,
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
               Button_default,
               {
                 id: "cull-bars",
                 type: "button",
                 ref: tooltipRef2(barsOff ? tips.cullBarsDisabled : tips.cullBars),
-                disabled: busy12 || barsOff,
+                disabled: busy13 || barsOff,
                 onClick: playBars,
                 children: t("cull.bars")
               }
             ) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
               Button_default,
               {
                 id: "cull-drop",
                 type: "button",
                 ref: tooltipRef2(dropOff ? tips.cullDropDisabled : tips.cullDrop),
-                disabled: busy12 || dropOff,
+                disabled: busy13 || dropOff,
                 onClick: playDrop,
                 children: t("cull.drop")
               }
             ) : null,
-            !saved && tracks.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+            !saved && tracks.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
               Button_default,
               {
                 id: "cull-back",
                 type: "button",
                 ref: tooltipRef2(tips.cullBack),
-                disabled: busy12 || index === 0,
+                disabled: busy13 || index === 0,
                 onClick: () => {
                   stopPreview(), setIndex((current5) => Math.max(0, current5 - 1));
                 },
                 children: t("cull.back")
               }
             ) : null,
-            saved && !undone ? /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+            saved && !undone ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
               Button_default,
               {
                 id: "cull-undo",
                 type: "button",
                 ref: tooltipRef2(tips.cullUndo),
-                disabled: busy12,
+                disabled: busy13,
                 onClick: () => {
                   undo();
                 },
                 children: t("cull.undo")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
               Button_default,
               {
                 id: "cull-cancel",
@@ -112950,14 +113328,14 @@ ${card.lines.join(`
                 children: saved ? t("common.close") : t("common.cancel")
               }
             ),
-            saved ? null : /* @__PURE__ */ (0, import_jsx_runtime324.jsx)(
+            saved ? null : /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
               Button_default,
               {
                 id: "cull-confirm",
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(confirmEnabled(culled.length) ? tips.cullConfirm : tips.cullConfirmOff),
-                disabled: loading || busy12 || error2 !== "" || !confirmEnabled(culled.length),
+                disabled: loading || busy13 || error2 !== "" || !confirmEnabled(culled.length),
                 onClick: () => {
                   confirm();
                 },
@@ -112969,10 +113347,10 @@ ${card.lines.join(`
       }
     );
   }
-  var import_react110, import_jsx_runtime324, init_CullDialog = __esm({
+  var import_react111, import_jsx_runtime325, init_CullDialog = __esm({
     "src/components/CullDialog.tsx"() {
       "use strict";
-      import_react110 = __toESM(require_react(), 1);
+      import_react111 = __toESM(require_react(), 1);
       init_Button2();
       init_Dialog2();
       init_DialogActions2();
@@ -112985,7 +113363,7 @@ ${card.lines.join(`
       init_i18n();
       init_player();
       init_tooltip_strings();
-      import_jsx_runtime324 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime325 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -113065,27 +113443,27 @@ ${card.lines.join(`
     onClose,
     onLocked
   }) {
-    let [venues, setVenues] = (0, import_react111.useState)([]), [venue, setVenue] = (0, import_react111.useState)(""), [days, setDays] = (0, import_react111.useState)(90), [report, setReport] = (0, import_react111.useState)(null), [error2, setError] = (0, import_react111.useState)(""), [loading, setLoading] = (0, import_react111.useState)(!1), [busy12, setBusy2] = (0, import_react111.useState)(!1), [snapshot5, setSnapshot] = (0, import_react111.useState)(null);
-    (0, import_react111.useEffect)(() => {
+    let [venues, setVenues] = (0, import_react112.useState)([]), [venue, setVenue] = (0, import_react112.useState)(""), [days, setDays] = (0, import_react112.useState)(90), [report, setReport] = (0, import_react112.useState)(null), [error2, setError] = (0, import_react112.useState)(""), [loading, setLoading] = (0, import_react112.useState)(!1), [busy13, setBusy2] = (0, import_react112.useState)(!1), [snapshot5, setSnapshot] = (0, import_react112.useState)(null);
+    (0, import_react112.useEffect)(() => {
       if (!open) return;
       let cancel = !1;
-      return setError(""), setReport(null), loadVenueSessions(space).then((body2) => {
+      return setError(""), setReport(null), loadVenueSessions(space).then((body3) => {
         if (cancel) return;
-        let names = body2.venues ?? [];
-        setVenues(names), setVenue((current5) => current5 || names[0] || ""), setSnapshot(body2.snapshot_id ?? null);
+        let names = body3.venues ?? [];
+        setVenues(names), setVenue((current5) => current5 || names[0] || ""), setSnapshot(body3.snapshot_id ?? null);
       }).catch((caught) => {
         cancel || setError(failureOf(caught).message);
       }), () => {
         cancel = !0;
       };
-    }, [open, space]), (0, import_react111.useEffect)(() => {
+    }, [open, space]), (0, import_react112.useEffect)(() => {
       if (!open || crate === null || !venue.trim()) {
         setReport(null);
         return;
       }
       let cancel = !1;
-      return setLoading(!0), setError(""), loadVenueFlags(space, crate, venue.trim(), days).then((body2) => {
-        cancel || (setReport(body2), setSnapshot(body2.snapshot_id ?? snapshot5), setLoading(!1));
+      return setLoading(!0), setError(""), loadVenueFlags(space, crate, venue.trim(), days).then((body3) => {
+        cancel || (setReport(body3), setSnapshot(body3.snapshot_id ?? snapshot5), setLoading(!1));
       }).catch((caught) => {
         cancel || (setError(failureOf(caught).message), setLoading(!1));
       }), () => {
@@ -113093,7 +113471,7 @@ ${card.lines.join(`
       };
     }, [open, space, crate, venue, days]);
     async function build() {
-      if (crate === null || !venue.trim() || busy12) return;
+      if (crate === null || !venue.trim() || busy13) return;
       let count = report?.fresh_count ?? 0;
       if (await openConfirm({
         title: t("venueRepeat.freshTitle", { venue: venue.trim() }),
@@ -113116,7 +113494,7 @@ ${card.lines.join(`
       }
     }
     async function undo() {
-      if (busy12) return;
+      if (busy13) return;
       let id = (await previewFreshUndo(space)).snapshot_id;
       if (!id) {
         setError(t("venueRepeat.undoMissing"));
@@ -113143,14 +113521,14 @@ ${card.lines.join(`
       }
     }
     let repeats2 = report?.repeats ?? [], fresh = report?.fresh ?? [];
-    return /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(Dialog_default, { open, onClose, "aria-labelledby": "venue-repeat-title", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogTitle_default, { id: "venue-repeat-title", children: t("venueRepeat.title") }),
-      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(DialogContent_default, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { children: t("venueRepeat.help") }),
-        crate === null ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { children: t("venueRepeat.needsCrate") }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-venue", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: t("venueRepeat.venueLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)(Dialog_default, { open, onClose, "aria-labelledby": "venue-repeat-title", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(DialogTitle_default, { id: "venue-repeat-title", children: t("venueRepeat.title") }),
+      /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)(DialogContent_default, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(DialogContentText_default, { children: t("venueRepeat.help") }),
+        crate === null ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("p", { children: t("venueRepeat.needsCrate") }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-venue", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("span", { children: t("venueRepeat.venueLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
             "input",
             {
               id: "venue-repeat-venue",
@@ -113164,10 +113542,10 @@ ${card.lines.join(`
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("datalist", { id: "venue-repeat-venues", children: venues.map((name) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("option", { value: name }, name)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-days", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("span", { children: t("venueRepeat.daysLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("datalist", { id: "venue-repeat-venues", children: venues.map((name) => /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("option", { value: name }, name)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)("label", { className: "venue-repeat-field", htmlFor: "venue-repeat-days", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("span", { children: t("venueRepeat.daysLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
             "input",
             {
               id: "venue-repeat-days",
@@ -113181,26 +113559,26 @@ ${card.lines.join(`
             }
           )
         ] }),
-        loading ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { children: t("venueRepeat.loading") }) : null,
-        error2 ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { role: "alert", children: error2 }) : null,
-        report ? /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(import_jsx_runtime325.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("h3", { children: t("venueRepeat.repeatsHeading") }),
-          repeats2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { children: t("venueRepeat.noRepeats") }) : /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("ul", { children: repeats2.map((row) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("li", { children: t("venueRepeat.repeatLine", {
+        loading ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("p", { children: t("venueRepeat.loading") }) : null,
+        error2 ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("p", { role: "alert", children: error2 }) : null,
+        report ? /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)(import_jsx_runtime326.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("h3", { children: t("venueRepeat.repeatsHeading") }),
+          repeats2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("p", { children: t("venueRepeat.noRepeats") }) : /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("ul", { children: repeats2.map((row) => /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("li", { children: t("venueRepeat.repeatLine", {
             title: row.name,
             artist: row.artist,
             date: row.last_played || t("venueRepeat.unknownDate")
           }) }, row.id)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("h3", { children: t("venueRepeat.freshHeading", { venue: venue.trim() }) }),
-          fresh.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("p", { children: t("venueRepeat.noFresh") }) : /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("ul", { children: fresh.map((row) => /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("li", { children: row.artist ? `${row.name} — ${row.artist}` : row.name }, row.id)) })
+          /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("h3", { children: t("venueRepeat.freshHeading", { venue: venue.trim() }) }),
+          fresh.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("p", { children: t("venueRepeat.noFresh") }) : /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("ul", { children: fresh.map((row) => /* @__PURE__ */ (0, import_jsx_runtime326.jsx)("li", { children: row.artist ? `${row.name} — ${row.artist}` : row.name }, row.id)) })
         ] }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(DialogActions_default, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)(DialogActions_default, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
           Button_default,
           {
             id: "venue-repeat-build",
             type: "button",
-            disabled: busy12 || crate === null || !venue.trim() || (report?.fresh_count ?? 0) === 0,
+            disabled: busy13 || crate === null || !venue.trim() || (report?.fresh_count ?? 0) === 0,
             "aria-label": t("venueRepeat.build"),
             ref: tooltipRef2(tips.venueRepeatBuild),
             onClick: () => {
@@ -113209,12 +113587,12 @@ ${card.lines.join(`
             children: t("venueRepeat.build")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
           Button_default,
           {
             id: "venue-repeat-undo",
             type: "button",
-            disabled: busy12 || !snapshot5,
+            disabled: busy13 || !snapshot5,
             "aria-label": t("venueRepeat.undo"),
             ref: tooltipRef2(tips.venueRepeatUndo),
             onClick: () => {
@@ -113223,7 +113601,7 @@ ${card.lines.join(`
             children: t("venueRepeat.undo")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
           Button_default,
           {
             id: "venue-repeat-close",
@@ -113237,10 +113615,10 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_react111, import_jsx_runtime325, init_VenueRepeatDialog = __esm({
+  var import_react112, import_jsx_runtime326, init_VenueRepeatDialog = __esm({
     "src/components/VenueRepeatDialog.tsx"() {
       "use strict";
-      import_react111 = __toESM(require_react(), 1);
+      import_react112 = __toESM(require_react(), 1);
       init_Button2();
       init_Dialog2();
       init_DialogActions2();
@@ -113254,7 +113632,7 @@ ${card.lines.join(`
       init_i18n();
       init_shared_dialog();
       init_tooltip_strings();
-      import_jsx_runtime325 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime326 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -113288,10 +113666,10 @@ ${card.lines.join(`
     ink = "rail",
     items
   }) {
-    let [anchor, setAnchor] = (0, import_react112.useState)(null), [colorway, setColorway] = (0, import_react112.useState)(() => getSettingsState().colorway), moreRef = (0, import_react112.useRef)(null), skipRestore = (0, import_react112.useRef)(!1), open = !!anchor, label = moreLabel ?? t("crates.moreActions"), bindTooltip = tooltipRef2(moreTip);
-    (0, import_react112.useLayoutEffect)(() => subscribeSettings(() => {
+    let [anchor, setAnchor] = (0, import_react113.useState)(null), [colorway, setColorway] = (0, import_react113.useState)(() => getSettingsState().colorway), moreRef = (0, import_react113.useRef)(null), skipRestore = (0, import_react113.useRef)(!1), open = !!anchor, label = moreLabel ?? t("crates.moreActions"), bindTooltip = tooltipRef2(moreTip);
+    (0, import_react113.useLayoutEffect)(() => subscribeSettings(() => {
       setColorway(getSettingsState().colorway);
-    }), []), (0, import_react112.useLayoutEffect)(() => {
+    }), []), (0, import_react113.useLayoutEffect)(() => {
       let node2 = moreRef.current;
       node2 && paintMoreInk(node2, ink);
     }, [colorway, ink]);
@@ -113302,8 +113680,8 @@ ${card.lines.join(`
       let node2 = moreRef.current;
       node2 && node2.isConnected && node2.focus();
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)("span", { className: "crate-overflow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime327.jsxs)("span", { className: "crate-overflow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         Button_default,
         {
           id: buttonId,
@@ -113322,7 +113700,7 @@ ${card.lines.join(`
           children: t("crates.more")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
         Menu_default,
         {
           id: menuId,
@@ -113344,7 +113722,7 @@ ${card.lines.join(`
               dense: !0
             }
           },
-          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
+          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
             MenuItem_default,
             {
               id: item.id,
@@ -113368,10 +113746,10 @@ ${card.lines.join(`
       )
     ] });
   }
-  var import_react112, import_jsx_runtime326, BUTTON_SX30, init_CrateOverflowMenu = __esm({
+  var import_react113, import_jsx_runtime327, BUTTON_SX30, init_CrateOverflowMenu = __esm({
     "src/components/CrateOverflowMenu.tsx"() {
       "use strict";
-      import_react112 = __toESM(require_react(), 1);
+      import_react113 = __toESM(require_react(), 1);
       init_Button2();
       init_Menu2();
       init_MenuItem2();
@@ -113379,7 +113757,7 @@ ${card.lines.join(`
       init_i18n();
       init_settings();
       init_tooltip_strings();
-      import_jsx_runtime326 = __toESM(require_jsx_runtime(), 1), BUTTON_SX30 = { textTransform: "none", minWidth: 0 };
+      import_jsx_runtime327 = __toESM(require_jsx_runtime(), 1), BUTTON_SX30 = { textTransform: "none", minWidth: 0 };
     }
   });
 
@@ -113426,8 +113804,8 @@ ${card.lines.join(`
 
   // src/pages/CrateActions.tsx
   function LocalMirrorDialog({ open, onClose }) {
-    let [reply, setReply] = (0, import_react113.useState)(null), [error2, setError] = (0, import_react113.useState)(""), [loading, setLoading] = (0, import_react113.useState)(!1), [busy12, setBusy2] = (0, import_react113.useState)(!1);
-    (0, import_react113.useEffect)(() => {
+    let [reply, setReply] = (0, import_react114.useState)(null), [error2, setError] = (0, import_react114.useState)(""), [loading, setLoading] = (0, import_react114.useState)(!1), [busy13, setBusy2] = (0, import_react114.useState)(!1);
+    (0, import_react114.useEffect)(() => {
       if (!open) return;
       let crate = state.activeCrate;
       if (typeof crate != "number") {
@@ -113439,8 +113817,8 @@ ${card.lines.join(`
         action: "preview",
         space: state.space,
         crate
-      }).then((body2) => {
-        cancel || (setReply(body2), setLoading(!1));
+      }).then((body3) => {
+        cancel || (setReply(body3), setLoading(!1));
       }).catch((err) => {
         if (cancel) return;
         let failure = failureOf(err);
@@ -113456,17 +113834,17 @@ ${card.lines.join(`
       if (typeof crate == "number") {
         setBusy2(!0), setError("");
         try {
-          let body2 = await postJSON("/api/local-mirror", {
+          let body3 = await postJSON("/api/local-mirror", {
             action: "create",
             confirm: !0,
             space: state.space,
             crate
           });
-          if (onClose(), isQueuedWrite(body2)) {
+          if (onClose(), isQueuedWrite(body3)) {
             setNotice(t("gigLock.queued"));
             return;
           }
-          setNotice(localMirrorDone(body2)), await (await Promise.resolve().then(() => (init_views(), views_exports))).loadLibrary();
+          setNotice(localMirrorDone(body3)), await (await Promise.resolve().then(() => (init_views(), views_exports))).loadLibrary();
         } catch (err) {
           let failure = failureOf(err);
           setError(failure.message), failure.status === 409 && ((await Promise.resolve().then(() => (init_views(), views_exports))).lockDown(failure), onClose());
@@ -113476,7 +113854,7 @@ ${card.lines.join(`
       }
     }
     let blocked = localMirrorBlocked(reply), summary = loading ? t("localMirror.counting") : error2 || (reply ? localMirrorSummary(reply) : "");
-    return /* @__PURE__ */ (0, import_jsx_runtime327.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime328.jsxs)(
       Dialog_default,
       {
         open,
@@ -113487,10 +113865,10 @@ ${card.lines.join(`
         fullWidth: !0,
         maxWidth: "sm",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(DialogTitle_default, { id: "local-mirror-title", children: t("localMirror.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(DialogContent_default, { children: /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(DialogContentText_default, { id: "local-mirror-summary", "aria-live": "polite", children: summary }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime327.jsxs)(DialogActions_default, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(DialogTitle_default, { id: "local-mirror-title", children: t("localMirror.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(DialogContent_default, { children: /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(DialogContentText_default, { id: "local-mirror-summary", "aria-live": "polite", children: summary }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime328.jsxs)(DialogActions_default, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
               Button_default,
               {
                 id: "local-mirror-cancel",
@@ -113500,14 +113878,14 @@ ${card.lines.join(`
                 children: t("common.cancel")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
               Button_default,
               {
                 id: "local-mirror-create",
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.localMirrorCreate),
-                disabled: loading || busy12 || error2 !== "" || blocked || reply === null,
+                disabled: loading || busy13 || error2 !== "" || blocked || reply === null,
                 onClick: () => {
                   createCopy();
                 },
@@ -113520,8 +113898,8 @@ ${card.lines.join(`
     );
   }
   function CrateActions() {
-    let crates = useCrates(), [mirrorOpen, setMirrorOpen] = (0, import_react113.useState)(!1), closeMirror = (0, import_react113.useCallback)(() => setMirrorOpen(!1), []), [autoCuesOpen, setAutoCuesOpen] = (0, import_react113.useState)(!1), closeAutoCues = (0, import_react113.useCallback)(() => setAutoCuesOpen(!1), []), [cullOpen, setCullOpen] = (0, import_react113.useState)(!1), closeCull = (0, import_react113.useCallback)(() => setCullOpen(!1), []), [venueOpen, setVenueOpen] = (0, import_react113.useState)(!1), closeVenue = (0, import_react113.useCallback)(() => setVenueOpen(!1), []), [leftAlone, setLeftAlone] = (0, import_react113.useState)(null), [leaving, setLeaving] = (0, import_react113.useState)(!1), crateId = activeCrateId();
-    (0, import_react113.useEffect)(() => {
+    let crates = useCrates(), [mirrorOpen, setMirrorOpen] = (0, import_react114.useState)(!1), closeMirror = (0, import_react114.useCallback)(() => setMirrorOpen(!1), []), [autoCuesOpen, setAutoCuesOpen] = (0, import_react114.useState)(!1), closeAutoCues = (0, import_react114.useCallback)(() => setAutoCuesOpen(!1), []), [cullOpen, setCullOpen] = (0, import_react114.useState)(!1), closeCull = (0, import_react114.useCallback)(() => setCullOpen(!1), []), [venueOpen, setVenueOpen] = (0, import_react114.useState)(!1), closeVenue = (0, import_react114.useCallback)(() => setVenueOpen(!1), []), [leftAlone, setLeftAlone] = (0, import_react114.useState)(null), [leaving, setLeaving] = (0, import_react114.useState)(!1), crateId = activeCrateId();
+    (0, import_react114.useEffect)(() => {
       setLeftAlone(null);
     }, [crateId]);
     let copiesLabel = copiesChipText(crates.copies);
@@ -113539,8 +113917,8 @@ ${card.lines.join(`
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime327.jsxs)(import_jsx_runtime327.Fragment, { children: [
-      copiesLabel ? /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime328.jsxs)(import_jsx_runtime328.Fragment, { children: [
+      copiesLabel ? /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
         Chip_default,
         {
           id: "library-copies",
@@ -113548,8 +113926,8 @@ ${card.lines.join(`
           label: copiesLabel,
           ref: tooltipRef2(tips.libraryCopies)
         }
-      ) : /* @__PURE__ */ (0, import_jsx_runtime327.jsx)("span", { id: "library-copies", hidden: !0 }),
-      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+      ) : /* @__PURE__ */ (0, import_jsx_runtime328.jsx)("span", { id: "library-copies", hidden: !0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
         Button_default,
         {
           id: "crate-new",
@@ -113563,7 +113941,7 @@ ${card.lines.join(`
           children: t("crates.new")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
         Button_default,
         {
           id: "crate-rename",
@@ -113577,7 +113955,7 @@ ${card.lines.join(`
           children: t("crates.rename")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
         Button_default,
         {
           id: "crate-delete",
@@ -113591,7 +113969,7 @@ ${card.lines.join(`
           children: t("common.delete")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
         CrateOverflowMenu,
         {
           buttonId: "crate-actions-more",
@@ -113711,8 +114089,8 @@ ${card.lines.join(`
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(LocalMirrorDialog, { open: mirrorOpen, onClose: closeMirror }),
-      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(LocalMirrorDialog, { open: mirrorOpen, onClose: closeMirror }),
+      /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
         AutoCuesDialog,
         {
           open: autoCuesOpen,
@@ -113726,7 +114104,7 @@ ${card.lines.join(`
           }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
         CullDialog,
         {
           open: cullOpen,
@@ -113740,7 +114118,7 @@ ${card.lines.join(`
           }
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime327.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
         VenueRepeatDialog,
         {
           open: venueOpen,
@@ -113756,10 +114134,10 @@ ${card.lines.join(`
       )
     ] });
   }
-  var import_react113, import_jsx_runtime327, BUTTON_SX31, init_CrateActions = __esm({
+  var import_react114, import_jsx_runtime328, BUTTON_SX31, init_CrateActions = __esm({
     "src/pages/CrateActions.tsx"() {
       "use strict";
-      import_react113 = __toESM(require_react(), 1);
+      import_react114 = __toESM(require_react(), 1);
       init_Button2();
       init_Chip2();
       init_Dialog2();
@@ -113784,14 +114162,14 @@ ${card.lines.join(`
       init_state();
       init_notice_store();
       init_tooltip_strings();
-      import_jsx_runtime327 = __toESM(require_jsx_runtime(), 1), BUTTON_SX31 = { textTransform: "none", minWidth: 0 };
+      import_jsx_runtime328 = __toESM(require_jsx_runtime(), 1), BUTTON_SX31 = { textTransform: "none", minWidth: 0 };
     }
   });
 
   // src/pages/CrateBrowserActions.tsx
   function CrateBrowserActions() {
     let crates = useCrates();
-    return /* @__PURE__ */ (0, import_jsx_runtime328.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(
       CrateOverflowMenu,
       {
         buttonId: "crate-browser-more",
@@ -113848,14 +114226,14 @@ ${card.lines.join(`
       }
     );
   }
-  var import_jsx_runtime328, init_CrateBrowserActions = __esm({
+  var import_jsx_runtime329, init_CrateBrowserActions = __esm({
     "src/pages/CrateBrowserActions.tsx"() {
       "use strict";
       init_CrateOverflowMenu();
       init_CrateContext();
       init_i18n();
       init_tooltip_strings();
-      import_jsx_runtime328 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime329 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -113871,9 +114249,9 @@ ${card.lines.join(`
   }
   function Twist({ row, toggle: toggle3 }) {
     if (!row.childCount)
-      return /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "twist-gap", "aria-hidden": "true" });
+      return /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { className: "twist-gap", "aria-hidden": "true" });
     let spec2 = row.expanded ? collapseCrate(row.name) : expandCrate(row.name);
-    return /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
       "button",
       {
         type: "button",
@@ -113893,14 +114271,14 @@ ${card.lines.join(`
     toggle: toggle3
   }) {
     let hex = colorHex(row.color), tip = row.id === "all" ? tips.allTracks : row.offline ? tips.crateNotConnected : openCrate(row.name);
-    return /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)(
       "div",
       {
         className: row.holds ? "crate-row holds-selection" : "crate-row",
         style: { paddingLeft: `${row.depth * 14}px` },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(Twist, { row, toggle: toggle3 }),
-          /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(Twist, { row, toggle: toggle3 }),
+          /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)(
             "button",
             {
               type: "button",
@@ -113916,13 +114294,13 @@ ${card.lines.join(`
               "aria-expanded": row.childCount ? row.expanded : void 0,
               onClick: (event) => select(row.id, event.nativeEvent),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime329.jsxs)("span", { className: "name", children: [
-                  hex ? /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("span", { className: "name", children: [
+                  hex ? /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
                   row.name
                 ] }),
-                row.offline ? /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "offline-label", children: t("crates.notConnected") }) : null,
-                row.smart ? /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "smart", children: t("crates.smartBadge") }) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime329.jsx)("span", { className: "meta", children: formatNumber(row.count) })
+                row.offline ? /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { className: "offline-label", children: t("crates.notConnected") }) : null,
+                row.smart ? /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { className: "smart", children: t("crates.smartBadge") }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { className: "meta", children: formatNumber(row.count) })
               ]
             }
           )
@@ -113932,7 +114310,7 @@ ${card.lines.join(`
   }
   function CrateTree() {
     let crates = useCrates(), focusId = focusedCrateId(), tabbable = crates.rows.find((row) => String(row.id) === focusId) ?? crates.rows[0];
-    return /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(import_jsx_runtime329.Fragment, { children: crates.rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime329.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(import_jsx_runtime330.Fragment, { children: crates.rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
       CrateRow,
       {
         row,
@@ -113943,7 +114321,7 @@ ${card.lines.join(`
       String(row.id)
     )) });
   }
-  var import_jsx_runtime329, init_CrateTree = __esm({
+  var import_jsx_runtime330, init_CrateTree = __esm({
     "src/pages/CrateTree.tsx"() {
       "use strict";
       init_CrateContext();
@@ -113951,15 +114329,15 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime329 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime330 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/pages/PinnedCrates.tsx
   function PinnedItem({ row }) {
     let crates = useCrates(), hex = colorHex(row.color);
-    return /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("li", { className: "pinned-row", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("li", { className: "pinned-row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)(
         "button",
         {
           type: "button",
@@ -113969,15 +114347,15 @@ ${card.lines.join(`
           ref: tooltipRef2(openPinnedCrate(row.name)),
           onClick: (event) => crates.select(row.id, event.nativeEvent),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("span", { className: "name", children: [
-              hex ? /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("span", { className: "name", children: [
+              hex ? /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("span", { className: "swatch", style: { background: hex } }) : null,
               row.name
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { className: "meta", children: formatNumber(row.count) })
+            /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("span", { className: "meta", children: formatNumber(row.count) })
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(
         "button",
         {
           type: "button",
@@ -113986,19 +114364,19 @@ ${card.lines.join(`
           "aria-label": t("cratePins.unpinNamed", { name: row.name }),
           ref: tooltipRef2(unpinCrateTip(row.name)),
           onClick: () => crates.togglePin(row.id),
-          children: /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("span", { "aria-hidden": "true", children: "×" })
+          children: /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("span", { "aria-hidden": "true", children: "×" })
         }
       )
     ] });
   }
   function PinnedCrates() {
     let crates = useCrates();
-    return crates.pinned.length ? /* @__PURE__ */ (0, import_jsx_runtime330.jsxs)("nav", { className: "pinned-crates", "aria-labelledby": "pinned-crates-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("h2", { id: "pinned-crates-heading", className: "pinned-heading", children: t("cratePins.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime330.jsx)("ul", { children: crates.pinned.map((row) => /* @__PURE__ */ (0, import_jsx_runtime330.jsx)(PinnedItem, { row }, row.id)) })
+    return crates.pinned.length ? /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("nav", { className: "pinned-crates", "aria-labelledby": "pinned-crates-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("h2", { id: "pinned-crates-heading", className: "pinned-heading", children: t("cratePins.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("ul", { children: crates.pinned.map((row) => /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(PinnedItem, { row }, row.id)) })
     ] }) : null;
   }
-  var import_jsx_runtime330, init_PinnedCrates = __esm({
+  var import_jsx_runtime331, init_PinnedCrates = __esm({
     "src/pages/PinnedCrates.tsx"() {
       "use strict";
       init_CrateContext();
@@ -114006,7 +114384,7 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip_strings();
       init_tooltip_ref();
-      import_jsx_runtime330 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime331 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -114017,9 +114395,9 @@ ${card.lines.join(`
     };
   }
   function Field({ label, value }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("div", { className: "field", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("div", { className: "label", children: label }),
-      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("div", { className: "value", children: value })
+    return /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)("div", { className: "field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("div", { className: "label", children: label }),
+      /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("div", { className: "value", children: value })
     ] });
   }
   function HistoryDetail() {
@@ -114031,12 +114409,12 @@ ${card.lines.join(`
       [t("history.started"), clockLabel(entry2.start_time) || "—"],
       [t("history.file"), entry2.file || "—"]
     ];
-    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)("div", { className: "detail-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("h2", { children: entry2.name || t("track.untitled") }),
-      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime331.jsx)("p", { className: "artist", children: entry2.artist }) : null,
-      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(Field, { label, value }, label)),
-      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime331.jsxs)(import_jsx_runtime331.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(
+    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)("div", { className: "detail-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("h2", { children: entry2.name || t("track.untitled") }),
+      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("p", { className: "artist", children: entry2.artist }) : null,
+      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(Field, { label, value }, label)),
+      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(import_jsx_runtime332.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
           "button",
           {
             type: "button",
@@ -114048,7 +114426,7 @@ ${card.lines.join(`
             children: t("history.openInLibrary")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime331.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(
           "button",
           {
             type: "button",
@@ -114063,7 +114441,7 @@ ${card.lines.join(`
       ] }) : null
     ] });
   }
-  var import_jsx_runtime331, init_HistoryDetail = __esm({
+  var import_jsx_runtime332, init_HistoryDetail = __esm({
     "src/pages/HistoryDetail.tsx"() {
       "use strict";
       init_HistoryContext();
@@ -114072,7 +114450,7 @@ ${card.lines.join(`
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime331 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime332 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -114084,9 +114462,9 @@ ${card.lines.join(`
   }
   function HistorySessions() {
     let history2 = useHistory();
-    return /* @__PURE__ */ (0, import_jsx_runtime332.jsx)(import_jsx_runtime332.Fragment, { children: history2.sessions.map((session) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(import_jsx_runtime333.Fragment, { children: history2.sessions.map((session) => {
       let name = session.name || t("history.session");
-      return /* @__PURE__ */ (0, import_jsx_runtime332.jsxs)(
+      return /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(
         "button",
         {
           type: "button",
@@ -114098,22 +114476,22 @@ ${card.lines.join(`
             history2.openSession(session.id);
           },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("span", { className: "name", children: name }),
-            /* @__PURE__ */ (0, import_jsx_runtime332.jsx)("span", { className: "meta", children: String(session.played || 0) })
+            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("span", { className: "name", children: name }),
+            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("span", { className: "meta", children: String(session.played || 0) })
           ]
         },
         session.id
       );
     }) });
   }
-  var import_jsx_runtime332, init_HistorySessions = __esm({
+  var import_jsx_runtime333, init_HistorySessions = __esm({
     "src/pages/HistorySessions.tsx"() {
       "use strict";
       init_HistoryContext();
       init_i18n();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime332 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime333 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -114216,7 +114594,7 @@ ${card.lines.join(`
 
   // src/components/HistoryRescuePanel.tsx
   function HistoryRescuePanel() {
-    let [source2, setSource] = (0, import_react114.useState)(""), [selected3, setSelected] = (0, import_react114.useState)([]), [sources, setSources] = (0, import_react114.useState)([]), [report, setReport] = (0, import_react114.useState)(null), [error2, setError] = (0, import_react114.useState)(""), [busy12, setBusy2] = (0, import_react114.useState)(!1), tokenRef = (0, import_react114.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy12, readyWrite = ids.length > 0 && !busy12;
+    let [source2, setSource] = (0, import_react115.useState)(""), [selected3, setSelected] = (0, import_react115.useState)([]), [sources, setSources] = (0, import_react115.useState)([]), [report, setReport] = (0, import_react115.useState)(null), [error2, setError] = (0, import_react115.useState)(""), [busy13, setBusy2] = (0, import_react115.useState)(!1), tokenRef = (0, import_react115.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy13, readyWrite = ids.length > 0 && !busy13;
     function toggleSession(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id));
     }
@@ -114238,18 +114616,18 @@ ${card.lines.join(`
         token11 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)(
       "section",
       {
         id: "history-rescue",
         className: "operations",
         "aria-labelledby": "history-rescue-heading",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("h2", { id: "history-rescue-heading", className: "operations-heading", children: t("historyRescue.heading") }),
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { className: "notice", children: t("historyRescue.intro") }),
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)("label", { className: "field", htmlFor: "history-rescue-source", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("span", { className: "field-label", children: t("historyRescue.source") }),
-            /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("h2", { id: "history-rescue-heading", className: "operations-heading", children: t("historyRescue.heading") }),
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { className: "notice", children: t("historyRescue.intro") }),
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("label", { className: "field", htmlFor: "history-rescue-source", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("span", { className: "field-label", children: t("historyRescue.source") }),
+            /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)(
               "select",
               {
                 id: "history-rescue-source",
@@ -114257,13 +114635,13 @@ ${card.lines.join(`
                 ref: tooltipRef2(tips.historyRescueSource),
                 onChange: (event) => setSource(event.target.value),
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("option", { value: "", children: t("historyRescue.source") }),
-                  sources.filter((item) => item.id && item.id !== "live").map((item) => /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("option", { value: String(item.id), children: item.status === "not_checked" ? `${item.label || item.id} (${t("historyRescue.notChecked")})` : item.label || item.id }, String(item.id)))
+                  /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("option", { value: "", children: t("historyRescue.source") }),
+                  sources.filter((item) => item.id && item.id !== "live").map((item) => /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("option", { value: String(item.id), children: item.status === "not_checked" ? `${item.label || item.id} (${t("historyRescue.notChecked")})` : item.label || item.id }, String(item.id)))
                 ]
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)(
             "div",
             {
               id: "history-rescue-sessions",
@@ -114272,16 +114650,16 @@ ${card.lines.join(`
               "aria-label": t("historyRescue.sessions"),
               ref: tooltipRef2(tips.historyRescueSessions),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { className: "field-label", children: t("historyRescue.sessions") }),
-                rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { className: "notice", children: t("historyRescue.sessionsEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("ul", { className: "history-rescue-session-list", children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { className: "field-label", children: t("historyRescue.sessions") }),
+                rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { className: "notice", children: t("historyRescue.sessionsEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("ul", { className: "history-rescue-session-list", children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
                   FormControlLabel_default,
                   {
-                    control: /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
+                    control: /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
                       Checkbox_default,
                       {
                         size: "small",
                         checked: selected3.includes(row.id),
-                        disabled: !row.selectable || busy12,
+                        disabled: !row.selectable || busy13,
                         onChange: (event) => toggleSession(row.id, event.target.checked),
                         slotProps: {
                           input: {
@@ -114305,8 +114683,8 @@ ${card.lines.join(`
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
               Button_default,
               {
                 id: "history-rescue-scan",
@@ -114314,7 +114692,7 @@ ${card.lines.join(`
                 size: "small",
                 variant: "outlined",
                 sx: BUTTON_SX32,
-                disabled: busy12,
+                disabled: busy13,
                 ref: tooltipRef2(tips.historyRescueScan),
                 onClick: () => {
                   run("scan", !1);
@@ -114322,7 +114700,7 @@ ${card.lines.join(`
                 children: t("historyRescue.scan")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
               Button_default,
               {
                 id: "history-rescue-compare",
@@ -114338,7 +114716,7 @@ ${card.lines.join(`
                 children: t("historyRescue.compare")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
               Button_default,
               {
                 id: "history-rescue-crates",
@@ -114354,7 +114732,7 @@ ${card.lines.join(`
                 children: t("historyRescue.crates")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime333.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
               Button_default,
               {
                 id: "history-rescue-restore",
@@ -114371,15 +114749,15 @@ ${card.lines.join(`
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime333.jsx)("p", { id: "history-rescue-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || historyRescueStatusText(report) })
+          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { id: "history-rescue-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || historyRescueStatusText(report) })
         ]
       }
     );
   }
-  var import_react114, import_jsx_runtime333, BUTTON_SX32, init_HistoryRescuePanel = __esm({
+  var import_react115, import_jsx_runtime334, BUTTON_SX32, init_HistoryRescuePanel = __esm({
     "src/components/HistoryRescuePanel.tsx"() {
       "use strict";
-      import_react114 = __toESM(require_react(), 1);
+      import_react115 = __toESM(require_react(), 1);
       init_Button2();
       init_Checkbox2();
       init_FormControlLabel2();
@@ -114392,17 +114770,17 @@ ${card.lines.join(`
       init_notice_store();
       init_tooltip_ref();
       init_tooltip_strings();
-      import_jsx_runtime333 = __toESM(require_jsx_runtime(), 1), BUTTON_SX32 = { textTransform: "none", minHeight: 44 };
+      import_jsx_runtime334 = __toESM(require_jsx_runtime(), 1), BUTTON_SX32 = { textTransform: "none", minHeight: 44 };
     }
   });
 
   // src/components/VenueTagPanel.tsx
   function VenueTagPanel() {
-    let history2 = useHistory(), [report, setReport] = (0, import_react115.useState)(null), [venue, setVenue] = (0, import_react115.useState)(""), [busy12, setBusy2] = (0, import_react115.useState)(!1), [error2, setError] = (0, import_react115.useState)(""), sessionId = history2.historyId;
-    (0, import_react115.useEffect)(() => {
+    let history2 = useHistory(), [report, setReport] = (0, import_react116.useState)(null), [venue, setVenue] = (0, import_react116.useState)(""), [busy13, setBusy2] = (0, import_react116.useState)(!1), [error2, setError] = (0, import_react116.useState)(""), sessionId = history2.historyId;
+    (0, import_react116.useEffect)(() => {
       let cancel = !1;
-      return loadVenueSessions(state.space).then((body2) => {
-        cancel || (setReport(body2), setError(""));
+      return loadVenueSessions(state.space).then((body3) => {
+        cancel || (setReport(body3), setError(""));
       }).catch((caught) => {
         cancel || setError(failureOf(caught).message);
       }), () => {
@@ -114410,7 +114788,7 @@ ${card.lines.join(`
       };
     }, [sessionId, history2.sessions.length]);
     let current5 = report?.sessions?.find((row) => row.id === sessionId);
-    (0, import_react115.useEffect)(() => {
+    (0, import_react116.useEffect)(() => {
       if (!current5) {
         setVenue("");
         return;
@@ -114418,11 +114796,11 @@ ${card.lines.join(`
       setVenue(current5.venue || current5.suggested_venue || "");
     }, [current5?.id, current5?.venue, current5?.suggested_venue]);
     async function save3(event) {
-      if (event.preventDefault(), !(sessionId === null || busy12)) {
+      if (event.preventDefault(), !(sessionId === null || busy13)) {
         setBusy2(!0);
         try {
-          let body2 = await tagVenueSession(state.space, sessionId, venue);
-          setReport(body2), setNotice(t("venueRepeat.tagged", { venue: body2.venue || venue }));
+          let body3 = await tagVenueSession(state.space, sessionId, venue);
+          setReport(body3), setNotice(t("venueRepeat.tagged", { venue: body3.venue || venue }));
         } catch (caught) {
           setNotice(failureOf(caught).message, "error");
         } finally {
@@ -114431,11 +114809,11 @@ ${card.lines.join(`
       }
     }
     async function clear() {
-      if (!(sessionId === null || busy12)) {
+      if (!(sessionId === null || busy13)) {
         setBusy2(!0);
         try {
-          let body2 = await untagVenueSession(state.space, sessionId);
-          setReport(body2), setVenue(""), setNotice(t("venueRepeat.cleared"));
+          let body3 = await untagVenueSession(state.space, sessionId);
+          setReport(body3), setVenue(""), setNotice(t("venueRepeat.cleared"));
         } catch (caught) {
           setNotice(failureOf(caught).message, "error");
         } finally {
@@ -114444,16 +114822,16 @@ ${card.lines.join(`
       }
     }
     let bookings = report?.bookings ?? [], status5 = current5 ? venueSessionLabel(current5) : t("venueRepeat.chooseSession");
-    return /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("section", { id: "venue-tag", className: "venue-tag operations", "aria-labelledby": "venue-tag-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("h2", { id: "venue-tag-heading", className: "operations-heading", children: t("venueRepeat.tagHeading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { id: "venue-tag-status", children: status5 }),
-      error2 ? /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { role: "alert", children: error2 }) : null,
-      sessionId === null ? null : /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("form", { className: "venue-tag-form", onSubmit: (event) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)("section", { id: "venue-tag", className: "venue-tag operations", "aria-labelledby": "venue-tag-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("h2", { id: "venue-tag-heading", className: "operations-heading", children: t("venueRepeat.tagHeading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { id: "venue-tag-status", children: status5 }),
+      error2 ? /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { role: "alert", children: error2 }) : null,
+      sessionId === null ? null : /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)("form", { className: "venue-tag-form", onSubmit: (event) => {
         save3(event);
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-name", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("span", { children: t("venueRepeat.venueLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-name", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", { children: t("venueRepeat.venueLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime335.jsx)(
             "input",
             {
               id: "venue-tag-name",
@@ -114467,9 +114845,9 @@ ${card.lines.join(`
             }
           )
         ] }),
-        bookings.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-booking", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("span", { children: t("venueRepeat.bookingLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)(
+        bookings.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)("label", { className: "venue-tag-field", htmlFor: "venue-tag-booking", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", { children: t("venueRepeat.bookingLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)(
             "select",
             {
               id: "venue-tag-booking",
@@ -114480,31 +114858,31 @@ ${card.lines.join(`
                 event.target.value && setVenue(event.target.value);
               },
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("option", { value: "", children: t("venueRepeat.bookingNone") }),
-                bookings.map((booking) => /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("option", { value: booking.venue, children: booking.date ? `${booking.venue} (${booking.date})` : booking.venue }, `${booking.venue}-${booking.date ?? ""}`))
+                /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("option", { value: "", children: t("venueRepeat.bookingNone") }),
+                bookings.map((booking) => /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("option", { value: booking.venue, children: booking.date ? `${booking.venue} (${booking.date})` : booking.venue }, `${booking.venue}-${booking.date ?? ""}`))
               ]
             }
           )
         ] }) : null,
-        current5?.suggested_venue && !current5.tagged ? /* @__PURE__ */ (0, import_jsx_runtime334.jsx)("p", { children: t("venueRepeat.suggested", { venue: current5.suggested_venue }) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime334.jsxs)("div", { className: "venue-tag-actions", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
+        current5?.suggested_venue && !current5.tagged ? /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { children: t("venueRepeat.suggested", { venue: current5.suggested_venue }) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)("div", { className: "venue-tag-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime335.jsx)(
             "button",
             {
               id: "venue-tag-save",
               type: "submit",
-              disabled: busy12 || !venue.trim(),
+              disabled: busy13 || !venue.trim(),
               "aria-label": t("venueRepeat.save"),
               ref: tooltipRef2(tips.venueRepeatSave),
               children: t("venueRepeat.save")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime334.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime335.jsx)(
             "button",
             {
               id: "venue-tag-clear",
               type: "button",
-              disabled: busy12 || !current5?.tagged,
+              disabled: busy13 || !current5?.tagged,
               "aria-label": t("venueRepeat.clear"),
               ref: tooltipRef2(tips.venueRepeatClear),
               onClick: () => {
@@ -114517,10 +114895,10 @@ ${card.lines.join(`
       ] })
     ] });
   }
-  var import_react115, import_jsx_runtime334, init_VenueTagPanel = __esm({
+  var import_react116, import_jsx_runtime335, init_VenueTagPanel = __esm({
     "src/components/VenueTagPanel.tsx"() {
       "use strict";
-      import_react115 = __toESM(require_react(), 1);
+      import_react116 = __toESM(require_react(), 1);
       init_tooltip_ref();
       init_HistoryContext();
       init_api();
@@ -114529,36 +114907,36 @@ ${card.lines.join(`
       init_state();
       init_notice_store();
       init_tooltip_strings();
-      import_jsx_runtime334 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime335 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/components/BeatgridBlock.tsx
   function BeatgridMarker({ mark }) {
     let bpmNumber = Number(mark.bpm), name = "";
-    return mark.bpm != null && mark.bpm !== "" && Number.isFinite(bpmNumber) ? name = t("markers.bpm", { bpm: formatNumber(bpmNumber, { maximumFractionDigits: 20 }) }) : mark.beats != null && (name = t("markers.beats", { count: Number(mark.beats) })), /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)("div", { className: "marker", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", {}),
-      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", {}),
-      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", { children: beatSeconds(mark.position) }),
-      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("span", { children: name })
+    return mark.bpm != null && mark.bpm !== "" && Number.isFinite(bpmNumber) ? name = t("markers.bpm", { bpm: formatNumber(bpmNumber, { maximumFractionDigits: 20 }) }) : mark.beats != null && (name = t("markers.beats", { count: Number(mark.beats) })), /* @__PURE__ */ (0, import_jsx_runtime336.jsxs)("div", { className: "marker", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("span", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("span", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("span", { children: beatSeconds(mark.position) }),
+      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("span", { children: name })
     ] });
   }
   function BeatgridBlock({ track }) {
     if (!beatgridViewOnly(track.markers_unavailable)) return null;
     let suspect = beatgridIsSuspect(track.beatgrid_warning_code), key = beatgridWarningKey(track.beatgrid_warning_code), reason = key === "markers.gridUnknown" ? typeof track.beatgrid_warning == "string" && track.beatgrid_warning ? track.beatgrid_warning : t("markers.gridUnknown") : t(key ?? "markers.gridUnknown"), empty = !suspect && !(track.beatgrid && track.beatgrid.length > 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime335.jsxs)(import_jsx_runtime335.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("h4", { children: t("markers.gridHeading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { className: "detail-kicker", children: t("markers.gridViewOnly") }),
-      suspect ? /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { className: "detail-kicker warn", role: "status", children: t("markers.gridSuspect", { reason }) }) : empty ? /* @__PURE__ */ (0, import_jsx_runtime335.jsx)("p", { className: "detail-kicker", children: t("markers.gridNone") }) : null,
-      (track.beatgrid || []).map((mark, index) => /* @__PURE__ */ (0, import_jsx_runtime335.jsx)(BeatgridMarker, { mark }, `${beatSeconds(mark.position)}-${index}`))
+    return /* @__PURE__ */ (0, import_jsx_runtime336.jsxs)(import_jsx_runtime336.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("h4", { children: t("markers.gridHeading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("p", { className: "detail-kicker", children: t("markers.gridViewOnly") }),
+      suspect ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("p", { className: "detail-kicker warn", role: "status", children: t("markers.gridSuspect", { reason }) }) : empty ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("p", { className: "detail-kicker", children: t("markers.gridNone") }) : null,
+      (track.beatgrid || []).map((mark, index) => /* @__PURE__ */ (0, import_jsx_runtime336.jsx)(BeatgridMarker, { mark }, `${beatSeconds(mark.position)}-${index}`))
     ] });
   }
-  var import_jsx_runtime335, init_BeatgridBlock = __esm({
+  var import_jsx_runtime336, init_BeatgridBlock = __esm({
     "src/components/BeatgridBlock.tsx"() {
       "use strict";
       init_beatgrid_view();
       init_i18n();
-      import_jsx_runtime335 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime336 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -114607,14 +114985,14 @@ ${card.lines.join(`
 
   // src/components/KeyTimeline.tsx
   function KeyTimeline({ trackId: trackId3, space, seratoKey }) {
-    let [reply, setReply] = (0, import_react116.useState)(null), [busy12, setBusy2] = (0, import_react116.useState)(!1), [error2, setError] = (0, import_react116.useState)(""), [player2, setPlayer] = (0, import_react116.useState)(() => {
+    let [reply, setReply] = (0, import_react117.useState)(null), [busy13, setBusy2] = (0, import_react117.useState)(!1), [error2, setError] = (0, import_react117.useState)(""), [player2, setPlayer] = (0, import_react117.useState)(() => {
       let now2 = getPlayerState();
       return { trackId: now2.trackId, currentTime: now2.currentTime };
     });
-    (0, import_react116.useEffect)(
+    (0, import_react117.useEffect)(
       () => subscribe((next3) => setPlayer({ trackId: next3.trackId, currentTime: next3.currentTime })),
       []
-    ), (0, import_react116.useEffect)(() => {
+    ), (0, import_react117.useEffect)(() => {
       setReply(null), setError("");
     }, [trackId3, space]);
     async function run(redo) {
@@ -114633,30 +115011,30 @@ ${card.lines.join(`
       }
     }
     let segments = reply?.available ? reply.segments ?? [] : [], now = player2.trackId === trackId3 ? segmentAt(segments, player2.currentTime) : null;
-    return /* @__PURE__ */ (0, import_jsx_runtime336.jsxs)("div", { className: "key-timeline", "data-key-timeline": "", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("h4", { className: "detail-kicker", children: t("keyTimeline.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: busy12 ? t("keyTimeline.working") : error2 || (reply?.available ? timelineSummary(reply, seratoKey) : t("keyTimeline.notYet")) }),
-      now ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("p", { className: "key-now", "data-key-now": "", children: t("keyTimeline.now", { key: now.key, name: now.name }) }) : null,
-      segments.length ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("ol", { className: "key-segments", "aria-label": t("keyTimeline.heading"), children: segments.map((segment) => /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("li", { "aria-current": segment === now ? "true" : void 0, children: segmentLine(segment) }, segment.start)) }) : null,
-      reply?.available ? null : /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("button", { type: "button", className: "text-button", "data-key-analyze": "", disabled: busy12, ref: tooltipRef(tips.keyAnalyze), onClick: () => {
+    return /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)("div", { className: "key-timeline", "data-key-timeline": "", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("h4", { className: "detail-kicker", children: t("keyTimeline.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: busy13 ? t("keyTimeline.working") : error2 || (reply?.available ? timelineSummary(reply, seratoKey) : t("keyTimeline.notYet")) }),
+      now ? /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("p", { className: "key-now", "data-key-now": "", children: t("keyTimeline.now", { key: now.key, name: now.name }) }) : null,
+      segments.length ? /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("ol", { className: "key-segments", "aria-label": t("keyTimeline.heading"), children: segments.map((segment) => /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("li", { "aria-current": segment === now ? "true" : void 0, children: segmentLine(segment) }, segment.start)) }) : null,
+      reply?.available ? null : /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("button", { type: "button", className: "text-button", "data-key-analyze": "", disabled: busy13, ref: tooltipRef(tips.keyAnalyze), onClick: () => {
         run(!1);
       }, children: t("keyTimeline.analyze") }),
-      reply?.available ? /* @__PURE__ */ (0, import_jsx_runtime336.jsx)("button", { type: "button", className: "text-button", "data-key-redo": "", disabled: busy12, ref: tooltipRef(tips.keyRedo), onClick: () => {
+      reply?.available ? /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("button", { type: "button", className: "text-button", "data-key-redo": "", disabled: busy13, ref: tooltipRef(tips.keyRedo), onClick: () => {
         run(!0);
       }, children: t("keyTimeline.redo") }) : null
     ] });
   }
-  var import_react116, import_jsx_runtime336, init_KeyTimeline = __esm({
+  var import_react117, import_jsx_runtime337, init_KeyTimeline = __esm({
     "src/components/KeyTimeline.tsx"() {
       "use strict";
-      import_react116 = __toESM(require_react(), 1);
+      import_react117 = __toESM(require_react(), 1);
       init_api();
       init_i18n();
       init_player();
       init_key_timeline();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime336 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime337 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -114759,7 +115137,7 @@ ${card.lines.join(`
     function onKeyDown2(event) {
       jumpable && (event.key !== "Enter" && event.key !== " " || (event.preventDefault(), jumpCue(slot)));
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(
       "div",
       {
         className: cue ? "marker" : "marker marker-empty",
@@ -114768,38 +115146,38 @@ ${card.lines.join(`
         onClick: jumpable ? onJump : void 0,
         onKeyDown: jumpable ? onKeyDown2 : void 0,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "marker-slot", children: slot >= 0 ? String(slot + 1) : "" }),
-          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { className: "swatch", style: swatchStyle }),
-          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { children: cue ? formatCueTime(cue.start_ms) : "—" }),
-          /* @__PURE__ */ (0, import_jsx_runtime337.jsx)("span", { children: cue ? named2 || t("markers.cue", { number: slot >= 0 ? slot + 1 : 0 }) : t("markers.cueEmpty") })
+          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "marker-slot", children: slot >= 0 ? String(slot + 1) : "" }),
+          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "swatch", style: swatchStyle }),
+          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { children: cue ? formatCueTime(cue.start_ms) : "—" }),
+          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { children: cue ? named2 || t("markers.cue", { number: slot >= 0 ? slot + 1 : 0 }) : t("markers.cueEmpty") })
         ]
       }
     );
   }
   function CuePads({ cues: cues2 }) {
     let slots = cueSlots(cues2), extra = extraCues(cues2);
-    return /* @__PURE__ */ (0, import_jsx_runtime337.jsxs)(import_jsx_runtime337.Fragment, { children: [
-      slots.map((cue, slot) => /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(CueSlot, { slot, cue }, slot)),
+    return /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(import_jsx_runtime338.Fragment, { children: [
+      slots.map((cue, slot) => /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(CueSlot, { slot, cue }, slot)),
       extra.map((cue, index) => {
         let cueIndex = Number(cue.index), slot = Number.isInteger(cueIndex) ? cueIndex : -1;
-        return /* @__PURE__ */ (0, import_jsx_runtime337.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
+        return /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
       })
     ] });
   }
-  var import_jsx_runtime337, init_CuePads = __esm({
+  var import_jsx_runtime338, init_CuePads = __esm({
     "src/components/CuePads.tsx"() {
       "use strict";
       init_player();
       init_cue_view();
       init_i18n();
-      import_jsx_runtime337 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime338 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
   // src/components/CueEditor.tsx
   function CueEditor({ track, writable }) {
-    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react117.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react117.useState)(() => padsFromCues(track.cues)), [pending3, setPending] = (0, import_react117.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react117.useState)(null), [palette2, setPalette] = (0, import_react117.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react117.useState)(null), [editable, setEditable] = (0, import_react117.useState)(!1), [reasonText3, setReasonText] = (0, import_react117.useState)(null), [busy12, setBusy2] = (0, import_react117.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react117.useState)(null), [status5, setStatus] = (0, import_react117.useState)(""), [undoId, setUndoId] = (0, import_react117.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending3), diffs = pendingDiffs(baseline, pending3), canEdit = writable && editable && !busy12;
-    (0, import_react117.useEffect)(() => {
+    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react118.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react118.useState)(() => padsFromCues(track.cues)), [pending3, setPending] = (0, import_react118.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react118.useState)(null), [palette2, setPalette] = (0, import_react118.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react118.useState)(null), [editable, setEditable] = (0, import_react118.useState)(!1), [reasonText3, setReasonText] = (0, import_react118.useState)(null), [busy13, setBusy2] = (0, import_react118.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react118.useState)(null), [status5, setStatus] = (0, import_react118.useState)(""), [undoId, setUndoId] = (0, import_react118.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending3), diffs = pendingDiffs(baseline, pending3), canEdit = writable && editable && !busy13;
+    (0, import_react118.useEffect)(() => {
       let cancelled = !1;
       return setBaseline(padsFromCues(track.cues)), setPending(padsFromCues(track.cues)), setSwapFrom(null), setStatus(""), previewCueEdit(track.id, space).then((plan) => {
         if (cancelled) return;
@@ -114847,7 +115225,7 @@ ${card.lines.join(`
       }
     }
     async function onUndoLast() {
-      if (!(!undoId || busy12)) {
+      if (!(!undoId || busy13)) {
         setBusy2(!0);
         try {
           await undoCueEdit(undoId), lastUndoSnapshot = null, setUndoId(null);
@@ -114867,11 +115245,11 @@ ${card.lines.join(`
     let cues2 = track.cues || [], note2 = t("markers.cueEdit.help");
     track.markers_unavailable ? note2 = t("markers.unavailable") : !track.markers_found && cues2.length === 0 ? note2 = t("markers.none") : !editable && reasonText3 ? note2 = reasonText3 : editable ? note2 = t("markers.cueEdit.help") : note2 = t("markers.readOnly");
     let showPads = !track.markers_unavailable && (cues2.length > 0 || canEdit);
-    return /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(import_jsx_runtime338.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("p", { className: "detail-kicker", children: note2 }),
-      showPads && !canEdit ? /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(CuePads, { cues: cues2 }) : null,
-      showPads && canEdit ? /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("div", { className: "cue-editor", "data-editable": "true", children: [
-        pending3.map((pad, slot) => /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(import_jsx_runtime339.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("p", { className: "detail-kicker", children: note2 }),
+      showPads && !canEdit ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(CuePads, { cues: cues2 }) : null,
+      showPads && canEdit ? /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("div", { className: "cue-editor", "data-editable": "true", children: [
+        pending3.map((pad, slot) => /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
           CueEditRow,
           {
             slot,
@@ -114891,18 +115269,18 @@ ${card.lines.join(`
         )),
         extraCues(cues2).map((cue, index) => {
           let cueIndex = Number(cue.index), slot = Number.isInteger(cueIndex) ? cueIndex : -1;
-          return /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
+          return /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(CueSlot, { slot, cue }, `extra-${index}`);
         }),
-        dirty ? /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("div", { className: "cue-editor-pending", role: "region", "aria-label": t("markers.cueEdit.pending"), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("p", { className: "detail-kicker", children: t("markers.cueEdit.pending") }),
-          diffs.map((diff) => /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("p", { className: "cue-diff", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "marker-slot", children: diff.slot + 1 }),
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { children: padSummary(diff.before, t("markers.cueEmpty")) }),
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { children: padSummary(diff.after, t("markers.cueEmpty")) })
+        dirty ? /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("div", { className: "cue-editor-pending", role: "region", "aria-label": t("markers.cueEdit.pending"), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("p", { className: "detail-kicker", children: t("markers.cueEdit.pending") }),
+          diffs.map((diff) => /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("p", { className: "cue-diff", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { className: "marker-slot", children: diff.slot + 1 }),
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { children: padSummary(diff.before, t("markers.cueEmpty")) }),
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { className: "cue-diff-arrow", "aria-hidden": "true", children: "→" }),
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { children: padSummary(diff.after, t("markers.cueEmpty")) })
           ] }, diff.slot)),
-          /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("div", { className: "cue-editor-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("div", { className: "cue-editor-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
               "button",
               {
                 type: "button",
@@ -114915,33 +115293,33 @@ ${card.lines.join(`
                 children: t("markers.cueEdit.apply")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
               "button",
               {
                 type: "button",
                 className: "text-button",
                 ref: tooltipRef2(cueEditDiscardTip),
-                disabled: busy12,
+                disabled: busy13,
                 onClick: onDiscard,
                 children: t("markers.cueEdit.discard")
               }
             )
           ] })
         ] }) : null,
-        undoId ? /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("div", { className: "cue-editor-actions", children: /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+        undoId ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("div", { className: "cue-editor-actions", children: /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
           "button",
           {
             type: "button",
             className: "text-button",
             ref: tooltipRef2(tips.cueEditUndo),
-            disabled: busy12,
+            disabled: busy13,
             onClick: () => {
               onUndoLast();
             },
             children: t("markers.cueEdit.undo")
           }
         ) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("p", { id: liveRegionId, className: "visually-hidden", role: "status", "aria-live": "polite", children: status5 })
+        /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("p", { id: liveRegionId, className: "visually-hidden", role: "status", "aria-live": "polite", children: status5 })
       ] }) : null
     ] });
   }
@@ -114961,14 +115339,14 @@ ${card.lines.join(`
     function onKeyDown2(event) {
       pad && (event.key !== "Enter" && event.key !== " " || (event.preventDefault(), onJump()));
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(
       "div",
       {
         className: pad ? "marker cue-edit-row" : "marker marker-empty cue-edit-row",
         "data-slot": String(number),
         "data-swap": swapArmed ? "true" : void 0,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
             "span",
             {
               className: "marker-slot",
@@ -114979,11 +115357,11 @@ ${card.lines.join(`
               children: number
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "swatch", style: swatchStyle }),
-          pad ? /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(import_jsx_runtime338.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("label", { className: "cue-edit-time", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.time") }),
-              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { className: "swatch", style: swatchStyle }),
+          pad ? /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(import_jsx_runtime339.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("label", { className: "cue-edit-time", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.time") }),
+              /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
                 "input",
                 {
                   ref: tooltipRef2(disabled ? locked : cueEditTimeTip),
@@ -115003,9 +115381,9 @@ ${card.lines.join(`
                 `time-${slot}-${pad.start_ms}`
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("label", { className: "cue-edit-name", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.name") }),
-              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("label", { className: "cue-edit-name", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.name") }),
+              /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
                 "input",
                 {
                   ref: tooltipRef2(disabled ? locked : cueEditNameTip),
@@ -115016,21 +115394,21 @@ ${card.lines.join(`
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("label", { className: "cue-edit-color", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.color") }),
-              /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("label", { className: "cue-edit-color", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("span", { className: "visually-hidden", children: t("markers.cueEdit.color") }),
+              /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
                 "select",
                 {
                   ref: tooltipRef2(disabled ? locked : cueEditColorTip),
                   value: pad.color || palette2[slot] || DEFAULT_PALETTE[slot],
                   disabled,
                   onChange: (event) => onChange({ ...pad, color: event.currentTarget.value }),
-                  children: palette2.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime338.jsx)("option", { value: hex, children: hex }, hex))
+                  children: palette2.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("option", { value: hex, children: hex }, hex))
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)("div", { className: "cue-edit-nudge", children: [
-              [-1, -10, 1, 10].map((delta) => /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("div", { className: "cue-edit-nudge", children: [
+              [-1, -10, 1, 10].map((delta) => /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
                 "button",
                 {
                   type: "button",
@@ -115042,8 +115420,8 @@ ${card.lines.join(`
                 },
                 delta
               )),
-              beatMs ? /* @__PURE__ */ (0, import_jsx_runtime338.jsxs)(import_jsx_runtime338.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+              beatMs ? /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)(import_jsx_runtime339.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
                   "button",
                   {
                     type: "button",
@@ -115054,7 +115432,7 @@ ${card.lines.join(`
                     children: t("markers.cueEdit.beatBack")
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
                   "button",
                   {
                     type: "button",
@@ -115067,7 +115445,7 @@ ${card.lines.join(`
                 )
               ] }) : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
               "button",
               {
                 type: "button",
@@ -115078,7 +115456,7 @@ ${card.lines.join(`
                 children: t("markers.cueEdit.delete")
               }
             )
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
             "button",
             {
               type: "button",
@@ -115089,7 +115467,7 @@ ${card.lines.join(`
               children: t("markers.cueEdit.setAtPlayhead")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime338.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime339.jsx)(
             "button",
             {
               type: "button",
@@ -115114,10 +115492,10 @@ ${card.lines.join(`
     let minutes = Number(match2[1]), seconds = Number(match2[2]), frac = match2[3] ? Number(match2[3].padEnd(3, "0")) : 0;
     return seconds >= 60 ? null : minutes * 6e4 + seconds * 1e3 + frac;
   }
-  var import_react117, import_jsx_runtime338, DEFAULT_PALETTE, lastUndoSnapshot, init_CueEditor = __esm({
+  var import_react118, import_jsx_runtime339, DEFAULT_PALETTE, lastUndoSnapshot, init_CueEditor = __esm({
     "src/components/CueEditor.tsx"() {
       "use strict";
-      import_react117 = __toESM(require_react(), 1);
+      import_react118 = __toESM(require_react(), 1);
       init_cue_edit();
       init_PlayerContext();
       init_TrackListContext();
@@ -115128,7 +115506,7 @@ ${card.lines.join(`
       init_tooltip_strings();
       init_tooltip_ref();
       init_CuePads();
-      import_jsx_runtime338 = __toESM(require_jsx_runtime(), 1), DEFAULT_PALETTE = [
+      import_jsx_runtime339 = __toESM(require_jsx_runtime(), 1), DEFAULT_PALETTE = [
         "#C02626",
         "#F8821A",
         "#173BA2",
@@ -115142,55 +115520,55 @@ ${card.lines.join(`
   });
 
   // node_modules/@mui/icons-material/ContentCopy.mjs
-  var import_jsx_runtime339, ContentCopy_default, init_ContentCopy = __esm({
+  var import_jsx_runtime340, ContentCopy_default, init_ContentCopy = __esm({
     "node_modules/@mui/icons-material/ContentCopy.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime339 = __toESM(require_jsx_runtime(), 1), ContentCopy_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime339.jsx)("path", {
+      import_jsx_runtime340 = __toESM(require_jsx_runtime(), 1), ContentCopy_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime340.jsx)("path", {
         d: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2m0 16H8V7h11z"
       }), "ContentCopy");
     }
   });
 
   // node_modules/@mui/icons-material/GraphicEq.mjs
-  var import_jsx_runtime340, GraphicEq_default, init_GraphicEq = __esm({
+  var import_jsx_runtime341, GraphicEq_default, init_GraphicEq = __esm({
     "node_modules/@mui/icons-material/GraphicEq.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime340 = __toESM(require_jsx_runtime(), 1), GraphicEq_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime340.jsx)("path", {
+      import_jsx_runtime341 = __toESM(require_jsx_runtime(), 1), GraphicEq_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime341.jsx)("path", {
         d: "M7 18h2V6H7zm4 4h2V2h-2zm-8-8h2v-4H3zm12 4h2V6h-2zm4-8v4h2v-4z"
       }), "GraphicEq");
     }
   });
 
   // node_modules/@mui/icons-material/LibraryMusic.mjs
-  var import_jsx_runtime341, LibraryMusic_default, init_LibraryMusic = __esm({
+  var import_jsx_runtime342, LibraryMusic_default, init_LibraryMusic = __esm({
     "node_modules/@mui/icons-material/LibraryMusic.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime341 = __toESM(require_jsx_runtime(), 1), LibraryMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime341.jsx)("path", {
+      import_jsx_runtime342 = __toESM(require_jsx_runtime(), 1), LibraryMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime342.jsx)("path", {
         d: "M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m-2 5h-3v5.5c0 1.38-1.12 2.5-2.5 2.5S10 13.88 10 12.5s1.12-2.5 2.5-2.5c.57 0 1.08.19 1.5.51V5h4zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4z"
       }), "LibraryMusic");
     }
   });
 
   // node_modules/@mui/icons-material/QueueMusic.mjs
-  var import_jsx_runtime342, QueueMusic_default, init_QueueMusic = __esm({
+  var import_jsx_runtime343, QueueMusic_default, init_QueueMusic = __esm({
     "node_modules/@mui/icons-material/QueueMusic.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime342 = __toESM(require_jsx_runtime(), 1), QueueMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime342.jsx)("path", {
+      import_jsx_runtime343 = __toESM(require_jsx_runtime(), 1), QueueMusic_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime343.jsx)("path", {
         d: "M15 6H3v2h12zm0 4H3v2h12zM3 16h8v-2H3zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6z"
       }), "QueueMusic");
     }
   });
 
   // node_modules/@mui/icons-material/Sell.mjs
-  var import_jsx_runtime343, Sell_default, init_Sell = __esm({
+  var import_jsx_runtime344, Sell_default, init_Sell = __esm({
     "node_modules/@mui/icons-material/Sell.mjs"() {
       "use client";
       init_createSvgIcon3();
-      import_jsx_runtime343 = __toESM(require_jsx_runtime(), 1), Sell_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime343.jsx)("path", {
+      import_jsx_runtime344 = __toESM(require_jsx_runtime(), 1), Sell_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime344.jsx)("path", {
         d: "m21.41 11.41-8.83-8.83c-.37-.37-.88-.58-1.41-.58H4c-1.1 0-2 .9-2 2v7.17c0 .53.21 1.04.59 1.41l8.83 8.83c.78.78 2.05.78 2.83 0l7.17-7.17c.78-.78.78-2.04-.01-2.83M6.5 8C5.67 8 5 7.33 5 6.5S5.67 5 6.5 5 8 5.67 8 6.5 7.33 8 6.5 8"
       }), "Sell");
     }
@@ -115211,8 +115589,8 @@ ${card.lines.join(`
     trackId: trackId3,
     playName
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("header", { className: "detail-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("header", { className: "detail-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
         "span",
         {
           className: color2 ? "detail-swatch" : "detail-swatch detail-swatch-empty",
@@ -115220,24 +115598,24 @@ ${card.lines.join(`
           "aria-hidden": "true"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("div", { className: "detail-head-copy", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("h2", { children: title2 }),
-        artist2 ? /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("p", { className: "artist", children: artist2 }) : null,
-        album ? /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("p", { className: "detail-album", children: album }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("p", { className: "detail-meta", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { className: "detail-head-copy", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("h2", { children: title2 }),
+        artist2 ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "artist", children: artist2 }) : null,
+        album ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "detail-album", children: album }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "detail-meta", children: [
           ["column.bpm", bpm],
           ["column.key", musicalKey],
           ["column.time", length2]
-        ].map(([key, value], index) => /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("span", { className: "detail-meta-fact", children: [
-          index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("span", { "aria-hidden": "true", children: " · " }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("span", { className: "visually-hidden", children: `${t(key)} ` }),
-          /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("span", { children: value })
+        ].map(([key, value], index) => /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("span", { className: "detail-meta-fact", children: [
+          index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("span", { "aria-hidden": "true", children: " · " }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("span", { className: "visually-hidden", children: `${t(key)} ` }),
+          /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("span", { children: value })
         ] }, key)) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("div", { className: "detail-head-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(PlayButton, { variant: "detail", trackId: trackId3, name: playName }),
-        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(PlayedTonightControls, { trackId: trackId3, variant: "detail" }),
-        /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(DetailActionsMenu, {})
+      /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { className: "detail-head-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(PlayButton, { variant: "detail", trackId: trackId3, name: playName }),
+        /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(PlayedTonightControls, { trackId: trackId3, variant: "detail" }),
+        /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(DetailActionsMenu, {})
       ] })
     ] });
   }
@@ -115246,9 +115624,9 @@ ${card.lines.join(`
     active: active2,
     onJump
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("nav", { className: "detail-nav", "aria-label": t("detail.sections"), children: chips.map((chip) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("nav", { className: "detail-nav", "aria-label": t("detail.sections"), children: chips.map((chip) => {
       let name = chip.count == null ? chip.label : t("detail.counted", { label: chip.label, count: chip.count });
-      return /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
         "button",
         {
           type: "button",
@@ -115270,16 +115648,16 @@ ${card.lines.join(`
     children
   }) {
     let open = useDetailSectionOpen(id), Icon = SECTION_ICON[id], headingId = `detail-section-heading-${id}`, bodyId = `detail-section-body-${id}`, label = count == null ? title2 : t("detail.counted", { label: title2, count });
-    return empty ? /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
+    return empty ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
       "section",
       {
         className: "detail-card detail-card-empty",
         "data-detail-section": id,
         id: `detail-section-${id}`,
         "aria-labelledby": headingId,
-        children: /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("h3", { id: headingId, className: "detail-empty-line", children: empty })
+        children: /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("h3", { id: headingId, className: "detail-empty-line", children: empty })
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)(
+    ) : /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)(
       "section",
       {
         className: "detail-card",
@@ -115287,10 +115665,10 @@ ${card.lines.join(`
         id: `detail-section-${id}`,
         "aria-labelledby": headingId,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("div", { className: "detail-card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(Icon, { className: "detail-card-icon", "aria-hidden": "true" }),
-            /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("h3", { id: headingId, children: label }),
-            /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { className: "detail-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(Icon, { className: "detail-card-icon", "aria-hidden": "true" }),
+            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("h3", { id: headingId, children: label }),
+            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
               "button",
               {
                 type: "button",
@@ -115304,7 +115682,7 @@ ${card.lines.join(`
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime344.jsx)("div", { id: bodyId, hidden: !open, children })
+          /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("div", { id: bodyId, hidden: !open, children })
         ]
       }
     );
@@ -115313,7 +115691,7 @@ ${card.lines.join(`
     event.preventDefault();
   }
   function DetailActionsMenu() {
-    let list = useTrackList(), detail3 = list.detail.kind === "track" ? list.detail.track : null, [anchor, setAnchor] = (0, import_react118.useState)(null), buttonRef = (0, import_react118.useRef)(null), skipRestore = (0, import_react118.useRef)(!1), open = !!anchor, bindTooltip = tooltipRef(tips.detailActions);
+    let list = useTrackList(), detail3 = list.detail.kind === "track" ? list.detail.track : null, [anchor, setAnchor] = (0, import_react119.useState)(null), buttonRef = (0, import_react119.useRef)(null), skipRestore = (0, import_react119.useRef)(!1), open = !!anchor, bindTooltip = tooltipRef(tips.detailActions);
     if (!detail3) return null;
     let writable = !!(detail3.serato?.writable && list.writable), manager2 = detail3.serato?.file_manager || list.serato?.file_manager || "Finder", items = [
       {
@@ -115391,8 +115769,8 @@ ${card.lines.join(`
       let node2 = buttonRef.current;
       node2 && node2.isConnected && node2.focus();
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime344.jsxs)("span", { className: "detail-actions", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("span", { className: "detail-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
         Button_default,
         {
           id: "detail-actions",
@@ -115412,7 +115790,7 @@ ${card.lines.join(`
           children: t("detail.actions")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
         Menu_default,
         {
           id: "detail-actions-menu",
@@ -115433,7 +115811,7 @@ ${card.lines.join(`
               dense: !0
             }
           },
-          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime344.jsx)(
+          children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
             MenuItem_default,
             {
               id: item.id,
@@ -115456,10 +115834,10 @@ ${card.lines.join(`
   function detailTitle(track) {
     return track.title || track.name || "" || t("track.untitled");
   }
-  var import_react118, import_jsx_runtime344, BUTTON_SX33, SECTION_ICON, init_DetailChrome = __esm({
+  var import_react119, import_jsx_runtime345, BUTTON_SX33, SECTION_ICON, init_DetailChrome = __esm({
     "src/components/DetailChrome.tsx"() {
       "use strict";
-      import_react118 = __toESM(require_react(), 1);
+      import_react119 = __toESM(require_react(), 1);
       init_ContentCopy();
       init_GraphicEq();
       init_LibraryMusic();
@@ -115478,7 +115856,7 @@ ${card.lines.join(`
       init_TrackListContext();
       init_PlayButton();
       init_PlayedTonightControls();
-      import_jsx_runtime344 = __toESM(require_jsx_runtime(), 1), BUTTON_SX33 = { textTransform: "none", minWidth: 0 }, SECTION_ICON = {
+      import_jsx_runtime345 = __toESM(require_jsx_runtime(), 1), BUTTON_SX33 = { textTransform: "none", minWidth: 0 }, SECTION_ICON = {
         related: QueueMusic_default,
         markers: GraphicEq_default,
         crates: LibraryMusic_default,
@@ -115511,16 +115889,16 @@ ${card.lines.join(`
 
   // src/components/MixCompat.tsx
   function MixCompat({ trackId: trackId3, path, space, crate }) {
-    let [reply, setReply] = (0, import_react119.useState)(null), [error2, setError] = (0, import_react119.useState)(""), [busy12, setBusy2] = (0, import_react119.useState)(!1), [round4, setRound] = (0, import_react119.useState)(0);
-    (0, import_react119.useEffect)(() => {
+    let [reply, setReply] = (0, import_react120.useState)(null), [error2, setError] = (0, import_react120.useState)(""), [busy13, setBusy2] = (0, import_react120.useState)(!1), [round4, setRound] = (0, import_react120.useState)(0);
+    (0, import_react120.useEffect)(() => {
       if (!path) return;
       let cancelled = !1;
       return setBusy2(!0), setError(""), (async () => {
         try {
-          let response = await fetch(mixCompatUrl(path, space, crate)), body2 = await readJSONOr(response, { path, cached: !1, built_at: null, suggestions: [] });
+          let response = await fetch(mixCompatUrl(path, space, crate)), body3 = await readJSONOr(response, { path, cached: !1, built_at: null, suggestions: [] });
           if (cancelled) return;
           if (!response.ok) throw new Error(t("mixCompat.loadFailed"));
-          setReply(body2);
+          setReply(body3);
         } catch (err) {
           cancelled || setError(failureOf(err).message);
         } finally {
@@ -115539,17 +115917,17 @@ ${card.lines.join(`
       }
     }
     let rows = reply?.suggestions ?? [], note2 = "";
-    return busy12 ? note2 = t("mixCompat.loading") : error2 ? note2 = error2 : reply && (note2 = rows.length ? t("mixCompat.intro") : t("mixCompat.none")), /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { className: "mix-compat", "data-mix-compat": "", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("h4", { className: "detail-kicker mix-compat-heading", children: t("mixCompat.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: note2 }),
-      !busy12 && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("ul", { className: "related-list", "aria-label": t("mixCompat.heading"), children: rows.map((row) => {
+    return busy13 ? note2 = t("mixCompat.loading") : error2 ? note2 = error2 : reply && (note2 = rows.length ? t("mixCompat.intro") : t("mixCompat.none")), /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "mix-compat", "data-mix-compat": "", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("h4", { className: "detail-kicker mix-compat-heading", children: t("mixCompat.heading") }),
+      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: note2 }),
+      !busy13 && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { className: "related-list", "aria-label": t("mixCompat.heading"), children: rows.map((row) => {
         let name = row.title || t("track.untitled");
-        return /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("li", { className: "related-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime345.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("span", { children: row.artist ? `${name} · ${row.artist}` : name }),
-            /* @__PURE__ */ (0, import_jsx_runtime345.jsx)("p", { className: "related-meta", children: mixReason(row) })
+        return /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("li", { className: "related-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: row.artist ? `${name} · ${row.artist}` : name }),
+            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-meta", children: mixReason(row) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
             "button",
             {
               type: "button",
@@ -115563,14 +115941,14 @@ ${card.lines.join(`
           )
         ] }, row.asset_id);
       }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime345.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
         "button",
         {
           type: "button",
           className: "text-button",
           "data-mix-rebuild": "",
           ref: tooltipRef(tips.mixRebuild),
-          disabled: busy12,
+          disabled: busy13,
           onClick: () => {
             rebuild();
           },
@@ -115579,17 +115957,17 @@ ${card.lines.join(`
       )
     ] });
   }
-  var import_react119, import_jsx_runtime345, init_MixCompat = __esm({
+  var import_react120, import_jsx_runtime346, init_MixCompat = __esm({
     "src/components/MixCompat.tsx"() {
       "use strict";
-      import_react119 = __toESM(require_react(), 1);
+      import_react120 = __toESM(require_react(), 1);
       init_api();
       init_i18n();
       init_player();
       init_mix_compat();
       init_tooltip();
       init_tooltip_strings();
-      import_jsx_runtime345 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime346 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -115611,8 +115989,8 @@ ${card.lines.join(`
     embedded = !1,
     onSavedCount
   }) {
-    let list = useTrackList(), path = relatedPath(track), [busy12, setBusy2] = (0, import_react120.useState)(!!path), [loadError, setLoadError] = (0, import_react120.useState)(""), [payload, setPayload] = (0, import_react120.useState)(null), [query, setQuery] = (0, import_react120.useState)(""), [chosen4, setChosen] = (0, import_react120.useState)(null), [note2, setNote] = (0, import_react120.useState)(""), [rating, setRating] = (0, import_react120.useState)(""), [mutual, setMutual] = (0, import_react120.useState)(!0), [versionOf, setVersionOf] = (0, import_react120.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react120.useState)(null), [versionBusy, setVersionBusy] = (0, import_react120.useState)(!1), [saving2, setSaving] = (0, import_react120.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react120.useState)(!1);
-    (0, import_react120.useEffect)(() => {
+    let list = useTrackList(), path = relatedPath(track), [busy13, setBusy2] = (0, import_react121.useState)(!!path), [loadError, setLoadError] = (0, import_react121.useState)(""), [payload, setPayload] = (0, import_react121.useState)(null), [query, setQuery] = (0, import_react121.useState)(""), [chosen4, setChosen] = (0, import_react121.useState)(null), [note2, setNote] = (0, import_react121.useState)(""), [rating, setRating] = (0, import_react121.useState)(""), [mutual, setMutual] = (0, import_react121.useState)(!0), [versionOf, setVersionOf] = (0, import_react121.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react121.useState)(null), [versionBusy, setVersionBusy] = (0, import_react121.useState)(!1), [saving2, setSaving] = (0, import_react121.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react121.useState)(!1);
+    (0, import_react121.useEffect)(() => {
       if (!path) {
         setBusy2(!1), setPayload(null), setLoadError("");
         return;
@@ -115622,10 +116000,10 @@ ${card.lines.join(`
       let params = relatedQuery(path, list.space, crateOnly, list.activeCrate);
       return (async () => {
         try {
-          let response = await fetch(`/api/related?${params}`), body2 = await readJSONOr(response, {});
+          let response = await fetch(`/api/related?${params}`), body3 = await readJSONOr(response, {});
           if (cancelled) return;
           if (!response.ok) throw new Error(t("related.loadFailed"));
-          setPayload(body2), setBusy2(!1);
+          setPayload(body3), setBusy2(!1);
         } catch (error2) {
           if (cancelled) return;
           setBusy2(!1), setLoadError(failureOf(error2).message);
@@ -115633,33 +116011,33 @@ ${card.lines.join(`
       })(), () => {
         cancelled = !0;
       };
-    }, [path, list.space, list.activeCrate, crateOnly, track.id]), (0, import_react120.useEffect)(() => {
+    }, [path, list.space, list.activeCrate, crateOnly, track.id]), (0, import_react121.useEffect)(() => {
       if (!onSavedCount) return;
       if (!path) {
         onSavedCount(0);
         return;
       }
-      if (busy12) {
+      if (busy13) {
         onSavedCount(null);
         return;
       }
       let savedNow = Array.isArray(payload?.saved) ? payload.saved.length : 0;
       onSavedCount(savedNow);
-    }, [onSavedCount, path, busy12, payload]), (0, import_react120.useEffect)(() => {
+    }, [onSavedCount, path, busy13, payload]), (0, import_react121.useEffect)(() => {
       setVersionGroups(null), setVersionOf(!1);
     }, [track.id]);
-    let hits2 = (0, import_react120.useMemo)(() => {
+    let hits2 = (0, import_react121.useMemo)(() => {
       let parsed = parseQuery(query);
       return !parsed.terms.length && !parsed.filters.length ? null : list.tracks.filter((item) => item.id !== track.id && matchesQuery(item, parsed)).slice(0, 8);
     }, [query, list.tracks, track.id]);
     async function reload() {
-      let params = relatedQuery(path, list.space, crateOnly, list.activeCrate), response = await fetch(`/api/related?${params}`), body2 = await readJSONOr(response, {});
+      let params = relatedQuery(path, list.space, crateOnly, list.activeCrate), response = await fetch(`/api/related?${params}`), body3 = await readJSONOr(response, {});
       if (!response.ok) throw new Error(t("related.loadFailed"));
-      setPayload(body2), setLoadError("");
+      setPayload(body3), setLoadError("");
     }
-    async function saveLink(body2) {
+    async function saveLink(body3) {
       try {
-        await postJSON("/api/related", body2), list.setNotice(t("related.saved")), setChosen(null), await reload();
+        await postJSON("/api/related", body3), list.setNotice(t("related.saved")), setChosen(null), await reload();
       } catch (error2) {
         failureOf(error2).status === 409 ? bridge.lockDown(error2) : list.setNotice(failureOf(error2).message, "error"), setLoadError(failureOf(error2).message);
       }
@@ -115714,25 +116092,25 @@ ${card.lines.join(`
         failureOf(error2).status === 409 ? bridge.lockDown(error2) : (list.setNotice(failureOf(error2).message, "error"), setSaving(!1));
       }
     }
-    let saved = Array.isArray(payload?.saved) ? payload.saved : [], suggested = Array.isArray(payload?.suggested) ? payload.suggested : [], crateName = payload?.crate_name || "Related", headingId = `related-heading-${track.id}`, status5 = path ? loadError || (busy12 ? t("related.loading") : saved.length ? t("related.savedCount", { count: saved.length }) : t("related.noneSaved")) : t("related.noPath");
+    let saved = Array.isArray(payload?.saved) ? payload.saved : [], suggested = Array.isArray(payload?.suggested) ? payload.suggested : [], crateName = payload?.crate_name || "Related", headingId = `related-heading-${track.id}`, status5 = path ? loadError || (busy13 ? t("related.loading") : saved.length ? t("related.savedCount", { count: saved.length }) : t("related.noneSaved")) : t("related.noPath");
     function onSearch(event) {
       setQuery(event.currentTarget.value), setChosen(null);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(
       embedded ? "div" : "section",
       {
         className: "group",
         "data-track-id": String(track.id),
-        "aria-busy": busy12,
+        "aria-busy": busy13,
         "aria-labelledby": embedded ? void 0 : headingId,
         children: [
-          embedded ? null : /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("h3", { id: headingId, children: t("related.heading") }),
-          /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", role: "status", children: status5 }),
-          payload && saved.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { className: "related-list", children: saved.map((link) => {
+          embedded ? null : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("h3", { id: headingId, children: t("related.heading") }),
+          /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-kicker", role: "status", children: status5 }),
+          payload && saved.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("ul", { className: "related-list", children: saved.map((link) => {
             let other = link.track || {}, label = other.title || t("track.untitled"), bits = [];
-            return other.artist && bits.push(other.artist), other.key && bits.push(other.key), other.bpm != null && other.bpm !== "" && bits.push(t("markers.bpm", { bpm: String(other.bpm) })), bits.push(link.mutual ? t("related.twoWay") : t("related.oneWay")), link.rating != null && bits.push(t("related.ratingOutOf", { rating: String(link.rating) })), other.in_library || bits.push(t("related.notInLibrary")), /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("li", { className: "related-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { children: [
-                other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+            return other.artist && bits.push(other.artist), other.key && bits.push(other.key), other.bpm != null && other.bpm !== "" && bits.push(t("markers.bpm", { bpm: String(other.bpm) })), bits.push(link.mutual ? t("related.twoWay") : t("related.oneWay")), link.rating != null && bits.push(t("related.ratingOutOf", { rating: String(link.rating) })), other.in_library || bits.push(t("related.notInLibrary")), /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("li", { className: "related-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { children: [
+                other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                   "button",
                   {
                     type: "button",
@@ -115741,11 +116119,11 @@ ${card.lines.join(`
                     onClick: () => list.selectTrack(other.asset_id),
                     children: label
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: label }),
-                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-meta", children: bits.join(" · ") }),
-                link.note === "version" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-note", "data-version-label": "", children: t("related.version") }) : link.note ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-note", children: link.note }) : null
+                ) : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: label }),
+                /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "related-meta", children: bits.join(" · ") }),
+                link.note === "version" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "related-note", "data-version-label": "", children: t("related.version") }) : link.note ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "related-note", children: link.note }) : null
               ] }),
-              link.note === "version" && other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+              link.note === "version" && other.asset_id != null && other.in_library ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                 "button",
                 {
                   type: "button",
@@ -115756,7 +116134,7 @@ ${card.lines.join(`
                   children: t("related.prelisten")
                 }
               ) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                 "button",
                 {
                   type: "button",
@@ -115771,10 +116149,10 @@ ${card.lines.join(`
               )
             ] }, String(link.id));
           }) }),
-          payload && /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "related-search", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { children: [
+          payload && /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "related-search", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { children: [
               t("related.find"),
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                 "input",
                 {
                   ref: tooltipRef(tips.findRelated),
@@ -115786,9 +116164,9 @@ ${card.lines.join(`
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { className: "related-results", children: hits2 === null ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("li", { className: "related-meta", children: t("related.typeHint") }) : hits2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("li", { className: "related-meta", children: t("list.noMatches") }) : hits2.map((hit) => {
+            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("ul", { className: "related-results", children: hits2 === null ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("li", { className: "related-meta", children: t("related.typeHint") }) : hits2.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("li", { className: "related-meta", children: t("list.noMatches") }) : hits2.map((hit) => {
               let name = relatedLabel(hit);
-              return /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                 "button",
                 {
                   type: "button",
@@ -115801,11 +116179,11 @@ ${card.lines.join(`
                 }
               ) }, hit.id);
             }) }),
-            chosen4 && /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { className: "related-form", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-meta", children: relatedLabel(chosen4) }),
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { children: [
+            chosen4 && /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "related-form", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "related-meta", children: relatedLabel(chosen4) }),
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { children: [
                 t("related.note"),
-                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                   "input",
                   {
                     ref: tooltipRef(tips.linkNote),
@@ -115818,23 +116196,23 @@ ${card.lines.join(`
                   }
                 )
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { children: [
                 t("related.linkRating"),
-                /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)(
+                /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(
                   "select",
                   {
                     ref: tooltipRef(tips.linkRating),
                     value: rating,
                     onChange: (event) => setRating(event.currentTarget.value),
                     children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("option", { value: "", children: t("rating.none") }),
-                      ["1", "2", "3", "4", "5"].map((value) => /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("option", { value, children: value }, value))
+                      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("option", { value: "", children: t("rating.none") }),
+                      ["1", "2", "3", "4", "5"].map((value) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("option", { value, children: value }, value))
                     ]
                   }
                 )
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { className: "check", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { className: "check", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                   "input",
                   {
                     ref: tooltipRef(tips.linkMutual),
@@ -115845,8 +116223,8 @@ ${card.lines.join(`
                 ),
                 t("related.twoWayLink")
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { className: "check", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { className: "check", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                   "input",
                   {
                     "data-version-link": "",
@@ -115858,7 +116236,7 @@ ${card.lines.join(`
                 ),
                 t("related.versionLink")
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                 "button",
                 {
                   type: "button",
@@ -115880,9 +116258,9 @@ ${card.lines.join(`
               )
             ] })
           ] }),
-          payload && /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)(import_jsx_runtime346.Fragment, { children: [
-            list.mode === "crates" && typeof list.activeCrate == "number" ? /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("label", { className: "check", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+          payload && /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(import_jsx_runtime347.Fragment, { children: [
+            list.mode === "crates" && typeof list.activeCrate == "number" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { className: "check", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                 "input",
                 {
                   "data-related-crate-only": "",
@@ -115894,13 +116272,13 @@ ${card.lines.join(`
               ),
               t("related.crateOnly")
             ] }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", children: suggested.length ? t("related.suggested") : t("related.noSuggestions") }),
-            suggested.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { className: "related-list", children: suggested.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("li", { className: "related-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("div", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: relatedLabel(item) }),
-                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-meta", children: Array.isArray(item.reasons) ? item.reasons.join(" · ") : "" })
+            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-kicker", children: suggested.length ? t("related.suggested") : t("related.noSuggestions") }),
+            suggested.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("ul", { className: "related-list", children: suggested.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("li", { className: "related-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: relatedLabel(item) }),
+                /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "related-meta", children: Array.isArray(item.reasons) ? item.reasons.join(" · ") : "" })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                 "button",
                 {
                   type: "button",
@@ -115922,7 +116300,7 @@ ${card.lines.join(`
                 }
               )
             ] }, `${item.asset_id ?? index}`)) }),
-            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
               MixCompat,
               {
                 trackId: track.id,
@@ -115931,7 +116309,7 @@ ${card.lines.join(`
                 crate: crateOnly && typeof list.activeCrate == "number" ? list.activeCrate : null
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
               "button",
               {
                 type: "button",
@@ -115945,12 +116323,12 @@ ${card.lines.join(`
                 children: t("related.findVersions")
               }
             ),
-            versionGroups && versionGroups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", children: t("related.noVersions") }) : null,
-            versionGroups && versionGroups.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { className: "related-list", children: versionGroups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "related-meta", children: t("related.versionCrate", { title: group.title }) }),
-              /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("ul", { children: group.tracks.filter((item) => item.id !== track.id).map((item) => /* @__PURE__ */ (0, import_jsx_runtime346.jsxs)("li", { className: "related-row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("span", { children: item.artist ? `${item.title} · ${item.artist}` : item.title }),
-                /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+            versionGroups && versionGroups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-kicker", children: t("related.noVersions") }) : null,
+            versionGroups && versionGroups.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("ul", { className: "related-list", children: versionGroups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("li", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "related-meta", children: t("related.versionCrate", { title: group.title }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("ul", { children: group.tracks.filter((item) => item.id !== track.id).map((item) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("li", { className: "related-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: item.artist ? `${item.title} · ${item.artist}` : item.title }),
+                /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
                   "button",
                   {
                     type: "button",
@@ -115963,7 +116341,7 @@ ${card.lines.join(`
                 )
               ] }, item.id)) })
             ] }, group.crate_name)) }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
               "button",
               {
                 type: "button",
@@ -115977,8 +116355,8 @@ ${card.lines.join(`
                 children: t("related.saveVersions")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", children: t("related.versionNote") }),
-            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-kicker", children: t("related.versionNote") }),
+            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
               "button",
               {
                 type: "button",
@@ -115992,16 +116370,16 @@ ${card.lines.join(`
                 children: t("related.updateCrate")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime346.jsx)("p", { className: "detail-kicker", children: writable ? t("related.crateNote", { name: crateName }) : t("related.quitSerato") })
+            /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-kicker", children: writable ? t("related.crateNote", { name: crateName }) : t("related.quitSerato") })
           ] })
         ]
       }
     );
   }
-  var import_react120, import_jsx_runtime346, init_RelatedTracks = __esm({
+  var import_react121, import_jsx_runtime347, init_RelatedTracks = __esm({
     "src/components/RelatedTracks.tsx"() {
       "use strict";
-      import_react120 = __toESM(require_react(), 1);
+      import_react121 = __toESM(require_react(), 1);
       init_api();
       init_bridge();
       init_TrackListContext();
@@ -116012,7 +116390,7 @@ ${card.lines.join(`
       init_tooltip();
       init_shared_dialog();
       init_tooltip_strings();
-      import_jsx_runtime346 = __toESM(require_jsx_runtime(), 1);
+      import_jsx_runtime347 = __toESM(require_jsx_runtime(), 1);
     }
   });
 
@@ -116039,33 +116417,33 @@ ${card.lines.join(`
     return bpm !== "" && Number.isNaN(fields.bpm) ? { error: t("detail.bpmNumber") } : fields;
   }
   function MarkerSection({ track, writable }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(import_jsx_runtime347.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(CueEditor, { track, writable }),
-      (track.loops || []).map((loop, index) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(LoopRow, { loop }, `loop-${index}`)),
-      (track.flips || []).map((flip2, index) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "marker", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: flip2.enabled ? t("common.on") : t("common.off") }),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: flip2.name || t("markers.flip", { number: flip2.index + 1 }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(import_jsx_runtime348.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(CueEditor, { track, writable }),
+      (track.loops || []).map((loop, index) => /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(LoopRow, { loop }, `loop-${index}`)),
+      (track.flips || []).map((flip2, index) => /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "marker", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: flip2.enabled ? t("common.on") : t("common.off") }),
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: flip2.name || t("markers.flip", { number: flip2.index + 1 }) })
       ] }, `flip-${index}`)),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(BeatgridBlock, { track }),
-      track.entry ? null : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(KeyTimeline, { trackId: track.id, space: state.space, seratoKey: track.key ?? "" })
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(BeatgridBlock, { track }),
+      track.entry ? null : /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(KeyTimeline, { trackId: track.id, space: state.space, seratoKey: track.key ?? "" })
     ] });
   }
   function LoopRow({ loop }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "marker", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", {}),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { className: "swatch", style: loop.color ? { background: loop.color } : void 0 }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: `${formatCueTime(loop.start_ms)}–${formatCueTime(loop.end_ms)}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: loop.name || t(loop.locked ? "markers.loopLocked" : "markers.loop", { number: loop.index + 1 }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "marker", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { className: "swatch", style: loop.color ? { background: loop.color } : void 0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: `${formatCueTime(loop.start_ms)}–${formatCueTime(loop.end_ms)}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: loop.name || t(loop.locked ? "markers.loopLocked" : "markers.loop", { number: loop.index + 1 }) })
     ] });
   }
   function CopySection({ fromId, copies, writable }) {
     let list = useTrackList();
-    return /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(import_jsx_runtime347.Fragment, { children: copies.map((copy2) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(import_jsx_runtime348.Fragment, { children: copies.map((copy2) => {
       let name = copy2.file || t("track.numbered", { id: String(copy2.id) }), file = copy2.file || `Track ${copy2.id}`;
-      return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "copy-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "copy-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
           "button",
           {
             type: "button",
@@ -116075,10 +116453,10 @@ ${card.lines.join(`
             children: name
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: copy2.bitrate == null ? "" : String(copy2.bitrate) }),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: copy2.play_count == null ? "" : String(copy2.play_count) }),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: copy2.missing ? "missing" : copy2.crates || "" }),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: copy2.bitrate == null ? "" : String(copy2.bitrate) }),
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: copy2.play_count == null ? "" : String(copy2.play_count) }),
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: copy2.missing ? "missing" : copy2.crates || "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
           "button",
           {
             type: "button",
@@ -116098,10 +116476,10 @@ ${card.lines.join(`
   }
   function MembershipSection({ track, writable }) {
     let list = useTrackList(), chosen4 = new Set(track.crate_ids || []), crates = [...list.crates].filter((crate) => !crate.smart).sort((a, b) => a.name.localeCompare(b.name)), smart = list.crates.filter((crate) => crate.smart && chosen4.has(crate.id));
-    return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(import_jsx_runtime347.Fragment, { children: [
-      smart.length ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-kicker", children: t("crates.smartList", { names: smart.map((crate) => crate.name).join(", ") }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("div", { className: "member-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { className: "member", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(import_jsx_runtime348.Fragment, { children: [
+      smart.length ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("p", { className: "detail-kicker", children: t("crates.smartList", { names: smart.map((crate) => crate.name).join(", ") }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("div", { className: "member-list", children: crates.map((crate) => /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("label", { className: "member", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
           "input",
           {
             ref: tooltipRef(membershipTip(crate.name)),
@@ -116116,29 +116494,29 @@ ${card.lines.join(`
             }
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { children: crate.name })
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: crate.name })
       ] }, crate.id)) })
     ] });
   }
   function FieldGroups({ track }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(import_jsx_runtime347.Fragment, { children: (track.groups || []).map((group) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(FieldGroupBlock, { group }, group.name ?? "")) });
+    return /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(import_jsx_runtime348.Fragment, { children: (track.groups || []).map((group) => /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(FieldGroupBlock, { group }, group.name ?? "")) });
   }
   function FieldGroupBlock({ group }) {
-    let open = group.name !== "Search copies", [shown, setShown] = (0, import_react121.useState)(open), rows = group.fields.map((field2, index) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "field", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "label", children: [
+    let open = group.name !== "Search copies", [shown, setShown] = (0, import_react122.useState)(open), rows = group.fields.map((field2, index) => /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "label", children: [
         field2.label ?? "",
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { className: "column", children: field2.column ?? "" })
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { className: "column", children: field2.column ?? "" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("div", { className: "value", children: field2.column === "color" && field2.display.startsWith("#") ? /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("span", { className: "color-value", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("span", { className: "swatch", style: { background: field2.display } }),
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("div", { className: "value", children: field2.column === "color" && field2.display.startsWith("#") ? /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("span", { className: "color-value", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { className: "swatch", style: { background: field2.display } }),
         field2.display
       ] }) : field2.display })
     ] }, `${field2.column ?? field2.label ?? index}`));
-    return open ? /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("section", { className: "group", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("h3", { children: group.name ?? "" }),
+    return open ? /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("section", { className: "group", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("h3", { children: group.name ?? "" }),
       rows
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)(import_jsx_runtime347.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(import_jsx_runtime348.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
         "button",
         {
           type: "button",
@@ -116148,8 +116526,8 @@ ${card.lines.join(`
           children: shown ? t("detail.hideSearchCopies") : t("detail.searchCopies", { count: group.fields.length })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("section", { className: "group", hidden: !shown, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("h3", { children: group.name ?? "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("section", { className: "group", hidden: !shown, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("h3", { children: group.name ?? "" }),
         rows
       ] })
     ] });
@@ -116174,10 +116552,10 @@ ${card.lines.join(`
       }
       list.saveTrack(track.id, fields);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("form", { className: "editor", onSubmit, children: [
-      EDITOR_FIELDS.map(([name, label, wide]) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { className: wide ? "wide" : void 0, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("form", { className: "editor", onSubmit, children: [
+      EDITOR_FIELDS.map(([name, label, wide]) => /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("label", { className: wide ? "wide" : void 0, children: [
         t(label),
-        name === "comments" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+        name === "comments" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
           "textarea",
           {
             ref: tooltipRef(editField(t(label))),
@@ -116185,7 +116563,7 @@ ${card.lines.join(`
             defaultValue: String(edit[name] ?? ""),
             disabled: !writable
           }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+        ) : /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
           "input",
           {
             ref: tooltipRef(editField(t(label))),
@@ -116196,34 +116574,34 @@ ${card.lines.join(`
           }
         )
       ] }, name)),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("label", { children: [
         t("field.color"),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
           "select",
           {
             ref: tooltipRef(tips.trackColor),
             name: "color",
             defaultValue: String(currentColor),
             disabled: !writable,
-            children: palette2.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("option", { value: String(value), children: label }, value))
+            children: palette2.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("option", { value: String(value), children: label }, value))
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("label", { children: [
         t("field.rating"),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
           "select",
           {
             ref: tooltipRef(tips.trackRating),
             name: "rating",
             defaultValue: ratingValue,
             disabled: !writable,
-            children: ratings.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("option", { value, children: label }, value || "none"))
+            children: ratings.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("option", { value, children: label }, value || "none"))
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("label", { className: "check", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("label", { className: "check", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
           "input",
           {
             ref: tooltipRef(tips.beatgridLock),
@@ -116235,7 +116613,7 @@ ${card.lines.join(`
         ),
         t("field.beatgridLocked")
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
         "button",
         {
           type: "submit",
@@ -116251,9 +116629,9 @@ ${card.lines.join(`
     return value ? String(value) : "—";
   }
   function TrackBody({ track }) {
-    let list = useTrackList(), writable = !!(track.serato?.writable && list.writable), playTitle = track.title || track.name || playerStrings.untitled, bodyRef = (0, import_react121.useRef)(null), jumpLock = (0, import_react121.useRef)(null), jumpTimer = (0, import_react121.useRef)(0), [active2, setActive] = (0, import_react121.useState)("related"), path = track.resolved_path || track.edit?.portable_id || "", pathKey = `${track.id}:${path}`, [countKey, setCountKey] = (0, import_react121.useState)(pathKey), [relatedCount, setRelatedCount] = (0, import_react121.useState)(path ? null : 0);
+    let list = useTrackList(), writable = !!(track.serato?.writable && list.writable), playTitle = track.title || track.name || playerStrings.untitled, bodyRef = (0, import_react122.useRef)(null), jumpLock = (0, import_react122.useRef)(null), jumpTimer = (0, import_react122.useRef)(0), [active2, setActive] = (0, import_react122.useState)("related"), path = track.resolved_path || track.edit?.portable_id || "", pathKey = `${track.id}:${path}`, [countKey, setCountKey] = (0, import_react122.useState)(pathKey), [relatedCount, setRelatedCount] = (0, import_react122.useState)(path ? null : 0);
     countKey !== pathKey && (setCountKey(pathKey), setRelatedCount(path ? null : 0));
-    let reportSaved = (0, import_react121.useCallback)((count) => {
+    let reportSaved = (0, import_react122.useCallback)((count) => {
       setRelatedCount(count);
     }, []), mixes = t("detail.nav.related"), cuesLabel = t("detail.nav.markers"), cratesLabel = t("crates.heading"), copiesLabel = t("detail.nav.copies"), tagsLabel = t("detail.nav.fields"), chips = [
       { id: "related", label: mixes, count: relatedCount },
@@ -116269,7 +116647,7 @@ ${card.lines.join(`
       let scope = bodyRef.current;
       scope && scrollDetailSection(id, scope);
     }
-    return (0, import_react121.useEffect)(() => {
+    return (0, import_react122.useEffect)(() => {
       let scope = bodyRef.current;
       if (!scope || typeof IntersectionObserver > "u") return;
       jumpLock.current = null, window.clearTimeout(jumpTimer.current), setActive("related");
@@ -116293,9 +116671,9 @@ ${card.lines.join(`
       return () => {
         observer.disconnect(), window.clearTimeout(jumpTimer.current);
       };
-    }, [track.id]), /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "detail-body", ref: bodyRef, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "detail-sticky", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+    }, [track.id]), /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "detail-body", ref: bodyRef, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "detail-sticky", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
           DetailHead,
           {
             title: detailTitle(track),
@@ -116309,49 +116687,49 @@ ${card.lines.join(`
             playName: playTitle
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(DetailSectionNav, { chips, active: active2, onJump: jump })
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DetailSectionNav, { chips, active: active2, onJump: jump })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "lock-note", children: track.serato?.message || list.serato?.message || "" }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(TrackEditor, { track, writable }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(DetailSection, { id: "related", title: mixes, count: relatedCount, children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(RelatedTracks, { track, writable, embedded: !0, onSavedCount: reportSaved }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("p", { className: "lock-note", children: track.serato?.message || list.serato?.message || "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(TrackEditor, { track, writable }),
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DetailSection, { id: "related", title: mixes, count: relatedCount, children: /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(RelatedTracks, { track, writable, embedded: !0, onSavedCount: reportSaved }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
         DetailSection,
         {
           id: "markers",
           title: t("detail.markersTitle"),
           count: markerCount(track),
           empty: markersAreEmpty(track) ? t("detail.emptyMarkers") : void 0,
-          children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(MarkerSection, { track, writable })
+          children: /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(MarkerSection, { track, writable })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
         DetailSection,
         {
           id: "crates",
           title: cratesLabel,
           count: crateMembershipCount(track),
           empty: libraryHasCrates ? void 0 : t("detail.emptyCrates"),
-          children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(MembershipSection, { track, writable })
+          children: /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(MembershipSection, { track, writable })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
         DetailSection,
         {
           id: "copies",
           title: t("copies.heading"),
           count: copyCount(track),
           empty: copyCount(track) === 0 ? t("detail.emptyCopies") : void 0,
-          children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(CopySection, { fromId: track.id, copies: track.copies || [], writable })
+          children: /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(CopySection, { fromId: track.id, copies: track.copies || [], writable })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
         DetailSection,
         {
           id: "fields",
           title: t("detail.fieldsTitle"),
           count: fieldGroupCount(track),
           empty: groups.length === 0 ? t("detail.emptyFields") : void 0,
-          children: /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(FieldGroups, { track })
+          children: /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(FieldGroups, { track })
         }
       )
     ] });
@@ -116363,14 +116741,14 @@ ${card.lines.join(`
       [t("history.started"), clockLabel(entry2.start_time) || "—"],
       [t("history.file"), entry2.file || "—"]
     ];
-    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "detail-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("h2", { children: entry2.name || t("track.untitled") }),
-      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "artist", children: entry2.artist }) : null,
-      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime347.jsxs)("div", { className: "field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("div", { className: "label", children: label }),
-        /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("div", { className: "value", children: value })
+    return entry2.notes && lines.push([t("history.notes"), entry2.notes]), /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "detail-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("h2", { children: entry2.name || t("track.untitled") }),
+      entry2.artist ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("p", { className: "artist", children: entry2.artist }) : null,
+      lines.map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("div", { className: "label", children: label }),
+        /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("div", { className: "value", children: value })
       ] }, label)),
-      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(
+      entry2.asset_id ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
         "button",
         {
           type: "button",
@@ -116384,12 +116762,12 @@ ${card.lines.join(`
   }
   function TrackDetailPane() {
     let list = useTrackList(), { detail: detail3 } = list;
-    return detail3.kind === "none" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-empty", children: t("detail.empty") }) : detail3.kind === "empty" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-empty", children: detail3.message }) : detail3.kind === "reading" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-empty", children: t("detail.reading") }) : detail3.kind === "error" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)("p", { className: "detail-error", children: detail3.message }) : detail3.kind === "entry" ? /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(HistoryBody, { entry: detail3.entry }) : /* @__PURE__ */ (0, import_jsx_runtime347.jsx)(TrackBody, { track: detail3.track });
+    return detail3.kind === "none" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("p", { className: "detail-empty", children: t("detail.empty") }) : detail3.kind === "empty" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("p", { className: "detail-empty", children: detail3.message }) : detail3.kind === "reading" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("p", { className: "detail-empty", children: t("detail.reading") }) : detail3.kind === "error" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("p", { className: "detail-error", children: detail3.message }) : detail3.kind === "entry" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(HistoryBody, { entry: detail3.entry }) : /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(TrackBody, { track: detail3.track });
   }
-  var import_react121, import_jsx_runtime347, EDITOR_FIELDS, init_TrackDetail = __esm({
+  var import_react122, import_jsx_runtime348, EDITOR_FIELDS, init_TrackDetail = __esm({
     "src/components/TrackDetail.tsx"() {
       "use strict";
-      import_react121 = __toESM(require_react(), 1);
+      import_react122 = __toESM(require_react(), 1);
       init_bridge();
       init_TrackListContext();
       init_cue_view();
@@ -116405,7 +116783,7 @@ ${card.lines.join(`
       init_CueEditor();
       init_DetailChrome();
       init_RelatedTracks();
-      import_jsx_runtime347 = __toESM(require_jsx_runtime(), 1), EDITOR_FIELDS = [
+      import_jsx_runtime348 = __toESM(require_jsx_runtime(), 1), EDITOR_FIELDS = [
         ["name", "column.title", !0],
         ["artist", "column.artist", !1],
         ["album", "field.album", !1],
@@ -116427,7 +116805,7 @@ ${card.lines.join(`
   function mountPane(list, pane) {
     let root2 = mountIsland(
       list,
-      (0, import_react122.createElement)(TrackListWindow, {
+      (0, import_react123.createElement)(TrackListWindow, {
         pane,
         onFocusList: () => {
           list.focus({ preventScroll: !0 });
@@ -116495,12 +116873,12 @@ ${card.lines.join(`
   function wireVirtualScroll() {
     wireListKeys(el("list")), wireListKeys(el("list-b"));
   }
-  var import_react122, paneRoots, init_virtual_scroll = __esm({
+  var import_react123, paneRoots, init_virtual_scroll = __esm({
     "src/lib/ui/virtual-scroll.ts"() {
       "use strict";
       init_bridge();
       init_dom();
-      import_react122 = __toESM(require_react(), 1);
+      import_react123 = __toESM(require_react(), 1);
       init_mount();
       init_TrackListWindow();
       init_player();
@@ -116563,7 +116941,7 @@ ${card.lines.join(`
         { id: "files", labelKey: "view.files", modes: ["files"] },
         { id: "health", labelKey: "view.group.health", modes: ["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "keychange", "carried", "broken", "live", "engine", "streams"] },
         { id: "backups", labelKey: "view.snapshots", modes: ["snapshots"] },
-        { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "djay", "prep", "stale", "usbdrift", "checklist"] }
+        { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "flacseek", "players", "djay", "prep", "stale", "usbdrift", "checklist"] }
       ], lastMode = {}, NAV_ICON_PATHS = {
         library: "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z",
         files: "M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",
@@ -116683,6 +117061,7 @@ ${card.lines.join(`
         stick: "view.stick",
         drift: "view.drift",
         octave: "view.octave",
+        flacseek: "view.flacseek",
         players: "view.players",
         djay: "view.djay",
         prep: "view.prep",
@@ -116695,6 +117074,7 @@ ${card.lines.join(`
         "cloud",
         "drift",
         "octave",
+        "flacseek",
         "players",
         "djay",
         "scan",
@@ -116776,7 +117156,7 @@ ${card.lines.join(`
     clearDetailIslands();
   }
   function paintDetailIsland() {
-    clearDetailIslands(), detailRoot = mountIsland(el("detail"), (0, import_react123.createElement)(TrackDetailPane));
+    clearDetailIslands(), detailRoot = mountIsland(el("detail"), (0, import_react124.createElement)(TrackDetailPane));
   }
   function remountIsland(host2, node2, slot) {
     return slot.root && slot.host !== host2 && (slot.root.unmount(), slot.root = null), slot.host = host2, slot.root = mountIsland(host2, node2, slot.root ?? void 0), slot.root;
@@ -116787,28 +117167,28 @@ ${card.lines.join(`
   function mountCrates() {
     let pins = document.getElementById("crate-pins"), pinsMount = mountCrateIsland(
       pins instanceof HTMLElement ? pins : null,
-      (0, import_react123.createElement)(PinnedCrates),
+      (0, import_react124.createElement)(PinnedCrates),
       cratePinsRoot,
       cratePinsHost
     );
     cratePinsRoot = pinsMount.root, cratePinsHost = pinsMount.host;
     let list = document.getElementById("crate-list"), listMount = mountCrateIsland(
       list instanceof HTMLElement ? list : null,
-      (0, import_react123.createElement)(CrateTree),
+      (0, import_react124.createElement)(CrateTree),
       crateListRoot,
       crateListHost
     );
     crateListRoot = listMount.root, crateListHost = listMount.host;
     let actions3 = document.getElementById("crate-actions"), actionsMount = mountCrateIsland(
       actions3 instanceof HTMLElement ? actions3 : null,
-      (0, import_react123.createElement)(CrateActions),
+      (0, import_react124.createElement)(CrateActions),
       crateActionsRoot,
       crateActionsHost
     );
     crateActionsRoot = actionsMount.root, crateActionsHost = actionsMount.host;
     let browser = document.getElementById("crate-browser-actions"), browserMount = mountCrateIsland(
       browser instanceof HTMLElement ? browser : null,
-      (0, import_react123.createElement)(CrateBrowserActions),
+      (0, import_react124.createElement)(CrateBrowserActions),
       crateBrowserRoot,
       crateBrowserHost
     );
@@ -116939,16 +117319,16 @@ ${card.lines.join(`
   }
   function renderShell() {
     markHistoryColumns();
-    let cratesMode = state.mode === "crates", gigMode = state.mode === "gig", cloudMode = state.mode === "cloud", portableMode = state.mode === "portable", stickMode = state.mode === "stick", driftMode = state.mode === "drift", octaveMode = state.mode === "octave", playersMode = state.mode === "players", djayMode = state.mode === "djay", prepMode = state.mode === "prep", staleMode = state.mode === "stale", usbdriftMode = state.mode === "usbdrift", checklistMode = state.mode === "checklist", healthMode = state.mode === "health", statsMode = state.mode === "stats", compareMode = state.mode === "compare", scanMode = state.mode === "scan", bitrateMode = state.mode === "bitrate", tagsMode = state.mode === "tags", lostMode = state.mode === "lost", sheetMode = state.mode === "sheet", energyMode = state.mode === "energy", reanalyzeMode = state.mode === "reanalyze", audioMode = state.mode === "audio", gainMode = state.mode === "gain", keychangeMode = state.mode === "keychange", carriedMode = state.mode === "carried", brokenMode = state.mode === "broken", liveMode = state.mode === "live", engineMode = state.mode === "engine", streamsMode = state.mode === "streams", historyMode = state.mode === "history", showCrates2 = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
+    let cratesMode = state.mode === "crates", gigMode = state.mode === "gig", cloudMode = state.mode === "cloud", portableMode = state.mode === "portable", stickMode = state.mode === "stick", driftMode = state.mode === "drift", octaveMode = state.mode === "octave", flacseekMode = state.mode === "flacseek", playersMode = state.mode === "players", djayMode = state.mode === "djay", prepMode = state.mode === "prep", staleMode = state.mode === "stale", usbdriftMode = state.mode === "usbdrift", checklistMode = state.mode === "checklist", healthMode = state.mode === "health", statsMode = state.mode === "stats", compareMode = state.mode === "compare", scanMode = state.mode === "scan", bitrateMode = state.mode === "bitrate", tagsMode = state.mode === "tags", lostMode = state.mode === "lost", sheetMode = state.mode === "sheet", energyMode = state.mode === "energy", reanalyzeMode = state.mode === "reanalyze", audioMode = state.mode === "audio", gainMode = state.mode === "gain", keychangeMode = state.mode === "keychange", carriedMode = state.mode === "carried", brokenMode = state.mode === "broken", liveMode = state.mode === "live", engineMode = state.mode === "engine", streamsMode = state.mode === "streams", historyMode = state.mode === "history", showCrates2 = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
     el("crate-tools").hidden = !showCrates2, el("crate-actions").hidden = !cratesMode, el("crate-list").hidden = !showCrates2, el("export-m3u").hidden = !cratesMode, el("stick-before-export").hidden = !cratesMode, el("export-rekordbox").hidden = !cratesMode, el("import-m3u").hidden = !cratesMode, el("session-list").hidden = !historyMode;
     let venueHost = document.getElementById("venue-tag-host");
     venueHost instanceof HTMLElement && (venueHost.hidden = !historyMode);
     let rescueHost = document.getElementById("history-rescue-host");
     rescueHost instanceof HTMLElement && (rescueHost.hidden = !historyMode), el("mode-note").hidden = cratesMode || historyMode, historyMode ? (renderVenueTag(), renderHistoryRescue()) : (unmountVenueTag(), unmountHistoryRescue());
-    let filesMode = state.mode === "files", snapshotsMode = state.mode === "snapshots", panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
-    el("browser").hidden = panelMode, el("track-splitter").hidden = panelMode, el("detail").hidden = panelMode, el("files-panel").hidden = !filesMode, el("snapshots-panel").hidden = !snapshotsMode, el("gig-panel").hidden = !gigMode, el("cloud-panel").hidden = !cloudMode, el("portable-panel").hidden = !portableMode, el("stick-panel").hidden = !stickMode, el("drift-panel").hidden = !driftMode, el("octave-panel").hidden = !octaveMode, el("players-panel").hidden = !playersMode, el("djay-panel").hidden = !djayMode, el("prep-panel").hidden = !prepMode, el("stale-panel").hidden = !staleMode, el("usbdrift-panel").hidden = !usbdriftMode, el("checklist-panel").hidden = !checklistMode, paintPrepLocks(), paintUsbPresetLocks(), el("health-panel").hidden = !healthMode, el("stats-panel").hidden = !statsMode, el("compare-panel").hidden = !compareMode, el("scan-panel").hidden = !scanMode, el("bitrate-panel").hidden = !bitrateMode, el("tags-panel").hidden = !tagsMode, el("lost-panel").hidden = !lostMode, el("sheet-panel").hidden = !sheetMode, el("energy-panel").hidden = !energyMode, el("reanalyze-panel").hidden = !reanalyzeMode, el("audio-panel").hidden = !audioMode, el("gain-panel").hidden = !gainMode, el("keychange-panel").hidden = !keychangeMode, el("carried-panel").hidden = !carriedMode, el("broken-panel").hidden = !brokenMode, el("live-panel").hidden = !liveMode, el("engine-panel").hidden = !engineMode, el("streams-panel").hidden = !streamsMode;
+    let filesMode = state.mode === "files", snapshotsMode = state.mode === "snapshots", panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || flacseekMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
+    el("browser").hidden = panelMode, el("track-splitter").hidden = panelMode, el("detail").hidden = panelMode, el("files-panel").hidden = !filesMode, el("snapshots-panel").hidden = !snapshotsMode, el("gig-panel").hidden = !gigMode, el("cloud-panel").hidden = !cloudMode, el("portable-panel").hidden = !portableMode, el("stick-panel").hidden = !stickMode, el("drift-panel").hidden = !driftMode, el("octave-panel").hidden = !octaveMode, el("flacseek-panel").hidden = !flacseekMode, el("players-panel").hidden = !playersMode, el("djay-panel").hidden = !djayMode, el("prep-panel").hidden = !prepMode, el("stale-panel").hidden = !staleMode, el("usbdrift-panel").hidden = !usbdriftMode, el("checklist-panel").hidden = !checklistMode, paintPrepLocks(), paintUsbPresetLocks(), el("health-panel").hidden = !healthMode, el("stats-panel").hidden = !statsMode, el("compare-panel").hidden = !compareMode, el("scan-panel").hidden = !scanMode, el("bitrate-panel").hidden = !bitrateMode, el("tags-panel").hidden = !tagsMode, el("lost-panel").hidden = !lostMode, el("sheet-panel").hidden = !sheetMode, el("energy-panel").hidden = !energyMode, el("reanalyze-panel").hidden = !reanalyzeMode, el("audio-panel").hidden = !audioMode, el("gain-panel").hidden = !gainMode, el("keychange-panel").hidden = !keychangeMode, el("carried-panel").hidden = !carriedMode, el("broken-panel").hidden = !brokenMode, el("live-panel").hidden = !liveMode, el("engine-panel").hidden = !engineMode, el("streams-panel").hidden = !streamsMode;
     let listNote = healthListNote();
-    listNote && (el("mode-note").textContent = listNote), filesMode && (el("mode-note").textContent = t("mode.files")), gigMode && (el("mode-note").textContent = t("mode.gig"), document.querySelector(".rules")?.remove()), cloudMode && (el("mode-note").textContent = t("mode.cloud"), document.querySelector(".rules")?.remove()), portableMode && (el("mode-note").textContent = t("mode.portable"), document.querySelector(".rules")?.remove()), stickMode && (el("mode-note").textContent = t("mode.stick"), document.querySelector(".rules")?.remove()), driftMode && (el("mode-note").textContent = t("mode.drift"), document.querySelector(".rules")?.remove()), octaveMode && (el("mode-note").textContent = t("mode.octave"), document.querySelector(".rules")?.remove()), playersMode && (el("mode-note").textContent = t("mode.players"), document.querySelector(".rules")?.remove()), djayMode && (el("mode-note").textContent = t("mode.djay"), document.querySelector(".rules")?.remove()), prepMode && (el("mode-note").textContent = t("mode.prep"), document.querySelector(".rules")?.remove()), staleMode && (el("mode-note").textContent = t("mode.stale"), document.querySelector(".rules")?.remove()), usbdriftMode && (el("mode-note").textContent = t("mode.usbdrift"), document.querySelector(".rules")?.remove()), checklistMode && (el("mode-note").textContent = t("mode.checklist"), document.querySelector(".rules")?.remove()), healthMode && (el("mode-note").textContent = t("mode.health"), document.querySelector(".rules")?.remove()), statsMode && (el("mode-note").textContent = t("mode.stats"), document.querySelector(".rules")?.remove()), compareMode && (el("mode-note").textContent = t("mode.compare"), document.querySelector(".rules")?.remove()), scanMode && (el("mode-note").textContent = t("mode.scan"), document.querySelector(".rules")?.remove()), bitrateMode && (el("mode-note").textContent = t("mode.bitrate"), document.querySelector(".rules")?.remove()), tagsMode && (el("mode-note").textContent = t("mode.tags"), document.querySelector(".rules")?.remove()), lostMode && (el("mode-note").textContent = t("mode.lost"), document.querySelector(".rules")?.remove()), sheetMode && (el("mode-note").textContent = t("mode.sheet"), document.querySelector(".rules")?.remove()), energyMode && (el("mode-note").textContent = t("mode.energy"), document.querySelector(".rules")?.remove()), reanalyzeMode && (el("mode-note").textContent = t("mode.reanalyze"), document.querySelector(".rules")?.remove()), audioMode && (el("mode-note").textContent = t("mode.audio"), document.querySelector(".rules")?.remove()), gainMode && (el("mode-note").textContent = t("mode.gain"), document.querySelector(".rules")?.remove()), keychangeMode && (el("mode-note").textContent = t("mode.keychange"), document.querySelector(".rules")?.remove()), carriedMode && (el("mode-note").textContent = t("mode.carried"), document.querySelector(".rules")?.remove()), brokenMode && (el("mode-note").textContent = t("mode.broken"), document.querySelector(".rules")?.remove()), liveMode && (el("mode-note").textContent = t("mode.live"), document.querySelector(".rules")?.remove()), engineMode && (el("mode-note").textContent = t("mode.engine"), document.querySelector(".rules")?.remove()), streamsMode && (el("mode-note").textContent = t("mode.streams"), document.querySelector(".rules")?.remove()), snapshotsMode && (el("mode-note").textContent = t("mode.snapshots")), paintNav(state.mode), paintSheetChrome({
+    listNote && (el("mode-note").textContent = listNote), filesMode && (el("mode-note").textContent = t("mode.files")), gigMode && (el("mode-note").textContent = t("mode.gig"), document.querySelector(".rules")?.remove()), cloudMode && (el("mode-note").textContent = t("mode.cloud"), document.querySelector(".rules")?.remove()), portableMode && (el("mode-note").textContent = t("mode.portable"), document.querySelector(".rules")?.remove()), stickMode && (el("mode-note").textContent = t("mode.stick"), document.querySelector(".rules")?.remove()), driftMode && (el("mode-note").textContent = t("mode.drift"), document.querySelector(".rules")?.remove()), octaveMode && (el("mode-note").textContent = t("mode.octave"), document.querySelector(".rules")?.remove()), flacseekMode && (el("mode-note").textContent = t("mode.flacseek"), document.querySelector(".rules")?.remove()), playersMode && (el("mode-note").textContent = t("mode.players"), document.querySelector(".rules")?.remove()), djayMode && (el("mode-note").textContent = t("mode.djay"), document.querySelector(".rules")?.remove()), prepMode && (el("mode-note").textContent = t("mode.prep"), document.querySelector(".rules")?.remove()), staleMode && (el("mode-note").textContent = t("mode.stale"), document.querySelector(".rules")?.remove()), usbdriftMode && (el("mode-note").textContent = t("mode.usbdrift"), document.querySelector(".rules")?.remove()), checklistMode && (el("mode-note").textContent = t("mode.checklist"), document.querySelector(".rules")?.remove()), healthMode && (el("mode-note").textContent = t("mode.health"), document.querySelector(".rules")?.remove()), statsMode && (el("mode-note").textContent = t("mode.stats"), document.querySelector(".rules")?.remove()), compareMode && (el("mode-note").textContent = t("mode.compare"), document.querySelector(".rules")?.remove()), scanMode && (el("mode-note").textContent = t("mode.scan"), document.querySelector(".rules")?.remove()), bitrateMode && (el("mode-note").textContent = t("mode.bitrate"), document.querySelector(".rules")?.remove()), tagsMode && (el("mode-note").textContent = t("mode.tags"), document.querySelector(".rules")?.remove()), lostMode && (el("mode-note").textContent = t("mode.lost"), document.querySelector(".rules")?.remove()), sheetMode && (el("mode-note").textContent = t("mode.sheet"), document.querySelector(".rules")?.remove()), energyMode && (el("mode-note").textContent = t("mode.energy"), document.querySelector(".rules")?.remove()), reanalyzeMode && (el("mode-note").textContent = t("mode.reanalyze"), document.querySelector(".rules")?.remove()), audioMode && (el("mode-note").textContent = t("mode.audio"), document.querySelector(".rules")?.remove()), gainMode && (el("mode-note").textContent = t("mode.gain"), document.querySelector(".rules")?.remove()), keychangeMode && (el("mode-note").textContent = t("mode.keychange"), document.querySelector(".rules")?.remove()), carriedMode && (el("mode-note").textContent = t("mode.carried"), document.querySelector(".rules")?.remove()), brokenMode && (el("mode-note").textContent = t("mode.broken"), document.querySelector(".rules")?.remove()), liveMode && (el("mode-note").textContent = t("mode.live"), document.querySelector(".rules")?.remove()), engineMode && (el("mode-note").textContent = t("mode.engine"), document.querySelector(".rules")?.remove()), streamsMode && (el("mode-note").textContent = t("mode.streams"), document.querySelector(".rules")?.remove()), snapshotsMode && (el("mode-note").textContent = t("mode.snapshots")), paintNav(state.mode), paintSheetChrome({
       mode: state.mode,
       space: state.space,
       activeCrate: state.activeCrate,
@@ -117086,7 +117466,7 @@ ${card.lines.join(`
     let alt = !!(event?.altKey || event?.shiftKey), pane = clickPane(state.splitCrates && state.mode === "crates", state.focusedPane, alt);
     pane === "b" ? state.secondCrate = id : state.activeCrate = id, soundSortActive() && restoreSort(!1), !alt && state.splitCrates && state.mode === "crates" && (state.focusedPane = pane), id !== "all" && expandAncestors(id);
     let list = pane === "b" ? el("list-b") : el("list");
-    list.scrollTop = 0, renderList(), state.mode === "gig" && loadGigCheck().catch(showGigFailure), state.mode === "cloud" && loadCloud().catch(showCloudFailure), state.mode === "drift" && loadDrift().catch(showDriftFailure), state.mode === "octave" && loadOctave().catch(showOctaveFailure), state.mode === "players" && loadPlayers().catch(showPlayersFailure), state.mode === "djay" && loadDjay().catch(showDjayFailure), state.mode === "health" && loadHealth().catch(showHealthFailure), state.mode === "scan" && loadScan().catch(showScanFailure), state.mode === "bitrate" && loadBitrate().catch(showBitrateFailure), state.mode === "energy" && loadEnergy().catch(showEnergyFailure), state.mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), pane !== "b" && syncHash();
+    list.scrollTop = 0, renderList(), state.mode === "gig" && loadGigCheck().catch(showGigFailure), state.mode === "cloud" && loadCloud().catch(showCloudFailure), state.mode === "drift" && loadDrift().catch(showDriftFailure), state.mode === "octave" && loadOctave().catch(showOctaveFailure), state.mode === "flacseek" && loadFlacSeek().catch(showFlacSeekFailure), state.mode === "players" && loadPlayers().catch(showPlayersFailure), state.mode === "djay" && loadDjay().catch(showDjayFailure), state.mode === "health" && loadHealth().catch(showHealthFailure), state.mode === "scan" && loadScan().catch(showScanFailure), state.mode === "bitrate" && loadBitrate().catch(showBitrateFailure), state.mode === "energy" && loadEnergy().catch(showEnergyFailure), state.mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), pane !== "b" && syncHash();
   }
   function focusCrateItem(item) {
     if (item) {
@@ -117111,7 +117491,7 @@ ${card.lines.join(`
   function selectEntry(id) {
     if (state.selectedId = id, paintRows(), notifyHistory(), !state.entries.some((item) => item.id === id)) return;
     let host2 = el("detail");
-    detailRoot?.unmount(), detailRoot = null, detailPlayRoot?.unmount(), detailPlayRoot = null, historyDetailRoot = remountIsland(host2, (0, import_react123.createElement)(HistoryDetail), {
+    detailRoot?.unmount(), detailRoot = null, detailPlayRoot?.unmount(), detailPlayRoot = null, historyDetailRoot = remountIsland(host2, (0, import_react124.createElement)(HistoryDetail), {
       host: historyDetailHost,
       root: historyDetailRoot
     }), historyDetailHost = host2;
@@ -117405,14 +117785,14 @@ ${card.lines.join(`
   function renderSessions() {
     notifyHistory();
     let host2 = el("session-list");
-    sessionRoot = remountIsland(host2, (0, import_react123.createElement)(HistorySessions), {
+    sessionRoot = remountIsland(host2, (0, import_react124.createElement)(HistorySessions), {
       host: sessionHost,
       root: sessionRoot
     }), sessionHost = host2, renderVenueTag(), renderHistoryRescue();
   }
   function renderVenueTag() {
     let node2 = document.getElementById("venue-tag-host");
-    node2 instanceof HTMLElement && (venueTagRoot = remountIsland(node2, (0, import_react123.createElement)(VenueTagPanel), {
+    node2 instanceof HTMLElement && (venueTagRoot = remountIsland(node2, (0, import_react124.createElement)(VenueTagPanel), {
       host: venueTagHost,
       root: venueTagRoot
     }), venueTagHost = node2);
@@ -117428,7 +117808,7 @@ ${card.lines.join(`
   }
   function renderHistoryRescue() {
     let node2 = document.getElementById("history-rescue-host");
-    node2 instanceof HTMLElement && (historyRescueRoot = remountIsland(node2, (0, import_react123.createElement)(HistoryRescuePanel), {
+    node2 instanceof HTMLElement && (historyRescueRoot = remountIsland(node2, (0, import_react124.createElement)(HistoryRescuePanel), {
       host: historyRescueHost,
       root: historyRescueRoot
     }), historyRescueHost = node2);
@@ -117482,7 +117862,7 @@ ${card.lines.join(`
       loadFolder(path, { elsewhere: state.filesElsewhere && !state.filesAtRoots }).catch((error2) => failFiles(error2));
     }
     mode === "snapshots" && loadSnapshots().catch((error2) => failSnapshots(error2)), mode === "gig" && (loadGigCheck().catch(showGigFailure), loadUsbPresets().catch(() => {
-    })), mode === "cloud" && loadCloud().catch(showCloudFailure), mode === "portable" && loadPortableView().catch(showPortableFailure), mode === "stick" && loadStickView().catch(showStickFailure), mode === "drift" && loadDrift().catch(showDriftFailure), mode === "octave" && loadOctave().catch(showOctaveFailure), mode === "players" && loadPlayers().catch(showPlayersFailure), mode === "djay" && loadDjay().catch(showDjayFailure), mode === "prep" && loadPrep().catch(showPrepFailure), mode === "stale" && loadStale().catch(showStaleFailure), mode === "usbdrift" && loadUsbDrift().catch(showUsbDriftFailure), mode === "checklist" && loadChecklist().catch(showChecklistFailure), mode === "health" && loadHealth().catch(showHealthFailure), mode === "stats" && loadHistoryStats().catch(showHistoryStatsFailure), mode === "scan" && loadScan("quick").catch(showScanFailure), mode === "bitrate" && loadBitrate().catch(showBitrateFailure), mode === "tags" && loadTags().catch(showTagsFailure), mode === "lost" && loadLostTags().catch(showLostTagsFailure), mode === "sheet" && loadSheetTags().catch(showSheetTagsFailure), mode === "energy" && loadEnergy().catch(showEnergyFailure), mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), mode === "audio" && loadAudioChanged().catch(showAudioChangedFailure), mode === "gain" && loadGainChanged().catch(showGainChangedFailure), mode === "keychange" && loadKeyChanges().catch(showKeyChangesFailure), mode === "carried" && loadCarriedTags().catch(showCarriedTagsFailure), mode === "broken" && loadBrokenSmart().catch(showBrokenSmartFailure), mode === "live" && loadLiveUpdate().catch(showLiveUpdateFailure), mode === "engine" && loadEngineCrates().catch(showEngineCratesFailure), mode === "streams" && loadStreamingSwap().catch(showStreamingSwapFailure), mode === "compare" && loadCrateCompare().catch(showCrateCompareFailure), renderList(), syncHash();
+    })), mode === "cloud" && loadCloud().catch(showCloudFailure), mode === "portable" && loadPortableView().catch(showPortableFailure), mode === "stick" && loadStickView().catch(showStickFailure), mode === "drift" && loadDrift().catch(showDriftFailure), mode === "octave" && loadOctave().catch(showOctaveFailure), mode === "flacseek" && loadFlacSeek().catch(showFlacSeekFailure), mode === "players" && loadPlayers().catch(showPlayersFailure), mode === "djay" && loadDjay().catch(showDjayFailure), mode === "prep" && loadPrep().catch(showPrepFailure), mode === "stale" && loadStale().catch(showStaleFailure), mode === "usbdrift" && loadUsbDrift().catch(showUsbDriftFailure), mode === "checklist" && loadChecklist().catch(showChecklistFailure), mode === "health" && loadHealth().catch(showHealthFailure), mode === "stats" && loadHistoryStats().catch(showHistoryStatsFailure), mode === "scan" && loadScan("quick").catch(showScanFailure), mode === "bitrate" && loadBitrate().catch(showBitrateFailure), mode === "tags" && loadTags().catch(showTagsFailure), mode === "lost" && loadLostTags().catch(showLostTagsFailure), mode === "sheet" && loadSheetTags().catch(showSheetTagsFailure), mode === "energy" && loadEnergy().catch(showEnergyFailure), mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), mode === "audio" && loadAudioChanged().catch(showAudioChangedFailure), mode === "gain" && loadGainChanged().catch(showGainChangedFailure), mode === "keychange" && loadKeyChanges().catch(showKeyChangesFailure), mode === "carried" && loadCarriedTags().catch(showCarriedTagsFailure), mode === "broken" && loadBrokenSmart().catch(showBrokenSmartFailure), mode === "live" && loadLiveUpdate().catch(showLiveUpdateFailure), mode === "engine" && loadEngineCrates().catch(showEngineCratesFailure), mode === "streams" && loadStreamingSwap().catch(showStreamingSwapFailure), mode === "compare" && loadCrateCompare().catch(showCrateCompareFailure), renderList(), syncHash();
   }
   async function applyIncomingHash() {
     let previous2 = document.activeElement, parsed = parseHash(location.hash), space = parsed.space ?? state.space, crateInList = (id) => id === "all" || state.crates.some((crate2) => crate2.id === id), crate = crateInList(parsed.crate) ? parsed.crate : "all", canonical = formatHash(space, parsed.mode, crate);
@@ -117542,7 +117922,7 @@ ${card.lines.join(`
     }), el("reload").addEventListener("click", () => {
       let jobs2 = [loadLibrary()];
       state.mode === "history" && jobs2.push(loadHistory()), state.mode === "duplicates" && jobs2.push(loadDuplicates()), state.mode === "gig" && (jobs2.push(loadGigCheck().catch(showGigFailure)), jobs2.push(loadUsbPresets().catch(() => {
-      }))), state.mode === "cloud" && jobs2.push(loadCloud().catch(showCloudFailure)), state.mode === "portable" && jobs2.push(loadPortableView().catch(showPortableFailure)), state.mode === "stick" && jobs2.push(loadStickView().catch(showStickFailure)), state.mode === "drift" && jobs2.push(loadDrift().catch(showDriftFailure)), state.mode === "octave" && jobs2.push(loadOctave().catch(showOctaveFailure)), state.mode === "players" && jobs2.push(loadPlayers().catch(showPlayersFailure)), state.mode === "djay" && jobs2.push(loadDjay().catch(showDjayFailure)), state.mode === "prep" && jobs2.push(loadPrep().catch(showPrepFailure)), state.mode === "stale" && jobs2.push(loadStale().catch(showStaleFailure)), state.mode === "usbdrift" && jobs2.push(loadUsbDrift().catch(showUsbDriftFailure)), state.mode === "checklist" && jobs2.push(loadChecklist().catch(showChecklistFailure)), state.mode === "health" && jobs2.push(loadHealth().catch(showHealthFailure)), state.mode === "stats" && jobs2.push(loadHistoryStats().catch(showHistoryStatsFailure)), state.mode === "scan" && jobs2.push(loadScan().catch(showScanFailure)), state.mode === "bitrate" && jobs2.push(loadBitrate().catch(showBitrateFailure)), state.mode === "tags" && jobs2.push(loadTags().catch(showTagsFailure)), state.mode === "lost" && jobs2.push(loadLostTags().catch(showLostTagsFailure)), state.mode === "sheet" && jobs2.push(loadSheetTags().catch(showSheetTagsFailure)), state.mode === "energy" && jobs2.push(loadEnergy().catch(showEnergyFailure)), state.mode === "reanalyze" && jobs2.push(loadReanalyze().catch(showReanalyzeFailure)), state.mode === "audio" && jobs2.push(loadAudioChanged().catch(showAudioChangedFailure)), state.mode === "gain" && jobs2.push(loadGainChanged().catch(showGainChangedFailure)), state.mode === "keychange" && jobs2.push(loadKeyChanges().catch(showKeyChangesFailure)), state.mode === "carried" && jobs2.push(loadCarriedTags().catch(showCarriedTagsFailure)), state.mode === "broken" && jobs2.push(loadBrokenSmart().catch(showBrokenSmartFailure)), state.mode === "live" && jobs2.push(loadLiveUpdate().catch(showLiveUpdateFailure)), state.mode === "engine" && jobs2.push(loadEngineCrates().catch(showEngineCratesFailure)), state.mode === "streams" && jobs2.push(loadStreamingSwap().catch(showStreamingSwapFailure)), state.mode === "compare" && jobs2.push(loadCrateCompare().catch(showCrateCompareFailure)), Promise.all(jobs2).catch(showFailure);
+      }))), state.mode === "cloud" && jobs2.push(loadCloud().catch(showCloudFailure)), state.mode === "portable" && jobs2.push(loadPortableView().catch(showPortableFailure)), state.mode === "stick" && jobs2.push(loadStickView().catch(showStickFailure)), state.mode === "drift" && jobs2.push(loadDrift().catch(showDriftFailure)), state.mode === "octave" && jobs2.push(loadOctave().catch(showOctaveFailure)), state.mode === "flacseek" && jobs2.push(loadFlacSeek().catch(showFlacSeekFailure)), state.mode === "players" && jobs2.push(loadPlayers().catch(showPlayersFailure)), state.mode === "djay" && jobs2.push(loadDjay().catch(showDjayFailure)), state.mode === "prep" && jobs2.push(loadPrep().catch(showPrepFailure)), state.mode === "stale" && jobs2.push(loadStale().catch(showStaleFailure)), state.mode === "usbdrift" && jobs2.push(loadUsbDrift().catch(showUsbDriftFailure)), state.mode === "checklist" && jobs2.push(loadChecklist().catch(showChecklistFailure)), state.mode === "health" && jobs2.push(loadHealth().catch(showHealthFailure)), state.mode === "stats" && jobs2.push(loadHistoryStats().catch(showHistoryStatsFailure)), state.mode === "scan" && jobs2.push(loadScan().catch(showScanFailure)), state.mode === "bitrate" && jobs2.push(loadBitrate().catch(showBitrateFailure)), state.mode === "tags" && jobs2.push(loadTags().catch(showTagsFailure)), state.mode === "lost" && jobs2.push(loadLostTags().catch(showLostTagsFailure)), state.mode === "sheet" && jobs2.push(loadSheetTags().catch(showSheetTagsFailure)), state.mode === "energy" && jobs2.push(loadEnergy().catch(showEnergyFailure)), state.mode === "reanalyze" && jobs2.push(loadReanalyze().catch(showReanalyzeFailure)), state.mode === "audio" && jobs2.push(loadAudioChanged().catch(showAudioChangedFailure)), state.mode === "gain" && jobs2.push(loadGainChanged().catch(showGainChangedFailure)), state.mode === "keychange" && jobs2.push(loadKeyChanges().catch(showKeyChangesFailure)), state.mode === "carried" && jobs2.push(loadCarriedTags().catch(showCarriedTagsFailure)), state.mode === "broken" && jobs2.push(loadBrokenSmart().catch(showBrokenSmartFailure)), state.mode === "live" && jobs2.push(loadLiveUpdate().catch(showLiveUpdateFailure)), state.mode === "engine" && jobs2.push(loadEngineCrates().catch(showEngineCratesFailure)), state.mode === "streams" && jobs2.push(loadStreamingSwap().catch(showStreamingSwapFailure)), state.mode === "compare" && jobs2.push(loadCrateCompare().catch(showCrateCompareFailure)), Promise.all(jobs2).catch(showFailure);
     }), el("export-m3u").addEventListener("click", () => exportPlaylistM3u()), el("stick-before-export").addEventListener("click", () => setMode("stick")), el("import-m3u").addEventListener("click", () => {
       if (playlistCrate() != null) {
         if (!state.writable) {
@@ -117560,7 +117940,7 @@ ${card.lines.join(`
         loadUsbPresets().catch(() => {
         })
       ]).then(() => {
-      }) : state.mode === "cloud" ? loadCloud().catch(showCloudFailure) : state.mode === "portable" ? loadPortableView().catch(showPortableFailure) : state.mode === "stick" ? loadStickView().catch(showStickFailure) : state.mode === "drift" ? loadDrift().catch(showDriftFailure) : state.mode === "octave" ? loadOctave().catch(showOctaveFailure) : state.mode === "players" ? loadPlayers().catch(showPlayersFailure) : state.mode === "djay" ? loadDjay().catch(showDjayFailure) : state.mode === "prep" ? loadPrep().catch(showPrepFailure) : state.mode === "stale" ? loadStale().catch(showStaleFailure) : state.mode === "usbdrift" ? loadUsbDrift().catch(showUsbDriftFailure) : state.mode === "checklist" ? loadChecklist().catch(showChecklistFailure) : state.mode === "health" ? loadHealth().catch(showHealthFailure) : state.mode === "stats" ? loadHistoryStats().catch(showHistoryStatsFailure) : state.mode === "scan" ? loadScan().catch(showScanFailure) : state.mode === "bitrate" ? loadBitrate().catch(showBitrateFailure) : state.mode === "tags" ? loadTags().catch(showTagsFailure) : state.mode === "lost" ? loadLostTags().catch(showLostTagsFailure) : state.mode === "sheet" ? loadSheetTags().catch(showSheetTagsFailure) : state.mode === "energy" ? loadEnergy().catch(showEnergyFailure) : state.mode === "reanalyze" ? loadReanalyze().catch(showReanalyzeFailure) : state.mode === "audio" ? loadAudioChanged().catch(showAudioChangedFailure) : state.mode === "gain" ? loadGainChanged().catch(showGainChangedFailure) : state.mode === "keychange" ? loadKeyChanges().catch(showKeyChangesFailure) : state.mode === "carried" ? loadCarriedTags().catch(showCarriedTagsFailure) : state.mode === "broken" ? loadBrokenSmart().catch(showBrokenSmartFailure) : state.mode === "live" ? loadLiveUpdate().catch(showLiveUpdateFailure) : state.mode === "engine" ? loadEngineCrates().catch(showEngineCratesFailure) : state.mode === "streams" ? loadStreamingSwap().catch(showStreamingSwapFailure) : state.mode === "compare" ? loadCrateCompare().catch(showCrateCompareFailure) : null).catch(showFailure);
+      }) : state.mode === "cloud" ? loadCloud().catch(showCloudFailure) : state.mode === "portable" ? loadPortableView().catch(showPortableFailure) : state.mode === "stick" ? loadStickView().catch(showStickFailure) : state.mode === "drift" ? loadDrift().catch(showDriftFailure) : state.mode === "octave" ? loadOctave().catch(showOctaveFailure) : state.mode === "flacseek" ? loadFlacSeek().catch(showFlacSeekFailure) : state.mode === "players" ? loadPlayers().catch(showPlayersFailure) : state.mode === "djay" ? loadDjay().catch(showDjayFailure) : state.mode === "prep" ? loadPrep().catch(showPrepFailure) : state.mode === "stale" ? loadStale().catch(showStaleFailure) : state.mode === "usbdrift" ? loadUsbDrift().catch(showUsbDriftFailure) : state.mode === "checklist" ? loadChecklist().catch(showChecklistFailure) : state.mode === "health" ? loadHealth().catch(showHealthFailure) : state.mode === "stats" ? loadHistoryStats().catch(showHistoryStatsFailure) : state.mode === "scan" ? loadScan().catch(showScanFailure) : state.mode === "bitrate" ? loadBitrate().catch(showBitrateFailure) : state.mode === "tags" ? loadTags().catch(showTagsFailure) : state.mode === "lost" ? loadLostTags().catch(showLostTagsFailure) : state.mode === "sheet" ? loadSheetTags().catch(showSheetTagsFailure) : state.mode === "energy" ? loadEnergy().catch(showEnergyFailure) : state.mode === "reanalyze" ? loadReanalyze().catch(showReanalyzeFailure) : state.mode === "audio" ? loadAudioChanged().catch(showAudioChangedFailure) : state.mode === "gain" ? loadGainChanged().catch(showGainChangedFailure) : state.mode === "keychange" ? loadKeyChanges().catch(showKeyChangesFailure) : state.mode === "carried" ? loadCarriedTags().catch(showCarriedTagsFailure) : state.mode === "broken" ? loadBrokenSmart().catch(showBrokenSmartFailure) : state.mode === "live" ? loadLiveUpdate().catch(showLiveUpdateFailure) : state.mode === "engine" ? loadEngineCrates().catch(showEngineCratesFailure) : state.mode === "streams" ? loadStreamingSwap().catch(showStreamingSwapFailure) : state.mode === "compare" ? loadCrateCompare().catch(showCrateCompareFailure) : null).catch(showFailure);
     }), el("views").addEventListener("click", (event) => {
       let button = event.target.closest("button");
       button?.dataset.nav && setMode(modeForGroup(button.dataset.nav));
@@ -117579,7 +117959,7 @@ ${card.lines.join(`
       event.key === "ArrowDown" ? (event.preventDefault(), focusCrateItem(items[Math.min(items.length - 1, index + 1)])) : event.key === "ArrowUp" ? (event.preventDefault(), focusCrateItem(items[Math.max(0, index - 1)])) : event.key === "Home" ? (event.preventDefault(), focusCrateItem(items[0])) : event.key === "End" ? (event.preventDefault(), focusCrateItem(items[items.length - 1])) : event.key === "ArrowRight" ? (event.preventDefault(), !state.crateQuery && item.getAttribute("aria-expanded") === "false" ? toggleCrate3(id) : item.getAttribute("aria-expanded") === "true" && focusCrateItem(items[index + 1])) : event.key === "ArrowLeft" ? (event.preventDefault(), !state.crateQuery && item.getAttribute("aria-expanded") === "true" ? toggleCrate3(id) : item.dataset.parent && focusCrateItem(items.find((button) => button.dataset.id === item.dataset.parent))) : (event.key === "Enter" || event.key === " ") && (event.preventDefault(), selectCrate(id));
     });
   }
-  var import_react123, applyingHash, detailRoot, detailPlayRoot, cratePinsRoot, cratePinsHost, crateListRoot, crateListHost, crateActionsRoot, crateActionsHost, crateBrowserRoot, crateBrowserHost, historyDetailRoot, historyDetailHost, sessionRoot, sessionHost, historyRescueRoot, historyRescueHost, venueTagRoot, venueTagHost, GENERATION_LABELS, GENERATION_REASONS, FOLDER_ACCESS_WARN, FOLDER_ACCESS_COPY, init_views = __esm({
+  var import_react124, applyingHash, detailRoot, detailPlayRoot, cratePinsRoot, cratePinsHost, crateListRoot, crateListHost, crateActionsRoot, crateActionsHost, crateBrowserRoot, crateBrowserHost, historyDetailRoot, historyDetailHost, sessionRoot, sessionHost, historyRescueRoot, historyRescueHost, venueTagRoot, venueTagHost, GENERATION_LABELS, GENERATION_REASONS, FOLDER_ACCESS_WARN, FOLDER_ACCESS_COPY, init_views = __esm({
     "src/lib/ui/views.ts"() {
       "use strict";
       init_api();
@@ -117597,6 +117977,7 @@ ${card.lines.join(`
       init_cloud();
       init_drift();
       init_octave();
+      init_flac_seek();
       init_players();
       init_prep();
       init_stale();
@@ -117633,7 +118014,7 @@ ${card.lines.join(`
       init_restore();
       init_search_filters();
       init_state();
-      import_react123 = __toESM(require_react(), 1);
+      import_react124 = __toESM(require_react(), 1);
       init_mount();
       init_CrateActions();
       init_CrateBrowserActions();
@@ -117749,7 +118130,7 @@ ${card.lines.join(`
   });
 
   // src/lib/ui/dialogs.ts
-  var import_react124 = __toESM(require_react(), 1), import_react_dom8 = __toESM(require_react_dom(), 1), import_client2 = __toESM(require_client(), 1);
+  var import_react125 = __toESM(require_react(), 1), import_react_dom8 = __toESM(require_react_dom(), 1), import_client2 = __toESM(require_client(), 1);
   init_api();
 
   // src/components/RekordboxSmartRules.tsx
@@ -117808,9 +118189,9 @@ ${card.lines.join(`
   function smartStatus(value) {
     return value === "rules" || value === "empty" || value === "unreadable" ? value : "unreadable";
   }
-  function readSmartCrates(body2) {
-    if (!body2 || typeof body2 != "object") return [];
-    let raw = body2.smart_crates;
+  function readSmartCrates(body3) {
+    if (!body3 || typeof body3 != "object") return [];
+    let raw = body3.smart_crates;
     if (!Array.isArray(raw)) return [];
     let rows = [];
     for (let item of raw) {
@@ -118004,7 +118385,7 @@ ${card.lines.join(`
     smartRoot ??= (0, import_client2.createRoot)(host2);
     let rows = smartRows;
     (0, import_react_dom8.flushSync)(() => {
-      smartRoot?.render((0, import_react124.createElement)(RekordboxSmartRules, {
+      smartRoot?.render((0, import_react125.createElement)(RekordboxSmartRules, {
         crates: rows,
         onFreeze: (id, frozen) => {
           frozenChoice = nextFrozenChoice(frozenChoice, smartRows, id, frozen), smartRows = smartRows.map((row) => row.id === id ? { ...row, frozen } : row), paintRekordboxSmart(), requestRekordboxReport();
@@ -118055,15 +118436,15 @@ ${card.lines.join(`
   }
   function fetchRekordboxReport() {
     let token11 = ++rekordboxReportToken;
-    rekordboxXml = "", rekordboxFilename = "rekordbox.xml", rekordboxFullXml = "", rekordboxFullToken = "", rekordboxChangesXml = "", rekordboxChangesToken = "", rekordboxChangesShown = !1, fetch(rekordboxExportUrl(!0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
+    rekordboxXml = "", rekordboxFilename = "rekordbox.xml", rekordboxFullXml = "", rekordboxFullToken = "", rekordboxChangesXml = "", rekordboxChangesToken = "", rekordboxChangesShown = !1, fetch(rekordboxExportUrl(!0)).then((response) => response.json().then((body3) => ({ ok: response.ok, body: body3 }))).then(({ ok, body: body3 }) => {
       if (token11 !== rekordboxReportToken) return;
-      if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
-        let message = serverMessage(body2, t("rekordbox.failed"));
+      if (!ok || typeof body3.xml != "string" || !body3.xml.startsWith("<?xml")) {
+        let message = serverMessage(body3, t("rekordbox.failed"));
         el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
         return;
       }
-      rekordboxXml = body2.xml, rekordboxRecordToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxFilename = typeof body2.filename == "string" && body2.filename ? body2.filename : "rekordbox.xml", rekordboxFullXml = rekordboxXml, rekordboxFullToken = rekordboxRecordToken, fillRekordboxReport(body2.report || []), smartRows = readSmartCrates(body2), paintRekordboxSmart();
-      let flush = body2.session_flush;
+      rekordboxXml = body3.xml, rekordboxRecordToken = typeof body3.record_token == "string" ? body3.record_token : "", rekordboxFilename = typeof body3.filename == "string" && body3.filename ? body3.filename : "rekordbox.xml", rekordboxFullXml = rekordboxXml, rekordboxFullToken = rekordboxRecordToken, fillRekordboxReport(body3.report || []), smartRows = readSmartCrates(body3), paintRekordboxSmart();
+      let flush = body3.session_flush;
       el("rekordbox-status").textContent = flush?.crates_pending_flush ? t("sessionFlush.mayMiss") : "", el("rekordbox-dialog").open || el("rekordbox-dialog").showModal();
     }).catch((error2) => {
       if (token11 !== rekordboxReportToken) return;
@@ -118480,8 +118861,8 @@ ${card.lines.join(`
     confirm.disabled = relinkLoading || !state.writable || selected3.length === 0, accept.disabled = relinkLoading || !relinkPlan, find2.disabled = relinkLoading || !state.writable, refreshStatus2 && !relinkLoading && selected3.length && (el("relink-status").textContent = t("relink.selected", { count: selected3.length }));
   }
   function renderRelinkRows() {
-    let body2 = el("relink-rows");
-    body2.replaceChildren();
+    let body3 = el("relink-rows");
+    body3.replaceChildren();
     let matches = (relinkPlan?.matches || []).filter((item) => (item.candidates || []).length > 0);
     el("relink-empty").hidden = matches.length > 0, el("relink-empty").textContent = relinkPlan ? t("relink.empty") : t("relink.none");
     for (let match2 of matches) {
@@ -118511,7 +118892,7 @@ ${card.lines.join(`
       let confidenceCell = document.createElement("td");
       confidenceCell.textContent = relinkConfidence(chosen4?.confidence || "");
       let whyCell = document.createElement("td");
-      whyCell.textContent = relinkReason(chosen4?.reason || ""), row.append(includeCell, trackCell, matchCell, confidenceCell, whyCell), body2.append(row);
+      whyCell.textContent = relinkReason(chosen4?.reason || ""), row.append(includeCell, trackCell, matchCell, confidenceCell, whyCell), body3.append(row);
     }
     syncRelinkConfirm();
   }
@@ -118602,13 +118983,13 @@ ${card.lines.join(`
         return;
       }
       let token11 = ++rekordboxReportToken;
-      fetch(rekordboxExportUrl(!0, !0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
+      fetch(rekordboxExportUrl(!0, !0)).then((response) => response.json().then((body3) => ({ ok: response.ok, body: body3 }))).then(({ ok, body: body3 }) => {
         if (token11 === rekordboxReportToken) {
-          if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
-            el("rekordbox-status").textContent = serverMessage(body2, t("rekordbox.failed"));
+          if (!ok || typeof body3.xml != "string" || !body3.xml.startsWith("<?xml")) {
+            el("rekordbox-status").textContent = serverMessage(body3, t("rekordbox.failed"));
             return;
           }
-          rekordboxChangesXml = body2.xml, rekordboxChangesToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxChangesShown = !0, fillRekordboxReport(body2.report || []), el("rekordbox-status").textContent = t("rekordbox.changesReady");
+          rekordboxChangesXml = body3.xml, rekordboxChangesToken = typeof body3.record_token == "string" ? body3.record_token : "", rekordboxChangesShown = !0, fillRekordboxReport(body3.report || []), el("rekordbox-status").textContent = t("rekordbox.changesReady");
         }
       }).catch((error2) => {
         token11 === rekordboxReportToken && (el("rekordbox-status").textContent = failureOf(error2).message);
@@ -118746,6 +119127,7 @@ ${card.lines.join(`
   init_cloud();
   init_drift();
   init_octave();
+  init_flac_seek();
   init_players();
   init_prep();
   init_stale();
@@ -118767,11 +119149,11 @@ ${card.lines.join(`
   init_carried_tags();
 
   // src/lib/library-guard.ts
-  var import_react126 = __toESM(require_react(), 1);
+  var import_react127 = __toESM(require_react(), 1);
   init_mount();
 
   // src/components/LibraryGuardDialog.tsx
-  var import_react125 = __toESM(require_react(), 1);
+  var import_react126 = __toESM(require_react(), 1);
   init_Button2();
   init_Dialog2();
   init_DialogActions2();
@@ -118781,7 +119163,7 @@ ${card.lines.join(`
   init_tooltip_ref();
   init_i18n();
   init_tooltip_strings();
-  var import_jsx_runtime348 = __toESM(require_jsx_runtime(), 1), BUTTON_SX34 = { textTransform: "none", minHeight: 44 };
+  var import_jsx_runtime349 = __toESM(require_jsx_runtime(), 1), BUTTON_SX34 = { textTransform: "none", minHeight: 44 };
   function heading(report) {
     return report.status === "offline" ? t("libraryGuard.offline", { name: report.live.offline_drive ?? "" }) : report.status === "unreadable" ? t("libraryGuard.unreadable") : t("libraryGuard.title");
   }
@@ -118794,10 +119176,10 @@ ${card.lines.join(`
     onRetry,
     onDismiss
   }) {
-    let [armed, setArmed] = (0, import_react125.useState)(null), snapshot5 = report.snapshot, showRestore = report.status === "empty" && snapshot5 !== null, showRecreate = (report.orphans?.stubs ?? []).length > 0;
-    return (0, import_react125.useEffect)(() => {
+    let [armed, setArmed] = (0, import_react126.useState)(null), snapshot5 = report.snapshot, showRestore = report.status === "empty" && snapshot5 !== null, showRecreate = (report.orphans?.stubs ?? []).length > 0;
+    return (0, import_react126.useEffect)(() => {
       setArmed(null);
-    }, [report]), /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(
+    }, [report]), /* @__PURE__ */ (0, import_jsx_runtime349.jsxs)(
       Dialog_default,
       {
         open: !0,
@@ -118808,16 +119190,16 @@ ${card.lines.join(`
         fullWidth: !0,
         maxWidth: "sm",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogTitle_default, { id: "library-guard-title", children: heading(report) }),
-          /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(DialogContent_default, { children: [
-            showRestore && snapshot5 ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogContentText_default, { children: t("libraryGuard.snapshot", { label: snapshot5.label }) }) : null,
-            armed !== null ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogContentText_default, { children: t("libraryGuard.preview") }) : null,
-            error2 ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogContentText_default, { id: "library-guard-error", role: "alert", children: error2 }) : null,
-            showRecreate ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("ul", { id: "library-guard-orphans", "aria-label": t("libraryGuard.orphans"), children: (report.orphans?.orphans ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("li", { children: t("libraryGuard.orphanRow", { name: row.name }) }, row.path)) }) : null,
-            report.status === "empty" ? report.hits.length ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("ul", { "aria-label": t("libraryGuard.hits"), children: report.hits.map((hit, index) => /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: hit.path }),
-              hit.different_library ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("span", { children: t("libraryGuard.different") }) : /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(import_jsx_runtime348.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(DialogTitle_default, { id: "library-guard-title", children: heading(report) }),
+          /* @__PURE__ */ (0, import_jsx_runtime349.jsxs)(DialogContent_default, { children: [
+            showRestore && snapshot5 ? /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(DialogContentText_default, { children: t("libraryGuard.snapshot", { label: snapshot5.label }) }) : null,
+            armed !== null ? /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(DialogContentText_default, { children: t("libraryGuard.preview") }) : null,
+            error2 ? /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(DialogContentText_default, { id: "library-guard-error", role: "alert", children: error2 }) : null,
+            showRecreate ? /* @__PURE__ */ (0, import_jsx_runtime349.jsx)("ul", { id: "library-guard-orphans", "aria-label": t("libraryGuard.orphans"), children: (report.orphans?.orphans ?? []).map((row) => /* @__PURE__ */ (0, import_jsx_runtime349.jsx)("li", { children: t("libraryGuard.orphanRow", { name: row.name }) }, row.path)) }) : null,
+            report.status === "empty" ? report.hits.length ? /* @__PURE__ */ (0, import_jsx_runtime349.jsx)("ul", { "aria-label": t("libraryGuard.hits"), children: report.hits.map((hit, index) => /* @__PURE__ */ (0, import_jsx_runtime349.jsxs)("li", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime349.jsx)("span", { children: hit.path }),
+              hit.different_library ? /* @__PURE__ */ (0, import_jsx_runtime349.jsx)("span", { children: t("libraryGuard.different") }) : /* @__PURE__ */ (0, import_jsx_runtime349.jsxs)(import_jsx_runtime349.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(
                   Button_default,
                   {
                     id: `library-guard-use-${index}`,
@@ -118829,7 +119211,7 @@ ${card.lines.join(`
                     children: t("libraryGuard.useFolder")
                   }
                 ),
-                armed === index ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
+                armed === index ? /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(
                   Button_default,
                   {
                     id: `library-guard-confirm-${index}`,
@@ -118843,10 +119225,10 @@ ${card.lines.join(`
                   }
                 ) : null
               ] })
-            ] }, hit.path)) }) : /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(DialogContentText_default, { children: t("libraryGuard.noneFound") }) : null
+            ] }, hit.path)) }) : /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(DialogContentText_default, { children: t("libraryGuard.noneFound") }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)(DialogActions_default, { children: [
-            showRecreate ? armed === "recreate" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime349.jsxs)(DialogActions_default, { children: [
+            showRecreate ? armed === "recreate" ? /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(
               Button_default,
               {
                 id: "library-guard-confirm-recreate",
@@ -118858,7 +119240,7 @@ ${card.lines.join(`
                 onClick: onRecreate,
                 children: t("libraryGuard.confirmRecreate")
               }
-            ) : /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
+            ) : /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(
               Button_default,
               {
                 id: "library-guard-recreate",
@@ -118870,7 +119252,7 @@ ${card.lines.join(`
                 children: t("libraryGuard.recreate")
               }
             ) : null,
-            showRestore && snapshot5 ? armed === "restore" ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
+            showRestore && snapshot5 ? armed === "restore" ? /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(
               Button_default,
               {
                 id: "library-guard-confirm-restore",
@@ -118882,7 +119264,7 @@ ${card.lines.join(`
                 onClick: () => onRestore(snapshot5.id),
                 children: t("libraryGuard.confirmRestore")
               }
-            ) : /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
+            ) : /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(
               Button_default,
               {
                 id: "library-guard-restore",
@@ -118894,7 +119276,7 @@ ${card.lines.join(`
                 children: t("libraryGuard.restore")
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(
               Button_default,
               {
                 id: "library-guard-retry",
@@ -118906,7 +119288,7 @@ ${card.lines.join(`
                 children: t("libraryGuard.retry")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime348.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(
               Button_default,
               {
                 id: "library-guard-dismiss",
@@ -118953,7 +119335,7 @@ ${card.lines.join(`
     let node2 = host();
     root = mountIsland(
       node2,
-      (0, import_react126.createElement)(LibraryGuardDialog, {
+      (0, import_react127.createElement)(LibraryGuardDialog, {
         report,
         error: error2,
         onRestore: (snapshotId8) => {
@@ -118975,9 +119357,9 @@ ${card.lines.join(`
       root
     );
   }
-  async function postAction(body2) {
+  async function postAction(body3) {
     try {
-      await postJSON("/api/library-guard", body2), unmountLibraryGuard();
+      await postJSON("/api/library-guard", body3), unmountLibraryGuard();
     } catch (error2) {
       current4 && show3(current4, failureOf(error2).message);
     }
@@ -119134,6 +119516,7 @@ ${card.lines.join(`
   init_cloud();
   init_drift();
   init_octave();
+  init_flac_seek();
   init_players();
   init_prep();
   init_stale();
@@ -119867,16 +120250,16 @@ ${card.lines.join(`
     if (!document.getElementById("shortcuts-body")) return;
     let title2 = el("shortcuts-title");
     title2.textContent = t("shortcuts.title"), setTooltip(title2, tips.shortcuts), el("shortcuts-intro").textContent = t("shortcuts.intro");
-    let body2 = el("shortcuts-body");
-    body2.replaceChildren();
+    let body3 = el("shortcuts-body");
+    body3.replaceChildren();
     let groups = [];
     for (let shortcut of SHORTCUTS)
       groups.includes(shortcut.group) || groups.push(shortcut.group);
     for (let group of groups) {
       let heading2 = document.createElement("h3");
-      if (heading2.textContent = t(GROUP_KEY[group]), body2.append(heading2), group === "Play") {
+      if (heading2.textContent = t(GROUP_KEY[group]), body3.append(heading2), group === "Play") {
         let note2 = document.createElement("p");
-        note2.className = "dialog-note", note2.textContent = t("shortcuts.playNote"), body2.append(note2);
+        note2.className = "dialog-note", note2.textContent = t("shortcuts.playNote"), body3.append(note2);
       }
       let table = document.createElement("table");
       table.className = "shortcut-table";
@@ -119896,7 +120279,7 @@ ${card.lines.join(`
           kbd.textContent = chordLabel(chord2), keys2.append(kbd);
         }), row.append(action, keys2), rows.append(row);
       }
-      table.append(head, rows), body2.append(table);
+      table.append(head, rows), body3.append(table);
     }
   }
   function rememberFocus() {
@@ -119916,38 +120299,38 @@ ${card.lines.join(`
   init_dom();
   init_i18n();
   init_settings();
-  var UPDATE_CHOICE_EVENT = "serato-update-choice", latest27 = null, dismissed = !1, token10 = 0, wired3 = !1;
+  var UPDATE_CHOICE_EVENT = "serato-update-choice", latest28 = null, dismissed = !1, token10 = 0, wired3 = !1;
   function parseUpdateStatus(value) {
     if (typeof value != "object" || value === null || Array.isArray(value)) return null;
-    let body2 = value, enabled = body2.enabled;
-    if (enabled !== null && typeof enabled != "boolean" || typeof body2.update != "boolean" || typeof body2.current != "string") return null;
-    let release = null, raw = body2.latest;
+    let body3 = value, enabled = body3.enabled;
+    if (enabled !== null && typeof enabled != "boolean" || typeof body3.update != "boolean" || typeof body3.current != "string") return null;
+    let release = null, raw = body3.latest;
     if (typeof raw == "object" && raw !== null && !Array.isArray(raw)) {
       let item = raw;
       typeof item.version == "string" && typeof item.url == "string" && (release = { version: item.version, url: item.url, prerelease: item.prerelease === !0 });
     }
     return {
       enabled,
-      include_prereleases: body2.include_prereleases === !0,
-      current: body2.current,
-      update: body2.update && release !== null,
+      include_prereleases: body3.include_prereleases === !0,
+      current: body3.current,
+      update: body3.update && release !== null,
       latest: release
     };
   }
   async function loadUpdate() {
     let mine = ++token10;
     try {
-      let response = await fetch("/api/update"), body2 = response.ok ? await response.json() : null;
+      let response = await fetch("/api/update"), body3 = response.ok ? await response.json() : null;
       if (mine !== token10) return;
-      latest27 = parseUpdateStatus(body2);
+      latest28 = parseUpdateStatus(body3);
     } catch {
       if (mine !== token10) return;
-      latest27 = null;
+      latest28 = null;
     }
     paintUpdate();
   }
   function paintUpdate() {
-    let status5 = latest27, toggle3 = document.getElementById("update-toggle"), pre = document.getElementById("update-prereleases");
+    let status5 = latest28, toggle3 = document.getElementById("update-toggle"), pre = document.getElementById("update-prereleases");
     toggle3 instanceof HTMLInputElement && !settingsIslandMounted() && (toggle3.checked = status5?.enabled === !0), pre instanceof HTMLInputElement && !settingsIslandMounted() && (pre.checked = status5?.include_prereleases === !0, pre.disabled = status5?.enabled !== !0), patchSettings({
       updateEnabled: status5?.enabled === !0,
       updatePrereleases: status5?.include_prereleases === !0,
@@ -120002,7 +120385,7 @@ ${card.lines.join(`
     }
   }
   async function skip() {
-    let release = latest27?.latest;
+    let release = latest28?.latest;
     if (release)
       try {
         await postJSON("/api/update", { skip: release.version }), await loadUpdate();
@@ -120084,7 +120467,7 @@ ${card.lines.join(`
   // src/lib/ui/locale-wiring.ts
   init_views();
   function repaintAll() {
-    applyStatic(document), repaintViews(), state.mode === "snapshots" && renderSnapshots(), state.mode === "gig" && (repaintGig(), repaintUsbPresets()), state.mode === "cloud" && repaintCloud(), state.mode === "drift" && repaintDrift(), state.mode === "octave" && repaintOctave(), state.mode === "players" && repaintPlayers(), state.mode === "djay" && repaintDjay(), state.mode === "prep" && repaintPrep(), state.mode === "stale" && repaintStale(), state.mode === "usbdrift" && repaintUsbDrift(), state.mode === "checklist" && repaintChecklist(), state.mode === "stick" && repaintStick(), state.mode === "health" && repaintHealth(), state.mode === "stats" && repaintHistoryStats(), state.mode === "scan" && repaintScan(), state.mode === "bitrate" && repaintBitrate(), state.mode === "tags" && repaintTags(), state.mode === "lost" && repaintLostTags(), state.mode === "sheet" && repaintSheetTags(), state.mode === "energy" && repaintEnergy(), state.mode === "reanalyze" && repaintReanalyze(), state.mode === "audio" && repaintAudioChanged(), state.mode === "gain" && repaintGainChanged(), state.mode === "keychange" && repaintKeyChanges(), state.mode === "carried" && repaintCarriedTags(), state.mode === "broken" && repaintBrokenSmart(), state.mode === "live" && repaintLiveUpdate(), state.mode === "engine" && repaintEngineCrates(), state.mode === "streams" && repaintStreamingSwap(), state.mode === "compare" && repaintCrateCompare(), repaintPortable(), repaintSnapshotPlan(), repaintDialogs(), repaintCheatSheet(), repaintQuickOpen(), repaintPlayer(), repaintVersion(), repaintUpdate(), refreshTooltips();
+    applyStatic(document), repaintViews(), state.mode === "snapshots" && renderSnapshots(), state.mode === "gig" && (repaintGig(), repaintUsbPresets()), state.mode === "cloud" && repaintCloud(), state.mode === "drift" && repaintDrift(), state.mode === "octave" && repaintOctave(), state.mode === "flacseek" && repaintFlacSeek(), state.mode === "players" && repaintPlayers(), state.mode === "djay" && repaintDjay(), state.mode === "prep" && repaintPrep(), state.mode === "stale" && repaintStale(), state.mode === "usbdrift" && repaintUsbDrift(), state.mode === "checklist" && repaintChecklist(), state.mode === "stick" && repaintStick(), state.mode === "health" && repaintHealth(), state.mode === "stats" && repaintHistoryStats(), state.mode === "scan" && repaintScan(), state.mode === "bitrate" && repaintBitrate(), state.mode === "tags" && repaintTags(), state.mode === "lost" && repaintLostTags(), state.mode === "sheet" && repaintSheetTags(), state.mode === "energy" && repaintEnergy(), state.mode === "reanalyze" && repaintReanalyze(), state.mode === "audio" && repaintAudioChanged(), state.mode === "gain" && repaintGainChanged(), state.mode === "keychange" && repaintKeyChanges(), state.mode === "carried" && repaintCarriedTags(), state.mode === "broken" && repaintBrokenSmart(), state.mode === "live" && repaintLiveUpdate(), state.mode === "engine" && repaintEngineCrates(), state.mode === "streams" && repaintStreamingSwap(), state.mode === "compare" && repaintCrateCompare(), repaintPortable(), repaintSnapshotPlan(), repaintDialogs(), repaintCheatSheet(), repaintQuickOpen(), repaintPlayer(), repaintVersion(), repaintUpdate(), refreshTooltips();
   }
   var stop = null;
   function wireLocale() {
@@ -120482,11 +120865,11 @@ ${card.lines.join(`
   init_player();
 
   // src/lib/ui/app-shell.ts
-  var import_react129 = __toESM(require_react(), 1);
+  var import_react130 = __toESM(require_react(), 1);
   init_mount();
 
   // src/pages/AppShell.tsx
-  var import_react128 = __toESM(require_react(), 1);
+  var import_react129 = __toESM(require_react(), 1);
 
   // node_modules/@mui/material/AppBar/AppBar.mjs
   var React301 = __toESM(require_react(), 1);
@@ -120509,7 +120892,7 @@ ${card.lines.join(`
   var appBarClasses = generateUtilityClasses("MuiAppBar", ["root", "positionFixed", "positionAbsolute", "positionSticky", "positionStatic", "positionRelative", "colorDefault", "colorPrimary", "colorSecondary", "colorInherit", "colorTransparent", "colorError", "colorInfo", "colorSuccess", "colorWarning"]);
 
   // node_modules/@mui/material/AppBar/AppBar.mjs
-  var import_jsx_runtime349 = __toESM(require_jsx_runtime(), 1), useUtilityClasses113 = (ownerState) => {
+  var import_jsx_runtime350 = __toESM(require_jsx_runtime(), 1), useUtilityClasses113 = (ownerState) => {
     let {
       color: color2,
       position: position3,
@@ -120662,7 +121045,7 @@ ${card.lines.join(`
       position: position3,
       enableColorOnDark
     }, classes2 = useUtilityClasses113(ownerState);
-    return /* @__PURE__ */ (0, import_jsx_runtime349.jsx)(AppBarRoot, {
+    return /* @__PURE__ */ (0, import_jsx_runtime350.jsx)(AppBarRoot, {
       square: !0,
       component: "header",
       ownerState,
@@ -120693,7 +121076,7 @@ ${card.lines.join(`
   init_useReducedMotion();
   init_utils2();
   init_utils3();
-  var import_jsx_runtime350 = __toESM(require_jsx_runtime(), 1), hiddenStyles3 = {
+  var import_jsx_runtime351 = __toESM(require_jsx_runtime(), 1), hiddenStyles3 = {
     visibility: "hidden"
   }, DEFAULT_TRANSLATE_OPTIONS = {};
   function isGestureTranslate(transform) {
@@ -120802,7 +121185,7 @@ ${card.lines.join(`
       };
     }, [direction, inProp, containerProp]), React302.useEffect(() => {
       !inProp && !preserveInlineTransformRef.current && updatePosition();
-    }, [inProp, updatePosition]), /* @__PURE__ */ (0, import_jsx_runtime350.jsx)(Transition_default, {
+    }, [inProp, updatePosition]), /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(Transition_default, {
       nodeRef: childrenRef,
       onEnter: handleEnter,
       onEntered: handleEntered,
@@ -120858,7 +121241,7 @@ ${card.lines.join(`
   init_useSlot();
   init_focusable();
   init_utils3();
-  var import_jsx_runtime351 = __toESM(require_jsx_runtime(), 1), overridesResolver4 = (props, styles5) => {
+  var import_jsx_runtime352 = __toESM(require_jsx_runtime(), 1), overridesResolver4 = (props, styles5) => {
     let {
       ownerState
     } = props;
@@ -121094,23 +121477,23 @@ ${card.lines.join(`
           container: resolveSlideContainer
         }
       }
-    }), drawer = /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(PaperSlot, {
+    }), drawer = /* @__PURE__ */ (0, import_jsx_runtime352.jsx)(PaperSlot, {
       ...paperSlotProps,
       children
     });
     if (variant === "permanent")
-      return /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(DockedSlot, {
+      return /* @__PURE__ */ (0, import_jsx_runtime352.jsx)(DockedSlot, {
         ...dockedSlotProps,
         children: drawer
       });
-    let slidingDrawer = /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(TransitionSlot, {
+    let slidingDrawer = /* @__PURE__ */ (0, import_jsx_runtime352.jsx)(TransitionSlot, {
       ...transitionSlotProps,
       children: drawer
     });
-    return variant === "persistent" ? /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(DockedSlot, {
+    return variant === "persistent" ? /* @__PURE__ */ (0, import_jsx_runtime352.jsx)(DockedSlot, {
       ...dockedSlotProps,
       children: slidingDrawer
-    }) : /* @__PURE__ */ (0, import_jsx_runtime351.jsx)(RootSlot, {
+    }) : /* @__PURE__ */ (0, import_jsx_runtime352.jsx)(RootSlot, {
       ...rootSlotProps,
       children: slidingDrawer
     });
@@ -121122,13 +121505,13 @@ ${card.lines.join(`
 
   // node_modules/@mui/icons-material/ChevronLeft.mjs
   init_createSvgIcon3();
-  var import_jsx_runtime352 = __toESM(require_jsx_runtime(), 1), ChevronLeft_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime352.jsx)("path", {
+  var import_jsx_runtime353 = __toESM(require_jsx_runtime(), 1), ChevronLeft_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime353.jsx)("path", {
     d: "M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"
   }), "ChevronLeft");
 
   // node_modules/@mui/icons-material/Menu.mjs
   init_createSvgIcon3();
-  var import_jsx_runtime353 = __toESM(require_jsx_runtime(), 1), Menu_default2 = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime353.jsx)("path", {
+  var import_jsx_runtime354 = __toESM(require_jsx_runtime(), 1), Menu_default2 = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime354.jsx)("path", {
     d: "M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"
   }), "Menu");
 
@@ -121141,22 +121524,22 @@ ${card.lines.join(`
 
   // node_modules/@mui/icons-material/PendingActions.mjs
   init_createSvgIcon3();
-  var import_jsx_runtime354 = __toESM(require_jsx_runtime(), 1), PendingActions_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime354.jsx)("path", {
+  var import_jsx_runtime355 = __toESM(require_jsx_runtime(), 1), PendingActions_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime355.jsx)("path", {
     d: "M17 12c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5m1.65 7.35L16.5 17.2V14h1v2.79l1.85 1.85zM18 3h-3.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H6c-1.1 0-2 .9-2 2v15c0 1.1.9 2 2 2h6.11c-.59-.57-1.07-1.25-1.42-2H6V5h2v3h8V5h2v5.08c.71.1 1.38.31 2 .6V5c0-1.1-.9-2-2-2m-6 2c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1"
   }), "PendingActions");
 
   // src/components/ActivityTray.tsx
-  var import_react127 = __toESM(require_react(), 1);
+  var import_react128 = __toESM(require_react(), 1);
   init_i18n();
   init_job_view();
   init_JobContext();
   init_tooltip_strings();
   init_tooltip_ref();
-  var import_jsx_runtime355 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime356 = __toESM(require_jsx_runtime(), 1);
   function ActivityTray() {
-    let jobs2 = useJobs(), [anchor, setAnchor] = (0, import_react127.useState)(null), running = jobs2.running, recent = jobs2.jobs.filter((job) => isTerminal(job.state)).slice(0, 8), open = !!anchor;
-    return /* @__PURE__ */ (0, import_jsx_runtime355.jsxs)(import_jsx_runtime355.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(
+    let jobs2 = useJobs(), [anchor, setAnchor] = (0, import_react128.useState)(null), running = jobs2.running, recent = jobs2.jobs.filter((job) => isTerminal(job.state)).slice(0, 8), open = !!anchor;
+    return /* @__PURE__ */ (0, import_jsx_runtime356.jsxs)(import_jsx_runtime356.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime356.jsx)(
         IconButton_default,
         {
           id: "jobs-tray",
@@ -121168,19 +121551,19 @@ ${card.lines.join(`
           "aria-controls": open ? "jobs-tray-menu" : void 0,
           ref: tooltipRef2(tips.jobsTray),
           onClick: (event) => setAnchor(event.currentTarget),
-          children: /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(
+          children: /* @__PURE__ */ (0, import_jsx_runtime356.jsx)(
             Badge_default,
             {
               color: "primary",
               variant: "dot",
               invisible: !isActive(running),
               overlap: "circular",
-              children: /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(PendingActions_default, {})
+              children: /* @__PURE__ */ (0, import_jsx_runtime356.jsx)(PendingActions_default, {})
             }
           )
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime355.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime356.jsxs)(
         Menu_default,
         {
           id: "jobs-tray-menu",
@@ -121189,8 +121572,8 @@ ${card.lines.join(`
           onClose: () => setAnchor(null),
           slotProps: { list: { "aria-label": t("jobs.tray") } },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.running") }),
-            running ? /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime356.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.running") }),
+            running ? /* @__PURE__ */ (0, import_jsx_runtime356.jsx)(
               MenuItem_default,
               {
                 onClick: () => {
@@ -121198,9 +121581,9 @@ ${card.lines.join(`
                 },
                 children: running.label
               }
-            ) : /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }),
-            /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.recent") }),
-            recent.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }) : recent.map((job) => /* @__PURE__ */ (0, import_jsx_runtime355.jsx)(
+            ) : /* @__PURE__ */ (0, import_jsx_runtime356.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime356.jsx)(ListSubheader_default, { disableSticky: !0, children: t("jobs.recent") }),
+            recent.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime356.jsx)(MenuItem_default, { disabled: !0, children: t("jobs.idle") }) : recent.map((job) => /* @__PURE__ */ (0, import_jsx_runtime356.jsx)(
               MenuItem_default,
               {
                 onClick: () => {
@@ -121242,31 +121625,31 @@ ${card.lines.join(`
 
   // node_modules/@mui/material/internal/svg-icons/SuccessOutlined.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime356 = __toESM(require_jsx_runtime(), 1), SuccessOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime356.jsx)("path", {
+  var import_jsx_runtime357 = __toESM(require_jsx_runtime(), 1), SuccessOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime357.jsx)("path", {
     d: "M20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4C12.76,4 13.5,4.11 14.2, 4.31L15.77,2.74C14.61,2.26 13.34,2 12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0, 0 22,12M7.91,10.08L6.5,11.5L11,16L21,6L19.59,4.58L11,13.17L7.91,10.08Z"
   }), "SuccessOutlined");
 
   // node_modules/@mui/material/internal/svg-icons/ReportProblemOutlined.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime357 = __toESM(require_jsx_runtime(), 1), ReportProblemOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime357.jsx)("path", {
+  var import_jsx_runtime358 = __toESM(require_jsx_runtime(), 1), ReportProblemOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime358.jsx)("path", {
     d: "M12 5.99L19.53 19H4.47L12 5.99M12 2L1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v4h2v-4z"
   }), "ReportProblemOutlined");
 
   // node_modules/@mui/material/internal/svg-icons/ErrorOutline.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime358 = __toESM(require_jsx_runtime(), 1), ErrorOutline_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime358.jsx)("path", {
+  var import_jsx_runtime359 = __toESM(require_jsx_runtime(), 1), ErrorOutline_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime359.jsx)("path", {
     d: "M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
   }), "ErrorOutline");
 
   // node_modules/@mui/material/internal/svg-icons/InfoOutlined.mjs
   init_createSvgIcon2();
-  var import_jsx_runtime359 = __toESM(require_jsx_runtime(), 1), InfoOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime359.jsx)("path", {
+  var import_jsx_runtime360 = __toESM(require_jsx_runtime(), 1), InfoOutlined_default = createSvgIcon(/* @__PURE__ */ (0, import_jsx_runtime360.jsx)("path", {
     d: "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20, 12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10, 10 0 0,0 12,2M11,17H13V11H11V17Z"
   }), "InfoOutlined");
 
   // node_modules/@mui/material/Alert/Alert.mjs
   init_Close();
-  var import_jsx_runtime360 = __toESM(require_jsx_runtime(), 1), useUtilityClasses115 = (ownerState) => {
+  var import_jsx_runtime361 = __toESM(require_jsx_runtime(), 1), useUtilityClasses115 = (ownerState) => {
     let {
       variant,
       color: color2,
@@ -121369,16 +121752,16 @@ ${card.lines.join(`
     marginLeft: "auto",
     marginRight: -8
   }), defaultIconMapping = {
-    success: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(SuccessOutlined_default, {
+    success: /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(SuccessOutlined_default, {
       fontSize: "inherit"
     }),
-    warning: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(ReportProblemOutlined_default, {
+    warning: /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(ReportProblemOutlined_default, {
       fontSize: "inherit"
     }),
-    error: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(ErrorOutline_default, {
+    error: /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(ErrorOutline_default, {
       fontSize: "inherit"
     }),
-    info: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(InfoOutlined_default, {
+    info: /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(InfoOutlined_default, {
       fontSize: "inherit"
     })
   }, Alert = /* @__PURE__ */ React304.forwardRef(function(inProps, ref) {
@@ -121447,27 +121830,27 @@ ${card.lines.join(`
       externalForwardedProps,
       ownerState
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime360.jsxs)(RootSlot, {
+    return /* @__PURE__ */ (0, import_jsx_runtime361.jsxs)(RootSlot, {
       ...rootSlotProps,
-      children: [icon !== !1 ? /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(IconSlot, {
+      children: [icon !== !1 ? /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(IconSlot, {
         ...iconSlotProps,
         children: icon || iconMapping[severity] || defaultIconMapping[severity]
-      }) : null, /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(MessageSlot, {
+      }) : null, /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(MessageSlot, {
         ...messageSlotProps,
         children
-      }), action != null ? /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(ActionSlot, {
+      }), action != null ? /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(ActionSlot, {
         ...actionSlotProps,
         children: action
-      }) : null, action == null && onClose ? /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(ActionSlot, {
+      }) : null, action == null && onClose ? /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(ActionSlot, {
         ...actionSlotProps,
-        children: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(CloseButtonSlot, {
+        children: /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(CloseButtonSlot, {
           size: "small",
           "aria-label": closeText,
           title: closeText,
           color: "inherit",
           onClick: onClose,
           ...closeButtonProps,
-          children: /* @__PURE__ */ (0, import_jsx_runtime360.jsx)(CloseIconSlot, {
+          children: /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(CloseIconSlot, {
             fontSize: "small",
             ...closeIconProps
           })
@@ -121591,7 +121974,7 @@ ${card.lines.join(`
   var snackbarContentClasses = generateUtilityClasses("MuiSnackbarContent", ["root", "message", "action"]);
 
   // node_modules/@mui/material/SnackbarContent/SnackbarContent.mjs
-  var import_jsx_runtime361 = __toESM(require_jsx_runtime(), 1), useUtilityClasses116 = (ownerState) => {
+  var import_jsx_runtime362 = __toESM(require_jsx_runtime(), 1), useUtilityClasses116 = (ownerState) => {
     let {
       classes: classes2
     } = ownerState;
@@ -121647,18 +122030,18 @@ ${card.lines.join(`
       role = "alert",
       ...other
     } = props, ownerState = props, classes2 = useUtilityClasses116(ownerState);
-    return /* @__PURE__ */ (0, import_jsx_runtime361.jsxs)(SnackbarContentRoot, {
+    return /* @__PURE__ */ (0, import_jsx_runtime362.jsxs)(SnackbarContentRoot, {
       role,
       elevation: 6,
       className: clsx_default(classes2.root, className),
       ownerState,
       ref,
       ...other,
-      children: [/* @__PURE__ */ (0, import_jsx_runtime361.jsx)(SnackbarContentMessage, {
+      children: [/* @__PURE__ */ (0, import_jsx_runtime362.jsx)(SnackbarContentMessage, {
         className: classes2.message,
         ownerState,
         children: message
-      }), action ? /* @__PURE__ */ (0, import_jsx_runtime361.jsx)(SnackbarContentAction, {
+      }), action ? /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(SnackbarContentAction, {
         className: classes2.action,
         ownerState,
         children: action
@@ -121676,7 +122059,7 @@ ${card.lines.join(`
 
   // node_modules/@mui/material/Snackbar/Snackbar.mjs
   init_useSlot();
-  var import_jsx_runtime362 = __toESM(require_jsx_runtime(), 1), useUtilityClasses117 = (ownerState) => {
+  var import_jsx_runtime363 = __toESM(require_jsx_runtime(), 1), useUtilityClasses117 = (ownerState) => {
     let {
       classes: classes2,
       anchorOrigin
@@ -121855,16 +122238,16 @@ ${card.lines.join(`
       },
       ownerState
     });
-    return !open && exited ? null : /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(ClickAwaySlot, {
+    return !open && exited ? null : /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(ClickAwaySlot, {
       ...clickAwayListenerProps,
       ...slots.clickAwayListener && {
         ownerState: clickAwayOwnerStateProp
       },
-      children: /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(Root, {
+      children: /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(Root, {
         ...rootProps,
-        children: /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(TransitionSlot, {
+        children: /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(TransitionSlot, {
           ...transitionProps,
-          children: children || /* @__PURE__ */ (0, import_jsx_runtime362.jsx)(ContentSlot, {
+          children: children || /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(ContentSlot, {
             ...contentSlotProps
           })
         })
@@ -121881,7 +122264,7 @@ ${card.lines.join(`
   init_JobContext();
   init_tooltip_strings();
   init_tooltip_ref();
-  var import_jsx_runtime363 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime364 = __toESM(require_jsx_runtime(), 1);
   function JobToast() {
     let jobs2 = useJobs(), toast2 = jobs2.toast, details2 = jobs2.details;
     async function onUndo() {
@@ -121892,8 +122275,8 @@ ${card.lines.join(`
           setNotice(failureOf(error2).message, "error");
         }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime363.jsxs)(import_jsx_runtime363.Fragment, { children: [
-      toast2 ? /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime364.jsxs)(import_jsx_runtime364.Fragment, { children: [
+      toast2 ? /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
         Snackbar_default,
         {
           open: !0,
@@ -121902,7 +122285,7 @@ ${card.lines.join(`
             reason !== "clickaway" && jobs2.dismissToast();
           },
           anchorOrigin: { vertical: "bottom", horizontal: "center" },
-          children: /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
+          children: /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
             Alert_default,
             {
               id: "job-toast",
@@ -121913,8 +122296,8 @@ ${card.lines.join(`
               slotProps: {
                 closeButton: { "aria-label": t("common.close") }
               },
-              action: /* @__PURE__ */ (0, import_jsx_runtime363.jsxs)(import_jsx_runtime363.Fragment, { children: [
-                toast2.snapshot_id ? /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
+              action: /* @__PURE__ */ (0, import_jsx_runtime364.jsxs)(import_jsx_runtime364.Fragment, { children: [
+                toast2.snapshot_id ? /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
                   Button_default,
                   {
                     color: "inherit",
@@ -121927,7 +122310,7 @@ ${card.lines.join(`
                     children: t("jobs.undo")
                   }
                 ) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
                   Button_default,
                   {
                     color: "inherit",
@@ -121944,19 +122327,19 @@ ${card.lines.join(`
           )
         }
       ) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime363.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime364.jsxs)(
         Dialog_default,
         {
           open: details2 !== null,
           onClose: jobs2.closeDetails,
           "aria-labelledby": "job-details-title",
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(DialogTitle_default, { id: "job-details-title", children: details2?.label ?? "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime363.jsxs)(DialogContent_default, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime363.jsx)("ul", { id: "job-details-errors", "aria-live": "assertive", children: (details2?.errors ?? []).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime363.jsx)("li", { children: line2 }, `${index}:${line2}`)) }),
-              details2 && details2.errors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime363.jsx)("p", { children: toastText(details2) }) : null
+            /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(DialogTitle_default, { id: "job-details-title", children: details2?.label ?? "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime364.jsxs)(DialogContent_default, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime364.jsx)("ul", { id: "job-details-errors", "aria-live": "assertive", children: (details2?.errors ?? []).map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime364.jsx)("li", { children: line2 }, `${index}:${line2}`)) }),
+              details2 && details2.errors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime364.jsx)("p", { children: toastText(details2) }) : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(DialogActions_default, { children: /* @__PURE__ */ (0, import_jsx_runtime363.jsx)(Button_default, { type: "button", onClick: jobs2.closeDetails, children: t("jobs.closeDetails") }) })
+            /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(DialogActions_default, { children: /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(Button_default, { type: "button", onClick: jobs2.closeDetails, children: t("jobs.closeDetails") }) })
           ]
         }
       )
@@ -121967,11 +122350,11 @@ ${card.lines.join(`
   init_Box4();
   init_NoticeContext();
   init_i18n();
-  var import_jsx_runtime364 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime365 = __toESM(require_jsx_runtime(), 1);
   function NoticeBanner() {
     let { notice, dismiss: dismiss2 } = useNotice();
     if (!notice) return null;
-    let assertive = notice.severity === "error" || notice.severity === "warning", alert = /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+    let assertive = notice.severity === "error" || notice.severity === "warning", alert = /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
       Alert_default,
       {
         id: "app-notice",
@@ -121984,7 +122367,7 @@ ${card.lines.join(`
         children: notice.text
       }
     );
-    return notice.severity === "error" ? /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(
+    return notice.severity === "error" ? /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
       Snackbar_default,
       {
         open: !0,
@@ -121993,7 +122376,7 @@ ${card.lines.join(`
         anchorOrigin: { vertical: "bottom", horizontal: "center" },
         children: alert
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime364.jsx)(Box_default, { sx: { px: 2, py: 1, flexShrink: 0 }, children: alert });
+    ) : /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(Box_default, { sx: { px: 2, py: 1, flexShrink: 0 }, children: alert });
   }
 
   // src/pages/AppShell.tsx
@@ -122003,7 +122386,7 @@ ${card.lines.join(`
   init_nav();
   init_tooltip();
   init_tooltip_strings();
-  var import_jsx_runtime365 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime366 = __toESM(require_jsx_runtime(), 1);
   function drawerExpanded(saved, innerWidth) {
     return innerWidth > DRAWER_MINI_CUTOFF && (saved ?? !0);
   }
@@ -122021,14 +122404,14 @@ ${card.lines.join(`
     !slot || !node2 || node2.parentElement !== slot && slot.append(node2);
   }
   function AppShell() {
-    let [savedOpen, setSavedOpen] = (0, import_react128.useState)(null), [innerWidth, setInnerWidth] = (0, import_react128.useState)(() => window.innerWidth), [hasTrack, setHasTrack] = (0, import_react128.useState)(() => getPlayerState().trackId !== null), open = drawerExpanded(savedOpen, innerWidth), deckOpen = hasTrack && !playerDeckIsCompact(innerWidth), postedOpen = (0, import_react128.useRef)(!1), [, setLocaleTick] = (0, import_react128.useState)(0), headingSlot = (0, import_react128.useRef)(null), generationSlot = (0, import_react128.useRef)(null), actionsSlot = (0, import_react128.useRef)(null), playerSlot = (0, import_react128.useRef)(null), lockSlot = (0, import_react128.useRef)(null), navSlot = (0, import_react128.useRef)(null), bodySlot = (0, import_react128.useRef)(null);
-    (0, import_react128.useEffect)(() => onLocaleChange(() => {
+    let [savedOpen, setSavedOpen] = (0, import_react129.useState)(null), [innerWidth, setInnerWidth] = (0, import_react129.useState)(() => window.innerWidth), [hasTrack, setHasTrack] = (0, import_react129.useState)(() => getPlayerState().trackId !== null), open = drawerExpanded(savedOpen, innerWidth), deckOpen = hasTrack && !playerDeckIsCompact(innerWidth), postedOpen = (0, import_react129.useRef)(!1), [, setLocaleTick] = (0, import_react129.useState)(0), headingSlot = (0, import_react129.useRef)(null), generationSlot = (0, import_react129.useRef)(null), actionsSlot = (0, import_react129.useRef)(null), playerSlot = (0, import_react129.useRef)(null), lockSlot = (0, import_react129.useRef)(null), navSlot = (0, import_react129.useRef)(null), bodySlot = (0, import_react129.useRef)(null);
+    (0, import_react129.useEffect)(() => onLocaleChange(() => {
       setLocaleTick((n) => n + 1);
-    }), []), (0, import_react128.useEffect)(() => subscribeDrawerOpen((saved) => {
+    }), []), (0, import_react129.useEffect)(() => subscribeDrawerOpen((saved) => {
       postedOpen.current || setSavedOpen(saved);
-    }), []), (0, import_react128.useEffect)(() => subscribe((snapshot5) => {
+    }), []), (0, import_react129.useEffect)(() => subscribe((snapshot5) => {
       setHasTrack(snapshot5.trackId !== null);
-    }), []), (0, import_react128.useEffect)(() => {
+    }), []), (0, import_react129.useEffect)(() => {
       let onResize = () => {
         setInnerWidth(window.innerWidth);
       };
@@ -122038,9 +122421,9 @@ ${card.lines.join(`
       let next3 = !open;
       postedOpen.current = !0, setSavedOpen(next3), saveDrawerOpen(next3);
     }
-    return (0, import_react128.useLayoutEffect)(() => {
+    return (0, import_react129.useLayoutEffect)(() => {
       adoptNode(headingSlot.current, document.querySelector(".brand h1")), adopt(generationSlot.current, "library-generation"), adopt(generationSlot.current, "library-generation-note"), adopt(actionsSlot.current, "open-help"), adopt(actionsSlot.current, "open-settings"), adopt(playerSlot.current, "player-bar"), adopt(lockSlot.current, "status"), adopt(lockSlot.current, "status-refresh"), adopt(lockSlot.current, "folder-access"), adopt(lockSlot.current, "folder-access-allow"), adopt(navSlot.current, "views"), adopt(bodySlot.current, "app-body"), paintNav(state.mode);
-    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime365.jsxs)(
+    }, [open]), /* @__PURE__ */ (0, import_jsx_runtime366.jsxs)(
       Box_default,
       {
         sx: {
@@ -122050,7 +122433,7 @@ ${card.lines.join(`
           minHeight: 0
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(AppBar_default, { position: "static", color: "default", elevation: 0, children: /* @__PURE__ */ (0, import_jsx_runtime365.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(AppBar_default, { position: "static", color: "default", elevation: 0, children: /* @__PURE__ */ (0, import_jsx_runtime366.jsxs)(
             Toolbar_default,
             {
               sx: (theme) => ({
@@ -122063,7 +122446,7 @@ ${card.lines.join(`
                 }
               }),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(
                   IconButton_default,
                   {
                     id: "drawer-toggle",
@@ -122076,10 +122459,10 @@ ${card.lines.join(`
                     onClick: toggleDrawer,
                     ref: tooltipRef13(tips.drawerToggle),
                     sx: deckOpen ? { alignSelf: "flex-start" } : void 0,
-                    children: open ? /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(ChevronLeft_default, {}) : /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(Menu_default2, {})
+                    children: open ? /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(ChevronLeft_default, {}) : /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(Menu_default2, {})
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(
                   Box_default,
                   {
                     ref: headingSlot,
@@ -122097,7 +122480,7 @@ ${card.lines.join(`
                     }
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(
                   Box_default,
                   {
                     ref: generationSlot,
@@ -122105,7 +122488,7 @@ ${card.lines.join(`
                     sx: deckOpen ? { alignSelf: "flex-start" } : void 0
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(
                   Box_default,
                   {
                     ref: playerSlot,
@@ -122120,7 +122503,7 @@ ${card.lines.join(`
                     }
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(
                   Box_default,
                   {
                     ref: actionsSlot,
@@ -122132,17 +122515,17 @@ ${card.lines.join(`
                       ml: "auto",
                       alignSelf: deckOpen ? "flex-start" : void 0
                     },
-                    children: /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(ActivityTray, {})
+                    children: /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(ActivityTray, {})
                   }
                 )
               ]
             }
           ) }),
-          /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(Box_default, { ref: lockSlot, className: "app-bar-lock", sx: { flexShrink: 0 } }),
-          /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(NoticeBanner, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(JobToast, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime365.jsxs)(Box_default, { sx: { display: "flex", flex: 1, minHeight: 0, minWidth: 0 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(Box_default, { ref: lockSlot, className: "app-bar-lock", sx: { flexShrink: 0 } }),
+          /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(NoticeBanner, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(JobToast, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime366.jsxs)(Box_default, { sx: { display: "flex", flex: 1, minHeight: 0, minWidth: 0 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(
               Drawer_default,
               {
                 id: "app-drawer",
@@ -122181,7 +122564,7 @@ ${card.lines.join(`
                     flexDirection: "column"
                   }
                 },
-                children: /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(
                   Box_default,
                   {
                     sx: {
@@ -122190,7 +122573,7 @@ ${card.lines.join(`
                       height: "100%",
                       minHeight: 0
                     },
-                    children: /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(
                       Box_default,
                       {
                         ref: navSlot,
@@ -122204,7 +122587,7 @@ ${card.lines.join(`
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime365.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime366.jsx)(
               Box_default,
               {
                 ref: bodySlot,
@@ -122218,11 +122601,11 @@ ${card.lines.join(`
   }
 
   // src/lib/ui/app-shell.ts
-  var islandRoot9 = null;
+  var islandRoot10 = null;
   function mountAppShell(host2) {
-    islandRoot9?.unmount(), islandRoot9 = null;
+    islandRoot10?.unmount(), islandRoot10 = null;
     let root2 = host2 === void 0 ? document.getElementById("app-shell") : host2;
-    root2 && (islandRoot9 = mountIsland(root2, (0, import_react129.createElement)(AppShell)));
+    root2 && (islandRoot10 = mountIsland(root2, (0, import_react130.createElement)(AppShell)));
   }
 
   // src/app.ts
@@ -122283,6 +122666,7 @@ ${card.lines.join(`
     "view-stick": "stick",
     "view-drift": "drift",
     "view-octave": "octave",
+    "view-flacseek": "flacseek",
     "view-cloud": "cloud",
     "view-players": "players",
     "view-djay": "djay",
@@ -122448,6 +122832,7 @@ ${card.lines.join(`
   wireCloud();
   wireDrift();
   wireOctave();
+  wireFlacSeek();
   wirePlayers();
   wirePrep();
   wireStale();

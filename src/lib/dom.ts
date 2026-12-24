@@ -190,6 +190,11 @@ export interface ElementIds {
   "octave-status": HTMLParagraphElement;
   "octave-report": HTMLDivElement;
   "octave-refresh": HTMLButtonElement;
+  "flacseek-panel": HTMLElement;
+  "flacseek-scope": HTMLParagraphElement;
+  "flacseek-status": HTMLParagraphElement;
+  "flacseek-report": HTMLDivElement;
+  "flacseek-refresh": HTMLButtonElement;
   "players-panel": HTMLElement;
   "players-scope": HTMLParagraphElement;
   "players-target": HTMLSelectElement;

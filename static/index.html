@@ -11,7 +11,7 @@
   and previews a rename, move, replace, or delete before it is saved.
   Backups lists hash-checked library snapshots and previews a
   restore before it is confirmed. Ready is a read-only ready score,
-  Check drive, Stick check, Tempo drift, BPM check, and Won't play.
+  Check drive, Stick check, Tempo drift, BPM check, FLAC seek tables, and Won't play.
   tokens.css, app.css, and app.js are local files. The page talks only to
   the library server on 127.0.0.1. It does not open master.sqlite itself.
 -->
@@ -85,6 +85,7 @@
           <button type="button" id="stick-tab" data-view="stick" role="tab" hidden aria-controls="stick-panel" data-i18n="view.stick">Stick check</button>
           <button type="button" id="drift-tab" data-view="drift" role="tab" hidden aria-controls="drift-panel" data-i18n="view.drift">Tempo drift</button>
           <button type="button" id="octave-tab" data-view="octave" role="tab" hidden aria-controls="octave-panel" data-i18n="view.octave">BPM check</button>
+          <button type="button" id="flacseek-tab" data-view="flacseek" role="tab" hidden aria-controls="flacseek-panel" data-i18n="view.flacseek">FLAC seek tables</button>
           <button type="button" id="players-tab" data-view="players" role="tab" hidden aria-controls="players-panel" data-i18n="view.players">Won't play</button>
           <button type="button" id="djay-tab" data-view="djay" role="tab" hidden aria-controls="djay-panel" data-i18n="view.djay">djay view</button>
           <button type="button" id="prep-tab" data-view="prep" role="tab" hidden aria-controls="prep-panel" data-i18n="view.prep">Prep for gig</button>
@@ -397,6 +398,17 @@
         <p id="octave-hint" class="gig-note" data-i18n="octave.intro">Needs a crate. Flags a stored BPM that is about half or double the rest of the crate. ×2 or ÷2 writes only that BPM after you confirm. The beatgrid is left alone.</p>
         <p id="octave-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="octave-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="flacseek-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="flacseek-heading" aria-busy="false">
+        <h2 id="flacseek-heading" class="visually-hidden" data-i18n="flacseek.heading">FLAC seek tables</h2>
+        <div class="browser-bar">
+          <p id="flacseek-scope" class="files-path" data-i18n="gig.wholeSpace">Whole space</p>
+          <button id="flacseek-refresh" type="button" data-i18n="gig.checkAgain">Check again</button>
+        </div>
+        <p id="flacseek-hint" class="gig-note" data-i18n="flacseek.intro">Lists FLAC files with no seek table. Add seek tables writes a 10-second table into existing padding after you confirm. File size, modified time, and audio stay the same. A file with too little padding is left alone.</p>
+        <p id="flacseek-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="flacseek-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="players-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="players-heading" aria-busy="false">

@@ -1706,6 +1706,20 @@ def run_gig_check(
                 "A subcrate is hidden in Serato because its parent crate file is missing.",
             ),
         )
+    import flac_seek
+
+    missing_seek = flac_seek.missing_count(path, space, crate_id)
+    if missing_seek:
+        lines = (
+            *lines,
+            Deduction(
+                "flac_seek_table",
+                0,
+                False,
+                f"{_count(missing_seek, 'FLAC file')} "
+                f"{'has' if missing_seek == 1 else 'have'} no seek table.",
+            ),
+        )
     readable = library_readable.check(path, space=space)
     problems = readable.get("problems")
     if isinstance(problems, list) and problems:
