@@ -3560,6 +3560,7 @@
   "error.stick_clone_fingerprint": "El plan de clonado cambió. Revísalo de nuevo. No se escribió nada.",
   "error.stick_clone_shortcut": "Una carpeta o un archivo del destino es un acceso directo. No se escribió nada.",
   "error.stick_clone_undo_extra": "El destino tiene archivos añadidos después del clonado. Confirma para conservarlos y luego deshaz.",
+  "error.stick_clone_restore_left": "No se pudo devolver por completo el stick de destino anterior.",
   "error.stick_clone_same": "El stick de destino no puede ser el stick de origen.",
   "error.stick_clone_same_disk": "El destino no puede ser el mismo disco que el stick de origen.",
   "error.stick_clone_selection": "Elige al menos una caja o lista para copiar.",

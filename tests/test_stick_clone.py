@@ -572,6 +572,76 @@ class StickCloneSafetyTests(StickCloneTests):
             ]
             self.assertEqual(leftover, [])
 
+    def test_undo_keeps_a_later_file_that_differs_only_by_case(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            with self._separate_disks():
+                report = self._previewed_apply(source, dest, mode="clone")
+                cloned = dest / "Music" / "track.mp3"
+                later = dest / "Music" / "TRACK.MP3"
+                if later.exists() and cloned.exists() and later.samefile(cloned):
+                    self.skipTest("case-insensitive disk")
+                later.write_bytes(b"dj-later")
+                crate = dest / "_Serato_" / "Subcrates" / "gig.crate"
+                crate.write_bytes(b"dj-crate")
+                preview = stick_clone.undo(
+                    str(dest), report["snapshot_id"], confirm=False
+                )
+                extras = [str(item) for item in preview.get("extra_files") or []]
+                self.assertIn("Music/TRACK.MP3", extras)
+                self.assertIn("_Serato_/Subcrates/gig.crate", extras)
+                with self.assertRaisesRegex(LibraryError, "added after"):
+                    stick_clone.undo(
+                        str(dest), report["snapshot_id"], confirm=True
+                    )
+            self.assertEqual(later.read_bytes(), b"dj-later")
+            self.assertEqual(crate.read_bytes(), b"dj-crate")
+
+    def test_undo_keeps_a_later_file_that_differs_only_by_unicode_form(self) -> None:
+        import unicodedata
+
+        with tempfile.TemporaryDirectory() as raw:
+            nfc = unicodedata.normalize("NFC", "café.mp3")
+            nfd = unicodedata.normalize("NFD", "café.mp3")
+            source = _serato_stick(Path(raw) / "source", track=f"Music/{nfc}")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            with self._separate_disks():
+                report = self._previewed_apply(source, dest, mode="clone")
+                cloned = dest / "Music" / nfc
+                later = dest / "Music" / nfd
+                if later.exists() and cloned.exists() and later.samefile(cloned):
+                    self.skipTest("normalization-insensitive disk")
+                later.write_bytes(b"dj-nfd")
+                preview = stick_clone.undo(
+                    str(dest), report["snapshot_id"], confirm=False
+                )
+                extras = [str(item) for item in preview.get("extra_files") or []]
+                self.assertIn(f"Music/{nfd}", extras)
+                with self.assertRaisesRegex(LibraryError, "added after"):
+                    stick_clone.undo(
+                        str(dest), report["snapshot_id"], confirm=True
+                    )
+            self.assertEqual(later.read_bytes(), b"dj-nfd")
+
+    def test_undo_keeps_an_empty_folder_made_after_the_clone(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            with self._separate_disks():
+                report = self._previewed_apply(source, dest, mode="clone")
+                later = dest / "DJ empty folder"
+                later.mkdir()
+                stick_clone.undo(
+                    str(dest),
+                    report["snapshot_id"],
+                    confirm=True,
+                )
+            self.assertTrue(later.is_dir())
+
 
 if __name__ == "__main__":
     unittest.main()

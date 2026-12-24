@@ -3560,6 +3560,7 @@
   "error.stick_clone_fingerprint": "The clone plan changed. Review it again. Nothing was written.",
   "error.stick_clone_shortcut": "A folder or file on the target is a shortcut. Nothing was written.",
   "error.stick_clone_undo_extra": "The target has files added after the clone. Confirm to keep them, then undo.",
+  "error.stick_clone_restore_left": "The previous target stick could not be put back completely.",
   "error.stick_clone_same": "The target stick cannot be the source stick.",
   "error.stick_clone_same_disk": "The target cannot be the same disk as the source stick.",
   "error.stick_clone_selection": "Choose at least one crate or playlist to copy.",

@@ -97,6 +97,7 @@ SHORTCUT = "That stick path is a shortcut. Nothing was written."
 TARGET_SHORTCUT = "A folder or file on the target is a shortcut. Nothing was written."
 FINGERPRINT = "The clone plan changed. Review it again. Nothing was written."
 UNDO_EXTRA = "The target has files added after the clone. Confirm to keep them, then undo."
+RESTORE_LEFT = "The previous target stick could not be put back completely."
 
 RunningFn = Callable[[], bool]
 
@@ -1153,16 +1154,80 @@ def _list_dirs(root: Path) -> list[str]:
     return found
 
 
-def _drop_empty_dirs(dest: Path, journal: Mapping[str, object]) -> None:
-    """Remove empty folders this write created. Snapshot folders stay."""
-    kept = {
-        _stick_key(str(item))
-        for item in journal.get("dirs") or []
-        if isinstance(item, str)
-    }
+def _case_swap(rel: str) -> str:
+    """Swap ASCII case in one relative path."""
+    chars: list[str] = []
+    for char in rel:
+        if "a" <= char <= "z":
+            chars.append(char.upper())
+        elif "A" <= char <= "Z":
+            chars.append(char.lower())
+        else:
+            chars.append(char)
+    return "".join(chars)
+
+
+def _volume_traits(root: Path) -> tuple[bool, bool]:
+    """Whether this folder treats case or Unicode form as the same file."""
+    fold_case = False
+    fold_norm = False
+    files, _bad = _walk_files(root)
+    saw_case = False
+    saw_norm = False
+    for rel, path in files:
+        if not saw_case:
+            swapped = _case_swap(rel)
+            if swapped != rel:
+                saw_case = True
+                other = root.joinpath(*Path(swapped).parts)
+                try:
+                    fold_case = other.exists() and path.samefile(other)
+                except OSError:
+                    fold_case = False
+        if not saw_norm:
+            nfc = unicodedata.normalize("NFC", rel)
+            nfd = unicodedata.normalize("NFD", rel)
+            if nfc != nfd:
+                saw_norm = True
+                other_rel = nfd if rel != nfd else nfc
+                other = root.joinpath(*Path(other_rel).parts)
+                try:
+                    fold_norm = other.exists() and path.samefile(other)
+                except OSError:
+                    fold_norm = False
+        if saw_case and saw_norm:
+            break
+    return fold_case, fold_norm
+
+
+def _path_key(rel: str, traits: tuple[bool, bool]) -> str:
+    """Identity of one path on this target disk."""
+    fold_case, fold_norm = traits
+    text = rel.replace("\\", "/")
+    if fold_norm:
+        text = unicodedata.normalize("NFC", text)
+    if fold_case:
+        text = text.casefold()
+    return text
+
+
+def _drop_empty_dirs(
+    dest: Path,
+    journal: Mapping[str, object],
+    traits: tuple[bool, bool],
+    *,
+    created: Sequence[str] | None,
+) -> None:
+    """Remove empty folders this write created. Leave later empty folders."""
+    snapshot_dirs = journal.get("dirs")
+    if not isinstance(snapshot_dirs, list) or created is None:
+        return
+    kept = {_path_key(str(item), traits) for item in snapshot_dirs if isinstance(item, str)}
+    allowed = {_path_key(item, traits) for item in created}
     current = _list_dirs(dest)
     for rel in sorted(current, key=lambda item: item.count("/"), reverse=True):
-        if _stick_key(rel) in kept:
+        key = _path_key(rel, traits)
+        if key in kept or key not in allowed:
             continue
         folder = dest / rel
         try:
@@ -1170,11 +1235,6 @@ def _drop_empty_dirs(dest: Path, journal: Mapping[str, object]) -> None:
                 folder.rmdir()
         except OSError:
             pass
-
-
-def _stick_key(rel: str) -> str:
-    """Identity of one stick path. USB and Mac volumes ignore case."""
-    return unicodedata.normalize("NFC", rel.replace("\\", "/")).casefold()
 
 
 def _published_rels(dest: Path, journal: Mapping[str, object]) -> set[str]:
@@ -1188,11 +1248,11 @@ def _published_rels(dest: Path, journal: Mapping[str, object]) -> set[str]:
             continue
         rel = str(row.get("rel") or "")
         if rel:
-            found.add(_stick_key(rel))
+            found.add(_path_key(rel, _volume_traits(dest)))
             continue
         path = Path(str(row.get("path") or ""))
         try:
-            found.add(_stick_key(path.relative_to(dest).as_posix()))
+            found.add(_path_key(path.relative_to(dest).as_posix(), _volume_traits(dest)))
         except ValueError:
             continue
     return found
@@ -1200,8 +1260,9 @@ def _published_rels(dest: Path, journal: Mapping[str, object]) -> set[str]:
 
 def _extra_files(dest: Path, journal: Mapping[str, object]) -> list[str]:
     """Target files that are neither in the snapshot nor written by the clone."""
+    traits = _volume_traits(dest)
     kept = {
-        _stick_key(str(row.get("rel") or ""))
+        _path_key(str(row.get("rel") or ""), traits)
         for row in journal.get("files") or []
         if isinstance(row, dict)
     }
@@ -1209,43 +1270,72 @@ def _extra_files(dest: Path, journal: Mapping[str, object]) -> list[str]:
     extras: list[str] = []
     current, _bad = _walk_files(dest)
     for rel, _path in current:
-        key = _stick_key(rel)
+        key = _path_key(rel, traits)
         if key in kept or key in written:
             continue
         extras.append(rel)
     return extras
 
 
+def _restore_complete(
+    dest: Path,
+    journal: Mapping[str, object],
+    written: set[str],
+    traits: tuple[bool, bool],
+) -> bool:
+    """True when snapshot files are back and clone-only files are gone."""
+    kept = {
+        _path_key(str(row.get("rel") or ""), traits): str(row.get("sha256") or "")
+        for row in journal.get("files") or []
+        if isinstance(row, dict)
+    }
+    current, _bad = _walk_files(dest)
+    seen: set[str] = set()
+    for rel, path in current:
+        key = _path_key(rel, traits)
+        seen.add(key)
+        if key in kept:
+            if kept[key] and _hash_file(path) != kept[key]:
+                return False
+            continue
+        if key in written:
+            return False
+    return all(key in seen for key in kept)
+
+
 def _restore_snapshot(
     dest: Path,
     snapshot_id: str,
     written_rels: Sequence[str] | None = None,
+    *,
+    undo: bool = False,
 ) -> None:
     """Put the snapshotted target bytes back and remove files the write added."""
     journal = _load_journal(snapshot_id)
     if journal is None:
         raise LibraryError(UNDO_MISSING, 409)
     folder = snapshot_root() / snapshot_id / "files"
+    traits = _volume_traits(dest)
     kept = {
-        _stick_key(str(row.get("rel") or ""))
+        _path_key(str(row.get("rel") or ""), traits)
         for row in journal.get("files") or []
         if isinstance(row, dict)
     }
     written = (
-        {_stick_key(rel) for rel in written_rels}
+        {_path_key(rel, traits) for rel in written_rels}
         if written_rels is not None
         else _published_rels(dest, journal)
     )
     current, _bad = _walk_files(dest)
     for rel, path in current:
-        key = _stick_key(rel)
+        key = _path_key(rel, traits)
         if key in kept or key not in written:
             continue
         _refuse_link_chain(dest, path)
         try:
             path.unlink()
-        except OSError:
-            pass
+        except OSError as exc:
+            raise LibraryError(RESTORE_LEFT, 409) from exc
     for row in journal.get("files") or []:
         if not isinstance(row, dict):
             continue
@@ -1255,7 +1345,15 @@ def _restore_snapshot(
         if target is None or not _is_file(saved):
             continue
         _copy_nofollow(saved, target, dest)
-    _drop_empty_dirs(dest, journal)
+    created: list[str] | None
+    if undo:
+        raw = journal.get("after_dirs")
+        created = [str(item) for item in raw] if isinstance(raw, list) else None
+    else:
+        created = _list_dirs(dest)
+    _drop_empty_dirs(dest, journal, traits, created=created)
+    if not _restore_complete(dest, journal, written, traits):
+        raise LibraryError(RESTORE_LEFT, 409)
 
 
 def _publish_one(
@@ -1411,7 +1509,7 @@ def apply(
     except OSError as exc:
         _restore_snapshot(target, snapshot_id, written_rels)
         raise LibraryError(VERIFY_FAILED, 409) from exc
-    _remember_published(snapshot_id, published)
+    _remember_published(snapshot_id, published, target)
     return _public_plan(
         stick,
         target,
@@ -1427,7 +1525,9 @@ def apply(
 
 
 def _remember_published(
-    snapshot_id: str, published: Sequence[tuple[Path, str, str]]
+    snapshot_id: str,
+    published: Sequence[tuple[Path, str, str]],
+    dest: Path,
 ) -> None:
     """Record hashes of files this write published, for undo."""
     journal = _load_journal(snapshot_id)
@@ -1437,6 +1537,7 @@ def _remember_published(
         {"path": str(path), "sha256": digest, "rel": rel}
         for path, digest, rel in published
     ]
+    journal["after_dirs"] = _list_dirs(dest)
     path = snapshot_root() / snapshot_id / JOURNAL_NAME
     path.write_text(json.dumps(journal, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -1508,7 +1609,7 @@ def undo(
             digest = str(row.get("sha256") or "")
             if digest and _hash_file(path) != digest:
                 raise LibraryError(UNDO_CHANGED, 409)
-    _restore_snapshot(target, snapshot_id)
+    _restore_snapshot(target, snapshot_id, undo=True)
     report["preview"] = False
     report["written"] = True
     report["verified"] = True
