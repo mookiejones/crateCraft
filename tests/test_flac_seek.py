@@ -204,6 +204,61 @@ class StickScanTests(unittest.TestCase):
             self.assertIn("song.mp3", names)
             self.assertNotIn("._song.mp3", names)
 
+    def test_missing_drive_is_refused(self) -> None:
+        """A drive that is not a directory is refused and is not walked."""
+        with self.assertRaises(library.LibraryError):
+            flac_seek.scan(
+                Path("missing.sqlite"),
+                library.LIBRARY_SPACE,
+                None,
+                "/no/such/flac-seek-stick",
+            )
+
+    def test_inspect_refuses_a_file_outside_the_root(self) -> None:
+        """A FLAC outside the named root is not opened."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "stick"
+            outside = Path(folder) / "outside.flac"
+            root.mkdir()
+            write_silent_flac(outside, padding=4096)
+            info = flac_seek.inspect_flac(outside, str(root))
+            self.assertFalse(info["opened"])
+            self.assertEqual(outside.read_bytes()[:4], b"fLaC")
+
+    def test_dotdot_drive_stays_on_the_resolved_stick(self) -> None:
+        """A ``..`` drive path is resolved, then only that folder is walked."""
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            stick = base / "stick"
+            nested = stick / "nested"
+            nested.mkdir(parents=True)
+            outside = base / "outside.flac"
+            inside = stick / "track.flac"
+            write_silent_flac(outside, padding=4096)
+            write_silent_flac(inside, padding=4096)
+            report = flac_seek.scan(
+                Path("missing.sqlite"),
+                library.LIBRARY_SPACE,
+                None,
+                str(nested / ".."),
+            )
+            names = [row["file"] for row in report["files"]]  # type: ignore[index]
+            self.assertIn("track.flac", names)
+            self.assertNotIn("outside.flac", names)
+
+    def test_symlink_flac_is_not_listed(self) -> None:
+        """A shortcut FLAC is not followed off the stick."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            real = root / "track.flac"
+            link = root / "alias.flac"
+            write_silent_flac(real, padding=4096)
+            link.symlink_to(real)
+            report = flac_seek.scan(Path("missing.sqlite"), library.LIBRARY_SPACE, None, str(root))
+            names = [row["file"] for row in report["files"]]  # type: ignore[index]
+            self.assertIn("track.flac", names)
+            self.assertNotIn("alias.flac", names)
+
     def test_archive_drive_is_refused(self) -> None:
         """An archive-role stick is not written."""
         with tempfile.TemporaryDirectory() as folder:

@@ -71,20 +71,26 @@ def skip_stick_name(name: str) -> bool:
     return name.startswith(".")
 
 
-def inspect_flac(path: Path) -> dict[str, object]:
+def inspect_flac(path: Path, root: str | None = None) -> dict[str, object]:
     """Read one FLAC file and say whether it has a seek table.
 
     The file is opened ``rb`` and is not written. A cloud placeholder is
-    not opened.
+    not opened. The path must stay inside ``root`` when a root is given,
+    otherwise inside the file's own folder after ``realpath``.
 
     Args:
         path: File to read.
+        root: Stick or library folder the file must stay inside.
 
     Returns:
         ``has_seektable``, ``padding``, ``can_fix``, ``reason``,
         ``audio_offset``, ``size``, and ``mtime_ns``. ``reason`` is empty
         when the file already has a table or can take one.
     """
+    safe = _contained_file(path, root)
+    if safe is None:
+        return _unread("unreadable")
+    path = safe
     try:
         if cloud_files.is_placeholder(path):
             return _unread("cloud")
@@ -94,7 +100,7 @@ def inspect_flac(path: Path) -> dict[str, object]:
     if not path.is_file():
         return _unread("unreadable")
     try:
-        parsed = _read_metadata(path, stat.st_size)
+        parsed = _read_metadata(path, stat.st_size, root)
     except OSError:
         return _unread("unreadable")
     if parsed is None:
@@ -109,7 +115,7 @@ def inspect_flac(path: Path) -> dict[str, object]:
     elif stream is None:
         reason = "unreadable"
     else:
-        table = _seek_table_bytes(path, audio_offset, stream)
+        table = _seek_table_bytes(path, audio_offset, stream, root)
         if table is None:
             reason = "unreadable"
         elif padding < 4 + len(table):
@@ -167,7 +173,8 @@ def scan(
         if not isinstance(path, Path):
             skipped += 1
             continue
-        info = inspect_flac(path)
+        root = row.get("root")
+        info = inspect_flac(path, root if isinstance(root, str) else None)
         if info.get("opened") is not True:
             skipped += 1
             continue
@@ -260,8 +267,8 @@ def apply(
 
     def body(_conn: object, session: object) -> dict[str, object]:
         snapshot_id = getattr(session, "snapshot_id", None)
-        for path in paths:
-            _write_one(path)
+        for path, root in paths:
+            _write_one(path, root)
             written.append(path.name)
         return {
             "ok": True,
@@ -272,7 +279,7 @@ def apply(
             "snapshot_id": snapshot_id,
         }
 
-    extra = [path for path in paths]
+    extra = [path for path, _root in paths]
     result = safe_write.run("flac_seek", "FLAC seek tables", body, extra_files=extra)
     if isinstance(result, dict):
         return result
@@ -396,7 +403,7 @@ def _unread(reason: str) -> dict[str, object]:
 
 
 def _read_metadata(
-    path: Path, size: int
+    path: Path, size: int, root: str | None = None
 ) -> tuple[list[tuple[bool, int, bytes]], int, dict[str, int] | None] | None:
     """Walk FLAC metadata blocks up to ``tags.FLAC_BLOCK_LIMIT``.
 
@@ -410,6 +417,10 @@ def _read_metadata(
     """
     if size < 8:
         return None
+    safe = _contained_file(path, root)
+    if safe is None:
+        return None
+    path = safe
     blocks: list[tuple[bool, int, bytes]] = []
     stream: dict[str, int] | None = None
     with path.open("rb") as handle:
@@ -475,7 +486,7 @@ def _padding_bytes(blocks: Sequence[tuple[bool, int, bytes]]) -> int:
 
 
 def _seek_table_bytes(
-    path: Path, audio_offset: int, stream: Mapping[str, int]
+    path: Path, audio_offset: int, stream: Mapping[str, int], root: str | None = None
 ) -> bytes | None:
     """Build a 10-second SEEKTABLE body from the audio frames.
 
@@ -487,7 +498,7 @@ def _seek_table_bytes(
     Returns:
         Seek-table bytes, or None when the frames cannot be walked.
     """
-    frames = _walk_frames(path, audio_offset)
+    frames = _walk_frames(path, audio_offset, root)
     if not frames:
         return None
     rate = int(stream["rate"])
@@ -520,7 +531,9 @@ def _seek_table_bytes(
     return b"".join(points)
 
 
-def _walk_frames(path: Path, audio_offset: int) -> list[dict[str, int]]:
+def _walk_frames(
+    path: Path, audio_offset: int, root: str | None = None
+) -> list[dict[str, int]]:
     """Return each audio frame's first sample, offset, and block size.
 
     Args:
@@ -530,8 +543,11 @@ def _walk_frames(path: Path, audio_offset: int) -> list[dict[str, int]]:
     Returns:
         Frame rows. An empty list means the frames could not be walked.
     """
+    safe = _contained_file(path, root)
+    if safe is None:
+        return []
     try:
-        data = path.read_bytes()
+        data = safe.read_bytes()
     except OSError:
         return []
     frames: list[dict[str, int]] = []
@@ -717,11 +733,13 @@ def _library_rows(
             continue
         resolved = library.resolved_path(stored) if stored else None
         path = Path(resolved) if resolved else None
+        root = _library_root(path) if path is not None else None
         found.append({
             "id": int(row["id"]),
             "name": str(row["name"] or ""),
             "artist": str(row["artist"] or ""),
             "path": path,
+            "root": root,
         })
     return found
 
@@ -730,34 +748,35 @@ def _stick_rows(drive: str) -> list[dict[str, object]]:
     """Walk a stick and return FLAC files, skipping names that start with ``.``."""
     root = stick_health.accepted_drive(drive)
     if root is None:
-        folder = Path(drive)
-        if not folder.is_dir():
-            raise library.LibraryError(NEEDS_DRIVE, 400)
-        root = folder
+        raise library.LibraryError(NEEDS_DRIVE, 400)
+    base = _anchored(os.fspath(root))
+    if base is None or not base.startswith(_filesystem_prefix(base)):
+        raise library.LibraryError(NEEDS_DRIVE, 400)
     found: list[dict[str, object]] = []
-    try:
-        base = root.resolve()
-    except OSError as exc:
-        raise library.LibraryError(NEEDS_DRIVE, 400) from exc
-    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        dirnames[:] = [name for name in dirnames if not skip_stick_name(name)]
+    for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
+        kept: list[str] = []
+        for dirname in dirnames:
+            if skip_stick_name(dirname):
+                continue
+            child = _under(base, os.path.join(dirpath, dirname))
+            if child is None or not child.startswith(base + os.sep) or os.path.islink(child):
+                continue
+            kept.append(dirname)
+        dirnames[:] = kept
         for name in filenames:
             if skip_stick_name(name):
                 continue
             if Path(name).suffix.lower() != ".flac":
                 continue
-            path = Path(dirpath) / name
-            if path.is_symlink():
-                continue
-            try:
-                path.resolve().relative_to(base)
-            except (OSError, ValueError):
+            file = _under(base, os.path.join(dirpath, name))
+            if file is None or not file.startswith(base + os.sep) or os.path.islink(file):
                 continue
             found.append({
                 "id": None,
                 "name": name,
                 "artist": "",
-                "path": path,
+                "path": Path(file),
+                "root": base,
             })
     return found
 
@@ -776,34 +795,41 @@ def _paths_for_apply(
     space: str,
     crate_id: int | None,
     drive: str | None,
-) -> list[Path]:
+) -> list[tuple[Path, str | None]]:
     """Resolve the files that can take a seek table."""
     rows = _stick_rows(drive) if drive else _library_rows(database, space, crate_id)
-    paths: list[Path] = []
+    paths: list[tuple[Path, str | None]] = []
     for row in rows:
         path = row.get("path")
+        root = row.get("root")
+        root_text = root if isinstance(root, str) else None
         if isinstance(path, Path):
-            info = inspect_flac(path)
+            info = inspect_flac(path, root_text)
             if info.get("can_fix") is True:
-                paths.append(path)
+                paths.append((path, root_text))
     if not paths:
         raise library.LibraryError(NOTHING_TO_WRITE, 400)
     return paths
 
 
-def _write_one(path: Path) -> None:
+def _write_one(path: Path, root: str | None = None) -> None:
     """Insert a seek table into padding, keeping size, mtime, and audio.
 
     Args:
         path: FLAC file to rewrite.
+        root: Stick or library folder the file must stay inside.
 
     Raises:
         library.LibraryError: The file cannot take a table, or the
             read-back failed and the original bytes were put back.
     """
+    safe = _contained_file(path, root)
+    if safe is None:
+        raise library.LibraryError(UNREADABLE, 400)
+    path = safe
     before = path.read_bytes()
     stat = path.stat()
-    parsed = _read_metadata(path, stat.st_size)
+    parsed = _read_metadata(path, stat.st_size, root)
     if parsed is None:
         raise library.LibraryError(UNREADABLE, 400)
     blocks, audio_offset, stream = parsed
@@ -811,7 +837,7 @@ def _write_one(path: Path) -> None:
         raise library.LibraryError(ALREADY_HAS_TABLE, 400)
     if stream is None:
         raise library.LibraryError(UNREADABLE, 400)
-    table = _seek_table_bytes(path, audio_offset, stream)
+    table = _seek_table_bytes(path, audio_offset, stream, root)
     if table is None:
         raise library.LibraryError(UNREADABLE, 400)
     rewritten = _insert_table(blocks, table)
@@ -840,7 +866,7 @@ def _write_one(path: Path) -> None:
         raise
     after = path.read_bytes()
     after_stat = path.stat()
-    parsed_after = _read_metadata(path, after_stat.st_size)
+    parsed_after = _read_metadata(path, after_stat.st_size, root)
     audio_ok = after[audio_offset:] == audio
     table_ok = (
         parsed_after is not None
@@ -943,9 +969,112 @@ def _drive(value: object) -> str | None:
     """Return a stick path from a JSON body."""
     if value is None or value == "":
         return None
-    if not isinstance(value, str):
+    if not isinstance(value, str) or "\x00" in value:
         raise library.LibraryError(NEEDS_DRIVE, 400)
     return value
+
+
+def _filesystem_prefix(path: str) -> str:
+    """Return the filesystem root a normalized path must stay under.
+
+    Args:
+        path: A normalized absolute path.
+
+    Returns:
+        ``/`` on Unix, or the drive prefix on Windows.
+    """
+    if os.name == "nt":
+        return os.path.splitdrive(path)[0] + "\\"
+    return os.path.abspath(os.sep)
+
+
+def _anchored(path: str) -> str | None:
+    """Normalize one path and keep it only under a filesystem root.
+
+    Args:
+        path: Caller path. A null byte is refused.
+
+    Returns:
+        The normalized path, or None when it cannot be used. ``realpath``
+        collapses ``..`` before the prefix check.
+    """
+    if "\x00" in path or not path.strip():
+        return None
+    try:
+        normalized = os.path.normpath(os.path.realpath(path))
+    except (OSError, ValueError):
+        return None
+    prefix = _filesystem_prefix(normalized)
+    # CodeQL accepts this check only as its own true branch, after normpath.
+    if not prefix or not normalized.startswith(prefix):
+        return None
+    return normalized
+
+
+def _library_root(path: Path) -> str | None:
+    """Return the folder a library FLAC must stay inside.
+
+    Args:
+        path: Resolved library path.
+
+    Returns:
+        The real parent folder, or None when the path cannot be used.
+    """
+    anchored = _anchored(os.fspath(path))
+    if anchored is None:
+        return None
+    parent = os.path.dirname(anchored)
+    return _anchored(parent)
+
+
+def _contained_file(path: Path, root: str | None) -> Path | None:
+    """Return a real file path that stays inside ``root``.
+
+    Args:
+        path: File to open.
+        root: Stick or library folder. When omitted, the file's own
+            folder after ``realpath`` is the root.
+
+    Returns:
+        The resolved path, or None when it leaves the root.
+    """
+    text = os.fspath(path)
+    if root is None:
+        root = _library_root(path)
+    else:
+        root = _anchored(root)
+    if root is None:
+        return None
+    full = _under(root, text)
+    if full is None or full == root:
+        return None
+    prefix = root if root.endswith(os.sep) else root + os.sep
+    # CodeQL accepts this check only as its own true branch, after realpath.
+    if not full.startswith(prefix):
+        return None
+    return Path(full)
+
+
+def _under(root: str, candidate: str) -> str | None:
+    """Return ``candidate`` when it stays inside ``root``.
+
+    Args:
+        root: Normalized stick directory.
+        candidate: A path found under that directory.
+
+    Returns:
+        The normalized candidate, or None when it leaves the stick.
+        ``normpath`` collapses ``..`` before the prefix check. The
+        separator stops a sibling whose name only starts with the root.
+    """
+    try:
+        full = os.path.normpath(os.path.realpath(candidate))
+    except (OSError, ValueError):
+        return None
+    # CodeQL accepts this check only as its own true branch, after realpath.
+    if full == root or full.startswith(root + os.sep):
+        return full
+    return None
 
 
 if __name__ == "__main__":
