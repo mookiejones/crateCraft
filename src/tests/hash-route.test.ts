@@ -101,6 +101,7 @@ describe("parseHash", () => {
       "cloud",
       "portable",
       "stick",
+      "importstick",
       "drift",
       "octave",
       "players",

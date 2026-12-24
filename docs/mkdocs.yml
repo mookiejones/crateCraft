@@ -84,6 +84,7 @@ nav:
       - Ready: guide/gig-check.md
       - Cloud-only: guide/cloud-only.md
       - Stick check: guide/stick-check.md
+      - Import stick: guide/import-stick.md
       - Lossless masters: guide/lossless-masters.md
       - Rekordbox stick databases: guide/rekordbox-stick.md
       - Tempo drift: guide/tempo-drift.md

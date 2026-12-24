@@ -39,6 +39,7 @@ import { loadPlayers, showPlayersFailure } from "../gig/players";
 import { loadPrep, paintPrepLocks, showPrepFailure } from "../gig/prep";
 import { loadStale, showStaleFailure } from "../gig/stale";
 import { loadUsbDrift, showUsbDriftFailure } from "../gig/usb-drift";
+import { loadStickImport, showStickImportFailure } from "../gig/stick-import";
 import { loadDjay, showDjayFailure } from "../gig/djay";
 import { loadChecklist, showChecklistFailure } from "../gig/checklist";
 import { loadHealth, mountHealthListChrome, showHealthFailure } from "../health/health";
@@ -578,6 +579,7 @@ export function renderShell() {
   const cloudMode = state.mode === "cloud";
   const portableMode = state.mode === "portable";
   const stickMode = state.mode === "stick";
+  const importstickMode = state.mode === "importstick";
   const driftMode = state.mode === "drift";
   const octaveMode = state.mode === "octave";
   const playersMode = state.mode === "players";
@@ -632,7 +634,7 @@ export function renderShell() {
   }
   const filesMode = state.mode === "files";
   const snapshotsMode = state.mode === "snapshots";
-  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
+  const panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || importstickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
   el("browser").hidden = panelMode;
   el("track-splitter").hidden = panelMode;
   el("detail").hidden = panelMode;
@@ -642,6 +644,7 @@ export function renderShell() {
   el("cloud-panel").hidden = !cloudMode;
   el("portable-panel").hidden = !portableMode;
   el("stick-panel").hidden = !stickMode;
+  el("importstick-panel").hidden = !importstickMode;
   el("drift-panel").hidden = !driftMode;
   el("octave-panel").hidden = !octaveMode;
   el("players-panel").hidden = !playersMode;
@@ -687,6 +690,10 @@ export function renderShell() {
   }
   if (stickMode) {
     el("mode-note").textContent = t("mode.stick");
+    document.querySelector(".rules")?.remove();
+  }
+  if (importstickMode) {
+    el("mode-note").textContent = t("mode.importstick");
     document.querySelector(".rules")?.remove();
   }
   if (driftMode) {
@@ -899,6 +906,10 @@ export function renderList() {
     return;
   }
   if (state.mode === "stick") {
+    paintDualChrome();
+    return;
+  }
+  if (state.mode === "importstick") {
     paintDualChrome();
     return;
   }
@@ -2877,6 +2888,7 @@ export function setMode(mode: string) {
   if (mode === "cloud") loadCloud().catch(showCloudFailure);
   if (mode === "portable") loadPortableView().catch(showPortableFailure);
   if (mode === "stick") loadStickView().catch(showStickFailure);
+  if (mode === "importstick") loadStickImport().catch(showStickImportFailure);
   if (mode === "drift") loadDrift().catch(showDriftFailure);
   if (mode === "octave") loadOctave().catch(showOctaveFailure);
   if (mode === "players") loadPlayers().catch(showPlayersFailure);
@@ -3097,6 +3109,7 @@ export function wireLibrary(): void {
     if (state.mode === "cloud") jobs.push(loadCloud().catch(showCloudFailure));
     if (state.mode === "portable") jobs.push(loadPortableView().catch(showPortableFailure));
     if (state.mode === "stick") jobs.push(loadStickView().catch(showStickFailure));
+    if (state.mode === "importstick") jobs.push(loadStickImport().catch(showStickImportFailure));
     if (state.mode === "drift") jobs.push(loadDrift().catch(showDriftFailure));
     if (state.mode === "octave") jobs.push(loadOctave().catch(showOctaveFailure));
     if (state.mode === "players") jobs.push(loadPlayers().catch(showPlayersFailure));
@@ -3161,6 +3174,7 @@ export function wireLibrary(): void {
       if (state.mode === "cloud") return loadCloud().catch(showCloudFailure);
       if (state.mode === "portable") return loadPortableView().catch(showPortableFailure);
       if (state.mode === "stick") return loadStickView().catch(showStickFailure);
+      if (state.mode === "importstick") return loadStickImport().catch(showStickImportFailure);
       if (state.mode === "drift") return loadDrift().catch(showDriftFailure);
       if (state.mode === "octave") return loadOctave().catch(showOctaveFailure);
       if (state.mode === "players") return loadPlayers().catch(showPlayersFailure);

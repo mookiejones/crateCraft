@@ -96,6 +96,7 @@ import cue_edit
 import auto_cues
 import stick_backup
 import stick_cues
+import stick_import
 import stick_health
 import stick_masters
 import stick_rekordbox
@@ -2103,6 +2104,10 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/stick-health":
                 self._get_stick_health(query)
                 return
+            if parsed.path == "/api/stick-import":
+                drive = query_text(query, "drive", "") or ""
+                self.send_json(stick_import.listing(drive))
+                return
             if parsed.path == "/api/stick-rekordbox":
                 drive = query_text(query, "drive", "") or ""
                 self.send_json(stick_rekordbox.status(drive))
@@ -2942,6 +2947,7 @@ class Handler(BaseHTTPRequestHandler):
                     forming = parsed.path == "/api/path-forms"
                     porting = parsed.path == "/api/portable-smart"
                     sticking = parsed.path == "/api/stick-cues"
+                    importing = parsed.path == "/api/stick-import"
                     history = parsed.path == "/api/history-stats"
                     tonight = parsed.path == "/api/tonight"
                     usb_preset = parsed.path == "/api/usb-presets"
@@ -3201,6 +3207,16 @@ class Handler(BaseHTTPRequestHandler):
                                 or payload.get("confirm") is not True
                             )
                         )
+                        or (
+                            importing
+                            and (
+                                payload.get("action") == "preview"
+                                or (
+                                    payload.get("action") in ("apply", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
                     )
                     if write_queue.should_queue(parsed.path, payload, is_preview=preview):
                         self.send_json(write_queue.enqueue(parsed.path, payload))
@@ -3440,6 +3456,11 @@ class Handler(BaseHTTPRequestHandler):
                         result = portable_smart.action(payload)
                     elif sticking:
                         result = stick_cues.action(dict(payload))
+                    elif importing:
+                        request = dict(payload)
+                        if request.get("action") != "undo":
+                            request["space"] = require_space(optional_text(payload.get("space")))
+                        result = stick_import.action(request)
                     elif mirroring:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
