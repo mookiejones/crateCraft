@@ -360,6 +360,8 @@ ERROR_CODES: dict[str, str] = {
     "A lost-and-found file is already on this stick. Confirm to replace it. Nothing was written.": "lost_found_exists",
     "The lost-and-found plan changed. Review it again. Nothing was written.": "lost_found_fingerprint",
     "That lost-and-found file is a shortcut. Nothing was written.": "lost_found_file_link",
+    "That lost-and-found temp file is a shortcut. Nothing was written.": "lost_found_partial_link",
+    "Choose the stick itself. Nothing was written.": "lost_found_stick_root",
     "That contact text is not allowed. Nothing was written.": "lost_found_contact_bad",
     "The lost-and-found write did not match. The stick was put back.": "lost_found_verify",
     "That lost-and-found write cannot be undone.": "lost_found_undo_missing",

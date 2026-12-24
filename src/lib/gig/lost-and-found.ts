@@ -169,7 +169,9 @@ function paintReport(plan: Plan): void {
   if (plan.file_name) lines.push(plan.file_name);
   if (plan.exists) lines.push(t("lostFound.exists"));
   if (plan.text) lines.push(plan.text.trim());
-  if (!plan.would_write) lines.push(t("lostFound.optOut"));
+  if (!plan.would_write) {
+    lines.push(plan.opt_in ? t("lostFound.needContact") : t("lostFound.optOut"));
+  }
   report.textContent = lines.join("\n");
 }
 
@@ -236,8 +238,6 @@ async function applyFile(): Promise<void> {
         el("lost-found-status").textContent = t("lostFound.kept");
         return;
       }
-      plan = await postJSON<Plan>("/api/lost-and-found", { action: "preview", ...body });
-      lastFingerprint = plan.fingerprint || "";
     }
     const written = await postJSON<Plan>("/api/lost-and-found", {
       action: "apply",

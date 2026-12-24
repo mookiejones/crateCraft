@@ -16350,6 +16350,8 @@ Error generating stack: ` + x.message + `
         "error.lost_found_exists": "A lost-and-found file is already on this stick. Confirm to replace it. Nothing was written.",
         "error.lost_found_fingerprint": "The lost-and-found plan changed. Review it again. Nothing was written.",
         "error.lost_found_file_link": "That lost-and-found file is a shortcut. Nothing was written.",
+        "error.lost_found_partial_link": "That lost-and-found temp file is a shortcut. Nothing was written.",
+        "error.lost_found_stick_root": "Choose the stick itself. Nothing was written.",
         "error.lost_found_contact_bad": "That contact text is not allowed. Nothing was written.",
         "error.lost_found_verify": "The lost-and-found write did not match. The stick was put back.",
         "error.lost_found_undo_missing": "That lost-and-found write cannot be undone.",
@@ -20579,6 +20581,8 @@ Error generating stack: ` + x.message + `
         "error.lost_found_exists": "Este USB ya tiene un archivo de objetos perdidos. Confirma para sustituirlo. No se escribió nada.",
         "error.lost_found_fingerprint": "El plan de objetos perdidos cambió. Revísalo otra vez. No se escribió nada.",
         "error.lost_found_file_link": "Ese archivo de objetos perdidos es un acceso directo. No se escribió nada.",
+        "error.lost_found_partial_link": "Ese archivo temporal de objetos perdidos es un acceso directo. No se escribió nada.",
+        "error.lost_found_stick_root": "Elige la memoria USB misma. No se escribió nada.",
         "error.lost_found_contact_bad": "Ese texto de contacto no está permitido. No se escribió nada.",
         "error.lost_found_verify": "La escritura de objetos perdidos no coincidió. El USB se devolvió.",
         "error.lost_found_undo_missing": "Esa escritura de objetos perdidos no se puede deshacer.",
@@ -107481,7 +107485,7 @@ ${card.lines.join(`
   }
   function paintReport(plan) {
     let report = el("lost-found-report"), lines = [];
-    plan.file_name && lines.push(plan.file_name), plan.exists && lines.push(t("lostFound.exists")), plan.text && lines.push(plan.text.trim()), plan.would_write || lines.push(t("lostFound.optOut")), report.textContent = lines.join(`
+    plan.file_name && lines.push(plan.file_name), plan.exists && lines.push(t("lostFound.exists")), plan.text && lines.push(plan.text.trim()), plan.would_write || lines.push(plan.opt_in ? t("lostFound.needContact") : t("lostFound.optOut")), report.textContent = lines.join(`
 `);
   }
   async function previewFile() {
@@ -107528,16 +107532,13 @@ ${card.lines.join(`
         return;
       }
       let overwrite = !1;
-      if (plan.exists) {
-        if (overwrite = await openConfirm({
-          title: t("lostFound.replaceTitle"),
-          message: t("lostFound.replaceAsk"),
-          confirmLabel: t("lostFound.replaceConfirm")
-        }), !overwrite) {
-          el("lost-found-status").textContent = t("lostFound.kept");
-          return;
-        }
-        plan = await postJSON("/api/lost-and-found", { action: "preview", ...body2 }), lastFingerprint = plan.fingerprint || "";
+      if (plan.exists && (overwrite = await openConfirm({
+        title: t("lostFound.replaceTitle"),
+        message: t("lostFound.replaceAsk"),
+        confirmLabel: t("lostFound.replaceConfirm")
+      }), !overwrite)) {
+        el("lost-found-status").textContent = t("lostFound.kept");
+        return;
       }
       let written = await postJSON("/api/lost-and-found", {
         action: "apply",

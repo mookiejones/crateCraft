@@ -319,6 +319,91 @@ class LostAndFoundTests(unittest.TestCase):
         lost_and_found.undo(stick, str(written["snapshot_id"]), confirm=True)
         self.assertEqual(dest.read_text(encoding="utf-8"), "old contact\n")
 
+    def test_partial_symlink_does_not_write_outside(self) -> None:
+        stick, _config, _export, _crate = self._world()
+        outside = stick.parent / "outside-partial.txt"
+        outside.write_text("keep outside\n", encoding="utf-8")
+        partial = stick / (lost_and_found.FILE_NAME + ".partial")
+        partial.symlink_to(outside)
+        plan = self._preview(stick)
+        with self.assertRaises(LibraryError) as raised:
+            lost_and_found.apply(
+                stick,
+                opt_in=True,
+                name="Alex Rivera",
+                phone="555-0100",
+                other="",
+                confirm=True,
+                confirm_overwrite=False,
+                fingerprint=str(plan["fingerprint"]),
+            )
+        self.assertEqual(raised.exception.status, 400)
+        self.assertEqual(outside.read_text(encoding="utf-8"), "keep outside\n")
+        dest = stick / lost_and_found.FILE_NAME
+        self.assertFalse(dest.exists())
+        self.assertFalse(dest.is_symlink())
+
+    def test_symlinked_folder_inside_the_stick_is_refused(self) -> None:
+        stick, _config, _export, _crate = self._world()
+        outside = stick.parent / "outside-folder"
+        outside.mkdir()
+        (outside / "sub").mkdir()
+        (stick / "link").symlink_to(outside)
+        with self.assertRaises(LibraryError) as raised:
+            lost_and_found.preview(
+                stick / "link" / "sub",
+                opt_in=True,
+                name="Alex Rivera",
+                phone="555-0100",
+                other="",
+            )
+        self.assertEqual(raised.exception.status, 400)
+        self.assertFalse((outside / "sub" / lost_and_found.FILE_NAME).exists())
+        self.assertFalse((stick / lost_and_found.FILE_NAME).exists())
+
+    def test_non_utf8_existing_file_can_be_previewed(self) -> None:
+        stick, _config, _export, _crate = self._world()
+        dest = stick / lost_and_found.FILE_NAME
+        dest.write_bytes(b"\xff\xfe not utf-8\n")
+        plan = self._preview(stick)
+        self.assertIs(plan["exists"], True)
+        self.assertTrue(plan["fingerprint"])
+        written = lost_and_found.apply(
+            stick,
+            opt_in=True,
+            name="Alex Rivera",
+            phone="555-0100",
+            other="",
+            confirm=True,
+            confirm_overwrite=True,
+            fingerprint=str(plan["fingerprint"]),
+        )
+        self.assertIs(written["written"], True)
+        self.assertIn("Alex Rivera", dest.read_text(encoding="utf-8"))
+
+    def test_blank_contact_preview_has_no_header(self) -> None:
+        stick, _config, _export, _crate = self._world()
+        plan = self._preview(stick, name="", phone="", other="")
+        self.assertIs(plan["would_write"], False)
+        self.assertEqual(plan["text"], "")
+
+    def test_rollback_does_not_follow_a_replaced_symlink(self) -> None:
+        stick, config, _export, _crate = self._world()
+        dest = stick / lost_and_found.FILE_NAME
+        dest.write_text("old contact\n", encoding="utf-8")
+        journal = lost_and_found._Journal(stick)
+        journal.remember(dest)
+        dest.write_text("new contact\n", encoding="utf-8")
+        outside = stick.parent / "outside-rollback.txt"
+        outside.write_text("keep rollback\n", encoding="utf-8")
+        dest.unlink()
+        dest.symlink_to(outside)
+        journal.rollback()
+        self.assertEqual(outside.read_text(encoding="utf-8"), "keep rollback\n")
+        self.assertFalse(dest.is_symlink())
+        self.assertEqual(dest.read_text(encoding="utf-8"), "old contact\n")
+        self.assertTrue((config / lost_and_found.JOURNAL_NAME).is_dir())
+
     def test_stale_fingerprint_writes_nothing(self) -> None:
         stick, _config, _export, _crate = self._world()
         with self.assertRaises(LibraryError) as raised:

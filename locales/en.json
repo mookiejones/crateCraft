@@ -4215,6 +4215,8 @@
   "error.lost_found_exists": "A lost-and-found file is already on this stick. Confirm to replace it. Nothing was written.",
   "error.lost_found_fingerprint": "The lost-and-found plan changed. Review it again. Nothing was written.",
   "error.lost_found_file_link": "That lost-and-found file is a shortcut. Nothing was written.",
+  "error.lost_found_partial_link": "That lost-and-found temp file is a shortcut. Nothing was written.",
+  "error.lost_found_stick_root": "Choose the stick itself. Nothing was written.",
   "error.lost_found_contact_bad": "That contact text is not allowed. Nothing was written.",
   "error.lost_found_verify": "The lost-and-found write did not match. The stick was put back.",
   "error.lost_found_undo_missing": "That lost-and-found write cannot be undone.",

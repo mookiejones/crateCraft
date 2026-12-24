@@ -4215,6 +4215,8 @@
   "error.lost_found_exists": "Este USB ya tiene un archivo de objetos perdidos. Confirma para sustituirlo. No se escribió nada.",
   "error.lost_found_fingerprint": "El plan de objetos perdidos cambió. Revísalo otra vez. No se escribió nada.",
   "error.lost_found_file_link": "Ese archivo de objetos perdidos es un acceso directo. No se escribió nada.",
+  "error.lost_found_partial_link": "Ese archivo temporal de objetos perdidos es un acceso directo. No se escribió nada.",
+  "error.lost_found_stick_root": "Elige la memoria USB misma. No se escribió nada.",
   "error.lost_found_contact_bad": "Ese texto de contacto no está permitido. No se escribió nada.",
   "error.lost_found_verify": "La escritura de objetos perdidos no coincidió. El USB se devolvió.",
   "error.lost_found_undo_missing": "Esa escritura de objetos perdidos no se puede deshacer.",

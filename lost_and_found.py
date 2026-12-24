@@ -46,6 +46,8 @@ EXISTS = "A lost-and-found file is already on this stick. Confirm to replace it.
 FINGERPRINT = "The lost-and-found plan changed. Review it again. Nothing was written."
 STICK_SHORTCUT = "That stick path is a shortcut. Nothing was written."
 FILE_SHORTCUT = "That lost-and-found file is a shortcut. Nothing was written."
+PARTIAL_SHORTCUT = "That lost-and-found temp file is a shortcut. Nothing was written."
+NOT_STICK_ROOT = "Choose the stick itself. Nothing was written."
 CONTACT_BAD = "That contact text is not allowed. Nothing was written."
 SNAPSHOT_FAILED = "The stick snapshot could not be saved. Nothing was written."
 VERIFY = "The lost-and-found write did not match. The stick was put back."
@@ -327,7 +329,7 @@ def _plan(
             raise LibraryError(FILE_SHORTCUT, 400)
         if dest.is_file():
             exists = True
-            current = dest.read_text(encoding="utf-8")
+            current = _hash_file(dest)
     except OSError as exc:
         raise LibraryError(drive_roles.NOT_CONNECTED, 400) from exc
     name = name.strip()
@@ -336,6 +338,8 @@ def _plan(
     text, contact = ("", "")
     if opt_in:
         text, contact = _contact_lines(name, phone, other)
+        if not contact:
+            text = ""
     fingerprint = _fingerprint(root, opt_in, name, phone, other, exists, current, text)
     return {
         "opt_in": opt_in,
@@ -403,40 +407,44 @@ def _report(
 
 
 def _require_stick(stick: Path) -> Path:
-    """Return the stick root after the role and shortcut checks."""
+    """Return the stick root after the role and shortcut checks.
+
+    The lost-and-found file belongs at the volume root. A subpath, a
+    shortcut on that path, or a resolved path outside the volume is
+    refused before any file is created.
+    """
     text = str(stick).strip()
     if not text or text == "." or "\x00" in text:
         raise LibraryError(CHOOSE_STICK, 400)
     absolute = os.path.abspath(text)
     key = drive_roles.volume_key(absolute)
     root = os.path.abspath(key)
-    if absolute != root and not absolute.startswith(root + os.sep) and not absolute.startswith(root + "/"):
-        if not (root.endswith("\\") or root.endswith("/")):
-            raise LibraryError(drive_roles.NOT_A_DRIVE, 400)
-        if not absolute.startswith(root):
-            raise LibraryError(drive_roles.NOT_A_DRIVE, 400)
+    volume_root = Path(root)
     candidate = Path(absolute)
     try:
-        if candidate.is_symlink():
+        if volume_root.is_symlink() or candidate.is_symlink():
             raise LibraryError(STICK_SHORTCUT, 400)
-        if not candidate.is_dir():
+        if not volume_root.is_dir() or not candidate.is_dir():
             raise LibraryError(drive_roles.NOT_CONNECTED, 400)
+        resolved_volume = volume_root.resolve()
+        resolved_candidate = candidate.resolve()
     except OSError as exc:
         raise LibraryError(drive_roles.NOT_CONNECTED, 400) from exc
+    if resolved_candidate != resolved_volume:
+        raise LibraryError(NOT_STICK_ROOT, 400)
     drive_roles.assert_writable(drive_roles.get_role(key))
-    dest = candidate / FILE_NAME
+    dest = resolved_volume / FILE_NAME
     try:
         if dest.is_symlink():
             raise LibraryError(FILE_SHORTCUT, 400)
-        resolved_root = candidate.resolve()
         resolved_dest = dest.resolve()
     except OSError as exc:
         raise LibraryError(drive_roles.NOT_CONNECTED, 400) from exc
-    if resolved_dest != resolved_root / FILE_NAME and resolved_root not in resolved_dest.parents:
+    if resolved_dest != resolved_volume / FILE_NAME:
         raise LibraryError(FILE_SHORTCUT, 400)
-    if resolved_dest.name != FILE_NAME:
+    if resolved_volume not in resolved_dest.parents:
         raise LibraryError(FILE_SHORTCUT, 400)
-    return candidate
+    return volume_root
 
 
 def _snapshot_stick(root: Path) -> None:
@@ -460,22 +468,59 @@ def _snapshot_stick(root: Path) -> None:
         raise LibraryError(SNAPSHOT_FAILED, 409) from exc
 
 
-def _publish(dest: Path, text: str) -> None:
-    """Write the file through a sibling temp, then replace."""
+def _partial_path(dest: Path) -> Path:
+    """Return the sibling temp path for one lost-and-found write."""
+    return dest.with_name(dest.name + ".partial")
+
+
+def _refuse_partial_symlink(partial: Path) -> None:
+    """Refuse a temp path that is a shortcut."""
+    try:
+        if partial.is_symlink():
+            raise LibraryError(PARTIAL_SHORTCUT, 400)
+    except OSError as exc:
+        raise LibraryError(VERIFY, 409) from exc
+
+
+def _publish_bytes(dest: Path, data: bytes) -> None:
+    """Write bytes through an exclusive temp file, then replace dest."""
     if dest.is_symlink():
         raise LibraryError(FILE_SHORTCUT, 400)
-    partial = dest.with_name(dest.name + ".partial")
+    partial = _partial_path(dest)
+    _refuse_partial_symlink(partial)
+    created = False
     try:
-        partial.write_text(text, encoding="utf-8")
-        if partial.read_text(encoding="utf-8") != text:
+        if partial.exists():
+            if partial.is_symlink() or not partial.is_file():
+                raise LibraryError(PARTIAL_SHORTCUT, 400)
+            partial.unlink()
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+        nofollow = getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(str(partial), flags | nofollow, 0o644)
+        created = True
+        try:
+            os.write(fd, data)
+        finally:
+            os.close(fd)
+        if partial.is_symlink() or partial.read_bytes() != data:
             raise LibraryError(VERIFY, 409)
+        if dest.is_symlink():
+            raise LibraryError(FILE_SHORTCUT, 400)
         os.replace(partial, dest)
+        created = False
     except LibraryError:
-        partial.unlink(missing_ok=True)
+        if created and partial.exists() and not partial.is_symlink():
+            partial.unlink()
         raise
     except OSError as exc:
-        partial.unlink(missing_ok=True)
+        if created and partial.exists() and not partial.is_symlink():
+            partial.unlink()
         raise LibraryError(VERIFY, 409) from exc
+
+
+def _publish(dest: Path, text: str) -> None:
+    """Write the file through a sibling temp, then replace."""
+    _publish_bytes(dest, text.encode("utf-8"))
 
 
 def _verify(dest: Path, text: str) -> None:
@@ -544,7 +589,9 @@ class _Journal:
         for item in self.published:
             path = self.root / str(item["rel"])
             expected = item.get("hash") or ""
-            digest = _hash_file(path) if path.is_file() else None
+            if path.is_symlink() or not path.is_file():
+                return False
+            digest = _hash_file(path)
             if digest != expected:
                 return False
         return True
@@ -553,12 +600,15 @@ class _Journal:
         """Restore the preimage, or remove a file this write created."""
         dest = self.root / FILE_NAME
         pre = next((row for row in self.preimages if row.get("rel") == FILE_NAME), None)
-        partial = dest.with_name(dest.name + ".partial")
-        partial.unlink(missing_ok=True)
+        partial = _partial_path(dest)
+        if partial.is_symlink() or partial.is_file():
+            partial.unlink()
+        if dest.is_symlink():
+            dest.unlink()
         if pre is not None and pre.get("existed") is True:
             stored = self.folder / "preimage" / FILE_NAME
-            if stored.is_file():
-                shutil.copyfile(stored, dest)
+            if stored.is_file() and not stored.is_symlink():
+                _publish_bytes(dest, stored.read_bytes())
             return
         if dest.is_file() and not dest.is_symlink():
             dest.unlink()

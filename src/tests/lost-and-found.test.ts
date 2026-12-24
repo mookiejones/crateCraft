@@ -108,6 +108,70 @@ describe("lost and found", () => {
     expect(openConfirm).not.toHaveBeenCalled();
   });
 
+  it("preview with opt-in and blank contact asks for contact", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+      if (String(input).startsWith("/api/lost-and-found") && init?.method === "POST") {
+        return jsonResponse({
+          preview: true,
+          written: false,
+          opt_in: true,
+          fingerprint: "blank",
+          exists: false,
+          would_write: false,
+          text: "",
+        });
+      }
+      return jsonResponse(listing);
+    }));
+    await loadLostAndFound();
+    el("lost-found-stick").value = "/Volumes/GIG";
+    el("lost-found-opt-in").checked = true;
+    el("lost-found-preview").click();
+    await vi.waitFor(() => expect(el("lost-found-report").textContent).toContain(t("lostFound.needContact")));
+    expect(el("lost-found-report").textContent).not.toContain("If found, please contact:");
+    expect(el("lost-found-report").textContent).not.toContain(t("lostFound.optOut"));
+  });
+
+  it("keeps the confirmed fingerprint after overwrite", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    openConfirm.mockResolvedValue(true);
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+      if (String(input).startsWith("/api/lost-and-found") && init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+        bodies.push(body);
+        if (body.action === "apply") {
+          return jsonResponse({
+            preview: false,
+            written: true,
+            fingerprint: "confirmed",
+            exists: true,
+            would_write: true,
+            snapshot_id: "snap",
+          });
+        }
+        return jsonResponse({
+          preview: true,
+          written: false,
+          fingerprint: "confirmed",
+          exists: true,
+          would_write: true,
+          text: "If found, please contact:\nName: Alex\n",
+          file_name: "LOST AND FOUND.txt",
+        });
+      }
+      return jsonResponse(listing);
+    }));
+    await loadLostAndFound();
+    el("lost-found-stick").value = "/Volumes/GIG";
+    el("lost-found-opt-in").checked = true;
+    el("lost-found-name").value = "Alex";
+    el("lost-found-apply").click();
+    await vi.waitFor(() => expect(bodies.some((body) => body.action === "apply")).toBe(true));
+    const apply = bodies.find((body) => body.action === "apply");
+    expect(apply?.fingerprint).toBe("confirmed");
+    expect(bodies.filter((body) => body.action === "preview")).toHaveLength(1);
+  });
+
   it("asks before replacing an existing file", async () => {
     const bodies: Record<string, unknown>[] = [];
     openConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
