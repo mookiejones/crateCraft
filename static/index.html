@@ -91,6 +91,7 @@
           <button type="button" id="stale-tab" data-view="stale" role="tab" hidden aria-controls="stale-panel" data-i18n="view.stale">Stale stick</button>
           <button type="button" id="usbdrift-tab" data-view="usbdrift" role="tab" hidden aria-controls="usbdrift-panel" data-i18n="view.usbdrift">Playlist drift</button>
           <button type="button" id="checklist-tab" data-view="checklist" role="tab" hidden aria-controls="checklist-panel" data-i18n="view.checklist">Checklist</button>
+          <button type="button" id="rollback-tab" data-view="rollback" role="tab" hidden aria-controls="rollback-panel" data-i18n="view.rollback">Roll back Serato</button>
         </div>
         <button type="button" data-nav="files" role="tab" data-i18n="view.files">Organize files</button>
         <button type="button" data-nav="health" role="tab" data-i18n="view.group.health">Health</button>
@@ -504,6 +505,18 @@
         <p id="usbdrift-intro" class="gig-note" data-i18n="usbdrift.intro">Compares Device Library (export.pdb) with OneLibrary (exportLibrary.db). A playlist that exists in only one library, or whose tracks differ, is named. Plug this stick into rekordbox 7.3 before the gig. crateCraft does not sync or rewrite the stick.</p>
         <p id="usbdrift-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="usbdrift-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="rollback-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="rollback-heading" aria-busy="false">
+        <h2 id="rollback-heading" class="visually-hidden" data-i18n="view.rollback">Roll back Serato</h2>
+        <div class="browser-bar">
+          <button id="rollback-refresh" type="button" data-i18n="rollback.refresh">Refresh</button>
+          <button id="rollback-snapshot" type="button" data-i18n="rollback.snapshot">Snapshot the library</button>
+          <a id="rollback-archive" class="gig-update-links" href="https://serato.com/dj/pro/downloads/archive" target="_blank" rel="noreferrer noopener" hidden data-i18n="rollback.archive">Serato archive download</a>
+        </div>
+        <p id="rollback-intro" class="gig-note" data-i18n="rollback.intro">Quit Serato, snapshot both databases and every drive's _Serato_ folder, read the Flexible-only warning, then open Serato's archive. crateCraft does not uninstall or downgrade Serato.</p>
+        <p id="rollback-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="rollback-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="checklist-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="checklist-heading" aria-busy="false">

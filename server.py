@@ -48,6 +48,7 @@ import files
 import folder_access
 import genre_families
 import gig_checklist
+import serato_rollback
 import crate_pins
 import gig_check
 import help_report
@@ -2119,6 +2120,10 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 )
                 return
+            if parsed.path == "/api/serato-rollback":
+                space = require_space(query_text(query, "space"))
+                self.send_json(serato_rollback.preview(space))
+                return
             if parsed.path == "/api/crate-pins":
                 self.send_json(crate_pins.report(require_space(query_text(query, "space"))))
                 return
@@ -2801,6 +2806,19 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/gig-checklist":
             try:
                 self.send_json(gig_checklist.update(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/serato-rollback":
+            try:
+                if payload.get("action") == "snapshot" and payload.get("confirm") is True:
+                    with _lock:
+                        with snapshots.own_writes(), snapshots.allow_force(payload.get("force") is True):
+                            self.send_json(serato_rollback.action(payload))
+                else:
+                    self.send_json(serato_rollback.action(payload))
+            except snapshots.SnapshotError as exc:
+                self.send_json({"error": exc.message}, status=exc.status)
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return

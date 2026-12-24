@@ -224,6 +224,12 @@ export interface ElementIds {
   "usbdrift-run": HTMLButtonElement;
   "usbdrift-status": HTMLParagraphElement;
   "usbdrift-report": HTMLDivElement;
+  "rollback-panel": HTMLElement;
+  "rollback-refresh": HTMLButtonElement;
+  "rollback-snapshot": HTMLButtonElement;
+  "rollback-archive": HTMLAnchorElement;
+  "rollback-status": HTMLParagraphElement;
+  "rollback-report": HTMLDivElement;
   "checklist-panel": HTMLElement;
   "checklist-stick": HTMLInputElement;
   "checklist-second": HTMLInputElement;

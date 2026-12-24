@@ -72,6 +72,7 @@ const VIEWS: Record<string, string> = {
   "view-stale": "stale",
   "view-usbdrift": "usbdrift",
   "view-checklist": "checklist",
+  "view-rollback": "rollback",
 };
 
 /**
