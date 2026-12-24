@@ -26,6 +26,7 @@ import app_trash
 import batch_run
 import crate_pins
 import crate_trees
+import crate_relink
 import cull
 import dev_library
 import folder_sync
@@ -85,6 +86,10 @@ ERROR_CODES: dict[str, str] = {
     cull.NOT_IN_CRATE: "cull_track_not_in_crate",
     cull.UNDO_MISSING: "cull_undo_missing",
     cull.UNDO_STALE: "cull_undo_stale",
+    crate_relink.NEEDS_CRATE: "crate_relink_needs_crate",
+    crate_relink.UNDO_MISSING: "crate_relink_undo_missing",
+    crate_relink.UNDO_STALE: "crate_relink_undo_stale",
+    crate_relink.MISMATCH: "crate_relink_mismatch",
     played_tonight.OVERLAY_FAILED: "played_tonight_not_saved",
     venue_repeat.SAVE_FAILED: "venue_repeat_not_saved",
     venue_repeat.NEEDS_VENUE: "venue_repeat_needs_venue",
