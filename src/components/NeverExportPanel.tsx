@@ -183,6 +183,7 @@ export function NeverExportPanel() {
           size="small"
           fullWidth
           label={t("neverExport.folder")}
+          helperText={t("neverExport.folderHelp")}
           value={folder}
           inputRef={tooltipRef(tips.neverExportFolder)}
           onChange={(event) => setFolder(event.target.value)}

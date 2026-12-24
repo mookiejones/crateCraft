@@ -62,6 +62,10 @@ function LocalMirrorDialog({ open, onClose }: { open: boolean; onClose: () => vo
   const [skipNeverExport, setSkipNeverExport] = useState(false);
 
   useEffect(() => {
+    if (!open) setSkipNeverExport(false);
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
     const crate = state.activeCrate;
     if (typeof crate !== "number") {

@@ -1445,6 +1445,7 @@ export function wireDialogs(): void {
     if (playlistCrate() == null) return;
     frozenChoice = null;
     smartRows = [];
+    el("rekordbox-never-export-skip").checked = false;
     paintRekordboxSmart();
     requestRekordboxReport();
   });

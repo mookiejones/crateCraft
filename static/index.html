@@ -1271,6 +1271,22 @@
     </div>
     <p id="crate-tree-status" class="dialog-status" role="status" aria-live="polite"></p>
   </dialog>
+  <dialog id="m3u-dialog" aria-labelledby="m3u-title" aria-describedby="m3u-intro">
+    <h2 id="m3u-title" data-i18n="neverExport.m3uTitle">Download crate.m3u?</h2>
+    <p id="m3u-intro" data-i18n="neverExport.m3uIntro">Tracks on the Never export list stay out. The preview names each one. The library is not changed.</p>
+    <span class="rekordbox-option rekordbox-never-export-skip">
+      <label>
+        <input id="m3u-never-export-skip" type="checkbox" aria-describedby="m3u-never-export-skip-help">
+        <span data-i18n="neverExport.skip">Include Never export tracks this time</span>
+      </label>
+      <span id="m3u-never-export-skip-help" class="rekordbox-help" data-i18n="neverExport.skipHelp">The list stays saved. This export includes those tracks. The library is not changed.</span>
+    </span>
+    <pre id="m3u-report" aria-live="polite"></pre>
+    <div class="dialog-actions">
+      <button id="m3u-cancel" type="button" data-i18n="common.cancel">Cancel</button>
+      <button id="m3u-download" type="button" data-i18n="neverExport.m3uDownload">Download</button>
+    </div>
+  </dialog>
   <dialog id="rekordbox-dialog" aria-labelledby="rekordbox-title" aria-describedby="rekordbox-intro">
     <h2 id="rekordbox-title" data-i18n="rekordbox.dialogTitle">Download rekordbox.xml?</h2>
     <p id="rekordbox-intro" data-i18n="rekordbox.intro">These items are not copied into Rekordbox. The file downloads after you confirm.</p>

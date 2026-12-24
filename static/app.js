@@ -16374,6 +16374,7 @@ Error generating stack: ` + x.message + `
         "neverExport.crate": "Crate",
         "neverExport.pickCrate": "Choose a crate",
         "neverExport.folder": "Folder path",
+        "neverExport.folderHelp": "Use the stored path from its start, such as Music/Incoming. Dots in the path are ignored. On a Mac or Windows, letter case is ignored.",
         "neverExport.field": "Tag field",
         "neverExport.fieldGenre": "Genre",
         "neverExport.fieldGrouping": "Grouping",
@@ -16400,16 +16401,27 @@ Error generating stack: ` + x.message + `
         "neverExport.ruleCrate": "Crate {name}",
         "neverExport.ruleFolder": "Folder {path}",
         "neverExport.ruleTag": "Tag {field} {value}",
+        "neverExport.matchCrate": "crate {name}",
+        "neverExport.matchFolder": "folder {path}",
+        "neverExport.matchTag": "tag {field} {value}",
+        "neverExport.m3uTitle": "Download crate.m3u?",
+        "neverExport.m3uIntro": "Tracks on the Never export list stay out. The preview names each one. The library is not changed.",
+        "neverExport.m3uDownload": "Download",
+        "neverExport.m3uFailed": "The playlist preview could not be loaded.",
+        "neverExport.m3uNone": "No tracks were left out by the Never export list.",
         "tooltip.neverExportSkip": "Include tracks from the Never export list in this one export. The saved list stays. The library is not changed.",
         "tooltip.neverExportKind": "Choose whether this Never export rule is a crate, a folder path, or a tag.",
         "tooltip.neverExportCrate": "Tracks in this crate and its subcrates stay out of exports and refreshable copy crates.",
-        "tooltip.neverExportFolder": "Tracks whose stored path sits in this folder stay out of exports and refreshable copy crates.",
+        "tooltip.neverExportFolder": "Tracks whose stored path starts with this folder stay out. Use a path such as Music/Incoming, not a drive name.",
         "tooltip.neverExportField": "Match genre, grouping, or comments for this Never export tag.",
         "tooltip.neverExportValue": "Tracks with this tag value stay out of exports and refreshable copy crates.",
         "tooltip.neverExportAdd": "Save this crate, folder, or tag on the Never export list. The library is not changed.",
         "tooltip.neverExportRemove": "Drop this rule from the Never export list. The crate and its tracks stay in the library.",
         "tooltip.neverExportUsbSkip": "Include Never export tracks on this one stick write. The saved list stays. The library is not changed.",
-        "tooltip.neverExportLocalSkip": "Include Never export tracks in this one local copy. The saved list stays. The original crate is not changed."
+        "tooltip.neverExportLocalSkip": "Include Never export tracks in this one local copy. The saved list stays. The original crate is not changed.",
+        "tooltip.neverExportM3uSkip": "Include Never export tracks in this one M3U file. The saved list stays. The library is not changed.",
+        "tooltip.neverExportM3uDownload": "Save this playlist. Tracks left out by the Never export list stay in the file as comments.",
+        "tooltip.neverExportM3uCancel": "Close the playlist preview without downloading."
       };
     }
   });
@@ -20658,6 +20670,7 @@ Error generating stack: ` + x.message + `
         "neverExport.crate": "Caja",
         "neverExport.pickCrate": "Elige una caja",
         "neverExport.folder": "Ruta de carpeta",
+        "neverExport.folderHelp": "Usa la ruta guardada desde el inicio, como Music/Incoming. Los puntos de la ruta se ignoran. En un Mac o en Windows no importa mayúsculas.",
         "neverExport.field": "Campo de etiqueta",
         "neverExport.fieldGenre": "Género",
         "neverExport.fieldGrouping": "Agrupación",
@@ -20684,16 +20697,27 @@ Error generating stack: ` + x.message + `
         "neverExport.ruleCrate": "Caja {name}",
         "neverExport.ruleFolder": "Carpeta {path}",
         "neverExport.ruleTag": "Etiqueta {field} {value}",
+        "neverExport.matchCrate": "caja {name}",
+        "neverExport.matchFolder": "carpeta {path}",
+        "neverExport.matchTag": "etiqueta {field} {value}",
+        "neverExport.m3uTitle": "¿Descargar crate.m3u?",
+        "neverExport.m3uIntro": "Las pistas de la lista Nunca exportar quedan fuera. La vista previa nombra cada una. La biblioteca no cambia.",
+        "neverExport.m3uDownload": "Descargar",
+        "neverExport.m3uFailed": "No se pudo cargar la vista previa de la lista.",
+        "neverExport.m3uNone": "Ninguna pista quedó fuera por la lista Nunca exportar.",
         "tooltip.neverExportSkip": "Incluye en esta exportación las pistas de la lista Nunca exportar. La lista guardada se queda. La biblioteca no cambia.",
         "tooltip.neverExportKind": "Elige si esta regla de Nunca exportar es una caja, una ruta de carpeta o una etiqueta.",
         "tooltip.neverExportCrate": "Las pistas de esta caja y sus subcajas quedan fuera de las exportaciones y de las cajas de copia actualizables.",
-        "tooltip.neverExportFolder": "Las pistas cuya ruta guardada está en esta carpeta quedan fuera de las exportaciones y de las cajas de copia actualizables.",
+        "tooltip.neverExportFolder": "Las pistas cuya ruta guardada empieza por esta carpeta quedan fuera. Usa una ruta como Music/Incoming, no el nombre de una unidad.",
         "tooltip.neverExportField": "Usa género, agrupación o comentarios para esta etiqueta de Nunca exportar.",
         "tooltip.neverExportValue": "Las pistas con este valor de etiqueta quedan fuera de las exportaciones y de las cajas de copia actualizables.",
         "tooltip.neverExportAdd": "Guarda esta caja, carpeta o etiqueta en la lista Nunca exportar. La biblioteca no cambia.",
         "tooltip.neverExportRemove": "Quita esta regla de la lista Nunca exportar. La caja y sus pistas siguen en la biblioteca.",
         "tooltip.neverExportUsbSkip": "Incluye las pistas de Nunca exportar en esta escritura al stick. La lista guardada se queda. La biblioteca no cambia.",
-        "tooltip.neverExportLocalSkip": "Incluye las pistas de Nunca exportar en esta copia local. La lista guardada se queda. La caja original no cambia."
+        "tooltip.neverExportLocalSkip": "Incluye las pistas de Nunca exportar en esta copia local. La lista guardada se queda. La caja original no cambia.",
+        "tooltip.neverExportM3uSkip": "Incluye las pistas de Nunca exportar en este archivo M3U. La lista guardada se queda. La biblioteca no cambia.",
+        "tooltip.neverExportM3uDownload": "Guarda esta lista. Las pistas que deja fuera Nunca exportar quedan en el archivo como comentarios.",
+        "tooltip.neverExportM3uCancel": "Cierra la vista previa de la lista sin descargar."
       };
     }
   });
@@ -21269,6 +21293,9 @@ Error generating stack: ` + x.message + `
       "sheet-scope-all": tips.allTracks,
       "search-field": tips.searchField,
       "export-m3u": tips.exportM3u,
+      "m3u-never-export-skip": tips.neverExportM3uSkip,
+      "m3u-download": tips.neverExportM3uDownload,
+      "m3u-cancel": tips.neverExportM3uCancel,
       "export-rekordbox": tips.exportRekordbox,
       "rekordbox-memory": tips.memoryCues,
       "rekordbox-hot-loops": tips.hotLoops,
@@ -21832,6 +21859,9 @@ Error generating stack: ` + x.message + `
         neverExportRemove: spec("tooltip.neverExportRemove"),
         neverExportUsbSkip: spec("tooltip.neverExportUsbSkip"),
         neverExportLocalSkip: spec("tooltip.neverExportLocalSkip"),
+        neverExportM3uSkip: spec("tooltip.neverExportM3uSkip"),
+        neverExportM3uDownload: spec("tooltip.neverExportM3uDownload"),
+        neverExportM3uCancel: spec("tooltip.neverExportM3uCancel"),
         rekordboxKey: spec("tooltip.rekordboxKey"),
         rekordboxPrevious: spec("tooltip.rekordboxPrevious"),
         importM3u: spec("tooltip.importM3u"),
@@ -41080,6 +41110,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     let name = track.name || t("neverExport.untitled");
     return track.artist ? `${track.artist} - ${name}` : name;
   }
+  function neverExportMatchLabel(track) {
+    return track.rule_kind === "crate" ? t("neverExport.matchCrate", { name: track.rule_name ?? "" }) : track.rule_kind === "folder" ? t("neverExport.matchFolder", { path: track.rule_path ?? "" }) : track.rule_kind === "tag" ? t("neverExport.matchTag", {
+      field: track.rule_field ?? "",
+      value: track.rule_value ?? ""
+    }) : track.rule ?? "";
+  }
   function neverExportLines(report) {
     if (report == null) return [];
     let lines = [];
@@ -41089,7 +41125,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       lines.push(t("neverExport.leftOut", { count: excluded.length }));
       for (let track of excluded)
         lines.push(t("neverExport.leftOutOne", {
-          rule: track.rule ?? "",
+          rule: neverExportMatchLabel(track),
           track: neverExportTrackLabel(track)
         }));
     }
@@ -41234,6 +41270,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           size: "small",
           fullWidth: !0,
           label: t("neverExport.folder"),
+          helperText: t("neverExport.folderHelp"),
           value: folder,
           inputRef: tooltipRef3(tips.neverExportFolder),
           onChange: (event) => setFolder(event.target.value)
@@ -113894,6 +113931,8 @@ ${card.lines.join(`
   function LocalMirrorDialog({ open, onClose }) {
     let [reply, setReply] = (0, import_react114.useState)(null), [error2, setError] = (0, import_react114.useState)(""), [loading, setLoading] = (0, import_react114.useState)(!1), [busy12, setBusy2] = (0, import_react114.useState)(!1), [skipNeverExport, setSkipNeverExport] = (0, import_react114.useState)(!1);
     (0, import_react114.useEffect)(() => {
+      open || setSkipNeverExport(!1);
+    }, [open]), (0, import_react114.useEffect)(() => {
       if (!open) return;
       let crate = state.activeCrate;
       if (typeof crate != "number") {
@@ -117254,7 +117293,8 @@ ${card.lines.join(`
     unmountHistoryRescue: () => unmountHistoryRescue,
     unmountVenueTag: () => unmountVenueTag,
     wireHashRoutes: () => wireHashRoutes,
-    wireLibrary: () => wireLibrary
+    wireLibrary: () => wireLibrary,
+    wireM3uDialog: () => wireM3uDialog
   });
   function syncHash() {
     applyingHash || writeHash(formatHash(state.space, state.mode, state.activeCrate), !1);
@@ -117411,9 +117451,48 @@ ${card.lines.join(`
   function playlistCrate() {
     return state.mode !== "crates" ? null : state.activeCrate;
   }
+  function m3uExportUrl() {
+    if (m3uCrate == null) return "";
+    let skip2 = el("m3u-never-export-skip").checked ? "0" : "1";
+    return `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(m3uCrate)}&never_export=${skip2}`;
+  }
+  async function refreshM3uPreview() {
+    let url = m3uExportUrl();
+    if (!url) return;
+    let token11 = ++m3uPreviewToken;
+    el("m3u-download").disabled = !0, el("m3u-report").textContent = t("neverExport.m3uIntro");
+    try {
+      let response = await fetch(url), text2 = await response.text();
+      if (token11 !== m3uPreviewToken) return;
+      if (!response.ok || !text2.startsWith("#EXTM3U")) {
+        m3uText = "", el("m3u-report").textContent = t("neverExport.m3uFailed");
+        return;
+      }
+      m3uText = text2;
+      let notes = text2.split(`
+`).filter((line2) => line2.includes("never export"));
+      el("m3u-report").textContent = notes.length ? notes.join(`
+`) : t("neverExport.m3uNone"), el("m3u-download").disabled = !1;
+    } catch {
+      if (token11 !== m3uPreviewToken) return;
+      m3uText = "", el("m3u-report").textContent = t("neverExport.m3uFailed");
+    }
+  }
   function downloadM3u(crate, stale) {
+    m3uCrate = crate, m3uStale = stale, m3uText = "", el("m3u-never-export-skip").checked = !1, el("m3u-dialog").showModal(), refreshM3uPreview();
+  }
+  function saveM3u() {
+    let href = m3uExportUrl();
+    if (!href || !m3uText.startsWith("#EXTM3U")) return;
     let link = document.createElement("a");
-    link.href = `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&never_export=1`, link.download = "crate.m3u", link.click(), stale && setNotice(t("sessionFlush.mayMiss"), "info");
+    link.href = href, link.download = "crate.m3u", link.click(), el("m3u-dialog").close(), m3uStale && setNotice(t("sessionFlush.mayMiss"), "info");
+  }
+  function wireM3uDialog() {
+    el("m3u-cancel").addEventListener("click", () => {
+      m3uText = "", el("m3u-dialog").close();
+    }), el("m3u-download").addEventListener("click", () => saveM3u()), el("m3u-never-export-skip").addEventListener("change", () => {
+      el("m3u-dialog").open && refreshM3uPreview();
+    });
   }
   function exportPlaylistM3u() {
     let crate = playlistCrate();
@@ -118033,7 +118112,7 @@ ${card.lines.join(`
       let jobs2 = [loadLibrary()];
       state.mode === "history" && jobs2.push(loadHistory()), state.mode === "duplicates" && jobs2.push(loadDuplicates()), state.mode === "gig" && (jobs2.push(loadGigCheck().catch(showGigFailure)), jobs2.push(loadUsbPresets().catch(() => {
       }))), state.mode === "cloud" && jobs2.push(loadCloud().catch(showCloudFailure)), state.mode === "portable" && jobs2.push(loadPortableView().catch(showPortableFailure)), state.mode === "stick" && jobs2.push(loadStickView().catch(showStickFailure)), state.mode === "drift" && jobs2.push(loadDrift().catch(showDriftFailure)), state.mode === "octave" && jobs2.push(loadOctave().catch(showOctaveFailure)), state.mode === "players" && jobs2.push(loadPlayers().catch(showPlayersFailure)), state.mode === "djay" && jobs2.push(loadDjay().catch(showDjayFailure)), state.mode === "prep" && jobs2.push(loadPrep().catch(showPrepFailure)), state.mode === "stale" && jobs2.push(loadStale().catch(showStaleFailure)), state.mode === "usbdrift" && jobs2.push(loadUsbDrift().catch(showUsbDriftFailure)), state.mode === "checklist" && jobs2.push(loadChecklist().catch(showChecklistFailure)), state.mode === "health" && jobs2.push(loadHealth().catch(showHealthFailure)), state.mode === "stats" && jobs2.push(loadHistoryStats().catch(showHistoryStatsFailure)), state.mode === "scan" && jobs2.push(loadScan().catch(showScanFailure)), state.mode === "bitrate" && jobs2.push(loadBitrate().catch(showBitrateFailure)), state.mode === "tags" && jobs2.push(loadTags().catch(showTagsFailure)), state.mode === "lost" && jobs2.push(loadLostTags().catch(showLostTagsFailure)), state.mode === "sheet" && jobs2.push(loadSheetTags().catch(showSheetTagsFailure)), state.mode === "energy" && jobs2.push(loadEnergy().catch(showEnergyFailure)), state.mode === "reanalyze" && jobs2.push(loadReanalyze().catch(showReanalyzeFailure)), state.mode === "audio" && jobs2.push(loadAudioChanged().catch(showAudioChangedFailure)), state.mode === "gain" && jobs2.push(loadGainChanged().catch(showGainChangedFailure)), state.mode === "keychange" && jobs2.push(loadKeyChanges().catch(showKeyChangesFailure)), state.mode === "carried" && jobs2.push(loadCarriedTags().catch(showCarriedTagsFailure)), state.mode === "broken" && jobs2.push(loadBrokenSmart().catch(showBrokenSmartFailure)), state.mode === "live" && jobs2.push(loadLiveUpdate().catch(showLiveUpdateFailure)), state.mode === "engine" && jobs2.push(loadEngineCrates().catch(showEngineCratesFailure)), state.mode === "streams" && jobs2.push(loadStreamingSwap().catch(showStreamingSwapFailure)), state.mode === "compare" && jobs2.push(loadCrateCompare().catch(showCrateCompareFailure)), Promise.all(jobs2).catch(showFailure);
-    }), el("export-m3u").addEventListener("click", () => exportPlaylistM3u()), el("stick-before-export").addEventListener("click", () => setMode("stick")), el("import-m3u").addEventListener("click", () => {
+    }), el("export-m3u").addEventListener("click", () => exportPlaylistM3u()), wireM3uDialog(), el("stick-before-export").addEventListener("click", () => setMode("stick")), el("import-m3u").addEventListener("click", () => {
       if (playlistCrate() != null) {
         if (!state.writable) {
           setNotice3(el("status").textContent);
@@ -118069,7 +118148,7 @@ ${card.lines.join(`
       event.key === "ArrowDown" ? (event.preventDefault(), focusCrateItem(items[Math.min(items.length - 1, index + 1)])) : event.key === "ArrowUp" ? (event.preventDefault(), focusCrateItem(items[Math.max(0, index - 1)])) : event.key === "Home" ? (event.preventDefault(), focusCrateItem(items[0])) : event.key === "End" ? (event.preventDefault(), focusCrateItem(items[items.length - 1])) : event.key === "ArrowRight" ? (event.preventDefault(), !state.crateQuery && item.getAttribute("aria-expanded") === "false" ? toggleCrate3(id) : item.getAttribute("aria-expanded") === "true" && focusCrateItem(items[index + 1])) : event.key === "ArrowLeft" ? (event.preventDefault(), !state.crateQuery && item.getAttribute("aria-expanded") === "true" ? toggleCrate3(id) : item.dataset.parent && focusCrateItem(items.find((button) => button.dataset.id === item.dataset.parent))) : (event.key === "Enter" || event.key === " ") && (event.preventDefault(), selectCrate(id));
     });
   }
-  var import_react124, applyingHash, detailRoot, detailPlayRoot, cratePinsRoot, cratePinsHost, crateListRoot, crateListHost, crateActionsRoot, crateActionsHost, crateBrowserRoot, crateBrowserHost, historyDetailRoot, historyDetailHost, sessionRoot, sessionHost, historyRescueRoot, historyRescueHost, venueTagRoot, venueTagHost, GENERATION_LABELS, GENERATION_REASONS, FOLDER_ACCESS_WARN, FOLDER_ACCESS_COPY, init_views = __esm({
+  var import_react124, applyingHash, detailRoot, detailPlayRoot, cratePinsRoot, cratePinsHost, crateListRoot, crateListHost, crateActionsRoot, crateActionsHost, crateBrowserRoot, crateBrowserHost, historyDetailRoot, historyDetailHost, sessionRoot, sessionHost, historyRescueRoot, historyRescueHost, venueTagRoot, venueTagHost, m3uCrate, m3uStale, m3uText, m3uPreviewToken, GENERATION_LABELS, GENERATION_REASONS, FOLDER_ACCESS_WARN, FOLDER_ACCESS_COPY, init_views = __esm({
     "src/lib/ui/views.ts"() {
       "use strict";
       init_api();
@@ -118153,6 +118232,7 @@ ${card.lines.join(`
       init_sheet_chrome();
       applyingHash = !1;
       detailRoot = null, detailPlayRoot = null, cratePinsRoot = null, cratePinsHost = null, crateListRoot = null, crateListHost = null, crateActionsRoot = null, crateActionsHost = null, crateBrowserRoot = null, crateBrowserHost = null, historyDetailRoot = null, historyDetailHost = null, sessionRoot = null, sessionHost = null, historyRescueRoot = null, historyRescueHost = null, venueTagRoot = null, venueTagHost = null;
+      m3uCrate = null, m3uStale = !1, m3uText = "", m3uPreviewToken = 0;
       GENERATION_LABELS = {
         serato4: "generation.serato4",
         serato5: "generation.serato5",
@@ -119074,7 +119154,7 @@ ${card.lines.join(`
     }), loadPrivacy().catch((error2) => {
       setNotice3(failureOf(error2).message || t("sharing.loadFailedOff"), "error");
     }), el("export-rekordbox").addEventListener("click", () => {
-      playlistCrate() != null && (frozenChoice = null, smartRows = [], paintRekordboxSmart(), requestRekordboxReport());
+      playlistCrate() != null && (frozenChoice = null, smartRows = [], el("rekordbox-never-export-skip").checked = !1, paintRekordboxSmart(), requestRekordboxReport());
     }), el("rekordbox-cancel").addEventListener("click", () => {
       rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, el("rekordbox-dialog").close();
     });
@@ -120682,6 +120762,7 @@ ${card.lines.join(`
   init_i18n();
   init_queue_notice();
   init_preset_view();
+  init_never_export();
   init_state();
   init_crate_store();
   init_shared_dialog_mount();
@@ -120700,8 +120781,10 @@ ${card.lines.join(`
     try {
       let reply = await postJSON("/api/smart-preset", { action: "preview", space: state.space, preset });
       if (token11 !== previewToken2) return;
-      let excluded = Array.isArray(reply.never_export?.excluded) ? reply.never_export.excluded.length : 0, matchLine = t("presets.matches", { count: Number(reply.count) || 0 });
-      el("preset-preview").textContent = excluded ? `${matchLine} ${t("neverExport.leftOut", { count: excluded })}` : matchLine, syncPresetIntro(!!reply.native);
+      let matchLine = t("presets.matches", { count: Number(reply.count) || 0 }), leftOut = neverExportLines(reply.never_export);
+      el("preset-preview").textContent = leftOut.length ? `${matchLine}
+${leftOut.join(`
+`)}` : matchLine, syncPresetIntro(!!reply.native);
     } catch (error2) {
       if (token11 !== previewToken2) return;
       el("preset-preview").textContent = failureOf(error2).message, el("preset-create").disabled = !0, syncPresetIntro(!1);

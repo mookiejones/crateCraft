@@ -425,6 +425,11 @@ export interface ElementIds {
   "crate-search": HTMLInputElement;
   reload: HTMLButtonElement;
   "export-m3u": HTMLButtonElement;
+  "m3u-dialog": HTMLDialogElement;
+  "m3u-never-export-skip": HTMLInputElement;
+  "m3u-report": HTMLPreElement;
+  "m3u-cancel": HTMLButtonElement;
+  "m3u-download": HTMLButtonElement;
   "rekordbox-memory": HTMLInputElement;
   "rekordbox-hot-loops": HTMLInputElement;
   "rekordbox-omit-third-party": HTMLInputElement;

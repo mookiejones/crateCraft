@@ -66,6 +66,31 @@ def _crate(name: str, assets: list[int]) -> dict[str, object]:
     return made
 
 
+def _add_spelling(database: Path, asset_id: int, portable_id: str) -> None:
+    """Insert another library row for a file that is already stored.
+
+    Args:
+        database: Temporary ``master.sqlite``.
+        asset_id: New asset id.
+        portable_id: The other stored spelling.
+    """
+    with open_database(database) as conn:
+        conn.execute(
+            """
+            INSERT INTO asset
+                (id, name, artist, album, bpm, key, length_ms, color, is_missing,
+                 file_name, portable_id, location_id, time_added, dj_play_count)
+            VALUES (?, 'Same', 'Artist', 'Album', 120, '1A', 180000, 16711680, 0,
+                    'same-a.mp3', ?, 1, 12, 0)
+            """,
+            (asset_id, portable_id),
+        )
+        conn.execute(
+            "INSERT INTO space_asset (id, asset_id, space_id) VALUES (?, ?, 1)",
+            (asset_id, asset_id),
+        )
+
+
 def _crate_rule(made: dict[str, object], name: str) -> dict[str, object]:
     added = made.get("time_added")
     return {
@@ -175,7 +200,6 @@ class NeverExportExportTests(unittest.TestCase):
             self.assertTrue(any("turned off for this export" in line for line in report))
             self.assertEqual(_m3u_names(playlist), ["same-a.mp3", "same-b.mp3"])
             self.assertIn("# never export list turned off for this export", playlist)
-            self.assertEqual(_digest(temp.db), _digest(temp.db))
 
     def test_deleted_excluded_crate_is_reported(self) -> None:
         with TempLibrary() as temp:
@@ -183,14 +207,15 @@ class NeverExportExportTests(unittest.TestCase):
             crate_id = int(cast(int, incoming["id"]))
             never_export.update(_crate_rule(incoming, "Incoming"), SPACE)
             library.crate_action({"action": "delete", "id": crate_id})
+            before = _digest(temp.db)
             xml_text, report = rekordbox.export_rekordbox(SPACE, None)
+            self.assertEqual(_digest(temp.db), before)
             self.assertIn("same-a.mp3", xml_text)
             self.assertTrue(any("Incoming" in line and "missing" in line for line in report))
             listed = never_export.report(SPACE)
             stale = listed["stale"]
             self.assertTrue(isinstance(stale, list) and stale)
             self.assertEqual(stale[0]["reason"], "deleted")
-            self.assertEqual(_digest(temp.db), _digest(temp.db))
 
     def test_local_copy_leaves_never_export_tracks_out(self) -> None:
         with TempLibrary() as temp:
@@ -224,6 +249,158 @@ class NeverExportExportTests(unittest.TestCase):
             self.assertEqual(preview["ids"], [2])
             excluded = preview["never_export"]["excluded"]  # type: ignore[index]
             self.assertEqual([item["id"] for item in excluded], [1])
+
+    def test_second_spelling_stays_out_of_gig_exports(self) -> None:
+        with TempLibrary() as temp:
+            _add_spelling(temp.db, 3, "./Music/same-a.mp3")
+            blocked = _crate("Do Not Play", [1])
+            gig = _crate("Gig", [2, 3])
+            never_export.update(_crate_rule(blocked, "Do Not Play"), SPACE)
+            before = _digest(temp.db)
+            xml_text, report = rekordbox.export_rekordbox(SPACE, int(cast(int, gig["id"])))
+            playlist = library.export_m3u(SPACE, int(cast(int, gig["id"])))
+            self.assertEqual(_digest(temp.db), before)
+            self.assertNotIn("same-a.mp3", xml_text)
+            self.assertIn("same-b.mp3", xml_text)
+            self.assertTrue(any(line.startswith("Left out (crate Do Not Play)") for line in report))
+            self.assertEqual(_m3u_names(playlist), ["same-b.mp3"])
+            self.assertIn("# omitted, never export (crate Do Not Play):", playlist)
+
+    def test_tag_rule_catches_the_other_spelling(self) -> None:
+        with TempLibrary() as temp:
+            _add_spelling(temp.db, 3, "./Music/same-a.mp3")
+            with open_database(temp.db) as conn:
+                conn.execute("UPDATE asset SET genre = 'Nope' WHERE id = 1")
+            gig = _crate("Gig", [3])
+            never_export.update(
+                {"action": "add", "kind": "tag", "field": "genre", "value": "Nope"},
+                SPACE,
+            )
+            xml_text, report = rekordbox.export_rekordbox(SPACE, int(cast(int, gig["id"])))
+            self.assertNotIn("same-a.mp3", xml_text)
+            self.assertTrue(any("tag genre Nope" in line for line in report))
+
+    def test_copy_crate_drops_the_other_spelling(self) -> None:
+        with TempLibrary() as temp:
+            _add_spelling(temp.db, 3, "./Music/same-a.mp3")
+            with open_database(temp.db) as conn:
+                conn.execute("UPDATE asset SET genre = 'House' WHERE id IN (1, 2, 3)")
+                conn.execute("UPDATE asset SET comments = 'Archived' WHERE id = 1")
+            never_export.update(
+                {"action": "add", "kind": "tag", "field": "comments", "value": "Archived"},
+                SPACE,
+            )
+            source = _crate("House", [2, 3])
+            preview = smart_presets.preview(
+                SPACE,
+                {"kind": "genre", "genre": "House", "crate": int(cast(int, source["id"]))},
+            )
+            self.assertEqual(preview["ids"], [2])
+            excluded = preview["never_export"]["excluded"]  # type: ignore[index]
+            self.assertEqual([item["id"] for item in excluded], [3])
+
+    def test_folder_rule_matches_dot_segments(self) -> None:
+        with TempLibrary() as temp:
+            with open_database(temp.db) as conn:
+                conn.execute(
+                    "UPDATE asset SET portable_id = './Music/Incoming/same-a.mp3' WHERE id = 1"
+                )
+                conn.execute(
+                    "UPDATE asset SET portable_id = 'Music/./Incoming/same-b.mp3' WHERE id = 2"
+                )
+            never_export.update(
+                {"action": "add", "kind": "folder", "path": "Music/Incoming"},
+                SPACE,
+            )
+            xml_text, report = rekordbox.export_rekordbox(SPACE, None)
+            playlist = library.export_m3u(SPACE, None)
+            self.assertNotIn("same-a.mp3", xml_text)
+            self.assertNotIn("same-b.mp3", xml_text)
+            self.assertTrue(any("folder Music/Incoming" in line for line in report))
+            self.assertFalse(any("matches no track" in line for line in report))
+            self.assertEqual(_m3u_names(playlist), [])
+            self.assertIn("# omitted, never export (folder Music/Incoming):", playlist)
+
+    def test_parent_segment_can_leave_the_folder(self) -> None:
+        with TempLibrary() as temp:
+            with open_database(temp.db) as conn:
+                conn.execute(
+                    "UPDATE asset SET portable_id = 'Music/Incoming/../same-b.mp3' WHERE id = 2"
+                )
+            never_export.update(
+                {"action": "add", "kind": "folder", "path": "Music/Incoming"},
+                SPACE,
+            )
+            xml_text, report = rekordbox.export_rekordbox(SPACE, None)
+            self.assertIn("same-b.mp3", xml_text)
+            self.assertTrue(any("matches no track" in line for line in report))
+
+    def test_folder_case_folds_on_mac_and_windows(self) -> None:
+        with mock.patch("never_export.sys.platform", "darwin"):
+            self.assertTrue(never_export._under_folder("Music/incoming/same-a.mp3", "Music/Incoming"))
+        with mock.patch("never_export.sys.platform", "linux"):
+            self.assertFalse(never_export._under_folder("Music/incoming/same-a.mp3", "Music/Incoming"))
+
+    def test_usb_preset_leaves_the_other_spelling_out(self) -> None:
+        import drive_roles
+        import usb_presets
+        import volumes
+
+        config = tempfile.TemporaryDirectory()
+        self.addCleanup(config.cleanup)
+        env = mock.patch.dict(os.environ, {app_config.CONFIG_ENV: config.name})
+        env.start()
+        self.addCleanup(env.stop)
+        with TempLibrary() as temp:
+            music = temp.root / "Music"
+            music.mkdir()
+            (music / "same-a.mp3").write_text("aaa", encoding="utf-8")
+            (music / "same-b.mp3").write_text("bbb", encoding="utf-8")
+            stick = temp.root / "stick"
+            stick.mkdir()
+            _add_spelling(temp.db, 3, str(music / "same-a.mp3"))
+            with open_database(temp.db) as conn:
+                conn.execute(
+                    "UPDATE asset SET portable_id = ? WHERE id = 1",
+                    (str(music / "same-a.mp3"),),
+                )
+                conn.execute(
+                    "UPDATE asset SET portable_id = ? WHERE id = 2",
+                    (str(music / "same-b.mp3"),),
+                )
+            blocked = _crate("Do Not Play", [1])
+            gig = _crate("Gig", [2, 3])
+            never_export.update(_crate_rule(blocked, "Do Not Play"), SPACE)
+            real = volumes.volume_of
+
+            def volume_of(path: str) -> volumes.Volume | None:
+                text = str(path)
+                if text == str(stick) or text.startswith(str(stick) + os.sep):
+                    return volumes.Volume("GIG", str(stick), "posix")
+                return real(path)
+
+            with mock.patch("volumes.volume_of", side_effect=volume_of):
+                drive_roles.set_role(str(stick), "gig", "GIG")
+                saved = usb_presets.save_preset({
+                    "action": "save",
+                    "name": "Gig stick",
+                    "space": SPACE,
+                    "crates": [{"id": int(cast(int, gig["id"])), "name": "Gig"}],
+                    "layout": {"music_folder": "Music", "serato": True, "rekordbox": True},
+                    "player_settings": {
+                        "quantize": True,
+                        "tempo_range": "8",
+                        "hot_cue_colors": False,
+                    },
+                })
+                preset_id = str(saved["presets"][0]["id"])  # type: ignore[index]
+                plan = usb_presets.preview(stick, preset_id)
+            excluded = plan["never_export"]["excluded"]  # type: ignore[index]
+            self.assertEqual([item["id"] for item in excluded], [3])
+            writes = " ".join(str(row.get("rel") or "") for row in plan["writes"])  # type: ignore[union-attr]
+            self.assertNotIn("same-a.mp3", writes)
+            self.assertIn("same-b.mp3", writes)
+            self.assertFalse((stick / "Music" / "same-a.mp3").exists())
 
 
 class NeverExportRouteTests(unittest.TestCase):

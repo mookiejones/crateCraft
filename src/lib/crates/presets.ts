@@ -23,6 +23,7 @@ import {
   syncPresetFields,
   syncPresetIntro,
 } from "./preset-view";
+import { neverExportLines, type NeverExportReport } from "../never-export";
 import { state } from "../state";
 import { bindCrateActions } from "./crate-store";
 import { mountSharedDialogs } from "../ui/shared-dialog-mount";
@@ -33,7 +34,7 @@ const PREVIEW_DELAY_MS = 250;
 interface PreviewReply {
   count?: number;
   native?: boolean;
-  never_export?: { excluded?: unknown[]; skipped?: boolean } | null;
+  never_export?: NeverExportReport | null;
 }
 
 interface CreateReply {
@@ -88,10 +89,10 @@ export async function previewPreset(): Promise<void> {
   try {
     const reply = await postJSON<PreviewReply>("/api/smart-preset", { action: "preview", space: state.space, preset });
     if (token !== previewToken) return;
-    const excluded = Array.isArray(reply.never_export?.excluded) ? reply.never_export.excluded.length : 0;
     const matchLine = t("presets.matches", { count: Number(reply.count) || 0 });
-    el("preset-preview").textContent = excluded
-      ? `${matchLine} ${t("neverExport.leftOut", { count: excluded })}`
+    const leftOut = neverExportLines(reply.never_export);
+    el("preset-preview").textContent = leftOut.length
+      ? `${matchLine}\n${leftOut.join("\n")}`
       : matchLine;
     syncPresetIntro(Boolean(reply.native));
   } catch (error) {

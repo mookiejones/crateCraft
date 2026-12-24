@@ -532,12 +532,99 @@ export function playlistCrate(): number | "all" | null {
  * @param stale True when Serato was open, so the page names the missing crates.
  * @returns {void}
  */
+let m3uCrate: number | "all" | null = null;
+let m3uStale = false;
+let m3uText = "";
+let m3uPreviewToken = 0;
+
+/**
+ * Return the M3U request for the open preview.
+ *
+ * @returns The request path, or "" when no crate is waiting.
+ */
+function m3uExportUrl(): string {
+  if (m3uCrate == null) return "";
+  const skip = el("m3u-never-export-skip").checked ? "0" : "1";
+  return `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(m3uCrate)}&never_export=${skip}`;
+}
+
+/**
+ * Load the playlist text and show the Never export lines.
+ *
+ * @returns {Promise<void>}
+ */
+async function refreshM3uPreview(): Promise<void> {
+  const url = m3uExportUrl();
+  if (!url) return;
+  const token = ++m3uPreviewToken;
+  el("m3u-download").disabled = true;
+  el("m3u-report").textContent = t("neverExport.m3uIntro");
+  try {
+    const response = await fetch(url);
+    const text = await response.text();
+    if (token !== m3uPreviewToken) return;
+    if (!response.ok || !text.startsWith("#EXTM3U")) {
+      m3uText = "";
+      el("m3u-report").textContent = t("neverExport.m3uFailed");
+      return;
+    }
+    m3uText = text;
+    const notes = text.split("\n").filter((line) => line.includes("never export"));
+    el("m3u-report").textContent = notes.length ? notes.join("\n") : t("neverExport.m3uNone");
+    el("m3u-download").disabled = false;
+  } catch {
+    if (token !== m3uPreviewToken) return;
+    m3uText = "";
+    el("m3u-report").textContent = t("neverExport.m3uFailed");
+  }
+}
+
+/**
+ * Open the M3U preview. The file downloads only after Download.
+ *
+ * @param crate Selected crate, or all for the space.
+ * @param stale True when Serato was open, so the page names the missing crates.
+ * @returns {void}
+ */
 function downloadM3u(crate: number | "all", stale: boolean): void {
+  m3uCrate = crate;
+  m3uStale = stale;
+  m3uText = "";
+  el("m3u-never-export-skip").checked = false;
+  el("m3u-dialog").showModal();
+  void refreshM3uPreview();
+}
+
+/**
+ * Save the previewed playlist.
+ *
+ * @returns {void}
+ */
+function saveM3u(): void {
+  const href = m3uExportUrl();
+  if (!href || !m3uText.startsWith("#EXTM3U")) return;
   const link = document.createElement("a");
-  link.href = `/api/export.m3u?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&never_export=1`;
+  link.href = href;
   link.download = "crate.m3u";
   link.click();
-  if (stale) writeNotice(t("sessionFlush.mayMiss"), "info");
+  el("m3u-dialog").close();
+  if (m3uStale) writeNotice(t("sessionFlush.mayMiss"), "info");
+}
+
+/**
+ * Attach the M3U preview buttons once.
+ *
+ * @returns {void}
+ */
+export function wireM3uDialog(): void {
+  el("m3u-cancel").addEventListener("click", () => {
+    m3uText = "";
+    el("m3u-dialog").close();
+  });
+  el("m3u-download").addEventListener("click", () => saveM3u());
+  el("m3u-never-export-skip").addEventListener("change", () => {
+    if (el("m3u-dialog").open) void refreshM3uPreview();
+  });
 }
 
 /**
@@ -3127,6 +3214,7 @@ export function wireLibrary(): void {
   });
 
   el("export-m3u").addEventListener("click", () => exportPlaylistM3u());
+  wireM3uDialog();
   el("stick-before-export").addEventListener("click", () => setMode("stick"));
   el("import-m3u").addEventListener("click", () => {
     if (playlistCrate() == null) return;

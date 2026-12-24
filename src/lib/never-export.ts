@@ -13,6 +13,11 @@ export interface NeverExportTrack {
   name?: string;
   artist?: string;
   rule?: string;
+  rule_kind?: string;
+  rule_name?: string;
+  rule_path?: string;
+  rule_field?: string;
+  rule_value?: string;
 }
 
 /** One stale crate, folder, or tag rule. */
@@ -67,6 +72,30 @@ export function neverExportTrackLabel(track: NeverExportTrack): string {
 }
 
 /**
+ * Return the active-language label for the rule that left a track out.
+ *
+ * The server also sends an English ``rule`` for the loss report. The page
+ * uses the structured fields when they are present.
+ *
+ * @param track Excluded row.
+ */
+export function neverExportMatchLabel(track: NeverExportTrack): string {
+  if (track.rule_kind === "crate") {
+    return t("neverExport.matchCrate", { name: track.rule_name ?? "" });
+  }
+  if (track.rule_kind === "folder") {
+    return t("neverExport.matchFolder", { path: track.rule_path ?? "" });
+  }
+  if (track.rule_kind === "tag") {
+    return t("neverExport.matchTag", {
+      field: track.rule_field ?? "",
+      value: track.rule_value ?? "",
+    });
+  }
+  return track.rule ?? "";
+}
+
+/**
  * Return preview lines for excluded tracks and stale rules.
  *
  * @param report Classify report, or undefined when the server omitted it.
@@ -82,7 +111,7 @@ export function neverExportLines(report: NeverExportReport | null | undefined): 
     lines.push(t("neverExport.leftOut", { count: excluded.length }));
     for (const track of excluded) {
       lines.push(t("neverExport.leftOutOne", {
-        rule: track.rule ?? "",
+        rule: neverExportMatchLabel(track),
         track: neverExportTrackLabel(track),
       }));
     }

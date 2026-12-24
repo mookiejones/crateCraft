@@ -9,6 +9,7 @@ Quit Serato before you import. Export and Rekordbox only read the library. Rekor
 1. Select **Crates**.
 2. Select the crate to export. Select **All tracks** to export the whole space.
 3. Open **More** above the track list and click **Export**.
+4. Read the preview. Tracks on the **Never export** list are named and left out. **Include Never export tracks this time** puts them in this one file. Click **Download**.
 
 The browser downloads `crate.m3u`. **Export**, **Import**, and **Rekordbox** show only on **Crates**.
 

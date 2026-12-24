@@ -9,9 +9,11 @@ never deletes a track.
 A crate rule remembers the crate id, its added time, and the name it had
 when it was added. A rename still matches by id and is reported. A deleted
 crate, or an id Serato reused, is reported and does not match. A folder
-rule matches a stored path under that folder. A tag rule matches genre,
-grouping, or comments. A folder or tag that currently matches no track is
-reported.
+rule matches a stored path under that folder after ``.`` and ``..``
+segments are removed. Letter case is ignored on Windows and macOS. A tag
+rule matches genre, grouping, or comments. Another stored spelling of the
+same file counts as the same track. A folder or tag that currently
+matches no track is reported.
 
 ``apply`` False on one export or copy leaves the list unused for that
 output and says so. The source library is not changed.
@@ -22,8 +24,11 @@ from __future__ import annotations
 import json
 import logging
 import os
+import posixpath
 import sqlite3
+import sys
 import threading
+import unicodedata
 import uuid
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -375,20 +380,68 @@ def _duplicate(rules: Sequence[Rule], rule: Rule) -> bool:
     return False
 
 
-def _norm_path(value: str) -> str:
-    """Return a comparable path spelling."""
-    text = value.replace("\\", "/").strip()
-    while "//" in text:
-        text = text.replace("//", "/")
-    if len(text) > 1:
-        text = text.rstrip("/")
-    if os.name == "nt":
+def _fold_path_case() -> bool:
+    """Return whether folder and file identity ignore letter case.
+
+    Windows folds case. A default Mac volume does too. Linux stays
+    case-sensitive.
+    """
+    return sys.platform in {"win32", "darwin"}
+
+
+def _collapse_dots(text: str) -> str:
+    """Return ``text`` with ``.`` and ``..`` segments removed.
+
+    Args:
+        text: A path that already uses forward slashes.
+
+    Returns:
+        The collapsed path. A leading slash stays.
+    """
+    absolute = text.startswith("/")
+    collapsed = posixpath.normpath(text)
+    if absolute and not collapsed.startswith("/"):
+        collapsed = "/" + collapsed.lstrip("/")
+    if len(collapsed) > 1:
+        collapsed = collapsed.rstrip("/")
+    return collapsed
+
+
+def _file_key(path: object) -> str:
+    """Return the identity of one stored path.
+
+    NFC, slash direction, and ``.`` or ``..`` segments do not make a
+    second file. Letter case is ignored on Windows and macOS. A blank
+    path or a path with a null character stays ungrouped.
+
+    Args:
+        path: ``asset.portable_id`` or a folder rule.
+
+    Returns:
+        The comparable key, or ``""`` when the path must stay ungrouped.
+    """
+    if not isinstance(path, str) or "\x00" in path or not path.strip():
+        return ""
+    text = unicodedata.normalize("NFC", path.replace("\\", "/").strip())
+    text = _collapse_dots(text)
+    if not text or text == ".":
+        return ""
+    if _fold_path_case():
         return text.casefold()
     return text
 
 
+def _norm_path(value: str) -> str:
+    """Return a comparable path spelling."""
+    return _file_key(value)
+
+
 def _under_folder(portable_id: str, folder: str) -> bool:
-    """Return whether a stored path sits in ``folder``."""
+    """Return whether a stored path sits in ``folder``.
+
+    Both sides drop ``.`` and ``..`` segments first. The rule still has
+    to match the stored path from its start.
+    """
     path = _norm_path(portable_id)
     root = _norm_path(folder)
     if not path or not root:
@@ -678,6 +731,83 @@ def match_rule(
     return None
 
 
+def _space_assets(conn: sqlite3.Connection, space: str) -> list[sqlite3.Row]:
+    """Return the columns a Never export match needs for one space.
+
+    Args:
+        conn: Open connection.
+        space: Space name.
+
+    Returns:
+        Asset rows in id order. Missing tag columns are left out.
+    """
+    present = {str(item[1]) for item in conn.execute("PRAGMA table_info(asset)")}
+    columns = ["a.id", "a.name", "a.artist", "a.portable_id"]
+    for name in ("genre", "grouping", "comments"):
+        if name in present:
+            columns.append(f"a.{name}")
+    return list(
+        conn.execute(
+            f"""
+            SELECT {", ".join(columns)}
+            FROM asset a
+            JOIN space_asset sa ON sa.asset_id = a.id
+            JOIN space s ON s.id = sa.space_id
+            WHERE s.name = ?
+            ORDER BY a.id
+            """,
+            (space,),
+        )
+    )
+
+
+def _spelling_groups(
+    rows: Sequence[Mapping[str, object] | sqlite3.Row],
+) -> dict[str, list[Mapping[str, object] | sqlite3.Row]]:
+    """Group stored spellings of one file.
+
+    A blank path stays on its own and is absent from the result.
+
+    Args:
+        rows: Asset rows with ``portable_id``.
+
+    Returns:
+        File key to the rows that share it.
+    """
+    groups: dict[str, list[Mapping[str, object] | sqlite3.Row]] = {}
+    for row in rows:
+        key = _file_key(_row_get(row, "portable_id"))
+        if not key:
+            continue
+        groups.setdefault(key, []).append(row)
+    return groups
+
+
+def _rule_fields(reason: str, rule: Rule) -> dict[str, object]:
+    """Return the structured rule beside the English report label.
+
+    Args:
+        reason: English label already used by the loss report.
+        rule: The rule that matched.
+
+    Returns:
+        ``rule`` plus the kind and the saved name, path, or tag.
+    """
+    kind = str(rule.get("kind") or "")
+    fields: dict[str, object] = {"rule": reason, "rule_kind": kind}
+    if kind == "crate":
+        fields["rule_name"] = str(rule.get("name") or "")
+        live = reason.removeprefix("crate ").strip()
+        if live:
+            fields["rule_name"] = live
+    elif kind == "folder":
+        fields["rule_path"] = str(rule.get("path") or "")
+    elif kind == "tag":
+        fields["rule_field"] = str(rule.get("field") or "")
+        fields["rule_value"] = str(rule.get("value") or "")
+    return fields
+
+
 def classify(
     conn: sqlite3.Connection,
     space: str,
@@ -686,6 +816,10 @@ def classify(
     enabled: bool = True,
 ) -> dict[str, object]:
     """Split tracks into kept and excluded, and name stale rules.
+
+    Another stored spelling of the same file counts as the same track.
+    A crate, folder, or tag match on one spelling leaves every spelling
+    of that file out.
 
     Args:
         conn: Open read connection.
@@ -696,7 +830,7 @@ def classify(
 
     Returns:
         ``kept`` ids, ``excluded`` rows with ``id``, ``name``, ``artist``,
-        and ``rule``, ``stale``, and ``enabled``.
+        ``rule``, and the structured rule fields, ``stale``, and ``enabled``.
     """
     rules = rules_for(space)
     stale = stale_rules(conn, space, rules) if rules else []
@@ -713,23 +847,33 @@ def classify(
     for rule in rules:
         if rule.get("kind") == "crate" and _crate_active(conn, rule):
             members[str(rule["id"])] = _crate_members(conn, int(rule["crate_id"]))  # type: ignore[arg-type]
+    groups = _spelling_groups(_space_assets(conn, space)) if rules else {}
     kept_ids: list[int] = []
     excluded: list[Excluded] = []
     for row in rows:
-        asset_id = int(_row_get(row, "id") or 0)  # type: ignore[arg-type]
+        hydrated = _hydrate(conn, row)
+        asset_id = int(hydrated.get("id") or 0)  # type: ignore[arg-type]
+        key = _file_key(hydrated.get("portable_id"))
+        spellings = groups.get(key, [hydrated]) if key else [hydrated]
         reason = None
+        matched: Rule | None = None
         for rule in rules:
-            reason = match_rule(conn, space, row, rule, members)
+            for spelling in spellings:
+                reason = match_rule(conn, space, spelling, rule, members)
+                if reason:
+                    matched = rule
+                    break
             if reason:
                 break
-        if reason:
-            title, artist = _asset_label(_hydrate(conn, row))
-            excluded.append({
+        if reason and matched is not None:
+            title, artist = _asset_label(hydrated)
+            item: Excluded = {
                 "id": asset_id,
                 "name": title,
                 "artist": artist,
-                "rule": reason,
-            })
+            }
+            item.update(_rule_fields(reason, matched))
+            excluded.append(item)
             continue
         kept_ids.append(asset_id)
     return {
