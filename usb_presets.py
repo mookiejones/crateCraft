@@ -1150,7 +1150,6 @@ def _drop_leftover_sync(journal: "_Journal", root: Path) -> None:
     rekordbox = stick_rekordbox._rekordbox_dir(root)
     if rekordbox is None:
         return
-    remembered: list[Path] = []
     for name in stick_rekordbox.SYNC_SIDECARS:
         dest = stick_rekordbox._child(rekordbox, name)
         if dest is None:
@@ -1160,10 +1159,8 @@ def _drop_leftover_sync(journal: "_Journal", root: Path) -> None:
         if not dest.is_file():
             continue
         journal.remember(dest)
-        remembered.append(dest)
-    stick_rekordbox.drop_leftover_sync(str(root))
-    for dest in remembered:
         journal.note_deleted(dest)
+    stick_rekordbox.drop_leftover_sync(str(root))
 
 
 def _verify_exports_kept(root: Path, hashes: Mapping[str, str]) -> None:
@@ -1295,6 +1292,7 @@ class _Journal:
 
     def rollback(self) -> None:
         """Restore preimages and delete files this write created."""
+        published_rels = {str(item["rel"]) for item in self.published}
         for item in self.published:
             rel = str(item["rel"])
             dest = self.root / rel
@@ -1307,6 +1305,15 @@ class _Journal:
                 continue
             if dest.is_file() and not dest.is_symlink():
                 dest.unlink()
+        for item in self.preimages:
+            rel = str(item["rel"])
+            if rel in published_rels or item.get("existed") is not True:
+                continue
+            dest = self.root / rel
+            stored = self.folder / "preimage" / rel
+            if stored.is_file() and not dest.exists():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(stored, dest)
         for item in self.preimages:
             rel = str(item["rel"])
             partial = self.root / (rel + ".partial")

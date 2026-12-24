@@ -585,6 +585,19 @@ class ExportWriteSyncTests(unittest.TestCase):
         self.assertIn("rekordbox 7.3", report)
         self.assertIn("unverified", report)
         self.assertEqual(self.library.read_bytes(), b"library-bytes")
+        undo_id = str(result["undo_id"])
+        undone = stick_rekordbox.undo(
+            str(self.stick),
+            undo_id,
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+        )
+        self.assertIs(undone["written"], True)
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
+        self.assertEqual((self.folder / "exportSyncCore.db").read_bytes(), b"sync-one")
+        self.assertEqual((self.folder / "exportSyncCore.db-wal").read_bytes(), b"wal-one")
+        self.assertEqual((self.folder / "exportSyncCore.db-shm").read_bytes(), b"shm-one")
 
     def test_write_pdb_without_a_sync_file_keeps_export_databases(self) -> None:
         stick = _stick(self.root / "plain", sync=False)
@@ -671,6 +684,59 @@ class ExportWriteSyncTests(unittest.TestCase):
         self.assertEqual(caught.exception.message, stick_rekordbox.SHORTCUT)
         self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
         self.assertEqual(outside.read_bytes(), b"secret")
+
+    def test_partial_symlink_does_not_write_outside_the_stick(self) -> None:
+        outside = self.root / "outside-pdb"
+        outside.write_bytes(b"keep-me")
+        partial = self.folder / ".export.pdb.partial"
+        partial.symlink_to(outside)
+        with self.assertRaises(LibraryError):
+            self._write(export_pdb=b"pdb-two")
+        self.assertEqual(outside.read_bytes(), b"keep-me")
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
+        self.assertTrue((self.folder / "exportSyncCore.db").is_file())
+        partial.unlink()
+        result = self._write(export_pdb=b"pdb-two")
+        outside.write_bytes(b"keep-me")
+        partial.symlink_to(outside)
+        with self.assertRaises(LibraryError):
+            stick_rekordbox.undo(
+                str(self.stick),
+                str(result["undo_id"]),
+                confirm=True,
+                serato_running=lambda: False,
+                rekordbox_open=lambda: False,
+            )
+        self.assertEqual(outside.read_bytes(), b"keep-me")
+
+    def test_uppercase_export_pdb_keeps_one_spelling(self) -> None:
+        upper = self.folder / "EXPORT.PDB"
+        (self.folder / "export.pdb").rename(upper)
+        result = self._write(export_pdb=b"pdb-two")
+        self.assertIs(result["written"], True)
+        names = sorted(
+            path.name
+            for path in self.folder.iterdir()
+            if path.name.casefold() == "export.pdb"
+        )
+        self.assertEqual(len(names), 1)
+        self.assertEqual((self.folder / names[0]).read_bytes(), b"pdb-two")
+        self.assertFalse((self.folder / "exportSyncCore.db").exists())
+        undone = stick_rekordbox.undo(
+            str(self.stick),
+            str(result["undo_id"]),
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+        )
+        self.assertIs(undone["written"], True)
+        names = sorted(
+            path.name
+            for path in self.folder.iterdir()
+            if path.name.casefold() == "export.pdb"
+        )
+        self.assertEqual(len(names), 1)
+        self.assertEqual((self.folder / names[0]).read_bytes(), b"pdb-one")
 
     def test_docs_keep_the_playlist_claim_unverified(self) -> None:
         root = Path(__file__).resolve().parents[1]

@@ -394,8 +394,12 @@ def drop_leftover_sync(drive: object) -> list[str]:
     present = leftover_sync_names(str(root))
     for name in SYNC_SIDECARS:
         path = _child(rekordbox, name)
-        if path is not None and path.is_symlink():
+        if path is None:
+            continue
+        if path.is_symlink():
             raise LibraryError(SHORTCUT, 400)
+        if not path.is_file():
+            raise LibraryError(EXPORT_WRITE_FAILED, 409)
     _delete_sync(rekordbox)
     for name in SYNC_SIDECARS:
         if _child(rekordbox, name) is not None:
@@ -1296,13 +1300,27 @@ def _export_hashes(rekordbox: Path) -> dict[str, str]:
     return found
 
 
+def _live_target(rekordbox: Path, name: str) -> Path:
+    """Return the on-disk name for ``name``, keeping an existing spelling."""
+    found = _child(rekordbox, name)
+    return found if found is not None else rekordbox / name
+
+
+def _partial_path(target: Path) -> Path:
+    """Return the sibling partial path, refusing a shortcut."""
+    tmp = target.with_name(f".{target.name}.partial")
+    if tmp.is_symlink():
+        raise LibraryError(SHORTCUT, 400)
+    return tmp
+
+
 def _publish_bytes(rekordbox: Path, name: str, data: bytes) -> None:
     if name != "export.pdb":
         raise LibraryError(NEEDS_EXPORT_BYTES, 400)
-    target = rekordbox / name
+    target = _live_target(rekordbox, name)
     if target.is_symlink():
         raise LibraryError(SHORTCUT, 400)
-    tmp = rekordbox / f".{name}.partial"
+    tmp = _partial_path(target)
     tmp.write_bytes(data)
     tmp.replace(target)
 
@@ -1430,10 +1448,10 @@ def _publish_one(origin: Path, rekordbox: Path, name: str) -> None:
     source = _present_file(origin, name)
     if source is None:
         raise LibraryError(VERIFY_FAILED, 409)
-    target = rekordbox / name
+    target = _live_target(rekordbox, name)
     if target.is_symlink():
         raise LibraryError(SHORTCUT, 400)
-    tmp = rekordbox / f".{name}.partial"
+    tmp = _partial_path(target)
     shutil.copy2(source, tmp)
     tmp.replace(target)
 
@@ -1472,10 +1490,13 @@ def _put_undo(drive: Path, rekordbox: Path, undo_id: str) -> None:
     for name in SNAPSHOT_NAMES:
         live = _child(rekordbox, name)
         saved = folder / name
+        target = live if live is not None else rekordbox / name
         if saved.is_file():
-            tmp = rekordbox / f".{name}.partial"
+            if target.is_symlink():
+                raise LibraryError(SHORTCUT, 400)
+            tmp = _partial_path(target)
             shutil.copy2(saved, tmp)
-            tmp.replace(rekordbox / name)
+            tmp.replace(target)
         elif live is not None and live.is_file() and not live.is_symlink():
             live.unlink()
 
