@@ -285,6 +285,34 @@ class StickImportTests(unittest.TestCase):
             self.assertFalse(dest.exists())
             self.assertEqual(temp.db.read_bytes(), before)
 
+    def test_crate_path_cannot_leave_the_stick(self) -> None:
+        with TempLibrary() as temp:
+            outside = temp.root / "outside.mp3"
+            outside.write_bytes(b"ID3outside")
+            stick = temp.root / "SERATO STICK"
+            crates = stick / "_Serato_" / "Subcrates"
+            crates.mkdir(parents=True)
+            (stick / "Music").mkdir()
+            (crates / "Friday.crate").write_bytes(BUILDER.crate_bytes(["../outside.mp3"]))
+            listed = stick_import.listing(str(stick))
+            track = listed["crates"][0]["tracks"][0]
+            self.assertIsNone(track["path"])
+            dest = self._dest()
+            plan = stick_import.preview(str(stick), str(dest), library.LIBRARY_SPACE)
+            self.assertEqual(plan["copy_count"], 0)
+            self.assertFalse(dest.exists())
+            self.assertEqual(outside.read_bytes(), b"ID3outside")
+
+    def test_symlink_stick_is_refused(self) -> None:
+        with TempLibrary() as temp:
+            stick = self._serato_stick(temp.root, [("fresh.mp3", b"ID3fresh")])
+            link = temp.root / "stick-link"
+            link.symlink_to(stick)
+            with self.assertRaises(library.LibraryError) as raised:
+                stick_import.listing(str(link))
+            self.assertEqual(raised.exception.message, stick_import.STICK_LINK)
+            self.assertEqual((stick / "Music" / "fresh.mp3").read_bytes(), b"ID3fresh")
+
     def test_unmounted_drive_is_not_connected(self) -> None:
         missing = Path(tempfile.gettempdir()) / "cratecraft-missing-stick-534"
         report = stick_import.listing(str(missing))

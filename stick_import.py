@@ -219,9 +219,12 @@ def apply(
             stick_path = item.get("stick_path")
             if isinstance(asset_id, int) and isinstance(stick_path, str):
                 id_for[stick_path] = asset_id
+        stick_root = Path(str(plan["drive"]))
         for item in plan["copy"]:
-            source = Path(str(item["stick_path"]))
-            target = Path(str(item["dest_path"]))
+            source = _safe_file(stick_root, Path(str(item["stick_path"])))
+            target = _safe_under(dest_root, Path(str(item["dest_path"])))
+            if source is None or target is None:
+                raise LibraryError(VERIFY, 500)
             digest = _copy_new(source, target, dest_root)
             copied.append((target, digest))
             asset_id = _insert_asset(conn, space, target, item)
@@ -439,7 +442,7 @@ def _classify(
     index: dict[str, object],
 ) -> dict[str, object]:
     """Decide match, copy, or skip for one stick file."""
-    if not stick_file.is_file() or stick_file.is_symlink():
+    if stick_file.is_symlink() or not stick_file.is_file():
         return {"action": "skip", "reason": "missing"}
     digest = _sha256(stick_file)
     by_hash = index["by_hash"]
@@ -451,7 +454,9 @@ def _classify(
     artist = tags_found.get("artist") or ""
     if hit is None:
         hit = _tag_hit(index, title, artist, None)
-    dest_path = dest_root / stick_file.name
+    dest_path = _safe_under(dest_root, dest_root / stick_file.name)
+    if dest_path is None:
+        return {"action": "refuse", "reason": "overwrite", "sha256": digest}
     if dest_path.exists():
         if dest_path.is_file() and _sha256(dest_path) == digest:
             if hit is None:
@@ -596,15 +601,24 @@ def _rekordbox_crates(
     source = "rekordbox"
     if pdb is not None:
         try:
-            playlists = usb_playlist_drift.read_playlists_pdb(pdb.read_bytes())
+            safe_pdb = _safe_file(root, pdb)
+            if safe_pdb is None:
+                playlists = []
+            else:
+                playlists = usb_playlist_drift.read_playlists_pdb(safe_pdb.read_bytes())
         except (OSError, ValueError):
             playlists = []
     elif onelib is not None:
         source = "onelibrary"
         try:
-            wal_path = Path(str(onelib) + "-wal")
-            wal = wal_path.read_bytes() if wal_path.is_file() else None
-            playlists = usb_playlist_drift.read_playlists_onelibrary(onelib.read_bytes(), wal)
+            safe_lib = _safe_file(root, onelib)
+            if safe_lib is None:
+                playlists = []
+            else:
+                wal_path = Path(str(safe_lib) + "-wal")
+                safe_wal = _safe_file(root, wal_path)
+                wal = safe_wal.read_bytes() if safe_wal is not None else None
+                playlists = usb_playlist_drift.read_playlists_onelibrary(safe_lib.read_bytes(), wal)
         except (OSError, ValueError):
             playlists = []
     crates: list[dict[str, object]] = []
@@ -661,10 +675,12 @@ def _extra_files(plan: Mapping[str, object]) -> list[Path]:
 
 def _copy_new(source: Path, target: Path, dest_root: Path) -> str:
     """Copy one new file. An existing destination is refused."""
-    if target.exists() or target.is_symlink():
-        raise LibraryError(OVERWRITE, 409)
-    if not _contained(dest_root, target):
+    safe_target = _safe_under(dest_root, target)
+    if safe_target is None:
         raise LibraryError(DEST_LINK, 400)
+    if safe_target.exists() or os.path.islink(os.fspath(safe_target)):
+        raise LibraryError(OVERWRITE, 409)
+    target = safe_target
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target, follow_symlinks=False)
     digest = _sha256(target)
@@ -837,17 +853,20 @@ def _optional_root(drive: str) -> Path | None:
     """Return the stick path when it is a real directory."""
     if not isinstance(drive, str) or not drive.strip() or "\x00" in drive:
         return None
-    path = Path(drive.strip())
-    if not path.is_absolute():
+    raw = drive.strip()
+    if not os.path.isabs(raw):
         raise LibraryError(NEEDS_DRIVE, 400)
+    normalized = _normalized(raw)
+    if normalized is None:
+        return None
     try:
-        if path.is_symlink():
+        if os.path.islink(os.path.normpath(raw)):
             raise LibraryError(STICK_LINK, 400)
-        if not path.is_dir():
+        if not os.path.isdir(normalized):
             return None
-        return path.resolve()
     except OSError:
         return None
+    return Path(normalized)
 
 
 def _require_dest(dest: str, stick: Path) -> Path:
@@ -857,16 +876,21 @@ def _require_dest(dest: str, stick: Path) -> Path:
         text = _default_dest_text()
     if not text or "\x00" in text:
         raise LibraryError(NEEDS_DEST, 400)
-    path = Path(text)
-    if not path.is_absolute():
+    if not os.path.isabs(text):
         raise LibraryError(NEEDS_DEST, 400)
-    if path.is_symlink():
-        raise LibraryError(DEST_LINK, 400)
-    resolved = path.resolve()
+    try:
+        if os.path.islink(os.path.normpath(text)):
+            raise LibraryError(DEST_LINK, 400)
+    except OSError as exc:
+        raise LibraryError(NEEDS_DEST, 400) from exc
+    normalized = _normalized(text)
+    if normalized is None:
+        raise LibraryError(NEEDS_DEST, 400)
+    resolved = Path(normalized)
     if _contained(stick, resolved) or resolved == stick:
         raise LibraryError(DEST_STICK, 400)
-    master = Path(library.MASTER).resolve() if Path(library.MASTER).exists() else Path(library.MASTER)
-    library_dir = master.parent
+    master_text = os.path.realpath(library.MASTER) if os.path.exists(library.MASTER) else library.MASTER
+    library_dir = Path(os.path.dirname(master_text))
     if _contained(library_dir, resolved) or resolved == library_dir:
         raise LibraryError(DEST_LIBRARY, 400)
     if resolved.name == "_Serato_" or "_Serato_" in resolved.parts:
@@ -890,16 +914,19 @@ def _default_dest_text() -> str:
 
 def _serato_dir(root: Path) -> Path | None:
     """Return ``_Serato_`` on this stick, or None."""
-    candidate = root / "_Serato_"
-    if candidate.is_dir() and not candidate.is_symlink():
-        return candidate
-    return None
+    candidate = _safe_dir(root, root / "_Serato_")
+    return candidate
 
 
 def _find_named(root: Path, parts: tuple[str, ...]) -> Path | None:
     """Find a relative path, ignoring ASCII case."""
-    current = root
+    current = os.fspath(root)
+    base = _normalized(root)
+    if base is None:
+        return None
     for part in parts:
+        if part in {"", ".", ".."} or os.sep in part or (os.altsep and os.altsep in part):
+            return None
         try:
             names = os.listdir(current)
         except OSError:
@@ -907,10 +934,17 @@ def _find_named(root: Path, parts: tuple[str, ...]) -> Path | None:
         match = next((name for name in names if name.casefold() == part.casefold()), None)
         if match is None:
             return None
-        current = current / match
-        if current.is_symlink():
+        joined = os.path.join(current, match)
+        try:
+            if os.path.islink(joined):
+                return None
+        except OSError:
             return None
-    return current if current.is_file() else None
+        safe = _safe_under(Path(base), Path(joined))
+        if safe is None:
+            return None
+        current = os.fspath(safe)
+    return Path(current) if os.path.isfile(current) else None
 
 
 def _resolve_on_stick(root: Path, stored: str) -> Path | None:
@@ -919,16 +953,13 @@ def _resolve_on_stick(root: Path, stored: str) -> Path | None:
     if not text or "\x00" in text:
         return None
     relative = text.lstrip("/")
-    direct = (root / relative)
+    if ".." in Path(relative).parts:
+        return None
+    direct = root / relative
     found = _case_walk(root, relative)
     candidate = found if found is not None else direct
-    try:
-        if not candidate.is_file() or candidate.is_symlink():
-            return None
-        resolved = candidate.resolve()
-    except OSError:
-        return None
-    if not _contained(root, resolved):
+    resolved = _safe_file(root, candidate)
+    if resolved is None:
         return None
     if resolved.suffix.casefold() not in AUDIO_SUFFIXES:
         return None
@@ -937,9 +968,12 @@ def _resolve_on_stick(root: Path, stored: str) -> Path | None:
 
 def _case_walk(root: Path, relative: str) -> Path | None:
     """Walk ``relative`` under ``root``, ignoring ASCII case."""
-    current = root
+    current = os.fspath(root)
+    base = _normalized(root)
+    if base is None:
+        return None
     for part in Path(relative).parts:
-        if part in {"", ".", ".."}:
+        if part in {"", ".", ".."} or os.sep in part or (os.altsep and os.altsep in part):
             return None
         try:
             names = os.listdir(current)
@@ -948,20 +982,71 @@ def _case_walk(root: Path, relative: str) -> Path | None:
         match = next((name for name in names if name.casefold() == part.casefold()), None)
         if match is None:
             return None
-        current = current / match
-        if current.is_symlink():
+        joined = os.path.join(current, match)
+        try:
+            if os.path.islink(joined):
+                return None
+        except OSError:
             return None
-    return current
+        safe = _safe_under(Path(base), Path(joined))
+        if safe is None:
+            return None
+        current = os.fspath(safe)
+    return Path(current)
+
+
+def _normalized(path: Path | str) -> str | None:
+    """Return a real path that stays under the filesystem root.
+
+    ``os.path.realpath`` plus a prefix check is the sanitizer CodeQL
+    recognizes for ``py/path-injection``. ``Path.resolve`` is not.
+    """
+    return stick_health.normalized_drive(path)
+
+
+def _safe_under(root: Path, candidate: Path) -> Path | None:
+    """Return ``candidate`` only when its real path stays inside ``root``."""
+    base = _normalized(root)
+    if base is None:
+        return None
+    try:
+        full = os.path.normpath(os.path.realpath(os.fspath(candidate)))
+    except (OSError, ValueError):
+        return None
+    if full != base and not full.startswith(base + os.sep):
+        return None
+    return Path(full)
+
+
+def _safe_file(root: Path, candidate: Path) -> Path | None:
+    """Return a real file inside ``root``, or None."""
+    safe = _safe_under(root, candidate)
+    if safe is None:
+        return None
+    try:
+        if os.path.islink(os.fspath(safe)) or not os.path.isfile(os.fspath(safe)):
+            return None
+    except OSError:
+        return None
+    return safe
+
+
+def _safe_dir(root: Path, candidate: Path) -> Path | None:
+    """Return a real directory inside ``root``, or None."""
+    safe = _safe_under(root, candidate)
+    if safe is None:
+        return None
+    try:
+        if os.path.islink(os.fspath(safe)) or not os.path.isdir(os.fspath(safe)):
+            return None
+    except OSError:
+        return None
+    return safe
 
 
 def _contained(root: Path, candidate: Path) -> bool:
     """True when ``candidate`` is ``root`` or a path inside it."""
-    try:
-        resolved_root = root.resolve()
-        resolved = candidate.resolve()
-    except OSError:
-        return False
-    return resolved == resolved_root or resolved_root in resolved.parents
+    return _safe_under(root, candidate) is not None
 
 
 def _sha256(path: Path) -> str:
