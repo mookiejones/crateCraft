@@ -41,6 +41,10 @@ This check does not change rekordbox. It does not write a USB stick. The score d
 
 **USB stick presets** sits on Ready. Save a named pack, such as **Black tie** or **House party**: the crates, the music folder on the stick, whether to write Serato crates and rekordbox playlists, and player settings remembered on this computer. **Preview stick write** lists what would change and writes nothing. **Clear playlists already on the stick** starts off. Apply asks before clearing. Cancel leaves those playlists. A playlist with the same name is updated in place. With no earlier record of that write, tracks already on the stick stay, and a track missing from that playlist is not added back. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. Other folders on the stick stay. An archive drive is refused. The stick is never formatted. Quit Serato and rekordbox first. **Undo preset write** puts the stick back if it has not changed since.
 
+## Lost and found
+
+**Lost and found** sits on Ready. Tick **Write a lost-and-found file**, enter a name and phone (or other contact), and pick a gig or backup stick. Preview first. The file is written only after you confirm the stick. An existing `LOST AND FOUND.txt` stays until you confirm a replace. The library and the export databases are not changed. See [Lost and found](lost-and-found.md).
+
 ## Tonight crates
 
 **Tonight crates** sits next to **Check again** on Ready. One confirm builds ready-to-play crates under **`_crateCraft generated` / `Tonight`**: **Newest adds**, **Most played**, and one crate per decade from the year field. Quit Serato DJ Pro before confirm. A re-run replaces only that Tonight folder and the crates inside it. Crates you made yourself stay put. An empty plan does not write. **Undo tonight crates** puts the library back to before that write. It is refused if anything else changed since, and it does nothing until you confirm. Quit Serato first.

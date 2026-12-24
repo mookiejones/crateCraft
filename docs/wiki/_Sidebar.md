@@ -44,6 +44,7 @@
 [Won't play](Wont-Play)
 [djay view](Djay-View)
 [USB stick presets](USB-Stick-Presets)
+[Lost and found](Lost-and-Found)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
 [Playlist drift](Playlist-Drift)

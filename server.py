@@ -108,6 +108,7 @@ import tempo_drift
 import telemetry
 import tonight_crates
 import usb_presets
+import lost_and_found
 import review_crates
 import played_tonight
 import venue_repeat
@@ -2120,6 +2121,9 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 )
                 return
+            if parsed.path == "/api/lost-and-found":
+                self.send_json(lost_and_found.listing())
+                return
             if parsed.path == "/api/crate-pins":
                 self.send_json(crate_pins.report(require_space(query_text(query, "space"))))
                 return
@@ -2817,6 +2821,12 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/gig-checklist":
             try:
                 self.send_json(gig_checklist.update(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/lost-and-found":
+            try:
+                self.send_json(lost_and_found.action(payload))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return
