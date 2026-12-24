@@ -8,8 +8,8 @@
 4. Tick the crates for that pack. Choose a gig or backup stick. An archive is not listed.
 5. Leave **Clear playlists already on the stick** off unless you mean to clear them.
 6. Click **Save preset**. The stick is not written.
-7. Click **Preview stick write**. The list shows playlists already on the stick and the files that would be written. Tracks on the **Never export** list are named and left off. **Include Never export tracks this time** puts them on that one write. Nothing on the stick changes.
-8. Click **Apply preset**. If the stick already has playlists, the page asks whether to clear them. **Leave them in place** keeps those playlists. **Clear those playlists** removes playlist files inside `_Serato_` and `PIONEER/Playlists` only. Other folders stay. The stick is never formatted.
+7. Click **Preview stick write**. The list shows playlists already on the stick, how many playlists would be updated in place, how many would be added, and the files that would be written. Tracks on the **Never export** list are named and left off. **Include Never export tracks this time** puts them on that one write. Nothing on the stick changes. A second write updates a playlist with the same name. It does not create **Openers (1)**.
+8. Click **Apply preset**. If the stick already has playlists, the page asks whether to clear them. **Leave them in place** keeps playlists this preset is not writing, and updates a playlist whose name already matches. **Clear those playlists** removes playlist files inside `_Serato_` and `PIONEER/Playlists` only. Other folders stay. The stick is never formatted. A track you removed from that playlist on the stick stays out.
 9. **Undo preset write** puts the stick back if it has not changed since.
 
 Quit Serato DJ Pro and rekordbox before Apply. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. Player settings saved with the preset stay on this computer. Existing settings on the stick are left as they are. The rekordbox USB database stays.

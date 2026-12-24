@@ -27,6 +27,7 @@ import batch_run
 import crate_pins
 import never_export
 import crate_trees
+import crate_relink
 import cull
 import dev_library
 import folder_sync
@@ -86,6 +87,10 @@ ERROR_CODES: dict[str, str] = {
     cull.NOT_IN_CRATE: "cull_track_not_in_crate",
     cull.UNDO_MISSING: "cull_undo_missing",
     cull.UNDO_STALE: "cull_undo_stale",
+    crate_relink.NEEDS_CRATE: "crate_relink_needs_crate",
+    crate_relink.UNDO_MISSING: "crate_relink_undo_missing",
+    crate_relink.UNDO_STALE: "crate_relink_undo_stale",
+    crate_relink.MISMATCH: "crate_relink_mismatch",
     played_tonight.OVERLAY_FAILED: "played_tonight_not_saved",
     venue_repeat.SAVE_FAILED: "venue_repeat_not_saved",
     venue_repeat.NEEDS_VENUE: "venue_repeat_needs_venue",
@@ -354,13 +359,25 @@ ERROR_CODES: dict[str, str] = {
     "That music folder is a shortcut. Nothing was written.": "usb_preset_music_link",
     "That write would leave the DJ folders and the chosen music folder. Nothing was written.": "usb_preset_outside",
     "Playlists already on the stick stay until you confirm clearing them.": "usb_preset_clear_needed",
-    "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written.": "usb_preset_conflict",
+    "A playlist already on the stick could not be read. Nothing was written.": "usb_preset_unreadable",
     "The stick plan changed. Review it again. Nothing was written.": "usb_preset_fingerprint",
     "That PIONEER folder is a shortcut. Nothing was written.": "usb_preset_pioneer_link",
     "That USB preset write cannot be undone.": "usb_preset_undo_missing",
     "The stick changed after the preset write. Nothing was written.": "usb_preset_undo_changed",
     "The stick write did not match. The stick was put back.": "usb_preset_verify",
     "Nothing to write for this USB preset.": "usb_preset_empty",
+    "Enter a name, a phone, or other contact text. Nothing was written.": "lost_found_contact",
+    "Turn on lost-and-found before writing the file. Nothing was written.": "lost_found_opt_in",
+    "A lost-and-found file is already on this stick. Confirm to replace it. Nothing was written.": "lost_found_exists",
+    "The lost-and-found plan changed. Review it again. Nothing was written.": "lost_found_fingerprint",
+    "That lost-and-found file is a shortcut. Nothing was written.": "lost_found_file_link",
+    "That lost-and-found temp file is a shortcut. Nothing was written.": "lost_found_partial_link",
+    "Choose the stick itself. Nothing was written.": "lost_found_stick_root",
+    "That contact text is not allowed. Nothing was written.": "lost_found_contact_bad",
+    "The lost-and-found write did not match. The stick was put back.": "lost_found_verify",
+    "That lost-and-found write cannot be undone.": "lost_found_undo_missing",
+    "The stick changed after the lost-and-found write. Nothing was written.": "lost_found_undo_changed",
+    "Confirm to put the previous lost-and-found file back.": "lost_found_undo_confirm",
     "The beatgrid on the copy shifted. The stick was put back.": "stick_masters_drift",
     "The cue points on the copy do not match. The stick was put back.": "stick_masters_cues",
     "The colour on the copy does not match. The stick was put back.": "stick_masters_colour",

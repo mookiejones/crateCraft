@@ -90,6 +90,9 @@ describe("rekordbox download records the export (#529)", () => {
     wireDialogs();
     el("export-rekordbox").click();
     await vi.waitFor(() => expect(el("rekordbox-dialog").open).toBe(true));
+    expect(el("rekordbox-report").textContent).toContain(
+      t("rekordbox.identity", { updated: 0, added: 0 }),
+    );
     el("rekordbox-download").click();
     await vi.waitFor(() =>
       expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(true),

@@ -28,6 +28,7 @@ describe("crate overflow membership", () => {
       "crate-local-mirror",
       "crate-auto-cues",
       "crate-cull",
+      "crate-relink",
       "crate-venue-repeat",
       "crate-pin",
       "crate-rename-from-tags",

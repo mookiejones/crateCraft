@@ -579,6 +579,7 @@ def export_rekordbox(
     previous: str | None = None,
     changes_only: bool = False,
     never_export: bool = True,
+    identity_out: dict[str, object] | None = None,
 ) -> tuple[str, list[str]]:
     """Build a rekordbox.xml document for one Serato space.
 
@@ -619,6 +620,8 @@ def export_rekordbox(
         never_export: True leaves out tracks on the Never export list.
             False includes them for this one export. The library is not
             changed.
+        identity_out: When not None, filled with updated vs added playlist
+            counts. Names and folder paths stay stable (#547).
 
     Returns:
         The XML text, including the declaration and a trailing newline, and
@@ -770,6 +773,15 @@ def export_rekordbox(
     )
     report.extend(never_lines)
     report.extend(rekordbox_resync.report_lines(resync, theirs is not None))
+    identity = rekordbox_resync.playlist_identity(
+        document, theirs, last_written.rekordbox_record()
+    )
+    if identity_out is not None:
+        identity_out.update(identity)
+        # The page shows the translated count. The CLI has no page, so the
+        # printed loss report still carries the English sentence.
+    else:
+        report.extend(rekordbox_resync.identity_lines(identity))
     report.extend(change_lines)
     if codes_out is not None:
         codes_out.extend(

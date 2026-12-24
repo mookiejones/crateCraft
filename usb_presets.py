@@ -10,11 +10,13 @@ while Serato DJ and rekordbox are quit, after a library snapshot when
 
 Clearing playlists already on the stick is off until the caller sends
 ``clear_playlists`` true and ``confirm_clear`` true. A declined clear
-leaves those playlists in place and adds what the preset is writing, or
-aborts when a same-named playlist would have to change. An archive-role
-drive is refused before any stick file is created. The stick is never
-formatted. A failed write puts the previous stick bytes back. Undo
-restores that journal when the stick still matches.
+leaves playlists this preset is not writing. A playlist whose name and
+folder path already match is updated in place. The write never creates a
+``Playlist (1)`` copy. A track the DJ removed from that playlist since
+the last write stays out (#529). An archive-role drive is refused before
+any stick file is created. The stick is never formatted. A failed write
+puts the previous stick bytes back. Undo restores that journal when the
+stick still matches.
 
 ``python3 usb_presets.py`` prints the saved presets. Ideas only from
 Stickmate (GPL-3.0); that source is not copied.
@@ -37,6 +39,7 @@ import app_config
 import drive_crates
 import drive_roles
 import gig_check
+import last_written
 import library
 import other_dj
 import snapshots
@@ -64,7 +67,7 @@ CHOOSE_CRATES = "Choose at least one crate for this USB preset."
 MUSIC_BAD = "That music folder is not allowed on the stick. Nothing was written."
 MUSIC_LINK = "That music folder is a shortcut. Nothing was written."
 OUTSIDE = "That write would leave the DJ folders and the chosen music folder. Nothing was written."
-CONFLICT = "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written."
+UNREADABLE = "A playlist already on the stick could not be read. Nothing was written."
 FINGERPRINT = "The stick plan changed. Review it again. Nothing was written."
 SERATO_LINK = "That _Serato_ folder is a shortcut. Nothing was written."
 PIONEER_LINK = "That PIONEER folder is a shortcut. Nothing was written."
@@ -279,8 +282,6 @@ def apply_preset(
         return _report(root, preset, plan, preview=True, written=False, snapshot_id="")
     if fingerprint != plan_id:
         raise LibraryError(FINGERPRINT, 409)
-    if plan.get("conflict"):
-        raise LibraryError(CONFLICT, 409)
     _require_apps(serato_running, rekordbox_open)
     writes = plan["writes"]
     deletes = plan["deletes"]
@@ -290,6 +291,7 @@ def apply_preset(
         return _report(root, preset, plan, preview=False, written=False, snapshot_id="")
     library_snapshot = _take(take)
     journal = _Journal(root)
+    journal.usb_before = last_written.usb_stick_records(str(root))
     try:
         _publish(journal, root, preset, plan)
         _verify(root, plan)
@@ -300,6 +302,7 @@ def apply_preset(
         journal.rollback()
         raise LibraryError(VERIFY, 409) from exc
     journal.save()
+    last_written.remember_usb(str(root), _written_members(root, plan))
     report = _report(
         root,
         preset,
@@ -351,6 +354,7 @@ def undo(
     if not journal.matches_published():
         raise LibraryError(UNDO_CHANGED, 409)
     journal.rollback()
+    last_written.restore_usb(str(root), journal.usb_before)
     journal.mark_undone()
     return {
         "preview": False,
@@ -466,7 +470,6 @@ def _plan(
     writes: list[dict[str, object]] = []
     deletes: list[dict[str, object]] = []
     kept: list[str] = []
-    conflict = False
     copies: list[dict[str, str]] = []
     for crate in crates:
         for track in crate["tracks"]:
@@ -489,57 +492,73 @@ def _plan(
             dest = root / SERATO_DIR / "Subcrates" / filename
             _assert_allowed(root, dest, music)
             relatives = [f"{music}/{track['dest_name']}" for track in crate["tracks"]]
-            body = _crate_bytes(relatives)
             writes.append({
                 "kind": "crate",
                 "rel": dest.relative_to(root).as_posix(),
-                "bytes": body.hex(),
+                "members": relatives,
             })
         if layout.get("rekordbox") is True:
             dest = root / PIONEER_DIR / "Playlists" / (str(crate["name"]) + ".m3u")
             _assert_allowed(root, dest, music)
-            lines = ["#EXTM3U"]
-            for track in crate["tracks"]:
-                lines.append(f"{music}/{track['dest_name']}")
+            relatives = [f"{music}/{track['dest_name']}" for track in crate["tracks"]]
             writes.append({
                 "kind": "playlist",
                 "rel": dest.relative_to(root).as_posix(),
-                "text": "\n".join(lines) + "\n",
+                "members": relatives,
             })
+    existing_by_fold = {str(item["rel"]).casefold(): item for item in existing}
+    updated: list[dict[str, str]] = []
+    added: list[dict[str, str]] = []
+    stick_key = str(root)
+    for item in writes:
+        kind = str(item.get("kind") or "")
+        if kind not in {"crate", "playlist"}:
+            continue
+        rel = str(item["rel"])
+        held = existing_by_fold.get(rel.casefold())
+        if held is not None:
+            rel = str(held["rel"])
+            item["rel"] = rel
+        dest = root / rel
+        wanted = [str(path) for path in item.get("members") or [] if isinstance(path, str)]
+        # Remember the library membership this export wanted, not the merged
+        # stick file. Saving the stick list would treat a DJ removal as never
+        # written and a DJ-added track as one crateCraft wrote.
+        item["record_as"] = wanted
+        if dest.is_file() and not dest.is_symlink():
+            current = _read_playlist_members(dest, kind)
+            base = last_written.usb_members(stick_key, rel)
+            item["members"] = _merged_members(base, current, wanted)
+            updated.append({"name": dest.stem, "rel": rel})
+        else:
+            added.append({"name": dest.stem, "rel": rel})
+        if kind == "crate":
+            item["bytes"] = _crate_bytes(list(item["members"])).hex()
+        else:
+            lines = ["#EXTM3U", *[str(path) for path in item["members"]]]
+            item["text"] = "\n".join(lines) + "\n"
+        item.pop("members", None)
     planned_rels = {str(item["rel"]) for item in writes}
+    planned_folds = {rel.casefold() for rel in planned_rels}
     if clear_playlists:
         for item in existing:
             rel = str(item["rel"])
-            if rel in planned_rels:
+            if rel.casefold() in planned_folds:
                 continue
             dest = root / rel
             _assert_allowed(root, dest, music)
             deletes.append({"rel": rel, "name": item["name"]})
     else:
         for item in existing:
+            if str(item["rel"]).casefold() in planned_folds:
+                continue
             kept.append(str(item["name"]))
-            rel = str(item["rel"])
-            planned = next((row for row in writes if row.get("rel") == rel), None)
-            if planned is None:
-                continue
-            dest = root / rel
-            if not dest.is_file():
-                continue
-            if planned.get("kind") == "crate":
-                current = dest.read_bytes()
-                wanted = bytes.fromhex(str(planned.get("bytes") or ""))
-                if current != wanted:
-                    conflict = True
-            elif planned.get("kind") == "playlist":
-                current_text = dest.read_text(encoding="utf-8")
-                if current_text != str(planned.get("text") or ""):
-                    conflict = True
     notes = [NOTE_SETTINGS]
     pioneer = root / PIONEER_DIR
     pdb = pioneer / "rekordbox" / "export.pdb"
     if not pioneer.is_symlink() and pdb.is_file() and not pdb.is_symlink():
         notes.append(NOTE_PDB)
-    fingerprint = _fingerprint(root, preset, writes, deletes, clear_playlists, conflict)
+    fingerprint = _fingerprint(root, preset, writes, deletes, clear_playlists)
     return {
         "writes": writes,
         "deletes": deletes,
@@ -547,7 +566,11 @@ def _plan(
         "existing_playlists": existing,
         "kept_playlists": kept,
         "clear_playlists": clear_playlists,
-        "conflict": conflict,
+        "updated": updated,
+        "added": added,
+        "updated_count": len(updated),
+        "added_count": len(added),
+        "suffixed": [],
         "notes": notes,
         "fingerprint": fingerprint,
         "music_folder": music,
@@ -651,7 +674,11 @@ def _report(
         "clear_playlists": plan.get("clear_playlists") is True,
         "existing_playlists": plan.get("existing_playlists"),
         "kept_playlists": plan.get("kept_playlists"),
-        "conflict": plan.get("conflict") is True,
+        "updated": plan.get("updated"),
+        "added": plan.get("added"),
+        "updated_count": plan.get("updated_count"),
+        "added_count": plan.get("added_count"),
+        "suffixed": plan.get("suffixed"),
         "writes": [
             {"kind": row.get("kind"), "rel": row.get("rel")}
             for row in plan.get("writes", [])
@@ -1101,6 +1128,108 @@ def _space_id(conn: sqlite3.Connection, space: str) -> int:
     return int(row[0])
 
 
+def _read_playlist_members(path: Path, kind: str) -> list[str]:
+    """Read the track paths in one stick playlist.
+
+    Args:
+        path: Crate or M3U file already on the stick.
+        kind: ``crate`` or ``playlist``.
+
+    Returns:
+        Member paths in file order.
+
+    Raises:
+        LibraryError: When the file cannot be read.
+    """
+    try:
+        if kind == "crate":
+            data = path.read_bytes()
+            _chunks, error = snapshots.parse_chunks(data)
+            if error is not None:
+                raise LibraryError(UNREADABLE, 409)
+            return [item.replace("\\", "/") for item in snapshots.parse_serato_bytes(data)]
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise LibraryError(UNREADABLE, 409) from exc
+    members: list[str] = []
+    for line in text.splitlines():
+        cleaned = line.strip()
+        if not cleaned or cleaned.startswith("#"):
+            continue
+        members.append(cleaned.replace("\\", "/"))
+    return members
+
+
+def _merged_members(
+    base: set[str] | None,
+    current: Sequence[str],
+    wanted: Sequence[str],
+) -> list[str]:
+    """Keep a DJ removal out and leave a DJ-added track in place.
+
+    With no last-written record, the stick playlist stays as it is. A
+    track already missing there is not added back, and a track the DJ
+    put there is not removed.
+
+    Args:
+        base: Path keys crateCraft last wrote, or None with no record.
+        current: Paths in the playlist on the stick now.
+        wanted: Paths this export would write from the library.
+
+    Returns:
+        Paths to write, current order first, then new wanted tracks.
+    """
+    if base is None:
+        return list(current)
+    current_keys = [last_written.path_key(item) for item in current]
+    wanted_keys = [last_written.path_key(item) for item in wanted]
+    plan = last_written.plan_membership(
+        base, current_keys, wanted_keys, remove_extra=True
+    )
+    by_key = {last_written.path_key(item): item for item in current}
+    for item in wanted:
+        by_key.setdefault(last_written.path_key(item), item)
+    kept = [by_key[key] for key in current_keys if key not in set(plan.remove)]
+    seen = {last_written.path_key(item) for item in kept}
+    for key in plan.add:
+        if key in seen:
+            continue
+        kept.append(by_key[key])
+        seen.add(key)
+    return kept
+
+
+def _written_members(root: Path, plan: Mapping[str, object]) -> dict[str, list[str]]:
+    """Read the playlist members this plan just published.
+
+    Args:
+        root: Stick root.
+        plan: Apply plan.
+
+    Returns:
+        Relative playlist path to member paths.
+    """
+    writes = plan.get("writes")
+    found: dict[str, list[str]] = {}
+    if not isinstance(writes, list):
+        return found
+    for item in writes:
+        if not isinstance(item, dict):
+            continue
+        kind = str(item.get("kind") or "")
+        if kind not in {"crate", "playlist"}:
+            continue
+        rel = str(item.get("rel") or "")
+        recorded = item.get("record_as")
+        if isinstance(recorded, list):
+            found[rel] = [str(path) for path in recorded if isinstance(path, str)]
+            continue
+        dest = root / rel
+        if dest.is_file() and not dest.is_symlink():
+            found[rel] = _read_playlist_members(dest, kind)
+    return found
+
+
 def _crate_bytes(paths: list[str]) -> bytes:
     """Encode a crate file the same way drive crates do."""
     parts = [_text("vrsn", CRATE_VERSION)]
@@ -1123,7 +1252,6 @@ def _fingerprint(
     writes: Sequence[Mapping[str, object]],
     deletes: Sequence[Mapping[str, object]],
     clear_playlists: bool,
-    conflict: bool,
 ) -> str:
     body = {
         "stick": str(root),
@@ -1134,7 +1262,6 @@ def _fingerprint(
         ],
         "deletes": [{"rel": row.get("rel")} for row in deletes],
         "clear": clear_playlists,
-        "conflict": conflict,
     }
     encoded = json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
@@ -1162,6 +1289,7 @@ class _Journal:
         self.published: list[dict[str, str]] = []
         self.created_dirs: list[str] = []
         self.deleted: list[str] = []
+        self.usb_before: dict[str, list[str]] = {}
 
     def remember(self, dest: Path) -> None:
         """Copy an existing stick file into the journal before it is replaced."""
@@ -1206,6 +1334,7 @@ class _Journal:
             "published": self.published,
             "created_dirs": self.created_dirs,
             "deleted": self.deleted,
+            "usb_before": self.usb_before,
             "undone": False,
         }
         (self.folder / "manifest.json").write_text(json.dumps(body), encoding="utf-8")
@@ -1286,4 +1415,11 @@ class _Journal:
         journal.published = [row for row in published if isinstance(row, dict)] if isinstance(published, list) else []
         journal.created_dirs = [row for row in created if isinstance(row, str)] if isinstance(created, list) else []
         journal.deleted = [row for row in deleted if isinstance(row, str)] if isinstance(deleted, list) else []
+        usb_before = body.get("usb_before")
+        if isinstance(usb_before, dict):
+            journal.usb_before = {
+                str(rel): [str(item) for item in items if isinstance(item, str)]
+                for rel, items in usb_before.items()
+                if isinstance(items, list)
+            }
         return journal

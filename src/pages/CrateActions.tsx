@@ -2,7 +2,7 @@
  * Crate action buttons painted by React.
  *
  * New, Rename, and Delete stay on the row. Color, Preset, Tree, Sync folder,
- * Local copy, Auto cues, Cull, Pin, Rename from tags, Leave crate alone, Refresh, and Queue crate sit under More. Ids stay the ones the
+ * Local copy, Auto cues, Cull, Swap streaming, Pin, Rename from tags, Leave crate alone, Refresh, and Queue crate sit under More. Ids stay the ones the
  * desktop menu and tests click. Tooltips use `tooltip.*` through
  * `setTooltip`. Outlined MUI Buttons, size small.
  */
@@ -20,6 +20,7 @@ import Checkbox from "@mui/material/Checkbox";
 import Typography from "@mui/material/Typography";
 import { AutoCuesDialog } from "../components/AutoCuesDialog";
 import { CullDialog } from "../components/CullDialog";
+import { CrateRelinkDialog } from "../components/CrateRelinkDialog";
 import { VenueRepeatDialog } from "../components/VenueRepeatDialog";
 import { CrateOverflowMenu } from "../components/CrateOverflowMenu";
 import { tooltipRef } from "../components/tooltip-ref";
@@ -211,6 +212,8 @@ export function CrateActions() {
   const closeAutoCues = useCallback(() => setAutoCuesOpen(false), []);
   const [cullOpen, setCullOpen] = useState(false);
   const closeCull = useCallback(() => setCullOpen(false), []);
+  const [relinkOpen, setRelinkOpen] = useState(false);
+  const closeRelink = useCallback(() => setRelinkOpen(false), []);
   const [venueOpen, setVenueOpen] = useState(false);
   const closeVenue = useCallback(() => setVenueOpen(false), []);
   const [leftAlone, setLeftAlone] = useState<boolean | null>(null);
@@ -347,6 +350,14 @@ export function CrateActions() {
             onClick: () => setCullOpen(true),
           },
           {
+            id: "crate-relink",
+            label: t("crateRelink.button"),
+            tip: tips.crateRelink,
+            ariaHasPopup: "dialog",
+            disabled: !crates.crateChosen,
+            onClick: () => setRelinkOpen(true),
+          },
+          {
             id: "crate-venue-repeat",
             label: t("venueRepeat.button"),
             tip: tips.crateVenueRepeat,
@@ -420,6 +431,17 @@ export function CrateActions() {
         space={state.space}
         crate={activeCrateId()}
         onClose={closeCull}
+        onLocked={(error) => {
+          void import("../lib/ui/views").then((views) => {
+            views.lockDown(error);
+          });
+        }}
+      />
+      <CrateRelinkDialog
+        open={relinkOpen}
+        space={state.space}
+        crate={activeCrateId()}
+        onClose={closeRelink}
         onLocked={(error) => {
           void import("../lib/ui/views").then((views) => {
             views.lockDown(error);

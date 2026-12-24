@@ -32,6 +32,7 @@ import { colorHex, compare, durationLabel, isNumericSort, sizeLabel } from "../f
 import { bindSoundSort, dropSoundSort, restoreSort, sortBySound, soundSortActive } from "../tracks/sound-sort";
 import { loadGigCheck, showGigFailure } from "../gig/gig";
 import { loadUsbPresets, paintUsbPresetLocks } from "../gig/usb-presets";
+import { loadLostAndFound } from "../gig/lost-and-found";
 import { loadCloud, showCloudFailure } from "../gig/cloud";
 import { loadDrift, showDriftFailure } from "../gig/drift";
 import { loadOctave, showOctaveFailure } from "../gig/octave";
@@ -2960,6 +2961,7 @@ export function setMode(mode: string) {
   if (mode === "gig") {
     loadGigCheck().catch(showGigFailure);
     loadUsbPresets().catch(() => undefined);
+    loadLostAndFound().catch(() => undefined);
   }
   if (mode === "cloud") loadCloud().catch(showCloudFailure);
   if (mode === "portable") loadPortableView().catch(showPortableFailure);
@@ -3180,6 +3182,7 @@ export function wireLibrary(): void {
     if (state.mode === "gig") {
       jobs.push(loadGigCheck().catch(showGigFailure));
       jobs.push(loadUsbPresets().catch(() => undefined));
+      jobs.push(loadLostAndFound().catch(() => undefined));
     }
     if (state.mode === "cloud") jobs.push(loadCloud().catch(showCloudFailure));
     if (state.mode === "portable") jobs.push(loadPortableView().catch(showPortableFailure));
@@ -3244,6 +3247,7 @@ export function wireLibrary(): void {
         return Promise.all([
           loadGigCheck().catch(showGigFailure),
           loadUsbPresets().catch(() => undefined),
+          loadLostAndFound().catch(() => undefined),
         ]).then(() => undefined);
       }
       if (state.mode === "cloud") return loadCloud().catch(showCloudFailure);

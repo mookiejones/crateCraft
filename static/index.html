@@ -327,6 +327,36 @@
           <p id="usb-preset-status" class="gig-status" role="status" aria-live="polite"></p>
           <div id="usb-preset-report" class="gig-report" tabindex="-1"></div>
         </section>
+        <section id="lost-found-panel" class="gig-note" aria-labelledby="lost-found-heading">
+          <h3 id="lost-found-heading" data-i18n="lostFound.heading">Lost and found</h3>
+          <p id="lost-found-intro" data-i18n="lostFound.intro">Write a text file on the gig USB with a name and phone so a finder can reach you. The file is written only when you opt in and enter contact text. An existing file stays until you confirm. The library and the export databases are not changed.</p>
+          <div class="browser-bar">
+            <label><input id="lost-found-opt-in" type="checkbox"> <span data-i18n="lostFound.optIn">Write a lost-and-found file</span></label>
+            <label class="stats-field">
+              <span data-i18n="lostFound.name">Name</span>
+              <input id="lost-found-name" type="text" maxlength="80" aria-label="Lost-and-found name" data-i18n-attr="aria-label:lostFound.nameLabel">
+            </label>
+            <label class="stats-field">
+              <span data-i18n="lostFound.phone">Phone</span>
+              <input id="lost-found-phone" type="text" maxlength="80" aria-label="Lost-and-found phone" data-i18n-attr="aria-label:lostFound.phoneLabel">
+            </label>
+            <label class="stats-field">
+              <span data-i18n="lostFound.other">Other contact</span>
+              <input id="lost-found-other" type="text" maxlength="80" aria-label="Lost-and-found other contact" data-i18n-attr="aria-label:lostFound.otherLabel">
+            </label>
+            <label class="stats-field">
+              <span data-i18n="lostFound.stick">Gig or backup stick</span>
+              <select id="lost-found-stick" aria-label="Stick for the lost-and-found file" data-i18n-attr="aria-label:lostFound.stickLabel"></select>
+            </label>
+          </div>
+          <div class="browser-bar">
+            <button id="lost-found-preview" type="button" data-i18n="lostFound.preview">Preview lost-and-found file</button>
+            <button id="lost-found-apply" type="button" data-i18n="lostFound.apply">Write lost-and-found file</button>
+            <button id="lost-found-undo" type="button" data-i18n="lostFound.undo">Undo lost-and-found write</button>
+          </div>
+          <p id="lost-found-status" class="gig-status" role="status" aria-live="polite"></p>
+          <div id="lost-found-report" class="gig-report" tabindex="-1"></div>
+        </section>
         <p id="gig-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="gig-report" class="gig-report"></div>
       </section>
