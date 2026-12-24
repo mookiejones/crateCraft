@@ -534,6 +534,29 @@ class UsbPresetTests(unittest.TestCase):
         self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
         self.assertEqual(renamed.read_bytes(), before)
 
+    def test_unrecorded_same_named_crate_keeps_dj_edits(self) -> None:
+        """A same-named crate with no last-written record keeps DJ edits."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        crate.parent.mkdir(parents=True, exist_ok=True)
+        # DJ removed same-a and added same-b. crateCraft never recorded this file.
+        crate.write_bytes(usb_presets._crate_bytes(["Music/same-b.mp3"]))
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        preset_id = str(self._save()["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertEqual(plan["updated_count"], 1)
+        self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        self.assertEqual(snapshots_members(crate), ["Music/same-b.mp3"])
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
+        again = usb_presets.preview(stick, preset_id)
+        self._apply(stick, preset_id, fingerprint=again["fingerprint"])
+        self.assertEqual(snapshots_members(crate), ["Music/same-b.mp3"])
+
 
 def snapshots_members(path: Path) -> list[str]:
     """Return crate member paths from a synthetic crate file."""

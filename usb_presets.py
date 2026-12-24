@@ -507,12 +507,14 @@ def _plan(root: Path, preset: Mapping[str, object], *, clear_playlists: bool) ->
         wanted = [str(path) for path in item.get("members") or [] if isinstance(path, str)]
         if dest.is_file() and not dest.is_symlink():
             current = _read_playlist_members(dest, kind)
-            merged = _merged_members(
-                last_written.usb_members(stick_key, rel),
-                current,
-                wanted,
-            )
+            base = last_written.usb_members(stick_key, rel)
+            merged = _merged_members(base, current, wanted)
             item["members"] = merged
+            if base is None:
+                # No record: keep the stick as the DJ left it. Remember the
+                # library membership so the next export can tell a removal
+                # from a track that was never on this stick.
+                item["record_as"] = wanted
             updated.append({"name": dest.stem, "rel": rel})
         else:
             added.append({"name": dest.stem, "rel": rel})
@@ -1130,6 +1132,10 @@ def _merged_members(
 ) -> list[str]:
     """Keep a DJ removal out and leave a DJ-added track in place.
 
+    With no last-written record, the stick playlist stays as it is. A
+    track already missing there is not added back, and a track the DJ
+    put there is not removed.
+
     Args:
         base: Path keys crateCraft last wrote, or None with no record.
         current: Paths in the playlist on the stick now.
@@ -1138,6 +1144,8 @@ def _merged_members(
     Returns:
         Paths to write, current order first, then new wanted tracks.
     """
+    if base is None:
+        return list(current)
     current_keys = [last_written.path_key(item) for item in current]
     wanted_keys = [last_written.path_key(item) for item in wanted]
     plan = last_written.plan_membership(
@@ -1177,6 +1185,10 @@ def _written_members(root: Path, plan: Mapping[str, object]) -> dict[str, list[s
         if kind not in {"crate", "playlist"}:
             continue
         rel = str(item.get("rel") or "")
+        recorded = item.get("record_as")
+        if isinstance(recorded, list):
+            found[rel] = [str(path) for path in recorded if isinstance(path, str)]
+            continue
         dest = root / rel
         if dest.is_file() and not dest.is_symlink():
             found[rel] = _read_playlist_members(dest, kind)

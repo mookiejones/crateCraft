@@ -766,9 +766,12 @@ def export_rekordbox(
     identity = rekordbox_resync.playlist_identity(
         document, theirs, last_written.rekordbox_record()
     )
-    report.extend(rekordbox_resync.identity_lines(identity))
     if identity_out is not None:
         identity_out.update(identity)
+        # The page shows the translated count. The CLI has no page, so the
+        # printed loss report still carries the English sentence.
+    else:
+        report.extend(rekordbox_resync.identity_lines(identity))
     report.extend(change_lines)
     if codes_out is not None:
         codes_out.extend(
