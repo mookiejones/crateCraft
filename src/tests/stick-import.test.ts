@@ -52,6 +52,7 @@ describe("stick import", () => {
   it("gives every new control a tooltip distinct from its label", () => {
     for (const id of [
       "importstick-drive",
+      "importstick-drives",
       "importstick-dest",
       "importstick-cues",
       "importstick-list",
@@ -69,13 +70,21 @@ describe("stick import", () => {
     );
   });
 
-  it("does not fetch when the path is empty", async () => {
-    const fetchMock = vi.fn();
+  it("offers connected sticks when the path is empty", async () => {
+    const fetchMock = vi.fn((url: string) => {
+      expect(String(url)).toBe("/api/stick-import");
+      return Promise.resolve(jsonResponse({
+        writes: false,
+        drives: [{ path: "/Volumes/GIG", label: "GIG" }],
+        dest_default: "/Music/From stick",
+      }));
+    });
     vi.stubGlobal("fetch", fetchMock);
     el("importstick-drive").value = "  ";
     el("importstick-list").click();
     await vi.waitFor(() => expect(el("importstick-status").textContent).toBe("Choose a stick to import."));
-    expect(fetchMock).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(el("importstick-drives").textContent).toContain("GIG"));
+    expect(fetchMock).toHaveBeenCalled();
   });
 
   it("lists crates and previews without writing", async () => {
@@ -126,5 +135,51 @@ describe("stick import", () => {
     expect(el("importstick-status").textContent).toBe("Preview the import before copying. Nothing was written.");
     expect(fetchMock).not.toHaveBeenCalled();
     expect(openConfirm).not.toHaveBeenCalled();
+  });
+
+  it("shows recreated crate counts after apply", async () => {
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      if (String(url).startsWith("/api/stick-import") && init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as { action?: string };
+        if (body.action === "preview") {
+          return Promise.resolve(jsonResponse({
+            preview: true,
+            written: false,
+            kind: "serato",
+            dest: "/Music/From stick",
+            copy_count: 1,
+            matched_count: 1,
+            import_cues: true,
+            crates: [{ name: "Friday", tracks: [{ file: "fresh.mp3" }] }],
+            copy: [{ dest_path: "/Music/From stick/Music/fresh.mp3" }],
+            matched: [{ file: "same-a.mp3", match: "fingerprint" }],
+            cue_fills: [{ library_path: "/Music/same-a.mp3" }],
+            fingerprint: "abc",
+          }));
+        }
+        return Promise.resolve(jsonResponse({
+          preview: false,
+          written: true,
+          kind: "serato",
+          dest: "/Music/From stick",
+          copy_count: 1,
+          matched_count: 1,
+          crates: [{ id: 9, name: "Friday", added: 2 }],
+          snapshot_id: "snap-1",
+        }));
+      }
+      return Promise.resolve(jsonResponse({ writes: false, drives: [] }));
+    }));
+    el("importstick-drive").value = "/Volumes/GIG";
+    el("importstick-dest").value = "/Music/From stick";
+    el("importstick-cues").checked = true;
+    await previewStickImport();
+    expect(el("importstick-report").textContent).toContain("fingerprint");
+    expect(el("importstick-report").textContent).toContain("/Music/same-a.mp3");
+    await applyStickImport();
+    expect(openConfirm).toHaveBeenCalled();
+    const confirm = openConfirm.mock.calls[0]?.[0] as { message?: string };
+    expect(confirm.message).toContain("1");
+    expect(el("importstick-report").textContent).toContain("Friday: 2 tracks");
   });
 });

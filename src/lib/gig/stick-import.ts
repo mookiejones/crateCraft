@@ -16,11 +16,23 @@ export interface StickImportCrate {
   name?: string;
   kind?: string;
   tracks?: { file?: string; path?: string | null }[];
+  added?: number;
 }
 
 export interface StickImportCopy {
   dest_path?: string;
   file?: string;
+}
+
+export interface StickImportMatch {
+  file?: string;
+  match?: string;
+  stick_path?: string;
+}
+
+export interface StickImportCueFill {
+  stick_path?: string;
+  library_path?: string;
 }
 
 export interface StickImportPlan {
@@ -33,6 +45,9 @@ export interface StickImportPlan {
   dest_default?: string;
   crates?: StickImportCrate[];
   copy?: StickImportCopy[];
+  matched?: StickImportMatch[];
+  cue_fills?: StickImportCueFill[];
+  import_cues?: boolean;
   crate_count?: number;
   track_count?: number;
   copy_count?: number;
@@ -69,6 +84,12 @@ export function wireStickImport(): void {
   el("importstick-undo").addEventListener("click", () => {
     void undoStickImport();
   });
+  el("importstick-drives").addEventListener("change", () => {
+    const chosen = el("importstick-drives").value.trim();
+    if (!chosen) return;
+    el("importstick-drive").value = chosen;
+    void loadStickImport();
+  });
 }
 
 /**
@@ -82,7 +103,7 @@ export function unmountStickImport(): void {
 }
 
 /**
- * List crates on the typed stick, or ask for a path when it is empty.
+ * List crates on the typed stick, or offer connected sticks when it is empty.
  *
  * @returns {Promise<void>}
  */
@@ -92,6 +113,7 @@ export async function loadStickImport(): Promise<void> {
     last = null;
     el("importstick-status").textContent = t("importstick.need");
     el("importstick-report").replaceChildren();
+    await offerDrives();
     return;
   }
   const mine = ++token;
@@ -138,12 +160,15 @@ export async function applyStickImport(): Promise<void> {
     fail(t("importstick.needPreview"));
     return;
   }
+  const cues = last.import_cues ? (last.cue_fills?.length ?? 0) : 0;
+  const dest = last.dest || el("importstick-dest").value.trim();
+  const copy = last.copy_count ?? 0;
   const confirmed = await openConfirm({
     title: t("importstick.apply"),
-    message: t("importstick.confirm", {
-      copy: last.copy_count ?? 0,
-      dest: last.dest || el("importstick-dest").value.trim(),
-    }),
+    message:
+      cues > 0
+        ? t("importstick.confirmCues", { copy, dest, cues })
+        : t("importstick.confirm", { copy, dest }),
     confirmLabel: t("importstick.apply"),
   });
   if (!confirmed) return;
@@ -203,6 +228,43 @@ export function repaintStickImport(): void {
   }
 }
 
+async function offerDrives(): Promise<void> {
+  const mine = ++token;
+  try {
+    const response = await fetch("/api/stick-import");
+    if (mine !== token) return;
+    const payload = await readJSON<StickImportPlan>(response).catch((): null => null);
+    if (mine !== token) return;
+    if (!response.ok || payload === null || typeof payload.error === "string") {
+      return;
+    }
+    fillDrives(payload.drives ?? []);
+    if (!el("importstick-dest").value.trim() && payload.dest_default) {
+      el("importstick-dest").value = payload.dest_default;
+    }
+  } catch {
+    return;
+  }
+}
+
+function fillDrives(drives: { path?: string; label?: string }[]): void {
+  const select = el("importstick-drives");
+  const current = el("importstick-drive").value.trim();
+  select.replaceChildren();
+  const blank = document.createElement("option");
+  blank.value = "";
+  blank.textContent = t("importstick.drivesNone");
+  select.append(blank);
+  for (const drive of drives) {
+    if (!drive.path) continue;
+    const option = document.createElement("option");
+    option.value = drive.path;
+    option.textContent = drive.label || drive.path;
+    select.append(option);
+  }
+  select.value = drives.some((drive) => drive.path === current) ? current : "";
+}
+
 async function postPlan(action: "preview" | "apply", confirm: boolean): Promise<void> {
   const drive = el("importstick-drive").value.trim();
   const dest = el("importstick-dest").value.trim();
@@ -238,6 +300,16 @@ async function postPlan(action: "preview" | "apply", confirm: boolean): Promise<
   }
 }
 
+function crateCount(crate: StickImportCrate): number {
+  if (typeof crate.added === "number") return crate.added;
+  return crate.tracks?.length ?? 0;
+}
+
+function matchWord(match: string | undefined): string {
+  if (match === "tags") return t("importstick.matchTags");
+  return t("importstick.matchFingerprint");
+}
+
 function paint(report: StickImportPlan): void {
   if (report.status === "not_connected") {
     el("importstick-status").textContent = t("importstick.offline");
@@ -260,9 +332,11 @@ function paint(report: StickImportPlan): void {
   }
   const reportEl = el("importstick-report");
   reportEl.replaceChildren();
-  const kind = document.createElement("p");
-  kind.textContent = t("importstick.kind", { kind: report.kind || "" });
-  reportEl.append(kind);
+  if (report.status !== "not_connected" && report.kind) {
+    const kind = document.createElement("p");
+    kind.textContent = t("importstick.kind", { kind: report.kind });
+    reportEl.append(kind);
+  }
   if (report.dest) {
     const dest = document.createElement("p");
     dest.textContent = t("importstick.destLine", { dest: report.dest });
@@ -271,10 +345,9 @@ function paint(report: StickImportPlan): void {
   const list = document.createElement("ul");
   for (const crate of report.crates ?? []) {
     const item = document.createElement("li");
-    const tracks = crate.tracks?.length ?? 0;
     item.textContent = t("importstick.crateLine", {
       name: crate.name || "",
-      count: tracks,
+      count: crateCount(crate),
     });
     list.append(item);
   }
@@ -284,6 +357,23 @@ function paint(report: StickImportPlan): void {
     const line = document.createElement("p");
     line.textContent = t("importstick.copyLine", { dest: item.dest_path });
     reportEl.append(line);
+  }
+  for (const item of report.matched ?? []) {
+    const line = document.createElement("p");
+    line.textContent = t("importstick.matchLine", {
+      match: matchWord(item.match),
+      file: item.file || item.stick_path || "",
+    });
+    reportEl.append(line);
+  }
+  if (report.import_cues) {
+    for (const item of report.cue_fills ?? []) {
+      const line = document.createElement("p");
+      line.textContent = t("importstick.cueLine", {
+        file: item.library_path || item.stick_path || "",
+      });
+      reportEl.append(line);
+    }
   }
   if ((report.overwrite_refused ?? 0) > 0) {
     const refuse = document.createElement("p");

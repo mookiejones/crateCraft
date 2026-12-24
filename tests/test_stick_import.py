@@ -175,7 +175,7 @@ class StickImportTests(unittest.TestCase):
                 }
             )
             self.assertTrue(applied["written"])
-            copied = dest / "fresh.mp3"
+            copied = dest / "Music" / "fresh.mp3"
             self.assertTrue(copied.is_file())
             self.assertEqual(copied.read_bytes(), stick_before)
             self.assertEqual(track.read_bytes(), stick_before)
@@ -184,6 +184,16 @@ class StickImportTests(unittest.TestCase):
             self.assertIn("From stick", names)
             self.assertIn("Friday", names)
             self.assertGreater(_asset_count(temp.db), 2)
+            with closing(sqlite3.connect(temp.db)) as conn:
+                row = conn.execute(
+                    "SELECT name, artist FROM asset WHERE portable_id = ?",
+                    (str(copied),),
+                ).fetchone()
+            self.assertIsNotNone(row)
+            self.assertEqual(row[0], "Fresh")
+            self.assertEqual(row[1], "DJ")
+            friday = applied["crates"]
+            self.assertEqual(friday[0]["added"], 1)
             import tags
 
             cues = tags.read_serato_tags(str(copied))["cues"]
@@ -223,8 +233,8 @@ class StickImportTests(unittest.TestCase):
                 rekordbox_open=lambda: False,
             )
             self.assertTrue(applied["written"])
-            self.assertTrue((dest / "new.mp3").is_file())
-            self.assertEqual((dest / "new.mp3").read_bytes(), b"ID3rekordbox-new")
+            self.assertTrue((dest / "Contents" / "new.mp3").is_file())
+            self.assertEqual((dest / "Contents" / "new.mp3").read_bytes(), b"ID3rekordbox-new")
             self.assertIn("Saturday", _crate_names(temp.db))
             self.assertEqual(track.read_bytes(), b"ID3rekordbox-new")
 
@@ -248,7 +258,7 @@ class StickImportTests(unittest.TestCase):
             self.assertEqual(plan["matched"][0]["match"], "fingerprint")
             applied = stick_import.apply(str(stick), str(dest), library.LIBRARY_SPACE)
             self.assertTrue(applied["written"])
-            self.assertFalse((dest / "fresh.mp3").exists())
+            self.assertFalse((dest / "Music" / "fresh.mp3").exists())
             self.assertEqual(library_file.read_bytes(), payload)
             self.assertIn("Friday", _crate_names(temp.db))
 
@@ -257,7 +267,8 @@ class StickImportTests(unittest.TestCase):
             stick = self._serato_stick(temp.root, [("fresh.mp3", b"ID3stick-bytes")])
             dest = self._dest()
             dest.mkdir(parents=True)
-            existing = dest / "fresh.mp3"
+            existing = dest / "Music" / "fresh.mp3"
+            existing.parent.mkdir(parents=True)
             existing.write_bytes(b"ID3library-bytes")
             plan = stick_import.preview(str(stick), str(dest), library.LIBRARY_SPACE)
             self.assertGreaterEqual(plan["overwrite_refused"], 1)
@@ -364,7 +375,7 @@ class StickImportTests(unittest.TestCase):
             self.assertEqual(plan["matched"][0]["match"], "tags")
             applied = stick_import.apply(str(stick), str(dest), library.LIBRARY_SPACE)
             self.assertTrue(applied["written"])
-            self.assertFalse((dest / "fresh.mp3").exists())
+            self.assertFalse((dest / "Music" / "fresh.mp3").exists())
             self.assertEqual(library_file.read_bytes(), b"ID3library-other-bytes")
 
     def test_copy_folder_on_the_stick_is_refused(self) -> None:
@@ -394,6 +405,131 @@ class StickImportTests(unittest.TestCase):
             self.assertEqual(raised.exception.message, stick_import.FINGERPRINT)
             self.assertFalse(dest.exists())
             self.assertEqual(temp.db.read_bytes(), before)
+
+    def test_same_file_name_in_two_folders_keeps_the_layout(self) -> None:
+        with TempLibrary() as temp:
+            stick = temp.root / "SERATO STICK"
+            crates = stick / "_Serato_" / "Subcrates"
+            crates.mkdir(parents=True)
+            first = stick / "Music" / "A" / "tune.mp3"
+            second = stick / "Music" / "B" / "tune.mp3"
+            _id3(first, _payload([]), title="One", artist="A")
+            _id3(second, _payload([]), title="Two", artist="B")
+            (crates / "Friday.crate").write_bytes(
+                BUILDER.crate_bytes(["Music/A/tune.mp3", "Music/B/tune.mp3"])
+            )
+            dest = self._dest()
+            plan = stick_import.preview(str(stick), str(dest), library.LIBRARY_SPACE)
+            self.assertEqual(plan["copy_count"], 2)
+            self.assertEqual(plan["overwrite_refused"], 0)
+            applied = stick_import.apply(str(stick), str(dest), library.LIBRARY_SPACE)
+            self.assertTrue(applied["written"])
+            self.assertTrue((dest / "Music" / "A" / "tune.mp3").is_file())
+            self.assertTrue((dest / "Music" / "B" / "tune.mp3").is_file())
+
+    def test_cue_import_is_part_of_the_preview_fingerprint(self) -> None:
+        with TempLibrary() as temp:
+            library_file = temp.root / "Music" / "same-a.mp3"
+            library_file.parent.mkdir(parents=True, exist_ok=True)
+            library_file.write_bytes(b"ID3library-no-cues")
+            with closing(sqlite3.connect(temp.db)) as conn:
+                conn.execute(
+                    "UPDATE asset SET portable_id = ?, name = ?, artist = ? WHERE id = 1",
+                    (str(library_file), "Same", "Artist"),
+                )
+                conn.commit()
+            stick = temp.root / "SERATO STICK"
+            stick_file = stick / "Music" / "fresh.mp3"
+            _id3(stick_file, _payload([(0, 9000, "Deck")]), title="Same", artist="Artist")
+            crates = stick / "_Serato_" / "Subcrates"
+            crates.mkdir(parents=True)
+            (crates / "Friday.crate").write_bytes(BUILDER.crate_bytes(["Music/fresh.mp3"]))
+            dest = self._dest()
+            plan = stick_import.preview(
+                str(stick), str(dest), library.LIBRARY_SPACE, import_cues=False
+            )
+            self.assertEqual(plan["cue_fills"], [])
+            with self.assertRaises(library.LibraryError) as raised:
+                stick_import.action(
+                    {
+                        "action": "apply",
+                        "drive": str(stick),
+                        "dest": str(dest),
+                        "space": library.LIBRARY_SPACE,
+                        "confirm": True,
+                        "import_cues": True,
+                        "fingerprint": plan["fingerprint"],
+                    }
+                )
+            self.assertEqual(raised.exception.message, stick_import.FINGERPRINT)
+            self.assertEqual(library_file.read_bytes(), b"ID3library-no-cues")
+
+    def test_undo_keeps_an_edited_copy_and_removes_an_unchanged_copy(self) -> None:
+        with TempLibrary() as temp:
+            stick = temp.root / "SERATO STICK"
+            crates = stick / "_Serato_" / "Subcrates"
+            crates.mkdir(parents=True)
+            keep = stick / "Music" / "keep.mp3"
+            edit = stick / "Music" / "edit.mp3"
+            _id3(keep, _payload([]), title="Keep", artist="DJ")
+            _id3(edit, _payload([]), title="Edit", artist="DJ")
+            (crates / "Friday.crate").write_bytes(
+                BUILDER.crate_bytes(["Music/keep.mp3", "Music/edit.mp3"])
+            )
+            dest = self._dest()
+            applied = stick_import.apply(str(stick), str(dest), library.LIBRARY_SPACE)
+            kept = dest / "Music" / "keep.mp3"
+            changed = dest / "Music" / "edit.mp3"
+            changed.write_bytes(changed.read_bytes() + b"edited")
+            undone = stick_import.undo(str(applied["snapshot_id"]))
+            self.assertTrue(undone["undone"])
+            self.assertEqual(undone["removed"], 1)
+            self.assertFalse(kept.exists())
+            self.assertTrue(changed.is_file())
+            self.assertTrue(changed.read_bytes().endswith(b"edited"))
+
+    def test_undo_refuses_when_the_library_changed(self) -> None:
+        with TempLibrary() as temp:
+            stick = self._serato_stick(temp.root, [("fresh.mp3", b"ID3fresh")])
+            dest = self._dest()
+            applied = stick_import.apply(str(stick), str(dest), library.LIBRARY_SPACE)
+            with closing(sqlite3.connect(temp.db)) as conn:
+                conn.execute("UPDATE asset SET name = ? WHERE id = 1", ("Changed",))
+                conn.commit()
+            with self.assertRaises(library.LibraryError) as raised:
+                stick_import.undo(str(applied["snapshot_id"]))
+            self.assertEqual(raised.exception.message, stick_import.UNDO_CHANGED)
+            self.assertTrue((dest / "Music" / "fresh.mp3").is_file())
+
+    def test_already_copied_file_joins_the_recreated_crate(self) -> None:
+        with TempLibrary() as temp:
+            stick = self._serato_stick(temp.root, [("fresh.mp3", b"ID3fresh-bytes")])
+            dest = self._dest()
+            copied = dest / "Music" / "fresh.mp3"
+            copied.parent.mkdir(parents=True)
+            copied.write_bytes(b"ID3fresh-bytes")
+            plan = stick_import.preview(str(stick), str(dest), library.LIBRARY_SPACE)
+            self.assertEqual(plan["copy_count"], 1)
+            self.assertTrue(plan["copy"][0]["present"])
+            applied = stick_import.apply(str(stick), str(dest), library.LIBRARY_SPACE)
+            self.assertTrue(applied["written"])
+            self.assertEqual(applied["crates"][0]["added"], 1)
+            self.assertEqual(copied.read_bytes(), b"ID3fresh-bytes")
+            stick_import.undo(str(applied["snapshot_id"]))
+            self.assertTrue(copied.is_file())
+
+    def test_windows_drive_prefix_resolves_on_the_stick(self) -> None:
+        with TempLibrary() as temp:
+            stick = self._serato_stick(temp.root, [("fresh.mp3", b"ID3fresh")])
+            crates = stick / "_Serato_" / "Subcrates"
+            (crates / "Friday.crate").write_bytes(
+                BUILDER.crate_bytes(["D:/Music/fresh.mp3"])
+            )
+            listed = stick_import.listing(str(stick))
+            self.assertEqual(
+                listed["crates"][0]["tracks"][0]["path"],
+                str((stick / "Music" / "fresh.mp3").resolve()),
+            )
 
     def test_docs_name_the_route(self) -> None:
         architecture = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")

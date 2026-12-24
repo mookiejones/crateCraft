@@ -386,6 +386,10 @@
             <input id="importstick-drive" type="text" aria-label="Stick to import" data-i18n-attr="aria-label:importstick.driveLabel" autocomplete="off">
           </label>
           <label class="stats-field">
+            <span data-i18n="importstick.drives">Connected sticks</span>
+            <select id="importstick-drives" aria-label="Connected sticks" data-i18n-attr="aria-label:importstick.drivesLabel"></select>
+          </label>
+          <label class="stats-field">
             <span data-i18n="importstick.dest">Copy folder</span>
             <input id="importstick-dest" type="text" aria-label="Folder for new tracks" data-i18n-attr="aria-label:importstick.destLabel" autocomplete="off">
           </label>
@@ -398,7 +402,7 @@
           <button id="importstick-apply" type="button" data-i18n="importstick.apply">Import stick</button>
           <button id="importstick-undo" type="button" data-i18n="importstick.undo">Undo import</button>
         </div>
-        <p id="importstick-intro" class="gig-note" data-i18n="importstick.intro">Point crateCraft at a Serato or rekordbox stick. Crates and playlists are listed. Duplicates are matched by fingerprint and tags. Only new files are copied. Crates are recreated under From stick. Cues and grids travel with the copied files.</p>
+        <p id="importstick-intro" class="gig-note" data-i18n="importstick.intro">Point crateCraft at a Serato or rekordbox stick. Crates and playlists are listed. Duplicates are matched by fingerprint and tags. Only new files are copied. Crates are recreated under From stick. Serato cues and grids travel with the copied files. Rekordbox cues kept in PIONEER/USBANLZ are not carried.</p>
         <p id="importstick-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="importstick-report" class="gig-report" tabindex="-1"></div>
       </section>

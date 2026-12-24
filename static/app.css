@@ -3382,7 +3382,8 @@ dialog .settings-field select {
   background: var(--manila-deep);
 }
 
-#importstick-panel .stats-field input[type="text"] {
+#importstick-panel .stats-field input[type="text"],
+#importstick-panel .stats-field select {
   color: var(--ink);
   background: var(--manila);
   border: 1px solid var(--color-control-edge);

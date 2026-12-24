@@ -226,6 +226,7 @@ export interface ElementIds {
   "usbdrift-report": HTMLDivElement;
   "importstick-panel": HTMLElement;
   "importstick-drive": HTMLInputElement;
+  "importstick-drives": HTMLSelectElement;
   "importstick-dest": HTMLInputElement;
   "importstick-cues": HTMLInputElement;
   "importstick-list": HTMLButtonElement;

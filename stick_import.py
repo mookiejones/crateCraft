@@ -220,20 +220,42 @@ def apply(
             if isinstance(asset_id, int) and isinstance(stick_path, str):
                 id_for[stick_path] = asset_id
         stick_root = Path(str(plan["drive"]))
+        inserted: list[tuple[int, str, str]] = []
         for item in plan["copy"]:
-            source = _safe_file(stick_root, Path(str(item["stick_path"])))
+            stick_path = str(item.get("stick_path") or "")
+            source = _safe_file(stick_root, Path(stick_path))
             target = _safe_under(dest_root, Path(str(item["dest_path"])))
             if source is None or target is None:
                 raise LibraryError(VERIFY, 500)
-            digest = _copy_new(source, target, dest_root)
-            copied.append((target, digest))
+            if item.get("present") is True:
+                if not target.is_file() or _sha256(target) != str(item.get("sha256") or ""):
+                    raise LibraryError(VERIFY, 500)
+            else:
+                digest = _copy_new(source, target, dest_root)
+                copied.append((target, digest))
             asset_id = _insert_asset(conn, space, target, item)
+            id_for[stick_path] = asset_id
             id_for[str(source)] = asset_id
+            inserted.append(
+                (
+                    asset_id,
+                    str(item.get("title") or target.stem),
+                    str(item.get("artist") or ""),
+                )
+            )
         created = _recreate_crates(conn, space, plan["crates"], id_for)
         filled = 0
         if import_cues:
             filled = _carry_missing_cues(plan["cue_fills"])
-        _verify(conn, space, created, copied)
+        _verify(conn, space, created, copied, inserted)
+
+        def check(verify: sqlite3.Connection) -> None:
+            try:
+                _verify(verify, space, created, copied, inserted)
+            except LibraryError as exc:
+                raise safe_write.VerifyMismatch(VERIFY) from exc
+
+        session.check(check)  # type: ignore[attr-defined]
         public = _public(plan, preview=False, written=True)
         public.update(
             {
@@ -253,7 +275,7 @@ def apply(
         raise
     snapshot_id = result.get("snapshot_id")
     if result.get("written") and isinstance(snapshot_id, str) and snapshot_id:
-        _remember(snapshot_id, copied, str(plan["drive"]))
+        _remember(snapshot_id, copied, str(plan["drive"]), _library_mark())
     return result
 
 
@@ -282,6 +304,9 @@ def undo(
     copies = record.get("copies")
     if not isinstance(copies, list):
         raise LibraryError(UNDO_MISSING, 409)
+    stored = record.get("library")
+    if not isinstance(stored, str) or stored != _library_mark():
+        raise LibraryError(UNDO_CHANGED, 409)
     safe_write.undo_preimage(snapshot_id, operation="stick_import_undo", target=IMPORT_FOLDER)
     removed = 0
     for row in copies:
@@ -392,18 +417,21 @@ def _plan(
             if stick_path in seen_stick:
                 continue
             seen_stick.add(stick_path)
-            decision = _classify(Path(stick_path), dest_root, library_index)
+            decision = _classify(Path(stick_path), dest_root, library_index, root)
             decision["stick_path"] = stick_path
             decision["file"] = Path(stick_path).name
-            decision["title"] = track.get("title") or ""
-            decision["artist"] = track.get("artist") or ""
             if decision["action"] == "match":
                 matched.append(decision)
-                if import_cues and decision.get("library_path"):
+                library_path = decision.get("library_path")
+                if (
+                    import_cues
+                    and isinstance(library_path, str)
+                    and _needs_cue_fill(stick_path, library_path)
+                ):
                     cue_fills.append(
                         {
                             "stick_path": stick_path,
-                            "library_path": decision["library_path"],
+                            "library_path": library_path,
                         }
                     )
             elif decision["action"] == "copy":
@@ -417,7 +445,10 @@ def _plan(
                 "tracks": members,
             }
         )
-    fingerprint = _fingerprint(root, dest_root, copies, matched, crate_plans)
+    copies, skipped = _refuse_dest_collisions(copies, skipped)
+    fingerprint = _fingerprint(
+        root, dest_root, copies, matched, crate_plans, import_cues, cue_fills
+    )
     return {
         "status": scanned["status"],
         "drive": str(root),
@@ -440,6 +471,7 @@ def _classify(
     stick_file: Path,
     dest_root: Path,
     index: dict[str, object],
+    stick_root: Path,
 ) -> dict[str, object]:
     """Decide match, copy, or skip for one stick file."""
     if stick_file.is_symlink() or not stick_file.is_file():
@@ -454,21 +486,16 @@ def _classify(
     artist = tags_found.get("artist") or ""
     if hit is None:
         hit = _tag_hit(index, title, artist, None)
-    dest_path = _safe_under(dest_root, dest_root / stick_file.name)
+    dest_path = _dest_for(stick_file, stick_root, dest_root)
     if dest_path is None:
         return {"action": "refuse", "reason": "overwrite", "sha256": digest}
+    present = False
     if dest_path.exists():
         if dest_path.is_file() and _sha256(dest_path) == digest:
             if hit is None:
-                return {
-                    "action": "match",
-                    "reason": "already_copied",
-                    "asset_id": None,
-                    "library_path": str(dest_path),
-                    "dest_path": str(dest_path),
-                    "sha256": digest,
-                    "match": "fingerprint",
-                }
+                present = True
+            # Same bytes already in the copy folder and already in the library:
+            # keep the library match below.
         else:
             return {
                 "action": "refuse",
@@ -490,12 +517,13 @@ def _classify(
         }
     return {
         "action": "copy",
-        "reason": None,
+        "reason": "already_copied" if present else None,
         "dest_path": str(dest_path),
         "sha256": digest,
         "title": title,
         "artist": artist,
         "size": stick_file.stat().st_size,
+        "present": present,
     }
 
 
@@ -648,18 +676,9 @@ def _rekordbox_crates(
 
 
 def _extra_files(plan: Mapping[str, object]) -> list[Path]:
-    """Paths the write will create or rewrite, for the preimage."""
+    """Library files this write will rewrite. New copies stay out of the snapshot."""
     extra: list[Path] = []
     seen: set[str] = set()
-    copies = plan.get("copy")
-    if isinstance(copies, list):
-        for item in copies:
-            if not isinstance(item, dict):
-                continue
-            dest_path = item.get("dest_path")
-            if isinstance(dest_path, str) and dest_path and dest_path not in seen:
-                seen.add(dest_path)
-                extra.append(Path(dest_path))
     if plan.get("import_cues") is True:
         fills = plan.get("cue_fills")
         if isinstance(fills, list):
@@ -757,6 +776,7 @@ def _recreate_crates(
         if not isinstance(child_id, int):
             raise LibraryError("The crate could not be created.")
         added = 0
+        members_added: list[int] = []
         tracks = crate.get("tracks")
         if isinstance(tracks, list):
             for stick_path in tracks:
@@ -765,8 +785,21 @@ def _recreate_crates(
                     continue
                 library._membership(conn, child_id, asset_id, space, True)
                 added += 1
-        created.append({"id": child_id, "name": name, "added": added})
+                members_added.append(asset_id)
+        created.append(
+            {"id": child_id, "name": name, "added": added, "members": members_added}
+        )
     return created
+
+
+def _needs_cue_fill(stick_path: str, library_path: str) -> bool:
+    """True when the library file has no cues and the stick file does."""
+    library_file = Path(library_path)
+    if not library_file.is_file() or library_file.is_symlink():
+        return False
+    if tags.read_serato_tags(str(library_file))["cues"]:
+        return False
+    return bool(tags.read_serato_tags(stick_path)["cues"])
 
 
 def _carry_missing_cues(fills: Sequence[Mapping[str, object]]) -> int:
@@ -795,15 +828,48 @@ def _verify(
     space: str,
     created: Sequence[Mapping[str, object]],
     copied: Sequence[tuple[Path, str]],
+    inserted: Sequence[tuple[int, str, str]],
 ) -> None:
-    """Fail when a copy hash or a crate membership does not match."""
-    del conn, space
+    """Fail when a copy, inserted track, or crate membership does not match."""
+    del space
     for path, digest in copied:
         if not path.is_file() or _sha256(path) != digest:
             raise LibraryError(VERIFY, 500)
-    for crate in created:
-        if not isinstance(crate.get("id"), int):
+    for asset_id, name, artist in inserted:
+        row = conn.execute(
+            "SELECT name, artist FROM asset WHERE id = ?",
+            (asset_id,),
+        ).fetchone()
+        if row is None or str(row[0] or "") != name or str(row[1] or "") != artist:
             raise LibraryError(VERIFY, 500)
+    for crate in created:
+        crate_id = crate.get("id")
+        if not isinstance(crate_id, int):
+            raise LibraryError(VERIFY, 500)
+        named = conn.execute(
+            "SELECT name FROM container WHERE id = ?",
+            (crate_id,),
+        ).fetchone()
+        if named is None:
+            raise LibraryError(VERIFY, 500)
+        members = crate.get("members")
+        if not isinstance(members, list):
+            raise LibraryError(VERIFY, 500)
+        stored = {
+            int(row[0])
+            for row in conn.execute(
+                """
+                SELECT ca.asset_id FROM container_asset ca
+                JOIN location_container lc ON lc.id = ca.location_container_id
+                WHERE lc.container_id = ?
+                """,
+                (crate_id,),
+            )
+            if row[0] is not None
+        }
+        for asset_id in members:
+            if not isinstance(asset_id, int) or asset_id not in stored:
+                raise LibraryError(VERIFY, 500)
 
 
 def _public(plan: Mapping[str, object], *, preview: bool, written: bool) -> dict[str, object]:
@@ -831,6 +897,7 @@ def _public(plan: Mapping[str, object], *, preview: bool, written: bool) -> dict
         "skipped_count": len(plan.get("skipped") or []),
         "overwrite_refused": len(refuse),
         "import_cues": plan.get("import_cues"),
+        "cue_fills": plan.get("cue_fills"),
         "fingerprint": plan.get("fingerprint"),
         "overwrite": False,
         "stick_writes": False,
@@ -963,6 +1030,8 @@ def _resolve_on_stick(root: Path, stored: str) -> Path | None:
     text = unicodedata.normalize("NFC", stored.replace("\\", "/")).strip()
     if not text or "\x00" in text:
         return None
+    if len(text) >= 2 and text[0].isalpha() and text[1] == ":":
+        text = text[2:]
     relative = text.lstrip("/")
     if ".." in Path(relative).parts:
         return None
@@ -1039,6 +1108,58 @@ def _normalized(path: Path | str) -> str | None:
     return stick_health.normalized_drive(path)
 
 
+def _dest_for(stick_file: Path, stick_root: Path, dest_root: Path) -> Path | None:
+    """Keep the stick folder layout under the copy folder."""
+    safe = _safe_file(stick_root, stick_file)
+    if safe is None:
+        return None
+    base = _normalized(stick_root)
+    if base is None:
+        return None
+    full = os.fspath(safe)
+    if full != base and not full.startswith(base + os.sep):
+        return None
+    if not full.startswith(base + os.sep):
+        return None
+    relative = full[len(base) + 1 :]
+    if not relative or ".." in Path(relative).parts:
+        return None
+    joined = os.path.normpath(os.path.join(os.fspath(dest_root), relative))
+    return _safe_under(dest_root, Path(joined))
+
+
+def _refuse_dest_collisions(
+    copies: list[dict[str, object]],
+    skipped: list[dict[str, object]],
+) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    """Refuse two planned copies that would land on the same destination."""
+    seen: set[str] = set()
+    kept: list[dict[str, object]] = []
+    for item in copies:
+        dest_path = item.get("dest_path")
+        if not isinstance(dest_path, str) or not dest_path or dest_path in seen:
+            skipped.append({**item, "action": "refuse", "reason": "overwrite"})
+            continue
+        seen.add(dest_path)
+        kept.append(item)
+    return kept, skipped
+
+
+def _library_mark() -> str:
+    """Hash library rows so undo can refuse a later edit."""
+    conn = library.read_conn()
+    try:
+        digest = hashlib.sha256()
+        for table in ("asset", "container", "container_asset"):
+            digest.update(table.encode("utf-8"))
+            rows = conn.execute(f"SELECT * FROM {table} ORDER BY id").fetchall()
+            for row in rows:
+                digest.update(repr(tuple(row)).encode("utf-8"))
+        return digest.hexdigest()
+    finally:
+        conn.close()
+
+
 def _safe_under(root: Path, candidate: Path) -> Path | None:
     """Return ``candidate`` only when its real path stays inside ``root``."""
     base = _normalized(root)
@@ -1107,14 +1228,27 @@ def _fingerprint(
     copies: Sequence[Mapping[str, object]],
     matched: Sequence[Mapping[str, object]],
     crates: Sequence[Mapping[str, object]],
+    import_cues: bool,
+    cue_fills: Sequence[Mapping[str, object]],
 ) -> str:
     """Hash the plan so apply can refuse a stale preview."""
     payload = {
         "drive": str(root),
         "dest": str(dest),
-        "copy": [item.get("sha256") for item in copies],
+        "copy": [
+            {"sha256": item.get("sha256"), "dest_path": item.get("dest_path")}
+            for item in copies
+        ],
         "matched": [item.get("asset_id") for item in matched],
         "crates": [item.get("name") for item in crates],
+        "import_cues": import_cues,
+        "cue_fills": [
+            {
+                "stick_path": item.get("stick_path"),
+                "library_path": item.get("library_path"),
+            }
+            for item in cue_fills
+        ],
     }
     blob = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
@@ -1154,11 +1288,17 @@ def _store_path() -> Path:
     return Path(app_config.config_dir()) / STORE_NAME
 
 
-def _remember(snapshot_id: str, copies: Sequence[tuple[Path, str]], drive: str) -> None:
+def _remember(
+    snapshot_id: str,
+    copies: Sequence[tuple[Path, str]],
+    drive: str,
+    library_mark: str,
+) -> None:
     """Save the undo record. Does not write the stick."""
     payload = {
         "snapshot_id": snapshot_id,
         "drive": drive,
+        "library": library_mark,
         "copies": [{"path": str(path), "sha256": digest} for path, digest in copies],
     }
     path = _store_path()

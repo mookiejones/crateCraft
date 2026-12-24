@@ -16310,6 +16310,9 @@ Error generating stack: ` + x.message + `
         "mode.importstick": "Preview first. Only new files are copied. Existing library files and cues stay. The stick is not written or formatted.",
         "importstick.drive": "Stick",
         "importstick.driveLabel": "Stick to import",
+        "importstick.drives": "Connected sticks",
+        "importstick.drivesLabel": "Connected sticks",
+        "importstick.drivesNone": "No connected stick",
         "importstick.dest": "Copy folder",
         "importstick.destLabel": "Folder for new tracks",
         "importstick.cues": "Carry cues onto matched tracks that have none",
@@ -16317,7 +16320,7 @@ Error generating stack: ` + x.message + `
         "importstick.preview": "Preview import",
         "importstick.apply": "Import stick",
         "importstick.undo": "Undo import",
-        "importstick.intro": "Point crateCraft at a Serato or rekordbox stick. Crates and playlists are listed. Duplicates are matched by fingerprint and tags. Only new files are copied. Crates are recreated under From stick. Cues and grids travel with the copied files.",
+        "importstick.intro": "Point crateCraft at a Serato or rekordbox stick. Crates and playlists are listed. Duplicates are matched by fingerprint and tags. Only new files are copied. Crates are recreated under From stick. Serato cues and grids travel with the copied files. Rekordbox cues kept in PIONEER/USBANLZ are not carried.",
         "importstick.need": "Choose a stick to import.",
         "importstick.needDest": "Choose a folder for the copied tracks.",
         "importstick.offline": "That stick is not connected.",
@@ -16353,8 +16356,14 @@ Error generating stack: ` + x.message + `
         "importstick.undone": "The stick import was undone.",
         "importstick.needPreview": "Preview the import before copying. Nothing was written.",
         "importstick.confirm": "Copy {copy} new files into {dest} and recreate the crates? Existing library files stay. The stick is not written.",
+        "importstick.confirmCues": "Copy {copy} new files into {dest} and recreate the crates? This also copies stick cues onto {cues} matched tracks that have none. Existing library files stay. The stick is not written.",
         "importstick.copyLine": "New file: {dest}",
+        "importstick.matchLine": "Already in the library ({match}): {file}",
+        "importstick.cueLine": "Cue copy onto matched track: {file}",
+        "importstick.matchFingerprint": "fingerprint",
+        "importstick.matchTags": "tags",
         "tooltip.importstickDrive": "Path of the Serato or rekordbox stick. Listing and preview only read it.",
+        "tooltip.importstickDrives": "Pick a connected stick. The path box fills in. Nothing is copied.",
         "tooltip.importstickDest": "Folder that receives tracks the library does not already have. Existing files here are not replaced.",
         "tooltip.importstickCues": "When a matched library file has no cues, copy the stick cues onto it. A file that already has cues stays as it is.",
         "tooltip.importstickList": "List crates or playlists on this stick. Nothing is copied.",
@@ -20561,6 +20570,9 @@ Error generating stack: ` + x.message + `
         "mode.importstick": "Primero la vista previa. Solo se copian archivos nuevos. Los archivos y cues de la biblioteca se quedan. El USB no se escribe ni se formatea.",
         "importstick.drive": "USB",
         "importstick.driveLabel": "USB para importar",
+        "importstick.drives": "USB conectados",
+        "importstick.drivesLabel": "USB conectados",
+        "importstick.drivesNone": "Ningún USB conectado",
         "importstick.dest": "Carpeta de copia",
         "importstick.destLabel": "Carpeta para pistas nuevas",
         "importstick.cues": "Llevar cues a pistas coincidentes que no tienen",
@@ -20568,7 +20580,7 @@ Error generating stack: ` + x.message + `
         "importstick.preview": "Vista previa",
         "importstick.apply": "Importar USB",
         "importstick.undo": "Deshacer importación",
-        "importstick.intro": "Apunta crateCraft a un USB de Serato o rekordbox. Se listan cajas y listas. Los duplicados se reconocen por huella y etiquetas. Solo se copian archivos nuevos. Las cajas se recrean en la carpeta From stick. Los cues y las rejillas viajan con los archivos copiados.",
+        "importstick.intro": "Apunta crateCraft a un USB de Serato o rekordbox. Se listan cajas y listas. Los duplicados se reconocen por huella y etiquetas. Solo se copian archivos nuevos. Las cajas se recrean en la carpeta From stick. Los cues y las rejillas de Serato viajan con los archivos copiados. Los cues de rekordbox en PIONEER/USBANLZ no se llevan.",
         "importstick.need": "Elige un USB para importar.",
         "importstick.needDest": "Elige una carpeta para las pistas copiadas.",
         "importstick.offline": "Ese USB no está conectado.",
@@ -20604,8 +20616,14 @@ Error generating stack: ` + x.message + `
         "importstick.undone": "Se deshizo la importación del USB.",
         "importstick.needPreview": "Haz la vista previa antes de copiar. No se escribió nada.",
         "importstick.confirm": "¿Copiar {copy} archivos nuevos a {dest} y recrear las cajas? Los archivos de la biblioteca se quedan. El USB no se escribe.",
+        "importstick.confirmCues": "¿Copiar {copy} archivos nuevos a {dest} y recrear las cajas? También se copian cues del USB a {cues} pistas coincidentes que no tienen. Los archivos de la biblioteca se quedan. El USB no se escribe.",
         "importstick.copyLine": "Archivo nuevo: {dest}",
+        "importstick.matchLine": "Ya está en la biblioteca ({match}): {file}",
+        "importstick.cueLine": "Copia de cues a la pista coincidente: {file}",
+        "importstick.matchFingerprint": "huella",
+        "importstick.matchTags": "etiquetas",
         "tooltip.importstickDrive": "Ruta del USB de Serato o rekordbox. Listar y la vista previa solo lo leen.",
+        "tooltip.importstickDrives": "Elige un USB conectado. Se rellena la ruta. No se copia nada.",
         "tooltip.importstickDest": "Carpeta que recibe las pistas que la biblioteca aún no tiene. Los archivos que ya están aquí no se sustituyen.",
         "tooltip.importstickCues": "Si un archivo coincidente de la biblioteca no tiene cues, copia los cues del USB. Un archivo que ya tiene cues se queda igual.",
         "tooltip.importstickList": "Lista cajas o listas de este USB. No se copia nada.",
@@ -21268,6 +21286,7 @@ Error generating stack: ` + x.message + `
       "usbdrift-drive": tips.usbdriftDrive,
       "usbdrift-run": tips.usbdriftRun,
       "importstick-drive": tips.importstickDrive,
+      "importstick-drives": tips.importstickDrives,
       "importstick-dest": tips.importstickDest,
       "importstick-cues": tips.importstickCues,
       "importstick-list": tips.importstickList,
@@ -22065,6 +22084,7 @@ Error generating stack: ` + x.message + `
         usbdriftRun: spec("tooltip.usbdriftRun"),
         viewImportstick: spec("tooltip.viewImportstick"),
         importstickDrive: spec("tooltip.importstickDrive"),
+        importstickDrives: spec("tooltip.importstickDrives"),
         importstickDest: spec("tooltip.importstickDest"),
         importstickCues: spec("tooltip.importstickCues"),
         importstickList: spec("tooltip.importstickList"),
@@ -106969,15 +106989,15 @@ ${card.lines.join(`
           el("gig-status").textContent = t("gigLock.queued");
           return;
         }
-        let crateCount = (preview.children ?? []).length;
-        if (!crateCount) {
+        let crateCount2 = (preview.children ?? []).length;
+        if (!crateCount2) {
           el("gig-status").textContent = t("gig.tonightEmpty");
           return;
         }
         let folder = String(preview.folder || "_crateCraft generated"), tonight = String(preview.tonight || "Tonight");
         if (!await openConfirm({
           title: t("gig.tonight"),
-          message: t("gig.tonightConfirm", { count: crateCount, folder, tonight }),
+          message: t("gig.tonightConfirm", { count: crateCount2, folder, tonight }),
           confirmLabel: t("gig.tonight")
         })) {
           el("gig-status").textContent = "";
@@ -106999,7 +107019,7 @@ ${card.lines.join(`
         await bridge.reloadLibrary(), el("gig-status").textContent = created.warning || t("gig.tonightWritten", {
           folder: String(created.folder || folder),
           tonight: String(created.tonight || tonight),
-          count: created.children?.length ?? crateCount
+          count: created.children?.length ?? crateCount2
         });
       } catch (error2) {
         if (failureOf(error2).status === 409) {
@@ -107812,12 +107832,15 @@ ${card.lines.join(`
       applyStickImport();
     }), el("importstick-undo").addEventListener("click", () => {
       undoStickImport();
+    }), el("importstick-drives").addEventListener("change", () => {
+      let chosen4 = el("importstick-drives").value.trim();
+      chosen4 && (el("importstick-drive").value = chosen4, loadStickImport());
     }));
   }
   async function loadStickImport() {
     let drive = el("importstick-drive").value.trim();
     if (!drive) {
-      last3 = null, el("importstick-status").textContent = t("importstick.need"), el("importstick-report").replaceChildren();
+      last3 = null, el("importstick-status").textContent = t("importstick.need"), el("importstick-report").replaceChildren(), await offerDrives();
       return;
     }
     let mine = ++token7;
@@ -107847,12 +107870,10 @@ ${card.lines.join(`
       fail6(t("importstick.needPreview"));
       return;
     }
+    let cues2 = last3.import_cues ? last3.cue_fills?.length ?? 0 : 0, dest = last3.dest || el("importstick-dest").value.trim(), copy2 = last3.copy_count ?? 0;
     await openConfirm({
       title: t("importstick.apply"),
-      message: t("importstick.confirm", {
-        copy: last3.copy_count ?? 0,
-        dest: last3.dest || el("importstick-dest").value.trim()
-      }),
+      message: cues2 > 0 ? t("importstick.confirmCues", { copy: copy2, dest, cues: cues2 }) : t("importstick.confirm", { copy: copy2, dest }),
       confirmLabel: t("importstick.apply")
     }) && await postPlan("apply", !0);
   }
@@ -107886,6 +107907,31 @@ ${card.lines.join(`
     }
     el("importstick-drive").value.trim() || (el("importstick-status").textContent = t("importstick.need"));
   }
+  async function offerDrives() {
+    let mine = ++token7;
+    try {
+      let response = await fetch("/api/stick-import");
+      if (mine !== token7) return;
+      let payload = await readJSON(response).catch(() => null);
+      if (mine !== token7 || !response.ok || payload === null || typeof payload.error == "string")
+        return;
+      fillDrives(payload.drives ?? []), !el("importstick-dest").value.trim() && payload.dest_default && (el("importstick-dest").value = payload.dest_default);
+    } catch {
+      return;
+    }
+  }
+  function fillDrives(drives2) {
+    let select = el("importstick-drives"), current5 = el("importstick-drive").value.trim();
+    select.replaceChildren();
+    let blank = document.createElement("option");
+    blank.value = "", blank.textContent = t("importstick.drivesNone"), select.append(blank);
+    for (let drive of drives2) {
+      if (!drive.path) continue;
+      let option = document.createElement("option");
+      option.value = drive.path, option.textContent = drive.label || drive.path, select.append(option);
+    }
+    select.value = drives2.some((drive) => drive.path === current5) ? current5 : "";
+  }
   async function postPlan(action, confirm) {
     let drive = el("importstick-drive").value.trim(), dest = el("importstick-dest").value.trim();
     if (!drive) {
@@ -107917,6 +107963,12 @@ ${card.lines.join(`
       mine === token7 && el("importstick-panel").setAttribute("aria-busy", "false");
     }
   }
+  function crateCount(crate) {
+    return typeof crate.added == "number" ? crate.added : crate.tracks?.length ?? 0;
+  }
+  function matchWord(match2) {
+    return match2 === "tags" ? t("importstick.matchTags") : t("importstick.matchFingerprint");
+  }
   function paint5(report) {
     report.status === "not_connected" ? el("importstick-status").textContent = t("importstick.offline") : report.written ? el("importstick-status").textContent = [
       t("importstick.copiedCount", { count: report.copy_count ?? 0 }),
@@ -107930,18 +107982,20 @@ ${card.lines.join(`
       t("count.tracks", { count: report.track_count ?? 0 })
     ].join(", ");
     let reportEl = el("importstick-report");
-    reportEl.replaceChildren();
-    let kind2 = document.createElement("p");
-    if (kind2.textContent = t("importstick.kind", { kind: report.kind || "" }), reportEl.append(kind2), report.dest) {
+    if (reportEl.replaceChildren(), report.status !== "not_connected" && report.kind) {
+      let kind2 = document.createElement("p");
+      kind2.textContent = t("importstick.kind", { kind: report.kind }), reportEl.append(kind2);
+    }
+    if (report.dest) {
       let dest = document.createElement("p");
       dest.textContent = t("importstick.destLine", { dest: report.dest }), reportEl.append(dest);
     }
     let list = document.createElement("ul");
     for (let crate of report.crates ?? []) {
-      let item = document.createElement("li"), tracks = crate.tracks?.length ?? 0;
+      let item = document.createElement("li");
       item.textContent = t("importstick.crateLine", {
         name: crate.name || "",
-        count: tracks
+        count: crateCount(crate)
       }), list.append(item);
     }
     reportEl.append(list);
@@ -107950,6 +108004,20 @@ ${card.lines.join(`
       let line2 = document.createElement("p");
       line2.textContent = t("importstick.copyLine", { dest: item.dest_path }), reportEl.append(line2);
     }
+    for (let item of report.matched ?? []) {
+      let line2 = document.createElement("p");
+      line2.textContent = t("importstick.matchLine", {
+        match: matchWord(item.match),
+        file: item.file || item.stick_path || ""
+      }), reportEl.append(line2);
+    }
+    if (report.import_cues)
+      for (let item of report.cue_fills ?? []) {
+        let line2 = document.createElement("p");
+        line2.textContent = t("importstick.cueLine", {
+          file: item.library_path || item.stick_path || ""
+        }), reportEl.append(line2);
+      }
     if ((report.overwrite_refused ?? 0) > 0) {
       let refuse = document.createElement("p");
       refuse.textContent = t("importstick.overwrite"), reportEl.append(refuse);
