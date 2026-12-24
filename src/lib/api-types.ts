@@ -1369,6 +1369,35 @@ export interface GigLoudness {
   structure: null;
 }
 
+/** One crate member named by the set-spacing check (#582). */
+export interface GigSpacingTrack {
+  id: number;
+  title: string;
+  artist: string;
+  crate: string;
+}
+
+/** Two or more versions of one song in the selected crate (#582). */
+export interface GigSameSong {
+  artist: string;
+  stem: string;
+  tracks: GigSpacingTrack[];
+}
+
+/** The same artist on two neighbouring tracks (#582). */
+export interface GigSameArtist {
+  artist: string;
+  crate: string;
+  first: GigSpacingTrack;
+  second: GigSpacingTrack;
+}
+
+/** Warn-only set-crate spacing. Null for the whole space. */
+export interface GigSetSpacing {
+  same_song: GigSameSong[];
+  same_artist: GigSameArtist[];
+}
+
 export interface GigReport {
   ready: boolean;
   score: number;
@@ -1376,6 +1405,8 @@ export interface GigReport {
   holding_it_back?: GigDeduction[];
   deck_freeze?: DeckFreezeWarning | null;
   loudness?: GigLoudness | null;
+  /** Same-song and same-artist spacing for the selected crate (#582). */
+  set_spacing?: GigSetSpacing | null;
   /** Parse check of database V2, crates, and a sample of tags (#562). */
   library_readable?: LibraryReadableReport | null;
   /** Stems files or Stems crate entries that lost their track (#528). */

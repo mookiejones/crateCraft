@@ -28,6 +28,7 @@ import gig_snapshots
 import library
 import library_readable
 import loudness
+import set_spacing
 import snapshots
 import unplayable
 import stems
@@ -243,6 +244,9 @@ class GigReport:
         library_readable: Parse check of database V2, crates, and a sample
             of tags (#562). Problems make the crate not ready. The check
             does not write.
+        set_spacing: Same-song versions and same-artist neighbours in the
+            selected crate (#582). None for the whole space. Warn-only:
+            0 points, never a hard red, and nothing is removed or reordered.
     """
 
     ready: bool
@@ -271,6 +275,7 @@ class GigReport:
     loudness: loudness.CrateLoudness | None = None
     orphaned_stems: tuple[stems.Orphan, ...] = ()
     library_readable: dict[str, object] | None = None
+    set_spacing: set_spacing.SetSpacing | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1673,8 +1678,11 @@ def run_gig_check(
         raise library.LibraryError("That space is not available here.")
     path = Path(library.MASTER) if database is None else Path(database)
     reader = default_reader(path, space) if snapshots_reader is None else snapshots_reader
+    crate_spacing: set_spacing.SetSpacing | None = None
     with closing(open_read_only(path)) as conn:
         loaded = _read_library(conn, space, crate_id)
+        if crate_id is not None:
+            crate_spacing = set_spacing.scan(conn, space, crate_id)
     classified = _classify(loaded, path)
     note, changes, fresh, snapshot_id = _changes(reader, loaded, classified, moment)
     score, ready, hard, lines = _score(classified, fresh, changes, loaded.scope_crate)
@@ -1696,6 +1704,16 @@ def run_gig_check(
             )
             score = max(0, score - spent)
             ready = (not hard) and score >= READY_AT
+    if crate_spacing is not None and crate_spacing.flagged():
+        lines = (
+            *lines,
+            Deduction(
+                "set_spacing",
+                0,
+                False,
+                set_spacing.holding_summary(crate_spacing),
+            ),
+        )
     if _hidden_subcrates(path):
         lines = (
             *lines,
@@ -1761,6 +1779,7 @@ def run_gig_check(
         crate_loudness,
         tuple(stems.orphans(classified.present_paths.values())),
         readable,
+        crate_spacing,
     )
 
 
@@ -1937,6 +1956,7 @@ def report_to_dict(report: GigReport) -> dict[str, object]:
         "loudness": _loudness_dict(report.loudness),
         "orphaned_stems": [{"kind": item.kind, "path": item.path} for item in report.orphaned_stems],
         "library_readable": report.library_readable,
+        "set_spacing": set_spacing.to_dict(report.set_spacing),
     }
 
 
@@ -2258,6 +2278,9 @@ def format_report(report: GigReport) -> str:
         blocks.append("")
     if report.loudness is not None:
         blocks.extend(_loudness_lines(report.loudness))
+        blocks.append("")
+    if report.set_spacing is not None:
+        blocks.extend(set_spacing.cli_lines(report.set_spacing))
         blocks.append("")
     blocks.append("Since last gig")
     blocks.append(report.snapshot_note)

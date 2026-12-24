@@ -36,6 +36,7 @@
 [Streaming repair](Streaming-Repair)
 [BPM check](BPM-Check)
 [Loudness flags](Loudness-Flags)
+[Set spacing](Set-Spacing)
 [Cloud-only](Cloud-Only)
 [Stick check](Stick-Check)
 [Lossless masters](Lossless-Masters)
