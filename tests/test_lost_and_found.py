@@ -99,7 +99,9 @@ class LostAndFoundTests(unittest.TestCase):
         dest = stick / lost_and_found.FILE_NAME
         self.assertIs(written["written"], True)
         self.assertTrue(dest.is_file())
-        text = dest.read_text(encoding="utf-8")
+        raw = dest.read_bytes()
+        self.assertNotIn(b"\r", raw)
+        text = raw.decode("utf-8")
         self.assertIn("Alex Rivera", text)
         self.assertIn("555-0100", text)
         self.assertEqual(export.read_text(encoding="utf-8"), "pdb-bytes")

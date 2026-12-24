@@ -494,12 +494,22 @@ def _publish_bytes(dest: Path, data: bytes) -> None:
             if partial.is_symlink() or not partial.is_file():
                 raise LibraryError(PARTIAL_SHORTCUT, 400)
             partial.unlink()
-        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
-        nofollow = getattr(os, "O_NOFOLLOW", 0)
-        fd = os.open(str(partial), flags | nofollow, 0o644)
+        flags = (
+            os.O_WRONLY
+            | os.O_CREAT
+            | os.O_EXCL
+            | getattr(os, "O_BINARY", 0)
+            | getattr(os, "O_NOFOLLOW", 0)
+        )
+        fd = os.open(str(partial), flags, 0o644)
         created = True
         try:
-            os.write(fd, data)
+            view = memoryview(data)
+            while view:
+                written = os.write(fd, view)
+                if written <= 0:
+                    raise OSError("lost-and-found temp write stopped")
+                view = view[written:]
         finally:
             os.close(fd)
         if partial.is_symlink() or partial.read_bytes() != data:
