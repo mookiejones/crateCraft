@@ -13,7 +13,8 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import { tooltipRef } from "./tooltip-ref";
-import { failureOf, postJSON } from "../lib/api";
+import { failureOf, postJSON, seratoFrom } from "../lib/api";
+import { bridge } from "../lib/bridge";
 import {
   crateRelinkBody,
   crateRelinkCanApply,
@@ -22,6 +23,7 @@ import {
   type CrateRelinkReply,
   type CrateRelinkRow,
 } from "../lib/crates/crate-relink";
+import { isQueuedWrite } from "../lib/crates/queue-notice";
 import { t } from "../lib/i18n";
 import { state } from "../lib/state";
 import { tips } from "../lib/ui/tooltip-strings";
@@ -41,6 +43,10 @@ function trackLabel(row: CrateRelinkRow): string {
   return row.title || t("crateRelink.untitled");
 }
 
+function lockIfSeratoOpen(error: unknown, onLocked?: (error: unknown) => void): void {
+  if (failureOf(error).status === 409 && seratoFrom(error)) onLocked?.(error);
+}
+
 /**
  * Preview, apply, and undo an in-place streaming swap for one crate.
  */
@@ -56,7 +62,9 @@ export function CrateRelinkDialog({
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ count: number; snapshot: string } | null>(null);
+  const [undoId, setUndoId] = useState<string | null>(null);
   const [undone, setUndone] = useState(false);
+  const [queued, setQueued] = useState(false);
 
   useEffect(() => {
     if (!open || crate === null) return;
@@ -65,12 +73,26 @@ export function CrateRelinkDialog({
     setError("");
     setReply(null);
     setDone(null);
+    setUndoId(null);
     setUndone(false);
+    setQueued(false);
     postJSON<CrateRelinkReply>("/api/crate-relink", crateRelinkBody("preview", space, crate))
-      .then((body) => {
+      .then(async (body) => {
         if (cancel) return;
         setReply(body);
-        setLoading(false);
+        try {
+          const probe = await postJSON<CrateRelinkReply>("/api/crate-relink", {
+            action: "undo",
+            confirm: false,
+            space,
+          });
+          if (!cancel && typeof probe.snapshot_id === "string" && probe.snapshot_id) {
+            setUndoId(probe.snapshot_id);
+          }
+        } catch {
+          // A missing undo record is not a preview failure.
+        }
+        if (!cancel) setLoading(false);
       })
       .catch((err: unknown) => {
         if (cancel) return;
@@ -91,42 +113,59 @@ export function CrateRelinkDialog({
         "/api/crate-relink",
         crateRelinkBody("apply", space, crate),
       );
+      if (isQueuedWrite(body)) {
+        setQueued(true);
+        setError(t("gigLock.queued"));
+        return;
+      }
       setReply(body);
       if (body.written && body.snapshot_id) {
         setDone({ count: body.swap_count ?? 0, snapshot: body.snapshot_id });
+        setUndoId(body.snapshot_id);
+        await bridge.reloadLibrary();
       }
     } catch (err: unknown) {
       const failure = failureOf(err);
       setError(failure.message);
-      if (failure.status === 409) onLocked?.(err);
+      lockIfSeratoOpen(err, onLocked);
     } finally {
       setBusy(false);
     }
   }
 
   async function undo(): Promise<void> {
-    if (!done) return;
+    const snapshot = done?.snapshot ?? undoId;
+    if (!snapshot) return;
     setBusy(true);
     setError("");
     try {
-      await postJSON("/api/crate-relink", {
+      const body = await postJSON<CrateRelinkReply>("/api/crate-relink", {
         action: "undo",
         confirm: true,
-        snapshot_id: done.snapshot,
+        snapshot_id: snapshot,
       });
+      if (isQueuedWrite(body)) {
+        setQueued(true);
+        setError(t("gigLock.queued"));
+        return;
+      }
       setUndone(true);
+      setUndoId(null);
+      await bridge.reloadLibrary();
     } catch (err: unknown) {
       const failure = failureOf(err);
       setError(failure.message);
-      if (failure.status === 409) onLocked?.(err);
+      lockIfSeratoOpen(err, onLocked);
     } finally {
       setBusy(false);
     }
   }
 
   const rows = reply?.crates?.[0]?.rows ?? [];
+  const canUndo = !undone && Boolean(done?.snapshot ?? undoId);
   let summary = "";
   if (loading) summary = t("crateRelink.loading");
+  else if (queued) summary = t("gigLock.queued");
   else if (error) summary = error;
   else if (undone) summary = t("crateRelink.undone");
   else if (done) summary = t("crateRelink.done", { count: done.count });
@@ -149,7 +188,7 @@ export function CrateRelinkDialog({
         <DialogContentText id="crate-relink-summary" aria-live="polite">
           {summary}
         </DialogContentText>
-        {!done && rows.length ? (
+        {!done && !queued && rows.length ? (
           <ul id="crate-relink-list" aria-label={t("crateRelink.listLabel")}>
             {rows.slice(0, LIST_LIMIT).map((row) => (
               <li key={row.membership_id}>
@@ -163,12 +202,12 @@ export function CrateRelinkDialog({
             ) : null}
           </ul>
         ) : null}
-        {!done && reply && rows.length === 0 && !loading ? (
+        {!done && !queued && reply && rows.length === 0 && !loading ? (
           <DialogContentText id="crate-relink-empty">{t("crateRelink.empty")}</DialogContentText>
         ) : null}
       </DialogContent>
       <DialogActions>
-        {done && !undone ? (
+        {canUndo ? (
           <Button
             id="crate-relink-undo"
             type="button"
@@ -187,15 +226,17 @@ export function CrateRelinkDialog({
           ref={tooltipRef(tips.crateRelinkCancel)}
           onClick={onClose}
         >
-          {done ? t("common.close") : t("common.cancel")}
+          {done || undone ? t("common.close") : t("common.cancel")}
         </Button>
-        {done ? null : (
+        {done || undone ? null : (
           <Button
             id="crate-relink-apply"
             type="button"
             variant="contained"
             ref={tooltipRef(tips.crateRelinkApply)}
-            disabled={loading || busy || error !== "" || !state.writable || !crateRelinkCanApply(reply)}
+            disabled={
+              loading || busy || queued || error !== "" || !state.writable || !crateRelinkCanApply(reply)
+            }
             onClick={() => {
               void apply();
             }}

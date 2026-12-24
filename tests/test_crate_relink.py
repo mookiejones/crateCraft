@@ -289,6 +289,7 @@ class WriteTests(unittest.TestCase):
             with _serato_quit():
                 applied = crate_relink.apply(temp.db, SPACE, [crate])
             self.assertTrue(applied["written"])
+            self.assertEqual(applied["swap_count"], 1)
             self.assertEqual(_members(crate), [12, 11])
             self.assertEqual(_orders(crate), [1, 2])
             snapshot_id = applied["snapshot_id"]
@@ -334,6 +335,89 @@ class WriteTests(unittest.TestCase):
             with self.assertRaises(LibraryError) as caught:
                 crate_relink.action({"action": "preview", "space": SPACE})
             self.assertEqual(str(caught.exception), crate_relink.NEEDS_CRATE)
+
+    def test_same_streaming_track_twice_swaps_only_the_first_row(self) -> None:
+        with TempLibrary() as temp:
+            crate, _local = _seed_pair(temp)
+            with open_database(temp.db) as conn:
+                conn.execute(
+                    """
+                    INSERT INTO container_asset
+                        (asset_id, location_container_id, space_asset_id, list_order, container_id)
+                    VALUES (10, 50, 10, 3, 50)
+                    """
+                )
+            report = crate_relink.plan(temp.db, SPACE, [crate])
+            rows = cast(list[dict[str, object]], cast(list[dict[str, object]], report["crates"])[0]["rows"])
+            self.assertEqual([row["reason"] for row in rows], ["exact", "already_present"])
+            with _serato_quit():
+                applied = crate_relink.apply(temp.db, SPACE, [crate])
+            self.assertTrue(applied["written"])
+            self.assertEqual(applied["swap_count"], 1)
+            self.assertEqual(_members(crate), [12, 11, 10])
+            self.assertEqual(_orders(crate), [1, 2, 3])
+
+    def test_existing_duplicate_local_row_does_not_block_a_swap(self) -> None:
+        with TempLibrary() as temp:
+            crate, _local = _seed_pair(temp)
+            with open_database(temp.db) as conn:
+                conn.execute(
+                    """
+                    INSERT INTO container_asset
+                        (asset_id, location_container_id, space_asset_id, list_order, container_id)
+                    VALUES (12, 50, 12, 3, 50)
+                    """
+                )
+            self.assertEqual(_members(crate), [12, 10, 12])
+            with _serato_quit():
+                applied = crate_relink.apply(temp.db, SPACE, [crate])
+            self.assertTrue(applied["written"])
+            self.assertEqual(applied["swap_count"], 1)
+            self.assertEqual(_members(crate), [12, 11, 12])
+
+    def test_location_order_restore_skips_a_track_that_is_not_on_location_3(self) -> None:
+        with TempLibrary() as temp:
+            crate, _local = _seed_pair(temp)
+            root = temp.root / "root.sqlite"
+            with open_database(root) as conn:
+                conn.executescript(
+                    """
+                    CREATE TABLE space (id INTEGER PRIMARY KEY, name TEXT);
+                    CREATE TABLE space_asset (id INTEGER PRIMARY KEY, asset_id INTEGER, space_id INTEGER);
+                    CREATE TABLE container_asset (
+                        id INTEGER PRIMARY KEY, container_id INTEGER,
+                        space_asset_id INTEGER, list_order INTEGER
+                    );
+                    INSERT INTO space (id, name) VALUES (1, 'Serato Library');
+                    INSERT INTO space_asset (id, asset_id, space_id) VALUES (7, 11, 1);
+                    INSERT INTO container_asset (id, container_id, space_asset_id, list_order)
+                    VALUES (1, 50, 7, 9);
+                    """
+                )
+            with closing(library.read_conn(temp.db)) as conn:
+                crate_relink._restore_location_order(conn, crate, 11, SPACE, 2)
+            with open_database(root) as conn:
+                order = conn.execute("SELECT list_order FROM container_asset WHERE id = 1").fetchone()
+            self.assertEqual(order[0], 9)
+
+    def test_drive_mismatch_is_reported_and_not_swapped(self) -> None:
+        with TempLibrary() as temp:
+            crate, local = _seed_pair(temp)
+            drive = temp.root / "drive"
+            drive.mkdir()
+            drive_db = drive / "root.sqlite"
+            drive_db.write_bytes(b"")
+            with open_database(temp.db) as conn:
+                conn.execute(
+                    "INSERT INTO connection (location_id, database_uri) VALUES (4, ?)",
+                    (str(drive_db),),
+                )
+                conn.execute("UPDATE asset SET location_id = 4 WHERE id = 11")
+            report = crate_relink.plan(temp.db, SPACE, [crate])
+            row = cast(list[dict[str, object]], cast(list[dict[str, object]], report["crates"])[0]["rows"])[0]
+            self.assertEqual(row["reason"], crate_relink.REASON_DRIVE)
+            self.assertEqual(report["swap_count"], 0)
+            self.assertTrue(local.is_file())
 
     def test_undo_refuses_when_the_library_changed(self) -> None:
         with TempLibrary() as temp:

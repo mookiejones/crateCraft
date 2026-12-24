@@ -113099,6 +113099,9 @@ ${card.lines.join(`
   function trackLabel7(row) {
     return row.artist ? `${row.artist} — ${row.title}` : row.title || t("crateRelink.untitled");
   }
+  function lockIfSeratoOpen(error2, onLocked) {
+    failureOf(error2).status === 409 && seratoFrom(error2) && onLocked?.(error2);
+  }
   function CrateRelinkDialog({
     open,
     space,
@@ -113106,12 +113109,24 @@ ${card.lines.join(`
     onClose,
     onLocked
   }) {
-    let [reply, setReply] = (0, import_react111.useState)(null), [error2, setError] = (0, import_react111.useState)(""), [loading, setLoading] = (0, import_react111.useState)(!1), [busy12, setBusy2] = (0, import_react111.useState)(!1), [done, setDone] = (0, import_react111.useState)(null), [undone, setUndone] = (0, import_react111.useState)(!1);
+    let [reply, setReply] = (0, import_react111.useState)(null), [error2, setError] = (0, import_react111.useState)(""), [loading, setLoading] = (0, import_react111.useState)(!1), [busy12, setBusy2] = (0, import_react111.useState)(!1), [done, setDone] = (0, import_react111.useState)(null), [undoId, setUndoId] = (0, import_react111.useState)(null), [undone, setUndone] = (0, import_react111.useState)(!1), [queued, setQueued] = (0, import_react111.useState)(!1);
     (0, import_react111.useEffect)(() => {
       if (!open || crate === null) return;
       let cancel = !1;
-      return setLoading(!0), setError(""), setReply(null), setDone(null), setUndone(!1), postJSON("/api/crate-relink", crateRelinkBody("preview", space, crate)).then((body2) => {
-        cancel || (setReply(body2), setLoading(!1));
+      return setLoading(!0), setError(""), setReply(null), setDone(null), setUndoId(null), setUndone(!1), setQueued(!1), postJSON("/api/crate-relink", crateRelinkBody("preview", space, crate)).then(async (body2) => {
+        if (!cancel) {
+          setReply(body2);
+          try {
+            let probe = await postJSON("/api/crate-relink", {
+              action: "undo",
+              confirm: !1,
+              space
+            });
+            !cancel && typeof probe.snapshot_id == "string" && probe.snapshot_id && setUndoId(probe.snapshot_id);
+          } catch {
+          }
+          cancel || setLoading(!1);
+        }
       }).catch((err) => {
         cancel || (setError(failureOf(err).message), setLoading(!1));
       }), () => {
@@ -113126,34 +113141,44 @@ ${card.lines.join(`
             "/api/crate-relink",
             crateRelinkBody("apply", space, crate)
           );
-          setReply(body2), body2.written && body2.snapshot_id && setDone({ count: body2.swap_count ?? 0, snapshot: body2.snapshot_id });
+          if (isQueuedWrite(body2)) {
+            setQueued(!0), setError(t("gigLock.queued"));
+            return;
+          }
+          setReply(body2), body2.written && body2.snapshot_id && (setDone({ count: body2.swap_count ?? 0, snapshot: body2.snapshot_id }), setUndoId(body2.snapshot_id), await bridge.reloadLibrary());
         } catch (err) {
           let failure = failureOf(err);
-          setError(failure.message), failure.status === 409 && onLocked?.(err);
+          setError(failure.message), lockIfSeratoOpen(err, onLocked);
         } finally {
           setBusy2(!1);
         }
       }
     }
     async function undo() {
-      if (done) {
+      let snapshot5 = done?.snapshot ?? undoId;
+      if (snapshot5) {
         setBusy2(!0), setError("");
         try {
-          await postJSON("/api/crate-relink", {
+          let body2 = await postJSON("/api/crate-relink", {
             action: "undo",
             confirm: !0,
-            snapshot_id: done.snapshot
-          }), setUndone(!0);
+            snapshot_id: snapshot5
+          });
+          if (isQueuedWrite(body2)) {
+            setQueued(!0), setError(t("gigLock.queued"));
+            return;
+          }
+          setUndone(!0), setUndoId(null), await bridge.reloadLibrary();
         } catch (err) {
           let failure = failureOf(err);
-          setError(failure.message), failure.status === 409 && onLocked?.(err);
+          setError(failure.message), lockIfSeratoOpen(err, onLocked);
         } finally {
           setBusy2(!1);
         }
       }
     }
-    let rows = reply?.crates?.[0]?.rows ?? [], summary = "";
-    return loading ? summary = t("crateRelink.loading") : error2 ? summary = error2 : undone ? summary = t("crateRelink.undone") : done ? summary = t("crateRelink.done", { count: done.count }) : reply && (summary = crateRelinkSummary(reply)), /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(
+    let rows = reply?.crates?.[0]?.rows ?? [], canUndo = !undone && !!(done?.snapshot ?? undoId), summary = "";
+    return loading ? summary = t("crateRelink.loading") : queued ? summary = t("gigLock.queued") : error2 ? summary = error2 : undone ? summary = t("crateRelink.undone") : done ? summary = t("crateRelink.done", { count: done.count }) : reply && (summary = crateRelinkSummary(reply)), /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(
       Dialog_default,
       {
         open,
@@ -113168,7 +113193,7 @@ ${card.lines.join(`
           /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(DialogContent_default, { children: [
             /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { id: "crate-relink-safety", children: t("crateRelink.safety") }),
             /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { id: "crate-relink-summary", "aria-live": "polite", children: summary }),
-            !done && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("ul", { id: "crate-relink-list", "aria-label": t("crateRelink.listLabel"), children: [
+            !done && !queued && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("ul", { id: "crate-relink-list", "aria-label": t("crateRelink.listLabel"), children: [
               rows.slice(0, LIST_LIMIT2).map((row) => /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)("li", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("strong", { children: trackLabel7(row) }),
                 /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("br", {}),
@@ -113176,10 +113201,10 @@ ${card.lines.join(`
               ] }, row.membership_id)),
               rows.length > LIST_LIMIT2 ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)("li", { children: t("crateRelink.more", { count: rows.length - LIST_LIMIT2 }) }) : null
             ] }) : null,
-            !done && reply && rows.length === 0 && !loading ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { id: "crate-relink-empty", children: t("crateRelink.empty") }) : null
+            !done && !queued && reply && rows.length === 0 && !loading ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(DialogContentText_default, { id: "crate-relink-empty", children: t("crateRelink.empty") }) : null
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime325.jsxs)(DialogActions_default, { children: [
-            done && !undone ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+            canUndo ? /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
               Button_default,
               {
                 id: "crate-relink-undo",
@@ -113199,17 +113224,17 @@ ${card.lines.join(`
                 type: "button",
                 ref: tooltipRef2(tips.crateRelinkCancel),
                 onClick: onClose,
-                children: done ? t("common.close") : t("common.cancel")
+                children: done || undone ? t("common.close") : t("common.cancel")
               }
             ),
-            done ? null : /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
+            done || undone ? null : /* @__PURE__ */ (0, import_jsx_runtime325.jsx)(
               Button_default,
               {
                 id: "crate-relink-apply",
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.crateRelinkApply),
-                disabled: loading || busy12 || error2 !== "" || !state.writable || !crateRelinkCanApply(reply),
+                disabled: loading || busy12 || queued || error2 !== "" || !state.writable || !crateRelinkCanApply(reply),
                 onClick: () => {
                   apply2();
                 },
@@ -113233,7 +113258,9 @@ ${card.lines.join(`
       init_DialogTitle2();
       init_tooltip_ref();
       init_api();
+      init_bridge();
       init_crate_relink();
+      init_queue_notice();
       init_i18n();
       init_state();
       init_tooltip_strings();

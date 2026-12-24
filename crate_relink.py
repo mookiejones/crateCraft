@@ -21,6 +21,7 @@ import hashlib
 import json
 import re
 import sqlite3
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -325,7 +326,34 @@ def _matches(
     return found
 
 
+def _cannot_place(conn: sqlite3.Connection, crate_id: int, local_id: int) -> bool:
+    """Return whether this crate cannot hold the local file's drive.
+
+    ``_ensure_location_container`` refuses a crate that is not stored on a
+    drive that has its own database. The dry run names that as
+    ``drive_mismatch`` instead of proposing a swap that apply would refuse.
+    """
+    columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(container_asset)")}
+    tables = {str(row[0]) for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    if "location_container_id" not in columns or "location_container" not in tables:
+        return False
+    asset = library._asset_location(conn, local_id)
+    location_id = int(asset["location_id"] or 0)
+    found = conn.execute(
+        """
+        SELECT id FROM location_container
+        WHERE container_id = ? AND location_id = ?
+        """,
+        (crate_id, location_id),
+    ).fetchone()
+    if found is not None:
+        return False
+    return location_id in library._location_paths(conn)
+
+
 def _row_plan(
+    conn: sqlite3.Connection,
+    crate_id: int,
     stream: sqlite3.Row,
     members: set[int],
     claimed: set[int],
@@ -380,6 +408,13 @@ def _row_plan(
         base["local_artist"] = _text(local["artist"])
         base["local_ms"] = duration_ms(local)
         return base
+    if _cannot_place(conn, crate_id, local_id):
+        base["reason"] = REASON_DRIVE
+        base["local_id"] = local_id
+        base["local_title"] = _text(local["name"])
+        base["local_artist"] = _text(local["artist"])
+        base["local_ms"] = duration_ms(local)
+        return base
     base["reason"] = REASON_EXACT
     base["local_id"] = local_id
     base["local_title"] = _text(local["name"])
@@ -405,7 +440,7 @@ def _crate_plan(
 
         if not local_mirrors.service_of(row):
             continue
-        planned = _row_plan(row, members, claimed, index)
+        planned = _row_plan(conn, crate_id, row, members, claimed, index)
         if planned["reason"] == REASON_EXACT and isinstance(planned["local_id"], int):
             claimed.add(int(planned["local_id"]))
         rows.append(planned)
@@ -508,7 +543,7 @@ def _swap_membership(
     library._assign(conn, "container_asset", values, "id = ?", membership_id)
     warning = library._mirror_membership(conn, crate_id, stream_id, space, False)
     added = library._mirror_membership(conn, crate_id, local_id, space, True)
-    _restore_location_order(conn, crate_id, local_id, _int(row["list_order"]))
+    _restore_location_order(conn, crate_id, local_id, space, _int(row["list_order"]))
     return warning or added
 
 
@@ -516,30 +551,38 @@ def _restore_location_order(
     conn: sqlite3.Connection,
     crate_id: int,
     local_id: int,
+    space: str,
     list_order: int | None,
 ) -> None:
-    """Put the mirrored local membership back at the swapped list order."""
+    """Put the mirrored local membership back at the swapped list order.
+
+    Only location 3 is mirrored into ``root.sqlite``. A file on another
+    drive is left alone, matching ``library._mirror_membership``.
+    """
     if list_order is None:
+        return
+    asset = library._asset_location(conn, local_id)
+    if int(asset["location_id"] or 0) != 3:
         return
     external = library._external_ids(conn, [crate_id])
     if not external:
         return
-    asset = library._asset_location(conn, local_id)
-    root_path = library._location_paths(conn).get(int(asset["location_id"] or 0))
-    if int(asset["location_id"] or 0) != 3:
-        root_path = library._location_paths(conn).get(3) if external else None
+    root_path = library._location_paths(conn).get(3)
     if not root_path or asset["external_id"] is None:
         return
 
     def apply(root: sqlite3.Connection) -> str | None:
-        space_row = root.execute(
+        space_row = root.execute("SELECT id FROM space WHERE name = ?", (space,)).fetchone()
+        if space_row is None:
+            return None
+        asset_row = root.execute(
             """
             SELECT sa.id FROM space_asset sa
-            WHERE sa.asset_id = ?
+            WHERE sa.asset_id = ? AND sa.space_id = ?
             """,
-            (int(asset["external_id"]),),
+            (int(asset["external_id"]), int(space_row[0])),
         ).fetchone()
-        if space_row is None:
+        if asset_row is None:
             return None
         columns = {str(item[1]) for item in root.execute("PRAGMA table_info(container_asset)")}
         if "list_order" not in columns or "container_id" not in columns:
@@ -549,21 +592,45 @@ def _restore_location_order(
             UPDATE container_asset SET list_order = ?
             WHERE container_id = ? AND space_asset_id = ?
             """,
-            (list_order, external[0], int(space_row[0])),
+            (list_order, external[0], int(asset_row[0])),
         )
         return None
 
     library._with_location(root_path, apply)
 
 
-def _expected_order(before: Sequence[int], swaps: Sequence[Mapping[str, object]]) -> list[int]:
-    """Return crate order after the proposed in-place swaps."""
-    mapping = {
-        int(item["stream_id"]): int(item["local_id"])
-        for item in swaps
-        if isinstance(item.get("stream_id"), int) and isinstance(item.get("local_id"), int)
-    }
-    return [mapping.get(asset_id, asset_id) for asset_id in before]
+def _expected_order(
+    members: Sequence[sqlite3.Row],
+    swaps: Sequence[Mapping[str, object]],
+) -> list[int]:
+    """Return crate order after the proposed in-place swaps.
+
+    The swap is keyed by membership row, so a streaming track listed
+    twice changes only the planned row.
+    """
+    mapping: dict[int, int] = {}
+    for item in swaps:
+        membership_id = item.get("membership_id")
+        local_id = item.get("local_id")
+        if (
+            isinstance(membership_id, bool)
+            or not isinstance(membership_id, int)
+            or isinstance(local_id, bool)
+            or not isinstance(local_id, int)
+        ):
+            continue
+        mapping[membership_id] = local_id
+    return [
+        mapping.get(int(row["membership_id"]), int(row["id"]))
+        for row in members
+    ]
+
+
+def _introduced_duplicate(before: Sequence[int], after: Sequence[int]) -> bool:
+    """Return whether the swap listed a track more times than before."""
+    prior = Counter(before)
+    now = Counter(after)
+    return any(count > 1 and count > prior.get(asset_id, 0) for asset_id, count in now.items())
 
 
 def apply(database: Path, space: str, crates: Sequence[int]) -> Plan:
@@ -588,7 +655,7 @@ def apply(database: Path, space: str, crates: Sequence[int]) -> Plan:
     crates_plan = preview.get("crates")
     if not isinstance(crates_plan, list):
         raise LibraryError(INVALID)
-    pending: list[tuple[int, list[dict[str, object]], list[int]]] = []
+    pending: list[tuple[int, list[dict[str, object]]]] = []
     for item in crates_plan:
         if not isinstance(item, dict):
             continue
@@ -599,7 +666,7 @@ def apply(database: Path, space: str, crates: Sequence[int]) -> Plan:
             continue
         ready = [row for row in swaps if isinstance(row, dict)]
         if ready:
-            pending.append((crate_id, ready, [int(asset_id) for asset_id in order]))
+            pending.append((crate_id, ready))
     if not pending:
         preview["preview"] = False
         preview["written"] = False
@@ -610,12 +677,22 @@ def apply(database: Path, space: str, crates: Sequence[int]) -> Plan:
         import safe_write
 
         warnings: list[str] = []
-        expected: dict[int, list[int]] = {}
-        for crate_id, swaps, before in pending:
+        expected: dict[int, tuple[list[int], list[int]]] = {}
+        for crate_id, swaps in pending:
             _source_row(copied, crate_id, space)
-            live_order = [int(row["id"]) for row in _member_rows(copied, crate_id)]
-            if live_order != before:
+            live_rows = _member_rows(copied, crate_id)
+            live_order = [int(row["id"]) for row in live_rows]
+            planned_order = next(
+                (
+                    [int(asset_id) for asset_id in item["order"]]
+                    for item in crates_plan
+                    if isinstance(item, dict) and item.get("crate") == crate_id and isinstance(item.get("order"), list)
+                ),
+                None,
+            )
+            if planned_order is None or live_order != planned_order:
                 raise LibraryError(MISMATCH, 400)
+            expected[crate_id] = (_expected_order(live_rows, swaps), live_order)
             for swap in swaps:
                 membership_id = swap.get("membership_id")
                 stream_id = swap.get("stream_id")
@@ -634,14 +711,16 @@ def apply(database: Path, space: str, crates: Sequence[int]) -> Plan:
                 )
                 if warning:
                     warnings.append(warning)
-            expected[crate_id] = _expected_order(before, swaps)
 
-        def check(verify: sqlite3.Connection, expected: dict[int, list[int]] = expected) -> None:
-            for crate_id, order in expected.items():
+        def check(
+            verify: sqlite3.Connection,
+            expected: dict[int, tuple[list[int], list[int]]] = expected,
+        ) -> None:
+            for crate_id, (order, before) in expected.items():
                 now = [int(row["id"]) for row in _member_rows(verify, crate_id)]
                 if now != order:
                     raise safe_write.VerifyMismatch("The crate order does not match.")
-                if len(now) != len(set(now)):
+                if _introduced_duplicate(before, now):
                     raise safe_write.VerifyMismatch("The crate lists a track twice.")
 
         session.check(check)  # type: ignore[attr-defined]
@@ -654,7 +733,7 @@ def apply(database: Path, space: str, crates: Sequence[int]) -> Plan:
             "undone": False,
             "space": space,
             "crates": crates_plan,
-            "swap_count": sum(len(swaps) for _crate, swaps, _before in pending),
+            "swap_count": sum(len(swaps) for _crate, swaps in pending),
             "snapshot_id": snapshot_id,
         }
         if warnings:
@@ -667,13 +746,14 @@ def apply(database: Path, space: str, crates: Sequence[int]) -> Plan:
     snapshot_id = result.get("snapshot_id")
     if result.get("written") and isinstance(snapshot_id, str) and snapshot_id:
         try:
-            _remember(snapshot_id)
+            _remember(snapshot_id, database)
         except (OSError, sqlite3.Error, LibraryError):
             result["snapshot_id"] = None
         fresh = plan(database, space, crates)
         fresh["preview"] = False
         fresh["written"] = True
         fresh["snapshot_id"] = result.get("snapshot_id")
+        fresh["swap_count"] = result.get("swap_count")
         if result.get("warning"):
             fresh["warning"] = result["warning"]
         return fresh
@@ -688,9 +768,10 @@ def _store_path() -> Path:
     return app_config.config_dir() / STORE_NAME
 
 
-def _library_key() -> str:
+def _library_key(database: Path | None = None) -> str:
     """Key the undo record by the library file it belongs to."""
-    return str(Path(library.MASTER).resolve())
+    path = Path(library.MASTER) if database is None else database
+    return str(path.resolve())
 
 
 def _read_store() -> dict[str, dict[str, object]]:
@@ -767,32 +848,35 @@ def _fingerprint_file(path: Path) -> str | None:
         conn.close()
 
 
-def _fingerprint() -> dict[str, str | None]:
+def _fingerprint(database: Path | None = None) -> dict[str, str | None]:
     """Hash the master database and ``root.sqlite`` when it is present."""
-    master = Path(library.MASTER).resolve()
+    master = (Path(library.MASTER) if database is None else database).resolve()
     return {
         "master": _fingerprint_file(master),
         "root": _fingerprint_file(master.parent / "root.sqlite"),
     }
 
 
-def _remember(snapshot_id: str) -> None:
+def _remember(snapshot_id: str, database: Path | None = None) -> None:
     """Store the preimage id and the library fingerprint for this file."""
     data = _read_store()
-    data[_library_key()] = {"snapshot_id": snapshot_id, "fingerprint": _fingerprint()}
+    data[_library_key(database)] = {
+        "snapshot_id": snapshot_id,
+        "fingerprint": _fingerprint(database),
+    }
     _write_store(data)
 
 
-def _forget() -> None:
+def _forget(database: Path | None = None) -> None:
     """Drop the undo record for the open library."""
     data = _read_store()
-    data.pop(_library_key(), None)
+    data.pop(_library_key(database), None)
     _write_store(data)
 
 
-def _record() -> dict[str, object] | None:
+def _record(database: Path | None = None) -> dict[str, object] | None:
     """Return the undo record for the open library, if one was stored."""
-    found = _read_store().get(_library_key())
+    found = _read_store().get(_library_key(database))
     if not isinstance(found, dict):
         return None
     snapshot_id = found.get("snapshot_id")
@@ -812,21 +896,21 @@ def _preimage_ready(snapshot_id: str) -> bool:
     return directory is not None and not directory.is_symlink() and directory.is_dir()
 
 
-def _undo_snapshot() -> str | None:
+def _undo_snapshot(database: Path | None = None) -> str | None:
     """Return the snapshot id undo can still apply, or None."""
-    record = _record()
+    record = _record(database)
     if record is None:
         return None
     snapshot_id = str(record["snapshot_id"])
     if not _preimage_ready(snapshot_id):
-        _forget()
+        _forget(database)
         return None
-    if _fingerprint() != record["fingerprint"]:
+    if _fingerprint(database) != record["fingerprint"]:
         return None
     return snapshot_id
 
 
-def undo(snapshot_id: str) -> Plan:
+def undo(snapshot_id: str, database: Path | None = None) -> Plan:
     """Put the streaming-swap preimage back when the library still matches.
 
     Args:
@@ -844,21 +928,21 @@ def undo(snapshot_id: str) -> Plan:
 
     if not isinstance(snapshot_id, str) or not snapshot_id:
         raise LibraryError(UNDO_MISSING, 409)
-    record = _record()
+    record = _record(database)
     if record is None or record.get("snapshot_id") != snapshot_id:
         raise LibraryError(UNDO_MISSING, 409)
     if not _preimage_ready(snapshot_id):
-        _forget()
+        _forget(database)
         raise LibraryError(UNDO_MISSING, 409)
-    if _fingerprint() != record["fingerprint"]:
+    if _fingerprint(database) != record["fingerprint"]:
         raise LibraryError(UNDO_STALE, 409)
     try:
         safe_write.undo_preimage(snapshot_id, operation="crate_relink_undo", target="streaming swap")
     except LibraryError as exc:
         if exc.message == _MISSING_SNAPSHOT:
-            _forget()
+            _forget(database)
         raise
-    _forget()
+    _forget(database)
     return {
         "ok": True,
         "preview": False,
@@ -913,10 +997,10 @@ def action(payload: Mapping[str, object]) -> Plan:
                 "preview": True,
                 "written": False,
                 "undone": False,
-                "snapshot_id": _undo_snapshot(),
+                "snapshot_id": _undo_snapshot(database),
             }
         raw_id = payload.get("snapshot_id")
         if not isinstance(raw_id, str) or not raw_id:
             raise LibraryError(UNDO_MISSING, 409)
-        return undo(raw_id)
+        return undo(raw_id, database)
     raise LibraryError(UNAVAILABLE)

@@ -42,6 +42,7 @@ describe("crate relink preview", () => {
     expect(crateRelinkReason(row("ambiguous")).length).toBeGreaterThan(0);
     expect(crateRelinkReason(row("already_present")).length).toBeGreaterThan(0);
     expect(crateRelinkReason(row("no_match")).length).toBeGreaterThan(0);
+    expect(crateRelinkReason(row("drive_mismatch")).length).toBeGreaterThan(0);
     const reply: CrateRelinkReply = { swap_count: 2 };
     expect(crateRelinkSummary(reply)).toContain("2");
     expect(crateRelinkSummary({ swap_count: 0 }).length).toBeGreaterThan(0);
