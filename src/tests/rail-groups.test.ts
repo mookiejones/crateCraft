@@ -66,6 +66,7 @@ describe("rail groups", () => {
       "cloud",
       "portable",
       "stick",
+      "importstick",
       "drift",
       "octave",
       "players",

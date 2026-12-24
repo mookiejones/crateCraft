@@ -25236,7 +25236,79 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbPreset.cratesLabel": "Crates in this USB preset",
     "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
     "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
-    "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written."
+    "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written.",
+    "view.importstick": "Import stick",
+    "tooltip.viewImportstick": "Copy new tracks from a Serato or rekordbox stick into this library. Preview first. The stick is not written.",
+    "mode.importstick": "Preview first. Only new files are copied. Existing library files and cues stay. The stick is not written or formatted.",
+    "importstick.drive": "Stick",
+    "importstick.driveLabel": "Stick to import",
+    "importstick.dest": "Copy folder",
+    "importstick.destLabel": "Folder for new tracks",
+    "importstick.cues": "Carry cues onto matched tracks that have none",
+    "importstick.list": "List crates",
+    "importstick.preview": "Preview import",
+    "importstick.apply": "Import stick",
+    "importstick.undo": "Undo import",
+    "importstick.intro": "Point crateCraft at a Serato or rekordbox stick. Crates and playlists are listed. Duplicates are matched by fingerprint and tags. Only new files are copied. Crates are recreated under From stick. Cues and grids travel with the copied files.",
+    "importstick.need": "Choose a stick to import.",
+    "importstick.needDest": "Choose a folder for the copied tracks.",
+    "importstick.offline": "That stick is not connected.",
+    "importstick.unreachable": "Couldn't reach the library server. Check it's running, then list the stick again.",
+    "importstick.crateCount": {
+      one: "{count} crate",
+      other: "{count} crates"
+    },
+    "importstick.newCount": {
+      one: "{count} new file",
+      other: "{count} new files"
+    },
+    "importstick.matchCount": {
+      one: "{count} already in the library",
+      other: "{count} already in the library"
+    },
+    "importstick.copiedCount": {
+      one: "Copied {count} file.",
+      other: "Copied {count} files."
+    },
+    "importstick.alreadyCount": {
+      one: "{count} track was already in the library.",
+      other: "{count} tracks were already in the library."
+    },
+    "importstick.kind": "Stick type: {kind}.",
+    "importstick.destLine": "New files go to {dest}.",
+    "importstick.crateLine": {
+      one: "{name}: {count} track",
+      other: "{name}: {count} tracks"
+    },
+    "importstick.overwrite": "An existing file in the copy folder would be overwritten. Nothing was written.",
+    "importstick.noUndo": "There is no stick import to undo.",
+    "importstick.undone": "The stick import was undone.",
+    "importstick.needPreview": "Preview the import before copying. Nothing was written.",
+    "importstick.confirm": "Copy {copy} new files into {dest} and recreate the crates? Existing library files stay. The stick is not written.",
+    "importstick.copyLine": "New file: {dest}",
+    "tooltip.importstickDrive": "Path of the Serato or rekordbox stick. Listing and preview only read it.",
+    "tooltip.importstickDest": "Folder that receives tracks the library does not already have. Existing files here are not replaced.",
+    "tooltip.importstickCues": "When a matched library file has no cues, copy the stick cues onto it. A file that already has cues stays as it is.",
+    "tooltip.importstickList": "List crates or playlists on this stick. Nothing is copied.",
+    "tooltip.importstickPreview": "Show which files are new, which already match, and where copies would go. Nothing is written.",
+    "tooltip.importstickApply": "Copy only new files, recreate the crates, and carry cues with those copies. Needs Serato quit and a confirm. The stick stays as it is.",
+    "tooltip.importstickUndo": "Put the library back to the snapshot taken before this import, and remove copies that have not changed.",
+    "error.stick_import_need_drive": "Choose a stick to import.",
+    "error.stick_import_needs_confirm": "Confirm before the stick is imported into the library.",
+    "error.stick_import_need_dest": "Choose a folder for the copied tracks.",
+    "error.stick_import_dest_stick": "The copy folder cannot be on the stick. Nothing was written.",
+    "error.stick_import_dest_library": "The copy folder cannot be inside the Serato library. Nothing was written.",
+    "error.stick_import_dest_serato": "The copy folder cannot be a _Serato_ folder. Nothing was written.",
+    "error.stick_import_dest_link": "That copy folder is a shortcut. Nothing was written.",
+    "error.stick_import_stick_link": "That stick path is a shortcut. Nothing was written.",
+    "error.stick_import_not_stick": "That folder is not a Serato or rekordbox stick.",
+    "error.stick_import_overwrite": "An existing library file would be overwritten. Nothing was written.",
+    "error.stick_import_empty": "Nothing new to import from this stick.",
+    "error.stick_import_undo_missing": "That stick import cannot be undone.",
+    "error.stick_import_undo_changed": "The library changed after the stick import. Nothing was written.",
+    "error.stick_import_rekordbox": "Quit rekordbox before importing this stick. Nothing was changed.",
+    "error.stick_import_verify": "The stick import did not match. The library was put back.",
+    "error.stick_import_fingerprint": "The stick import plan changed. Review it again. Nothing was written."
   };
 
   // locales/es.json
@@ -29411,7 +29483,79 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbPreset.cratesLabel": "Cajas de este preajuste USB",
     "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
     "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
-    "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada."
+    "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada.",
+    "view.importstick": "Importar USB",
+    "tooltip.viewImportstick": "Copia pistas nuevas de un USB de Serato o rekordbox a esta biblioteca. Primero la vista previa. El USB no se escribe.",
+    "mode.importstick": "Primero la vista previa. Solo se copian archivos nuevos. Los archivos y cues de la biblioteca se quedan. El USB no se escribe ni se formatea.",
+    "importstick.drive": "USB",
+    "importstick.driveLabel": "USB para importar",
+    "importstick.dest": "Carpeta de copia",
+    "importstick.destLabel": "Carpeta para pistas nuevas",
+    "importstick.cues": "Llevar cues a pistas coincidentes que no tienen",
+    "importstick.list": "Listar cajas",
+    "importstick.preview": "Vista previa",
+    "importstick.apply": "Importar USB",
+    "importstick.undo": "Deshacer importación",
+    "importstick.intro": "Apunta crateCraft a un USB de Serato o rekordbox. Se listan cajas y listas. Los duplicados se reconocen por huella y etiquetas. Solo se copian archivos nuevos. Las cajas se recrean en la carpeta From stick. Los cues y las rejillas viajan con los archivos copiados.",
+    "importstick.need": "Elige un USB para importar.",
+    "importstick.needDest": "Elige una carpeta para las pistas copiadas.",
+    "importstick.offline": "Ese USB no está conectado.",
+    "importstick.unreachable": "No se pudo hablar con el servidor de la biblioteca. Comprueba que está en marcha y lista el USB otra vez.",
+    "importstick.crateCount": {
+      one: "{count} caja",
+      other: "{count} cajas"
+    },
+    "importstick.newCount": {
+      one: "{count} archivo nuevo",
+      other: "{count} archivos nuevos"
+    },
+    "importstick.matchCount": {
+      one: "{count} ya en la biblioteca",
+      other: "{count} ya en la biblioteca"
+    },
+    "importstick.copiedCount": {
+      one: "Se copió {count} archivo.",
+      other: "Se copiaron {count} archivos."
+    },
+    "importstick.alreadyCount": {
+      one: "{count} pista ya estaba en la biblioteca.",
+      other: "{count} pistas ya estaban en la biblioteca."
+    },
+    "importstick.kind": "Tipo de USB: {kind}.",
+    "importstick.destLine": "Los archivos nuevos van a {dest}.",
+    "importstick.crateLine": {
+      one: "{name}: {count} pista",
+      other: "{name}: {count} pistas"
+    },
+    "importstick.overwrite": "Un archivo que ya está en la carpeta de copia se sobrescribiría. No se escribió nada.",
+    "importstick.noUndo": "No hay una importación de USB que deshacer.",
+    "importstick.undone": "Se deshizo la importación del USB.",
+    "importstick.needPreview": "Haz la vista previa antes de copiar. No se escribió nada.",
+    "importstick.confirm": "¿Copiar {copy} archivos nuevos a {dest} y recrear las cajas? Los archivos de la biblioteca se quedan. El USB no se escribe.",
+    "importstick.copyLine": "Archivo nuevo: {dest}",
+    "tooltip.importstickDrive": "Ruta del USB de Serato o rekordbox. Listar y la vista previa solo lo leen.",
+    "tooltip.importstickDest": "Carpeta que recibe las pistas que la biblioteca aún no tiene. Los archivos que ya están aquí no se sustituyen.",
+    "tooltip.importstickCues": "Si un archivo coincidente de la biblioteca no tiene cues, copia los cues del USB. Un archivo que ya tiene cues se queda igual.",
+    "tooltip.importstickList": "Lista cajas o listas de este USB. No se copia nada.",
+    "tooltip.importstickPreview": "Muestra qué archivos son nuevos, cuáles ya coinciden y adónde irían las copias. No se escribe nada.",
+    "tooltip.importstickApply": "Copia solo archivos nuevos, recrea las cajas y lleva los cues con esas copias. Hace falta Serato cerrado y una confirmación. El USB se queda igual.",
+    "tooltip.importstickUndo": "Devuelve la biblioteca a la copia hecha antes de esta importación y quita las copias que no han cambiado.",
+    "error.stick_import_need_drive": "Elige un USB para importar.",
+    "error.stick_import_needs_confirm": "Confirma antes de importar el USB a la biblioteca.",
+    "error.stick_import_need_dest": "Elige una carpeta para las pistas copiadas.",
+    "error.stick_import_dest_stick": "La carpeta de copia no puede estar en el USB. No se escribió nada.",
+    "error.stick_import_dest_library": "La carpeta de copia no puede estar dentro de la biblioteca de Serato. No se escribió nada.",
+    "error.stick_import_dest_serato": "La carpeta de copia no puede ser una carpeta _Serato_. No se escribió nada.",
+    "error.stick_import_dest_link": "Esa carpeta de copia es un acceso directo. No se escribió nada.",
+    "error.stick_import_stick_link": "Esa ruta del USB es un acceso directo. No se escribió nada.",
+    "error.stick_import_not_stick": "Esa carpeta no es un USB de Serato o rekordbox.",
+    "error.stick_import_overwrite": "Se sobrescribiría un archivo de la biblioteca. No se escribió nada.",
+    "error.stick_import_empty": "No hay nada nuevo que importar de este USB.",
+    "error.stick_import_undo_missing": "Esa importación de USB no se puede deshacer.",
+    "error.stick_import_undo_changed": "La biblioteca cambió después de importar el USB. No se escribió nada.",
+    "error.stick_import_rekordbox": "Cierra rekordbox antes de importar este USB. No se cambió nada.",
+    "error.stick_import_verify": "La importación del USB no coincidió. La biblioteca se devolvió.",
+    "error.stick_import_fingerprint": "El plan de importación del USB cambió. Revísalo otra vez. No se escribió nada."
   };
 
   // src/lib/i18n.ts
@@ -30211,6 +30355,14 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     staleRun: spec("tooltip.staleRun"),
     usbdriftDrive: spec("tooltip.usbdriftDrive"),
     usbdriftRun: spec("tooltip.usbdriftRun"),
+    viewImportstick: spec("tooltip.viewImportstick"),
+    importstickDrive: spec("tooltip.importstickDrive"),
+    importstickDest: spec("tooltip.importstickDest"),
+    importstickCues: spec("tooltip.importstickCues"),
+    importstickList: spec("tooltip.importstickList"),
+    importstickPreview: spec("tooltip.importstickPreview"),
+    importstickApply: spec("tooltip.importstickApply"),
+    importstickUndo: spec("tooltip.importstickUndo"),
     prepDrive: spec("tooltip.prepDrive"),
     prepRole: spec("tooltip.prepRole"),
     prepRemember: spec("tooltip.prepRemember"),

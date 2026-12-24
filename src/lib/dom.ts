@@ -224,6 +224,16 @@ export interface ElementIds {
   "usbdrift-run": HTMLButtonElement;
   "usbdrift-status": HTMLParagraphElement;
   "usbdrift-report": HTMLDivElement;
+  "importstick-panel": HTMLElement;
+  "importstick-drive": HTMLInputElement;
+  "importstick-dest": HTMLInputElement;
+  "importstick-cues": HTMLInputElement;
+  "importstick-list": HTMLButtonElement;
+  "importstick-preview": HTMLButtonElement;
+  "importstick-apply": HTMLButtonElement;
+  "importstick-undo": HTMLButtonElement;
+  "importstick-status": HTMLParagraphElement;
+  "importstick-report": HTMLDivElement;
   "checklist-panel": HTMLElement;
   "checklist-stick": HTMLInputElement;
   "checklist-second": HTMLInputElement;

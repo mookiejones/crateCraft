@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTE = ROOT / "docs" / "onelibrary.md"
-READ_ONLY_MENTIONS = {"stale_stick.py", "stick_health.py", "stick_rekordbox.py", "usb_playlist_drift.py"}
+READ_ONLY_MENTIONS = {"stale_stick.py", "stick_health.py", "stick_rekordbox.py", "usb_playlist_drift.py", "stick_import.py"}
 
 
 class OneLibraryNoteTests(unittest.TestCase):

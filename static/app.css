@@ -3374,6 +3374,26 @@ dialog .settings-field select {
   font: inherit;
 }
 
+#importstick-panel .browser-bar button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-control-edge);
+  border-radius: var(--radius-card);
+  background: var(--manila-deep);
+}
+
+#importstick-panel .stats-field input[type="text"] {
+  color: var(--ink);
+  background: var(--manila);
+  border: 1px solid var(--color-control-edge);
+  padding: 6px 8px;
+}
+
+#importstick-cues {
+  width: 18px;
+  height: 18px;
+}
+
 .stats-table {
   width: 100%;
   border-collapse: collapse;

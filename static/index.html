@@ -83,6 +83,7 @@
           <button type="button" id="cloud-tab" data-view="cloud" role="tab" hidden aria-controls="cloud-panel" data-i18n="view.cloud">Cloud-only</button>
           <button type="button" id="portable-tab" data-view="portable" role="tab" hidden aria-controls="portable-panel" data-i18n="view.portable">Check drive</button>
           <button type="button" id="stick-tab" data-view="stick" role="tab" hidden aria-controls="stick-panel" data-i18n="view.stick">Stick check</button>
+          <button type="button" id="importstick-tab" data-view="importstick" role="tab" hidden aria-controls="importstick-panel" data-i18n="view.importstick">Import stick</button>
           <button type="button" id="drift-tab" data-view="drift" role="tab" hidden aria-controls="drift-panel" data-i18n="view.drift">Tempo drift</button>
           <button type="button" id="octave-tab" data-view="octave" role="tab" hidden aria-controls="octave-panel" data-i18n="view.octave">BPM check</button>
           <button type="button" id="players-tab" data-view="players" role="tab" hidden aria-controls="players-panel" data-i18n="view.players">Won't play</button>
@@ -375,6 +376,31 @@
         <p id="stick-hint" class="gig-note" data-i18n="stick.intro">Run this before you export a stick. It times a sample of tracks and reads those bytes again. A red result means the stick is slow or failing. Nothing is formatted or repaired.</p>
         <p id="stick-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="stick-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="importstick-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="importstick-heading" aria-busy="false">
+        <h2 id="importstick-heading" class="visually-hidden" data-i18n="view.importstick">Import stick</h2>
+        <div class="browser-bar">
+          <label class="stats-field">
+            <span data-i18n="importstick.drive">Stick</span>
+            <input id="importstick-drive" type="text" aria-label="Stick to import" data-i18n-attr="aria-label:importstick.driveLabel" autocomplete="off">
+          </label>
+          <label class="stats-field">
+            <span data-i18n="importstick.dest">Copy folder</span>
+            <input id="importstick-dest" type="text" aria-label="Folder for new tracks" data-i18n-attr="aria-label:importstick.destLabel" autocomplete="off">
+          </label>
+          <label class="stats-field">
+            <input id="importstick-cues" type="checkbox">
+            <span data-i18n="importstick.cues">Carry cues onto matched tracks that have none</span>
+          </label>
+          <button id="importstick-list" type="button" data-i18n="importstick.list">List crates</button>
+          <button id="importstick-preview" type="button" data-i18n="importstick.preview">Preview import</button>
+          <button id="importstick-apply" type="button" data-i18n="importstick.apply">Import stick</button>
+          <button id="importstick-undo" type="button" data-i18n="importstick.undo">Undo import</button>
+        </div>
+        <p id="importstick-intro" class="gig-note" data-i18n="importstick.intro">Point crateCraft at a Serato or rekordbox stick. Crates and playlists are listed. Duplicates are matched by fingerprint and tags. Only new files are copied. Crates are recreated under From stick. Cues and grids travel with the copied files.</p>
+        <p id="importstick-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="importstick-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="drift-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="drift-heading" aria-busy="false">
