@@ -533,5 +533,158 @@ class WiringTests(unittest.TestCase):
             self.assertFalse(body["audio_covered"])
 
 
+class ExportWriteSyncTests(unittest.TestCase):
+    """Writing export.pdb or exportLibrary.db drops leftover sync files."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self.config = self.root / "config"
+        self.config.mkdir()
+        patch = mock.patch.dict(os.environ, {app_config.CONFIG_ENV: str(self.config)})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.stick = _stick(self.root / "stick")
+        self.folder = self.stick / "PIONEER" / "rekordbox"
+        self.library = self.root / "master.sqlite"
+        self.library.write_bytes(b"library-bytes")
+
+    def _write(self, **kwargs: object) -> dict[str, object]:
+        return stick_rekordbox.write_export_databases(
+            str(self.stick),
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+            **kwargs,  # type: ignore[arg-type]
+        )
+
+    def test_write_pdb_removes_leftover_sync_and_keeps_other_exports(self) -> None:
+        before_ext = (self.folder / "exportExt.pdb").read_bytes()
+        before_lib = (self.folder / "exportLibrary.db").read_bytes()
+        preview = stick_rekordbox.write_export_databases(
+            str(self.stick),
+            export_pdb=b"pdb-two",
+            confirm=False,
+        )
+        self.assertIs(preview["preview"], True)
+        self.assertIs(preview["written"], False)
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
+        self.assertTrue((self.folder / "exportSyncCore.db").is_file())
+        result = self._write(export_pdb=b"pdb-two")
+        self.assertIs(result["written"], True)
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-two")
+        self.assertEqual((self.folder / "exportExt.pdb").read_bytes(), before_ext)
+        self.assertEqual((self.folder / "exportLibrary.db").read_bytes(), before_lib)
+        self.assertFalse((self.folder / "exportSyncCore.db").exists())
+        self.assertFalse((self.folder / "exportSyncCore.db-wal").exists())
+        self.assertFalse((self.folder / "exportSyncCore.db-shm").exists())
+        report = " ".join(str(line) for line in result["loss_report"])
+        self.assertIn("exportSyncCore.db was removed", report)
+        self.assertIn("rekordbox 7.3", report)
+        self.assertIn("unverified", report)
+        self.assertEqual(self.library.read_bytes(), b"library-bytes")
+
+    def test_write_pdb_without_a_sync_file_keeps_export_databases(self) -> None:
+        stick = _stick(self.root / "plain", sync=False)
+        folder = stick / "PIONEER" / "rekordbox"
+        before_ext = (folder / "exportExt.pdb").read_bytes()
+        before_lib = (folder / "exportLibrary.db").read_bytes()
+        result = stick_rekordbox.write_export_databases(
+            str(stick),
+            export_pdb=b"pdb-two",
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+        )
+        self.assertIs(result["written"], True)
+        self.assertEqual(result["removed"], [])
+        self.assertEqual((folder / "export.pdb").read_bytes(), b"pdb-two")
+        self.assertEqual((folder / "exportExt.pdb").read_bytes(), before_ext)
+        self.assertEqual((folder / "exportLibrary.db").read_bytes(), before_lib)
+        self.assertFalse((folder / "exportSyncCore.db").exists())
+        report = " ".join(str(line) for line in result["loss_report"])
+        self.assertNotIn("was removed", report)
+
+    def test_onelibrary_bytes_are_refused(self) -> None:
+        with self.assertRaises(LibraryError) as caught:
+            self._write(export_library=b"lib-two")
+        self.assertEqual(caught.exception.message, stick_rekordbox.NO_ONELIBRARY)
+        self.assertEqual((self.folder / "exportLibrary.db").read_bytes(), b"lib-one")
+        self.assertTrue((self.folder / "exportSyncCore.db").is_file())
+
+    def test_hidden_pioneer_and_missing_confirm_do_not_write(self) -> None:
+        stick = _stick(self.root / "hidden", hidden=True)
+        folder = stick / ".PIONEER" / "rekordbox"
+        refused = stick_rekordbox.write_export_databases(
+            str(stick),
+            export_pdb=b"pdb-two",
+            confirm=False,
+        )
+        self.assertIs(refused["written"], False)
+        self.assertEqual((folder / "export.pdb").read_bytes(), b"pdb-one")
+        written = stick_rekordbox.write_export_databases(
+            str(stick),
+            export_pdb=b"pdb-two",
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+        )
+        self.assertIs(written["written"], True)
+        self.assertEqual((folder / "export.pdb").read_bytes(), b"pdb-two")
+        self.assertFalse((folder / "exportSyncCore.db").exists())
+
+    def test_apps_open_or_missing_bytes_leave_the_stick(self) -> None:
+        with self.assertRaises(LibraryError) as missing:
+            stick_rekordbox.write_export_databases(
+                str(self.stick),
+                confirm=True,
+                serato_running=lambda: False,
+                rekordbox_open=lambda: False,
+                take=lambda: "lib-snap",
+            )
+        self.assertEqual(missing.exception.message, stick_rekordbox.NEEDS_EXPORT_BYTES)
+        with self.assertRaises(LibraryError) as serato:
+            stick_rekordbox.write_export_databases(
+                str(self.stick),
+                export_pdb=b"pdb-two",
+                confirm=True,
+                serato_running=lambda: True,
+                rekordbox_open=lambda: False,
+                take=lambda: "lib-snap",
+            )
+        self.assertEqual(serato.exception.message, stick_rekordbox.SERATO_RUNNING)
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
+        self.assertTrue((self.folder / "exportSyncCore.db").is_file())
+
+    def test_sync_shortcut_is_refused_before_the_export_changes(self) -> None:
+        sync = self.folder / "exportSyncCore.db"
+        sync.unlink()
+        outside = self.root / "outside-sync"
+        outside.write_bytes(b"secret")
+        sync.symlink_to(outside)
+        with self.assertRaises(LibraryError) as caught:
+            self._write(export_pdb=b"pdb-two")
+        self.assertEqual(caught.exception.message, stick_rekordbox.SHORTCUT)
+        self.assertEqual((self.folder / "export.pdb").read_bytes(), b"pdb-one")
+        self.assertEqual(outside.read_bytes(), b"secret")
+
+    def test_docs_keep_the_playlist_claim_unverified(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for rel in (
+            "docs/architecture.md",
+            "docs/wiki/Rekordbox-Stick.md",
+            "docs/guide/rekordbox-stick.md",
+            "docs/wiki/USB-Stick-Presets.md",
+            "docs/guide/usb-stick-presets.md",
+        ):
+            text = (root / rel).read_text(encoding="utf-8")
+            self.assertIn("unverified", text)
+            self.assertIn("exportSyncCore.db", text)
+
+
 if __name__ == "__main__":
     unittest.main()

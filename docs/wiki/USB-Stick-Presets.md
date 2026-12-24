@@ -11,4 +11,4 @@ flowchart LR
   ask --> write["Write DJ folders only"]
 ```
 
-Quit Serato and rekordbox first. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. The stick is never formatted. Undo puts the stick back if it has not changed since. Player settings saved with the preset stay on this computer. Existing settings on the stick are left as they are.
+Quit Serato and rekordbox first. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. The stick is never formatted. Undo puts the stick back if it has not changed since. Player settings saved with the preset stay on this computer. Existing settings on the stick are left as they are. The rekordbox USB database stays. When the layout includes rekordbox playlists and the stick already has `export.pdb` or `exportLibrary.db`, Apply snapshots those files and then removes leftover `exportSyncCore.db` and its `-wal` and `-shm` files. `export.pdb`, `exportExt.pdb`, and `exportLibrary.db` stay. Preview names that removal and says to plug the stick into rekordbox 7.3 once. Whether a leftover sync file resurrects, deletes, or renames playlists is unverified.

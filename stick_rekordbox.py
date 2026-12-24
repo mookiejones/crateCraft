@@ -12,13 +12,20 @@ absent. Restore needs Serato and rekordbox closed, a fresh library
 snapshot when ``master.sqlite`` exists, confirmation, a SHA-256 check
 of ``manifest.json``, a read-back, and an undo id.
 
+When crateCraft writes ``export.pdb`` or ``exportLibrary.db``, leftover
+``exportSyncCore.db`` and its ``-wal`` / ``-shm`` files are removed after
+that snapshot. ``export.pdb``, ``exportExt.pdb``, and ``exportLibrary.db``
+are not deleted by that step. Whether a leftover sync file resurrects,
+deletes, or renames playlists stays unverified.
+
 rekordbox's ``DeviceLibBackupPreMerge`` folder is an extra restore
 source. It is listed when it exists and is never written. It is not the
 default. Audio files are not copied or restored by this path.
 
 ``python3 stick_rekordbox.py DRIVE`` prints the status as JSON.
 ``--snapshot`` copies the four files. Restore needs ``--restore`` and
-``--confirm``.
+``--confirm``. ``--write-pdb`` and ``--write-library`` replace those
+export files, then drop a leftover sync file.
 """
 
 from __future__ import annotations
@@ -70,7 +77,21 @@ VERIFY_FAILED = "The restore did not match. The stick was put back."
 UNDO_MISSING = "That stick restore cannot be undone."
 UNDO_CHANGED = "The stick changed after the restore. Nothing was written."
 SNAPSHOT_REASON = "before rekordbox stick restore"
-ACTIONS = frozenset({"preview", "snapshot", "restore", "undo"})
+EXPORT_WRITE_REASON = "before rekordbox stick export write"
+NEEDS_EXPORT_BYTES = "Write export.pdb. Nothing was written."
+NO_ONELIBRARY = "crateCraft does not write OneLibrary. Nothing was written."
+EXPORT_WRITE_FAILED = "The stick write did not match. The stick was put back."
+LOSS_SYNC_REMOVED = (
+    "exportSyncCore.db was removed. Plug this stick into rekordbox 7.3 once."
+)
+LOSS_SYNC_UNVERIFIED = (
+    "Whether a leftover sync file resurrects, deletes, or renames playlists "
+    "is unverified."
+)
+LOSS_EXPORTS_KEPT = (
+    "export.pdb, exportExt.pdb, and exportLibrary.db were not deleted."
+)
+ACTIONS = frozenset({"preview", "snapshot", "restore", "undo", "write_exports"})
 
 RunningFn = Callable[[], bool]
 TakeFn = Callable[[], str]
@@ -285,6 +306,232 @@ def snapshot_before_write(drive: object) -> str:
     return snap_id if isinstance(snap_id, str) else ""
 
 
+def leftover_sync_names(drive: object) -> list[str]:
+    """Return leftover sync file names present on the stick.
+
+    The stick is not written. A missing rekordbox folder is an empty list.
+    A shortcut is omitted here; a write refuses it.
+
+    Args:
+        drive: Volume root.
+
+    Returns:
+        Names from ``SYNC_SIDECARS`` that are present as files.
+    """
+    root, blocked = _stick_root(str(drive) if isinstance(drive, Path) else drive)
+    if blocked is not None or root is None:
+        return []
+    rekordbox = _rekordbox_dir(root)
+    if rekordbox is None:
+        return []
+    found: list[str] = []
+    for name in SYNC_SIDECARS:
+        if _present_file(rekordbox, name) is not None:
+            found.append(name)
+    return found
+
+
+def export_databases_present(drive: object) -> bool:
+    """Return True when ``export.pdb`` or ``exportLibrary.db`` is on the stick.
+
+    Args:
+        drive: Volume root.
+
+    Returns:
+        True when either export database is a real file.
+    """
+    root, blocked = _stick_root(str(drive) if isinstance(drive, Path) else drive)
+    if blocked is not None or root is None:
+        return False
+    rekordbox = _rekordbox_dir(root)
+    if rekordbox is None:
+        return False
+    return (
+        _present_file(rekordbox, "export.pdb") is not None
+        or _present_file(rekordbox, "exportLibrary.db") is not None
+    )
+
+
+def export_write_loss_report(*, removed: Sequence[str]) -> list[str]:
+    """Return the loss-report lines for a leftover sync-file removal.
+
+    Args:
+        removed: Sync file names that the write removed. Empty means the
+            stick had no leftover sync file.
+
+    Returns:
+        Sentences for the export loss report. The playlist-drift claim
+        stays marked unverified.
+    """
+    lines = [LOSS_EXPORTS_KEPT]
+    if removed:
+        lines.append(LOSS_SYNC_REMOVED)
+        lines.append(LOSS_SYNC_UNVERIFIED)
+    return lines
+
+
+def drop_leftover_sync(drive: object) -> list[str]:
+    """Delete leftover ``exportSyncCore.db`` and its sidecars.
+
+    Only those three names are removed. ``export.pdb``, ``exportExt.pdb``,
+    and ``exportLibrary.db`` stay. A shortcut is refused. The caller
+    snapshots first and reads the stick back.
+
+    Args:
+        drive: Volume root.
+
+    Returns:
+        Names that were present and are now gone.
+
+    Raises:
+        LibraryError: When the stick cannot be written or a shortcut is
+            on one of those paths.
+    """
+    root = _require_stick(str(drive) if isinstance(drive, Path) else drive)
+    rekordbox = _rekordbox_dir(root)
+    if rekordbox is None:
+        return []
+    present = leftover_sync_names(str(root))
+    for name in SYNC_SIDECARS:
+        path = _child(rekordbox, name)
+        if path is not None and path.is_symlink():
+            raise LibraryError(SHORTCUT, 400)
+    _delete_sync(rekordbox)
+    for name in SYNC_SIDECARS:
+        if _child(rekordbox, name) is not None:
+            raise LibraryError(EXPORT_WRITE_FAILED, 409)
+    return present
+
+
+def preview_export_write(
+    drive: object,
+    *,
+    export_pdb: bytes | None = None,
+    export_library: bytes | None = None,
+) -> dict[str, object]:
+    """Describe an export-database write. Nothing on the stick is changed.
+
+    Args:
+        drive: Volume root.
+        export_pdb: New ``export.pdb`` bytes, or None to leave that file.
+        export_library: New ``exportLibrary.db`` bytes, or None to leave
+            that file.
+
+    Returns:
+        The plan, leftover sync names, and the loss report.
+    """
+    writes = _export_write_names(export_pdb, export_library)
+    root, blocked = _stick_root(drive)
+    if blocked is not None:
+        blocked["writes"] = writes
+        blocked["removed"] = []
+        blocked["loss_report"] = export_write_loss_report(removed=[])
+        return blocked
+    assert root is not None
+    leftover = leftover_sync_names(str(root))
+    report = status(str(root))
+    report.update({
+        "preview": True,
+        "written": False,
+        "writes": writes,
+        "removed": leftover,
+        "loss_report": export_write_loss_report(removed=leftover),
+        "unverified": True,
+        "audio_covered": AUDIO_COVERED,
+    })
+    return report
+
+
+def write_export_databases(
+    drive: object,
+    *,
+    export_pdb: bytes | None = None,
+    export_library: bytes | None = None,
+    confirm: bool,
+    serato_running: RunningFn | None = None,
+    rekordbox_open: RunningFn | None = None,
+    take: TakeFn | None = None,
+) -> dict[str, object]:
+    """Write ``export.pdb`` and/or ``exportLibrary.db``, then drop leftover sync files.
+
+    Confirm false returns the preview and writes nothing. Confirm true
+    refuses while Serato or rekordbox is open, snapshots the stick
+    databases, takes a library snapshot when ``master.sqlite`` exists,
+    writes only the supplied export files, deletes leftover
+    ``exportSyncCore.db`` and its sidecars, and reads the stick back.
+    ``exportExt.pdb`` is not written. Audio files are not written.
+    A failed read-back puts the previous stick bytes back.
+
+    Args:
+        drive: Volume root.
+        export_pdb: New ``export.pdb`` bytes, or None to leave that file.
+        export_library: New ``exportLibrary.db`` bytes, or None to leave
+            that file.
+        confirm: True performs the write.
+        serato_running: None asks the operating system.
+        rekordbox_open: None asks the operating system.
+        take: None takes a library snapshot when ``master.sqlite`` exists.
+
+    Returns:
+        The write report, including ``loss_report`` and ``undo_id``.
+
+    Raises:
+        LibraryError: When a guard refuses or the read-back fails.
+    """
+    plan = preview_export_write(
+        drive,
+        export_pdb=export_pdb,
+        export_library=export_library,
+    )
+    if not confirm:
+        return plan
+    if export_library is not None:
+        raise LibraryError(NO_ONELIBRARY, 409)
+    writes = _export_write_names(export_pdb, None)
+    if not writes:
+        raise LibraryError(NEEDS_EXPORT_BYTES, 400)
+    if plan.get("status") not in {None, "ready"} or plan.get("ready") is False:
+        raise LibraryError(str(plan.get("error") or NOT_CONNECTED), 409)
+    _require_apps(serato_running, rekordbox_open)
+    root = _require_stick(drive)
+    rekordbox = _require_rekordbox(root)
+    kept = _export_hashes(rekordbox)
+    snapshot_before_write(str(root))
+    library_snapshot = _take(take)
+    undo_id = _save_undo(root, rekordbox)
+    try:
+        if export_pdb is not None:
+            _publish_bytes(rekordbox, "export.pdb", export_pdb)
+        removed = drop_leftover_sync(str(root))
+        _read_back_export_write(
+            rekordbox,
+            kept=kept,
+            export_pdb=export_pdb,
+            export_library=export_library,
+        )
+    except (OSError, LibraryError) as exc:
+        _put_undo(root, rekordbox, undo_id)
+        if isinstance(exc, LibraryError) and exc.message in {SHORTCUT, EXPORT_WRITE_FAILED}:
+            raise
+        raise LibraryError(EXPORT_WRITE_FAILED, 409) from exc
+    _remember(root, undo_id=undo_id)
+    report = status(str(root))
+    report.update({
+        "preview": False,
+        "written": True,
+        "verified": True,
+        "undo_id": undo_id,
+        "library_snapshot_id": library_snapshot,
+        "writes": writes,
+        "removed": removed,
+        "loss_report": export_write_loss_report(removed=removed),
+        "unverified": True,
+        "audio_covered": AUDIO_COVERED,
+        "reason": EXPORT_WRITE_REASON,
+    })
+    return report
+
+
 def preview_restore(
     drive: object,
     *,
@@ -447,8 +694,9 @@ def action(payload: Mapping[str, object]) -> dict[str, object]:
 
     Args:
         payload: ``action`` is ``preview``, ``snapshot``, ``restore``,
-            or ``undo``. Restore and undo write only when ``confirm`` is
-            true. ``source`` ``premerge`` is opt-in.
+            ``undo``, or ``write_exports``. Restore, undo, and
+            ``write_exports`` write only when ``confirm`` is true.
+            ``source`` ``premerge`` is opt-in.
 
     Returns:
         That action's result.
@@ -473,6 +721,13 @@ def action(payload: Mapping[str, object]) -> dict[str, object]:
             premerge_folder=_text(payload.get("premerge_folder")),
             snapshot_id=_text(payload.get("snapshot_id")),
         )
+    if kind == "write_exports":
+        return write_export_databases(
+            drive,
+            export_pdb=_payload_bytes(payload.get("export_pdb")),
+            export_library=_payload_bytes(payload.get("export_library")),
+            confirm=payload.get("confirm") is True,
+        )
     return undo(
         drive,
         _text(payload.get("undo_id")),
@@ -488,6 +743,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("drive")
     parser.add_argument("--snapshot", action="store_true")
     parser.add_argument("--restore", action="store_true")
+    parser.add_argument("--write-pdb", default="")
+    parser.add_argument("--write-library", default="")
     parser.add_argument("--confirm", action="store_true")
     parser.add_argument("--source", default="snapshot")
     parser.add_argument("--premerge-folder", default="")
@@ -501,6 +758,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 confirm=args.confirm,
                 source=args.source,
                 premerge_folder=args.premerge_folder,
+            )
+        elif args.write_pdb or args.write_library:
+            result = write_export_databases(
+                args.drive,
+                export_pdb=_read_cli_bytes(args.write_pdb),
+                export_library=_read_cli_bytes(args.write_library),
+                confirm=args.confirm,
             )
         else:
             result = status(args.drive)
@@ -992,6 +1256,83 @@ def _save_undo(drive: Path, rekordbox: Path) -> str:
     undo_id = folder_id.removeprefix("undo-")
     _copy_present(rekordbox, dest)
     return undo_id
+
+
+def _export_write_names(
+    export_pdb: bytes | None,
+    export_library: bytes | None,
+) -> list[str]:
+    names: list[str] = []
+    if export_pdb is not None:
+        names.append("export.pdb")
+    if export_library is not None:
+        names.append("exportLibrary.db")
+    return names
+
+
+def _payload_bytes(raw: object) -> bytes | None:
+    if raw is None:
+        return None
+    if isinstance(raw, bytes):
+        return raw
+    raise LibraryError(NEEDS_EXPORT_BYTES, 400)
+
+
+def _read_cli_bytes(path: str) -> bytes | None:
+    if not path:
+        return None
+    source = Path(path)
+    if source.is_symlink() or not source.is_file():
+        raise LibraryError(NEEDS_EXPORT_BYTES, 400)
+    return source.read_bytes()
+
+
+def _export_hashes(rekordbox: Path) -> dict[str, str]:
+    found: dict[str, str] = {}
+    for name in EXPORT_NAMES + LIBRARY_SIDECARS:
+        path = _present_file(rekordbox, name)
+        if path is not None:
+            found[name] = _hash_file(path)
+    return found
+
+
+def _publish_bytes(rekordbox: Path, name: str, data: bytes) -> None:
+    if name != "export.pdb":
+        raise LibraryError(NEEDS_EXPORT_BYTES, 400)
+    target = rekordbox / name
+    if target.is_symlink():
+        raise LibraryError(SHORTCUT, 400)
+    tmp = rekordbox / f".{name}.partial"
+    tmp.write_bytes(data)
+    tmp.replace(target)
+
+
+def _read_back_export_write(
+    rekordbox: Path,
+    *,
+    kept: Mapping[str, str],
+    export_pdb: bytes | None,
+    export_library: bytes | None,
+) -> None:
+    if export_pdb is not None:
+        live = _present_file(rekordbox, "export.pdb")
+        if live is None or live.read_bytes() != export_pdb:
+            raise LibraryError(EXPORT_WRITE_FAILED, 409)
+    if export_library is not None:
+        live = _present_file(rekordbox, "exportLibrary.db")
+        if live is None or live.read_bytes() != export_library:
+            raise LibraryError(EXPORT_WRITE_FAILED, 409)
+    for name, digest in kept.items():
+        if name == "export.pdb" and export_pdb is not None:
+            continue
+        if name == "exportLibrary.db" and export_library is not None:
+            continue
+        path = _present_file(rekordbox, name)
+        if path is None or _hash_file(path) != digest:
+            raise LibraryError(EXPORT_WRITE_FAILED, 409)
+    for name in SYNC_SIDECARS:
+        if _child(rekordbox, name) is not None:
+            raise LibraryError(EXPORT_WRITE_FAILED, 409)
 
 
 def _delete_named(rekordbox: Path, names: Sequence[str]) -> None:

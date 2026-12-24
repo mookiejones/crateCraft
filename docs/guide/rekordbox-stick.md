@@ -8,6 +8,8 @@ Restore deletes `exportSyncCore.db` and its `-wal` and `-shm` files, then copies
 
 **Audio files are not copied or restored by this path.**
 
+When crateCraft writes `export.pdb` or `exportLibrary.db`, leftover `exportSyncCore.db` and its `-wal` and `-shm` files are removed after the snapshot. The three export databases stay. The loss report names that removal and says to plug the stick into rekordbox 7.3 once. Whether a leftover sync file resurrects, deletes, or renames playlists is unverified.
+
 When rekordbox's `DeviceLibBackupPreMerge` folder exists, Check drive offers it as an extra restore source. On a Mac that folder is `~/Library/Application Support/Pioneer/rekordbox6/DeviceLibBackupPreMerge`. On Windows it is `%APPDATA%\Pioneer\rekordbox6\DeviceLibBackupPreMerge`. The extra source starts off. crateCraft never writes that folder.
 
 ## Snapshot and restore

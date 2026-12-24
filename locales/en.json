@@ -3972,6 +3972,9 @@
   "error.stick_rekordbox_premerge_incomplete": "That DeviceLibBackupPreMerge folder is missing an export file.",
   "error.stick_rekordbox_premerge_missing": "That DeviceLibBackupPreMerge folder was not found.",
   "error.stick_rekordbox_snapshot": "The stick snapshot could not be saved. Nothing was written.",
+  "error.stick_rekordbox_needs_export": "Write export.pdb. Nothing was written.",
+  "error.stick_rekordbox_no_onelibrary": "crateCraft does not write OneLibrary. Nothing was written.",
+  "error.stick_rekordbox_export_verify": "The stick write did not match. The stick was put back.",
   "error.stick_rekordbox_source": "Choose a rekordbox stick.",
   "error.stick_rekordbox_undo_changed": "The stick changed after the restore. Nothing was written.",
   "error.stick_rekordbox_undo_missing": "That stick restore cannot be undone.",
@@ -4169,5 +4172,8 @@
   "usbPreset.cratesLabel": "Crates in this USB preset",
   "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
   "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
+  "usbPreset.note.sync_removed": "exportSyncCore.db and its -wal and -shm files will be removed. export.pdb, exportExt.pdb, and exportLibrary.db stay.",
+  "usbPreset.note.sync_plug": "Plug this stick into rekordbox 7.3 once after this write.",
+  "usbPreset.note.sync_unverified": "Whether a leftover sync file resurrects, deletes, or renames playlists is unverified.",
   "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written."
 }

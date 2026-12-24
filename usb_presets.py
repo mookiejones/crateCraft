@@ -16,6 +16,12 @@ drive is refused before any stick file is created. The stick is never
 formatted. A failed write puts the previous stick bytes back. Undo
 restores that journal when the stick still matches.
 
+A rekordbox-layout apply that finds a rekordbox export database
+snapshots those stick databases, then removes leftover
+``exportSyncCore.db`` and its sidecars. The three export databases stay.
+Whether a leftover sync file resurrects, deletes, or renames playlists
+is unverified.
+
 ``python3 usb_presets.py`` prints the saved presets. Ideas only from
 Stickmate (GPL-3.0); that source is not copied.
 """
@@ -76,6 +82,9 @@ SNAPSHOT_FAILED = "The safety snapshot could not be saved. Nothing was written."
 REKORDBOX = "Quit rekordbox first. Nothing was changed."
 NOTE_SETTINGS = "settings_kept"
 NOTE_PDB = "pdb_kept"
+NOTE_SYNC_REMOVED = "sync_removed"
+NOTE_SYNC_UNVERIFIED = "sync_unverified"
+NOTE_SYNC_PLUG = "sync_plug"
 
 RunningFn = Callable[[], bool]
 TakeFn = Callable[[], str]
@@ -284,10 +293,26 @@ def apply_preset(
     if not writes and not deletes:
         return _report(root, preset, plan, preview=False, written=False, snapshot_id="")
     library_snapshot = _take(take)
+    drop_sync = plan.get("drop_sync") is True
+    export_hashes = _export_hashes(root) if drop_sync else {}
+    if drop_sync:
+        import stick_rekordbox
+
+        try:
+            stick_rekordbox.snapshot_before_write(str(root))
+        except (OSError, LibraryError) as exc:
+            message = exc.message if isinstance(exc, LibraryError) else SNAPSHOT_FAILED
+            status = exc.status if isinstance(exc, LibraryError) else 409
+            raise LibraryError(message, status) from exc
     journal = _Journal(root)
     try:
         _publish(journal, root, preset, plan)
+        if drop_sync:
+            _drop_leftover_sync(journal, root)
         _verify(root, plan)
+        if drop_sync:
+            _verify_exports_kept(root, export_hashes)
+            _verify_sync_gone(root)
     except LibraryError:
         journal.rollback()
         raise
@@ -519,7 +544,13 @@ def _plan(root: Path, preset: Mapping[str, object], *, clear_playlists: bool) ->
     pdb = pioneer / "rekordbox" / "export.pdb"
     if not pioneer.is_symlink() and pdb.is_file() and not pdb.is_symlink():
         notes.append(NOTE_PDB)
-    fingerprint = _fingerprint(root, preset, writes, deletes, clear_playlists, conflict)
+    drop_sync = _should_drop_sync(root, preset)
+    leftover = _leftover_sync(root) if drop_sync else []
+    if leftover:
+        notes.extend([NOTE_SYNC_REMOVED, NOTE_SYNC_PLUG, NOTE_SYNC_UNVERIFIED])
+    fingerprint = _fingerprint(
+        root, preset, writes, deletes, clear_playlists, conflict, leftover
+    )
     return {
         "writes": writes,
         "deletes": deletes,
@@ -531,6 +562,9 @@ def _plan(root: Path, preset: Mapping[str, object], *, clear_playlists: bool) ->
         "notes": notes,
         "fingerprint": fingerprint,
         "music_folder": music,
+        "drop_sync": drop_sync,
+        "leftover_sync": leftover,
+        "loss_report": _sync_loss_report(leftover),
     }
 
 
@@ -643,6 +677,9 @@ def _report(
         "snapshot_id": snapshot_id,
         "player_settings": preset.get("player_settings"),
         "formatted": False,
+        "drop_sync": plan.get("drop_sync") is True,
+        "leftover_sync": plan.get("leftover_sync"),
+        "loss_report": plan.get("loss_report"),
     }
 
 
@@ -1074,6 +1111,80 @@ def _text(tag: str, value: str) -> bytes:
     return _chunk(tag, value.encode("utf-16-be"))
 
 
+def _should_drop_sync(root: Path, preset: Mapping[str, object]) -> bool:
+    """Return True when this rekordbox stick write should drop leftover sync files."""
+    layout = preset.get("layout")
+    if not isinstance(layout, dict) or layout.get("rekordbox") is not True:
+        return False
+    import stick_rekordbox
+
+    return stick_rekordbox.export_databases_present(str(root))
+
+
+def _leftover_sync(root: Path) -> list[str]:
+    import stick_rekordbox
+
+    return stick_rekordbox.leftover_sync_names(str(root))
+
+
+def _sync_loss_report(leftover: Sequence[str]) -> list[str]:
+    import stick_rekordbox
+
+    if not leftover:
+        return []
+    return stick_rekordbox.export_write_loss_report(removed=leftover)
+
+
+def _export_hashes(root: Path) -> dict[str, str]:
+    import stick_rekordbox
+
+    rekordbox = stick_rekordbox._rekordbox_dir(root)
+    if rekordbox is None:
+        return {}
+    return stick_rekordbox._export_hashes(rekordbox)
+
+
+def _drop_leftover_sync(journal: "_Journal", root: Path) -> None:
+    import stick_rekordbox
+
+    rekordbox = stick_rekordbox._rekordbox_dir(root)
+    if rekordbox is None:
+        return
+    remembered: list[Path] = []
+    for name in stick_rekordbox.SYNC_SIDECARS:
+        dest = stick_rekordbox._child(rekordbox, name)
+        if dest is None:
+            continue
+        if dest.is_symlink():
+            raise LibraryError(STICK_SHORTCUT, 400)
+        if not dest.is_file():
+            continue
+        journal.remember(dest)
+        remembered.append(dest)
+    stick_rekordbox.drop_leftover_sync(str(root))
+    for dest in remembered:
+        journal.note_deleted(dest)
+
+
+def _verify_exports_kept(root: Path, hashes: Mapping[str, str]) -> None:
+    import stick_rekordbox
+
+    rekordbox = stick_rekordbox._rekordbox_dir(root)
+    if rekordbox is None:
+        raise LibraryError(VERIFY, 409)
+    for name, digest in hashes.items():
+        path = stick_rekordbox._present_file(rekordbox, name)
+        if path is None or stick_rekordbox._hash_file(path) != digest:
+            raise LibraryError(VERIFY, 409)
+
+
+def _verify_sync_gone(root: Path) -> None:
+    import stick_rekordbox
+
+    if stick_rekordbox.leftover_sync_names(str(root)):
+        raise LibraryError(VERIFY, 409)
+
+
 def _fingerprint(
     root: Path,
     preset: Mapping[str, object],
@@ -1081,6 +1192,7 @@ def _fingerprint(
     deletes: Sequence[Mapping[str, object]],
     clear_playlists: bool,
     conflict: bool,
+    leftover: Sequence[str] = (),
 ) -> str:
     body = {
         "stick": str(root),
@@ -1092,6 +1204,7 @@ def _fingerprint(
         "deletes": [{"rel": row.get("rel")} for row in deletes],
         "clear": clear_playlists,
         "conflict": conflict,
+        "leftover_sync": list(leftover),
     }
     encoded = json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
