@@ -16027,6 +16027,7 @@ Error generating stack: ` + x.message + `
         "error.checklist_save": "That checklist change could not be saved.",
         "rekordbox.previous": "rekordbox collection since the last export (optional)",
         "rekordbox.previousPlaceholder": "Full path to the collection XML",
+        "rekordbox.identity": "{updated} playlists updated in place, {added} playlists added. Names and folder paths stay as they are.",
         "tooltip.rekordboxPrevious": "In rekordbox, choose File > Export Collection in xml format save it in your user folder, and paste that file's full path. Playlist entries, cues, and tags you removed or changed in rekordbox since crateCraft's last export stay as rekordbox has them. Changes on both sides are listed, not merged. The file is only read.",
         "folderSync.keptOut": { one: "{count} track you removed from this crate in Serato stays out.", other: "{count} tracks you removed from this crate in Serato stay out." },
         "folderSync.leftAlone": { one: "{count} track you added in Serato stays.", other: "{count} tracks you added in Serato stay." },
@@ -16259,6 +16260,7 @@ Error generating stack: ` + x.message + `
         "usbPreset.deleted": "USB preset deleted. The stick was not changed.",
         "usbPreset.previewed": "Preview ready. Nothing was written.",
         "usbPreset.existing": "Already on the stick: {name}",
+        "usbPreset.identity": "{updated} playlists updated in place, {added} playlists added. Names stay as they are.",
         "usbPreset.clearTitle": "Clear playlists already on the stick?",
         "usbPreset.clearAsk": "This stick already has {count} playlists. Clear them? Cancel leaves them in place.",
         "usbPreset.clearConfirm": "Clear those playlists",
@@ -16295,6 +16297,7 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_outside": "That write would leave the DJ folders and the chosen music folder. Nothing was written.",
         "error.usb_preset_clear_needed": "Playlists already on the stick stay until you confirm clearing them.",
         "error.usb_preset_conflict": "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written.",
+        "error.usb_preset_unreadable": "A playlist already on the stick could not be read. Nothing was written.",
         "error.usb_preset_fingerprint": "The stick plan changed. Review it again. Nothing was written.",
         "error.usb_preset_pioneer_link": "That PIONEER folder is a shortcut. Nothing was written.",
         "error.usb_preset_undo_missing": "That USB preset write cannot be undone.",
@@ -20205,6 +20208,7 @@ Error generating stack: ` + x.message + `
         "error.checklist_note": "Esa nota es demasiado larga.",
         "error.checklist_save": "No se pudo guardar ese cambio de la lista.",
         "rekordbox.previous": "Colección de rekordbox desde la última exportación (opcional)",
+        "rekordbox.identity": "{updated} listas actualizadas en su sitio, {added} listas añadidas. Los nombres y las rutas de carpeta se quedan.",
         "rekordbox.previousPlaceholder": "Ruta completa al XML de la colección",
         "tooltip.rekordboxPrevious": "En rekordbox, elige Archivo > Exportar colección en formato xml guárdalo en tu carpeta de usuario y pega la ruta completa de ese archivo. Las entradas de listas, cues y etiquetas que quitaste o cambiaste en rekordbox desde la última exportación de crateCraft se quedan como las tiene rekordbox. Los cambios en ambos lados se listan, no se combinan. El archivo solo se lee.",
         "folderSync.keptOut": { one: "{count} pista que quitaste de este crate en Serato sigue fuera.", other: "{count} pistas que quitaste de este crate en Serato siguen fuera." },
@@ -20438,6 +20442,7 @@ Error generating stack: ` + x.message + `
         "usbPreset.deleted": "Preajuste USB borrado. El USB no cambió.",
         "usbPreset.previewed": "Vista previa lista. No se escribió nada.",
         "usbPreset.existing": "Ya está en el USB: {name}",
+        "usbPreset.identity": "{updated} listas actualizadas en su sitio, {added} listas añadidas. Los nombres se quedan.",
         "usbPreset.clearTitle": "¿Borrar las listas que ya están en el USB?",
         "usbPreset.clearAsk": "Este USB ya tiene {count} listas. ¿Borrarlas? Cancelar las deja.",
         "usbPreset.clearConfirm": "Borrar esas listas",
@@ -20474,6 +20479,7 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_outside": "Esa escritura saldría de las carpetas del DJ y de la carpeta de música elegida. No se escribió nada.",
         "error.usb_preset_clear_needed": "Las listas que ya están en el USB se quedan hasta que confirmes borrarlas.",
         "error.usb_preset_conflict": "Una lista que ya está en el USB tendría que cambiar. Déjala, o confirma borrar las listas. No se escribió nada.",
+        "error.usb_preset_unreadable": "No se pudo leer una lista que ya está en el USB. No se escribió nada.",
         "error.usb_preset_fingerprint": "El plan del USB cambió. Revísalo otra vez. No se escribió nada.",
         "error.usb_preset_pioneer_link": "Esa carpeta PIONEER es un acceso directo. No se escribió nada.",
         "error.usb_preset_undo_missing": "Esa escritura de preajuste USB no se puede deshacer.",
@@ -107168,6 +107174,10 @@ ${card.lines.join(`
     let report = el("usb-preset-report");
     report.replaceChildren();
     let lines = [
+      t("usbPreset.identity", {
+        updated: plan.updated_count ?? 0,
+        added: plan.added_count ?? 0
+      }),
       ...(plan.existing_playlists ?? []).map((row) => t("usbPreset.existing", { name: row.name })),
       ...(plan.notes ?? []).map((code) => noteText2(code)),
       ...(plan.writes ?? []).map((row) => row.rel || "")
@@ -118032,13 +118042,19 @@ ${card.lines.join(`
     } catch {
     }
   }
-  function fillRekordboxReport(lines) {
+  function fillRekordboxReport(lines, updated = 0, added = 0) {
     let list = el("rekordbox-report");
     list.replaceChildren();
+    let identity = document.createElement("li");
+    identity.textContent = t("rekordbox.identity", { updated, added }), list.append(identity);
     for (let line2 of lines) {
       let item = document.createElement("li");
       item.textContent = line2, list.append(item);
     }
+  }
+  function rekordboxIdentity(body2) {
+    let updated = typeof body2.playlists_updated == "number" ? body2.playlists_updated : 0, added = typeof body2.playlists_added == "number" ? body2.playlists_added : 0;
+    return { updated, added };
   }
   function requestRekordboxReport() {
     if (!state.seratoRunning) {
@@ -118062,7 +118078,9 @@ ${card.lines.join(`
         el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
         return;
       }
-      rekordboxXml = body2.xml, rekordboxRecordToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxFilename = typeof body2.filename == "string" && body2.filename ? body2.filename : "rekordbox.xml", rekordboxFullXml = rekordboxXml, rekordboxFullToken = rekordboxRecordToken, fillRekordboxReport(body2.report || []), smartRows = readSmartCrates(body2), paintRekordboxSmart();
+      rekordboxXml = body2.xml, rekordboxRecordToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxFilename = typeof body2.filename == "string" && body2.filename ? body2.filename : "rekordbox.xml", rekordboxFullXml = rekordboxXml, rekordboxFullToken = rekordboxRecordToken;
+      let counts = rekordboxIdentity(body2);
+      fillRekordboxReport(body2.report || [], counts.updated, counts.added), smartRows = readSmartCrates(body2), paintRekordboxSmart();
       let flush = body2.session_flush;
       el("rekordbox-status").textContent = flush?.crates_pending_flush ? t("sessionFlush.mayMiss") : "", el("rekordbox-dialog").open || el("rekordbox-dialog").showModal();
     }).catch((error2) => {
@@ -118603,13 +118621,14 @@ ${card.lines.join(`
       }
       let token11 = ++rekordboxReportToken;
       fetch(rekordboxExportUrl(!0, !0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
-        if (token11 === rekordboxReportToken) {
-          if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
-            el("rekordbox-status").textContent = serverMessage(body2, t("rekordbox.failed"));
-            return;
-          }
-          rekordboxChangesXml = body2.xml, rekordboxChangesToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxChangesShown = !0, fillRekordboxReport(body2.report || []), el("rekordbox-status").textContent = t("rekordbox.changesReady");
+        if (token11 !== rekordboxReportToken) return;
+        if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
+          el("rekordbox-status").textContent = serverMessage(body2, t("rekordbox.failed"));
+          return;
         }
+        rekordboxChangesXml = body2.xml, rekordboxChangesToken = typeof body2.record_token == "string" ? body2.record_token : "", rekordboxChangesShown = !0;
+        let counts = rekordboxIdentity(body2);
+        fillRekordboxReport(body2.report || [], counts.updated, counts.added), el("rekordbox-status").textContent = t("rekordbox.changesReady");
       }).catch((error2) => {
         token11 === rekordboxReportToken && (el("rekordbox-status").textContent = failureOf(error2).message);
       });

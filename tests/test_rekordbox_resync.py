@@ -315,5 +315,35 @@ class MembershipRuleTests(unittest.TestCase):
         self.assertEqual((first.add, first.remove), (("b",), ("s",)))
 
 
+class PlaylistIdentityTests(unittest.TestCase):
+    """Re-export counts updated vs added playlists and never suffixes a name (#547)."""
+
+    def test_first_export_counts_every_playlist_as_added(self) -> None:
+        ours = doc([("1", A, {}, [])], {"Openers": ["1"], "Closers": ["1"]})
+        identity = rekordbox_resync.playlist_identity(ours, None, None)
+        self.assertEqual(identity["added_count"], 2)
+        self.assertEqual(identity["updated_count"], 0)
+        self.assertEqual(identity["suffixed"], [])
+        self.assertIn("Playlist (1)", rekordbox_resync.identity_lines(identity)[0])
+
+    def test_second_export_updates_the_same_path(self) -> None:
+        ours = doc([("1", A, {}, [])], {"Openers": ["1"]})
+        base = last_written.ExportRecord()
+        base.playlists["Openers"] = [last_written.path_key(A)]
+        identity = rekordbox_resync.playlist_identity(ours, None, base)
+        self.assertEqual(identity["updated"], ["Openers"])
+        self.assertEqual(identity["added_count"], 0)
+        self.assertNotIn("Openers (1)", identity["updated"])
+
+    def test_renamed_destination_is_added_under_the_original_name(self) -> None:
+        ours = doc([("1", A, {}, [])], {"Openers": ["1"]})
+        theirs = doc([("1", A, {}, [])], {"Friday": ["1"]})
+        identity = rekordbox_resync.playlist_identity(ours, theirs, None)
+        self.assertEqual(identity["added"], ["Openers"])
+        self.assertEqual(identity["updated_count"], 0)
+        self.assertNotIn("Friday", identity["added"])
+        self.assertEqual(playlist(theirs, "Friday"), ["1"])
+
+
 if __name__ == "__main__":
     unittest.main()

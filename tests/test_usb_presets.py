@@ -254,16 +254,15 @@ class UsbPresetTests(unittest.TestCase):
         self.assertTrue((stick / "PIONEER" / "Playlists" / "Openers.m3u").is_file())
 
     def test_decline_clear_aborts_when_the_same_crate_would_change(self) -> None:
+        """An unreadable same-named crate is refused. A readable one updates in place."""
         stick, music, _config = self._world()
         self._library(music)
         existing = stick / "_Serato_" / "Subcrates" / "Openers.crate"
         _touch(existing, "different-bytes")
         preset_id = str(self._save()["preset"]["id"])
-        plan = usb_presets.preview(stick, preset_id)
-        self.assertIs(plan["conflict"], True)
         with self.assertRaises(LibraryError) as caught:
-            self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
-        self.assertEqual(caught.exception.message, usb_presets.CONFLICT)
+            usb_presets.preview(stick, preset_id)
+        self.assertEqual(caught.exception.message, usb_presets.UNREADABLE)
         self.assertEqual(existing.read_text(encoding="utf-8"), "different-bytes")
         self.assertFalse((stick / "Music").exists())
 
@@ -423,6 +422,7 @@ class UsbPresetTests(unittest.TestCase):
                 )
         self.assertEqual(existing.read_text(encoding="utf-8"), "old-friday")
         self.assertFalse((stick / "Music" / "same-a.mp3").exists())
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
         self.assertEqual((stick / "Notes" / "todo.txt").read_text(encoding="utf-8"), "leave me")
 
     def test_undo_restores_the_previous_stick(self) -> None:
@@ -467,6 +467,79 @@ class UsbPresetTests(unittest.TestCase):
         })
         self.assertIs(report["preview"], True)
         self.assertFalse((stick / "Music").exists())
+
+    def test_first_export_adds_and_second_updates_in_place(self) -> None:
+        """A second apply updates Openers.crate. No Openers (1) copy is written."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        first = usb_presets.preview(stick, preset_id)
+        self.assertEqual(first["added_count"], 1)
+        self.assertEqual(first["updated_count"], 0)
+        self.assertEqual(first["suffixed"], [])
+        written = self._apply(stick, preset_id, fingerprint=first["fingerprint"])
+        self.assertIs(written["written"], True)
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        self.assertTrue(crate.is_file())
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        second = usb_presets.preview(stick, preset_id)
+        self.assertEqual(second["updated_count"], 1)
+        self.assertEqual(second["added_count"], 0)
+        self.assertIs(second["conflict"], False)
+        again = self._apply(stick, preset_id, fingerprint=second["fingerprint"])
+        self.assertIs(again["written"], True)
+        names = sorted(path.name for path in (stick / "_Serato_" / "Subcrates").iterdir())
+        self.assertEqual(names, ["Openers.crate"])
+        members = snapshots_members(crate)
+        self.assertEqual(members, ["Music/same-a.mp3", "Music/same-b.mp3"])
+
+    def test_removed_stick_track_is_not_added_back(self) -> None:
+        """A track the DJ removed from the stick playlist stays out (#529)."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        self._apply(stick, preset_id)
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        crate.write_bytes(usb_presets._crate_bytes([]))
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        plan = usb_presets.preview(stick, preset_id)
+        self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        self.assertEqual(snapshots_members(crate), ["Music/same-b.mp3"])
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
+
+    def test_renamed_destination_is_left_and_the_original_name_is_added(self) -> None:
+        """A crate the DJ renamed stays. The export adds the original name, not Name (1)."""
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        self._apply(stick, preset_id)
+        original = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        renamed = stick / "_Serato_" / "Subcrates" / "Friday.crate"
+        before = original.read_bytes()
+        original.rename(renamed)
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertEqual(plan["added_count"], 1)
+        self.assertEqual(plan["updated_count"], 0)
+        self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        self.assertTrue(renamed.is_file())
+        self.assertTrue(original.is_file())
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
+        self.assertEqual(renamed.read_bytes(), before)
+
+
+def snapshots_members(path: Path) -> list[str]:
+    """Return crate member paths from a synthetic crate file."""
+    import snapshots
+
+    return [item.replace("\\", "/") for item in snapshots.parse_serato_bytes(path.read_bytes())]
 
 
 class UsbPresetRouteTests(unittest.TestCase):

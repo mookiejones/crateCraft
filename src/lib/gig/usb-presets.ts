@@ -51,6 +51,8 @@ interface Plan {
   conflict?: boolean;
   existing_playlists?: { name: string; rel: string }[];
   kept_playlists?: string[];
+  updated_count?: number;
+  added_count?: number;
   notes?: string[];
   snapshot_id?: string;
   writes?: { kind?: string; rel?: string }[];
@@ -316,6 +318,10 @@ function paintPlan(plan: Plan): void {
   const report = el("usb-preset-report");
   report.replaceChildren();
   const lines = [
+    t("usbPreset.identity", {
+      updated: plan.updated_count ?? 0,
+      added: plan.added_count ?? 0,
+    }),
     ...(plan.existing_playlists ?? []).map((row) => t("usbPreset.existing", { name: row.name })),
     ...(plan.notes ?? []).map((code) => noteText(code)),
     ...(plan.writes ?? []).map((row) => row.rel || ""),
