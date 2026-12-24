@@ -468,6 +468,93 @@ class UsbPresetTests(unittest.TestCase):
         self.assertIs(report["preview"], True)
         self.assertFalse((stick / "Music").exists())
 
+    def test_rekordbox_apply_removes_leftover_sync_and_keeps_export_databases(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        folder = stick / "PIONEER" / "rekordbox"
+        _touch(folder / "export.pdb", "pdb-bytes")
+        _touch(folder / "exportExt.pdb", "ext-bytes")
+        _touch(folder / "exportLibrary.db", "lib-bytes")
+        _touch(folder / "exportSyncCore.db", "sync-bytes")
+        _touch(folder / "exportSyncCore.db-wal", "wal-bytes")
+        _touch(folder / "exportSyncCore.db-shm", "shm-bytes")
+        preset_id = str(self._save(rekordbox=True)["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertIn("sync_removed", plan["notes"])
+        self.assertIn("sync_unverified", plan["notes"])
+        self.assertTrue((folder / "exportSyncCore.db").is_file())
+        result = self._apply(stick, preset_id)
+        self.assertIs(result["written"], True)
+        self.assertFalse((folder / "exportSyncCore.db").exists())
+        self.assertFalse((folder / "exportSyncCore.db-wal").exists())
+        self.assertFalse((folder / "exportSyncCore.db-shm").exists())
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+        self.assertEqual((folder / "exportExt.pdb").read_text(encoding="utf-8"), "ext-bytes")
+        self.assertEqual((folder / "exportLibrary.db").read_text(encoding="utf-8"), "lib-bytes")
+        report = " ".join(str(line) for line in result["loss_report"])
+        self.assertIn("unverified", report)
+        undone = usb_presets.undo(
+            stick,
+            str(result["snapshot_id"]),
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+        )
+        self.assertIs(undone["written"], True)
+        self.assertEqual((folder / "exportSyncCore.db").read_text(encoding="utf-8"), "sync-bytes")
+        self.assertEqual((folder / "exportSyncCore.db-wal").read_text(encoding="utf-8"), "wal-bytes")
+        self.assertEqual((folder / "exportSyncCore.db-shm").read_text(encoding="utf-8"), "shm-bytes")
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+
+    def test_sync_delete_failure_puts_the_sync_file_back(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        folder = stick / "PIONEER" / "rekordbox"
+        _touch(folder / "export.pdb", "pdb-bytes")
+        _touch(folder / "exportSyncCore.db", "sync-bytes")
+        _touch(folder / "exportSyncCore.db-wal", "wal-bytes")
+        preset_id = str(self._save(rekordbox=True)["preset"]["id"])
+
+        def boom(drive: object) -> list[str]:
+            sync = Path(str(drive)) / "PIONEER" / "rekordbox" / "exportSyncCore.db"
+            sync.unlink()
+            raise LibraryError(usb_presets.VERIFY, 409)
+
+        with mock.patch("stick_rekordbox.drop_leftover_sync", side_effect=boom):
+            with self.assertRaises(LibraryError):
+                self._apply(stick, preset_id)
+        self.assertEqual((folder / "exportSyncCore.db").read_text(encoding="utf-8"), "sync-bytes")
+        self.assertEqual((folder / "exportSyncCore.db-wal").read_text(encoding="utf-8"), "wal-bytes")
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+        self.assertFalse((stick / "Music" / "same-a.mp3").exists())
+
+    def test_rekordbox_apply_without_a_sync_file_keeps_export_databases(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        folder = stick / "PIONEER" / "rekordbox"
+        _touch(folder / "export.pdb", "pdb-bytes")
+        _touch(folder / "exportLibrary.db", "lib-bytes")
+        preset_id = str(self._save(rekordbox=True)["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertNotIn("sync_removed", plan["notes"])
+        result = self._apply(stick, preset_id)
+        self.assertIs(result["written"], True)
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+        self.assertEqual((folder / "exportLibrary.db").read_text(encoding="utf-8"), "lib-bytes")
+        self.assertFalse((folder / "exportSyncCore.db").exists())
+
+    def test_serato_only_apply_leaves_a_leftover_sync_file(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        folder = stick / "PIONEER" / "rekordbox"
+        _touch(folder / "export.pdb", "pdb-bytes")
+        _touch(folder / "exportSyncCore.db", "sync-bytes")
+        preset_id = str(self._save(rekordbox=False)["preset"]["id"])
+        result = self._apply(stick, preset_id)
+        self.assertIs(result["written"], True)
+        self.assertEqual((folder / "exportSyncCore.db").read_text(encoding="utf-8"), "sync-bytes")
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+
 
 class UsbPresetRouteTests(unittest.TestCase):
     """GET and POST /api/usb-presets."""

@@ -25046,9 +25046,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.stick_rekordbox_premerge_incomplete": "That DeviceLibBackupPreMerge folder is missing an export file.",
     "error.stick_rekordbox_premerge_missing": "That DeviceLibBackupPreMerge folder was not found.",
     "error.stick_rekordbox_snapshot": "The stick snapshot could not be saved. Nothing was written.",
+    "error.stick_rekordbox_needs_export": "Write export.pdb. Nothing was written.",
+    "error.stick_rekordbox_no_onelibrary": "crateCraft does not write OneLibrary. Nothing was written.",
+    "error.stick_rekordbox_export_verify": "The stick write did not match. The stick was put back.",
     "error.stick_rekordbox_source": "Choose a rekordbox stick.",
     "error.stick_rekordbox_undo_changed": "The stick changed after the restore. Nothing was written.",
     "error.stick_rekordbox_undo_missing": "That stick restore cannot be undone.",
+    "error.stick_rekordbox_put_back_incomplete": "The stick was not fully put back.",
     "error.stick_rekordbox_verify": "The restore did not match. The stick was put back.",
     "stickRekordbox.audio": "Audio files are not copied or restored by this path.",
     "stickRekordbox.folder": "PreMerge folder",
@@ -25243,6 +25247,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbPreset.cratesLabel": "Crates in this USB preset",
     "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
     "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
+    "usbPreset.note.sync_removed": "exportSyncCore.db and its -wal and -shm files will be removed. export.pdb, exportExt.pdb, and exportLibrary.db stay.",
+    "usbPreset.note.sync_plug": "Plug this stick into rekordbox 7.3 once after this write.",
+    "usbPreset.note.sync_unverified": "Whether a leftover sync file resurrects, deletes, or renames playlists is unverified.",
     "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written."
   };
 
@@ -29228,9 +29235,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.stick_rekordbox_premerge_incomplete": "A esa carpeta DeviceLibBackupPreMerge le falta un archivo de exportación.",
     "error.stick_rekordbox_premerge_missing": "No se encontró esa carpeta DeviceLibBackupPreMerge.",
     "error.stick_rekordbox_snapshot": "No se pudo guardar la instantánea del stick. No se escribió nada.",
+    "error.stick_rekordbox_needs_export": "Escribe export.pdb. No se escribió nada.",
+    "error.stick_rekordbox_no_onelibrary": "crateCraft no escribe OneLibrary. No se escribió nada.",
+    "error.stick_rekordbox_export_verify": "La escritura del stick no coincidió. El stick se restauró.",
     "error.stick_rekordbox_source": "Elige un stick de rekordbox.",
     "error.stick_rekordbox_undo_changed": "El stick cambió después de la restauración. No se escribió nada.",
     "error.stick_rekordbox_undo_missing": "Esa restauración del stick no se puede deshacer.",
+    "error.stick_rekordbox_put_back_incomplete": "El stick no se restauró por completo.",
     "error.stick_rekordbox_verify": "La restauración no coincidió. El stick se volvió a dejar como estaba.",
     "stickRekordbox.audio": "Esta vía no copia ni restaura los archivos de audio.",
     "stickRekordbox.folder": "Carpeta PreMerge",
@@ -29425,6 +29436,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "usbPreset.cratesLabel": "Cajas de este preajuste USB",
     "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
     "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
+    "usbPreset.note.sync_removed": "Se quitarán exportSyncCore.db y sus archivos -wal y -shm. export.pdb, exportExt.pdb y exportLibrary.db se quedan.",
+    "usbPreset.note.sync_plug": "Conecta este stick a rekordbox 7.3 una vez después de esta escritura.",
+    "usbPreset.note.sync_unverified": "No está verificado si un archivo de sincronización que queda resucita, borra o cambia el nombre de las listas.",
     "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada."
   };
 

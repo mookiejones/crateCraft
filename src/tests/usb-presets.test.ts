@@ -117,6 +117,8 @@ describe("usb stick presets", () => {
     expect(t("usbPreset.heading")).toBe("USB stick presets");
     expect(t("tooltip.usbPresetClear").length).toBeGreaterThan(10);
     expect(t("usbPreset.note.settings_kept").length).toBeGreaterThan(10);
+    expect(t("usbPreset.note.sync_removed")).toContain("exportSyncCore.db");
+    expect(t("usbPreset.note.sync_unverified").toLowerCase()).toContain("unverified");
   });
 
   it("re-previews after a confirmed clear and does not lock on a plan 409", async () => {
