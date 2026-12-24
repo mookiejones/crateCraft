@@ -18,6 +18,7 @@ An archive-role drive is never written.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -25,6 +26,7 @@ import tempfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+import app_config
 import cloud_files
 import drive_roles
 import library
@@ -50,6 +52,9 @@ DID_NOT_STICK = "The seek table did not stick. The file was put back."
 ARCHIVE_MESSAGE = drive_roles.ARCHIVE_MESSAGE
 NOTHING_TO_WRITE = "No FLAC file in this list can take a seek table."
 UNDO_STALE = "The file is no longer the one this write saved. Nothing was put back."
+NEEDS_PREVIEW = "Preview the seek-table write before it is saved."
+PREVIEW_STALE = "The seek-table preview changed. Review it again. Nothing was written."
+UNDO_STORE = "flac-seek-undo.json"
 
 _BLOCK_SIZES = {0b0001: 192}
 for _code in range(0b0010, 0b0110):
@@ -174,7 +179,8 @@ def scan(
             skipped += 1
             continue
         root = row.get("root")
-        info = inspect_flac(path, root if isinstance(root, str) else None)
+        root_text = root if isinstance(root, str) else None
+        info = inspect_flac(path, root_text)
         if info.get("opened") is not True:
             skipped += 1
             continue
@@ -188,6 +194,8 @@ def scan(
             "name": row.get("name") or path.name,
             "artist": row.get("artist") or "",
             "file": path.name,
+            "rel": _relative_name(path, root_text),
+            "fingerprint": _file_hash(path, root_text),
             "can_fix": bool(info.get("can_fix")),
             "reason": info.get("reason") or "",
             "padding": info.get("padding"),
@@ -235,6 +243,7 @@ def apply(
     space: str,
     crate_id: int | None = None,
     drive: str | None = None,
+    expected: object = None,
 ) -> dict[str, object]:
     """Write a 10-second seek table into padding after a snapshot.
 
@@ -243,33 +252,46 @@ def apply(
         space: Space name.
         crate_id: Crate id, or None for the whole space.
         drive: Optional stick root.
+        expected: Previewed writable files, each with a fingerprint.
+            Apply writes only those files, and only when each fingerprint
+            still matches.
 
     Returns:
         ``written``, ``snapshot_id``, and the files that were updated.
 
     Raises:
-        library.LibraryError: Nothing can be written, the drive is an
-            archive, Serato is open, or a read-back failed and the files
-            were put back.
+        library.LibraryError: Nothing can be written, the preview is
+            missing or stale, the drive is an archive, Serato is open, or
+            a read-back failed and the files were put back.
         library.SeratoOpen: Serato still has the library open.
     """
     import safe_write
 
-    plan = preview(database, space, crate_id, drive)
-    writable = plan.get("writable")
-    if not isinstance(writable, list) or not writable:
-        raise library.LibraryError(NOTHING_TO_WRITE, 400)
-    paths = _paths_for_apply(database, space, crate_id, drive)
+    chosen = _expected_files(expected)
+    paths = _paths_for_expected(database, space, crate_id, drive, chosen)
     if drive:
         _refuse_archive(drive)
         _refuse_apps_open()
+    for path, _root in paths:
+        _refuse_archive_file(path)
     written: list[str] = []
 
     def body(_conn: object, session: object) -> dict[str, object]:
         snapshot_id = getattr(session, "snapshot_id", None)
+        saved: list[dict[str, object]] = []
         for path, root in paths:
+            before_mtime = path.stat().st_mtime_ns
             _write_one(path, root)
             written.append(path.name)
+            digest = _file_hash(path, root)
+            saved.append({
+                "path": os.fspath(path),
+                "root": root or "",
+                "sha256": digest or "",
+                "mtime_ns": before_mtime,
+            })
+        if isinstance(snapshot_id, str) and snapshot_id:
+            _remember_undo(snapshot_id, saved)
         return {
             "ok": True,
             "written": True,
@@ -296,13 +318,45 @@ def undo(snapshot_id: str) -> dict[str, object]:
         ``written`` true and ``undone`` set to the snapshot id.
 
     Raises:
-        library.LibraryError: The snapshot is missing or Serato blocks
-            the restore.
+        library.LibraryError: The snapshot is missing, a file changed
+            after the write, or Serato blocks the restore.
         library.SeratoOpen: Serato still holds the library.
     """
     import safe_write
 
+    record = _undo_record(snapshot_id)
+    files = record.get("files")
+    if not isinstance(files, list) or not files:
+        raise library.LibraryError(UNDO_STALE, 409)
+    for item in files:
+        if not isinstance(item, dict):
+            raise library.LibraryError(UNDO_STALE, 409)
+        raw = item.get("path")
+        digest = item.get("sha256")
+        root = item.get("root")
+        if not isinstance(raw, str) or not isinstance(digest, str) or not digest:
+            raise library.LibraryError(UNDO_STALE, 409)
+        root_text = root if isinstance(root, str) and root else None
+        current = _file_hash(Path(raw), root_text)
+        if current != digest:
+            raise library.LibraryError(UNDO_STALE, 409)
     safe_write.undo_preimage(snapshot_id, operation="flac_seek", target="FLAC seek tables")
+    for item in files:
+        if not isinstance(item, dict):
+            continue
+        raw = item.get("path")
+        mtime_ns = item.get("mtime_ns")
+        root = item.get("root")
+        if not isinstance(raw, str) or not isinstance(mtime_ns, int):
+            continue
+        root_text = root if isinstance(root, str) and root else None
+        safe = _contained_file(Path(raw), root_text)
+        if safe is None:
+            continue
+        try:
+            os.utime(safe, ns=(safe.stat().st_atime_ns, mtime_ns))
+        except OSError:
+            pass
     return {"preview": False, "written": True, "undone": snapshot_id}
 
 
@@ -338,7 +392,7 @@ def action(payload: Mapping[str, object]) -> dict[str, object]:
             raise library.LibraryError(NEEDS_CONFIRM, 400)
         return preview(database, space, crate_id, drive)
     if kind == "apply":
-        return apply(database, space, crate_id, drive)
+        return apply(database, space, crate_id, drive, payload.get("files"))
     raise library.LibraryError("That request is not valid.", 400)
 
 
@@ -861,8 +915,7 @@ def _write_one(path: Path, root: str | None = None) -> None:
             tmp.unlink(missing_ok=True)
         except OSError:
             pass
-        path.write_bytes(before)
-        os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        _put_back(path, before, stat.st_atime_ns, stat.st_mtime_ns)
         raise
     after = path.read_bytes()
     after_stat = path.stat()
@@ -880,8 +933,7 @@ def _write_one(path: Path, root: str | None = None) -> None:
         mtime_ok = abs(after_stat.st_mtime - stat.st_mtime) < 2.0
     offset_ok = parsed_after is not None and parsed_after[1] == audio_offset
     if not (audio_ok and table_ok and size_ok and mtime_ok and offset_ok):
-        path.write_bytes(before)
-        os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        _put_back(path, before, stat.st_atime_ns, stat.st_mtime_ns)
         if not audio_ok:
             raise library.LibraryError(AUDIO_CHANGED, 409)
         raise library.LibraryError(DID_NOT_STICK, 409)
@@ -929,10 +981,48 @@ def _insert_table(
     return bytes(encoded)
 
 
+def _put_back(path: Path, before: bytes, atime_ns: int, mtime_ns: int) -> None:
+    """Put the previous FLAC bytes back through a temp file.
+
+    Args:
+        path: File to restore.
+        before: Bytes saved before the write.
+        atime_ns: Access time to restore.
+        mtime_ns: Modified time to restore.
+    """
+    fd, tmp_name = tempfile.mkstemp(prefix=".flac-seek-", suffix=".tmp", dir=str(path.parent))
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(before)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+        os.utime(path, ns=(atime_ns, mtime_ns))
+    except Exception:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
 def _refuse_archive(drive: str) -> None:
     """Refuse a write onto an archive-role drive."""
+    _refuse_archive_file(Path(drive))
+
+
+def _refuse_archive_file(path: Path) -> None:
+    """Refuse a write when this file sits on an archive-role drive.
+
+    Args:
+        path: File or drive the write would touch.
+
+    Raises:
+        library.LibraryError: The volume role is archive.
+    """
     try:
-        key = drive_roles.volume_key(drive)
+        key = drive_roles.volume_key(os.fspath(path))
     except library.LibraryError:
         return
     if drive_roles.get_role(key) == "archive":
@@ -1053,6 +1143,167 @@ def _contained_file(path: Path, root: str | None) -> Path | None:
     if not full.startswith(prefix):
         return None
     return Path(full)
+
+
+def _relative_name(path: Path, root: str | None) -> str:
+    """Return a stick-relative name, or the file name for a library row."""
+    if not root:
+        return path.name
+    contained = _under(root, os.fspath(path))
+    if contained is None:
+        return path.name
+    try:
+        return Path(contained).relative_to(root).as_posix()
+    except ValueError:
+        return path.name
+
+
+def _file_hash(path: Path, root: str | None) -> str | None:
+    """Return the SHA-256 of a contained FLAC, or None when it cannot be read."""
+    safe = _contained_file(path, root)
+    if safe is None:
+        return None
+    digest = hashlib.sha256()
+    try:
+        with safe.open("rb") as handle:
+            while True:
+                chunk = handle.read(1024 * 1024)
+                if not chunk:
+                    break
+                digest.update(chunk)
+    except OSError:
+        return None
+    return digest.hexdigest()
+
+
+def _expected_files(expected: object) -> list[dict[str, object]]:
+    """Return the previewed writable files the DJ confirmed.
+
+    Args:
+        expected: ``files`` from the apply body.
+
+    Returns:
+        Rows with ``id``, ``file``, ``rel``, and ``fingerprint``.
+
+    Raises:
+        library.LibraryError: The preview list is missing or not valid.
+    """
+    if not isinstance(expected, list) or not expected:
+        raise library.LibraryError(NEEDS_PREVIEW, 400)
+    rows: list[dict[str, object]] = []
+    for item in expected:
+        if not isinstance(item, dict):
+            raise library.LibraryError(NEEDS_PREVIEW, 400)
+        fingerprint = item.get("fingerprint")
+        name = item.get("rel") if isinstance(item.get("rel"), str) else item.get("file")
+        if not isinstance(fingerprint, str) or not fingerprint or not isinstance(name, str) or not name:
+            raise library.LibraryError(NEEDS_PREVIEW, 400)
+        rows.append({
+            "id": item.get("id"),
+            "file": item.get("file") if isinstance(item.get("file"), str) else name,
+            "rel": name,
+            "fingerprint": fingerprint,
+        })
+    return rows
+
+
+def _paths_for_expected(
+    database: Path,
+    space: str,
+    crate_id: int | None,
+    drive: str | None,
+    expected: Sequence[Mapping[str, object]],
+) -> list[tuple[Path, str | None]]:
+    """Resolve only the previewed files, and only when each hash still matches."""
+    plan = preview(database, space, crate_id, drive)
+    writable = plan.get("writable")
+    if not isinstance(writable, list):
+        raise library.LibraryError(PREVIEW_STALE, 409)
+    current: dict[tuple[object, str], dict[str, object]] = {}
+    for row in writable:
+        if not isinstance(row, dict):
+            continue
+        rel = row.get("rel") if isinstance(row.get("rel"), str) else row.get("file")
+        if not isinstance(rel, str):
+            continue
+        current[(row.get("id"), rel)] = row
+    try:
+        live = _paths_for_apply(database, space, crate_id, drive)
+    except library.LibraryError as exc:
+        raise library.LibraryError(PREVIEW_STALE, 409) from exc
+    by_key: dict[tuple[object, str], tuple[Path, str | None]] = {}
+    rows = _stick_rows(drive) if drive else _library_rows(database, space, crate_id)
+    live_paths = {os.fspath(path): (path, root) for path, root in live}
+    for row in rows:
+        path = row.get("path")
+        root = row.get("root")
+        root_text = root if isinstance(root, str) else None
+        if not isinstance(path, Path):
+            continue
+        key_path = live_paths.get(os.fspath(path))
+        if key_path is None:
+            contained = _contained_file(path, root_text)
+            if contained is None:
+                continue
+            key_path = live_paths.get(os.fspath(contained))
+        if key_path is None:
+            continue
+        rel = _relative_name(path, root_text)
+        by_key[(row.get("id"), rel)] = key_path
+    chosen: list[tuple[Path, str | None]] = []
+    for item in expected:
+        rel = item.get("rel")
+        key = (item.get("id"), rel if isinstance(rel, str) else "")
+        now = current.get(key)
+        target = by_key.get(key)
+        if now is None or target is None:
+            raise library.LibraryError(PREVIEW_STALE, 409)
+        if now.get("fingerprint") != item.get("fingerprint"):
+            raise library.LibraryError(PREVIEW_STALE, 409)
+        path, root = target
+        if _file_hash(path, root) != item.get("fingerprint"):
+            raise library.LibraryError(PREVIEW_STALE, 409)
+        chosen.append(target)
+    if not chosen:
+        raise library.LibraryError(NOTHING_TO_WRITE, 400)
+    return chosen
+
+
+def _undo_path() -> Path:
+    """Return the sidecar that remembers post-write FLAC hashes."""
+    return Path(app_config.config_dir()) / UNDO_STORE
+
+
+def _remember_undo(snapshot_id: str, files: Sequence[Mapping[str, object]]) -> None:
+    """Store the hashes undo must still see before it puts bytes back."""
+    path = _undo_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload: dict[str, object] = {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            payload = raw
+    except (OSError, json.JSONDecodeError):
+        payload = {}
+    payload[snapshot_id] = {"files": list(files)}
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _undo_record(snapshot_id: str) -> dict[str, object]:
+    """Return the saved post-write hashes for one snapshot."""
+    path = _undo_path()
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise library.LibraryError(UNDO_STALE, 409) from exc
+    if not isinstance(raw, dict):
+        raise library.LibraryError(UNDO_STALE, 409)
+    record = raw.get(snapshot_id)
+    if not isinstance(record, dict):
+        raise library.LibraryError(UNDO_STALE, 409)
+    return record
 
 
 def _under(root: str, candidate: str) -> str | None:

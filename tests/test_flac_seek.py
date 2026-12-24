@@ -19,6 +19,18 @@ from tests.flac_bytes import write_silent_flac
 from tests.fixture import TempLibrary
 
 
+def _apply_previewed(
+    db: Path,
+    space: str,
+    crate_id: int | None = None,
+    drive: str | None = None,
+) -> dict[str, object]:
+    """Preview, then apply only the files that preview listed."""
+    plan = flac_seek.preview(db, space, crate_id, drive)
+    writable = plan.get("writable")
+    return flac_seek.apply(db, space, crate_id, drive, writable)
+
+
 def _link(db: Path, asset_id: int, audio: Path) -> None:
     """Point one fixture asset at ``audio``."""
     import sqlite3
@@ -108,7 +120,7 @@ class WriteTests(unittest.TestCase):
             stat = path.stat()
             audio_at = flac_seek.inspect_flac(path)["audio_offset"]
             with mock.patch("snapshots.serato_dj_running", return_value=False):
-                result = flac_seek.apply(temp.db, library.LIBRARY_SPACE, None)
+                result = _apply_previewed(temp.db, library.LIBRARY_SPACE, None)
             self.assertTrue(result["written"])
             after = path.read_bytes()
             info = flac_seek.inspect_flac(path)
@@ -139,7 +151,7 @@ class WriteTests(unittest.TestCase):
             before = path.read_bytes()
             with mock.patch("snapshots.serato_dj_running", return_value=False):
                 with self.assertRaises(library.LibraryError):
-                    flac_seek.apply(temp.db, library.LIBRARY_SPACE, None)
+                    _apply_previewed(temp.db, library.LIBRARY_SPACE, None)
             self.assertEqual(path.read_bytes(), before)
 
     def test_undo_puts_the_original_bytes_back(self) -> None:
@@ -150,7 +162,7 @@ class WriteTests(unittest.TestCase):
             _link(temp.db, 1, path)
             before = path.read_bytes()
             with mock.patch("snapshots.serato_dj_running", return_value=False):
-                result = flac_seek.apply(temp.db, library.LIBRARY_SPACE, None)
+                result = _apply_previewed(temp.db, library.LIBRARY_SPACE, None)
                 snapshot_id = result.get("snapshot_id")
                 self.assertIsInstance(snapshot_id, str)
                 flac_seek.undo(str(snapshot_id))
@@ -166,6 +178,97 @@ class WriteTests(unittest.TestCase):
             before = path.read_bytes()
             with self.assertRaises(library.LibraryError):
                 flac_seek.action({"action": "apply", "space": library.LIBRARY_SPACE})
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_undo_refuses_a_file_changed_after_the_write(self) -> None:
+        """Undo leaves a DJ edit in place and does not restore the old bytes."""
+        with TempLibrary() as temp:
+            path = temp.root / "plain.flac"
+            write_silent_flac(path, padding=4096)
+            _link(temp.db, 1, path)
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                result = _apply_previewed(temp.db, library.LIBRARY_SPACE, None)
+                snapshot_id = result.get("snapshot_id")
+                self.assertIsInstance(snapshot_id, str)
+                edited = bytearray(path.read_bytes())
+                edited[-1] ^= 0x01
+                path.write_bytes(edited)
+                with self.assertRaises(library.LibraryError) as raised:
+                    flac_seek.undo(str(snapshot_id))
+            self.assertEqual(raised.exception.message, flac_seek.UNDO_STALE)
+            self.assertEqual(path.read_bytes(), bytes(edited))
+            self.assertTrue(flac_seek.inspect_flac(path)["has_seektable"])
+
+    def test_undo_refuses_a_replaced_file(self) -> None:
+        """Undo leaves a replacement FLAC in place and does not restore the old file."""
+        with TempLibrary() as temp:
+            path = temp.root / "plain.flac"
+            write_silent_flac(path, padding=4096)
+            _link(temp.db, 1, path)
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                result = _apply_previewed(temp.db, library.LIBRARY_SPACE, None)
+                snapshot_id = result.get("snapshot_id")
+                self.assertIsInstance(snapshot_id, str)
+                write_silent_flac(path, seconds=30, padding=4096)
+                replaced = path.read_bytes()
+                with self.assertRaises(library.LibraryError) as raised:
+                    flac_seek.undo(str(snapshot_id))
+            self.assertEqual(raised.exception.message, flac_seek.UNDO_STALE)
+            self.assertEqual(path.read_bytes(), replaced)
+
+    def test_apply_writes_only_the_previewed_files(self) -> None:
+        """A file that becomes writable after preview is not written."""
+        with TempLibrary() as temp:
+            first = temp.root / "a.flac"
+            second = temp.root / "b.flac"
+            write_silent_flac(first, padding=4096)
+            write_silent_flac(second, padding=8)
+            _link(temp.db, 1, first)
+            _link(temp.db, 2, second)
+            plan = flac_seek.preview(temp.db, library.LIBRARY_SPACE, None)
+            writable = plan.get("writable")
+            self.assertIsInstance(writable, list)
+            write_silent_flac(second, padding=4096)
+            before_second = second.read_bytes()
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                result = flac_seek.apply(
+                    temp.db, library.LIBRARY_SPACE, None, expected=writable
+                )
+            self.assertEqual(result.get("files"), ["a.flac"])
+            self.assertTrue(flac_seek.inspect_flac(first)["has_seektable"])
+            self.assertEqual(second.read_bytes(), before_second)
+            self.assertFalse(flac_seek.inspect_flac(second)["has_seektable"])
+
+    def test_apply_without_preview_files_does_not_write(self) -> None:
+        """Apply without the previewed file list writes nothing."""
+        with TempLibrary() as temp:
+            path = temp.root / "plain.flac"
+            write_silent_flac(path, padding=4096)
+            _link(temp.db, 1, path)
+            before = path.read_bytes()
+            with mock.patch("snapshots.serato_dj_running", return_value=False):
+                with self.assertRaises(library.LibraryError):
+                    flac_seek.apply(temp.db, library.LIBRARY_SPACE, None)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_library_archive_drive_is_refused(self) -> None:
+        """A library FLAC on an archive-role drive is not written."""
+        with TempLibrary() as temp:
+            path = temp.root / "plain.flac"
+            write_silent_flac(path, padding=4096)
+            _link(temp.db, 1, path)
+            before = path.read_bytes()
+            plan = flac_seek.preview(temp.db, library.LIBRARY_SPACE, None)
+            with mock.patch("flac_seek.drive_roles.volume_key", return_value="/Volumes/ARCHIVE"):
+                with mock.patch("flac_seek.drive_roles.get_role", return_value="archive"):
+                    with mock.patch("snapshots.serato_dj_running", return_value=False):
+                        with self.assertRaises(library.LibraryError):
+                            flac_seek.apply(
+                                temp.db,
+                                library.LIBRARY_SPACE,
+                                None,
+                                expected=plan.get("writable"),
+                            )
             self.assertEqual(path.read_bytes(), before)
 
 
@@ -270,7 +373,7 @@ class StickScanTests(unittest.TestCase):
                 with mock.patch("flac_seek.drive_roles.get_role", return_value="archive"):
                     with mock.patch("snapshots.serato_dj_running", return_value=False):
                         with self.assertRaises(library.LibraryError):
-                            flac_seek.apply(
+                            _apply_previewed(
                                 Path("missing.sqlite"),
                                 library.LIBRARY_SPACE,
                                 None,

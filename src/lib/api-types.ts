@@ -1492,6 +1492,8 @@ export interface FlacSeekFile {
   name: string;
   artist: string;
   file: string;
+  rel?: string;
+  fingerprint?: string | null;
   can_fix: boolean;
   reason: string;
   padding: number;

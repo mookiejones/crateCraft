@@ -409,7 +409,7 @@
   "flacseek.undo": "Deshacer tablas de búsqueda",
   "flacseek.undoLabel": "Deshacer la última escritura de tablas de búsqueda",
   "flacseek.confirmTitle": "Añadir tablas de búsqueda",
-  "flacseek.confirm": "Escribe una tabla de búsqueda en {count} archivos FLAC. El tamaño, la fecha y el audio se quedan igual.",
+  "flacseek.confirm": "Escribe una tabla de búsqueda en {count} archivos FLAC. El tamaño, la fecha y el audio se quedan igual. Archivos: {files}.",
   "flacseek.written": {
     "one": "Se escribió una tabla de búsqueda en {count} archivo FLAC.",
     "other": "Se escribió una tabla de búsqueda en {count} archivos FLAC."
@@ -470,6 +470,9 @@
   "error.flac_seek_nothing": "Ningún archivo FLAC de esta lista puede recibir una tabla de búsqueda.",
   "error.flac_seek_did_not_stick": "La tabla de búsqueda no se quedó. El archivo se restauró.",
   "error.flac_seek_audio_changed": "Los fotogramas de audio cambiaron, así que el archivo se restauró.",
+  "error.flac_seek_needs_preview": "Previsualiza la escritura de la tabla de búsqueda antes de guardarla.",
+  "error.flac_seek_preview_stale": "La vista previa de la tabla de búsqueda cambió. Revísala otra vez. No se escribió nada.",
+  "error.flac_seek_undo_stale": "El archivo ya no es el que guardó esta escritura. No se restauró nada.",
   "error.bpm_not_flagged": "Esa pista no está a la mitad ni al doble de la caja.",
   "error.bpm_fix_mismatch": "Esa corrección no coincide con esta pista.",
   "error.bpm_needs_confirm": "Confirma el cambio de BPM antes de guardarlo.",

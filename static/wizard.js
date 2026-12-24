@@ -21474,7 +21474,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "flacseek.undo": "Undo seek tables",
     "flacseek.undoLabel": "Undo the last seek-table write",
     "flacseek.confirmTitle": "Add seek tables",
-    "flacseek.confirm": "Write a seek table into {count} FLAC files. Size, modified time, and audio stay the same.",
+    "flacseek.confirm": "Write a seek table into {count} FLAC files. Size, modified time, and audio stay the same. Files: {files}.",
     "flacseek.written": {
       one: "Wrote a seek table into {count} FLAC file.",
       other: "Wrote a seek table into {count} FLAC files."
@@ -21537,6 +21537,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.flac_seek_nothing": "No FLAC file in this list can take a seek table.",
     "error.flac_seek_did_not_stick": "The seek table did not stick. The file was put back.",
     "error.flac_seek_audio_changed": "The audio frames changed, so the file was put back.",
+    "error.flac_seek_needs_preview": "Preview the seek-table write before it is saved.",
+    "error.flac_seek_preview_stale": "The seek-table preview changed. Review it again. Nothing was written.",
+    "error.flac_seek_undo_stale": "The file is no longer the one this write saved. Nothing was put back.",
     "error.bpm_not_flagged": "That track is not half or double the crate.",
     "error.bpm_fix_mismatch": "That fix does not match this track.",
     "error.bpm_needs_confirm": "Confirm the BPM change before it is saved.",
@@ -25696,7 +25699,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "flacseek.undo": "Deshacer tablas de búsqueda",
     "flacseek.undoLabel": "Deshacer la última escritura de tablas de búsqueda",
     "flacseek.confirmTitle": "Añadir tablas de búsqueda",
-    "flacseek.confirm": "Escribe una tabla de búsqueda en {count} archivos FLAC. El tamaño, la fecha y el audio se quedan igual.",
+    "flacseek.confirm": "Escribe una tabla de búsqueda en {count} archivos FLAC. El tamaño, la fecha y el audio se quedan igual. Archivos: {files}.",
     "flacseek.written": {
       one: "Se escribió una tabla de búsqueda en {count} archivo FLAC.",
       other: "Se escribió una tabla de búsqueda en {count} archivos FLAC."
@@ -25757,6 +25760,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "error.flac_seek_nothing": "Ningún archivo FLAC de esta lista puede recibir una tabla de búsqueda.",
     "error.flac_seek_did_not_stick": "La tabla de búsqueda no se quedó. El archivo se restauró.",
     "error.flac_seek_audio_changed": "Los fotogramas de audio cambiaron, así que el archivo se restauró.",
+    "error.flac_seek_needs_preview": "Previsualiza la escritura de la tabla de búsqueda antes de guardarla.",
+    "error.flac_seek_preview_stale": "La vista previa de la tabla de búsqueda cambió. Revísala otra vez. No se escribió nada.",
+    "error.flac_seek_undo_stale": "El archivo ya no es el que guardó esta escritura. No se restauró nada.",
     "error.bpm_not_flagged": "Esa pista no está a la mitad ni al doble de la caja.",
     "error.bpm_fix_mismatch": "Esa corrección no coincide con esta pista.",
     "error.bpm_needs_confirm": "Confirma el cambio de BPM antes de guardarlo.",

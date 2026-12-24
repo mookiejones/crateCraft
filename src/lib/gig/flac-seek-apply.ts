@@ -69,14 +69,24 @@ export async function applyFlacSeek(): Promise<void> {
   markBusy(true);
   try {
     const plan = await postJSON<FlacSeekWrite>("/api/flac-seek", body("preview", false));
-    const count = Array.isArray(plan.writable) ? plan.writable.length : 0;
+    const writable = Array.isArray(plan.writable) ? plan.writable : [];
+    const count = writable.length;
+    const files = writable.map((row) => row.rel || row.file).join(", ");
     const ok = await openConfirm({
       title: t("flacseek.confirmTitle"),
-      message: t("flacseek.confirm", { count }),
+      message: t("flacseek.confirm", { count, files }),
       confirmLabel: t("flacseek.apply"),
     });
     if (!ok) return;
-    const written = await postJSON<FlacSeekWrite>("/api/flac-seek", body("apply", true));
+    const written = await postJSON<FlacSeekWrite>("/api/flac-seek", {
+      ...body("apply", true),
+      files: writable.map((row) => ({
+        id: row.id,
+        file: row.file,
+        rel: row.rel || row.file,
+        fingerprint: row.fingerprint,
+      })),
+    });
     lastSnapshot = typeof written.snapshot_id === "string" ? written.snapshot_id : null;
     await reloadFlacSeek();
     const message = t("flacseek.written", { count: written.count ?? count });

@@ -12542,7 +12542,7 @@ Error generating stack: ` + x.message + `
         "flacseek.undo": "Undo seek tables",
         "flacseek.undoLabel": "Undo the last seek-table write",
         "flacseek.confirmTitle": "Add seek tables",
-        "flacseek.confirm": "Write a seek table into {count} FLAC files. Size, modified time, and audio stay the same.",
+        "flacseek.confirm": "Write a seek table into {count} FLAC files. Size, modified time, and audio stay the same. Files: {files}.",
         "flacseek.written": {
           one: "Wrote a seek table into {count} FLAC file.",
           other: "Wrote a seek table into {count} FLAC files."
@@ -12605,6 +12605,9 @@ Error generating stack: ` + x.message + `
         "error.flac_seek_nothing": "No FLAC file in this list can take a seek table.",
         "error.flac_seek_did_not_stick": "The seek table did not stick. The file was put back.",
         "error.flac_seek_audio_changed": "The audio frames changed, so the file was put back.",
+        "error.flac_seek_needs_preview": "Preview the seek-table write before it is saved.",
+        "error.flac_seek_preview_stale": "The seek-table preview changed. Review it again. Nothing was written.",
+        "error.flac_seek_undo_stale": "The file is no longer the one this write saved. Nothing was put back.",
         "error.bpm_not_flagged": "That track is not half or double the crate.",
         "error.bpm_fix_mismatch": "That fix does not match this track.",
         "error.bpm_needs_confirm": "Confirm the BPM change before it is saved.",
@@ -16768,7 +16771,7 @@ Error generating stack: ` + x.message + `
         "flacseek.undo": "Deshacer tablas de búsqueda",
         "flacseek.undoLabel": "Deshacer la última escritura de tablas de búsqueda",
         "flacseek.confirmTitle": "Añadir tablas de búsqueda",
-        "flacseek.confirm": "Escribe una tabla de búsqueda en {count} archivos FLAC. El tamaño, la fecha y el audio se quedan igual.",
+        "flacseek.confirm": "Escribe una tabla de búsqueda en {count} archivos FLAC. El tamaño, la fecha y el audio se quedan igual. Archivos: {files}.",
         "flacseek.written": {
           one: "Se escribió una tabla de búsqueda en {count} archivo FLAC.",
           other: "Se escribió una tabla de búsqueda en {count} archivos FLAC."
@@ -16829,6 +16832,9 @@ Error generating stack: ` + x.message + `
         "error.flac_seek_nothing": "Ningún archivo FLAC de esta lista puede recibir una tabla de búsqueda.",
         "error.flac_seek_did_not_stick": "La tabla de búsqueda no se quedó. El archivo se restauró.",
         "error.flac_seek_audio_changed": "Los fotogramas de audio cambiaron, así que el archivo se restauró.",
+        "error.flac_seek_needs_preview": "Previsualiza la escritura de la tabla de búsqueda antes de guardarla.",
+        "error.flac_seek_preview_stale": "La vista previa de la tabla de búsqueda cambió. Revísala otra vez. No se escribió nada.",
+        "error.flac_seek_undo_stale": "El archivo ya no es el que guardó esta escritura. No se restauró nada.",
         "error.bpm_not_flagged": "Esa pista no está a la mitad ni al doble de la caja.",
         "error.bpm_fix_mismatch": "Esa corrección no coincide con esta pista.",
         "error.bpm_needs_confirm": "Confirma el cambio de BPM antes de guardarlo.",
@@ -96438,13 +96444,21 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     if (!applying2) {
       applying2 = !0, markBusy2(!0);
       try {
-        let plan = await postJSON("/api/flac-seek", body2("preview", !1)), count = Array.isArray(plan.writable) ? plan.writable.length : 0;
+        let plan = await postJSON("/api/flac-seek", body2("preview", !1)), writable = Array.isArray(plan.writable) ? plan.writable : [], count = writable.length, files = writable.map((row) => row.rel || row.file).join(", ");
         if (!await openConfirm({
           title: t("flacseek.confirmTitle"),
-          message: t("flacseek.confirm", { count }),
+          message: t("flacseek.confirm", { count, files }),
           confirmLabel: t("flacseek.apply")
         })) return;
-        let written = await postJSON("/api/flac-seek", body2("apply", !0));
+        let written = await postJSON("/api/flac-seek", {
+          ...body2("apply", !0),
+          files: writable.map((row) => ({
+            id: row.id,
+            file: row.file,
+            rel: row.rel || row.file,
+            fingerprint: row.fingerprint
+          }))
+        });
         lastSnapshot = typeof written.snapshot_id == "string" ? written.snapshot_id : null, await reloadFlacSeek();
         let message = t("flacseek.written", { count: written.count ?? count });
         el("flacseek-status").textContent = message, setNotice(message);

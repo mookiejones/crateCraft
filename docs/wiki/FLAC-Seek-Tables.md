@@ -1,6 +1,6 @@
 # FLAC seek tables
 
-**FLAC seek tables** is under **Gig**. The list names FLAC files that have no seek table. **Add seek tables** writes a 10-second table into padding the file already has, after you confirm. File size, modified time, and the audio stay the same. A file with too little padding is named and left alone.
+**FLAC seek tables** is under **Gig**. The list names FLAC files that have no seek table. **Add seek tables** writes a 10-second table into padding the file already has, after you confirm. Confirm lists each file. Only those files are written, and only when they have not changed since the preview. File size, modified time, and the audio stay the same. A file with too little padding is named and left alone. Undo refuses if a file changed after the write. An archive-role drive is never written.
 
 Example data. A Friday crate has `plain.flac` with padding and no seek table. The list names that file. Confirm writes the table into the padding. The file size does not change.
 
