@@ -44,6 +44,7 @@
 [Won't play](Wont-Play)
 [djay view](Djay-View)
 [USB stick presets](USB-Stick-Presets)
+[Clone a gig USB](Clone-Gig-USB)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
 [Playlist drift](Playlist-Drift)
