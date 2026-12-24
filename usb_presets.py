@@ -67,7 +67,6 @@ CHOOSE_CRATES = "Choose at least one crate for this USB preset."
 MUSIC_BAD = "That music folder is not allowed on the stick. Nothing was written."
 MUSIC_LINK = "That music folder is a shortcut. Nothing was written."
 OUTSIDE = "That write would leave the DJ folders and the chosen music folder. Nothing was written."
-CONFLICT = "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written."
 UNREADABLE = "A playlist already on the stick could not be read. Nothing was written."
 FINGERPRINT = "The stick plan changed. Review it again. Nothing was written."
 SERATO_LINK = "That _Serato_ folder is a shortcut. Nothing was written."
@@ -278,8 +277,6 @@ def apply_preset(
         return _report(root, preset, plan, preview=True, written=False, snapshot_id="")
     if fingerprint != plan_id:
         raise LibraryError(FINGERPRINT, 409)
-    if plan.get("conflict"):
-        raise LibraryError(CONFLICT, 409)
     _require_apps(serato_running, rekordbox_open)
     writes = plan["writes"]
     deletes = plan["deletes"]
@@ -453,7 +450,6 @@ def _plan(root: Path, preset: Mapping[str, object], *, clear_playlists: bool) ->
     writes: list[dict[str, object]] = []
     deletes: list[dict[str, object]] = []
     kept: list[str] = []
-    conflict = False
     copies: list[dict[str, str]] = []
     for crate in crates:
         for track in crate["tracks"]:
@@ -505,16 +501,14 @@ def _plan(root: Path, preset: Mapping[str, object], *, clear_playlists: bool) ->
             item["rel"] = rel
         dest = root / rel
         wanted = [str(path) for path in item.get("members") or [] if isinstance(path, str)]
+        # Remember the library membership this export wanted, not the merged
+        # stick file. Saving the stick list would treat a DJ removal as never
+        # written and a DJ-added track as one crateCraft wrote.
+        item["record_as"] = wanted
         if dest.is_file() and not dest.is_symlink():
             current = _read_playlist_members(dest, kind)
             base = last_written.usb_members(stick_key, rel)
-            merged = _merged_members(base, current, wanted)
-            item["members"] = merged
-            if base is None:
-                # No record: keep the stick as the DJ left it. Remember the
-                # library membership so the next export can tell a removal
-                # from a track that was never on this stick.
-                item["record_as"] = wanted
+            item["members"] = _merged_members(base, current, wanted)
             updated.append({"name": dest.stem, "rel": rel})
         else:
             added.append({"name": dest.stem, "rel": rel})
@@ -544,7 +538,7 @@ def _plan(root: Path, preset: Mapping[str, object], *, clear_playlists: bool) ->
     pdb = pioneer / "rekordbox" / "export.pdb"
     if not pioneer.is_symlink() and pdb.is_file() and not pdb.is_symlink():
         notes.append(NOTE_PDB)
-    fingerprint = _fingerprint(root, preset, writes, deletes, clear_playlists, conflict)
+    fingerprint = _fingerprint(root, preset, writes, deletes, clear_playlists)
     return {
         "writes": writes,
         "deletes": deletes,
@@ -552,7 +546,6 @@ def _plan(root: Path, preset: Mapping[str, object], *, clear_playlists: bool) ->
         "existing_playlists": existing,
         "kept_playlists": kept,
         "clear_playlists": clear_playlists,
-        "conflict": conflict,
         "updated": updated,
         "added": added,
         "updated_count": len(updated),
@@ -660,7 +653,6 @@ def _report(
         "clear_playlists": plan.get("clear_playlists") is True,
         "existing_playlists": plan.get("existing_playlists"),
         "kept_playlists": plan.get("kept_playlists"),
-        "conflict": plan.get("conflict") is True,
         "updated": plan.get("updated"),
         "added": plan.get("added"),
         "updated_count": plan.get("updated_count"),
@@ -1217,7 +1209,6 @@ def _fingerprint(
     writes: Sequence[Mapping[str, object]],
     deletes: Sequence[Mapping[str, object]],
     clear_playlists: bool,
-    conflict: bool,
 ) -> str:
     body = {
         "stick": str(root),
@@ -1228,7 +1219,6 @@ def _fingerprint(
         ],
         "deletes": [{"rel": row.get("rel")} for row in deletes],
         "clear": clear_playlists,
-        "conflict": conflict,
     }
     encoded = json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()

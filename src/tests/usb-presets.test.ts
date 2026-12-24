@@ -173,7 +173,6 @@ describe("usb stick presets", () => {
             existing_playlists: [{ name: "Friday", rel: "_Serato_/Subcrates/Friday.crate" }],
             writes: [],
             notes: ["settings_kept"],
-            conflict: false,
           });
         }
         return jsonResponse({ preview: false, written: true, snapshot_id: "snap", notes: ["settings_kept"] });

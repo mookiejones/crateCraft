@@ -48,7 +48,6 @@ interface Plan {
   preview?: boolean;
   written?: boolean;
   fingerprint?: string;
-  conflict?: boolean;
   existing_playlists?: { name: string; rel: string }[];
   kept_playlists?: string[];
   updated_count?: number;
@@ -383,10 +382,6 @@ async function applyPreset(): Promise<void> {
         confirmLabel: t("usbPreset.clearConfirm"),
         cancelLabel: t("usbPreset.clearKeep"),
       });
-    }
-    if (!confirmClear && plan.conflict) {
-      el("usb-preset-status").textContent = t("usbPreset.kept");
-      return;
     }
     if (confirmClear) {
       plan = await postJSON<Plan>("/api/usb-presets", {

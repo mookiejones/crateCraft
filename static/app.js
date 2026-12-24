@@ -16296,7 +16296,6 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_music": "That music folder is not allowed on the stick. Nothing was written.",
         "error.usb_preset_outside": "That write would leave the DJ folders and the chosen music folder. Nothing was written.",
         "error.usb_preset_clear_needed": "Playlists already on the stick stay until you confirm clearing them.",
-        "error.usb_preset_conflict": "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written.",
         "error.usb_preset_unreadable": "A playlist already on the stick could not be read. Nothing was written.",
         "error.usb_preset_fingerprint": "The stick plan changed. Review it again. Nothing was written.",
         "error.usb_preset_pioneer_link": "That PIONEER folder is a shortcut. Nothing was written.",
@@ -20478,7 +20477,6 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_music": "Esa carpeta de música no está permitida en el USB. No se escribió nada.",
         "error.usb_preset_outside": "Esa escritura saldría de las carpetas del DJ y de la carpeta de música elegida. No se escribió nada.",
         "error.usb_preset_clear_needed": "Las listas que ya están en el USB se quedan hasta que confirmes borrarlas.",
-        "error.usb_preset_conflict": "Una lista que ya está en el USB tendría que cambiar. Déjala, o confirma borrar las listas. No se escribió nada.",
         "error.usb_preset_unreadable": "No se pudo leer una lista que ya está en el USB. No se escribió nada.",
         "error.usb_preset_fingerprint": "El plan del USB cambió. Revísalo otra vez. No se escribió nada.",
         "error.usb_preset_pioneer_link": "Esa carpeta PIONEER es un acceso directo. No se escribió nada.",
@@ -107228,11 +107226,7 @@ ${card.lines.join(`
           message: t("usbPreset.clearAsk", { count: existing.length }),
           confirmLabel: t("usbPreset.clearConfirm"),
           cancelLabel: t("usbPreset.clearKeep")
-        })), !confirmClear && plan.conflict) {
-          el("usb-preset-status").textContent = t("usbPreset.kept");
-          return;
-        }
-        if (confirmClear && (plan = await postJSON("/api/usb-presets", {
+        })), confirmClear && (plan = await postJSON("/api/usb-presets", {
           action: "preview",
           stick: pair2.stick,
           id: pair2.id,

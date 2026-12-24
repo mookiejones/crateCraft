@@ -4161,7 +4161,6 @@
   "error.usb_preset_music": "That music folder is not allowed on the stick. Nothing was written.",
   "error.usb_preset_outside": "That write would leave the DJ folders and the chosen music folder. Nothing was written.",
   "error.usb_preset_clear_needed": "Playlists already on the stick stay until you confirm clearing them.",
-  "error.usb_preset_conflict": "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written.",
   "error.usb_preset_unreadable": "A playlist already on the stick could not be read. Nothing was written.",
   "error.usb_preset_fingerprint": "The stick plan changed. Review it again. Nothing was written.",
   "error.usb_preset_pioneer_link": "That PIONEER folder is a shortcut. Nothing was written.",

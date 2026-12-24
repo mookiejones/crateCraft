@@ -489,7 +489,6 @@ class UsbPresetTests(unittest.TestCase):
         second = usb_presets.preview(stick, preset_id)
         self.assertEqual(second["updated_count"], 1)
         self.assertEqual(second["added_count"], 0)
-        self.assertIs(second["conflict"], False)
         again = self._apply(stick, preset_id, fingerprint=second["fingerprint"])
         self.assertIs(again["written"], True)
         names = sorted(path.name for path in (stick / "_Serato_" / "Subcrates").iterdir())
@@ -556,6 +555,46 @@ class UsbPresetTests(unittest.TestCase):
         again = usb_presets.preview(stick, preset_id)
         self._apply(stick, preset_id, fingerprint=again["fingerprint"])
         self.assertEqual(snapshots_members(crate), ["Music/same-b.mp3"])
+
+    def test_three_exports_keep_unrecorded_dj_edits(self) -> None:
+        """Three exports leave an unrecorded stick crate as the DJ edited it."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        crate.parent.mkdir(parents=True, exist_ok=True)
+        start = ["Music/dj-extra.mp3", "Music/same-b.mp3"]
+        crate.write_bytes(usb_presets._crate_bytes(start))
+        preset_id = str(self._save()["preset"]["id"])
+        for _ in range(3):
+            plan = usb_presets.preview(stick, preset_id)
+            self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+            self.assertEqual(snapshots_members(crate), start)
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
+
+    def test_three_exports_keep_a_recorded_removal_out(self) -> None:
+        """After a recorded export, a DJ removal stays out on the third export."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        preset_id = str(self._save()["preset"]["id"])
+        self._apply(stick, preset_id)
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        self.assertEqual(snapshots_members(crate), ["Music/same-a.mp3", "Music/same-b.mp3"])
+        crate.write_bytes(usb_presets._crate_bytes(["Music/same-b.mp3"]))
+        for _ in range(2):
+            plan = usb_presets.preview(stick, preset_id)
+            self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+            self.assertEqual(snapshots_members(crate), ["Music/same-b.mp3"])
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
 
 
 def snapshots_members(path: Path) -> list[str]:

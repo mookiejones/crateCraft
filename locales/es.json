@@ -4161,7 +4161,6 @@
   "error.usb_preset_music": "Esa carpeta de música no está permitida en el USB. No se escribió nada.",
   "error.usb_preset_outside": "Esa escritura saldría de las carpetas del DJ y de la carpeta de música elegida. No se escribió nada.",
   "error.usb_preset_clear_needed": "Las listas que ya están en el USB se quedan hasta que confirmes borrarlas.",
-  "error.usb_preset_conflict": "Una lista que ya está en el USB tendría que cambiar. Déjala, o confirma borrar las listas. No se escribió nada.",
   "error.usb_preset_unreadable": "No se pudo leer una lista que ya está en el USB. No se escribió nada.",
   "error.usb_preset_fingerprint": "El plan del USB cambió. Revísalo otra vez. No se escribió nada.",
   "error.usb_preset_pioneer_link": "Esa carpeta PIONEER es un acceso directo. No se escribió nada.",
