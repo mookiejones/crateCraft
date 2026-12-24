@@ -43,6 +43,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("carried_tags.py", "Writes carried-tags.json beside settings: source and match method for filled BPM, key, and cues (#532)."),
     ("cloud_files.py", "Writes icloud-optimize-warning.json beside settings. A confirmed download reads audio to hydrate it and does not write a second copy."),
     ("crate_pins.py", "Writes crate-pins.json beside settings."),
+    ("crate_relink.py", "Writes crate-relink-undo.json beside settings."),
     ("crate_salvage.py", "Writes a temp rebuild of a crate or database V2 and replaces that file through safe_write after verify."),
     ("cull.py", "Writes cull-undo.json beside settings."),
     ("desktop.py", "Writes the instance lock and the smoke marker."),

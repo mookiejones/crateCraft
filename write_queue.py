@@ -83,6 +83,7 @@ QUEUEABLE = frozenset(
         "/api/played-tonight",
         "/api/venue-repeat",
         "/api/local-mirror",
+        "/api/crate-relink",
         "/api/tag-clusters",
         "/api/lost-tags",
         "/api/broken-smart",
@@ -555,6 +556,10 @@ def _replay(path: str, payload: Mapping[str, object]) -> dict[str, object]:
         return venue_repeat.action(request)
     if path == "/api/local-mirror":
         return local_mirrors.action(request)
+    if path == "/api/crate-relink":
+        import crate_relink
+
+        return crate_relink.action(request)
     if path == "/api/tag-clusters":
         return tag_cleanup.action(request)
     if path == "/api/lost-tags":
