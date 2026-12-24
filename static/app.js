@@ -15686,6 +15686,8 @@ Error generating stack: ` + x.message + `
         "error.stick_clone_different": "A different library is already on the target. Confirm to snapshot it, then write.",
         "error.stick_clone_empty": "That stick has no Serato or rekordbox library.",
         "error.stick_clone_fingerprint": "The clone plan changed. Review it again. Nothing was written.",
+        "error.stick_clone_shortcut": "A folder or file on the target is a shortcut. Nothing was written.",
+        "error.stick_clone_undo_extra": "The target has files added after the clone. Confirm to keep them, then undo.",
         "error.stick_clone_same": "The target stick cannot be the source stick.",
         "error.stick_clone_same_disk": "The target cannot be the same disk as the source stick.",
         "error.stick_clone_selection": "Choose at least one crate or playlist to copy.",
@@ -15764,18 +15766,25 @@ Error generating stack: ` + x.message + `
         "stickBackup.verified": "Backup verified.",
         "stickBackup.warning": "{warning}",
         "stickClone.clone": "Clone stick",
+        "stickClone.confirmDifferent": "Replace the library on the target",
+        "stickClone.confirmUndoExtra": "Keep files added after the clone",
         "stickClone.copy": "Copy selected",
         "stickClone.crates": "Crates",
         "stickClone.dest": "Target USB",
+        "stickClone.different": "The target already holds a different library. Confirm to snapshot it, then write.",
+        "stickClone.failed": "{count} files failed.",
         "stickClone.heading": "Clone to a second USB",
         "stickClone.intro": "Clone this stick to a second USB, or copy selected crates or playlists. The source stick and the laptop library are not written.",
         "stickClone.mode": "Clone or copy",
         "stickClone.modeClone": "Full clone",
         "stickClone.modeCopy": "Selected crates or playlists",
+        "stickClone.needPreview": "Preview this plan before writing.",
         "stickClone.playlists": "Playlists",
         "stickClone.preview": "Preview",
+        "stickClone.skipped": "{count} files already match.",
         "stickClone.status": "{tracks} tracks, {bytes} bytes, {free} free on the target.",
         "stickClone.undo": "Undo clone",
+        "stickClone.undoPreview": "Undo will put the target back. {count} later files stay.",
         "stickClone.verified": "Copy verified.",
         "tooltip.historyRescueCompare": "Show a per-session diff. Nothing is written.",
         "tooltip.historyRescueCrates": "Create dated crates for the chosen sessions. Serato must be quit.",
@@ -15795,6 +15804,8 @@ Error generating stack: ` + x.message + `
         "tooltip.stickCloneUndo": "Put the target USB back to the snapshot taken before the clone.",
         "tooltip.stickCloneCrate": "Include this crate when copying selected crates to the target USB.",
         "tooltip.stickClonePlaylist": "Include this playlist when copying selected playlists to the target USB.",
+        "tooltip.stickCloneConfirmDifferent": "Allow the clone to snapshot and replace a different library already on the target USB.",
+        "tooltip.stickCloneConfirmUndoExtra": "Keep files that were added to the target after the clone, then put the cloned files back.",
         "error.player_needs_crate": "Choose a crate, or scan the whole library.",
         "error.player_unknown": "That player is not in the list.",
         "mode.djay": "Read-only. Shows what djay Pro will list from this Serato library. Nothing is written.",
@@ -19901,6 +19912,8 @@ Error generating stack: ` + x.message + `
         "error.stick_clone_different": "El destino ya tiene otra biblioteca. Confirma para hacer una instantánea y luego escribir.",
         "error.stick_clone_empty": "Ese stick no tiene una biblioteca de Serato ni de rekordbox.",
         "error.stick_clone_fingerprint": "El plan de clonado cambió. Revísalo de nuevo. No se escribió nada.",
+        "error.stick_clone_shortcut": "Una carpeta o un archivo del destino es un acceso directo. No se escribió nada.",
+        "error.stick_clone_undo_extra": "El destino tiene archivos añadidos después del clonado. Confirma para conservarlos y luego deshaz.",
         "error.stick_clone_same": "El stick de destino no puede ser el stick de origen.",
         "error.stick_clone_same_disk": "El destino no puede ser el mismo disco que el stick de origen.",
         "error.stick_clone_selection": "Elige al menos una caja o lista para copiar.",
@@ -19979,18 +19992,25 @@ Error generating stack: ` + x.message + `
         "stickBackup.verified": "Copia verificada.",
         "stickBackup.warning": "{warning}",
         "stickClone.clone": "Clonar stick",
+        "stickClone.confirmDifferent": "Reemplazar la biblioteca del destino",
+        "stickClone.confirmUndoExtra": "Conservar archivos añadidos después del clonado",
         "stickClone.copy": "Copiar selección",
         "stickClone.crates": "Cajas",
         "stickClone.dest": "USB de destino",
+        "stickClone.different": "El destino ya tiene otra biblioteca. Confirma para hacer una instantánea y luego escribir.",
+        "stickClone.failed": "{count} archivos fallaron.",
         "stickClone.heading": "Clonar a un segundo USB",
         "stickClone.intro": "Clona este stick a un segundo USB, o copia cajas o listas elegidas. El stick de origen y la biblioteca del portátil no se escriben.",
         "stickClone.mode": "Clonar o copiar",
         "stickClone.modeClone": "Clonado completo",
         "stickClone.modeCopy": "Cajas o listas elegidas",
+        "stickClone.needPreview": "Haz una vista previa de este plan antes de escribir.",
         "stickClone.playlists": "Listas",
         "stickClone.preview": "Vista previa",
+        "stickClone.skipped": "{count} archivos ya coinciden.",
         "stickClone.status": "{tracks} pistas, {bytes} bytes, {free} libres en el destino.",
         "stickClone.undo": "Deshacer clonado",
+        "stickClone.undoPreview": "Deshacer devolverá el destino. {count} archivos posteriores se quedan.",
         "stickClone.verified": "Copia verificada.",
         "tooltip.historyRescueCompare": "Muestra un diff por sesión. No se escribe nada.",
         "tooltip.historyRescueCrates": "Crea crates con fecha para las sesiones elegidas. Serato debe estar cerrado.",
@@ -20010,6 +20030,8 @@ Error generating stack: ` + x.message + `
         "tooltip.stickCloneUndo": "Devuelve el USB de destino a la instantánea tomada antes del clonado.",
         "tooltip.stickCloneCrate": "Incluye esta caja al copiar cajas elegidas al USB de destino.",
         "tooltip.stickClonePlaylist": "Incluye esta lista al copiar listas elegidas al USB de destino.",
+        "tooltip.stickCloneConfirmDifferent": "Permite que el clon haga una instantánea y reemplace otra biblioteca que ya está en el USB de destino.",
+        "tooltip.stickCloneConfirmUndoExtra": "Conserva los archivos añadidos al destino después del clonado y luego devuelve los archivos clonados.",
         "error.player_needs_crate": "Elige una caja, o revisa toda la biblioteca.",
         "error.player_unknown": "Ese reproductor no está en la lista.",
         "mode.djay": "Solo lectura. Muestra lo que djay Pro mostrará de esta biblioteca de Serato. No se escribe nada.",
@@ -21767,6 +21789,8 @@ Error generating stack: ` + x.message + `
         stickCloneUndo: spec("tooltip.stickCloneUndo"),
         stickCloneCrate: spec("tooltip.stickCloneCrate"),
         stickClonePlaylist: spec("tooltip.stickClonePlaylist"),
+        stickCloneConfirmDifferent: spec("tooltip.stickCloneConfirmDifferent"),
+        stickCloneConfirmUndoExtra: spec("tooltip.stickCloneConfirmUndoExtra"),
         stickRekordboxSnapshot: spec("tooltip.stickRekordboxSnapshot"),
         stickRekordboxPreview: spec("tooltip.stickRekordboxPreview"),
         stickRekordboxRestore: spec("tooltip.stickRekordboxRestore"),
@@ -97056,11 +97080,24 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return dest.trim().length > 0;
   }
   function stickCloneStatusText(report) {
-    return report ? report.verified ? t("stickClone.verified") : report.preview ? t("stickClone.status", {
-      tracks: report.track_count ?? 0,
-      bytes: report.bytes ?? 0,
-      free: report.free_bytes ?? 0
-    }) : "" : "";
+    if (!report) return "";
+    if (report.verified) return t("stickClone.verified");
+    if (report.preview && report.snapshot_id && report.extra_count !== void 0)
+      return t("stickClone.undoPreview", { count: report.extra_count ?? 0 });
+    if (report.preview) {
+      let bits = [
+        t("stickClone.status", {
+          tracks: report.track_count ?? 0,
+          bytes: report.bytes ?? 0,
+          free: report.free_bytes ?? 0
+        })
+      ];
+      return report.different_library && bits.push(t("stickClone.different")), (report.skip_count ?? 0) > 0 && bits.push(t("stickClone.skipped", { count: report.skip_count ?? 0 })), (report.failed_count ?? 0) > 0 && bits.push(t("stickClone.failed", { count: report.failed_count ?? 0 })), bits.join(" ");
+    }
+    return "";
+  }
+  function stickClonePreviewMatches(report, dest, mode) {
+    return !report?.preview || !report.fingerprint || (report.dest ?? "").trim() === "" || report.mode && report.mode !== mode ? !1 : dest.trim().length > 0;
   }
   var init_stick_clone_view = __esm({
     "src/lib/gig/stick-clone-view.ts"() {
@@ -97074,7 +97111,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return (rows ?? []).map((row) => row.name ?? "").filter((name) => name.length > 0);
   }
   function StickClonePanel() {
-    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react49.useState)(""), [mode, setMode2] = (0, import_react49.useState)("clone"), [crates, setCrates] = (0, import_react49.useState)([]), [playlists, setPlaylists] = (0, import_react49.useState)([]), [pickedCrates, setPickedCrates] = (0, import_react49.useState)([]), [pickedPlaylists, setPickedPlaylists] = (0, import_react49.useState)([]), [report, setReport] = (0, import_react49.useState)(null), [error2, setError] = (0, import_react49.useState)(""), [busy12, setBusy2] = (0, import_react49.useState)(!1), tokenRef = (0, import_react49.useRef)(0), ready = !!source2 && hasStickCloneDest(dest) && !busy12;
+    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react49.useState)(""), [mode, setMode2] = (0, import_react49.useState)("clone"), [crates, setCrates] = (0, import_react49.useState)([]), [playlists, setPlaylists] = (0, import_react49.useState)([]), [pickedCrates, setPickedCrates] = (0, import_react49.useState)([]), [pickedPlaylists, setPickedPlaylists] = (0, import_react49.useState)([]), [report, setReport] = (0, import_react49.useState)(null), [previewedDest, setPreviewedDest] = (0, import_react49.useState)(""), [confirmDifferent, setConfirmDifferent] = (0, import_react49.useState)(!1), [confirmUndoExtra, setConfirmUndoExtra] = (0, import_react49.useState)(!1), [undoPreviewed, setUndoPreviewed] = (0, import_react49.useState)(!1), [error2, setError] = (0, import_react49.useState)(""), [busy12, setBusy2] = (0, import_react49.useState)(!1), tokenRef = (0, import_react49.useRef)(0), ready = !!source2 && hasStickCloneDest(dest) && !busy12, previewReady = ready && stickClonePreviewMatches(report, dest, mode) && previewedDest === dest.trim(), writeReady = previewReady && (report?.different_library !== !0 || confirmDifferent);
     (0, import_react49.useEffect)(() => {
       if (!source2) {
         setReport(null), setCrates([]), setPlaylists([]);
@@ -97082,13 +97119,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
       let token11 = ++tokenRef.current;
       setError(""), fetchStickCloneListing(source2).then((payload) => {
-        token11 === tokenRef.current && (setReport(payload), setCrates(namesOf(payload.crates)), setPlaylists(namesOf(payload.playlists)));
+        token11 === tokenRef.current && (setReport(payload), setPreviewedDest(""), setCrates(namesOf(payload.crates)), setPlaylists(namesOf(payload.playlists)));
       }).catch((caught) => {
         token11 === tokenRef.current && setError(failureOf(caught).message);
       });
     }, [source2]);
     function toggle3(list, name, setList) {
-      setList(list.includes(name) ? list.filter((item) => item !== name) : [...list, name]);
+      setList(list.includes(name) ? list.filter((item) => item !== name) : [...list, name]), setPreviewedDest(""), setConfirmDifferent(!1);
     }
     async function run(confirm) {
       let token11 = ++tokenRef.current;
@@ -97101,6 +97138,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           crates: pickedCrates,
           playlists: pickedPlaylists,
           confirm: !0,
+          confirm_different: confirmDifferent,
           ...report?.fingerprint ? { fingerprint: report.fingerprint } : {}
         }) : mode === "clone" ? await fetchStickClonePreview(source2, dest) : await postStickClone({
           action: "preview",
@@ -97112,7 +97150,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           confirm: !1
         });
         if (token11 !== tokenRef.current) return;
-        setReport(payload);
+        setReport(payload), confirm || (setPreviewedDest(dest.trim()), setConfirmDifferent(!1), setUndoPreviewed(!1));
       } catch (caught) {
         if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
@@ -97129,11 +97167,12 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         let payload = await postStickClone({
           action: "undo",
           dest,
-          confirm: !0,
+          confirm: undoPreviewed,
+          confirm_extra: confirmUndoExtra,
           snapshot_id: snapshot5
         });
         if (token11 !== tokenRef.current) return;
-        setReport(payload);
+        setReport(payload), setUndoPreviewed(!undoPreviewed), undoPreviewed && setConfirmUndoExtra(!1);
       } catch (caught) {
         if (token11 !== tokenRef.current) return;
         setError(failureOf(caught).message);
@@ -97155,7 +97194,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           autoComplete: "off",
           slotProps: { htmlInput: { spellCheck: !1 } },
           inputRef: tooltipRef2(tips.stickCloneDest),
-          onChange: (event) => setDest(event.target.value)
+          onChange: (event) => {
+            setDest(event.target.value), setPreviewedDest(""), setConfirmDifferent(!1), setUndoPreviewed(!1);
+          }
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime259.jsxs)("label", { className: "field", htmlFor: "stick-clone-mode", children: [
@@ -97166,7 +97207,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "stick-clone-mode",
             value: mode,
             ref: tooltipRef2(tips.stickCloneMode),
-            onChange: (event) => setMode2(event.target.value),
+            onChange: (event) => {
+              setMode2(event.target.value), setPreviewedDest(""), setConfirmDifferent(!1);
+            },
             children: [
               /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("option", { value: "clone", children: t("stickClone.modeClone") }),
               /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("option", { value: "copy", children: t("stickClone.modeCopy") })
@@ -97208,6 +97251,36 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           `playlist-${name}`
         ))
       ] }) : null,
+      report?.different_library ? /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
+        FormControlLabel_default,
+        {
+          control: /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
+            Checkbox_default,
+            {
+              id: "stick-clone-confirm-different",
+              checked: confirmDifferent,
+              onChange: (event) => setConfirmDifferent(event.target.checked),
+              slotProps: { input: { ref: tooltipRef2(tips.stickCloneConfirmDifferent) } }
+            }
+          ),
+          label: t("stickClone.confirmDifferent")
+        }
+      ) : null,
+      undoPreviewed && (report?.extra_count ?? 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
+        FormControlLabel_default,
+        {
+          control: /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
+            Checkbox_default,
+            {
+              id: "stick-clone-confirm-undo-extra",
+              checked: confirmUndoExtra,
+              onChange: (event) => setConfirmUndoExtra(event.target.checked),
+              slotProps: { input: { ref: tooltipRef2(tips.stickCloneConfirmUndoExtra) } }
+            }
+          ),
+          label: t("stickClone.confirmUndoExtra")
+        }
+      ) : null,
       /* @__PURE__ */ (0, import_jsx_runtime259.jsxs)(Stack_default, { direction: "row", spacing: 1, sx: { mt: 1, flexWrap: "wrap", gap: 1 }, children: [
         /* @__PURE__ */ (0, import_jsx_runtime259.jsx)(
           Button_default,
@@ -97233,7 +97306,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: !ready,
+            disabled: !writeReady,
             ref: tooltipRef2(mode === "clone" ? tips.stickCloneClone : tips.stickCloneCopy),
             onClick: () => {
               run(!0);
@@ -97249,7 +97322,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: !report?.snapshot_id || busy12,
+            disabled: !report?.snapshot_id || busy12 || undoPreviewed && (report.extra_count ?? 0) > 0 && !confirmUndoExtra,
             ref: tooltipRef2(tips.stickCloneUndo),
             onClick: () => {
               undo();
@@ -97258,7 +97331,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("p", { id: "stick-clone-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || stickCloneStatusText(report) })
+      /* @__PURE__ */ (0, import_jsx_runtime259.jsx)("p", { id: "stick-clone-status", className: "notice", role: "status", "aria-live": "polite", children: error2 || (!previewReady && ready ? t("stickClone.needPreview") : "") || stickCloneStatusText(report) })
     ] });
   }
   var import_react49, import_jsx_runtime259, BUTTON_SX3, init_StickClonePanel = __esm({

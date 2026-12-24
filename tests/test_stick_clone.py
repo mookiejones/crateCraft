@@ -77,6 +77,34 @@ class StickCloneTests(unittest.TestCase):
         self._apps.start()
         self.addCleanup(self._apps.stop)
 
+    def _previewed_apply(
+        self,
+        source: Path,
+        dest: Path,
+        *,
+        mode: str = "clone",
+        crates: list[str] | None = None,
+        playlists: list[str] | None = None,
+        confirm_different: bool = False,
+    ) -> dict[str, object]:
+        preview = stick_clone.preview(
+            str(source),
+            str(dest),
+            mode=mode,
+            crates=crates,
+            playlists=playlists,
+        )
+        return stick_clone.apply(
+            str(source),
+            str(dest),
+            mode=mode,
+            crates=crates,
+            playlists=playlists,
+            confirm=True,
+            fingerprint=preview["fingerprint"],
+            confirm_different=confirm_different or preview.get("different_library") is True,
+        )
+
     def _separate_disks(self) -> mock.MagicMock:
         """Treat source and dest as different disks inside one temp tree."""
 
@@ -98,9 +126,7 @@ class StickCloneTests(unittest.TestCase):
                 preview = stick_clone.preview(str(source), str(dest), mode="clone")
                 self.assertTrue(preview["preview"])
                 self.assertFalse((dest / "Music" / "track.mp3").exists())
-                report = stick_clone.apply(
-                    str(source), str(dest), mode="clone", confirm=True
-                )
+                report = self._previewed_apply(source, dest, mode="clone")
             self.assertTrue(report["written"])
             self.assertTrue(report["verified"])
             self.assertGreater(int(report["copied"]), 0)
@@ -122,12 +148,8 @@ class StickCloneTests(unittest.TestCase):
             dest.mkdir()
             before = _tree_stamp(source)
             with self._separate_disks():
-                report = stick_clone.apply(
-                    str(source),
-                    str(dest),
-                    mode="copy",
-                    crates=["Gig"],
-                    confirm=True,
+                report = self._previewed_apply(
+                    source, dest, mode="copy", crates=["Gig"]
                 )
             self.assertTrue(report["verified"])
             self.assertTrue((dest / "Music" / "keep.mp3").is_file())
@@ -146,16 +168,13 @@ class StickCloneTests(unittest.TestCase):
                 listed = stick_clone.listing(str(source))
                 names = [row["name"] for row in listed["playlists"]]
                 self.assertIn("Openers", names)
-                report = stick_clone.apply(
-                    str(source),
-                    str(dest),
-                    mode="copy",
-                    playlists=["Openers"],
-                    confirm=True,
+                report = self._previewed_apply(
+                    source, dest, mode="copy", playlists=["Openers"]
                 )
             self.assertTrue(report["verified"])
             self.assertEqual((dest / "Contents" / "track.mp3").read_bytes(), b"ID3rbx")
             self.assertTrue((dest / "PIONEER" / "USBANLZ" / "ANLZ0000.DAT").is_file())
+            self.assertTrue((dest / "PIONEER" / "rekordbox" / "export.pdb").is_file())
             self.assertEqual(_tree_stamp(source), before)
 
     def test_casefolded_playlist_path_copies_the_real_file(self) -> None:
@@ -192,12 +211,8 @@ class StickCloneTests(unittest.TestCase):
                 resolved = stick_clone._rel_on_stick(source, "/contents/track.mp3")
                 self.assertEqual(resolved, "Contents/track.mp3")
                 with self._separate_disks():
-                    report = stick_clone.apply(
-                        str(source),
-                        str(dest),
-                        mode="copy",
-                        playlists=["Openers"],
-                        confirm=True,
+                    report = self._previewed_apply(
+                        source, dest, mode="copy", playlists=["Openers"]
                     )
             self.assertTrue(report["verified"])
             self.assertEqual((dest / "Contents" / "track.mp3").read_bytes(), b"ID3rbx")
@@ -217,8 +232,17 @@ class StickCloneTests(unittest.TestCase):
                 )
                 self.assertTrue(refused["preview"])
                 self.assertEqual(marker.read_text(encoding="utf-8"), "previous")
-                report = stick_clone.apply(
-                    str(source), str(dest), mode="clone", confirm=True
+                with self.assertRaisesRegex(LibraryError, "different library"):
+                    stick_clone.apply(
+                        str(source),
+                        str(dest),
+                        mode="clone",
+                        confirm=True,
+                        fingerprint=preview["fingerprint"],
+                    )
+                self.assertEqual(marker.read_text(encoding="utf-8"), "previous")
+                report = self._previewed_apply(
+                    source, dest, mode="clone", confirm_different=True
                 )
             self.assertTrue(report["verified"])
             snap = Path(self._config.name) / "stick-clone-snapshots" / str(report["snapshot_id"])
@@ -236,7 +260,11 @@ class StickCloneTests(unittest.TestCase):
                 self.assertTrue(preview.get("free_bytes") == 0)
                 with self.assertRaisesRegex(LibraryError, "free space"):
                     stick_clone.apply(
-                        str(source), str(dest), mode="clone", confirm=True
+                        str(source),
+                        str(dest),
+                        mode="clone",
+                        confirm=True,
+                        fingerprint=preview["fingerprint"],
                     )
             self.assertFalse((dest / "Music" / "track.mp3").exists())
 
@@ -256,9 +284,7 @@ class StickCloneTests(unittest.TestCase):
                 "stick_clone._publish_one", side_effect=_fail
             ):
                 with self.assertRaisesRegex(LibraryError, "put back"):
-                    stick_clone.apply(
-                        str(source), str(dest), mode="clone", confirm=True
-                    )
+                    self._previewed_apply(source, dest, mode="clone")
             self.assertEqual(previous.read_text(encoding="utf-8"), "keep")
             self.assertFalse((dest / "Music" / "track.mp3").exists())
             self.assertEqual(_tree_stamp(dest), before)
@@ -285,9 +311,7 @@ class StickCloneTests(unittest.TestCase):
             marker = dest / "old.txt"
             marker.write_text("before", encoding="utf-8")
             with self._separate_disks():
-                report = stick_clone.apply(
-                    str(source), str(dest), mode="clone", confirm=True
-                )
+                report = self._previewed_apply(source, dest, mode="clone")
                 self.assertTrue((dest / "Music" / "track.mp3").is_file())
                 undone = stick_clone.undo(
                     str(dest), report["snapshot_id"], confirm=True
@@ -317,7 +341,7 @@ class StickCloneTests(unittest.TestCase):
                 "library.MASTER", master
             ):
                 before = master.read_bytes()
-                stick_clone.apply(str(source), str(dest), mode="clone", confirm=True)
+                self._previewed_apply(source, dest, mode="clone")
                 self.assertEqual(master.read_bytes(), before)
 
 
@@ -374,6 +398,129 @@ class StickCloneApiTests(unittest.TestCase):
         self.assertIn("`/api/stick-clone`", architecture)
         self.assertIn("`/api/stick-clone`", agents)
         self.assertIn("stick_clone.py", agents)
+
+
+class StickCloneSafetyTests(StickCloneTests):
+    """Symlinks, preview confirm, and undo extras."""
+
+    def test_symlinked_target_folder_does_not_write_outside(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            outside = Path(raw) / "outside"
+            outside.mkdir()
+            (dest / "Music").symlink_to(outside)
+            with self._separate_disks():
+                with self.assertRaisesRegex(LibraryError, "shortcut"):
+                    self._previewed_apply(source, dest, mode="clone")
+            self.assertFalse((outside / "track.mp3").exists())
+            self.assertTrue((dest / "Music").is_symlink())
+
+    def test_broken_partial_symlink_does_not_write_outside(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            music = dest / "Music"
+            music.mkdir(parents=True)
+            outside = Path(raw) / "outside-track.mp3"
+            partial = music / "track.mp3.cratecraft-partial"
+            partial.symlink_to(outside)
+            with self._separate_disks():
+                with self.assertRaisesRegex(LibraryError, "shortcut"):
+                    self._previewed_apply(source, dest, mode="clone")
+            self.assertFalse(outside.exists())
+            self.assertTrue(partial.is_symlink())
+
+    def test_write_without_preview_fingerprint_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            with self._separate_disks():
+                with self.assertRaisesRegex(LibraryError, "Confirm"):
+                    stick_clone.apply(
+                        str(source), str(dest), mode="clone", confirm=True
+                    )
+            self.assertFalse((dest / "Music" / "track.mp3").exists())
+
+    def test_undo_keeps_a_file_added_after_the_clone(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            with self._separate_disks():
+                report = self._previewed_apply(source, dest, mode="clone")
+                notes = dest / "Notes.txt"
+                notes.write_text("later", encoding="utf-8")
+                preview = stick_clone.undo(
+                    str(dest), report["snapshot_id"], confirm=False
+                )
+                self.assertIn("Notes.txt", preview["extra_files"])
+                with self.assertRaisesRegex(LibraryError, "added after"):
+                    stick_clone.undo(
+                        str(dest), report["snapshot_id"], confirm=True
+                    )
+                self.assertEqual(notes.read_text(encoding="utf-8"), "later")
+                undone = stick_clone.undo(
+                    str(dest),
+                    report["snapshot_id"],
+                    confirm=True,
+                    confirm_extra=True,
+                )
+            self.assertTrue(undone["verified"])
+            self.assertEqual(notes.read_text(encoding="utf-8"), "later")
+            self.assertFalse((dest / "Music" / "track.mp3").exists())
+
+    def test_undo_refuses_archive_and_laptop_library(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            with self._separate_disks():
+                report = self._previewed_apply(source, dest, mode="clone")
+            with mock.patch("stick_clone._role_for", return_value="archive"):
+                with self.assertRaisesRegex(LibraryError, "archive"):
+                    stick_clone.undo(
+                        str(dest), report["snapshot_id"], confirm=True
+                    )
+            self.assertTrue((dest / "Music" / "track.mp3").is_file())
+
+    def test_partial_playlist_copy_leaves_the_source_playlist_database(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _rekordbox_stick(Path(raw) / "source")
+            pdb = source / "PIONEER" / "rekordbox" / "export.pdb"
+            pdb.write_bytes(
+                build_pdb(
+                    [
+                        ("Openers", ["/Contents/track.mp3"]),
+                        ("Closers", ["/Contents/other.mp3"]),
+                    ]
+                )
+            )
+            (source / "Contents" / "other.mp3").write_bytes(b"other")
+            dest = Path(raw) / "dest"
+            dest.mkdir()
+            with self._separate_disks():
+                report = self._previewed_apply(
+                    source, dest, mode="copy", playlists=["Openers"]
+                )
+            self.assertTrue(report["verified"])
+            self.assertTrue((dest / "Contents" / "track.mp3").is_file())
+            self.assertFalse((dest / "Contents" / "other.mp3").exists())
+            self.assertFalse((dest / "PIONEER" / "rekordbox" / "export.pdb").exists())
+
+    def test_clone_reuses_an_existing_case_spelling(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = _serato_stick(Path(raw) / "source")
+            dest = Path(raw) / "dest"
+            music = dest / "music"
+            music.mkdir(parents=True)
+            (music / "TRACK.MP3").write_bytes(b"old")
+            with self._separate_disks():
+                self._previewed_apply(source, dest, mode="clone")
+            names = sorted(path.name for path in dest.iterdir())
+            self.assertEqual(names.count("Music") + names.count("music"), 1)
 
 
 if __name__ == "__main__":

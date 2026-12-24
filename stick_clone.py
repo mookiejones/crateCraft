@@ -93,7 +93,9 @@ VERIFY_FAILED = "The copy did not match. The previous target stick was put back.
 UNDO_MISSING = "That stick clone cannot be undone."
 UNDO_CHANGED = "The target stick changed after the clone. Nothing was written."
 SHORTCUT = "That stick path is a shortcut. Nothing was written."
+TARGET_SHORTCUT = "A folder or file on the target is a shortcut. Nothing was written."
 FINGERPRINT = "The clone plan changed. Review it again. Nothing was written."
+UNDO_EXTRA = "The target has files added after the clone. Confirm to keep them, then undo."
 
 RunningFn = Callable[[], bool]
 
@@ -146,6 +148,87 @@ def _is_file(path: Path) -> bool:
         return path.is_file() and not path.is_symlink()
     except OSError:
         return False
+
+
+def _is_link(path: Path) -> bool:
+    """True when ``path`` itself is a symlink, including a broken one."""
+    try:
+        return path.is_symlink()
+    except OSError:
+        return False
+
+
+def _refuse_link_chain(root: Path, path: Path) -> None:
+    """Refuse when ``root`` or any component down to ``path`` is a symlink."""
+    if _is_link(root):
+        raise LibraryError(TARGET_SHORTCUT, 409)
+    try:
+        rel = path.relative_to(root)
+    except ValueError as exc:
+        raise LibraryError(TARGET_SHORTCUT, 409) from exc
+    current = root
+    for part in rel.parts:
+        current = current / part
+        if _is_link(current):
+            raise LibraryError(TARGET_SHORTCUT, 409)
+
+
+def _ensure_dir(root: Path, folder: Path) -> None:
+    """Create folders under ``root`` without following a symlink."""
+    _refuse_link_chain(root, folder)
+    try:
+        rel = folder.relative_to(root)
+    except ValueError as exc:
+        raise LibraryError(TARGET_SHORTCUT, 409) from exc
+    current = root
+    for part in rel.parts:
+        current = current / part
+        if _is_link(current):
+            raise LibraryError(TARGET_SHORTCUT, 409)
+        if current.exists():
+            if not current.is_dir() or current.is_symlink():
+                raise LibraryError(TARGET_SHORTCUT, 409)
+            continue
+        current.mkdir()
+
+
+def _open_partial(partial: Path) -> int:
+    """Create the temp file exclusively. A symlink or leftover link is refused."""
+    if os.path.lexists(partial):
+        if _is_link(partial) or not partial.is_file():
+            raise LibraryError(TARGET_SHORTCUT, 409)
+        partial.unlink()
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    if nofollow:
+        flags |= nofollow
+    try:
+        return os.open(partial, flags, 0o644)
+    except OSError as exc:
+        raise LibraryError(TARGET_SHORTCUT, 409) from exc
+
+
+def _copy_nofollow(source_file: Path, dest_file: Path, dest_root: Path) -> None:
+    """Copy bytes onto ``dest_file`` without following a target symlink."""
+    _refuse_link_chain(dest_root, dest_file)
+    if os.path.lexists(dest_file) and (_is_link(dest_file) or not dest_file.is_file()):
+        raise LibraryError(TARGET_SHORTCUT, 409)
+    _ensure_dir(dest_root, dest_file.parent)
+    partial = dest_file.with_name(dest_file.name + ".cratecraft-partial")
+    _refuse_link_chain(dest_root, partial)
+    fd = _open_partial(partial)
+    try:
+        with os.fdopen(fd, "wb") as out, source_file.open("rb") as inp:
+            shutil.copyfileobj(inp, out)
+        shutil.copystat(source_file, partial, follow_symlinks=False)
+        os.replace(partial, dest_file)
+    except Exception:
+        try:
+            if os.path.lexists(partial) and not _is_link(partial):
+                partial.unlink()
+        except OSError:
+            pass
+        raise
 
 
 def _absolute_under_drive(value: str) -> str:
@@ -244,6 +327,36 @@ def _open_dest(value: object, source: Path) -> Path:
     if folder_sync.rel_parts(library_dir.parts, dest.parts) is not None:
         raise LibraryError(stick_backup.DEST_LIBRARY)
     return dest
+
+
+def _refuse_unsafe_dest(dest: Path) -> None:
+    """Refuse an archive drive or the laptop library folder."""
+    if _role_for(dest) == "archive":
+        raise LibraryError(DEST_ARCHIVE)
+    library_file = Path(library.MASTER).expanduser()
+    try:
+        library_dir = library_file.resolve(strict=False).parent
+    except OSError:
+        library_dir = library_file.parent
+    if folder_sync.rel_parts(library_dir.parts, dest.parts) is not None:
+        raise LibraryError(stick_backup.DEST_LIBRARY)
+
+
+def _guard_plan_targets(dest: Path, plan: Mapping[str, object]) -> None:
+    """Refuse a write whose target path crosses a symlink."""
+    rows = plan.get("copy")
+    if not isinstance(rows, list):
+        return
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        dest_path = Path(str(item.get("dest") or ""))
+        _refuse_link_chain(dest, dest_path)
+        partial = dest_path.with_name(dest_path.name + ".cratecraft-partial")
+        if os.path.lexists(partial) and (_is_link(partial) or not partial.is_file()):
+            raise LibraryError(TARGET_SHORTCUT, 409)
+        if os.path.lexists(dest_path) and _is_link(dest_path):
+            raise LibraryError(TARGET_SHORTCUT, 409)
 
 
 def _walk_files(root: Path) -> tuple[list[tuple[str, Path]], bool]:
@@ -485,6 +598,41 @@ def _wanted_rel(rel: str, wanted: set[str]) -> bool:
     return any(item.replace("\\", "/").casefold() == key for item in wanted)
 
 
+def _existing_spelling(root: Path, rel: str) -> str | None:
+    """Keep the on-disk spelling of each component that already exists."""
+    current = root
+    walked: list[str] = []
+    parts = Path(rel).parts
+    for index, part in enumerate(parts):
+        try:
+            names = os.listdir(current)
+        except OSError:
+            walked.extend(parts[index:])
+            break
+        match = next((name for name in names if name.casefold() == part.casefold()), None)
+        if match is None:
+            walked.extend(parts[index:])
+            break
+        walked.append(match)
+        current = current / match
+        if _is_link(current):
+            return None
+    if not walked:
+        return None
+    return Path(*walked).as_posix()
+
+
+def _dest_path(dest: Path, rel: str) -> Path | None:
+    """Map a stick-relative path onto dest, keeping an existing spelling."""
+    candidate = stick_backup._dest_for(dest, rel)
+    if candidate is None:
+        return None
+    found = _existing_spelling(dest, rel)
+    if found is not None:
+        return stick_backup._dest_for(dest, found)
+    return candidate
+
+
 def _find_casefold(root: Path, rel: str) -> str | None:
     """Return the stored relative path when only the letter case differs."""
     current = root
@@ -698,6 +846,19 @@ def _plan_files(
                         for item in chosen_crates
                     ):
                         continue
+                name = Path(folded).name.casefold()
+                if (
+                    selected_playlists
+                    and len(selected_playlists) != len(playlist_rows)
+                    and name in {
+                        "export.pdb",
+                        "exportext.pdb",
+                        "exportlibrary.db",
+                        "exportlibrary.db-wal",
+                        "exportlibrary.db-shm",
+                    }
+                ):
+                    continue
                 wanted_rels.add(rel)
     copy: list[dict[str, object]] = []
     skipped: list[dict[str, object]] = []
@@ -707,7 +868,7 @@ def _plan_files(
     for rel, path in files:
         if wanted_rels is not None and not _wanted_rel(rel, wanted_rels):
             continue
-        dest_path = stick_backup._dest_for(dest, rel)
+        dest_path = _dest_path(dest, rel)
         if dest_path is None:
             missing.append({"rel": rel, "reason": "unsafe"})
             continue
@@ -970,7 +1131,50 @@ def _load_journal(snapshot_id: str) -> dict[str, object] | None:
     return payload
 
 
-def _restore_snapshot(dest: Path, snapshot_id: str) -> None:
+def _published_rels(dest: Path, journal: Mapping[str, object]) -> set[str]:
+    """Relative paths this clone wrote, from the journal."""
+    found: set[str] = set()
+    rows = journal.get("published")
+    if not isinstance(rows, list):
+        return found
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        rel = str(row.get("rel") or "")
+        if rel:
+            found.add(path_forms.form_key(rel))
+            continue
+        path = Path(str(row.get("path") or ""))
+        try:
+            found.add(path_forms.form_key(path.relative_to(dest).as_posix()))
+        except ValueError:
+            continue
+    return found
+
+
+def _extra_files(dest: Path, journal: Mapping[str, object]) -> list[str]:
+    """Target files that are neither in the snapshot nor written by the clone."""
+    kept = {
+        path_forms.form_key(str(row.get("rel") or ""))
+        for row in journal.get("files") or []
+        if isinstance(row, dict)
+    }
+    written = _published_rels(dest, journal)
+    extras: list[str] = []
+    current, _bad = _walk_files(dest)
+    for rel, _path in current:
+        key = path_forms.form_key(rel)
+        if key in kept or key in written:
+            continue
+        extras.append(rel)
+    return extras
+
+
+def _restore_snapshot(
+    dest: Path,
+    snapshot_id: str,
+    written_rels: Sequence[str] | None = None,
+) -> None:
     """Put the snapshotted target bytes back and remove files the write added."""
     journal = _load_journal(snapshot_id)
     if journal is None:
@@ -981,13 +1185,21 @@ def _restore_snapshot(dest: Path, snapshot_id: str) -> None:
         for row in journal.get("files") or []
         if isinstance(row, dict)
     }
+    written = (
+        {path_forms.form_key(rel) for rel in written_rels}
+        if written_rels is not None
+        else _published_rels(dest, journal)
+    )
     current, _bad = _walk_files(dest)
     for rel, path in current:
-        if path_forms.form_key(rel) not in kept:
-            try:
-                path.unlink()
-            except OSError:
-                pass
+        key = path_forms.form_key(rel)
+        if key in kept or key not in written:
+            continue
+        _refuse_link_chain(dest, path)
+        try:
+            path.unlink()
+        except OSError:
+            pass
     for row in journal.get("files") or []:
         if not isinstance(row, dict):
             continue
@@ -996,8 +1208,7 @@ def _restore_snapshot(dest: Path, snapshot_id: str) -> None:
         target = stick_backup._dest_for(dest, rel)
         if target is None or not _is_file(saved):
             continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(saved, target)
+        _copy_nofollow(saved, target, dest)
 
 
 def _publish_one(
@@ -1016,26 +1227,37 @@ def _publish_one(
     before = _hash_file(source_file)
     if before is None:
         return "failed"
-    dest_file.parent.mkdir(parents=True, exist_ok=True)
     partial = dest_file.with_name(dest_file.name + ".cratecraft-partial")
     try:
-        if partial.exists():
-            partial.unlink()
-        shutil.copy2(source_file, partial)
+        _copy_nofollow(source_file, partial, dest_root)
         after_source = _hash_file(source_file)
         copied_hash = _hash_file(partial)
         if after_source != before or copied_hash != before:
-            partial.unlink(missing_ok=True)
+            if os.path.lexists(partial) and not _is_link(partial):
+                partial.unlink()
             return "failed"
         if rewrite:
             data = partial.read_bytes()
             rewritten = rewrite_paths(data, source_root, dest_root)
             if rewritten != data:
-                partial.write_bytes(rewritten)
+                _refuse_link_chain(dest_root, partial)
+                flags = os.O_WRONLY | os.O_TRUNC
+                nofollow = getattr(os, "O_NOFOLLOW", 0)
+                if nofollow:
+                    flags |= nofollow
+                fd = os.open(partial, flags)
+                with os.fdopen(fd, "wb") as handle:
+                    handle.write(rewritten)
+        _refuse_link_chain(dest_root, dest_file)
+        if os.path.lexists(dest_file) and _is_link(dest_file):
+            raise LibraryError(TARGET_SHORTCUT, 409)
         os.replace(partial, dest_file)
+    except LibraryError:
+        raise
     except OSError:
         try:
-            partial.unlink(missing_ok=True)
+            if os.path.lexists(partial) and not _is_link(partial):
+                partial.unlink()
         except OSError:
             pass
         return "failed"
@@ -1062,6 +1284,7 @@ def apply(
     playlists: object = None,
     confirm: bool = False,
     fingerprint: object = None,
+    confirm_different: bool = False,
     serato_running: RunningFn | None = None,
     rekordbox_running: RunningFn | None = None,
 ) -> dict[str, object]:
@@ -1084,26 +1307,31 @@ def apply(
         crates=_selected_names(crates),
         playlists=_selected_names(playlists),
     )
-    if isinstance(fingerprint, str) and fingerprint and fingerprint != plan.get("fingerprint"):
+    if not isinstance(fingerprint, str) or not fingerprint:
+        raise LibraryError(NEEDS_CONFIRM, 409)
+    if fingerprint != plan.get("fingerprint"):
         raise LibraryError(FINGERPRINT, 409)
     free = plan.get("free_bytes")
     needed = int(plan.get("bytes") or 0)
     if isinstance(free, int) and needed > free:
         raise LibraryError(DEST_SPACE)
-    if plan.get("different_library") is True and confirm is not True:
+    if plan.get("different_library") is True and confirm_different is not True:
         raise LibraryError(DEST_LIBRARY, 409)
+    _guard_plan_targets(target, plan)
     source_stamp = _tree_stamp(stick)
     library_stamp = _library_stamp()
     snapshot_id = _snapshot_target(target)
     copied = 0
     failed: list[dict[str, object]] = []
-    published: list[tuple[Path, str]] = []
+    published: list[tuple[Path, str, str]] = []
+    written_rels: list[str] = []
     try:
         for item in plan["copy"] if isinstance(plan["copy"], list) else []:
             if not isinstance(item, dict):
                 continue
             src = Path(str(item.get("source") or ""))
             dest_path = Path(str(item.get("dest") or ""))
+            rel = str(item.get("rel") or "")
             if not stick_backup._under_base(stick, src):
                 failed.append({"rel": item.get("rel"), "reason": "outside"})
                 continue
@@ -1121,15 +1349,18 @@ def apply(
                 failed.append({"rel": item.get("rel"), "reason": "verify"})
                 break
             digest = _hash_file(dest_path) or ""
-            published.append((dest_path, digest))
+            published.append((dest_path, digest, rel))
+            written_rels.append(rel)
             copied += 1
         if failed or _tree_stamp(stick) != source_stamp or _library_stamp() != library_stamp:
-            _restore_snapshot(target, snapshot_id)
+            _restore_snapshot(target, snapshot_id, written_rels)
             raise LibraryError(VERIFY_FAILED, 409)
     except LibraryError:
+        if snapshot_id:
+            _restore_snapshot(target, snapshot_id, written_rels)
         raise
     except OSError as exc:
-        _restore_snapshot(target, snapshot_id)
+        _restore_snapshot(target, snapshot_id, written_rels)
         raise LibraryError(VERIFY_FAILED, 409) from exc
     _remember_published(snapshot_id, published)
     return _public_plan(
@@ -1146,13 +1377,16 @@ def apply(
     )
 
 
-def _remember_published(snapshot_id: str, published: Sequence[tuple[Path, str]]) -> None:
+def _remember_published(
+    snapshot_id: str, published: Sequence[tuple[Path, str, str]]
+) -> None:
     """Record hashes of files this write published, for undo."""
     journal = _load_journal(snapshot_id)
     if journal is None:
         return
     journal["published"] = [
-        {"path": str(path), "sha256": digest} for path, digest in published
+        {"path": str(path), "sha256": digest, "rel": rel}
+        for path, digest, rel in published
     ]
     path = snapshot_root() / snapshot_id / JOURNAL_NAME
     path.write_text(json.dumps(journal, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -1188,25 +1422,33 @@ def undo(
     snapshot_id: object,
     *,
     confirm: bool = False,
+    confirm_extra: bool = False,
     serato_running: RunningFn | None = None,
     rekordbox_running: RunningFn | None = None,
 ) -> dict[str, object]:
     """Put the target stick back to the snapshot taken before the write."""
     target = _open_stick(dest, missing=DEST_MISSING)
+    _refuse_unsafe_dest(target)
     if not isinstance(snapshot_id, str) or not snapshot_id:
         raise LibraryError(UNDO_MISSING, 409)
     journal = _load_journal(snapshot_id)
     if journal is None or str(journal.get("dest") or "") != str(target):
         raise LibraryError(UNDO_MISSING, 409)
+    extras = _extra_files(target, journal)
     report = {
         "dest": str(target),
         "snapshot_id": snapshot_id,
         "preview": not confirm,
         "written": False,
         "verified": False,
+        "extra_files": extras[:ROW_CAP],
+        "extra_count": len(extras),
+        "needs_confirm": bool(extras),
     }
     if not confirm:
         return report
+    if extras and confirm_extra is not True:
+        raise LibraryError(UNDO_EXTRA, 409)
     _require_apps(serato_running=serato_running, rekordbox_running=rekordbox_running)
     published = journal.get("published")
     if isinstance(published, list):
@@ -1237,6 +1479,7 @@ def action(
             payload.get("dest"),
             payload.get("snapshot_id"),
             confirm=payload.get("confirm") is True,
+            confirm_extra=payload.get("confirm_extra") is True,
             serato_running=serato_running,
             rekordbox_running=rekordbox_running,
         )
@@ -1260,6 +1503,7 @@ def action(
             playlists=payload.get("playlists"),
             confirm=payload.get("confirm") is True,
             fingerprint=payload.get("fingerprint"),
+            confirm_different=payload.get("confirm_different") is True,
             serato_running=serato_running,
             rekordbox_running=rekordbox_running,
         )
@@ -1278,6 +1522,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--crate", action="append", default=[])
     parser.add_argument("--playlist", action="append", default=[])
     parser.add_argument("--confirm", action="store_true")
+    parser.add_argument("--fingerprint", default="")
+    parser.add_argument("--confirm-different", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.clone or args.copy:
@@ -1288,6 +1534,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 crates=args.crate,
                 playlists=args.playlist,
                 confirm=args.confirm,
+                fingerprint=args.fingerprint,
+                confirm_different=args.confirm_different,
             )
         else:
             result = preview(args.source, args.dest, mode="clone")

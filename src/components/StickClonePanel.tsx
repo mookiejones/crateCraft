@@ -18,6 +18,7 @@ import {
 } from "../lib/gig/stick-clone";
 import {
   hasStickCloneDest,
+  stickClonePreviewMatches,
   stickCloneStatusText,
   type StickCloneMode,
 } from "../lib/gig/stick-clone-view";
@@ -44,10 +45,20 @@ export function StickClonePanel() {
   const [pickedCrates, setPickedCrates] = useState<string[]>([]);
   const [pickedPlaylists, setPickedPlaylists] = useState<string[]>([]);
   const [report, setReport] = useState<StickCloneReport | null>(null);
+  const [previewedDest, setPreviewedDest] = useState("");
+  const [confirmDifferent, setConfirmDifferent] = useState(false);
+  const [confirmUndoExtra, setConfirmUndoExtra] = useState(false);
+  const [undoPreviewed, setUndoPreviewed] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const tokenRef = useRef(0);
   const ready = Boolean(source) && hasStickCloneDest(dest) && !busy;
+  const previewReady =
+    ready &&
+    stickClonePreviewMatches(report, dest, mode) &&
+    previewedDest === dest.trim();
+  const writeReady =
+    previewReady && (report?.different_library !== true || confirmDifferent);
 
   useEffect(() => {
     if (!source) {
@@ -62,6 +73,7 @@ export function StickClonePanel() {
       .then((payload) => {
         if (token !== tokenRef.current) return;
         setReport(payload);
+        setPreviewedDest("");
         setCrates(namesOf(payload.crates));
         setPlaylists(namesOf(payload.playlists));
       })
@@ -73,6 +85,8 @@ export function StickClonePanel() {
 
   function toggle(list: string[], name: string, setList: (next: string[]) => void): void {
     setList(list.includes(name) ? list.filter((item) => item !== name) : [...list, name]);
+    setPreviewedDest("");
+    setConfirmDifferent(false);
   }
 
   async function run(confirm: boolean): Promise<void> {
@@ -99,10 +113,16 @@ export function StickClonePanel() {
             crates: pickedCrates,
             playlists: pickedPlaylists,
             confirm: true,
+            confirm_different: confirmDifferent,
             ...(report?.fingerprint ? { fingerprint: report.fingerprint } : {}),
           });
       if (token !== tokenRef.current) return;
       setReport(payload);
+      if (!confirm) {
+        setPreviewedDest(dest.trim());
+        setConfirmDifferent(false);
+        setUndoPreviewed(false);
+      }
     } catch (caught) {
       if (token !== tokenRef.current) return;
       setError(failureOf(caught).message);
@@ -121,11 +141,14 @@ export function StickClonePanel() {
       const payload = await postStickClone({
         action: "undo",
         dest,
-        confirm: true,
+        confirm: undoPreviewed,
+        confirm_extra: confirmUndoExtra,
         snapshot_id: snapshot,
       });
       if (token !== tokenRef.current) return;
       setReport(payload);
+      setUndoPreviewed(!undoPreviewed);
+      if (undoPreviewed) setConfirmUndoExtra(false);
     } catch (caught) {
       if (token !== tokenRef.current) return;
       setError(failureOf(caught).message);
@@ -149,7 +172,12 @@ export function StickClonePanel() {
         autoComplete="off"
         slotProps={{ htmlInput: { spellCheck: false } }}
         inputRef={tooltipRef(tips.stickCloneDest)}
-        onChange={(event) => setDest(event.target.value)}
+        onChange={(event) => {
+          setDest(event.target.value);
+          setPreviewedDest("");
+          setConfirmDifferent(false);
+          setUndoPreviewed(false);
+        }}
       />
       <label className="field" htmlFor="stick-clone-mode">
         <span className="field-label">{t("stickClone.mode")}</span>
@@ -157,7 +185,11 @@ export function StickClonePanel() {
           id="stick-clone-mode"
           value={mode}
           ref={tooltipRef(tips.stickCloneMode)}
-          onChange={(event) => setMode(event.target.value as StickCloneMode)}
+          onChange={(event) => {
+            setMode(event.target.value as StickCloneMode);
+            setPreviewedDest("");
+            setConfirmDifferent(false);
+          }}
         >
           <option value="clone">{t("stickClone.modeClone")}</option>
           <option value="copy">{t("stickClone.modeCopy")}</option>
@@ -195,6 +227,32 @@ export function StickClonePanel() {
           ))}
         </Stack>
       ) : null}
+      {report?.different_library ? (
+        <FormControlLabel
+          control={
+            <Checkbox
+              id="stick-clone-confirm-different"
+              checked={confirmDifferent}
+              onChange={(event) => setConfirmDifferent(event.target.checked)}
+              slotProps={{ input: { ref: tooltipRef(tips.stickCloneConfirmDifferent) } }}
+            />
+          }
+          label={t("stickClone.confirmDifferent")}
+        />
+      ) : null}
+      {undoPreviewed && (report?.extra_count ?? 0) > 0 ? (
+        <FormControlLabel
+          control={
+            <Checkbox
+              id="stick-clone-confirm-undo-extra"
+              checked={confirmUndoExtra}
+              onChange={(event) => setConfirmUndoExtra(event.target.checked)}
+              slotProps={{ input: { ref: tooltipRef(tips.stickCloneConfirmUndoExtra) } }}
+            />
+          }
+          label={t("stickClone.confirmUndoExtra")}
+        />
+      ) : null}
       <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}>
         <Button
           id="stick-clone-preview"
@@ -216,7 +274,7 @@ export function StickClonePanel() {
           size="small"
           variant="outlined"
           sx={BUTTON_SX}
-          disabled={!ready}
+          disabled={!writeReady}
           ref={tooltipRef(mode === "clone" ? tips.stickCloneClone : tips.stickCloneCopy)}
           onClick={() => {
             void run(true);
@@ -230,7 +288,11 @@ export function StickClonePanel() {
           size="small"
           variant="outlined"
           sx={BUTTON_SX}
-          disabled={!report?.snapshot_id || busy}
+          disabled={
+            !report?.snapshot_id ||
+            busy ||
+            (undoPreviewed && (report.extra_count ?? 0) > 0 && !confirmUndoExtra)
+          }
           ref={tooltipRef(tips.stickCloneUndo)}
           onClick={() => {
             void undo();
@@ -240,7 +302,9 @@ export function StickClonePanel() {
         </Button>
       </Stack>
       <p id="stick-clone-status" className="notice" role="status" aria-live="polite">
-        {error || stickCloneStatusText(report)}
+        {error ||
+          (!previewReady && ready ? t("stickClone.needPreview") : "") ||
+          stickCloneStatusText(report)}
       </p>
     </section>
   );

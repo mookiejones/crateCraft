@@ -255,6 +255,8 @@ export const tips = {
   stickCloneUndo: spec("tooltip.stickCloneUndo"),
   stickCloneCrate: spec("tooltip.stickCloneCrate"),
   stickClonePlaylist: spec("tooltip.stickClonePlaylist"),
+  stickCloneConfirmDifferent: spec("tooltip.stickCloneConfirmDifferent"),
+  stickCloneConfirmUndoExtra: spec("tooltip.stickCloneConfirmUndoExtra"),
   stickRekordboxSnapshot: spec("tooltip.stickRekordboxSnapshot"),
   stickRekordboxPreview: spec("tooltip.stickRekordboxPreview"),
   stickRekordboxRestore: spec("tooltip.stickRekordboxRestore"),

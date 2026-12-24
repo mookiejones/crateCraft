@@ -1840,6 +1840,8 @@ export interface StickCloneReport {
   occupied?: boolean;
   different_library?: boolean;
   needs_confirm?: boolean;
+  extra_files?: string[];
+  extra_count?: number;
   track_count?: number;
   fingerprint?: string;
   crates?: StickCloneNameRow[];

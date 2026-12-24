@@ -339,6 +339,8 @@ ERROR_CODES: dict[str, str] = {
     "That stick clone cannot be undone.": "stick_clone_undo_missing",
     "The target stick changed after the clone. Nothing was written.": "stick_clone_undo_changed",
     "The clone plan changed. Review it again. Nothing was written.": "stick_clone_fingerprint",
+    "A folder or file on the target is a shortcut. Nothing was written.": "stick_clone_shortcut",
+    "The target has files added after the clone. Confirm to keep them, then undo.": "stick_clone_undo_extra",
     "Choose a rekordbox stick.": "stick_rekordbox_source",
     "This stick has no PIONEER/rekordbox folder.": "stick_rekordbox_missing",
     "Confirm before the stick databases are restored.": "stick_rekordbox_confirm",

@@ -56,6 +56,8 @@ export async function postStickClone(body: {
   crates?: string[];
   playlists?: string[];
   confirm: boolean;
+  confirm_different?: boolean;
+  confirm_extra?: boolean;
   fingerprint?: string;
   snapshot_id?: string;
 }): Promise<StickCloneReport> {
