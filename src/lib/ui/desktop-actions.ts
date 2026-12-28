@@ -65,6 +65,7 @@ const VIEWS: Record<string, string> = {
   "view-stick": "stick",
   "view-drift": "drift",
   "view-octave": "octave",
+  "view-flacseek": "flacseek",
   "view-cloud": "cloud",
   "view-players": "players",
   "view-djay": "djay",

@@ -34,6 +34,7 @@ import { wireLostAndFound } from "./lib/gig/lost-and-found";
 import { wireCloud } from "./lib/gig/cloud";
 import { wireDrift } from "./lib/gig/drift";
 import { wireOctave } from "./lib/gig/octave";
+import { wireFlacSeek } from "./lib/gig/flac-seek";
 import { wirePlayers } from "./lib/gig/players";
 import { wirePrep } from "./lib/gig/prep";
 import { wireStale } from "./lib/gig/stale";
@@ -123,6 +124,7 @@ wireHealth((action, id) => {
 wireCloud();
 wireDrift();
 wireOctave();
+wireFlacSeek();
 wirePlayers();
 wirePrep();
 wireStale();

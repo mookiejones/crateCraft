@@ -14,6 +14,7 @@ import { repaintLostAndFound } from "../gig/lost-and-found";
 import { repaintCloud } from "../gig/cloud";
 import { repaintDrift } from "../gig/drift";
 import { repaintOctave } from "../gig/octave";
+import { repaintFlacSeek } from "../gig/flac-seek";
 import { repaintPlayers } from "../gig/players";
 import { repaintPrep } from "../gig/prep";
 import { repaintStale } from "../gig/stale";
@@ -73,6 +74,7 @@ export function repaintAll(): void {
   if (state.mode === "cloud") repaintCloud();
   if (state.mode === "drift") repaintDrift();
   if (state.mode === "octave") repaintOctave();
+  if (state.mode === "flacseek") repaintFlacSeek();
   if (state.mode === "players") repaintPlayers();
   if (state.mode === "djay") repaintDjay();
   if (state.mode === "prep") repaintPrep();
