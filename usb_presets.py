@@ -1218,9 +1218,11 @@ def _without_never_export(
 ) -> list[str]:
     """Drop Never export tracks from a playlist that is updated in place.
 
-    A DJ-added track that is not on the Never export list stays. A Never
-    export track is removed even when there is no last-written record and
-    even when the DJ added it on the stick.
+    A DJ-added track that is not on the Never export list stays, including
+    a track in another folder that shares a file name. A Never export track
+    is removed even when there is no last-written record and even when the
+    DJ added it on the stick. Paths are compared after ``.``, ``..``, and
+    repeated slashes are collapsed.
 
     Args:
         members: Paths after the in-place merge.
@@ -1232,22 +1234,37 @@ def _without_never_export(
     """
     if not blocked_paths:
         return list(members)
-    blocked_keys = {last_written.path_key(path) for path in blocked_paths}
-    blocked_names = {
-        last_written.path_key(Path(path.replace("\\", "/")).name) for path in blocked_paths
-    }
-    wanted_keys = {last_written.path_key(path) for path in wanted}
+    blocked_keys = {_stick_member_key(path) for path in blocked_paths}
+    wanted_keys = {_stick_member_key(path) for path in wanted}
     kept: list[str] = []
     for member in members:
-        key = last_written.path_key(member)
-        if key in wanted_keys:
+        key = _stick_member_key(member)
+        if key in wanted_keys or key not in blocked_keys:
             kept.append(member)
-            continue
-        name = last_written.path_key(Path(member.replace("\\", "/")).name)
-        if key in blocked_keys or name in blocked_names:
-            continue
-        kept.append(member)
     return kept
+
+
+def _stick_member_key(path: str) -> str:
+    """Return a comparable stick-relative playlist path.
+
+    ``.``, ``..``, and repeated slashes do not make a second path. Case
+    folds on macOS and Windows, matching ``last_written.path_key``.
+
+    Args:
+        path: A playlist member, relative to the stick root.
+
+    Returns:
+        The normalized key. A blank path stays blank.
+    """
+    import posixpath
+
+    text = path.replace("\\", "/").strip()
+    if not text:
+        return ""
+    collapsed = posixpath.normpath(text)
+    if text.startswith("/") and not collapsed.startswith("/"):
+        collapsed = "/" + collapsed.lstrip("/")
+    return last_written.path_key(collapsed)
 
 
 def _written_members(root: Path, plan: Mapping[str, object]) -> dict[str, list[str]]:

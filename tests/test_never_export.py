@@ -450,6 +450,39 @@ class NeverExportExportTests(unittest.TestCase):
         self.assertNotIn("same-a.mp3", text)
         self.assertIn("Music/same-b.mp3", text)
 
+    def test_usb_reexport_keeps_a_same_named_track_in_another_folder(self) -> None:
+        stick, crate, playlist, preset_id = self._usb_openers()
+        import usb_presets
+
+        self._usb_apply(stick, preset_id)
+        never_export.update(
+            {"action": "add", "kind": "tag", "field": "genre", "value": "Nope"},
+            SPACE,
+        )
+        plan = usb_presets.preview(stick, preset_id)
+        self._usb_apply(stick, preset_id, fingerprint=str(plan["fingerprint"]))
+        crate.write_bytes(
+            usb_presets._crate_bytes(
+                ["Music/same-b.mp3", "Music/same-a.mp3", "Other/same-a.mp3"]
+            )
+        )
+        playlist.write_text(
+            "#EXTM3U\nMusic/same-b.mp3\nMusic/same-a.mp3\nOther/same-a.mp3\n",
+            encoding="utf-8",
+        )
+        again = usb_presets.preview(stick, preset_id)
+        self._usb_apply(stick, preset_id, fingerprint=str(again["fingerprint"]))
+        self.assertEqual(
+            self._crate_members(crate),
+            ["Music/same-b.mp3", "Other/same-a.mp3"],
+        )
+        lines = [
+            line
+            for line in playlist.read_text(encoding="utf-8").splitlines()
+            if line and not line.startswith("#")
+        ]
+        self.assertEqual(lines, ["Music/same-b.mp3", "Other/same-a.mp3"])
+
     def _usb_openers(self) -> tuple[Path, Path, Path, str]:
         import drive_roles
         import usb_presets
