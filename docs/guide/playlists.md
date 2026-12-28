@@ -9,10 +9,11 @@ Quit Serato before you import. Export and Rekordbox only read the library. Rekor
 1. Select **Crates**.
 2. Select the crate to export. Select **All tracks** to export the whole space.
 3. Open **More** above the track list and click **Export**.
+4. Read the preview. Tracks on the **Never export** list are named and left out. **Include Never export tracks this time** puts them in this one file. Click **Download**.
 
 The browser downloads `crate.m3u`. **Export**, **Import**, and **Rekordbox** show only on **Crates**.
 
-The file is an extended M3U. It has a playlist name, a length, and a path for each track. A streaming track is a comment that names the service, and it is left out of the playlist. A track that is still only in the cloud is a comment that says it was omitted, and the file is not copied. A track with no path is a comment line that says it was omitted. Open the file in a text editor if you want to read it.
+The file is an extended M3U. It has a playlist name, a length, and a path for each track. A streaming track is a comment that names the service, and it is left out of the playlist. A track on the **Never export** list is a comment that names the rule, and it is left out. A track that is still only in the cloud is a comment that says it was omitted, and the file is not copied. A track with no path is a comment line that says it was omitted. Open the file in a text editor if you want to read it.
 
 ## Import
 

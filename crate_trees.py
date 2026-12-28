@@ -259,7 +259,7 @@ def _children(conn: sqlite3.Connection, space: str, tree: Mapping[str, object]) 
     children: list[dict[str, object]] = []
     for raw in presets:
         preset = smart_presets.normalize(raw)
-        ids = smart_presets.matching_ids(conn, space, preset)
+        ids = smart_presets.copy_ids(conn, space, preset)
         if ids:
             children.append({"name": smart_presets.default_name(preset), "preset": preset, "ids": ids})
     return children

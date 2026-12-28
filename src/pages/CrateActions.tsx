@@ -15,6 +15,9 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
+import Typography from "@mui/material/Typography";
 import { AutoCuesDialog } from "../components/AutoCuesDialog";
 import { CullDialog } from "../components/CullDialog";
 import { CrateRelinkDialog } from "../components/CrateRelinkDialog";
@@ -33,6 +36,7 @@ import {
 } from "../lib/crates/local-mirror";
 import { isQueuedWrite } from "../lib/crates/queue-notice";
 import { t } from "../lib/i18n";
+import { neverExportLines } from "../lib/never-export";
 import {
   crateIsLeftAlone,
   loadSampleStatus,
@@ -56,6 +60,11 @@ function LocalMirrorDialog({ open, onClose }: { open: boolean; onClose: () => vo
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [skipNeverExport, setSkipNeverExport] = useState(false);
+
+  useEffect(() => {
+    if (!open) setSkipNeverExport(false);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,6 +83,7 @@ function LocalMirrorDialog({ open, onClose }: { open: boolean; onClose: () => vo
       action: "preview",
       space: state.space,
       crate,
+      never_export: !skipNeverExport,
     }).then((body) => {
       if (cancel) return;
       setReply(body);
@@ -93,7 +103,7 @@ function LocalMirrorDialog({ open, onClose }: { open: boolean; onClose: () => vo
     return () => {
       cancel = true;
     };
-  }, [open, onClose]);
+  }, [open, onClose, skipNeverExport]);
 
   async function createCopy(): Promise<void> {
     const crate = state.activeCrate;
@@ -106,6 +116,7 @@ function LocalMirrorDialog({ open, onClose }: { open: boolean; onClose: () => vo
         confirm: true,
         space: state.space,
         crate,
+        never_export: !skipNeverExport,
       });
       onClose();
       if (isQueuedWrite(body)) {
@@ -149,6 +160,20 @@ function LocalMirrorDialog({ open, onClose }: { open: boolean; onClose: () => vo
         <DialogContentText id="local-mirror-summary" aria-live="polite">
           {summary}
         </DialogContentText>
+        {neverExportLines(reply?.never_export).map((line) => (
+          <Typography key={line} className="dialog-note" component="p">{line}</Typography>
+        ))}
+        <FormControlLabel
+          control={
+            <Checkbox
+              id="local-mirror-never-export-skip"
+              checked={skipNeverExport}
+              slotProps={{ input: { ref: tooltipRef(tips.neverExportLocalSkip) } }}
+              onChange={(event) => setSkipNeverExport(event.target.checked)}
+            />
+          }
+          label={t("neverExport.skip")}
+        />
       </DialogContent>
       <DialogActions>
         <Button

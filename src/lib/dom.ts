@@ -150,6 +150,7 @@ export interface ElementIds {
   "usb-preset-tempo": HTMLInputElement;
   "usb-preset-hotcues": HTMLInputElement;
   "usb-preset-clear": HTMLInputElement;
+  "usb-preset-never-export-skip": HTMLInputElement;
   "usb-preset-save": HTMLButtonElement;
   "usb-preset-delete": HTMLButtonElement;
   "usb-preset-preview": HTMLButtonElement;
@@ -435,9 +436,15 @@ export interface ElementIds {
   "crate-search": HTMLInputElement;
   reload: HTMLButtonElement;
   "export-m3u": HTMLButtonElement;
+  "m3u-dialog": HTMLDialogElement;
+  "m3u-never-export-skip": HTMLInputElement;
+  "m3u-report": HTMLPreElement;
+  "m3u-cancel": HTMLButtonElement;
+  "m3u-download": HTMLButtonElement;
   "rekordbox-memory": HTMLInputElement;
   "rekordbox-hot-loops": HTMLInputElement;
   "rekordbox-omit-third-party": HTMLInputElement;
+  "rekordbox-never-export-skip": HTMLInputElement;
   "rekordbox-key": HTMLSelectElement;
   "rekordbox-wav-keys": HTMLParagraphElement;
   "rekordbox-previous": HTMLInputElement;

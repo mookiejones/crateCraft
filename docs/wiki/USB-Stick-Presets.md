@@ -11,4 +11,6 @@ flowchart LR
   ask --> write["Write DJ folders only"]
 ```
 
+Tracks on the **Never export** list stay off the stick. Preview names each one and the rule. **Include Never export tracks this time** puts them on that one write.
+
 Quit Serato and rekordbox first. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. The stick is never formatted. A playlist whose name already matches is updated in place. The write does not create Openers (1). Preview counts updated and added playlists. A track you removed from that playlist on the stick stays out. Undo puts the stick back if it has not changed since. Player settings saved with the preset stay on this computer. Existing settings on the stick are left as they are.

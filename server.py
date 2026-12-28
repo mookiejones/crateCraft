@@ -50,6 +50,7 @@ import folder_access
 import genre_families
 import gig_checklist
 import crate_pins
+import never_export
 import gig_check
 import help_report
 import history_stats
@@ -2127,6 +2128,9 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/crate-pins":
                 self.send_json(crate_pins.report(require_space(query_text(query, "space"))))
                 return
+            if parsed.path == "/api/never-export":
+                self.send_json(never_export.report(require_space(query_text(query, "space"))))
+                return
             if parsed.path == "/api/settings":
                 self.send_json(telemetry.public_settings())
                 return
@@ -2301,7 +2305,10 @@ class Handler(BaseHTTPRequestHandler):
                 raw_crate = query_text(query, "crate", "all") or "all"
                 crate_id = crate_query(raw_crate)
                 flush = session_flush.read_now()
-                body = library.export_m3u(space, crate_id).encode("utf-8")
+                apply_list = never_export.enabled_from(
+                    query_text(query, "never_export", "1") or "1", default=True
+                )
+                body = library.export_m3u(space, crate_id, never_export=apply_list).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "audio/x-mpegurl; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
@@ -2638,6 +2645,11 @@ class Handler(BaseHTTPRequestHandler):
                 changes_only = export_option(
                     query_text(query, "changes", "0") or "0", default=False, name="changes"
                 )
+                apply_never_export = export_option(
+                    query_text(query, "never_export", "1") or "1",
+                    default=True,
+                    name="never_export",
+                )
                 # Default parse_qs drops frozen=. Keep the blank so an empty value is 400.
                 frozen = rekordbox.parse_frozen(
                     query_text(parse_qs(parsed.query, keep_blank_values=True), "frozen")
@@ -2658,6 +2670,7 @@ class Handler(BaseHTTPRequestHandler):
                     codes_out=loss,
                     previous=query_text(query, "previous", "") or None,
                     changes_only=changes_only,
+                    never_export=apply_never_export,
                     identity_out=identity,
                 )
                 filename = "rekordbox-changes.xml" if changes_only else "rekordbox.xml"
@@ -2815,6 +2828,13 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 space = require_space(optional_text(payload.get("space")))
                 self.send_json(crate_pins.update(payload, space))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/never-export":
+            try:
+                space = require_space(optional_text(payload.get("space")))
+                self.send_json(never_export.update(payload, space))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return

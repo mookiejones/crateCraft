@@ -65,6 +65,7 @@ describe("usb stick presets", () => {
       "usb-preset-tempo",
       "usb-preset-hotcues",
       "usb-preset-clear",
+      "usb-preset-never-export-skip",
       "usb-preset-save",
       "usb-preset-delete",
       "usb-preset-preview",
