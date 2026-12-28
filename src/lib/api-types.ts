@@ -342,6 +342,37 @@ export interface GigChecklistReport {
   code?: string;
 }
 
+/** GET and POST /api/serato-rollback. */
+export interface SeratoRollbackTrack {
+  id?: number;
+  title?: string;
+  artist?: string;
+}
+
+export interface SeratoRollbackReport {
+  preview?: boolean;
+  written?: boolean;
+  uninstalls?: boolean;
+  downgrade_safe?: boolean;
+  flexible_only_safe?: boolean;
+  lucid_parsed?: boolean;
+  serato_running?: boolean;
+  snapshot_allowed?: boolean;
+  archive_url?: string;
+  promise?: string;
+  promise_source?: string;
+  hardware_note?: string;
+  flexible_only?: SeratoRollbackTrack[];
+  flexible_only_count?: number;
+  skipped_count?: number;
+  snapshot_id?: string | null;
+  complete?: boolean;
+  master?: boolean;
+  root?: boolean;
+  error?: string;
+  code?: string;
+}
+
 /** GET /api/stale-stick. The saved file omits crates and passed. */
 export interface StaleStickMissing {
   track?: string;
@@ -1369,6 +1400,35 @@ export interface GigLoudness {
   structure: null;
 }
 
+/** One crate member named by the set-spacing check (#582). */
+export interface GigSpacingTrack {
+  id: number;
+  title: string;
+  artist: string;
+  crate: string;
+}
+
+/** Two or more versions of one song in the selected crate (#582). */
+export interface GigSameSong {
+  artist: string;
+  stem: string;
+  tracks: GigSpacingTrack[];
+}
+
+/** The same artist on two neighbouring tracks (#582). */
+export interface GigSameArtist {
+  artist: string;
+  crate: string;
+  first: GigSpacingTrack;
+  second: GigSpacingTrack;
+}
+
+/** Warn-only set-crate spacing. Null for the whole space. */
+export interface GigSetSpacing {
+  same_song: GigSameSong[];
+  same_artist: GigSameArtist[];
+}
+
 export interface GigReport {
   ready: boolean;
   score: number;
@@ -1376,6 +1436,8 @@ export interface GigReport {
   holding_it_back?: GigDeduction[];
   deck_freeze?: DeckFreezeWarning | null;
   loudness?: GigLoudness | null;
+  /** Same-song and same-artist spacing for the selected crate (#582). */
+  set_spacing?: GigSetSpacing | null;
   /** Parse check of database V2, crates, and a sample of tags (#562). */
   library_readable?: LibraryReadableReport | null;
   /** Stems files or Stems crate entries that lost their track (#528). */
@@ -1485,6 +1547,42 @@ export interface BpmSanityWrite {
   id: number;
   bpm: number;
   beatgrid: string;
+}
+
+export interface FlacSeekFile {
+  id: number | null;
+  name: string;
+  artist: string;
+  file: string;
+  rel?: string;
+  fingerprint?: string | null;
+  can_fix: boolean;
+  reason: string;
+  padding: number;
+}
+
+export interface FlacSeekReport {
+  scope: string;
+  crate: number | null;
+  drive: string;
+  checked: number;
+  skipped: number;
+  missing: number;
+  too_little_padding: number;
+  files: FlacSeekFile[];
+  read_only: boolean;
+  error?: string;
+  code?: string;
+}
+
+export interface FlacSeekWrite {
+  ok?: boolean;
+  written?: boolean;
+  preview?: boolean;
+  files?: string[];
+  count?: number;
+  snapshot_id?: string | null;
+  writable?: FlacSeekFile[];
 }
 
 export interface PlayerCompatDocument {

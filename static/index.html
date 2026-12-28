@@ -11,7 +11,7 @@
   and previews a rename, move, replace, or delete before it is saved.
   Backups lists hash-checked library snapshots and previews a
   restore before it is confirmed. Ready is a read-only ready score,
-  Check drive, Stick check, Tempo drift, BPM check, and Won't play.
+  Check drive, Stick check, Tempo drift, BPM check, FLAC seek tables, and Won't play.
   tokens.css, app.css, and app.js are local files. The page talks only to
   the library server on 127.0.0.1. It does not open master.sqlite itself.
 -->
@@ -86,12 +86,14 @@
           <button type="button" id="importstick-tab" data-view="importstick" role="tab" hidden aria-controls="importstick-panel" data-i18n="view.importstick">Import stick</button>
           <button type="button" id="drift-tab" data-view="drift" role="tab" hidden aria-controls="drift-panel" data-i18n="view.drift">Tempo drift</button>
           <button type="button" id="octave-tab" data-view="octave" role="tab" hidden aria-controls="octave-panel" data-i18n="view.octave">BPM check</button>
+          <button type="button" id="flacseek-tab" data-view="flacseek" role="tab" hidden aria-controls="flacseek-panel" data-i18n="view.flacseek">FLAC seek tables</button>
           <button type="button" id="players-tab" data-view="players" role="tab" hidden aria-controls="players-panel" data-i18n="view.players">Won't play</button>
           <button type="button" id="djay-tab" data-view="djay" role="tab" hidden aria-controls="djay-panel" data-i18n="view.djay">djay view</button>
           <button type="button" id="prep-tab" data-view="prep" role="tab" hidden aria-controls="prep-panel" data-i18n="view.prep">Prep for gig</button>
           <button type="button" id="stale-tab" data-view="stale" role="tab" hidden aria-controls="stale-panel" data-i18n="view.stale">Stale stick</button>
           <button type="button" id="usbdrift-tab" data-view="usbdrift" role="tab" hidden aria-controls="usbdrift-panel" data-i18n="view.usbdrift">Playlist drift</button>
           <button type="button" id="checklist-tab" data-view="checklist" role="tab" hidden aria-controls="checklist-panel" data-i18n="view.checklist">Checklist</button>
+          <button type="button" id="rollback-tab" data-view="rollback" role="tab" hidden aria-controls="rollback-panel" data-i18n="view.rollback">Roll back Serato</button>
         </div>
         <button type="button" data-nav="files" role="tab" data-i18n="view.files">Organize files</button>
         <button type="button" data-nav="health" role="tab" data-i18n="view.group.health">Health</button>
@@ -316,6 +318,7 @@
             </label>
             <label><input id="usb-preset-hotcues" type="checkbox"> <span data-i18n="usbPreset.hotcues">Hot cue colors</span></label>
             <label><input id="usb-preset-clear" type="checkbox"> <span data-i18n="usbPreset.clear">Clear playlists already on the stick</span></label>
+            <label><input id="usb-preset-never-export-skip" type="checkbox"> <span data-i18n="neverExport.skip">Include Never export tracks this time</span></label>
           </div>
           <div class="browser-bar">
             <button id="usb-preset-save" type="button" data-i18n="usbPreset.save">Save preset</button>
@@ -326,6 +329,36 @@
           </div>
           <p id="usb-preset-status" class="gig-status" role="status" aria-live="polite"></p>
           <div id="usb-preset-report" class="gig-report" tabindex="-1"></div>
+        </section>
+        <section id="lost-found-panel" class="gig-note" aria-labelledby="lost-found-heading">
+          <h3 id="lost-found-heading" data-i18n="lostFound.heading">Lost and found</h3>
+          <p id="lost-found-intro" data-i18n="lostFound.intro">Write a text file on the gig USB with a name and phone so a finder can reach you. The file is written only when you opt in and enter contact text. An existing file stays until you confirm. The library and the export databases are not changed.</p>
+          <div class="browser-bar">
+            <label><input id="lost-found-opt-in" type="checkbox"> <span data-i18n="lostFound.optIn">Write a lost-and-found file</span></label>
+            <label class="stats-field">
+              <span data-i18n="lostFound.name">Name</span>
+              <input id="lost-found-name" type="text" maxlength="80" aria-label="Lost-and-found name" data-i18n-attr="aria-label:lostFound.nameLabel">
+            </label>
+            <label class="stats-field">
+              <span data-i18n="lostFound.phone">Phone</span>
+              <input id="lost-found-phone" type="text" maxlength="80" aria-label="Lost-and-found phone" data-i18n-attr="aria-label:lostFound.phoneLabel">
+            </label>
+            <label class="stats-field">
+              <span data-i18n="lostFound.other">Other contact</span>
+              <input id="lost-found-other" type="text" maxlength="80" aria-label="Lost-and-found other contact" data-i18n-attr="aria-label:lostFound.otherLabel">
+            </label>
+            <label class="stats-field">
+              <span data-i18n="lostFound.stick">Gig or backup stick</span>
+              <select id="lost-found-stick" aria-label="Stick for the lost-and-found file" data-i18n-attr="aria-label:lostFound.stickLabel"></select>
+            </label>
+          </div>
+          <div class="browser-bar">
+            <button id="lost-found-preview" type="button" data-i18n="lostFound.preview">Preview lost-and-found file</button>
+            <button id="lost-found-apply" type="button" data-i18n="lostFound.apply">Write lost-and-found file</button>
+            <button id="lost-found-undo" type="button" data-i18n="lostFound.undo">Undo lost-and-found write</button>
+          </div>
+          <p id="lost-found-status" class="gig-status" role="status" aria-live="polite"></p>
+          <div id="lost-found-report" class="gig-report" tabindex="-1"></div>
         </section>
         <p id="gig-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="gig-report" class="gig-report"></div>
@@ -427,6 +460,17 @@
         <p id="octave-hint" class="gig-note" data-i18n="octave.intro">Needs a crate. Flags a stored BPM that is about half or double the rest of the crate. ×2 or ÷2 writes only that BPM after you confirm. The beatgrid is left alone.</p>
         <p id="octave-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="octave-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="flacseek-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="flacseek-heading" aria-busy="false">
+        <h2 id="flacseek-heading" class="visually-hidden" data-i18n="flacseek.heading">FLAC seek tables</h2>
+        <div class="browser-bar">
+          <p id="flacseek-scope" class="files-path" data-i18n="gig.wholeSpace">Whole space</p>
+          <button id="flacseek-refresh" type="button" data-i18n="gig.checkAgain">Check again</button>
+        </div>
+        <p id="flacseek-hint" class="gig-note" data-i18n="flacseek.intro">Lists FLAC files with no seek table. Add seek tables writes a 10-second table into existing padding after you confirm. File size, modified time, and audio stay the same. A file with too little padding is left alone.</p>
+        <p id="flacseek-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="flacseek-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="players-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="players-heading" aria-busy="false">
@@ -534,6 +578,18 @@
         <p id="usbdrift-intro" class="gig-note" data-i18n="usbdrift.intro">Compares Device Library (export.pdb) with OneLibrary (exportLibrary.db). A playlist that exists in only one library, or whose tracks differ, is named. Plug this stick into rekordbox 7.3 before the gig. crateCraft does not sync or rewrite the stick.</p>
         <p id="usbdrift-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="usbdrift-report" class="gig-report" tabindex="-1"></div>
+      </section>
+
+      <section id="rollback-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="rollback-heading" aria-busy="false">
+        <h2 id="rollback-heading" class="visually-hidden" data-i18n="view.rollback">Roll back Serato</h2>
+        <div class="browser-bar">
+          <button id="rollback-refresh" type="button" data-i18n="rollback.refresh">Refresh</button>
+          <button id="rollback-snapshot" type="button" data-i18n="rollback.snapshot">Snapshot the library</button>
+          <a id="rollback-archive" class="gig-update-links" href="https://serato.com/dj/pro/downloads/archive" target="_blank" rel="noreferrer noopener" hidden data-i18n="rollback.archive">Serato archive download</a>
+        </div>
+        <p id="rollback-intro" class="gig-note" data-i18n="rollback.intro">Quit Serato, snapshot both databases and every drive's _Serato_ folder, read the Flexible-only warning, then open Serato's archive. crateCraft does not uninstall or downgrade Serato.</p>
+        <p id="rollback-status" class="gig-status" role="status" aria-live="polite"></p>
+        <div id="rollback-report" class="gig-report" tabindex="-1"></div>
       </section>
 
       <section id="checklist-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="checklist-heading" aria-busy="false">
@@ -1300,6 +1356,22 @@
     </div>
     <p id="crate-tree-status" class="dialog-status" role="status" aria-live="polite"></p>
   </dialog>
+  <dialog id="m3u-dialog" aria-labelledby="m3u-title" aria-describedby="m3u-intro">
+    <h2 id="m3u-title" data-i18n="neverExport.m3uTitle">Download crate.m3u?</h2>
+    <p id="m3u-intro" data-i18n="neverExport.m3uIntro">Tracks on the Never export list stay out. The preview names each one. The library is not changed.</p>
+    <span class="rekordbox-option rekordbox-never-export-skip">
+      <label>
+        <input id="m3u-never-export-skip" type="checkbox" aria-describedby="m3u-never-export-skip-help">
+        <span data-i18n="neverExport.skip">Include Never export tracks this time</span>
+      </label>
+      <span id="m3u-never-export-skip-help" class="rekordbox-help" data-i18n="neverExport.skipHelp">The list stays saved. This export includes those tracks. The library is not changed.</span>
+    </span>
+    <pre id="m3u-report" aria-live="polite"></pre>
+    <div class="dialog-actions">
+      <button id="m3u-cancel" type="button" data-i18n="common.cancel">Cancel</button>
+      <button id="m3u-download" type="button" data-i18n="neverExport.m3uDownload">Download</button>
+    </div>
+  </dialog>
   <dialog id="rekordbox-dialog" aria-labelledby="rekordbox-title" aria-describedby="rekordbox-intro">
     <h2 id="rekordbox-title" data-i18n="rekordbox.dialogTitle">Download rekordbox.xml?</h2>
     <p id="rekordbox-intro" data-i18n="rekordbox.intro">These items are not copied into Rekordbox. The file downloads after you confirm.</p>
@@ -1321,6 +1393,13 @@
           <span data-i18n="rekordbox.omitThirdParty">Leave third-party cues out</span>
         </label>
         <span id="rekordbox-omit-third-party-help" class="rekordbox-help" data-i18n="rekordbox.omitThirdPartyHelp">Unverified name match. Unrecognized cues stay. Originals stay.</span>
+      </span>
+      <span class="rekordbox-option rekordbox-never-export-skip">
+        <label>
+          <input id="rekordbox-never-export-skip" type="checkbox" aria-describedby="rekordbox-never-export-skip-help">
+          <span data-i18n="neverExport.skip">Include Never export tracks this time</span>
+        </label>
+        <span id="rekordbox-never-export-skip-help" class="rekordbox-help" data-i18n="neverExport.skipHelp">The list stays saved. This export includes those tracks. The library is not changed.</span>
       </span>
       <label class="rekordbox-option">
         <span class="visually-hidden" data-i18n="rekordbox.keyNotation">Rekordbox key notation</span>

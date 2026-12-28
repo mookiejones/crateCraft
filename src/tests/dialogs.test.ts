@@ -25,10 +25,10 @@ describe("rekordboxExportUrl", () => {
     hotLoops.checked = false;
     key.value = "camelot";
     expect(rekordboxExportUrl(false)).toBe(
-      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&omit_third_party=0&key=camelot",
+      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&omit_third_party=0&never_export=1&key=camelot",
     );
     expect(rekordboxExportUrl(true)).toBe(
-      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&omit_third_party=0&key=camelot&report=1",
+      "/api/export.rekordbox.xml?space=Serato%20Library&crate=all&memory=1&hot_loops=0&omit_third_party=0&never_export=1&key=camelot&report=1",
     );
     hotLoops.checked = true;
     expect(rekordboxExportUrl(false)).toContain("hot_loops=1");
@@ -90,6 +90,9 @@ describe("rekordbox download records the export (#529)", () => {
     wireDialogs();
     el("export-rekordbox").click();
     await vi.waitFor(() => expect(el("rekordbox-dialog").open).toBe(true));
+    expect(el("rekordbox-report").textContent).toContain(
+      t("rekordbox.identity", { updated: 0, added: 0 }),
+    );
     el("rekordbox-download").click();
     await vi.waitFor(() =>
       expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/rekordbox-record")).toBe(true),

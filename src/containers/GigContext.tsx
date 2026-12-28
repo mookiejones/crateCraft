@@ -7,7 +7,7 @@
  */
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { BpmSanityReport, CloudFilesReport, GigReport, PlayerCompatReport, StickDriveRow, StickHealthReport, TempoDriftReport } from "../lib/api-types";
+import type { BpmSanityReport, CloudFilesReport, FlacSeekReport, GigReport, PlayerCompatReport, StickDriveRow, StickHealthReport, TempoDriftReport } from "../lib/api-types";
 import type { PortableSnapshot } from "../lib/gig/portable";
 
 export type GigSnapshot = {
@@ -23,6 +23,12 @@ export type DriftSnapshot = {
 
 export type OctaveSnapshot = {
   report: BpmSanityReport | null;
+  scope: string;
+  busy: boolean;
+};
+
+export type FlacSeekSnapshot = {
+  report: FlacSeekReport | null;
   scope: string;
   busy: boolean;
 };
@@ -52,6 +58,7 @@ export type GigContextValue = {
   cloud: CloudSnapshot;
   drift: DriftSnapshot;
   octave: OctaveSnapshot;
+  flacseek: FlacSeekSnapshot;
   players: PlayersSnapshot;
   portable: PortableSnapshot;
   stick: StickSnapshot;

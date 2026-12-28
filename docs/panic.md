@@ -41,6 +41,7 @@ The gig check is in the app. Open **Gig**, then **Ready**, or run `python3 gig_c
 ## D. After a Serato update
 - On Serato 4 and later, the live library is a database in Application Support (Mac) or AppData (Windows), not just `_Serato_`.
 - Serato 5.0 came out **Oct 19, 2026**. If you updated without a backup, stop and copy both locations before trying anything else.
+- Open **Gig**, then **Roll back Serato**. Quit Serato, snapshot both databases and every drive's `_Serato_` folder, read the Flexible-only warning, then open Serato's archive. crateCraft does not uninstall Serato. [Roll back Serato](guide/roll-back-serato.md).
 
 ---
 

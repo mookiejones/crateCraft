@@ -39,7 +39,11 @@ This check does not change rekordbox. It does not write a USB stick. The score d
 
 ## USB stick presets
 
-**USB stick presets** sits on Ready. Save a named pack, such as **Black tie** or **House party**: the crates, the music folder on the stick, whether to write Serato crates and rekordbox playlists, and player settings remembered on this computer. **Preview stick write** lists what would change and writes nothing. **Clear playlists already on the stick** starts off. Apply asks before clearing. Cancel leaves those playlists. If leaving them would have to change a same-named playlist, the write stops. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. Other folders on the stick stay. An archive drive is refused. The stick is never formatted. Quit Serato and rekordbox first. **Undo preset write** puts the stick back if it has not changed since.
+**USB stick presets** sits on Ready. Save a named pack, such as **Black tie** or **House party**: the crates, the music folder on the stick, whether to write Serato crates and rekordbox playlists, and player settings remembered on this computer. **Preview stick write** lists what would change and writes nothing. **Clear playlists already on the stick** starts off. Apply asks before clearing. Cancel leaves those playlists. A playlist with the same name is updated in place. With no earlier record of that write, tracks already on the stick stay, and a track missing from that playlist is not added back. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. Other folders on the stick stay. An archive drive is refused. The stick is never formatted. Quit Serato and rekordbox first. **Undo preset write** puts the stick back if it has not changed since.
+
+## Lost and found
+
+**Lost and found** sits on Ready. Tick **Write a lost-and-found file**, enter a name and phone (or other contact), and pick a gig or backup stick. Preview first. The file is written only after you confirm the stick. An existing `LOST AND FOUND.txt` stays until you confirm a replace. The library and the export databases are not changed. See [Lost and found](lost-and-found.md).
 
 ## Tonight crates
 
@@ -90,6 +94,14 @@ A crate needs at least three measured tracks before anything is compared. When h
 
 `python3 gig_check.py --crate ID --loudness` prints the same block.
 
+## Set spacing
+
+With a crate selected, Ready lists two versions of the same song in that crate, such as the original and a remix or edit, and the same artist on two tracks that sit next to each other. The warning is under **Set spacing**. It also adds one line to **Holding it back**. That line takes 0 points and is never **Not ready** on its own.
+
+The check reads titles, artists, and crate order. It does not remove, hide, or reorder a track, and it does not write a crate. **All tracks** does not run this check, because a whole space has no set order. This is not the venue repeat guard, which flags tracks already played at a venue.
+
+`python3 gig_check.py --crate ID` prints the same block.
+
 ## What changed
 
 **Check drive** sits beside this check in the same rail group. Pick a connected drive that has a `_Serato_` folder. The report is read-only. An unplugged drive is named and is not treated as a missing file. **Lossless masters** writes WAV or AIFF copies of lossless masters onto a gig or backup stick. The masters stay in the library. A file that cannot be turned into that format is named and left out. A shifted beatgrid puts the stick back. See [Lossless masters](lossless-masters.md). **Rekordbox stick databases** snapshots the four rekordbox files and restores them in official order. Audio is not covered. See [Rekordbox stick databases](rekordbox-stick.md). **Back up this stick** copies the stick's music and `_Serato_` to another drive or disk image without writing the stick. A folder that cannot be read is not marked backed up. **Review stick cues** and **Import empty pads** sit under the report. Review writes nothing. Import copies cues into empty pads and does not replace a cue you already have. See [Check a portable drive](files.md#check-a-portable-drive) and [Back up this stick](files.md#back-up-this-stick).
@@ -99,6 +111,8 @@ A crate needs at least three measured tracks before anything is compared. When h
 **Tempo drift** sits beside this check in the same rail group. It lists tracks whose tempo wanders or that look live, so you can give them a flexible beatgrid. It needs a crate. See [Tempo drift](tempo-drift.md).
 
 **BPM check** sits beside this check in the same rail group. It flags a stored BPM that is about half or double the rest of the crate, then **×2** or **÷2** writes only that BPM after you confirm. The beatgrid is left alone. It needs a crate. See [BPM check](bpm-check.md).
+
+**FLAC seek tables** sits beside this check in the same rail group. It lists FLAC files with no seek table. **Add seek tables** writes a table into existing padding after you confirm. See [FLAC seek tables](flac-seek.md).
 
 **Won't play** sits beside this check in the same rail group. Pick a CDJ or XDJ, or Common club players. The list names tracks that player will refuse, with a reason and what to do. A file that could not be read stays unknown. The check only reads headers. See [Won't play](wont-play.md). **djay view** lists the crates, tracks, and cues djay Pro will leave out. It only reads. See [djay view](djay-view.md). **Prep for gig** sits in that same group. See [Prep for gig](prep-for-gig.md). **Stale stick** compares an already-exported stick with the current crates and writes nothing. See [Stale stick](stale-stick.md). **Playlist drift** compares Device Library playlists with OneLibrary playlists on a rekordbox stick and writes nothing. See [Playlist drift](playlist-drift.md).
 

@@ -25,7 +25,9 @@ from collections.abc import Mapping
 import app_trash
 import batch_run
 import crate_pins
+import never_export
 import crate_trees
+import crate_relink
 import cull
 import dev_library
 import folder_sync
@@ -65,6 +67,11 @@ ERROR_CODES: dict[str, str] = {
     "There is not enough disk space to back up the library.": "backup_no_space",
     "Quit Serato DJ Pro before backing up drive crates. "
     "Serato DJ is still running, so nothing was copied.": "backup_serato_running",
+    "Quit Serato DJ Pro before this snapshot. "
+    "Serato DJ is still running, so nothing was copied.": "rollback_serato_running",
+    "The snapshot was not finished.": "rollback_snapshot_unfinished",
+    "The snapshot did not include both databases and every connected drive's _Serato_ folder.": "rollback_snapshot_incomplete",
+    "The library could not be read for the rollback check.": "rollback_library_unreadable",
     "That request is not valid.": "invalid_request",
     "That export preview is no longer open. Export again.": "rekordbox_record_expired",
     "Name the rekordbox collection with a full path.": "rekordbox_collection_relative",
@@ -85,6 +92,10 @@ ERROR_CODES: dict[str, str] = {
     cull.NOT_IN_CRATE: "cull_track_not_in_crate",
     cull.UNDO_MISSING: "cull_undo_missing",
     cull.UNDO_STALE: "cull_undo_stale",
+    crate_relink.NEEDS_CRATE: "crate_relink_needs_crate",
+    crate_relink.UNDO_MISSING: "crate_relink_undo_missing",
+    crate_relink.UNDO_STALE: "crate_relink_undo_stale",
+    crate_relink.MISMATCH: "crate_relink_mismatch",
     played_tonight.OVERLAY_FAILED: "played_tonight_not_saved",
     venue_repeat.SAVE_FAILED: "venue_repeat_not_saved",
     venue_repeat.NEEDS_VENUE: "venue_repeat_needs_venue",
@@ -94,6 +105,11 @@ ERROR_CODES: dict[str, str] = {
     venue_repeat.SESSION_MISSING: "history_session_missing",
     crate_pins.SAVE_FAILED: "crate_pins_not_saved",
     crate_pins.TOO_MANY: "crate_pins_too_many",
+    never_export.SAVE_FAILED: "never_export_not_saved",
+    never_export.TOO_MANY: "never_export_too_many",
+    never_export.KIND_BAD: "never_export_kind",
+    never_export.FOLDER_BAD: "never_export_folder",
+    never_export.TAG_BAD: "never_export_tag",
     "That action is not available.": "action_unavailable",
     dev_library.REFUSED: "real_library_guarded",
     "No Serato library was found on this computer.": "no_library",
@@ -176,6 +192,15 @@ ERROR_CODES: dict[str, str] = {
     "Choose a drive folder.": "stick_needs_folder",
     "Choose a crate for a tempo check.": "tempo_needs_crate",
     "Choose a crate for a BPM check.": "bpm_needs_crate",
+    "Confirm the seek-table write before it is saved.": "flac_seek_needs_confirm",
+    "Choose a stick to scan for FLAC seek tables.": "flac_seek_needs_drive",
+    "This FLAC file does not have enough padding for a seek table.": "flac_seek_padding",
+    "No FLAC file in this list can take a seek table.": "flac_seek_nothing",
+    "The seek table did not stick. The file was put back.": "flac_seek_did_not_stick",
+    "The audio frames changed, so the file was put back.": "flac_seek_audio_changed",
+    "Preview the seek-table write before it is saved.": "flac_seek_needs_preview",
+    "The seek-table preview changed. Review it again. Nothing was written.": "flac_seek_preview_stale",
+    "The file is no longer the one this write saved. Nothing was put back.": "flac_seek_undo_stale",
     "Choose a crate, or scan the whole library.": "player_needs_crate",
     "That player is not in the list.": "player_unknown",
     "That track is not half or double the crate.": "bpm_not_flagged",
@@ -364,13 +389,25 @@ ERROR_CODES: dict[str, str] = {
     "That music folder is a shortcut. Nothing was written.": "usb_preset_music_link",
     "That write would leave the DJ folders and the chosen music folder. Nothing was written.": "usb_preset_outside",
     "Playlists already on the stick stay until you confirm clearing them.": "usb_preset_clear_needed",
-    "A playlist already on the stick would have to change. Leave it, or confirm clearing playlists. Nothing was written.": "usb_preset_conflict",
+    "A playlist already on the stick could not be read. Nothing was written.": "usb_preset_unreadable",
     "The stick plan changed. Review it again. Nothing was written.": "usb_preset_fingerprint",
     "That PIONEER folder is a shortcut. Nothing was written.": "usb_preset_pioneer_link",
     "That USB preset write cannot be undone.": "usb_preset_undo_missing",
     "The stick changed after the preset write. Nothing was written.": "usb_preset_undo_changed",
     "The stick write did not match. The stick was put back.": "usb_preset_verify",
     "Nothing to write for this USB preset.": "usb_preset_empty",
+    "Enter a name, a phone, or other contact text. Nothing was written.": "lost_found_contact",
+    "Turn on lost-and-found before writing the file. Nothing was written.": "lost_found_opt_in",
+    "A lost-and-found file is already on this stick. Confirm to replace it. Nothing was written.": "lost_found_exists",
+    "The lost-and-found plan changed. Review it again. Nothing was written.": "lost_found_fingerprint",
+    "That lost-and-found file is a shortcut. Nothing was written.": "lost_found_file_link",
+    "That lost-and-found temp file is a shortcut. Nothing was written.": "lost_found_partial_link",
+    "Choose the stick itself. Nothing was written.": "lost_found_stick_root",
+    "That contact text is not allowed. Nothing was written.": "lost_found_contact_bad",
+    "The lost-and-found write did not match. The stick was put back.": "lost_found_verify",
+    "That lost-and-found write cannot be undone.": "lost_found_undo_missing",
+    "The stick changed after the lost-and-found write. Nothing was written.": "lost_found_undo_changed",
+    "Confirm to put the previous lost-and-found file back.": "lost_found_undo_confirm",
     "The beatgrid on the copy shifted. The stick was put back.": "stick_masters_drift",
     "The cue points on the copy do not match. The stick was put back.": "stick_masters_cues",
     "The colour on the copy does not match. The stick was put back.": "stick_masters_colour",
