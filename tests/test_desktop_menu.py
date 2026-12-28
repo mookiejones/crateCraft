@@ -52,14 +52,17 @@ RAIL_KEYS = (
     "view.cloud",
     "view.portable",
     "view.stick",
+    "view.importstick",
     "view.drift",
     "view.octave",
+    "view.flacseek",
     "view.players",
     "view.djay",
     "view.prep",
     "view.stale",
     "view.usbdrift",
     "view.checklist",
+    "view.rollback",
 )
 
 
@@ -168,6 +171,7 @@ class DesktopMenuTests(unittest.TestCase):
             "Check drive",
             "Tempo drift",
             "BPM check",
+            "FLAC seek tables",
             "Won't play",
             "Take a backup",
             "Backups",
@@ -340,14 +344,17 @@ class DesktopMenuTests(unittest.TestCase):
                     catalog["view.cloud"],
                     catalog["view.portable"],
                     catalog["view.stick"],
+                    catalog["view.importstick"],
                     catalog["view.drift"],
                     catalog["view.octave"],
+                    catalog["view.flacseek"],
                     catalog["view.players"],
                     catalog["view.djay"],
                     catalog["view.prep"],
                     catalog["view.stale"],
                     catalog["view.usbdrift"],
                     catalog["view.checklist"],
+                    catalog["view.rollback"],
                 ],
             )
             space = _child_menu(music, catalog["space.label"])

@@ -65,6 +65,7 @@ describe("usb stick presets", () => {
       "usb-preset-tempo",
       "usb-preset-hotcues",
       "usb-preset-clear",
+      "usb-preset-never-export-skip",
       "usb-preset-save",
       "usb-preset-delete",
       "usb-preset-preview",
@@ -119,6 +120,34 @@ describe("usb stick presets", () => {
     expect(t("usbPreset.note.settings_kept").length).toBeGreaterThan(10);
     expect(t("usbPreset.note.sync_removed")).toContain("exportSyncCore.db");
     expect(t("usbPreset.note.sync_unverified").toLowerCase()).toContain("unverified");
+    expect(t("usbPreset.identity", { updated: 1, added: 2 })).toContain("1");
+  });
+
+  it("shows updated vs added counts on the preview", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+      if (String(input).startsWith("/api/usb-presets") && init?.method === "POST") {
+        return jsonResponse({
+          preview: true,
+          written: false,
+          fingerprint: "f",
+          existing_playlists: [],
+          writes: [{ kind: "crate", rel: "_Serato_/Subcrates/Openers.crate" }],
+          notes: [],
+          updated_count: 1,
+          added_count: 0,
+        });
+      }
+      return jsonResponse(listing);
+    }));
+    await loadUsbPresets();
+    el("usb-preset-select").value = "abc";
+    el("usb-preset-stick").value = "/Volumes/GIG";
+    el("usb-preset-preview").click();
+    await vi.waitFor(() =>
+      expect(el("usb-preset-report").textContent).toContain(
+        t("usbPreset.identity", { updated: 1, added: 0 }),
+      ),
+    );
   });
 
   it("re-previews after a confirmed clear and does not lock on a plan 409", async () => {
@@ -147,7 +176,6 @@ describe("usb stick presets", () => {
             existing_playlists: [{ name: "Friday", rel: "_Serato_/Subcrates/Friday.crate" }],
             writes: [],
             notes: ["settings_kept"],
-            conflict: false,
           });
         }
         return jsonResponse({ preview: false, written: true, snapshot_id: "snap", notes: ["settings_kept"] });

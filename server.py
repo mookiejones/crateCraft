@@ -33,9 +33,11 @@ import audio_stream
 import batch_run
 import bitrate_check
 import bpm_sanity
+import flac_seek
 import cloud_files
 import crate_compare
 import cull
+import crate_relink
 import crate_trees
 import folder_sync
 import djay_view
@@ -48,7 +50,9 @@ import files
 import folder_access
 import genre_families
 import gig_checklist
+import serato_rollback
 import crate_pins
+import never_export
 import gig_check
 import help_report
 import history_stats
@@ -96,6 +100,7 @@ import cue_edit
 import auto_cues
 import stick_backup
 import stick_cues
+import stick_import
 import stick_health
 import stick_masters
 import stick_rekordbox
@@ -107,6 +112,7 @@ import tempo_drift
 import telemetry
 import tonight_crates
 import usb_presets
+import lost_and_found
 import review_crates
 import played_tonight
 import venue_repeat
@@ -2103,6 +2109,10 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/stick-health":
                 self._get_stick_health(query)
                 return
+            if parsed.path == "/api/stick-import":
+                drive = query_text(query, "drive", "") or ""
+                self.send_json(stick_import.listing(drive))
+                return
             if parsed.path == "/api/stick-rekordbox":
                 drive = query_text(query, "drive", "") or ""
                 self.send_json(stick_rekordbox.status(drive))
@@ -2119,8 +2129,18 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 )
                 return
+            if parsed.path == "/api/serato-rollback":
+                space = require_space(query_text(query, "space"))
+                self.send_json(serato_rollback.preview(space))
+                return
+            if parsed.path == "/api/lost-and-found":
+                self.send_json(lost_and_found.listing())
+                return
             if parsed.path == "/api/crate-pins":
                 self.send_json(crate_pins.report(require_space(query_text(query, "space"))))
+                return
+            if parsed.path == "/api/never-export":
+                self.send_json(never_export.report(require_space(query_text(query, "space"))))
                 return
             if parsed.path == "/api/settings":
                 self.send_json(telemetry.public_settings())
@@ -2296,7 +2316,10 @@ class Handler(BaseHTTPRequestHandler):
                 raw_crate = query_text(query, "crate", "all") or "all"
                 crate_id = crate_query(raw_crate)
                 flush = session_flush.read_now()
-                body = library.export_m3u(space, crate_id).encode("utf-8")
+                apply_list = never_export.enabled_from(
+                    query_text(query, "never_export", "1") or "1", default=True
+                )
+                body = library.export_m3u(space, crate_id, never_export=apply_list).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "audio/x-mpegurl; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
@@ -2383,6 +2406,15 @@ class Handler(BaseHTTPRequestHandler):
                 bpm_sanity.require_crate(crate_id)
                 self.send_json(bpm_sanity.scan(Path(library.MASTER), space, crate_id))
                 return
+            if parsed.path == "/api/flac-seek":
+                drive = query_text(query, "drive", "") or None
+                if drive:
+                    self.send_json(flac_seek.scan(Path(library.MASTER), library.LIBRARY_SPACE, None, drive))
+                    return
+                space = require_space(query_text(query, "space"))
+                crate_id = crate_query(query_text(query, "crate", "all") or "all")
+                self.send_json(flac_seek.scan(Path(library.MASTER), space, crate_id))
+                return
             if parsed.path == "/api/player-compat":
                 space = require_space(query_text(query, "space"))
                 crate_id = crate_query(query_text(query, "crate", "all") or "all")
@@ -2415,6 +2447,16 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/cull":
                 space = require_space(query_text(query, "space"))
                 self.send_json(cull.list_crate(Path(library.MASTER), space, query_text(query, "crate")))
+                return
+            if parsed.path == "/api/crate-relink":
+                space = require_space(query_text(query, "space"))
+                self.send_json(
+                    crate_relink.list_plan(
+                        Path(library.MASTER),
+                        space,
+                        query_text(query, "crate"),
+                    )
+                )
                 return
             if parsed.path == "/api/album-art":
                 space = require_space(query_text(query, "space"))
@@ -2623,6 +2665,11 @@ class Handler(BaseHTTPRequestHandler):
                 changes_only = export_option(
                     query_text(query, "changes", "0") or "0", default=False, name="changes"
                 )
+                apply_never_export = export_option(
+                    query_text(query, "never_export", "1") or "1",
+                    default=True,
+                    name="never_export",
+                )
                 # Default parse_qs drops frozen=. Keep the blank so an empty value is 400.
                 frozen = rekordbox.parse_frozen(
                     query_text(parse_qs(parsed.query, keep_blank_values=True), "frozen")
@@ -2630,6 +2677,7 @@ class Handler(BaseHTTPRequestHandler):
                 smart_crates: list[dict[str, object]] = []
                 flush = session_flush.read_now()
                 loss: list[str] = []
+                identity: dict[str, object] = {}
                 xml_text, report = rekordbox.export_rekordbox(
                     space,
                     crate_id,
@@ -2642,6 +2690,8 @@ class Handler(BaseHTTPRequestHandler):
                     codes_out=loss,
                     previous=query_text(query, "previous", "") or None,
                     changes_only=changes_only,
+                    never_export=apply_never_export,
+                    identity_out=identity,
                 )
                 filename = "rekordbox-changes.xml" if changes_only else "rekordbox.xml"
                 if (query_text(query, "report", "") or "") == "1":
@@ -2654,6 +2704,9 @@ class Handler(BaseHTTPRequestHandler):
                             "smart_crates": smart_crates,
                             "session_flush": flush,
                             "loss_codes": loss,
+                            "playlists_updated": identity.get("updated_count", 0),
+                            "playlists_added": identity.get("added_count", 0),
+                            "playlists_suffixed": identity.get("suffixed", []),
                         }
                     )
                     return
@@ -2798,9 +2851,35 @@ class Handler(BaseHTTPRequestHandler):
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return
+        if parsed.path == "/api/never-export":
+            try:
+                space = require_space(optional_text(payload.get("space")))
+                self.send_json(never_export.update(payload, space))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
         if parsed.path == "/api/gig-checklist":
             try:
                 self.send_json(gig_checklist.update(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/serato-rollback":
+            try:
+                if payload.get("action") == "snapshot" and payload.get("confirm") is True:
+                    with _lock:
+                        with snapshots.own_writes(), snapshots.allow_force(payload.get("force") is True):
+                            self.send_json(serato_rollback.action(payload))
+                else:
+                    self.send_json(serato_rollback.action(payload))
+            except snapshots.SnapshotError as exc:
+                self.send_json({"error": exc.message}, status=exc.status)
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/lost-and-found":
+            try:
+                self.send_json(lost_and_found.action(payload))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return
@@ -2936,17 +3015,20 @@ class Handler(BaseHTTPRequestHandler):
                     covering = parsed.path == "/api/album-art"
                     bitrate_crate = parsed.path == "/api/bitrate-check"
                     bpm_check = parsed.path == "/api/bpm-sanity"
+                    flac_seeking = parsed.path == "/api/flac-seek"
                     cueing = parsed.path == "/api/suspicious-cues"
                     cue_editing = parsed.path == "/api/cue-edit"
                     auto_cueing = parsed.path == "/api/auto-cues"
                     forming = parsed.path == "/api/path-forms"
                     porting = parsed.path == "/api/portable-smart"
                     sticking = parsed.path == "/api/stick-cues"
+                    importing = parsed.path == "/api/stick-import"
                     history = parsed.path == "/api/history-stats"
                     tonight = parsed.path == "/api/tonight"
                     usb_preset = parsed.path == "/api/usb-presets"
                     reviewing = parsed.path == "/api/review-crates"
                     culling = parsed.path == "/api/cull"
+                    relinking = parsed.path == "/api/crate-relink"
                     local_mirror = parsed.path == "/api/local-mirror"
                     reanalyzing = parsed.path == "/api/reanalyze"
                     comparing = parsed.path == "/api/crate-compare"
@@ -3000,6 +3082,16 @@ class Handler(BaseHTTPRequestHandler):
                         )
                         or (
                             culling
+                            and (
+                                payload.get("action") == "preview"
+                                or (
+                                    payload.get("action") in ("apply", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
+                        or (
+                            relinking
                             and (
                                 payload.get("action") == "preview"
                                 or (
@@ -3117,6 +3209,13 @@ class Handler(BaseHTTPRequestHandler):
                         or (covering and payload.get("action") == "embed" and payload.get("confirm") is not True)
                         or (bitrate_crate and payload.get("action") == "preview")
                         or (bpm_check and payload.get("confirm") is not True)
+                        or (
+                            flac_seeking
+                            and (
+                                payload.get("action") == "preview"
+                                or payload.get("confirm") is not True
+                            )
+                        )
                         or (cueing and payload.get("action") == "preview")
                         or (cueing and payload.get("action") == "apply" and payload.get("confirm") is not True)
                         or (cue_editing and payload.get("action") == "preview")
@@ -3199,6 +3298,16 @@ class Handler(BaseHTTPRequestHandler):
                             and (
                                 payload.get("action") == "preview"
                                 or payload.get("confirm") is not True
+                            )
+                        )
+                        or (
+                            importing
+                            and (
+                                payload.get("action") == "preview"
+                                or (
+                                    payload.get("action") in ("apply", "undo")
+                                    and payload.get("confirm") is not True
+                                )
                             )
                         )
                     )
@@ -3293,6 +3402,10 @@ class Handler(BaseHTTPRequestHandler):
                             and result.get("written")
                         ):
                             telemetry.capture(telemetry.EVENT_CRATE_CREATED)
+                    elif relinking:
+                        request = dict(payload)
+                        request["space"] = require_space(optional_text(payload.get("space")))
+                        result = crate_relink.action(request)
                     elif local_mirror:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
@@ -3387,6 +3500,11 @@ class Handler(BaseHTTPRequestHandler):
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
                         result = bpm_sanity.action(request)
+                    elif flac_seeking:
+                        request = dict(payload)
+                        if request.get("space") is not None:
+                            request["space"] = require_space(optional_text(payload.get("space")))
+                        result = flac_seek.action(request)
                     elif venue_guard:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
@@ -3440,6 +3558,11 @@ class Handler(BaseHTTPRequestHandler):
                         result = portable_smart.action(payload)
                     elif sticking:
                         result = stick_cues.action(dict(payload))
+                    elif importing:
+                        request = dict(payload)
+                        if request.get("action") != "undo":
+                            request["space"] = require_space(optional_text(payload.get("space")))
+                        result = stick_import.action(request)
                     elif mirroring:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))

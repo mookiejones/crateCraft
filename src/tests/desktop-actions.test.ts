@@ -105,10 +105,14 @@ describe("desktop menu actions", () => {
     expect(state.mode).toBe("djay");
     runDesktopAction("view-stale");
     expect(state.mode).toBe("stale");
+    runDesktopAction("view-importstick");
+    expect(state.mode).toBe("importstick");
     runDesktopAction("view-usbdrift");
     expect(state.mode).toBe("usbdrift");
     runDesktopAction("view-checklist");
     expect(state.mode).toBe("checklist");
+    runDesktopAction("view-rollback");
+    expect(state.mode).toBe("rollback");
     runDesktopAction("view-compare");
     expect(state.mode).toBe("compare");
     runDesktopAction("view-all");

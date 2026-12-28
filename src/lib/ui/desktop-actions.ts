@@ -63,8 +63,10 @@ const VIEWS: Record<string, string> = {
   "view-gig": "gig",
   "view-portable": "portable",
   "view-stick": "stick",
+  "view-importstick": "importstick",
   "view-drift": "drift",
   "view-octave": "octave",
+  "view-flacseek": "flacseek",
   "view-cloud": "cloud",
   "view-players": "players",
   "view-djay": "djay",
@@ -72,6 +74,7 @@ const VIEWS: Record<string, string> = {
   "view-stale": "stale",
   "view-usbdrift": "usbdrift",
   "view-checklist": "checklist",
+  "view-rollback": "rollback",
 };
 
 /**
