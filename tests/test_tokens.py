@@ -709,6 +709,7 @@ _TEXT: tuple[tuple[str, tuple[str, ...], float, int], ...] = (
     (".gig-update-line.not-cleared", ("--color-card",), 15, 400),
     (".gig-update-fresh", ("--color-card",), 15, 400),
     (".gig-update-links a", ("--color-card",), 15, 400),
+    ("a.gig-update-links", ("--color-card",), 15, 400),
     (".detail-kicker", ("--color-card",), 15, 400),
     (".detail-kicker.warn", ("--color-card",), 15, 400),
     (".deck .bpm", ("--color-card",), 28, 500),

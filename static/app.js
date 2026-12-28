@@ -652,15 +652,15 @@
       }
       function pop(heap) {
         if (heap.length === 0) return null;
-        var first = heap[0], last5 = heap.pop();
-        if (last5 !== first) {
-          heap[0] = last5;
+        var first = heap[0], last6 = heap.pop();
+        if (last6 !== first) {
+          heap[0] = last6;
           a: for (var index = 0, length2 = heap.length, halfLength = length2 >>> 1; index < halfLength; ) {
             var leftIndex = 2 * (index + 1) - 1, left3 = heap[leftIndex], rightIndex = leftIndex + 1, right3 = heap[rightIndex];
-            if (0 > compare2(left3, last5))
-              rightIndex < length2 && 0 > compare2(right3, left3) ? (heap[index] = right3, heap[rightIndex] = last5, index = rightIndex) : (heap[index] = left3, heap[leftIndex] = last5, index = leftIndex);
-            else if (rightIndex < length2 && 0 > compare2(right3, last5))
-              heap[index] = right3, heap[rightIndex] = last5, index = rightIndex;
+            if (0 > compare2(left3, last6))
+              rightIndex < length2 && 0 > compare2(right3, left3) ? (heap[index] = right3, heap[rightIndex] = last6, index = rightIndex) : (heap[index] = left3, heap[leftIndex] = last6, index = leftIndex);
+            else if (rightIndex < length2 && 0 > compare2(right3, last6))
+              heap[index] = right3, heap[rightIndex] = last6, index = rightIndex;
             else break a;
           }
         }
@@ -4030,12 +4030,12 @@ Error generating stack: ` + x.message + `
         actionNode.status = "fulfilled", actionNode.value = nextState, notifyActionListeners(actionNode), actionQueue.state = nextState, actionNode = actionQueue.pending, actionNode !== null && (nextState = actionNode.next, nextState === actionNode ? actionQueue.pending = null : (nextState = nextState.next, actionNode.next = nextState, runActionStateAction(actionQueue, nextState)));
       }
       function onActionError(actionQueue, actionNode, error2) {
-        var last5 = actionQueue.pending;
-        if (actionQueue.pending = null, last5 !== null) {
-          last5 = last5.next;
+        var last6 = actionQueue.pending;
+        if (actionQueue.pending = null, last6 !== null) {
+          last6 = last6.next;
           do
             actionNode.status = "rejected", actionNode.reason = error2, notifyActionListeners(actionNode), actionNode = actionNode.next;
-          while (actionNode !== last5);
+          while (actionNode !== last6);
         }
         actionQueue.action = null;
       }
@@ -11373,10 +11373,10 @@ Error generating stack: ` + x.message + `
       function insertStylesheet(instance, precedence, root3) {
         for (var nodes = root3.querySelectorAll(
           'link[rel="stylesheet"][data-precedence],style[data-precedence]'
-        ), last5 = nodes.length ? nodes[nodes.length - 1] : null, prior = last5, i = 0; i < nodes.length; i++) {
+        ), last6 = nodes.length ? nodes[nodes.length - 1] : null, prior = last6, i = 0; i < nodes.length; i++) {
           var node2 = nodes[i];
           if (node2.dataset.precedence === precedence) prior = node2;
-          else if (prior !== last5) break;
+          else if (prior !== last6) break;
         }
         prior ? prior.parentNode.insertBefore(instance, prior.nextSibling) : (precedence = root3.nodeType === 9 ? root3.head : root3, precedence.insertBefore(instance, precedence.firstChild));
       }
@@ -11508,18 +11508,18 @@ Error generating stack: ` + x.message + `
       function insertStylesheetIntoRoot(root3, resource) {
         if (!(resource.state.loading & 4)) {
           var precedences = precedencesByRoot.get(root3);
-          if (precedences) var last5 = precedences.get(null);
+          if (precedences) var last6 = precedences.get(null);
           else {
             precedences = /* @__PURE__ */ new Map(), precedencesByRoot.set(root3, precedences);
             for (var nodes = root3.querySelectorAll(
               "link[data-precedence],style[data-precedence]"
             ), i = 0; i < nodes.length; i++) {
               var node2 = nodes[i];
-              (node2.nodeName === "LINK" || node2.getAttribute("media") !== "not all") && (precedences.set(node2.dataset.precedence, node2), last5 = node2);
+              (node2.nodeName === "LINK" || node2.getAttribute("media") !== "not all") && (precedences.set(node2.dataset.precedence, node2), last6 = node2);
             }
-            last5 && precedences.set(null, last5);
+            last6 && precedences.set(null, last6);
           }
-          nodes = resource.instance, node2 = nodes.getAttribute("data-precedence"), i = precedences.get(node2) || last5, i === last5 && precedences.set(null, nodes), precedences.set(node2, nodes), this.count++, last5 = onUnsuspend.bind(this), nodes.addEventListener("load", last5), nodes.addEventListener("error", last5), i ? i.parentNode.insertBefore(nodes, i.nextSibling) : (root3 = root3.nodeType === 9 ? root3.head : root3, root3.insertBefore(nodes, root3.firstChild)), resource.state.loading |= 4;
+          nodes = resource.instance, node2 = nodes.getAttribute("data-precedence"), i = precedences.get(node2) || last6, i === last6 && precedences.set(null, nodes), precedences.set(node2, nodes), this.count++, last6 = onUnsuspend.bind(this), nodes.addEventListener("load", last6), nodes.addEventListener("error", last6), i ? i.parentNode.insertBefore(nodes, i.nextSibling) : (root3 = root3.nodeType === 9 ? root3.head : root3, root3.insertBefore(nodes, root3.firstChild)), resource.state.loading |= 4;
         }
       }
       var HostTransitionContext = {
@@ -16405,6 +16405,35 @@ Error generating stack: ` + x.message + `
         "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
         "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
         "error.usb_preset_music_link": "That music folder is a shortcut. Nothing was written.",
+        "view.rollback": "Roll back Serato",
+        "tooltip.viewRollback": "Snapshot both databases and every drive, read the Flexible-only warning, then open Serato's archive. crateCraft does not uninstall Serato.",
+        "mode.rollback": "Read-only until you confirm the snapshot. Serato is not uninstalled.",
+        "rollback.refresh": "Refresh",
+        "tooltip.rollbackRefresh": "Reads the Flexible-only warning and whether Serato is open. Nothing is copied.",
+        "rollback.snapshot": "Snapshot the library",
+        "tooltip.rollbackSnapshot": "Saves both databases and every connected drive's _Serato_ folder. Serato must be quit. Nothing is uninstalled.",
+        "rollback.archive": "Serato archive download",
+        "tooltip.rollbackArchive": "Opens Serato's official archive after the snapshot. crateCraft does not download or install that file.",
+        "rollback.intro": "Quit Serato, snapshot both databases and every drive's _Serato_ folder, read the Flexible-only warning, then open Serato's archive. crateCraft does not uninstall or downgrade Serato.",
+        "rollback.promise": "Serato says: If you open a track in an earlier version of Serato DJ Pro, it uses your previous Beatgrid. If the track only has a Flexible Beatgrid, no Beatgrid will show. That note covers grids, not edits made in the newer version, so snapshot first.",
+        "rollback.flexibleWarn": "A downgrade is not safe for tracks that only have a Flexible Beatgrid. Older Serato will not show a grid for those tracks. Lucid and Flexible beatgrid storage is not parsed.",
+        "rollback.hardware": "Discontinued hardware last supported on Serato DJ Pro 2.5.5 (Rane SL2, SL3, SL4, and SIXTY-ONE, TWO, FOUR, and EIGHT) also uses this archive.",
+        "rollback.neverUninstall": "This helper does not uninstall or downgrade Serato.",
+        "rollback.quitFirst": "Quit Serato DJ Pro before this snapshot. Serato DJ is still running, so nothing was copied.",
+        "rollback.flexibleCount": {
+          one: "{count} track has no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for that track.",
+          other: "{count} tracks have no classic Beatgrid this app can read. Older Serato will not show a Flexible-only grid for those tracks."
+        },
+        "rollback.flexibleNone": "No present local file is missing a classic Beatgrid. A Flexible-only grid would still be hidden in older Serato, and that storage is not parsed.",
+        "rollback.confirm": "Save a snapshot of both databases and every connected drive's _Serato_ folder? Serato must stay quit. crateCraft will not uninstall Serato.",
+        "rollback.busy": "Saving the snapshot…",
+        "rollback.saved": "Snapshot saved. Open Serato's archive download next. crateCraft does not install that version.",
+        "rollback.ready": "Read the warning, then snapshot. The archive link appears after the snapshot finishes.",
+        "rollback.unreachable": "Couldn't reach the library server. Check it's running, then try again",
+        "error.rollback_serato_running": "Quit Serato DJ Pro before this snapshot. Serato DJ is still running, so nothing was copied.",
+        "error.rollback_snapshot_unfinished": "The snapshot was not finished.",
+        "error.rollback_snapshot_incomplete": "The snapshot did not include both databases and every connected drive's _Serato_ folder.",
+        "error.rollback_library_unreadable": "The library could not be read for the rollback check.",
         "error.never_export_not_saved": "The Never export list could not be saved.",
         "error.never_export_too_many": "That is the most Never export rules that can be saved.",
         "error.never_export_kind": "A Never export rule is a crate, a folder, or a tag.",
@@ -20799,6 +20828,35 @@ Error generating stack: ` + x.message + `
         "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
         "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
         "error.usb_preset_music_link": "Esa carpeta de música es un acceso directo. No se escribió nada.",
+        "view.rollback": "Volver a una versión anterior de Serato",
+        "tooltip.viewRollback": "Haz una copia de las dos bases y de cada unidad, lee el aviso de rejillas solo Flexible y abre el archivo de Serato. crateCraft no desinstala Serato.",
+        "mode.rollback": "Solo lectura hasta que confirmes la copia. Serato no se desinstala.",
+        "rollback.refresh": "Actualizar",
+        "tooltip.rollbackRefresh": "Lee el aviso de rejillas solo Flexible y si Serato está abierto. No se copia nada.",
+        "rollback.snapshot": "Copiar la biblioteca",
+        "tooltip.rollbackSnapshot": "Guarda las dos bases y la carpeta _Serato_ de cada unidad conectada. Serato debe estar cerrado. No se desinstala nada.",
+        "rollback.archive": "Descarga del archivo de Serato",
+        "tooltip.rollbackArchive": "Abre el archivo oficial de Serato después de la copia. crateCraft no descarga ni instala ese archivo.",
+        "rollback.intro": "Cierra Serato, copia las dos bases y la carpeta _Serato_ de cada unidad, lee el aviso de rejillas solo Flexible y abre el archivo de Serato. crateCraft no desinstala ni baja de versión Serato.",
+        "rollback.promise": "Serato dice: si abres una pista en una versión anterior de Serato DJ Pro, usa tu Beatgrid anterior. Si la pista solo tiene un Beatgrid Flexible, no se mostrará ningún Beatgrid. Esa nota cubre las rejillas, no los cambios hechos en la versión nueva, así que copia primero.",
+        "rollback.flexibleWarn": "Bajar de versión no es seguro para las pistas que solo tienen un Beatgrid Flexible. Serato anterior no mostrará una rejilla en esas pistas. El almacenamiento de Beatgrid Lucid y Flexible no se lee.",
+        "rollback.hardware": "El hardware descatalogado compatible por última vez con Serato DJ Pro 2.5.5 (Rane SL2, SL3, SL4 y SIXTY-ONE, TWO, FOUR y EIGHT) también usa este archivo.",
+        "rollback.neverUninstall": "Esta ayuda no desinstala ni baja de versión Serato.",
+        "rollback.quitFirst": "Cierra Serato DJ Pro antes de esta copia. Serato DJ sigue abierto, así que no se copió nada.",
+        "rollback.flexibleCount": {
+          one: "{count} pista no tiene un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esa pista.",
+          other: "{count} pistas no tienen un Beatgrid clásico que esta app pueda leer. Serato anterior no mostrará una rejilla solo Flexible en esas pistas."
+        },
+        "rollback.flexibleNone": "Ningún archivo local presente carece de un Beatgrid clásico. Una rejilla solo Flexible seguiría oculta en Serato anterior, y ese almacenamiento no se lee.",
+        "rollback.confirm": "¿Guardar una copia de las dos bases y de la carpeta _Serato_ de cada unidad conectada? Serato debe seguir cerrado. crateCraft no desinstalará Serato.",
+        "rollback.busy": "Guardando la copia…",
+        "rollback.saved": "Copia guardada. Abre después la descarga del archivo de Serato. crateCraft no instala esa versión.",
+        "rollback.ready": "Lee el aviso y luego copia. El enlace del archivo aparece cuando la copia termina.",
+        "rollback.unreachable": "No se pudo contactar con el servidor de la biblioteca. Comprueba que está en marcha e inténtalo de nuevo",
+        "error.rollback_serato_running": "Cierra Serato DJ Pro antes de esta copia. Serato DJ sigue abierto, así que no se copió nada.",
+        "error.rollback_snapshot_unfinished": "La copia no se terminó.",
+        "error.rollback_snapshot_incomplete": "La copia no incluyó las dos bases y la carpeta _Serato_ de cada unidad conectada.",
+        "error.rollback_library_unreadable": "No se pudo leer la biblioteca para la comprobación de vuelta atrás.",
         "error.never_export_not_saved": "No se pudo guardar la lista Nunca exportar.",
         "error.never_export_too_many": "Ya no se pueden guardar más reglas de Nunca exportar.",
         "error.never_export_kind": "Una regla de Nunca exportar es una caja, una carpeta o una etiqueta.",
@@ -21383,6 +21441,7 @@ Error generating stack: ` + x.message + `
       stale: tips.viewStale,
       usbdrift: tips.viewUsbdrift,
       checklist: tips.viewChecklist,
+      rollback: tips.viewRollback,
       health: tips.viewHealth,
       scan: tips.viewScan,
       bitrate: tips.viewBitrate,
@@ -21571,6 +21630,9 @@ Error generating stack: ` + x.message + `
       "usbdrift-run": tips.usbdriftRun,
       "checklist-stick": tips.checklistStick,
       "checklist-second": tips.checklistSecond,
+      "rollback-refresh": tips.rollbackRefresh,
+      "rollback-snapshot": tips.rollbackSnapshot,
+      "rollback-archive": tips.rollbackArchive,
       "checklist-refresh": tips.checklistRefresh,
       "checklist-next": tips.checklistNext,
       "checklist-backup": tips.checklistBackup,
@@ -22359,6 +22421,10 @@ Error generating stack: ` + x.message + `
         viewStale: spec("tooltip.viewStale"),
         viewUsbdrift: spec("tooltip.viewUsbdrift"),
         viewChecklist: spec("tooltip.viewChecklist"),
+        viewRollback: spec("tooltip.viewRollback"),
+        rollbackRefresh: spec("tooltip.rollbackRefresh"),
+        rollbackSnapshot: spec("tooltip.rollbackSnapshot"),
+        rollbackArchive: spec("tooltip.rollbackArchive"),
         checklistStick: spec("tooltip.checklistStick"),
         checklistSecond: spec("tooltip.checklistSecond"),
         checklistRefresh: spec("tooltip.checklistRefresh"),
@@ -41376,7 +41442,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     };
   }
   function NeverExportPanel() {
-    let [rules, setRules] = (0, import_react12.useState)([]), [staleLines, setStaleLines] = (0, import_react12.useState)([]), [kind2, setKind] = (0, import_react12.useState)("crate"), [crateId, setCrateId] = (0, import_react12.useState)(""), [folder, setFolder] = (0, import_react12.useState)(""), [field2, setField] = (0, import_react12.useState)("genre"), [value, setValue] = (0, import_react12.useState)(""), [status5, setStatus] = (0, import_react12.useState)(""), [busy13, setBusy2] = (0, import_react12.useState)(!1);
+    let [rules, setRules] = (0, import_react12.useState)([]), [staleLines, setStaleLines] = (0, import_react12.useState)([]), [kind2, setKind] = (0, import_react12.useState)("crate"), [crateId, setCrateId] = (0, import_react12.useState)(""), [folder, setFolder] = (0, import_react12.useState)(""), [field2, setField] = (0, import_react12.useState)("genre"), [value, setValue] = (0, import_react12.useState)(""), [status5, setStatus] = (0, import_react12.useState)(""), [busy14, setBusy2] = (0, import_react12.useState)(!1);
     function apply2(body2) {
       setRules(Array.isArray(body2.rules) ? body2.rules : []), setStaleLines(neverExportLines({ stale: body2.stale ?? [] }));
     }
@@ -41434,7 +41500,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             size: "small",
             ref: tooltipRef3(tips.neverExportRemove),
-            disabled: busy13,
+            disabled: busy14,
             onClick: () => {
               removeRule(rule.id);
             },
@@ -41537,7 +41603,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           variant: "outlined",
           size: "small",
           ref: tooltipRef3(tips.neverExportAdd),
-          disabled: busy13,
+          disabled: busy14,
           onClick: () => {
             addRule2();
           },
@@ -44038,8 +44104,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           let blank = this.blank;
           if (!blank || frame.length !== blank.length) return { pointsRead: 0 };
           frame.set(blank);
-          let cssWidth = width2 / scale, tileSeconds = 256 / pps, tileWidth = tileDeviceWidth(scale), viewStart = playheadSeconds - cssWidth / 2 / pps, viewEnd = playheadSeconds + cssWidth / 2 / pps, first = Math.floor(viewStart / tileSeconds) - 1, last5 = Math.floor(viewEnd / tileSeconds) + 1, pointsRead = 0, needed = /* @__PURE__ */ new Set();
-          for (let index = first; index <= last5; index += 1) {
+          let cssWidth = width2 / scale, tileSeconds = 256 / pps, tileWidth = tileDeviceWidth(scale), viewStart = playheadSeconds - cssWidth / 2 / pps, viewEnd = playheadSeconds + cssWidth / 2 / pps, first = Math.floor(viewStart / tileSeconds) - 1, last6 = Math.floor(viewEnd / tileSeconds) + 1, pointsRead = 0, needed = /* @__PURE__ */ new Set();
+          for (let index = first; index <= last6; index += 1) {
             let key = `${Math.round(pps * 1e3)}|${scale}|${height2}|${index}`;
             needed.add(key);
             let tile = this.tiles.get(key);
@@ -44394,10 +44460,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     window.clearTimeout(filesSearchTimer), state.filesQuery = "", state.filesSearching = !1;
     let searchField = document.getElementById("files-search");
     searchField instanceof HTMLInputElement && (searchField.value = "");
-    let elsewhere = options.elsewhere === !0, refresh = options.refresh === !0, atRoots = path === "" && !elsewhere, token12 = ++filesRequest;
+    let elsewhere = options.elsewhere === !0, refresh = options.refresh === !0, atRoots = path === "" && !elsewhere, token13 = ++filesRequest;
     if (state.filesLoading = !0, state.filesError = "", options.keepMessage || (state.filesMessage = ""), state.filesSelected = /* @__PURE__ */ new Set(), state.filesActive = 0, state.filesAtRoots = atRoots, state.filesElsewhere = elsewhere, atRoots && (state.filesPath = "", state.filesParent = null, state.filesEntries = [], state.filesBreadcrumb = [], state.filesRoot = null), renderFiles(), refresh || atRoots) {
       let rootsPayload = await fetchLibraryRoots(refresh);
-      if (token12 !== filesRequest) return;
+      if (token13 !== filesRequest) return;
       state.filesRoots = rootsPayload.roots.filter(isLibraryRoot);
     }
     if (atRoots) {
@@ -44409,19 +44475,19 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     let params = new URLSearchParams();
     path && params.set("path", path), elsewhere && params.set("elsewhere", "1");
     let query = params.size ? `?${params.toString()}` : "", response = await fetch(`/api/files${query}`), payload = await readJSONOr(response, {});
-    if (token12 !== filesRequest) return;
+    if (token13 !== filesRequest) return;
     if (!response.ok) throw new Error(serverMessage(payload, t("error.folder_unreadable")));
     state.filesPath = payload.path || "", state.filesParent = typeof payload.parent == "string" && payload.parent ? payload.parent : null, state.filesEntries = Array.isArray(payload.entries) ? payload.entries : [], state.filesRoot = isFileRoot(payload.root) ? payload.root : null, state.filesBreadcrumb = Array.isArray(payload.breadcrumb) ? payload.breadcrumb.filter(isFileCrumb) : [], state.filesElsewhere = !!payload.elsewhere, state.filesAtRoots = !state.filesPath && !state.filesElsewhere, state.filesTruncated = !!payload.truncated, state.filesLoading = !1;
     let list = document.getElementById("files-list");
     list && (list.scrollTop = 0), payload.serato && bridge.applyStatus(payload.serato), renderFiles();
   }
   async function searchFiles(query) {
-    let token12 = ++filesRequest, scope = state.filesAtRoots ? "" : state.filesPath, elsewhere = state.filesElsewhere && !state.filesAtRoots;
+    let token13 = ++filesRequest, scope = state.filesAtRoots ? "" : state.filesPath, elsewhere = state.filesElsewhere && !state.filesAtRoots;
     state.filesLoading = !0, state.filesError = "", state.filesSearching = !0, state.filesQuery = query, renderFiles();
     let params = new URLSearchParams();
     params.set("q", query), scope && params.set("path", scope), elsewhere && params.set("elsewhere", "1");
     let response = await fetch(`/api/files?${params.toString()}`), payload = await readJSONOr(response, {});
-    if (token12 !== filesRequest) return;
+    if (token13 !== filesRequest) return;
     if (!response.ok) throw new Error(payload.error || "Files could not be searched.");
     let entries = Array.isArray(payload.entries) ? payload.entries.filter(isListedFile) : [];
     state.filesEntries = entries, state.filesTruncated = !!payload.truncated, state.filesLoading = !1, state.filesSearching = !0, state.filesActive = 0, state.filesSelected = /* @__PURE__ */ new Set();
@@ -44749,7 +44815,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     paths,
     optimizeWarning
   }) {
-    let [dismissed2, setDismissed] = (0, import_react27.useState)(!1), [confirming3, setConfirming] = (0, import_react27.useState)(!1), [busy13, setBusy2] = (0, import_react27.useState)(!1), [progress, setProgress] = (0, import_react27.useState)(null), [failures, setFailures] = (0, import_react27.useState)([]), showWarning = optimizeWarning && !dismissed2, id = (suffix) => `${idPrefix}-${suffix}`;
+    let [dismissed2, setDismissed] = (0, import_react27.useState)(!1), [confirming3, setConfirming] = (0, import_react27.useState)(!1), [busy14, setBusy2] = (0, import_react27.useState)(!1), [progress, setProgress] = (0, import_react27.useState)(null), [failures, setFailures] = (0, import_react27.useState)([]), showWarning = optimizeWarning && !dismissed2, id = (suffix) => `${idPrefix}-${suffix}`;
     async function preview() {
       setBusy2(!0);
       try {
@@ -44792,7 +44858,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           type: "button",
           id: id("download"),
           ref: tooltipRef(tips.cloudDownload),
-          disabled: busy13,
+          disabled: busy14,
           onClick: () => {
             preview();
           },
@@ -44807,7 +44873,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             id: id("download-confirm"),
             ref: tooltipRef(tips.cloudConfirm),
-            disabled: busy13,
+            disabled: busy14,
             onClick: () => {
               confirmDownload();
             },
@@ -44820,7 +44886,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             id: id("download-cancel"),
             ref: tooltipRef(tips.cloudCancel),
-            disabled: busy13,
+            disabled: busy14,
             onClick: () => setConfirming(!1),
             children: t("cloud.downloadCancel")
           }
@@ -44837,7 +44903,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             type: "button",
             id: id("optimize-dismiss"),
             ref: tooltipRef(tips.cloudOptimizeDismiss),
-            disabled: busy13,
+            disabled: busy14,
             onClick: () => {
               dismiss2();
             },
@@ -45826,26 +45892,26 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }), islandRoot2 = mountIsland(el("cloud-report"), (0, import_react29.createElement)(CloudFilesReport)));
   }
   async function loadCloud() {
-    let token12 = ++state.cloudToken;
+    let token13 = ++state.cloudToken;
     beginBusy();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate);
     try {
       let response = await fetch(
         `/api/cloud-files?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token12 !== state.cloudToken) return;
+      if (token13 !== state.cloudToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.cloudToken) return;
+      if (token13 !== state.cloudToken) return;
       if (!response.ok || payload === null) {
         failStatus(serverMessage(payload, t("cloud.unreadable"))), settle = "retry";
         return;
       }
       latest = payload, el("cloud-status").textContent = "", updateScope(), emit7(), settle = "report";
     } catch {
-      if (token12 !== state.cloudToken) return;
+      if (token13 !== state.cloudToken) return;
       failStatus(t("cloud.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.cloudToken) return;
+      if (token13 !== state.cloudToken) return;
       endBusy(), settle === "retry" && el("cloud-refresh").focus(), settle === "report" && el("cloud-report").focus();
     }
   }
@@ -94322,8 +94388,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   function fieldEditFingerprint(request) {
     return `${request.ids.join(",")}|${request.field}|${request.value}|${request.files ? "1" : "0"}`;
   }
-  function fieldEditApplyReady(plan, previewed, current5, writable, busy13) {
-    return !plan || !previewed || !writable || busy13 || plan.changes.length === 0 ? !1 : fieldEditFingerprint(previewed) === fieldEditFingerprint(current5);
+  function fieldEditApplyReady(plan, previewed, current5, writable, busy14) {
+    return !plan || !previewed || !writable || busy14 || plan.changes.length === 0 ? !1 : fieldEditFingerprint(previewed) === fieldEditFingerprint(current5);
   }
   function fieldEditSelectedText(count) {
     return t("fieldEdit.selected", { count });
@@ -94631,11 +94697,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     trackId: trackId3,
     variant
   }) {
-    let night = usePlayedTonight(), [busy13, setBusy2] = (0, import_react35.useState)(!1);
+    let night = usePlayedTonight(), [busy14, setBusy2] = (0, import_react35.useState)(!1);
     if (trackId3 === null) return null;
     let inOverlay = night.overlay.has(trackId3), label = inOverlay ? t("playedTonight.clear") : t("playedTonight.markAction"), tip = inOverlay ? tips.playedTonightClear : tips.playedTonightButton;
     async function run(task) {
-      if (!busy13) {
+      if (!busy14) {
         setBusy2(!0);
         try {
           await task();
@@ -94656,7 +94722,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": label,
           ref: tooltipRef(tip),
-          disabled: busy13,
+          disabled: busy14,
           onClick: () => {
             let space = playedTonightSpace();
             run(
@@ -94673,7 +94739,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": t("playedTonight.save"),
           ref: tooltipRef(tips.playedTonightSave),
-          disabled: busy13,
+          disabled: busy14,
           onClick: () => {
             run(() => savePlayedTonightCrate(playedTonightSpace()));
           },
@@ -94687,7 +94753,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           className: "played-tonight-button",
           "aria-label": t("playedTonight.undo"),
           ref: tooltipRef(tips.playedTonightUndo),
-          disabled: busy13,
+          disabled: busy14,
           onClick: () => {
             run(() => undoPlayedTonightCrate(playedTonightSpace()));
           },
@@ -95599,13 +95665,13 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return target ? (play(target.id), !0) : !1;
   }
   function loadCues(id) {
-    let token12 = ++cueToken;
+    let token13 = ++cueToken;
     cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), readCues(id).then(
       (found) => {
-        token12 !== cueToken || trackId !== id || (cues = found.cues, waveMarks = found, waveform?.setMarkers(id, found), emit8());
+        token13 !== cueToken || trackId !== id || (cues = found.cues, waveMarks = found, waveform?.setMarkers(id, found), emit8());
       },
       () => {
-        token12 !== cueToken || trackId !== id || (cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), emit8());
+        token13 !== cueToken || trackId !== id || (cues = [], waveMarks = { cues: [], loops: [], beatgrid: [] }, waveform?.setMarkers(id, waveMarks), emit8());
       }
     );
   }
@@ -95675,8 +95741,8 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   // src/lib/tracks/wave-preview.ts
   function previewSeconds(fraction, durationMs) {
     if (!Number.isFinite(fraction) || !Number.isFinite(durationMs) || durationMs <= 0) return 0;
-    let seconds = Math.min(1, Math.max(0, fraction)) * durationMs / 1e3, last5 = Math.max(0, durationMs / 1e3 - 1);
-    return Math.round(Math.min(seconds, last5) * 10) / 10;
+    let seconds = Math.min(1, Math.max(0, fraction)) * durationMs / 1e3, last6 = Math.max(0, durationMs / 1e3 - 1);
+    return Math.round(Math.min(seconds, last6) * 10) / 10;
   }
   function loadThumb(id, space) {
     let key = `${space}\0${id}`, pending3 = thumbs.get(key);
@@ -96170,7 +96236,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     return EDIT_FIELDS.includes(value) ? value : "genre";
   }
   function FieldEditorBar({ selectedIds }) {
-    let list = useTrackList(), [field2, setField] = (0, import_react43.useState)("genre"), [value, setValue] = (0, import_react43.useState)(""), [plan, setPlan] = (0, import_react43.useState)(null), [previewed, setPreviewed] = (0, import_react43.useState)(null), [busy13, setBusy2] = (0, import_react43.useState)(!1), [status5, setStatus] = (0, import_react43.useState)(""), [writeFiles, setWriteFiles] = (0, import_react43.useState)(!1), idsKey = selectedIds.join(",");
+    let list = useTrackList(), [field2, setField] = (0, import_react43.useState)("genre"), [value, setValue] = (0, import_react43.useState)(""), [plan, setPlan] = (0, import_react43.useState)(null), [previewed, setPreviewed] = (0, import_react43.useState)(null), [busy14, setBusy2] = (0, import_react43.useState)(!1), [status5, setStatus] = (0, import_react43.useState)(""), [writeFiles, setWriteFiles] = (0, import_react43.useState)(!1), idsKey = selectedIds.join(",");
     (0, import_react43.useEffect)(() => {
       let count = idsKey === "" ? 0 : idsKey.split(",").filter(Boolean).length;
       setPlan(null), setPreviewed(null), setBusy2(!1), setStatus(fieldEditShows(count) ? fieldEditSelectedText(count) : "");
@@ -96178,7 +96244,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     let current5 = (0, import_react43.useMemo)(
       () => ({ ids: [...selectedIds], field: field2, value, files: writeFiles }),
       [selectedIds, field2, value, writeFiles]
-    ), applyReady = fieldEditApplyReady(plan, previewed, current5, list.writable, busy13);
+    ), applyReady = fieldEditApplyReady(plan, previewed, current5, list.writable, busy14);
     if (!fieldEditShows(selectedIds.length)) return null;
     async function onPreview() {
       let fieldNode = document.querySelector("#field-edit-field"), valueNode = document.querySelector("#field-edit-value"), nextField = asEditField(fieldNode?.value ?? field2), nextValue = valueNode?.value ?? value;
@@ -96205,7 +96271,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       }
     }
     async function onApply() {
-      if (fieldEditApplyReady(plan, previewed, current5, list.writable, busy13)) {
+      if (fieldEditApplyReady(plan, previewed, current5, list.writable, busy14)) {
         setBusy2(!0);
         try {
           await applyFieldEdit(current5.ids, current5.field, current5.value, writeFiles);
@@ -96224,7 +96290,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           {
             id: "field-edit-field",
             value: field2,
-            disabled: busy13,
+            disabled: busy14,
             ref: tooltipRef2(tips.fieldEditField),
             onChange: (event) => setField(asEditField(event.currentTarget.value)),
             children: EDIT_FIELDS.map((name) => /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("option", { value: name, children: fieldEditLabel(name) }, name))
@@ -96239,7 +96305,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "field-edit-value",
             type: "text",
             value,
-            disabled: busy13,
+            disabled: busy14,
             ref: tooltipRef2(tips.fieldEditValue),
             onChange: (event) => setValue(event.currentTarget.value),
             onInput: (event) => setValue(event.currentTarget.value)
@@ -96253,7 +96319,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             id: "field-edit-write-files",
             type: "checkbox",
             checked: writeFiles,
-            disabled: busy13,
+            disabled: busy14,
             ref: tooltipRef2(tips.fieldEditWriteFiles),
             onChange: (event) => setWriteFiles(event.currentTarget.checked)
           }
@@ -96269,7 +96335,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
           variant: "outlined",
           sx: BUTTON_SX,
           ref: tooltipRef2(tips.fieldEditPreview),
-          disabled: busy13,
+          disabled: busy14,
           onClick: () => {
             onPreview();
           },
@@ -96442,9 +96508,9 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
         }
         if (sameIds(selectedIds, ids)) return;
         setSelectedIds(ids);
-        let last5 = ids[ids.length - 1];
-        if (last5 !== list.selectedId) {
-          let track2 = view2.find((row) => row.id === last5);
+        let last6 = ids[ids.length - 1];
+        if (last6 !== list.selectedId) {
+          let track2 = view2.find((row) => row.id === last6);
           track2?.entry ? list.selectEntry(track2.id) : track2 && list.selectTrack(track2.id);
         }
         onFocusList();
@@ -96720,7 +96786,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), islandRoot3 = mountIsland(el("drift-report"), (0, import_react46.createElement)(DriftReport)));
   }
   async function loadDrift() {
-    let token12 = ++state.driftToken;
+    let token13 = ++state.driftToken;
     beginBusy2();
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -96732,19 +96798,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let response = await fetch(
         `/api/tempo-drift?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token12 !== state.driftToken) return;
+      if (token13 !== state.driftToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.driftToken) return;
+      if (token13 !== state.driftToken) return;
       if (!response.ok || payload === null) {
         failStatus2(serverMessage(payload, t("drift.unreadable"))), settle = "retry";
         return;
       }
       latest2 = payload, el("drift-status").textContent = "", updateScope2(), emit9(), settle = "report";
     } catch {
-      if (token12 !== state.driftToken) return;
+      if (token13 !== state.driftToken) return;
       failStatus2(t("drift.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.driftToken) return;
+      if (token13 !== state.driftToken) return;
       endBusy2(), settle === "retry" && el("drift-refresh").focus(), settle === "report" && el("drift-report").focus();
     }
   }
@@ -96984,7 +97050,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), islandRoot4 = mountIsland(el("octave-report"), (0, import_react47.createElement)(OctaveReport)));
   }
   async function loadOctave() {
-    let token12 = ++state.octaveToken;
+    let token13 = ++state.octaveToken;
     beginBusy3();
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -96996,19 +97062,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
       let response = await fetch(
         `/api/bpm-sanity?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token12 !== state.octaveToken) return;
+      if (token13 !== state.octaveToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.octaveToken) return;
+      if (token13 !== state.octaveToken) return;
       if (!response.ok || payload === null) {
         failStatus3(serverMessage(payload, t("octave.unreadable"))), settle = "retry";
         return;
       }
       latest3 = payload, el("octave-status").textContent = "", updateScope3(), emit10(), settle = "report";
     } catch {
-      if (token12 !== state.octaveToken) return;
+      if (token13 !== state.octaveToken) return;
       failStatus3(t("octave.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.octaveToken) return;
+      if (token13 !== state.octaveToken) return;
       endBusy3(), settle === "retry" && el("octave-refresh").focus(), settle === "report" && el("octave-report").focus();
     }
   }
@@ -97276,7 +97342,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     }), islandRoot5 = mountIsland(el("players-report"), (0, import_react48.createElement)(PlayerCompatReport)));
   }
   async function loadPlayers() {
-    let token12 = ++state.playersToken;
+    let token13 = ++state.playersToken;
     beginBusy4();
     let settle = "none", player2 = el("players-target").value || "club", params = new URLSearchParams({
       space: state.space,
@@ -97286,19 +97352,19 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     state.activeCrate !== "all" && params.set("crate", String(state.activeCrate));
     try {
       let response = await fetch(`/api/player-compat?${params.toString()}`);
-      if (token12 !== state.playersToken) return;
+      if (token13 !== state.playersToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.playersToken) return;
+      if (token13 !== state.playersToken) return;
       if (!response.ok || payload === null) {
         failStatus4(serverMessage(payload, t("players.unreadable"))), settle = "retry";
         return;
       }
       latest4 = payload, el("players-status").textContent = "", updateScope4(), emit11(), settle = "report";
     } catch {
-      if (token12 !== state.playersToken) return;
+      if (token13 !== state.playersToken) return;
       failStatus4(t("players.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.playersToken) return;
+      if (token13 !== state.playersToken) return;
       endBusy4(), settle === "retry" && el("players-refresh").focus(), settle === "report" && el("players-report").focus();
     }
   }
@@ -97530,11 +97596,11 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     );
     let warning = stickBackupWarningText(report);
     warning && parts.push(warning);
-    let last5 = report.last_backup;
-    return last5 && typeof last5.dest == "string" && typeof last5.at == "string" && parts.push(
+    let last6 = report.last_backup;
+    return last6 && typeof last6.dest == "string" && typeof last6.at == "string" && parts.push(
       t("stickBackup.last", {
-        dest: last5.dest,
-        date: last5.at.slice(0, 10)
+        dest: last6.dest,
+        date: last6.at.slice(0, 10)
       })
     ), parts.join(" ");
   }
@@ -97551,34 +97617,34 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickBackupPanel.tsx
   function StickBackupPanel() {
-    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react49.useState)(""), [report, setReport] = (0, import_react49.useState)(null), [error2, setError] = (0, import_react49.useState)(""), [busy13, setBusy2] = (0, import_react49.useState)(!1), tokenRef = (0, import_react49.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy13;
+    let live = (0, import_react49.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), source2 = portableDriveRoot(live.stickDrive || ""), [dest, setDest] = (0, import_react49.useState)(""), [report, setReport] = (0, import_react49.useState)(null), [error2, setError] = (0, import_react49.useState)(""), [busy14, setBusy2] = (0, import_react49.useState)(!1), tokenRef = (0, import_react49.useRef)(0), ready = !!source2 && hasStickBackupDest(dest) && !busy14;
     (0, import_react49.useEffect)(() => {
       if (!source2) {
         setReport(null);
         return;
       }
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setError(""), fetchStickBackupStatus(source2).then((payload) => {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport(payload);
         let remembered = payload.last_backup?.dest;
         setDest(typeof remembered == "string" ? remembered : "");
       }).catch((caught) => {
-        token12 === tokenRef.current && setError(failureOf(caught).message);
+        token13 === tokenRef.current && setError(failureOf(caught).message);
       });
     }, [source2]);
     async function run(action, confirm) {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = action === "preview" && !confirm ? await fetchStickBackupPreview(source2, dest) : await postStickBackup(action, source2, dest, confirm);
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport(payload);
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime259.jsxs)("section", { id: "stick-backup", className: "operations", "aria-labelledby": "stick-backup-heading", children: [
@@ -97718,7 +97784,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickMastersPanel.tsx
   function StickMastersPanel() {
-    let live = (0, import_react50.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react50.useState)("wav"), [report, setReport] = (0, import_react50.useState)(null), [error2, setError] = (0, import_react50.useState)(""), [busy13, setBusy2] = (0, import_react50.useState)(!1);
+    let live = (0, import_react50.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), stick = portableDriveRoot(live.stickDrive || ""), [format, setFormat] = (0, import_react50.useState)("wav"), [report, setReport] = (0, import_react50.useState)(null), [error2, setError] = (0, import_react50.useState)(""), [busy14, setBusy2] = (0, import_react50.useState)(!1);
     async function review() {
       setBusy2(!0), setError("");
       try {
@@ -97817,7 +97883,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy13,
+            disabled: busy14,
             ref: tooltipRef2(tips.stickMastersReview),
             onClick: () => {
               review();
@@ -97833,7 +97899,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy13,
+            disabled: busy14,
             ref: tooltipRef2(tips.stickMastersWrite),
             onClick: () => {
               write2();
@@ -97849,7 +97915,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX3,
-            disabled: busy13,
+            disabled: busy14,
             ref: tooltipRef2(tips.stickMastersUndo),
             onClick: () => {
               undo();
@@ -97928,31 +97994,31 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
 
   // src/components/StickRekordboxPanel.tsx
   function StickRekordboxPanel() {
-    let live = (0, import_react51.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), drive = portableDriveRoot(live.stickDrive || ""), [report, setReport] = (0, import_react51.useState)(null), [error2, setError] = (0, import_react51.useState)(""), [busy13, setBusy2] = (0, import_react51.useState)(!1), [premergeFolder, setPremergeFolder] = (0, import_react51.useState)(""), [usePremerge, setUsePremerge] = (0, import_react51.useState)(!1), tokenRef = (0, import_react51.useRef)(0), ready = !!drive && !busy13;
+    let live = (0, import_react51.useSyncExternalStore)(subscribePortable, portableSnapshot, portableSnapshot), drive = portableDriveRoot(live.stickDrive || ""), [report, setReport] = (0, import_react51.useState)(null), [error2, setError] = (0, import_react51.useState)(""), [busy14, setBusy2] = (0, import_react51.useState)(!1), [premergeFolder, setPremergeFolder] = (0, import_react51.useState)(""), [usePremerge, setUsePremerge] = (0, import_react51.useState)(!1), tokenRef = (0, import_react51.useRef)(0), ready = !!drive && !busy14;
     (0, import_react51.useEffect)(() => {
       if (!drive) {
         setReport(null);
         return;
       }
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setError(""), fetchStickRekordbox(drive).then((payload) => {
-        token12 === tokenRef.current && setReport(payload);
+        token13 === tokenRef.current && setReport(payload);
       }).catch((caught) => {
-        token12 === tokenRef.current && setError(failureOf(caught).message);
+        token13 === tokenRef.current && setError(failureOf(caught).message);
       });
     }, [drive]);
     async function run(body2) {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postStickRekordbox({ drive, ...body2 });
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport(payload);
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     let folders = report?.premerge?.folders ?? [], restoreSource = usePremerge ? "premerge" : "snapshot";
@@ -98669,39 +98735,39 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
   }
   async function loadStickView() {
     wireStick();
-    let token12 = ++state.stickToken;
+    let token13 = ++state.stickToken;
     beginBusy6();
     try {
       let response = await fetch("/api/stick-health");
-      if (token12 !== state.stickToken) return;
+      if (token13 !== state.stickToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.stickToken) return;
+      if (token13 !== state.stickToken) return;
       if (!response.ok || payload === null || !Array.isArray(payload.drives)) {
         statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy6();
         return;
       }
       drives = payload.drives.filter((row) => typeof row.path == "string" && row.path !== ""), paintDrives(), statusText2 = drives.length ? "" : t("stick.noDrives"), el("stick-status").textContent = statusText2, endBusy6(), drives.length === 1 && drives[0] && await runStickCheck(drives[0].path);
     } catch {
-      if (token12 !== state.stickToken) return;
+      if (token13 !== state.stickToken) return;
       statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy6();
     }
   }
   async function runStickCheck(path) {
     wireStick();
-    let token12 = ++state.stickToken;
+    let token13 = ++state.stickToken;
     beginBusy6();
     try {
       let response = await fetch(`/api/stick-health?drive=${encodeURIComponent(path)}`);
-      if (token12 !== state.stickToken) return;
+      if (token13 !== state.stickToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.stickToken) return;
+      if (token13 !== state.stickToken) return;
       if (!response.ok || payload === null || typeof payload.status != "string") {
         statusText2 = serverMessage(payload, t("stick.unreadable")), el("stick-status").textContent = statusText2, endBusy6(), el("stick-run").focus();
         return;
       }
       latest6 = payload, statusText2 = "", el("stick-status").textContent = "", endBusy6(), el("stick-report").focus();
     } catch {
-      if (token12 !== state.stickToken) return;
+      if (token13 !== state.stickToken) return;
       statusText2 = t("stick.unreadable"), el("stick-status").textContent = statusText2, endBusy6(), el("stick-run").focus();
     }
   }
@@ -100119,7 +100185,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section: section2,
     onReload
   }) {
-    let count = section2?.count ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react58.useState)(""), [busy13, setBusy2] = (0, import_react58.useState)(!1), [canApply3, setCanApply] = (0, import_react58.useState)(!1);
+    let count = section2?.count ?? 0, tracks = section2?.tracks ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react58.useState)(""), [busy14, setBusy2] = (0, import_react58.useState)(!1), [canApply3, setCanApply] = (0, import_react58.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -100161,7 +100227,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.suspiciousCues),
                 "data-health-action": "cues-preview",
-                disabled: busy13,
+                disabled: busy14,
                 onClick: () => {
                   review();
                 },
@@ -100177,7 +100243,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.suspiciousCues),
                 "data-health-action": "cues-apply",
-                disabled: busy13 || !canApply3,
+                disabled: busy14 || !canApply3,
                 onClick: () => {
                   removeDuplicates();
                 },
@@ -100371,7 +100437,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     section: section2,
     onReload
   }) {
-    let count = section2?.count ?? 0, groups = section2?.groups ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react58.useState)(""), [busy13, setBusy2] = (0, import_react58.useState)(!1), [canApply3, setCanApply] = (0, import_react58.useState)(!1);
+    let count = section2?.count ?? 0, groups = section2?.groups ?? [], accordion = useSectionOpen(count > 0), [note2, setNote] = (0, import_react58.useState)(""), [busy14, setBusy2] = (0, import_react58.useState)(!1), [canApply3, setCanApply] = (0, import_react58.useState)(!1);
     async function review() {
       setBusy2(!0), setCanApply(!1);
       try {
@@ -100415,7 +100481,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.healthPathFormsReview),
                 "data-health-action": "path-forms-preview",
-                disabled: busy13,
+                disabled: busy14,
                 onClick: () => {
                   review();
                 },
@@ -100431,7 +100497,7 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
                 sx: BUTTON_SX6,
                 ref: tooltipRef2(tips.healthPathFormsConfirm),
                 "data-health-action": "path-forms-apply",
-                disabled: busy13 || !canApply3,
+                disabled: busy14 || !canApply3,
                 onClick: () => {
                   keepOne();
                 },
@@ -100641,26 +100707,26 @@ Pass \`onStylesheetError\` to the export to handle this yourself.`)
     host2 instanceof HTMLElement && (listRoot && listHost !== host2 && (listRoot.unmount(), listRoot = void 0), listHost = host2, listRoot = mountIsland(host2, (0, import_react59.createElement)(HealthListChrome), listRoot), emitHealth());
   }
   async function loadHealth() {
-    let token12 = ++state.healthToken;
+    let token13 = ++state.healthToken;
     beginBusy7();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate);
     try {
       let response = await fetch(
         `/api/library-health?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token12 !== state.healthToken) return;
+      if (token13 !== state.healthToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.healthToken) return;
+      if (token13 !== state.healthToken) return;
       if (!response.ok || payload === null) {
         failStatus6(serverMessage(payload, t("health.unreadable"))), settle = "retry";
         return;
       }
       latest8 = payload, status = "", emitHealth(), settle = "report";
     } catch {
-      if (token12 !== state.healthToken) return;
+      if (token13 !== state.healthToken) return;
       failStatus6(t("health.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.healthToken) return;
+      if (token13 !== state.healthToken) return;
       endBusy7(), settle === "retry" && el("health-refresh").focus(), settle === "report" && el("health-report").focus();
     }
   }
@@ -101213,10 +101279,10 @@ ${card.lines.join(`
             ),
             count ? /* @__PURE__ */ (0, import_jsx_runtime276.jsxs)(import_jsx_runtime276.Fragment, { children: [
               /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("ul", { children: shown.map((row, index) => {
-                let last5 = row.last_played == null ? t("stats.never") : clockLabel(row.last_played) || "—";
+                let last6 = row.last_played == null ? t("stats.never") : clockLabel(row.last_played) || "—";
                 return /* @__PURE__ */ (0, import_jsx_runtime276.jsx)("li", { children: t("stats.idleRow", {
                   title: [row.artist, row.name].filter(Boolean).join(" — ") || row.name || "—",
-                  last: last5
+                  last: last6
                 }) }, `${row.id ?? row.asset_id ?? index}:${row.name ?? ""}`);
               }) }),
               extra ? noteLine(t("stats.more", { count: extra })) : null
@@ -101319,13 +101385,13 @@ ${card.lines.join(`
       status5.textContent = t("wrapped.badYear"), el("wrapped-year").focus();
       return;
     }
-    let token12 = ++wrappedToken, button = el("wrapped-open");
+    let token13 = ++wrappedToken, button = el("wrapped-open");
     button.disabled = !0, status5.textContent = t("wrapped.checking");
     try {
       let response = await fetch(`/api/wrapped?year=${year}`), payload = await readJSON(response).catch(
         () => null
       );
-      if (token12 !== wrappedToken) return;
+      if (token13 !== wrappedToken) return;
       if (!response.ok || payload === null) {
         status5.textContent = serverMessage(payload, t("wrapped.unreadable"));
         return;
@@ -101345,10 +101411,10 @@ ${card.lines.join(`
         wrappedRoot
       );
     } catch {
-      if (token12 !== wrappedToken) return;
+      if (token13 !== wrappedToken) return;
       status5.textContent = t("wrapped.unreachable");
     } finally {
-      if (token12 !== wrappedToken) return;
+      if (token13 !== wrappedToken) return;
       button.disabled = !1;
     }
   }
@@ -101393,24 +101459,24 @@ ${card.lines.join(`
     reportHost = report, panelRoot2 = mountIsland(report, (0, import_react62.createElement)(StatsPanel), panelRoot2);
   }
   async function loadHistoryStats() {
-    let token12 = ++state.statsToken;
+    let token13 = ++state.statsToken;
     beginBusy8();
     let settle = "none";
     try {
       let response = await fetch(`/api/history-stats?${currentQuery()}`);
-      if (token12 !== state.statsToken) return;
+      if (token13 !== state.statsToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.statsToken) return;
+      if (token13 !== state.statsToken) return;
       if (!response.ok || payload === null) {
         failStatus7(serverMessage(payload, t("stats.unreadable"))), settle = "retry";
         return;
       }
       latest9 = payload, el("stats-status").textContent = "", el("stats-scope").textContent = t("gig.wholeSpace"), emit13(), settle = "report";
     } catch {
-      if (token12 !== state.statsToken) return;
+      if (token13 !== state.statsToken) return;
       failStatus7(t("stats.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.statsToken) return;
+      if (token13 !== state.statsToken) return;
       endBusy8(), settle === "retry" && el("stats-refresh").focus(), settle === "report" && el("stats-report").focus();
     }
   }
@@ -101745,7 +101811,7 @@ ${card.lines.join(`
     panelRoot3 && panelHost2 !== panel && (panelRoot3.unmount(), panelRoot3 = void 0), panelHost2 = panel, panelRoot3 = mountIsland(panel, (0, import_react65.createElement)(ScanPanel), panelRoot3);
   }
   async function loadScan(depth) {
-    let chosen4 = resolveDepth(depth), token12 = ++state.scanToken;
+    let chosen4 = resolveDepth(depth), token13 = ++state.scanToken;
     beginBusy9();
     let settle = "none";
     if (chosen4 === "full" && state.activeCrate === "all") {
@@ -101758,19 +101824,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/file-scan?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&depth=${encodeURIComponent(chosen4)}`
       );
-      if (token12 !== state.scanToken) return;
+      if (token13 !== state.scanToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.scanToken) return;
+      if (token13 !== state.scanToken) return;
       if (!response.ok || payload === null) {
         failStatus8(serverMessage(payload, t("scan.unreadable"))), settle = "retry";
         return;
       }
       latest10 = payload, expanded.clear(), status3 = "", emitHealth(), settle = "report";
     } catch {
-      if (token12 !== state.scanToken) return;
+      if (token13 !== state.scanToken) return;
       failStatus8(t("scan.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.scanToken) return;
+      if (token13 !== state.scanToken) return;
       endBusy9(), settle === "retry" && el("scan-quick").focus(), settle === "report" && el("scan-report").focus();
     }
   }
@@ -101911,7 +101977,7 @@ ${card.lines.join(`
     paused,
     revision
   }) {
-    let space = state.space, [report, setReport] = (0, import_react66.useState)(null), [status5, setStatus] = (0, import_react66.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react66.useState)(""), [drop, setDrop] = (0, import_react66.useState)(""), [genre, setGenre] = (0, import_react66.useState)(""), [parent, setParent] = (0, import_react66.useState)(""), [field2, setField] = (0, import_react66.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react66.useState)(!1), [plan, setPlan] = (0, import_react66.useState)(null), [busy13, setBusy2] = (0, import_react66.useState)(!1);
+    let space = state.space, [report, setReport] = (0, import_react66.useState)(null), [status5, setStatus] = (0, import_react66.useState)(() => t("families.loading")), [drag, setDrag] = (0, import_react66.useState)(""), [drop, setDrop] = (0, import_react66.useState)(""), [genre, setGenre] = (0, import_react66.useState)(""), [parent, setParent] = (0, import_react66.useState)(""), [field2, setField] = (0, import_react66.useState)("grouping"), [overwrite, setOverwrite] = (0, import_react66.useState)(!1), [plan, setPlan] = (0, import_react66.useState)(null), [busy14, setBusy2] = (0, import_react66.useState)(!1);
     (0, import_react66.useEffect)(() => {
       let controller = new AbortController(), alive = !0;
       return (async () => {
@@ -101927,7 +101993,7 @@ ${card.lines.join(`
         alive = !1, controller.abort();
       };
     }, [revision, space]);
-    let names = report ? Object.keys(report.parents).sort((left3, right3) => left3.localeCompare(right3)) : [], selected3 = names.includes(genre) ? genre : names[0] ?? "", targets = report && selected3 ? moveTargets(report.parents, selected3) : [], parentValue = parent !== "" && targets.includes(parent) ? parent : "", locked = paused || busy13;
+    let names = report ? Object.keys(report.parents).sort((left3, right3) => left3.localeCompare(right3)) : [], selected3 = names.includes(genre) ? genre : names[0] ?? "", targets = report && selected3 ? moveTargets(report.parents, selected3) : [], parentValue = parent !== "" && targets.includes(parent) ? parent : "", locked = paused || busy14;
     async function move(name, nextParent) {
       if (!(!name || locked)) {
         setBusy2(!0);
@@ -102004,7 +102070,7 @@ ${card.lines.join(`
         }
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy13, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime279.jsxs)("section", { className: "genre-families", "aria-labelledby": "genre-families-heading", "aria-busy": busy14, children: [
       /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("h3", { id: "genre-families-heading", children: t("families.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { className: "gig-note", children: t("families.intro") }),
       /* @__PURE__ */ (0, import_jsx_runtime279.jsx)("p", { id: "genre-families-status", className: "gig-status", role: "status", "aria-live": "polite", children: status5 }),
@@ -102415,7 +102481,7 @@ ${card.lines.join(`
     group,
     chosen: chosen4,
     plan,
-    busy: busy13,
+    busy: busy14,
     canApply: canApply3,
     onPreview,
     onApply,
@@ -102432,7 +102498,7 @@ ${card.lines.join(`
             name: `tags-${group.key}`,
             value: spelling.value,
             checked: spelling.value === chosen4,
-            disabled: busy13,
+            disabled: busy14,
             onChange: (event) => onSelect(event.currentTarget.value)
           }
         ),
@@ -102450,7 +102516,7 @@ ${card.lines.join(`
             ref: tooltipRef2(tips.tagsPreview),
             "data-tags-action": "preview",
             "data-key": group.key,
-            disabled: busy13 || !chosen4,
+            disabled: busy14 || !chosen4,
             onClick: onPreview,
             children: t("tags.preview")
           }
@@ -102466,7 +102532,7 @@ ${card.lines.join(`
             "data-tags-action": "apply",
             "data-key": group.key,
             disabled: !canApply3 || !!(plan && plan.value === chosen4 && !plan.changes.length),
-            startIcon: busy13 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
+            startIcon: busy14 ? /* @__PURE__ */ (0, import_jsx_runtime281.jsx)(CircularProgress_default, { size: 16, color: "inherit" }) : void 0,
             onClick: onApply,
             children: t("tags.apply")
           }
@@ -102707,7 +102773,7 @@ ${card.lines.join(`
     panelRoot4 && panelHost3 !== panel && (panelRoot4.unmount(), panelRoot4 = void 0), panelHost3 = panel, panelRoot4 = mountIsland(panel, (0, import_react68.createElement)(TagsPanel), panelRoot4);
   }
   async function loadTags() {
-    let token12 = ++state.tagsToken;
+    let token13 = ++state.tagsToken;
     plans.clear(), selectedByKey.clear(), openKeys.clear(), beginBusy10();
     let settle = "none";
     try {
@@ -102716,27 +102782,27 @@ ${card.lines.join(`
           action: "clean-preview",
           space: state.space
         }));
-        if (token12 !== state.tagsToken) return;
+        if (token13 !== state.tagsToken) return;
         titlePlan = payload, latest11 = null, mappingPlan = null, status4 = titlesPreviewSummary(payload), settle = "report";
       } else {
         let response = await fetch(
           `/api/tag-clusters?space=${encodeURIComponent(state.space)}&field=${encodeURIComponent(field)}`
         );
-        if (token12 !== state.tagsToken) return;
+        if (token13 !== state.tagsToken) return;
         let payload = await readJSON(response).catch(() => null);
-        if (token12 !== state.tagsToken) return;
+        if (token13 !== state.tagsToken) return;
         if (!response.ok || payload === null) {
           failStatus9(serverMessage(payload, t("tags.unreadable"))), settle = "retry";
           return;
         }
-        if (latest11 = payload, titlePlan = null, mappingPlan = await readMappingPreview(token12), token12 !== state.tagsToken) return;
+        if (latest11 = payload, titlePlan = null, mappingPlan = await readMappingPreview(token13), token13 !== state.tagsToken) return;
         status4 = "", settle = "report";
       }
     } catch (error2) {
-      if (token12 !== state.tagsToken) return;
+      if (token13 !== state.tagsToken) return;
       error2 instanceof TypeError ? failStatus9(t("tags.unreachable")) : failStatus9(failureOf(error2).message), settle = "retry";
     } finally {
-      if (token12 !== state.tagsToken) return;
+      if (token13 !== state.tagsToken) return;
       endBusy10(), emitHealth(), settle === "retry" && el("tags-refresh").focus(), settle === "report" && el("tags-report").focus();
     }
   }
@@ -102847,15 +102913,15 @@ ${card.lines.join(`
     let plan = payload;
     return Array.isArray(plan.changes) ? plan : null;
   }
-  async function readMappingPreview(token12) {
+  async function readMappingPreview(token13) {
     try {
       let payload = await postJSON("/api/tag-clusters", filesPayload({
         action: "refresh-preview",
         space: state.space
       }));
-      return token12 !== state.tagsToken ? null : asMappingPlan(payload);
+      return token13 !== state.tagsToken ? null : asMappingPlan(payload);
     } catch {
-      return token12 !== state.tagsToken, null;
+      return token13 !== state.tagsToken, null;
     }
   }
   function failStatus9(message) {
@@ -104059,36 +104125,36 @@ ${card.lines.join(`
 
   // src/components/LanStagePanel.tsx
   function LanStagePanel() {
-    let [host2, setHost] = (0, import_react72.useState)(""), [port, setPort] = (0, import_react72.useState)("8766"), [code, setCode] = (0, import_react72.useState)(""), [selected3, setSelected] = (0, import_react72.useState)([]), [previewIds, setPreviewIds] = (0, import_react72.useState)([]), [fingerprint, setFingerprint] = (0, import_react72.useState)(""), [report, setReport] = (0, import_react72.useState)(null), [status5, setStatus] = (0, import_react72.useState)(null), [inboxId, setInboxId] = (0, import_react72.useState)(""), [acceptReady, setAcceptReady] = (0, import_react72.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react72.useState)(!1), [error2, setError] = (0, import_react72.useState)(""), [busy13, setBusy2] = (0, import_react72.useState)(!1), tokenRef = (0, import_react72.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host2.trim() !== "" && Number.isInteger(portNumber), snapshotId8 = report?.snapshot_id || status5?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
+    let [host2, setHost] = (0, import_react72.useState)(""), [port, setPort] = (0, import_react72.useState)("8766"), [code, setCode] = (0, import_react72.useState)(""), [selected3, setSelected] = (0, import_react72.useState)([]), [previewIds, setPreviewIds] = (0, import_react72.useState)([]), [fingerprint, setFingerprint] = (0, import_react72.useState)(""), [report, setReport] = (0, import_react72.useState)(null), [status5, setStatus] = (0, import_react72.useState)(null), [inboxId, setInboxId] = (0, import_react72.useState)(""), [acceptReady, setAcceptReady] = (0, import_react72.useState)(!1), [discardArmed, setDiscardArmed] = (0, import_react72.useState)(!1), [error2, setError] = (0, import_react72.useState)(""), [busy14, setBusy2] = (0, import_react72.useState)(!1), tokenRef = (0, import_react72.useRef)(0), crates = state.crates.filter((crate) => crate.name), portNumber = Number(port), sendReady = canSend(selected3, previewIds, fingerprint) && host2.trim() !== "" && Number.isInteger(portNumber), snapshotId8 = report?.snapshot_id || status5?.inbox?.find((item) => item.id === inboxId)?.snapshot_id || "";
     function toggleCrate4(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id)), setFingerprint(""), setPreviewIds([]);
     }
     async function run(body2) {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postLanStage(body2);
-        return token12 !== tokenRef.current ? null : isQueuedWrite(payload) ? (setNotice(t("gigLock.queued")), payload) : (setReport(payload), payload);
+        return token13 !== tokenRef.current ? null : isQueuedWrite(payload) ? (setNotice(t("gigLock.queued")), payload) : (setReport(payload), payload);
       } catch (caught) {
-        return token12 !== tokenRef.current || setError(failureOf(caught).message), null;
+        return token13 !== tokenRef.current || setError(failureOf(caught).message), null;
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     async function refresh() {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await fetchLanStage();
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setStatus(payload);
         let inbox = payload.inbox ?? [];
         inboxId && !inbox.some((item) => item.id === inboxId) && setInboxId("");
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     let line2 = error2 || addedText(report) || stageStatusText(report), problems = [...report?.skipped ?? [], ...report?.failed ?? [], ...report?.unmatched ?? []];
@@ -104105,7 +104171,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13,
+            disabled: busy14,
             ref: tooltipRef2(tips.lanStageListen),
             onClick: () => {
               run({ action: "listen" }).then((payload) => {
@@ -104123,7 +104189,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13,
+            disabled: busy14,
             ref: tooltipRef2(tips.lanStageStop),
             onClick: () => {
               run({ action: "stop" }).then((payload) => {
@@ -104141,7 +104207,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13,
+            disabled: busy14,
             ref: tooltipRef2(tips.lanStageRefresh),
             onClick: () => {
               refresh();
@@ -104160,7 +104226,7 @@ ${card.lines.join(`
           size: "small",
           fullWidth: !0,
           value: inboxId,
-          disabled: busy13 || !(status5?.inbox && status5.inbox.length),
+          disabled: busy14 || !(status5?.inbox && status5.inbox.length),
           slotProps: { htmlInput: { "aria-label": t("lanStage.inboxLabel") } },
           inputRef: tooltipRef2(tips.lanStageInbox),
           onChange: (event) => {
@@ -104186,7 +104252,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13 || !inboxId,
+            disabled: busy14 || !inboxId,
             ref: tooltipRef2(tips.lanStageAccept),
             onClick: () => {
               run({ action: "accept", id: inboxId, confirm: !1 }).then((payload) => {
@@ -104204,7 +104270,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13 || !acceptReady || !inboxId,
+            disabled: busy14 || !acceptReady || !inboxId,
             ref: tooltipRef2(tips.lanStageConfirmAccept),
             onClick: () => {
               run({ action: "accept", id: inboxId, confirm: !0 }).then((payload) => {
@@ -104222,7 +104288,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13 || !snapshotId8,
+            disabled: busy14 || !snapshotId8,
             ref: tooltipRef2(tips.lanStageUndo),
             onClick: () => {
               run({ action: "undo", id: inboxId, snapshot_id: snapshotId8, confirm: !0 }).then(() => {
@@ -104240,7 +104306,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13 || !inboxId,
+            disabled: busy14 || !inboxId,
             ref: tooltipRef2(tips.lanStageDiscard),
             onClick: () => {
               setDiscardArmed(!0);
@@ -104256,7 +104322,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13 || !discardArmed || !inboxId,
+            disabled: busy14 || !discardArmed || !inboxId,
             ref: tooltipRef2(tips.lanStageConfirmDiscard),
             onClick: () => {
               run({ action: "discard", id: inboxId, confirm: !0 }).then((payload) => {
@@ -104322,7 +104388,7 @@ ${card.lines.join(`
               {
                 size: "small",
                 checked: selected3.includes(crate.id),
-                disabled: busy13,
+                disabled: busy14,
                 onChange: (event) => toggleCrate4(crate.id, event.target.checked),
                 slotProps: {
                   input: {
@@ -104346,7 +104412,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13 || !canPreview(selected3),
+            disabled: busy14 || !canPreview(selected3),
             ref: tooltipRef2(tips.lanStagePreview),
             onClick: () => {
               run({ action: "preview", crates: selected3 }).then((payload) => {
@@ -104364,7 +104430,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX13,
-            disabled: busy13 || !sendReady,
+            disabled: busy14 || !sendReady,
             ref: tooltipRef2(tips.lanStageSend),
             onClick: () => {
               run({
@@ -104496,23 +104562,23 @@ ${card.lines.join(`
 
   // src/components/LaptopSyncPanel.tsx
   function LaptopSyncPanel() {
-    let [drive, setDrive] = (0, import_react73.useState)(""), [verify, setVerify] = (0, import_react73.useState)(!1), [seen, setSeen] = (0, import_react73.useState)(""), [report, setReport] = (0, import_react73.useState)(null), [error2, setError] = (0, import_react73.useState)(""), [busy13, setBusy2] = (0, import_react73.useState)(!1), tokenRef = (0, import_react73.useRef)(0), ready = hasSyncDrive(drive) && !busy13, fresh = seen === drive && report?.fingerprint;
+    let [drive, setDrive] = (0, import_react73.useState)(""), [verify, setVerify] = (0, import_react73.useState)(!1), [seen, setSeen] = (0, import_react73.useState)(""), [report, setReport] = (0, import_react73.useState)(null), [error2, setError] = (0, import_react73.useState)(""), [busy14, setBusy2] = (0, import_react73.useState)(!1), tokenRef = (0, import_react73.useRef)(0), ready = hasSyncDrive(drive) && !busy14, fresh = seen === drive && report?.fingerprint;
     async function preview(direction) {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await fetchLaptopSync(drive.trim(), direction);
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport(payload), setSeen(drive);
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     async function copy2(direction) {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postLaptopSync(
@@ -104522,17 +104588,17 @@ ${card.lines.join(`
           verify,
           String(report?.fingerprint ?? "")
         );
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport(payload), setSeen(drive);
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     async function undo() {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postLaptopSync(
@@ -104543,13 +104609,13 @@ ${card.lines.join(`
           "",
           String(report?.snapshot_id ?? "")
         );
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport(payload);
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     let skipped = (report?.skipped ?? []).slice(0, 8).map((row) => syncFileLine(
@@ -104677,7 +104743,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX14,
-            disabled: busy13 || !report?.snapshot_id,
+            disabled: busy14 || !report?.snapshot_id,
             "aria-label": t("laptopSync.undo"),
             ref: tooltipRef2(tips.laptopSyncUndo),
             onClick: () => {
@@ -104761,23 +104827,23 @@ ${card.lines.join(`
 
   // src/components/MusicMirrorPanel.tsx
   function MusicMirrorPanel() {
-    let [dest, setDest] = (0, import_react74.useState)(""), [report, setReport] = (0, import_react74.useState)(null), [error2, setError] = (0, import_react74.useState)(""), [busy13, setBusy2] = (0, import_react74.useState)(!1), tokenRef = (0, import_react74.useRef)(0), ready = hasMirrorDest(dest) && !busy13;
+    let [dest, setDest] = (0, import_react74.useState)(""), [report, setReport] = (0, import_react74.useState)(null), [error2, setError] = (0, import_react74.useState)(""), [busy14, setBusy2] = (0, import_react74.useState)(!1), tokenRef = (0, import_react74.useRef)(0), ready = hasMirrorDest(dest) && !busy14;
     async function run(action, confirm) {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = action === "preview" && !confirm ? await fetchMirrorPreview(dest) : await postMirror(action, dest, confirm);
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         if (isQueuedWrite(payload)) {
           setNotice(t("gigLock.queued"));
           return;
         }
         setReport(payload);
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime290.jsxs)("section", { id: "music-mirror", className: "operations", "aria-labelledby": "music-mirror-heading", children: [
@@ -105019,33 +105085,33 @@ ${card.lines.join(`
 
   // src/components/GigLockPanel.tsx
   function GigLockPanel() {
-    let [listing4, setListing] = (0, import_react75.useState)(null), [error2, setError] = (0, import_react75.useState)(""), [busy13, setBusy2] = (0, import_react75.useState)(!1), tokenRef = (0, import_react75.useRef)(0);
+    let [listing4, setListing] = (0, import_react75.useState)(null), [error2, setError] = (0, import_react75.useState)(""), [busy14, setBusy2] = (0, import_react75.useState)(!1), tokenRef = (0, import_react75.useRef)(0);
     async function load() {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await fetchWriteQueue();
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setListing(payload);
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     async function run(action, confirm = !1, id) {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload = await postWriteQueue(action, confirm, id);
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setListing(payload);
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     (0, import_react75.useEffect)(() => {
@@ -105064,7 +105130,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy13 || !hasPending,
+            disabled: busy14 || !hasPending,
             ref: tooltipRef2(tips.gigLockPreview),
             onClick: () => {
               run("preview");
@@ -105080,7 +105146,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy13 || locked || !hasPending,
+            disabled: busy14 || locked || !hasPending,
             ref: tooltipRef2(tips.gigLockApply),
             onClick: () => {
               run("apply", !0);
@@ -105096,7 +105162,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX16,
-            disabled: busy13 || !hasPending,
+            disabled: busy14 || !hasPending,
             ref: tooltipRef2(tips.gigLockDrop),
             onClick: () => {
               run("drop");
@@ -105118,7 +105184,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: { ...BUTTON_SX16, ml: 1 },
-            disabled: busy13 || locked || !item.id,
+            disabled: busy14 || locked || !item.id,
             ref: tooltipRef2(tips.gigLockUndo),
             onClick: () => {
               item.id && run("undo", !0, item.id);
@@ -105150,7 +105216,7 @@ ${card.lines.join(`
   function BatchPanel() {
     let batch = useBatch();
     useCrates();
-    let [error2, setError] = (0, import_react76.useState)(""), [busy13, setBusy2] = (0, import_react76.useState)(!1), listing4 = batch.listing, queued = listing4.queue.length > 0, canDest = canQueueActiveCrate();
+    let [error2, setError] = (0, import_react76.useState)(""), [busy14, setBusy2] = (0, import_react76.useState)(!1), listing4 = batch.listing, queued = listing4.queue.length > 0, canDest = canQueueActiveCrate();
     (0, import_react76.useEffect)(() => {
       refreshBatch().catch(() => {
       });
@@ -105179,7 +105245,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy13 || !canDest,
+            disabled: busy14 || !canDest,
             ref: tooltipRef2(tips.batchDestination),
             onClick: () => {
               let id = activeCrateId();
@@ -105196,7 +105262,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy13 || !queued || listing4.destination === null,
+            disabled: busy14 || !queued || listing4.destination === null,
             ref: tooltipRef2(tips.batchPreview),
             onClick: () => {
               run({ action: "preview" });
@@ -105212,7 +105278,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy13 || preview === null,
+            disabled: busy14 || preview === null,
             ref: tooltipRef2(tips.batchApply),
             onClick: () => {
               run({ action: "apply", confirm: !0 });
@@ -105228,7 +105294,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy13 || !queued && listing4.destination === null && preview === null,
+            disabled: busy14 || !queued && listing4.destination === null && preview === null,
             ref: tooltipRef2(tips.batchCancel),
             onClick: () => {
               run({ action: "cancel" });
@@ -105244,7 +105310,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX17,
-            disabled: busy13 || !listing4.can_undo,
+            disabled: busy14 || !listing4.can_undo,
             ref: tooltipRef2(tips.batchUndo),
             onClick: () => {
               run({ action: "undo", confirm: !0 });
@@ -105468,33 +105534,33 @@ ${card.lines.join(`
     return `${row.title ? `${row.title} — ` : ""}${row.path} · ${sourceLabel(row.source)}`;
   }
   function CrateSalvagePanel() {
-    let [path, setPath] = (0, import_react78.useState)(""), [report, setReport] = (0, import_react78.useState)(null), [error2, setError] = (0, import_react78.useState)(""), [busy13, setBusy2] = (0, import_react78.useState)(!1), tokenRef = (0, import_react78.useRef)(0), trimmed = path.trim(), ready = canApply(report);
+    let [path, setPath] = (0, import_react78.useState)(""), [report, setReport] = (0, import_react78.useState)(null), [error2, setError] = (0, import_react78.useState)(""), [busy14, setBusy2] = (0, import_react78.useState)(!1), tokenRef = (0, import_react78.useRef)(0), trimmed = path.trim(), ready = canApply(report);
     async function analyze() {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await fetchSalvage(trimmed);
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     async function preview() {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await postSalvage({ action: "preview", path: trimmed });
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     async function apply2() {
@@ -105503,17 +105569,17 @@ ${card.lines.join(`
         message: t("crateSalvage.confirmMessage"),
         confirmLabel: t("crateSalvage.apply")
       })) return;
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await postSalvage({ action: "apply", path: trimmed, confirm: !0 });
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     async function undo() {
@@ -105523,20 +105589,20 @@ ${card.lines.join(`
         message: t("crateSalvage.undoMessage"),
         confirmLabel: t("crateSalvage.undo")
       })) return;
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let next3 = await postSalvage({ action: "undo", confirm: !0, snapshot_id: snapshotId8 });
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setReport((current5) => mergeReport(current5, next3));
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)("section", { id: "crate-salvage", className: "operations", "aria-labelledby": "crate-salvage-heading", "aria-busy": busy13, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime295.jsxs)("section", { id: "crate-salvage", className: "operations", "aria-labelledby": "crate-salvage-heading", "aria-busy": busy14, children: [
       /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("h2", { id: "crate-salvage-heading", className: "operations-heading", children: t("crateSalvage.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime295.jsx)("p", { className: "notice", children: t("crateSalvage.intro") }),
       /* @__PURE__ */ (0, import_jsx_runtime295.jsx)(
@@ -105548,7 +105614,7 @@ ${card.lines.join(`
           fullWidth: !0,
           value: path,
           autoComplete: "off",
-          disabled: busy13,
+          disabled: busy14,
           slotProps: { htmlInput: { spellCheck: !1, "aria-label": t("crateSalvage.path") } },
           inputRef: tooltipRef2(tips.crateSalvagePath),
           onChange: (event) => {
@@ -105565,7 +105631,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy13 || trimmed === "",
+            disabled: busy14 || trimmed === "",
             "aria-label": t("crateSalvage.analyze"),
             ref: tooltipRef2(tips.crateSalvageAnalyze),
             onClick: () => {
@@ -105582,7 +105648,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy13 || trimmed === "",
+            disabled: busy14 || trimmed === "",
             "aria-label": t("crateSalvage.preview"),
             ref: tooltipRef2(tips.crateSalvagePreview),
             onClick: () => {
@@ -105599,7 +105665,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy13 || !ready,
+            disabled: busy14 || !ready,
             "aria-label": t("crateSalvage.apply"),
             ref: tooltipRef2(tips.crateSalvageApply),
             onClick: () => {
@@ -105616,7 +105682,7 @@ ${card.lines.join(`
             size: "small",
             variant: "outlined",
             sx: BUTTON_SX18,
-            disabled: busy13 || !report?.snapshot_id,
+            disabled: busy14 || !report?.snapshot_id,
             "aria-label": t("crateSalvage.undo"),
             ref: tooltipRef2(tips.crateSalvageUndo),
             onClick: () => {
@@ -107732,26 +107798,26 @@ ${card.lines.join(`
   async function loadGigCheck(keepStep = !1, measureLoudness = !1) {
     if (state.seratoRunning && await confirmFreshCrates() === "cancel")
       return;
-    let token12 = ++state.gigToken;
+    let token13 = ++state.gigToken;
     keepStep || (stepIndex = 0), beginBusy11();
     let settle = "none", crate = state.activeCrate === "all" ? "all" : String(state.activeCrate), target = el("gig-target").value || "unknown";
     try {
       let response = await fetch(
         `/api/gig-check?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&target=${encodeURIComponent(target)}${measureLoudness ? "&loudness=measure" : ""}`
       );
-      if (token12 !== state.gigToken) return;
+      if (token13 !== state.gigToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.gigToken) return;
+      if (token13 !== state.gigToken) return;
       if (!response.ok || payload === null) {
         failStatus10(serverMessage(payload, t("gig.unreadable"))), settle = "retry";
         return;
       }
       checkedAt = /* @__PURE__ */ new Date(), latest12 = payload, el("gig-status").textContent = "", updateScope5(payload), emit15(), settle = "heading";
     } catch {
-      if (token12 !== state.gigToken) return;
+      if (token13 !== state.gigToken) return;
       failStatus10(t("gig.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.gigToken) return;
+      if (token13 !== state.gigToken) return;
       endBusy11(), settle === "retry" && el("gig-refresh").focus(), settle === "heading" && focusHeading();
     }
   }
@@ -108858,6 +108924,131 @@ ${card.lines.join(`
     }
   });
 
+  // src/lib/gig/rollback.ts
+  function wireRollback() {
+    let panel = el("rollback-panel");
+    panel.dataset.rollbackWired !== "true" && (panel.dataset.rollbackWired = "true", el("rollback-refresh").addEventListener("click", () => {
+      loadRollback();
+    }), el("rollback-snapshot").addEventListener("click", () => {
+      snapshotThenArchive();
+    }));
+  }
+  async function loadRollback() {
+    let mine = ++token10;
+    el("rollback-panel").setAttribute("aria-busy", "true");
+    try {
+      let space = encodeURIComponent(state.space), response = await fetch(`/api/serato-rollback?space=${space}`);
+      if (mine !== token10) return;
+      let payload = await readJSON(response).catch(() => null);
+      if (mine !== token10) return;
+      if (!response.ok || payload === null || typeof payload.error == "string") {
+        fail9(serverMessage(payload, t("rollback.unreachable")));
+        return;
+      }
+      last5 = keepSavedSnapshot(payload), paint8(last5), el("rollback-report").focus();
+    } catch (error2) {
+      if (mine !== token10) return;
+      fail9(failureOf(error2).message || t("rollback.unreachable"));
+    } finally {
+      mine === token10 && el("rollback-panel").setAttribute("aria-busy", "false");
+    }
+  }
+  function showRollbackFailure(error2) {
+    fail9(failureOf(error2).message || t("rollback.unreachable"));
+  }
+  function repaintRollback() {
+    last5 && paint8(last5);
+  }
+  async function snapshotThenArchive() {
+    if (!busy12) {
+      if (last5?.serato_running) {
+        el("rollback-status").textContent = t("rollback.quitFirst");
+        return;
+      }
+      if (!await openConfirm({
+        title: t("rollback.snapshot"),
+        message: t("rollback.confirm"),
+        confirmLabel: t("rollback.snapshot")
+      })) {
+        el("rollback-status").textContent = "";
+        return;
+      }
+      busy12 = !0, el("rollback-snapshot").disabled = !0, el("rollback-status").textContent = t("rollback.busy");
+      try {
+        let saved = await postJSON("/api/serato-rollback", {
+          action: "snapshot",
+          confirm: !0,
+          space: state.space
+        });
+        last5 = saved, paint8(saved);
+      } catch (error2) {
+        fail9(failureOf(error2).message || t("rollback.unreachable"));
+      } finally {
+        busy12 = !1, paintLock();
+      }
+    }
+  }
+  function keepSavedSnapshot(payload) {
+    if (last5?.written && last5.complete && last5.snapshot_id) {
+      let kept = {
+        ...payload,
+        preview: !1,
+        written: !0,
+        complete: !0,
+        snapshot_id: last5.snapshot_id
+      }, archive = last5.archive_url ?? payload.archive_url;
+      return archive && (kept.archive_url = archive), kept;
+    }
+    return payload;
+  }
+  function paint8(report) {
+    let reportEl = el("rollback-report");
+    reportEl.replaceChildren();
+    let promise = document.createElement("p");
+    promise.textContent = t("rollback.promise"), reportEl.append(promise);
+    let warn = document.createElement("p");
+    warn.textContent = t("rollback.flexibleWarn"), reportEl.append(warn);
+    let hardware = document.createElement("p");
+    hardware.textContent = t("rollback.hardware"), reportEl.append(hardware);
+    let never = document.createElement("p");
+    if (never.textContent = t("rollback.neverUninstall"), reportEl.append(never), report.serato_running) {
+      let quit = document.createElement("p");
+      quit.textContent = t("rollback.quitFirst"), reportEl.append(quit);
+    }
+    let count = report.flexible_only_count ?? 0, listed = document.createElement("p");
+    listed.textContent = count ? t("rollback.flexibleCount", { count }) : t("rollback.flexibleNone"), reportEl.append(listed);
+    let rows = report.flexible_only ?? [];
+    if (rows.length) {
+      let list = document.createElement("ul");
+      for (let row of rows) {
+        let item = document.createElement("li"), title2 = row.title || "", artist2 = row.artist || "";
+        item.textContent = artist2 ? `${title2} — ${artist2}` : title2, list.append(item);
+      }
+      reportEl.append(list);
+    }
+    let archive = el("rollback-archive"), ready = !!(report.written && report.complete);
+    archive.hidden = !ready, ready && report.archive_url && (archive.href = report.archive_url), paintLock(), report.serato_running ? el("rollback-status").textContent = t("rollback.quitFirst") : report.written && report.snapshot_id ? el("rollback-status").textContent = t("rollback.saved") : el("rollback-status").textContent = t("rollback.ready");
+  }
+  function paintLock() {
+    let blocked = !!last5?.serato_running || busy12;
+    el("rollback-snapshot").disabled = blocked;
+  }
+  function fail9(message) {
+    el("rollback-status").textContent = message, setNotice(message, "error");
+  }
+  var token10, last5, busy12, init_rollback = __esm({
+    "src/lib/gig/rollback.ts"() {
+      "use strict";
+      init_api();
+      init_dom();
+      init_i18n();
+      init_state();
+      init_shared_dialog();
+      init_notice_store();
+      token10 = 0, last5 = null, busy12 = !1;
+    }
+  });
+
   // src/lib/health/bitrate-view.ts
   function bitrateReasonHeading(kind2) {
     return t(REASON_KEYS4[kind2] ?? "bitrate.reason.unknown");
@@ -108975,7 +109166,7 @@ ${card.lines.join(`
     }));
   }
   async function loadBitrate() {
-    let token12 = ++state.bitrateToken;
+    let token13 = ++state.bitrateToken;
     cratePlan = null, beginBusy12();
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -108987,19 +109178,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/bitrate-check?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       if (!response.ok || payload === null) {
         failStatus11(serverMessage(payload, t("bitrate.unreadable"))), settle = "retry";
         return;
       }
       latest13 = payload, el("bitrate-status").textContent = "", renderBitrateReport(payload), settle = "report";
     } catch {
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       failStatus11(t("bitrate.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       endBusy12(), settle === "retry" && el("bitrate-refresh").focus(), settle === "report" && el("bitrate-report").focus();
     }
   }
@@ -109028,7 +109219,7 @@ ${card.lines.join(`
       failStatus11(t("error.bitrate_needs_crate")), el("bitrate-refresh").focus();
       return;
     }
-    let token12 = ++state.bitrateToken;
+    let token13 = ++state.bitrateToken;
     beginBusy12("preview");
     try {
       let payload = await postJSON("/api/bitrate-check", {
@@ -109036,19 +109227,19 @@ ${card.lines.join(`
         space: state.space,
         crate: state.activeCrate
       });
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       cratePlan = payload, latest13 = payload, el("bitrate-status").textContent = payload.added ? t("bitrate.preview", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), (el("bitrate-report").querySelector("[data-bitrate-action='confirm']") ?? el("bitrate-save")).focus();
     } catch (error2) {
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       failStatus11(failureOf(error2).message), el("bitrate-save").focus();
     } finally {
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       endBusy12();
     }
   }
   async function createCrate() {
     if (!cratePlan || !cratePlan.added || state.activeCrate === "all") return;
-    let token12 = ++state.bitrateToken;
+    let token13 = ++state.bitrateToken;
     beginBusy12("create");
     try {
       let payload = await postJSON("/api/bitrate-check", {
@@ -109056,19 +109247,19 @@ ${card.lines.join(`
         space: state.space,
         crate: state.activeCrate
       });
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       if (isQueuedWrite(payload)) {
         el("bitrate-status").textContent = t("gigLock.queued");
         return;
       }
-      if (await bridge.reloadLibrary(), token12 !== state.bitrateToken) return;
+      if (await bridge.reloadLibrary(), token13 !== state.bitrateToken) return;
       cratePlan = payload, latest13 = payload, el("bitrate-status").textContent = payload.written ? t("bitrate.written", { count: payload.added, name: payload.name }) : t("bitrate.previewEmpty"), renderBitrateReport(payload), el("bitrate-report").focus();
     } catch (error2) {
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       let failed = failureOf(error2);
       failStatus11(failed.message), failed.status === 409 && bridge.lockDown(error2), el("bitrate-save").focus();
     } finally {
-      if (token12 !== state.bitrateToken) return;
+      if (token13 !== state.bitrateToken) return;
       endBusy12();
     }
   }
@@ -109169,26 +109360,26 @@ ${card.lines.join(`
     }));
   }
   async function loadLostTags() {
-    let token12 = ++state.lostToken;
+    let token13 = ++state.lostToken;
     beginBusy13("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/lost-tags?space=${encodeURIComponent(state.space)}`
       );
-      if (token12 !== state.lostToken) return;
+      if (token13 !== state.lostToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.lostToken) return;
+      if (token13 !== state.lostToken) return;
       if (!response.ok || payload === null) {
         failStatus12(serverMessage(payload, t("lost.unreadable"))), settle = "retry";
         return;
       }
       latest14 = payload, el("lost-status").textContent = "", renderLostTagsReport(payload), settle = "report";
     } catch {
-      if (token12 !== state.lostToken) return;
+      if (token13 !== state.lostToken) return;
       failStatus12(t("lost.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.lostToken) return;
+      if (token13 !== state.lostToken) return;
       endBusy13(), settle === "retry" && el("lost-refresh").focus(), settle === "report" && el("lost-report").focus();
     }
   }
@@ -109210,37 +109401,37 @@ ${card.lines.join(`
   }
   async function applyLostTags() {
     if (!latest14?.fixes.length || !state.writable) return;
-    let token12 = ++state.lostToken;
+    let token13 = ++state.lostToken;
     beginBusy13("apply");
     try {
       let payload = await postJSON("/api/lost-tags", {
         action: "apply",
         space: state.space
       });
-      if (token12 !== state.lostToken) return;
+      if (token13 !== state.lostToken) return;
       if (isQueuedWrite(payload)) {
         el("lost-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.fixes.length : 0;
-      if (await bridge.reloadLibrary(), token12 !== state.lostToken) return;
+      if (await bridge.reloadLibrary(), token13 !== state.lostToken) return;
       let response = await fetch(
         `/api/lost-tags?space=${encodeURIComponent(state.space)}`
       );
-      if (token12 !== state.lostToken) return;
+      if (token13 !== state.lostToken) return;
       let remaining = await readJSON(response).catch(() => null);
-      if (token12 !== state.lostToken) return;
+      if (token13 !== state.lostToken) return;
       if (!response.ok || remaining === null) {
         failStatus12(serverMessage(remaining, t("lost.unreadable"))), el("lost-refresh").focus();
         return;
       }
       latest14 = remaining, el("lost-status").textContent = writtenCount ? t("lost.written", { count: writtenCount }) : "", renderLostTagsReport(remaining), el("lost-report").focus();
     } catch (error2) {
-      if (token12 !== state.lostToken) return;
+      if (token13 !== state.lostToken) return;
       let failed = failureOf(error2);
       failStatus12(failed.message), failed.status === 409 && bridge.lockDown(error2), el("lost-apply").focus();
     } finally {
-      if (token12 !== state.lostToken) return;
+      if (token13 !== state.lostToken) return;
       endBusy13();
     }
   }
@@ -109372,33 +109563,33 @@ ${card.lines.join(`
     return `/api/sheet-tags.${kind2}?${query}`;
   }
   async function importSheetFile(file) {
-    let mine = ++token10;
+    let mine = ++token11;
     beginBusy14(t("sheet.reading"));
     try {
       let next3 = await sourceOf(file);
-      if (mine !== token10) return;
+      if (mine !== token11) return;
       let payload = await postJSON("/api/sheet-tags", {
         action: "preview",
         space: state.space,
         crate: crateBody(),
         ...next3
       });
-      if (mine !== token10) return;
+      if (mine !== token11) return;
       if (isQueuedWrite(payload)) {
         el("sheet-status").textContent = t("gigLock.queued");
         return;
       }
       source = next3, accepted = /* @__PURE__ */ new Set(), latest15 = payload, el("sheet-status").textContent = "", renderSheet(payload), el("sheet-report").focus();
     } catch (error2) {
-      if (mine !== token10) return;
+      if (mine !== token11) return;
       failStatus13(failureOf(error2).message || t("sheet.unreadable")), el("sheet-file").focus();
     } finally {
-      mine === token10 && endBusy14();
+      mine === token11 && endBusy14();
     }
   }
   async function applySheetTags() {
     if (!canApply2() || !source || !latest15) return;
-    let mine = ++token10;
+    let mine = ++token11;
     beginBusy14(t("sheet.applying"));
     try {
       let payload = await postJSON("/api/sheet-tags", {
@@ -109408,13 +109599,13 @@ ${card.lines.join(`
         accept: acceptBody(),
         ...source
       });
-      if (mine !== token10) return;
+      if (mine !== token11) return;
       if (isQueuedWrite(payload)) {
         el("sheet-status").textContent = t("gigLock.queued");
         return;
       }
       let count = typeof payload.written == "number" ? payload.written : 0;
-      if (count && await bridge.reloadLibrary(), mine !== token10) return;
+      if (count && await bridge.reloadLibrary(), mine !== token11) return;
       accepted = /* @__PURE__ */ new Set(), latest15 = { ...payload, written: count }, el("sheet-status").textContent = count ? t("sheet.written", { count }) : "";
       let again = await postJSON("/api/sheet-tags", {
         action: "preview",
@@ -109422,14 +109613,14 @@ ${card.lines.join(`
         crate: crateBody(),
         ...source
       });
-      if (mine !== token10) return;
+      if (mine !== token11) return;
       latest15 = again, renderSheet(again), el("sheet-report").focus();
     } catch (error2) {
-      if (mine !== token10) return;
+      if (mine !== token11) return;
       let failed = failureOf(error2);
       failStatus13(failed.message), failed.status === 409 && bridge.lockDown(error2), el("sheet-apply").focus();
     } finally {
-      mine === token10 && endBusy14();
+      mine === token11 && endBusy14();
     }
   }
   function downloadSheet(kind2) {
@@ -109508,7 +109699,7 @@ ${card.lines.join(`
   function failStatus13(message) {
     el("sheet-status").textContent = message;
   }
-  var import_react87, latest15, source, accepted, reportRoot3, reportHost4, token10, init_sheet_tags = __esm({
+  var import_react87, latest15, source, accepted, reportRoot3, reportHost4, token11, init_sheet_tags = __esm({
     "src/lib/health/sheet-tags.ts"() {
       "use strict";
       import_react87 = __toESM(require_react(), 1);
@@ -109520,7 +109711,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest15 = null, source = null, accepted = /* @__PURE__ */ new Set(), reportHost4 = null, token10 = 0;
+      latest15 = null, source = null, accepted = /* @__PURE__ */ new Set(), reportHost4 = null, token11 = 0;
     }
   });
 
@@ -109585,7 +109776,7 @@ ${card.lines.join(`
     }));
   }
   async function loadEnergy() {
-    let token12 = ++state.energyToken;
+    let token13 = ++state.energyToken;
     beginBusy15("check");
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -109597,19 +109788,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/energy?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}`
       );
-      if (token12 !== state.energyToken) return;
+      if (token13 !== state.energyToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.energyToken) return;
+      if (token13 !== state.energyToken) return;
       if (!response.ok || payload === null) {
         failStatus14(serverMessage(payload, t("energy.unreadable"))), settle = "retry";
         return;
       }
       latest16 = payload, el("energy-status").textContent = "", renderEnergyReport(payload), settle = "report";
     } catch {
-      if (token12 !== state.energyToken) return;
+      if (token13 !== state.energyToken) return;
       failStatus14(t("energy.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.energyToken) return;
+      if (token13 !== state.energyToken) return;
       endBusy15(), settle === "retry" && el("energy-refresh").focus(), settle === "report" && el("energy-report").focus();
     }
   }
@@ -109631,7 +109822,7 @@ ${card.lines.join(`
   }
   async function applyEnergy() {
     if (state.activeCrate === "all" || !latest16?.fixes.length || !state.writable) return;
-    let token12 = ++state.energyToken, crate = state.activeCrate;
+    let token13 = ++state.energyToken, crate = state.activeCrate;
     beginBusy15("apply");
     try {
       let payload = await postJSON("/api/energy", {
@@ -109639,30 +109830,30 @@ ${card.lines.join(`
         space: state.space,
         crate
       });
-      if (token12 !== state.energyToken) return;
+      if (token13 !== state.energyToken) return;
       if (isQueuedWrite(payload)) {
         el("energy-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.fixes.length : 0;
-      if (await bridge.reloadLibrary(), token12 !== state.energyToken) return;
+      if (await bridge.reloadLibrary(), token13 !== state.energyToken) return;
       let response = await fetch(
         `/api/energy?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(String(crate))}`
       );
-      if (token12 !== state.energyToken) return;
+      if (token13 !== state.energyToken) return;
       let remaining = await readJSON(response).catch(() => null);
-      if (token12 !== state.energyToken) return;
+      if (token13 !== state.energyToken) return;
       if (!response.ok || remaining === null) {
         failStatus14(serverMessage(remaining, t("energy.unreadable"))), el("energy-refresh").focus();
         return;
       }
       latest16 = remaining, el("energy-status").textContent = writtenCount ? t("energy.written", { count: writtenCount }) : "", renderEnergyReport(remaining), el("energy-report").focus();
     } catch (error2) {
-      if (token12 !== state.energyToken) return;
+      if (token13 !== state.energyToken) return;
       let failed = failureOf(error2);
       failStatus14(failed.message), failed.status === 409 && bridge.lockDown(error2), el("energy-apply").focus();
     } finally {
-      if (token12 !== state.energyToken) return;
+      if (token13 !== state.energyToken) return;
       endBusy15();
     }
   }
@@ -109793,7 +109984,7 @@ ${card.lines.join(`
     }
   }
   async function loadReanalyze() {
-    let token12 = ++state.reanalyzeToken;
+    let token13 = ++state.reanalyzeToken;
     beginBusy16("check");
     let settle = "none";
     if (state.activeCrate === "all") {
@@ -109805,19 +109996,19 @@ ${card.lines.join(`
       let response = await fetch(
         `/api/reanalyze?space=${encodeURIComponent(state.space)}&crate=${encodeURIComponent(crate)}&clear_frames=${clearFrames ? "1" : "0"}&include_locked=${includeLocked ? "1" : "0"}`
       );
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       if (!response.ok || payload === null) {
         failStatus15(serverMessage(payload, t("reanalyze.loadFailed"))), settle = "retry";
         return;
       }
       latest17 = payload, el("reanalyze-status").textContent = "", renderReanalyzeReport(payload), settle = "report";
     } catch {
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       failStatus15(t("reanalyze.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       endBusy16(), settle === "retry" && el("reanalyze-refresh").focus(), settle === "report" && el("reanalyze-report").focus();
     }
   }
@@ -109846,7 +110037,7 @@ ${card.lines.join(`
       failStatus15(t("error.reanalyze_needs_crate"));
       return;
     }
-    let token12 = ++state.reanalyzeToken;
+    let token13 = ++state.reanalyzeToken;
     beginBusy16("preview");
     try {
       let payload = await postJSON("/api/reanalyze", {
@@ -109856,20 +110047,20 @@ ${card.lines.join(`
         clear_frames: clearFramesOn(),
         include_locked: includeLockedOn()
       });
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       latest17 = payload, el("reanalyze-status").textContent = payload.count ? t("reanalyze.previewReady", { count: payload.count }) : t("reanalyze.previewEmpty"), renderReanalyzeReport(payload), el("reanalyze-report").focus();
     } catch (error2) {
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       let failed = failureOf(error2);
       failStatus15(failed.message), el("reanalyze-preview").focus();
     } finally {
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       endBusy16();
     }
   }
   async function applyReanalyze() {
     if (state.activeCrate === "all" || !latest17?.count || !state.writable || !latest17.preview) return;
-    let token12 = ++state.reanalyzeToken, crate = state.activeCrate;
+    let token13 = ++state.reanalyzeToken, crate = state.activeCrate;
     beginBusy16("apply");
     try {
       let payload = await postJSON("/api/reanalyze", {
@@ -109880,22 +110071,22 @@ ${card.lines.join(`
         clear_frames: latest17.clear_frames !== !1,
         include_locked: latest17.include_locked === !0
       });
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       if (isQueuedWrite(payload)) {
         el("reanalyze-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.count : 0;
-      if (await bridge.reloadLibrary(), token12 !== state.reanalyzeToken) return;
+      if (await bridge.reloadLibrary(), token13 !== state.reanalyzeToken) return;
       latest17 = payload;
       let writtenText = writtenCount ? t("reanalyze.written", { count: writtenCount }) : "", driveText = payload.drive_absent ? t("reanalyze.driveAbsent") : "";
       el("reanalyze-status").textContent = [writtenText, driveText].filter(Boolean).join(" "), renderReanalyzeReport(payload), el("reanalyze-report").focus();
     } catch (error2) {
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       let failed = failureOf(error2);
       failStatus15(failed.message), failed.status === 409 && bridge.lockDown(error2), el("reanalyze-preview").focus();
     } finally {
-      if (token12 !== state.reanalyzeToken) return;
+      if (token13 !== state.reanalyzeToken) return;
       endBusy16();
     }
   }
@@ -110046,26 +110237,26 @@ ${card.lines.join(`
     }));
   }
   async function loadAudioChanged() {
-    let token12 = ++state.audioToken;
+    let token13 = ++state.audioToken;
     cratePlan2 = null, reanalyzePlan = null, beginBusy17("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/audio-changed?space=${encodeURIComponent(state.space)}`
       );
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       if (!response.ok || payload === null) {
         failStatus16(serverMessage(payload, t("audio.loadFailed"))), settle = "retry";
         return;
       }
       latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), settle = "report";
     } catch {
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       failStatus16(t("audio.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       endBusy17(), settle === "retry" && el("audio-refresh").focus(), settle === "report" && el("audio-report").focus();
     }
   }
@@ -110092,30 +110283,30 @@ ${card.lines.join(`
   }
   async function previewCrate2() {
     if (!latest18?.changed?.length || !state.writable) return;
-    let token12 = ++state.audioToken;
+    let token13 = ++state.audioToken;
     reanalyzePlan = null, beginBusy17("save");
     try {
       let payload = await postJSON("/api/audio-changed", {
         action: "preview",
         space: state.space
       });
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       if (isQueuedWrite(payload)) {
         el("audio-status").textContent = t("gigLock.queued");
         return;
       }
       cratePlan2 = payload, latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
     } catch (error2) {
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       failStatus16(failureOf(error2).message), el("audio-save").focus();
     } finally {
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       endBusy17();
     }
   }
   async function createCrate2() {
     if (!state.writable) return;
-    let token12 = ++state.audioToken;
+    let token13 = ++state.audioToken;
     beginBusy17("confirm");
     try {
       let payload = await postJSON("/api/audio-changed", {
@@ -110123,40 +110314,40 @@ ${card.lines.join(`
         confirm: !0,
         space: state.space
       });
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       if (isQueuedWrite(payload)) {
         el("audio-status").textContent = t("gigLock.queued");
         return;
       }
       cratePlan2 = payload, reanalyzePlan = null, latest18 = payload;
       let added = payload.added ?? 0;
-      if (el("audio-status").textContent = payload.written ? t("audio.written", { count: added, name: payload.name ?? "" }) : "", renderAudioChangedReport(payload), payload.written && await bridge.reloadLibrary(), token12 !== state.audioToken) return;
+      if (el("audio-status").textContent = payload.written ? t("audio.written", { count: added, name: payload.name ?? "" }) : "", renderAudioChangedReport(payload), payload.written && await bridge.reloadLibrary(), token13 !== state.audioToken) return;
       el("audio-report").focus();
     } catch (error2) {
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       let failed = failureOf(error2);
       failStatus16(failed.message), failed.status === 409 && bridge.lockDown(error2), el("audio-save").focus();
     } finally {
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       endBusy17();
     }
   }
   async function previewReanalyze2() {
     if (!latest18?.changed?.length) return;
-    let token12 = ++state.audioToken;
+    let token13 = ++state.audioToken;
     beginBusy17("reanalyze");
     try {
       let payload = await postJSON("/api/audio-changed", {
         action: "reanalyze",
         space: state.space
       });
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       reanalyzePlan = payload, latest18 = payload, el("audio-status").textContent = "", renderAudioChangedReport(payload), el("audio-report").focus();
     } catch (error2) {
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       failStatus16(failureOf(error2).message), el("audio-reanalyze").focus();
     } finally {
-      if (token12 !== state.audioToken) return;
+      if (token13 !== state.audioToken) return;
       endBusy17();
     }
   }
@@ -110307,27 +110498,27 @@ ${card.lines.join(`
     }));
   }
   async function loadGainChanged() {
-    let token12 = ++state.gainToken;
+    let token13 = ++state.gainToken;
     confirmCrate = !1, confirmReset = !1, beginBusy18("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/gain-changed?space=${encodeURIComponent(state.space)}`
       );
-      if (token12 !== state.gainToken) return;
+      if (token13 !== state.gainToken) return;
       if (!response.ok) {
         let failed = await readJSON(response).catch(() => null);
         throw new Error(failed?.error || t("gain.loadFailed"));
       }
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.gainToken) return;
+      if (token13 !== state.gainToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("gain.loadFailed"));
       latest19 = payload, el("gain-status").textContent = "", renderGainChangedReport(payload), settle = "report";
     } catch (error2) {
-      if (token12 !== state.gainToken) return;
+      if (token13 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token12 === state.gainToken && endBusy18(), settle === "report" && el("gain-report").focus();
+      token13 === state.gainToken && endBusy18(), settle === "report" && el("gain-report").focus();
     }
   }
   function showGainChangedFailure(error2) {
@@ -110353,7 +110544,7 @@ ${card.lines.join(`
   }
   async function createCrate3() {
     if (!state.writable || !latest19?.tracks.length) return;
-    let token12 = ++state.gainToken;
+    let token13 = ++state.gainToken;
     beginBusy18("crate");
     try {
       let payload = await postJSON("/api/gain-changed", {
@@ -110361,25 +110552,25 @@ ${card.lines.join(`
         confirm: !0,
         space: state.space
       });
-      if (token12 !== state.gainToken) return;
+      if (token13 !== state.gainToken) return;
       if (isQueuedWrite(payload)) {
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
       confirmCrate = !1, latest19 = payload;
       let added = payload.added ?? payload.tracks.length;
-      if (el("gain-status").textContent = payload.written ? t("gain.writtenCrate", { count: added, folder: payload.folder, name: payload.name }) : t("gain.previewEmpty"), renderGainChangedReport(payload), payload.written && await bridge.reloadLibrary(), token12 !== state.gainToken) return;
+      if (el("gain-status").textContent = payload.written ? t("gain.writtenCrate", { count: added, folder: payload.folder, name: payload.name }) : t("gain.previewEmpty"), renderGainChangedReport(payload), payload.written && await bridge.reloadLibrary(), token13 !== state.gainToken) return;
       el("gain-report").focus();
     } catch (error2) {
-      if (token12 !== state.gainToken) return;
+      if (token13 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token12 === state.gainToken && endBusy18();
+      token13 === state.gainToken && endBusy18();
     }
   }
   async function resetGain() {
     if (!state.writable || !latest19?.tracks.length) return;
-    let token12 = ++state.gainToken;
+    let token13 = ++state.gainToken;
     beginBusy18("reset");
     try {
       let payload = await postJSON("/api/gain-changed", {
@@ -110387,7 +110578,7 @@ ${card.lines.join(`
         confirm: !0,
         space: state.space
       });
-      if (token12 !== state.gainToken) return;
+      if (token13 !== state.gainToken) return;
       if (isQueuedWrite(payload)) {
         el("gain-status").textContent = t("gigLock.queued");
         return;
@@ -110396,15 +110587,15 @@ ${card.lines.join(`
       let count = payload.reset ?? 0;
       el("gain-status").textContent = payload.written ? t("gain.resetDone", { count }) : t("gain.previewEmpty"), renderGainChangedReport(payload), el("gain-report").focus();
     } catch (error2) {
-      if (token12 !== state.gainToken) return;
+      if (token13 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token12 === state.gainToken && endBusy18();
+      token13 === state.gainToken && endBusy18();
     }
   }
   async function undoReset() {
     if (!state.writable || !snapshotId2) return;
-    let token12 = ++state.gainToken;
+    let token13 = ++state.gainToken;
     beginBusy18("undo");
     try {
       let payload = await postJSON("/api/gain-changed", {
@@ -110413,17 +110604,17 @@ ${card.lines.join(`
         snapshot_id: snapshotId2,
         space: state.space
       });
-      if (token12 !== state.gainToken) return;
+      if (token13 !== state.gainToken) return;
       if (isQueuedWrite(payload)) {
         el("gain-status").textContent = t("gigLock.queued");
         return;
       }
       snapshotId2 = "", await loadGainChanged(), el("gain-status").textContent = t("gain.undone");
     } catch (error2) {
-      if (token12 !== state.gainToken) return;
+      if (token13 !== state.gainToken) return;
       showGainChangedFailure(error2);
     } finally {
-      token12 === state.gainToken && endBusy18();
+      token13 === state.gainToken && endBusy18();
     }
   }
   function beginBusy18(kind2) {
@@ -110574,7 +110765,7 @@ ${card.lines.join(`
     }));
   }
   async function loadKeyChanges() {
-    let token12 = ++state.keychangeToken;
+    let token13 = ++state.keychangeToken;
     confirmRestore = !1, accepted2.clear(), beginBusy19("check");
     let settle = "none";
     try {
@@ -110582,20 +110773,20 @@ ${card.lines.join(`
       let flag = disagreeOnly ? "&disagree_only=1" : "", response = await fetch(
         `/api/key-changes?space=${encodeURIComponent(state.space)}${flag}`
       );
-      if (token12 !== state.keychangeToken) return;
+      if (token13 !== state.keychangeToken) return;
       if (!response.ok) {
         let failed = await readJSON(response).catch(() => null);
         throw new Error(failed?.error || t("keychange.loadFailed"));
       }
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.keychangeToken) return;
+      if (token13 !== state.keychangeToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("keychange.loadFailed"));
       latest20 = payload, el("keychange-status").textContent = "", renderKeyChangesReport(payload), settle = "report";
     } catch (error2) {
-      if (token12 !== state.keychangeToken) return;
+      if (token13 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token12 === state.keychangeToken && endBusy19(), settle === "report" && el("keychange-report").focus();
+      token13 === state.keychangeToken && endBusy19(), settle === "report" && el("keychange-report").focus();
     }
   }
   function showKeyChangesFailure(error2) {
@@ -110629,7 +110820,7 @@ ${card.lines.join(`
   async function restoreKeys() {
     let rows = chosen2(latest20);
     if (!state.writable || !rows.length) return;
-    let token12 = ++state.keychangeToken;
+    let token13 = ++state.keychangeToken;
     beginBusy19("restore"), disagreeOnly = el("keychange-disagree").checked;
     let expected = {};
     for (let row of rows) expected[String(row.id)] = row.new;
@@ -110642,7 +110833,7 @@ ${card.lines.join(`
         expected,
         disagree_only: disagreeOnly
       });
-      if (token12 !== state.keychangeToken) return;
+      if (token13 !== state.keychangeToken) return;
       if (isQueuedWrite(payload)) {
         el("keychange-status").textContent = t("gigLock.queued");
         return;
@@ -110651,15 +110842,15 @@ ${card.lines.join(`
       let count = payload.restored ?? rows.length;
       el("keychange-status").textContent = payload.written ? t("keychange.restored", { count }) : t("keychange.none"), renderKeyChangesReport(payload), el("keychange-report").focus();
     } catch (error2) {
-      if (token12 !== state.keychangeToken) return;
+      if (token13 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token12 === state.keychangeToken && endBusy19();
+      token13 === state.keychangeToken && endBusy19();
     }
   }
   async function undoRestore() {
     if (!state.writable || !snapshotId3) return;
-    let token12 = ++state.keychangeToken;
+    let token13 = ++state.keychangeToken;
     beginBusy19("undo");
     try {
       let payload = await postJSON("/api/key-changes", {
@@ -110668,17 +110859,17 @@ ${card.lines.join(`
         snapshot_id: snapshotId3,
         space: state.space
       });
-      if (token12 !== state.keychangeToken) return;
+      if (token13 !== state.keychangeToken) return;
       if (isQueuedWrite(payload)) {
         el("keychange-status").textContent = t("gigLock.queued");
         return;
       }
       snapshotId3 = "", await loadKeyChanges(), el("keychange-status").textContent = t("keychange.undone");
     } catch (error2) {
-      if (token12 !== state.keychangeToken) return;
+      if (token13 !== state.keychangeToken) return;
       showKeyChangesFailure(error2);
     } finally {
-      token12 === state.keychangeToken && endBusy19();
+      token13 === state.keychangeToken && endBusy19();
     }
   }
   function beginBusy19(kind2) {
@@ -110882,40 +111073,40 @@ ${card.lines.join(`
     }));
   }
   async function loadCarriedTags() {
-    let token12 = ++state.carriedToken;
+    let token13 = ++state.carriedToken;
     confirmApply = !1, confirmRestore2 = !1, accepted3.clear(), beginBusy20("check");
     let settle = "none";
     try {
       let collection = el("carried-collection").value.trim(), query = collection ? `/api/carried-tags?space=${encodeURIComponent(state.space)}&collection=${encodeURIComponent(collection)}` : `/api/carried-tags?space=${encodeURIComponent(state.space)}`;
       showingStored = !collection;
       let response = await fetch(query);
-      if (token12 !== state.carriedToken) return;
+      if (token13 !== state.carriedToken) return;
       if (!response.ok) {
         let failed = await readJSON(response).catch(() => null);
         throw new Error(failed?.error || t("carried.loadFailed"));
       }
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.carriedToken) return;
+      if (token13 !== state.carriedToken) return;
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("carried.loadFailed"));
       latest21 = payload, el("carried-status").textContent = "", renderCarriedTagsReport(payload), settle = "report";
     } catch (error2) {
-      if (token12 !== state.carriedToken) return;
+      if (token13 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token12 === state.carriedToken && endBusy20(), settle === "report" && el("carried-report").focus();
+      token13 === state.carriedToken && endBusy20(), settle === "report" && el("carried-report").focus();
     }
   }
   async function loadStored() {
-    let token12 = ++state.carriedToken;
+    let token13 = ++state.carriedToken;
     showingStored = !0;
     let response = await fetch(`/api/carried-tags?space=${encodeURIComponent(state.space)}`);
-    if (token12 !== state.carriedToken) return;
+    if (token13 !== state.carriedToken) return;
     if (!response.ok) {
       let failed = await readJSON(response).catch(() => null);
       throw new Error(failed?.error || t("carried.loadFailed"));
     }
     let payload = await readJSON(response).catch(() => null);
-    if (token12 === state.carriedToken) {
+    if (token13 === state.carriedToken) {
       if (!payload || !Array.isArray(payload.tracks)) throw new Error(t("carried.loadFailed"));
       latest21 = payload, accepted3.clear();
       for (let row of payload.tracks)
@@ -110956,7 +111147,7 @@ ${card.lines.join(`
   async function applyFills() {
     let rows = chosen3(latest21);
     if (!state.writable || !rows.length) return;
-    let token12 = ++state.carriedToken;
+    let token13 = ++state.carriedToken;
     beginBusy20("apply");
     try {
       let payload = await postJSON("/api/carried-tags", {
@@ -110967,23 +111158,23 @@ ${card.lines.join(`
         ids: rows.map((row) => row.id),
         include_weak: el("carried-weak").checked
       });
-      if (token12 !== state.carriedToken) return;
+      if (token13 !== state.carriedToken) return;
       if (isQueuedWrite(payload)) {
         el("carried-status").textContent = t("gigLock.queued");
         return;
       }
       confirmApply = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest21 = payload, showingStored = !1, el("carried-status").textContent = payload.written ? t("carried.applied", { count: payload.filled ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
     } catch (error2) {
-      if (token12 !== state.carriedToken) return;
+      if (token13 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token12 === state.carriedToken && endBusy20();
+      token13 === state.carriedToken && endBusy20();
     }
   }
   async function restoreFills() {
     let rows = chosen3(latest21);
     if (!state.writable || !rows.length) return;
-    let token12 = ++state.carriedToken;
+    let token13 = ++state.carriedToken;
     beginBusy20("restore");
     try {
       let payload = await postJSON("/api/carried-tags", {
@@ -110992,22 +111183,22 @@ ${card.lines.join(`
         space: state.space,
         ids: rows.map((row) => row.id)
       });
-      if (token12 !== state.carriedToken) return;
+      if (token13 !== state.carriedToken) return;
       if (isQueuedWrite(payload)) {
         el("carried-status").textContent = t("gigLock.queued");
         return;
       }
       confirmRestore2 = !1, accepted3.clear(), snapshotId4 = payload.snapshot_id || snapshotId4, latest21 = payload, showingStored = !0, el("carried-status").textContent = payload.written ? t("carried.restored", { count: payload.restored ?? rows.length }) : t("carried.none"), renderCarriedTagsReport(payload), el("carried-report").focus();
     } catch (error2) {
-      if (token12 !== state.carriedToken) return;
+      if (token13 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token12 === state.carriedToken && endBusy20();
+      token13 === state.carriedToken && endBusy20();
     }
   }
   async function undoWrite() {
     if (!state.writable || !snapshotId4) return;
-    let token12 = ++state.carriedToken;
+    let token13 = ++state.carriedToken;
     beginBusy20("undo");
     try {
       let payload = await postJSON("/api/carried-tags", {
@@ -111016,17 +111207,17 @@ ${card.lines.join(`
         snapshot_id: snapshotId4,
         space: state.space
       });
-      if (token12 !== state.carriedToken) return;
+      if (token13 !== state.carriedToken) return;
       if (isQueuedWrite(payload)) {
         el("carried-status").textContent = t("gigLock.queued");
         return;
       }
       snapshotId4 = "", await loadCarriedTags(), el("carried-status").textContent = t("carried.undone");
     } catch (error2) {
-      if (token12 !== state.carriedToken) return;
+      if (token13 !== state.carriedToken) return;
       showCarriedTagsFailure(error2);
     } finally {
-      token12 === state.carriedToken && endBusy20();
+      token13 === state.carriedToken && endBusy20();
     }
   }
   function beginBusy20(kind2) {
@@ -111154,16 +111345,16 @@ ${card.lines.join(`
     }));
   }
   async function loadBrokenSmart() {
-    let token12 = ++state.brokenToken;
+    let token13 = ++state.brokenToken;
     beginBusy21("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/broken-smart?space=${encodeURIComponent(state.space)}`
       );
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       if (!response.ok || payload === null) {
         failStatus17(serverMessage(payload, t("broken.unreadable"))), settle = "retry";
         return;
@@ -111172,10 +111363,10 @@ ${card.lines.join(`
         (payload.crates || []).filter((crate) => crate.restorable).map((crate) => crate.id)
       ), el("broken-status").textContent = "", renderBrokenSmartReport(), settle = "report";
     } catch {
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       failStatus17(t("broken.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       endBusy21(), settle === "retry" && el("broken-refresh").focus(), settle === "report" && el("broken-report").focus();
     }
   }
@@ -111211,7 +111402,7 @@ ${card.lines.join(`
   async function previewRepair() {
     let ids = chosenIds();
     if (!latest22 || !ids.length || !state.writable) return;
-    let token12 = ++state.brokenToken;
+    let token13 = ++state.brokenToken;
     beginBusy21("check");
     try {
       let payload = await postJSON("/api/broken-smart", {
@@ -111219,24 +111410,24 @@ ${card.lines.join(`
         space: state.space,
         ids
       });
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       if (payload.preview !== !0) {
         failStatus17(serverMessage(payload, t("broken.unreadable")));
         return;
       }
       confirming2 = !0, el("broken-status").textContent = "", renderBrokenSmartReport(), (document.querySelector("[data-broken-action='confirm']") ?? el("broken-report")).focus();
     } catch (error2) {
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       failStatus17(failureOf(error2).message), el("broken-repair").focus();
     } finally {
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       endBusy21();
     }
   }
   async function confirmRepair() {
     let ids = chosenIds();
     if (!ids.length || !state.writable) return;
-    let token12 = ++state.brokenToken;
+    let token13 = ++state.brokenToken;
     beginBusy21("apply");
     try {
       let payload = await postJSON("/api/broken-smart", {
@@ -111245,26 +111436,26 @@ ${card.lines.join(`
         ids,
         confirm: !0
       });
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       if (isQueuedWrite(payload)) {
         confirming2 = !1, el("broken-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? (payload.crates || []).length : 0;
-      if (payload.snapshot_id && (snapshotId5 = payload.snapshot_id), confirming2 = !1, await bridge.reloadLibrary(), token12 !== state.brokenToken || (await refreshReport(token12), token12 !== state.brokenToken)) return;
+      if (payload.snapshot_id && (snapshotId5 = payload.snapshot_id), confirming2 = !1, await bridge.reloadLibrary(), token13 !== state.brokenToken || (await refreshReport(token13), token13 !== state.brokenToken)) return;
       el("broken-status").textContent = writtenCount ? t("broken.written", { count: writtenCount }) : "";
     } catch (error2) {
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       let failed = failureOf(error2);
       failStatus17(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-repair").focus();
     } finally {
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       endBusy21();
     }
   }
   async function undoRepair() {
     if (!snapshotId5 || !state.writable) return;
-    let token12 = ++state.brokenToken;
+    let token13 = ++state.brokenToken;
     beginBusy21("apply");
     try {
       let payload = await postJSON("/api/broken-smart", {
@@ -111272,29 +111463,29 @@ ${card.lines.join(`
         snapshot_id: snapshotId5,
         confirm: !0
       });
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       if (isQueuedWrite(payload)) {
         el("broken-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId5 = null, confirming2 = !1, await bridge.reloadLibrary(), token12 !== state.brokenToken) return;
-      await refreshReport(token12);
+      if (snapshotId5 = null, confirming2 = !1, await bridge.reloadLibrary(), token13 !== state.brokenToken) return;
+      await refreshReport(token13);
     } catch (error2) {
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       let failed = failureOf(error2);
       failStatus17(failed.message), failed.status === 409 && bridge.lockDown(error2), el("broken-undo").focus();
     } finally {
-      if (token12 !== state.brokenToken) return;
+      if (token13 !== state.brokenToken) return;
       endBusy21();
     }
   }
-  async function refreshReport(token12) {
+  async function refreshReport(token13) {
     let response = await fetch(
       `/api/broken-smart?space=${encodeURIComponent(state.space)}`
     );
-    if (token12 !== state.brokenToken) return;
+    if (token13 !== state.brokenToken) return;
     let payload = await readJSON(response).catch(() => null);
-    if (token12 === state.brokenToken) {
+    if (token13 === state.brokenToken) {
       if (!response.ok || payload === null) {
         failStatus17(serverMessage(payload, t("broken.unreadable")));
         return;
@@ -111427,26 +111618,26 @@ ${card.lines.join(`
     }));
   }
   async function loadLiveUpdate() {
-    let token12 = ++state.liveToken;
+    let token13 = ++state.liveToken;
     beginBusy22("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/live-update?space=${encodeURIComponent(state.space)}`
       );
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       if (!response.ok || payload === null) {
         failStatus18(serverMessage(payload, t("live.unreadable"))), settle = "retry";
         return;
       }
       latest23 = payload, selected2 = initialSelection(payload), el("live-status").textContent = "", renderLiveUpdateReport(), settle = "report";
     } catch {
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       failStatus18(t("live.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       endBusy22(), settle === "retry" && el("live-refresh").focus(), settle === "report" && el("live-report").focus();
     }
   }
@@ -111489,7 +111680,7 @@ ${card.lines.join(`
       pending = null, latest23 && (failStatus18(t("live.nothing")), renderLiveUpdateReport(), endBusy22());
       return;
     }
-    let token12 = ++state.liveToken;
+    let token13 = ++state.liveToken;
     beginBusy22("check");
     try {
       let payload = await postJSON("/api/live-update", {
@@ -111497,17 +111688,17 @@ ${card.lines.join(`
         space: state.space,
         ids
       });
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       if (payload.preview !== !0) {
         failStatus18(serverMessage(payload, t("live.unreadable")));
         return;
       }
       pending = live, el("live-status").textContent = "", renderLiveUpdateReport(), (document.querySelector("[data-live-action='confirm']") ?? el("live-report")).focus();
     } catch (error2) {
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       failStatus18(failureOf(error2).message), el(live ? "live-on" : "live-off").focus();
     } finally {
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       endBusy22();
     }
   }
@@ -111515,7 +111706,7 @@ ${card.lines.join(`
     if (pending === null) return;
     let live = pending, ids = changingIds(live);
     if (!ids.length || !state.writable) return;
-    let token12 = ++state.liveToken;
+    let token13 = ++state.liveToken;
     beginBusy22("apply");
     try {
       let payload = await postJSON("/api/live-update", {
@@ -111525,26 +111716,26 @@ ${card.lines.join(`
         live_updates: live,
         confirm: !0
       });
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       if (isQueuedWrite(payload)) {
         pending = null, el("live-status").textContent = t("gigLock.queued");
         return;
       }
       let writtenCount = payload.written ? payload.changed || ids.length : 0;
-      if (payload.snapshot_id && (snapshotId6 = payload.snapshot_id), pending = null, await bridge.reloadLibrary(), token12 !== state.liveToken || (await refreshReport2(token12), token12 !== state.liveToken)) return;
+      if (payload.snapshot_id && (snapshotId6 = payload.snapshot_id), pending = null, await bridge.reloadLibrary(), token13 !== state.liveToken || (await refreshReport2(token13), token13 !== state.liveToken)) return;
       el("live-status").textContent = writtenCount ? t(live ? "live.writtenOn" : "live.writtenOff", { count: writtenCount }) : "";
     } catch (error2) {
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       let failed = failureOf(error2);
       failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el(live ? "live-on" : "live-off").focus();
     } finally {
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       endBusy22();
     }
   }
   async function undoToggle() {
     if (!snapshotId6 || !state.writable) return;
-    let token12 = ++state.liveToken;
+    let token13 = ++state.liveToken;
     beginBusy22("apply");
     try {
       let payload = await postJSON("/api/live-update", {
@@ -111552,29 +111743,29 @@ ${card.lines.join(`
         snapshot_id: snapshotId6,
         confirm: !0
       });
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       if (isQueuedWrite(payload)) {
         el("live-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId6 = null, pending = null, await bridge.reloadLibrary(), token12 !== state.liveToken) return;
-      await refreshReport2(token12);
+      if (snapshotId6 = null, pending = null, await bridge.reloadLibrary(), token13 !== state.liveToken) return;
+      await refreshReport2(token13);
     } catch (error2) {
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       let failed = failureOf(error2);
       failStatus18(failed.message), failed.status === 409 && bridge.lockDown(error2), el("live-undo").focus();
     } finally {
-      if (token12 !== state.liveToken) return;
+      if (token13 !== state.liveToken) return;
       endBusy22();
     }
   }
-  async function refreshReport2(token12) {
+  async function refreshReport2(token13) {
     let response = await fetch(
       `/api/live-update?space=${encodeURIComponent(state.space)}`
     );
-    if (token12 !== state.liveToken) return;
+    if (token13 !== state.liveToken) return;
     let payload = await readJSON(response).catch(() => null);
-    if (token12 === state.liveToken) {
+    if (token13 === state.liveToken) {
       if (!response.ok || payload === null) {
         failStatus18(serverMessage(payload, t("live.unreadable")));
         return;
@@ -111687,26 +111878,26 @@ ${card.lines.join(`
     }));
   }
   async function loadEngineCrates() {
-    let token12 = ++state.engineToken;
+    let token13 = ++state.engineToken;
     beginBusy23("check");
     let settle = "none";
     try {
       let response = await fetch(
         `/api/engine-crates?space=${encodeURIComponent(state.space)}`
       );
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       if (!response.ok || payload === null) {
         failStatus19(serverMessage(payload, t("engine.unreadable"))), settle = "retry";
         return;
       }
       latest24 = payload, pending2 = !1, el("engine-status").textContent = "", renderEngineReport(), settle = "report";
     } catch {
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       failStatus19(t("engine.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       endBusy23(), settle === "retry" && el("engine-refresh").focus(), settle === "report" && el("engine-report").focus();
     }
   }
@@ -111739,30 +111930,30 @@ ${card.lines.join(`
       pending2 = !1, latest24 && (failStatus19(t("engine.nothing")), renderEngineReport(), endBusy23());
       return;
     }
-    let token12 = ++state.engineToken;
+    let token13 = ++state.engineToken;
     beginBusy23("check");
     try {
       let payload = await postJSON("/api/engine-crates", {
         action: "preview",
         space: state.space
       });
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       if (payload.preview !== !0) {
         failStatus19(serverMessage(payload, t("engine.unreadable")));
         return;
       }
       latest24 = payload, pending2 = !0, el("engine-status").textContent = "", renderEngineReport(), (document.querySelector("[data-engine-action='confirm']") ?? el("engine-report")).focus();
     } catch (error2) {
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       failStatus19(failureOf(error2).message), el("engine-repair").focus();
     } finally {
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       endBusy23();
     }
   }
   async function confirmRepair2() {
     if (!pending2 || !state.writable) return;
-    let token12 = ++state.engineToken;
+    let token13 = ++state.engineToken;
     beginBusy23("apply");
     try {
       let payload = await postJSON("/api/engine-crates", {
@@ -111770,25 +111961,25 @@ ${card.lines.join(`
         space: state.space,
         confirm: !0
       });
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       if (isQueuedWrite(payload)) {
         pending2 = !1, el("engine-status").textContent = t("gigLock.queued");
         return;
       }
-      if (payload.snapshot_id && (snapshotId7 = payload.snapshot_id), pending2 = !1, await bridge.reloadLibrary(), token12 !== state.engineToken || (await refreshReport3(token12), token12 !== state.engineToken)) return;
+      if (payload.snapshot_id && (snapshotId7 = payload.snapshot_id), pending2 = !1, await bridge.reloadLibrary(), token13 !== state.engineToken || (await refreshReport3(token13), token13 !== state.engineToken)) return;
       el("engine-status").textContent = payload.written ? t("engine.written", { count: payload.changed || 0 }) : "";
     } catch (error2) {
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       let failed = failureOf(error2);
       failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-repair").focus();
     } finally {
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       endBusy23();
     }
   }
   async function undoRepair2() {
     if (!snapshotId7 || !state.writable) return;
-    let token12 = ++state.engineToken;
+    let token13 = ++state.engineToken;
     beginBusy23("apply");
     try {
       let payload = await postJSON("/api/engine-crates", {
@@ -111796,29 +111987,29 @@ ${card.lines.join(`
         snapshot_id: snapshotId7,
         confirm: !0
       });
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       if (isQueuedWrite(payload)) {
         el("engine-status").textContent = t("gigLock.queued");
         return;
       }
-      if (snapshotId7 = null, pending2 = !1, await bridge.reloadLibrary(), token12 !== state.engineToken) return;
-      await refreshReport3(token12);
+      if (snapshotId7 = null, pending2 = !1, await bridge.reloadLibrary(), token13 !== state.engineToken) return;
+      await refreshReport3(token13);
     } catch (error2) {
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       let failed = failureOf(error2);
       failStatus19(failed.message), failed.status === 409 && bridge.lockDown(error2), el("engine-undo").focus();
     } finally {
-      if (token12 !== state.engineToken) return;
+      if (token13 !== state.engineToken) return;
       endBusy23();
     }
   }
-  async function refreshReport3(token12) {
+  async function refreshReport3(token13) {
     let response = await fetch(
       `/api/engine-crates?space=${encodeURIComponent(state.space)}`
     );
-    if (token12 !== state.engineToken) return;
+    if (token13 !== state.engineToken) return;
     let payload = await readJSON(response).catch(() => null);
-    if (token12 === state.engineToken) {
+    if (token13 === state.engineToken) {
       if (!response.ok || payload === null) {
         failStatus19(serverMessage(payload, t("engine.unreadable")));
         return;
@@ -112002,24 +112193,24 @@ ${card.lines.join(`
     }));
   }
   async function loadStreamingSwap() {
-    let token12 = ++state.streamsToken;
+    let token13 = ++state.streamsToken;
     confirmRepair3 = !1, beginBusy24(), el("streams-status").textContent = "";
     let settle = "none";
     try {
       let response = await fetch(`/api/streaming-swap?space=${encodeURIComponent(state.space)}`);
-      if (token12 !== state.streamsToken) return;
+      if (token13 !== state.streamsToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.streamsToken) return;
+      if (token13 !== state.streamsToken) return;
       if (!response.ok || payload === null) {
         el("streams-status").textContent = serverMessage(payload, t("streams.loadFailed")), settle = "retry";
         return;
       }
       latest25 = payload, renderStreamingSwap(payload), settle = "report";
     } catch {
-      if (token12 !== state.streamsToken) return;
+      if (token13 !== state.streamsToken) return;
       el("streams-status").textContent = t("streams.unreachable"), settle = "retry";
     } finally {
-      if (token12 !== state.streamsToken) return;
+      if (token13 !== state.streamsToken) return;
       endBusy24(), settle === "retry" && el("streams-refresh").focus(), settle === "report" && el("streams-report").focus();
     }
   }
@@ -112047,7 +112238,7 @@ ${card.lines.join(`
     if (!latest25 || !state.writable) return;
     let swaps = highSwaps(latest25);
     if (!swaps.length) return;
-    let token12 = ++state.streamsToken, roots = latest25.roots;
+    let token13 = ++state.streamsToken, roots = latest25.roots;
     beginBusy24();
     try {
       let payload = await postJSON("/api/streaming-swap", {
@@ -112057,18 +112248,18 @@ ${card.lines.join(`
         roots,
         swaps
       });
-      if (token12 !== state.streamsToken) return;
+      if (token13 !== state.streamsToken) return;
       if (isQueuedWrite(payload)) {
         el("streams-status").textContent = t("gigLock.queued"), confirmRepair3 = !1;
         return;
       }
-      if (confirmRepair3 = !1, latest25 = payload, el("streams-status").textContent = payload.written ? t("streams.written", { count: payload.swaps?.length || swaps.length }) : t("streams.none"), renderStreamingSwap(payload), payload.written && await bridge.reloadLibrary(), token12 !== state.streamsToken) return;
+      if (confirmRepair3 = !1, latest25 = payload, el("streams-status").textContent = payload.written ? t("streams.written", { count: payload.swaps?.length || swaps.length }) : t("streams.none"), renderStreamingSwap(payload), payload.written && await bridge.reloadLibrary(), token13 !== state.streamsToken) return;
       el("streams-report").focus();
     } catch (error2) {
-      if (token12 !== state.streamsToken) return;
+      if (token13 !== state.streamsToken) return;
       showStreamingSwapFailure(error2);
     } finally {
-      token12 === state.streamsToken && endBusy24();
+      token13 === state.streamsToken && endBusy24();
     }
   }
   var import_react104, latest25, confirmRepair3, reportRoot13, reportHost14, BUTTONS5, init_streaming_swap = __esm({
@@ -112102,7 +112293,7 @@ ${card.lines.join(`
     label,
     tracks,
     writable,
-    busy: busy13
+    busy: busy14
   }) {
     let accordion = useSectionOpen3(tracks.length > 0), columns = (0, import_react105.useMemo)(() => [
       {
@@ -112137,7 +112328,7 @@ ${card.lines.join(`
                 sx: BUTTON_SX29,
                 ref: tooltipRef2(tips.compareSave),
                 "data-compare-set": setKey,
-                disabled: busy13 || !writable || tracks.length === 0,
+                disabled: busy14 || !writable || tracks.length === 0,
                 children: t("compare.save")
               }
             ),
@@ -112150,7 +112341,7 @@ ${card.lines.join(`
   function CrateComparePanel({
     payload,
     writable,
-    busy: busy13
+    busy: busy14
   }) {
     let both = payload.both || [], onlyA = payload.only_a || [], onlyB = payload.only_b || [], smart = payload.a.smart || payload.b.smart;
     return /* @__PURE__ */ (0, import_jsx_runtime317.jsxs)(import_jsx_runtime317.Fragment, { children: [
@@ -112162,7 +112353,7 @@ ${card.lines.join(`
           label: t("compare.both"),
           tracks: both,
           writable,
-          busy: busy13
+          busy: busy14
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
@@ -112172,7 +112363,7 @@ ${card.lines.join(`
           label: t("compare.onlyA", { name: payload.a.name }),
           tracks: onlyA,
           writable,
-          busy: busy13
+          busy: busy14
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime317.jsx)(
@@ -112182,7 +112373,7 @@ ${card.lines.join(`
           label: t("compare.onlyB", { name: payload.b.name }),
           tracks: onlyB,
           writable,
-          busy: busy13
+          busy: busy14
         }
       )
     ] });
@@ -112226,26 +112417,26 @@ ${card.lines.join(`
       latest26 = null, failStatus20(t("compare.needTwo")), clearReport3();
       return;
     }
-    let token12 = ++state.compareToken;
+    let token13 = ++state.compareToken;
     beginBusy25("check");
     let settle = "none";
     try {
       let a = Number(el("compare-a").value), b = Number(el("compare-b").value), extra = el("compare-subcrates").checked ? "&subcrates=1" : "", response = await fetch(
         `/api/crate-compare?space=${encodeURIComponent(state.space)}&a=${a}&b=${b}${extra}`
       );
-      if (token12 !== state.compareToken) return;
+      if (token13 !== state.compareToken) return;
       let payload = await readJSON(response).catch(() => null);
-      if (token12 !== state.compareToken) return;
+      if (token13 !== state.compareToken) return;
       if (!response.ok || payload === null) {
         failStatus20(serverMessage(payload, t("compare.unreadable"))), settle = "retry";
         return;
       }
       latest26 = payload, el("compare-status").textContent = "", renderCrateCompareReport(payload), settle = "report";
     } catch {
-      if (token12 !== state.compareToken) return;
+      if (token13 !== state.compareToken) return;
       failStatus20(t("compare.unreachable")), settle = "retry";
     } finally {
-      if (token12 !== state.compareToken) return;
+      if (token13 !== state.compareToken) return;
       endBusy25(), settle === "retry" && el("compare-refresh").focus(), settle === "report" && el("compare-report").focus();
     }
   }
@@ -112261,7 +112452,7 @@ ${card.lines.join(`
       (0, import_react106.createElement)(CrateComparePanel, {
         payload,
         writable: state.writable,
-        busy: busy12
+        busy: busy13
       }),
       reportRoot14
     );
@@ -112283,7 +112474,7 @@ ${card.lines.join(`
   }
   async function saveSet(setKey) {
     if (!latest26 || !state.writable || !(latest26[setKey] || []).length) return;
-    let token12 = ++state.compareToken;
+    let token13 = ++state.compareToken;
     beginBusy25("save");
     try {
       let payload = await postJSON("/api/crate-compare", {
@@ -112294,29 +112485,29 @@ ${card.lines.join(`
         set: setKey,
         subcrates: el("compare-subcrates").checked
       });
-      if (token12 !== state.compareToken) return;
+      if (token13 !== state.compareToken) return;
       if (isQueuedWrite(payload)) {
         el("compare-status").textContent = t("gigLock.queued");
         return;
       }
-      if (await bridge.reloadLibrary(), token12 !== state.compareToken) return;
+      if (await bridge.reloadLibrary(), token13 !== state.compareToken) return;
       fillCrateSelects(), latest26 = payload, el("compare-status").textContent = payload.written ? t("compare.written", { count: payload.count, name: payload.name }) : t("compare.empty"), renderCrateCompareReport(payload), el("compare-report").focus();
     } catch (error2) {
-      if (token12 !== state.compareToken) return;
+      if (token13 !== state.compareToken) return;
       let failed = failureOf(error2);
       failStatus20(failed.message), failed.status === 409 && bridge.lockDown(error2), el("compare-report").focus();
     } finally {
-      if (token12 !== state.compareToken) return;
+      if (token13 !== state.compareToken) return;
       endBusy25();
     }
   }
   function beginBusy25(kind2) {
-    busy12 = !0;
+    busy13 = !0;
     let refresh = el("compare-refresh");
     refresh.disabled = !0, refresh.setAttribute("aria-busy", "true"), el("compare-panel").setAttribute("aria-busy", "true"), el("compare-status").textContent = kind2 === "save" ? t("compare.saving") : t("compare.checking"), latest26 && renderCrateCompareReport(latest26);
   }
   function endBusy25() {
-    busy12 = !1;
+    busy13 = !1;
     let refresh = el("compare-refresh");
     refresh.disabled = !1, refresh.setAttribute("aria-busy", "false"), el("compare-panel").setAttribute("aria-busy", "false"), latest26 && renderCrateCompareReport(latest26);
   }
@@ -112332,7 +112523,7 @@ ${card.lines.join(`
   function failStatus20(message) {
     el("compare-status").textContent = message;
   }
-  var import_react106, latest26, busy12, reportRoot14, reportHost15, init_crate_compare = __esm({
+  var import_react106, latest26, busy13, reportRoot14, reportHost15, init_crate_compare = __esm({
     "src/lib/crates/crate-compare.ts"() {
       "use strict";
       import_react106 = __toESM(require_react(), 1);
@@ -112344,7 +112535,7 @@ ${card.lines.join(`
       init_dom();
       init_i18n();
       init_state();
-      latest26 = null, busy12 = !1, reportHost15 = null;
+      latest26 = null, busy13 = !1, reportHost15 = null;
     }
   });
 
@@ -112785,8 +112976,8 @@ ${card.lines.join(`
           }), await pull(), await reloadFolder();
         } catch (error2) {
           if (!live.current) return;
-          let fail9 = failureOf(error2);
-          fail9.status === 409 && bridge.lockDown(error2), setNote(fail9.message);
+          let fail10 = failureOf(error2);
+          fail10.status === 409 && bridge.lockDown(error2), setNote(fail10.message);
         } finally {
           live.current && setWorking(null);
         }
@@ -112804,12 +112995,12 @@ ${card.lines.join(`
         }), await pull(), await reloadFolder();
       } catch (error2) {
         if (!live.current) return;
-        let fail9 = failureOf(error2);
-        if (fail9.status === 409 && fail9.payload?.code === "restore_needs_overwrite") {
-          setOverwrite((prev2) => new Set(prev2).add(row.id)), setNote(codedText(fail9.payload.error || fail9.message, fail9.payload.code, fail9.payload.params));
+        let fail10 = failureOf(error2);
+        if (fail10.status === 409 && fail10.payload?.code === "restore_needs_overwrite") {
+          setOverwrite((prev2) => new Set(prev2).add(row.id)), setNote(codedText(fail10.payload.error || fail10.message, fail10.payload.code, fail10.payload.params));
           return;
         }
-        fail9.status === 409 && bridge.lockDown(error2), setNote(fail9.message);
+        fail10.status === 409 && bridge.lockDown(error2), setNote(fail10.message);
       } finally {
         live.current && setWorking(null);
       }
@@ -113334,7 +113525,7 @@ ${card.lines.join(`
 
   // src/components/PortableDialog.tsx
   function PortableDialog() {
-    let files = useFiles(), report = files.portableReport, busy13 = files.portableSmartBusy, verdict = "";
+    let files = useFiles(), report = files.portableReport, busy14 = files.portableSmartBusy, verdict = "";
     report && (report.missing_drive ? verdict = t("portable.missing") : report.ready ? verdict = t("portable.ready") : verdict = t("portable.notReady"));
     let shown = report ? report.findings.slice(0, FINDING_CAP) : [], hidden = report ? report.findings.length - shown.length : 0;
     return /* @__PURE__ */ (0, import_jsx_runtime324.jsxs)(import_jsx_runtime324.Fragment, { children: [
@@ -113362,7 +113553,7 @@ ${card.lines.join(`
           {
             id: "portable-dialog-smart-copy",
             type: "button",
-            disabled: busy13,
+            disabled: busy14,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartCopy);
             },
@@ -113377,7 +113568,7 @@ ${card.lines.join(`
           {
             id: "portable-dialog-smart-restore",
             type: "button",
-            disabled: busy13,
+            disabled: busy14,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartRestore);
             },
@@ -113393,7 +113584,7 @@ ${card.lines.join(`
             id: "portable-dialog-smart-confirm",
             type: "button",
             hidden: !files.portableSmartConfirm,
-            disabled: busy13,
+            disabled: busy14,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartConfirm);
             },
@@ -113409,7 +113600,7 @@ ${card.lines.join(`
             id: "portable-dialog-smart-overwrite",
             type: "button",
             hidden: !files.portableSmartOverwrite,
-            disabled: busy13,
+            disabled: busy14,
             ref: (element) => {
               element && setTooltip(element, tips.portableSmartOverwrite);
             },
@@ -113576,7 +113767,7 @@ ${card.lines.join(`
 
   // src/components/AutoCuesDialog.tsx
   function AutoCuesDialog({ open, space, crate, onClose, onLocked }) {
-    let [reply, setReply] = (0, import_react110.useState)(null), [error2, setError] = (0, import_react110.useState)(""), [loading, setLoading] = (0, import_react110.useState)(!1), [busy13, setBusy2] = (0, import_react110.useState)(!1), [done, setDone] = (0, import_react110.useState)(null), [undone, setUndone] = (0, import_react110.useState)(!1);
+    let [reply, setReply] = (0, import_react110.useState)(null), [error2, setError] = (0, import_react110.useState)(""), [loading, setLoading] = (0, import_react110.useState)(!1), [busy14, setBusy2] = (0, import_react110.useState)(!1), [done, setDone] = (0, import_react110.useState)(null), [undone, setUndone] = (0, import_react110.useState)(!1);
     (0, import_react110.useEffect)(() => {
       if (!open || crate === null) return;
       let cancel = !1;
@@ -113650,7 +113841,7 @@ ${card.lines.join(`
                 id: "auto-cues-undo",
                 type: "button",
                 ref: tooltipRef2(tips.autoCuesUndo),
-                disabled: busy13,
+                disabled: busy14,
                 onClick: () => {
                   undo();
                 },
@@ -113665,7 +113856,7 @@ ${card.lines.join(`
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.autoCuesApply),
-                disabled: loading || busy13 || error2 !== "" || !autoCuesCanApply(reply),
+                disabled: loading || busy14 || error2 !== "" || !autoCuesCanApply(reply),
                 onClick: () => {
                   apply2();
                 },
@@ -113709,7 +113900,7 @@ ${card.lines.join(`
 
   // src/components/CullDialog.tsx
   function CullDialog({ open, space, crate, onClose, onLocked }) {
-    let [tracks, setTracks] = (0, import_react111.useState)([]), [index, setIndex] = (0, import_react111.useState)(0), [culled, setCulled] = (0, import_react111.useState)([]), [loading, setLoading] = (0, import_react111.useState)(!1), [error2, setError] = (0, import_react111.useState)(""), [busy13, setBusy2] = (0, import_react111.useState)(!1), [saved, setSaved] = (0, import_react111.useState)(null), [undone, setUndone] = (0, import_react111.useState)(!1), stopRef = (0, import_react111.useRef)(null), started = (0, import_react111.useRef)(!1);
+    let [tracks, setTracks] = (0, import_react111.useState)([]), [index, setIndex] = (0, import_react111.useState)(0), [culled, setCulled] = (0, import_react111.useState)([]), [loading, setLoading] = (0, import_react111.useState)(!1), [error2, setError] = (0, import_react111.useState)(""), [busy14, setBusy2] = (0, import_react111.useState)(!1), [saved, setSaved] = (0, import_react111.useState)(null), [undone, setUndone] = (0, import_react111.useState)(!1), stopRef = (0, import_react111.useRef)(null), started = (0, import_react111.useRef)(!1);
     function stopPreview() {
       stopRef.current = null, started.current && (pause(), started.current = !1);
     }
@@ -113750,7 +113941,7 @@ ${card.lines.join(`
     }, [open, space, crate]);
     let track = tracks[index] ?? null, atEnd = !loading && error2 === "" && tracks.length > 0 && track === null, barsOff = track?.bars_32_reason != null, dropOff = track?.drop_reason != null;
     function mark(keep) {
-      !track || busy13 || saved || (stopPreview(), setCulled((prev2) => keep ? prev2.filter((id) => id !== track.id) : prev2.includes(track.id) ? prev2 : [...prev2, track.id]), setIndex((current5) => current5 + 1));
+      !track || busy14 || saved || (stopPreview(), setCulled((prev2) => keep ? prev2.filter((id) => id !== track.id) : prev2.includes(track.id) ? prev2 : [...prev2, track.id]), setIndex((current5) => current5 + 1));
     }
     function playIntro() {
       track && (stopRef.current = null, started.current = !0, playFrom(track.id, track.intro_seconds));
@@ -113825,16 +114016,16 @@ ${card.lines.join(`
             track && dropOff ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(DialogContentText_default, { id: "cull-no-cue", children: t("cull.noHotCue") }) : null
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime326.jsxs)(DialogActions_default, { children: [
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(Button_default, { id: "cull-keep", type: "button", ref: tooltipRef2(tips.cullKeep), disabled: busy13, onClick: () => mark(!0), children: t("cull.keep") }) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(Button_default, { id: "cull-mark", type: "button", ref: tooltipRef2(tips.cullMark), disabled: busy13, onClick: () => mark(!1), children: t("cull.cull") }) : null,
-            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(Button_default, { id: "cull-intro", type: "button", ref: tooltipRef2(tips.cullIntro), disabled: busy13, onClick: playIntro, children: t("cull.intro") }) : null,
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(Button_default, { id: "cull-keep", type: "button", ref: tooltipRef2(tips.cullKeep), disabled: busy14, onClick: () => mark(!0), children: t("cull.keep") }) : null,
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(Button_default, { id: "cull-mark", type: "button", ref: tooltipRef2(tips.cullMark), disabled: busy14, onClick: () => mark(!1), children: t("cull.cull") }) : null,
+            track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(Button_default, { id: "cull-intro", type: "button", ref: tooltipRef2(tips.cullIntro), disabled: busy14, onClick: playIntro, children: t("cull.intro") }) : null,
             track && !saved ? /* @__PURE__ */ (0, import_jsx_runtime326.jsx)(
               Button_default,
               {
                 id: "cull-bars",
                 type: "button",
                 ref: tooltipRef2(barsOff ? tips.cullBarsDisabled : tips.cullBars),
-                disabled: busy13 || barsOff,
+                disabled: busy14 || barsOff,
                 onClick: playBars,
                 children: t("cull.bars")
               }
@@ -113845,7 +114036,7 @@ ${card.lines.join(`
                 id: "cull-drop",
                 type: "button",
                 ref: tooltipRef2(dropOff ? tips.cullDropDisabled : tips.cullDrop),
-                disabled: busy13 || dropOff,
+                disabled: busy14 || dropOff,
                 onClick: playDrop,
                 children: t("cull.drop")
               }
@@ -113856,7 +114047,7 @@ ${card.lines.join(`
                 id: "cull-back",
                 type: "button",
                 ref: tooltipRef2(tips.cullBack),
-                disabled: busy13 || index === 0,
+                disabled: busy14 || index === 0,
                 onClick: () => {
                   stopPreview(), setIndex((current5) => Math.max(0, current5 - 1));
                 },
@@ -113869,7 +114060,7 @@ ${card.lines.join(`
                 id: "cull-undo",
                 type: "button",
                 ref: tooltipRef2(tips.cullUndo),
-                disabled: busy13,
+                disabled: busy14,
                 onClick: () => {
                   undo();
                 },
@@ -113895,7 +114086,7 @@ ${card.lines.join(`
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(confirmEnabled(culled.length) ? tips.cullConfirm : tips.cullConfirmOff),
-                disabled: loading || busy13 || error2 !== "" || !confirmEnabled(culled.length),
+                disabled: loading || busy14 || error2 !== "" || !confirmEnabled(culled.length),
                 onClick: () => {
                   confirm();
                 },
@@ -113965,7 +114156,7 @@ ${card.lines.join(`
     onClose,
     onLocked
   }) {
-    let [reply, setReply] = (0, import_react112.useState)(null), [error2, setError] = (0, import_react112.useState)(""), [loading, setLoading] = (0, import_react112.useState)(!1), [busy13, setBusy2] = (0, import_react112.useState)(!1), [done, setDone] = (0, import_react112.useState)(null), [undoId, setUndoId] = (0, import_react112.useState)(null), [undone, setUndone] = (0, import_react112.useState)(!1), [queued, setQueued] = (0, import_react112.useState)(!1);
+    let [reply, setReply] = (0, import_react112.useState)(null), [error2, setError] = (0, import_react112.useState)(""), [loading, setLoading] = (0, import_react112.useState)(!1), [busy14, setBusy2] = (0, import_react112.useState)(!1), [done, setDone] = (0, import_react112.useState)(null), [undoId, setUndoId] = (0, import_react112.useState)(null), [undone, setUndone] = (0, import_react112.useState)(!1), [queued, setQueued] = (0, import_react112.useState)(!1);
     (0, import_react112.useEffect)(() => {
       if (!open || crate === null) return;
       let cancel = !1;
@@ -114066,7 +114257,7 @@ ${card.lines.join(`
                 id: "crate-relink-undo",
                 type: "button",
                 ref: tooltipRef2(tips.crateRelinkUndo),
-                disabled: busy13,
+                disabled: busy14,
                 onClick: () => {
                   undo();
                 },
@@ -114090,7 +114281,7 @@ ${card.lines.join(`
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.crateRelinkApply),
-                disabled: loading || busy13 || queued || error2 !== "" || !state.writable || !crateRelinkCanApply(reply),
+                disabled: loading || busy14 || queued || error2 !== "" || !state.writable || !crateRelinkCanApply(reply),
                 onClick: () => {
                   apply2();
                 },
@@ -114200,7 +114391,7 @@ ${card.lines.join(`
     onClose,
     onLocked
   }) {
-    let [venues, setVenues] = (0, import_react113.useState)([]), [venue, setVenue] = (0, import_react113.useState)(""), [days, setDays] = (0, import_react113.useState)(90), [report, setReport] = (0, import_react113.useState)(null), [error2, setError] = (0, import_react113.useState)(""), [loading, setLoading] = (0, import_react113.useState)(!1), [busy13, setBusy2] = (0, import_react113.useState)(!1), [snapshot5, setSnapshot] = (0, import_react113.useState)(null);
+    let [venues, setVenues] = (0, import_react113.useState)([]), [venue, setVenue] = (0, import_react113.useState)(""), [days, setDays] = (0, import_react113.useState)(90), [report, setReport] = (0, import_react113.useState)(null), [error2, setError] = (0, import_react113.useState)(""), [loading, setLoading] = (0, import_react113.useState)(!1), [busy14, setBusy2] = (0, import_react113.useState)(!1), [snapshot5, setSnapshot] = (0, import_react113.useState)(null);
     (0, import_react113.useEffect)(() => {
       if (!open) return;
       let cancel = !1;
@@ -114228,7 +114419,7 @@ ${card.lines.join(`
       };
     }, [open, space, crate, venue, days]);
     async function build() {
-      if (crate === null || !venue.trim() || busy13) return;
+      if (crate === null || !venue.trim() || busy14) return;
       let count = report?.fresh_count ?? 0;
       if (await openConfirm({
         title: t("venueRepeat.freshTitle", { venue: venue.trim() }),
@@ -114251,7 +114442,7 @@ ${card.lines.join(`
       }
     }
     async function undo() {
-      if (busy13) return;
+      if (busy14) return;
       let id = (await previewFreshUndo(space)).snapshot_id;
       if (!id) {
         setError(t("venueRepeat.undoMissing"));
@@ -114335,7 +114526,7 @@ ${card.lines.join(`
           {
             id: "venue-repeat-build",
             type: "button",
-            disabled: busy13 || crate === null || !venue.trim() || (report?.fresh_count ?? 0) === 0,
+            disabled: busy14 || crate === null || !venue.trim() || (report?.fresh_count ?? 0) === 0,
             "aria-label": t("venueRepeat.build"),
             ref: tooltipRef2(tips.venueRepeatBuild),
             onClick: () => {
@@ -114349,7 +114540,7 @@ ${card.lines.join(`
           {
             id: "venue-repeat-undo",
             type: "button",
-            disabled: busy13 || !snapshot5,
+            disabled: busy14 || !snapshot5,
             "aria-label": t("venueRepeat.undo"),
             ref: tooltipRef2(tips.venueRepeatUndo),
             onClick: () => {
@@ -114406,7 +114597,7 @@ ${card.lines.join(`
     return ink === "sheet" ? "var(--color-text)" : "var(--color-text-muted-on-dark)";
   }
   function paintMoreInk(node2, ink) {
-    let token12 = ink === "sheet" ? "--color-text" : "--color-text-muted-on-dark", value = getComputedStyle(node2).getPropertyValue(token12).trim() || moreInk(ink);
+    let token13 = ink === "sheet" ? "--color-text" : "--color-text-muted-on-dark", value = getComputedStyle(node2).getPropertyValue(token13).trim() || moreInk(ink);
     node2.style.setProperty("color", value, "important"), node2.style.setProperty("-webkit-text-fill-color", value, "important"), node2.style.setProperty("border-color", "currentColor", "important");
   }
   function itemButton(event) {
@@ -114561,7 +114752,7 @@ ${card.lines.join(`
 
   // src/pages/CrateActions.tsx
   function LocalMirrorDialog({ open, onClose }) {
-    let [reply, setReply] = (0, import_react115.useState)(null), [error2, setError] = (0, import_react115.useState)(""), [loading, setLoading] = (0, import_react115.useState)(!1), [busy13, setBusy2] = (0, import_react115.useState)(!1), [skipNeverExport, setSkipNeverExport] = (0, import_react115.useState)(!1);
+    let [reply, setReply] = (0, import_react115.useState)(null), [error2, setError] = (0, import_react115.useState)(""), [loading, setLoading] = (0, import_react115.useState)(!1), [busy14, setBusy2] = (0, import_react115.useState)(!1), [skipNeverExport, setSkipNeverExport] = (0, import_react115.useState)(!1);
     (0, import_react115.useEffect)(() => {
       open || setSkipNeverExport(!1);
     }, [open]), (0, import_react115.useEffect)(() => {
@@ -114664,7 +114855,7 @@ ${card.lines.join(`
                 type: "button",
                 variant: "contained",
                 ref: tooltipRef2(tips.localMirrorCreate),
-                disabled: loading || busy13 || error2 !== "" || blocked || reply === null,
+                disabled: loading || busy14 || error2 !== "" || blocked || reply === null,
                 onClick: () => {
                   createCopy();
                 },
@@ -115400,26 +115591,26 @@ ${card.lines.join(`
 
   // src/components/HistoryRescuePanel.tsx
   function HistoryRescuePanel() {
-    let [source2, setSource] = (0, import_react116.useState)(""), [selected3, setSelected] = (0, import_react116.useState)([]), [sources, setSources] = (0, import_react116.useState)([]), [report, setReport] = (0, import_react116.useState)(null), [error2, setError] = (0, import_react116.useState)(""), [busy13, setBusy2] = (0, import_react116.useState)(!1), tokenRef = (0, import_react116.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy13, readyWrite = ids.length > 0 && !busy13;
+    let [source2, setSource] = (0, import_react116.useState)(""), [selected3, setSelected] = (0, import_react116.useState)([]), [sources, setSources] = (0, import_react116.useState)([]), [report, setReport] = (0, import_react116.useState)(null), [error2, setError] = (0, import_react116.useState)(""), [busy14, setBusy2] = (0, import_react116.useState)(!1), tokenRef = (0, import_react116.useRef)(0), rows = historyRescueSessionRows(report), ids = selected3.filter((id) => rows.some((row) => row.id === id && row.selectable)), readyCompare = !!source2 && !busy14, readyWrite = ids.length > 0 && !busy14;
     function toggleSession(id, on) {
       setSelected((prev2) => on ? prev2.includes(id) ? prev2 : [...prev2, id] : prev2.filter((value) => value !== id));
     }
     async function run(action, confirm) {
-      let token12 = ++tokenRef.current;
+      let token13 = ++tokenRef.current;
       setBusy2(!0), setError("");
       try {
         let payload;
-        if (action === "scan" ? (payload = await fetchHistoryRescueCatalog(), setSources(Array.isArray(payload.sources) ? payload.sources : []), setSelected([])) : action === "preview" && source2 && ids.length === 0 ? (payload = await fetchHistoryRescueCompare(source2), setSelected([])) : payload = await postHistoryRescue(action, source2 || "live", ids, confirm), token12 !== tokenRef.current) return;
+        if (action === "scan" ? (payload = await fetchHistoryRescueCatalog(), setSources(Array.isArray(payload.sources) ? payload.sources : []), setSelected([])) : action === "preview" && source2 && ids.length === 0 ? (payload = await fetchHistoryRescueCompare(source2), setSelected([])) : payload = await postHistoryRescue(action, source2 || "live", ids, confirm), token13 !== tokenRef.current) return;
         if (isQueuedWrite(payload)) {
           setNotice(t("gigLock.queued"));
           return;
         }
         setReport(payload), Array.isArray(payload.sources) && setSources(payload.sources);
       } catch (caught) {
-        if (token12 !== tokenRef.current) return;
+        if (token13 !== tokenRef.current) return;
         setError(failureOf(caught).message);
       } finally {
-        token12 === tokenRef.current && setBusy2(!1);
+        token13 === tokenRef.current && setBusy2(!1);
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime336.jsxs)(
@@ -115465,7 +115656,7 @@ ${card.lines.join(`
                       {
                         size: "small",
                         checked: selected3.includes(row.id),
-                        disabled: !row.selectable || busy13,
+                        disabled: !row.selectable || busy14,
                         onChange: (event) => toggleSession(row.id, event.target.checked),
                         slotProps: {
                           input: {
@@ -115498,7 +115689,7 @@ ${card.lines.join(`
                 size: "small",
                 variant: "outlined",
                 sx: BUTTON_SX32,
-                disabled: busy13,
+                disabled: busy14,
                 ref: tooltipRef2(tips.historyRescueScan),
                 onClick: () => {
                   run("scan", !1);
@@ -115582,7 +115773,7 @@ ${card.lines.join(`
 
   // src/components/VenueTagPanel.tsx
   function VenueTagPanel() {
-    let history2 = useHistory(), [report, setReport] = (0, import_react117.useState)(null), [venue, setVenue] = (0, import_react117.useState)(""), [busy13, setBusy2] = (0, import_react117.useState)(!1), [error2, setError] = (0, import_react117.useState)(""), sessionId = history2.historyId;
+    let history2 = useHistory(), [report, setReport] = (0, import_react117.useState)(null), [venue, setVenue] = (0, import_react117.useState)(""), [busy14, setBusy2] = (0, import_react117.useState)(!1), [error2, setError] = (0, import_react117.useState)(""), sessionId = history2.historyId;
     (0, import_react117.useEffect)(() => {
       let cancel = !1;
       return loadVenueSessions(state.space).then((body2) => {
@@ -115602,7 +115793,7 @@ ${card.lines.join(`
       setVenue(current5.venue || current5.suggested_venue || "");
     }, [current5?.id, current5?.venue, current5?.suggested_venue]);
     async function save3(event) {
-      if (event.preventDefault(), !(sessionId === null || busy13)) {
+      if (event.preventDefault(), !(sessionId === null || busy14)) {
         setBusy2(!0);
         try {
           let body2 = await tagVenueSession(state.space, sessionId, venue);
@@ -115615,7 +115806,7 @@ ${card.lines.join(`
       }
     }
     async function clear() {
-      if (!(sessionId === null || busy13)) {
+      if (!(sessionId === null || busy14)) {
         setBusy2(!0);
         try {
           let body2 = await untagVenueSession(state.space, sessionId);
@@ -115677,7 +115868,7 @@ ${card.lines.join(`
             {
               id: "venue-tag-save",
               type: "submit",
-              disabled: busy13 || !venue.trim(),
+              disabled: busy14 || !venue.trim(),
               "aria-label": t("venueRepeat.save"),
               ref: tooltipRef2(tips.venueRepeatSave),
               children: t("venueRepeat.save")
@@ -115688,7 +115879,7 @@ ${card.lines.join(`
             {
               id: "venue-tag-clear",
               type: "button",
-              disabled: busy13 || !current5?.tagged,
+              disabled: busy14 || !current5?.tagged,
               "aria-label": t("venueRepeat.clear"),
               ref: tooltipRef2(tips.venueRepeatClear),
               onClick: () => {
@@ -115755,8 +115946,8 @@ ${card.lines.join(`
     if (!Number.isFinite(seconds)) return null;
     for (let segment of segments)
       if (seconds >= segment.start && seconds < segment.end) return segment;
-    let last5 = segments.at(-1);
-    return last5 && seconds >= last5.end ? last5 : null;
+    let last6 = segments.at(-1);
+    return last6 && seconds >= last6.end ? last6 : null;
   }
   function segmentLine(segment) {
     return t("keyTimeline.row", {
@@ -115791,7 +115982,7 @@ ${card.lines.join(`
 
   // src/components/KeyTimeline.tsx
   function KeyTimeline({ trackId: trackId3, space, seratoKey }) {
-    let [reply, setReply] = (0, import_react118.useState)(null), [busy13, setBusy2] = (0, import_react118.useState)(!1), [error2, setError] = (0, import_react118.useState)(""), [player2, setPlayer] = (0, import_react118.useState)(() => {
+    let [reply, setReply] = (0, import_react118.useState)(null), [busy14, setBusy2] = (0, import_react118.useState)(!1), [error2, setError] = (0, import_react118.useState)(""), [player2, setPlayer] = (0, import_react118.useState)(() => {
       let now2 = getPlayerState();
       return { trackId: now2.trackId, currentTime: now2.currentTime };
     });
@@ -115819,13 +116010,13 @@ ${card.lines.join(`
     let segments = reply?.available ? reply.segments ?? [] : [], now = player2.trackId === trackId3 ? segmentAt(segments, player2.currentTime) : null;
     return /* @__PURE__ */ (0, import_jsx_runtime339.jsxs)("div", { className: "key-timeline", "data-key-timeline": "", children: [
       /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("h4", { className: "detail-kicker", children: t("keyTimeline.heading") }),
-      /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: busy13 ? t("keyTimeline.working") : error2 || (reply?.available ? timelineSummary(reply, seratoKey) : t("keyTimeline.notYet")) }),
+      /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: busy14 ? t("keyTimeline.working") : error2 || (reply?.available ? timelineSummary(reply, seratoKey) : t("keyTimeline.notYet")) }),
       now ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("p", { className: "key-now", "data-key-now": "", children: t("keyTimeline.now", { key: now.key, name: now.name }) }) : null,
       segments.length ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("ol", { className: "key-segments", "aria-label": t("keyTimeline.heading"), children: segments.map((segment) => /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("li", { "aria-current": segment === now ? "true" : void 0, children: segmentLine(segment) }, segment.start)) }) : null,
-      reply?.available ? null : /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("button", { type: "button", className: "text-button", "data-key-analyze": "", disabled: busy13, ref: tooltipRef(tips.keyAnalyze), onClick: () => {
+      reply?.available ? null : /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("button", { type: "button", className: "text-button", "data-key-analyze": "", disabled: busy14, ref: tooltipRef(tips.keyAnalyze), onClick: () => {
         run(!1);
       }, children: t("keyTimeline.analyze") }),
-      reply?.available ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("button", { type: "button", className: "text-button", "data-key-redo": "", disabled: busy13, ref: tooltipRef(tips.keyRedo), onClick: () => {
+      reply?.available ? /* @__PURE__ */ (0, import_jsx_runtime339.jsx)("button", { type: "button", className: "text-button", "data-key-redo": "", disabled: busy14, ref: tooltipRef(tips.keyRedo), onClick: () => {
         run(!0);
       }, children: t("keyTimeline.redo") }) : null
     ] });
@@ -115982,7 +116173,7 @@ ${card.lines.join(`
 
   // src/components/CueEditor.tsx
   function CueEditor({ track, writable }) {
-    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react119.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react119.useState)(() => padsFromCues(track.cues)), [pending3, setPending] = (0, import_react119.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react119.useState)(null), [palette2, setPalette] = (0, import_react119.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react119.useState)(null), [editable, setEditable] = (0, import_react119.useState)(!1), [reasonText3, setReasonText] = (0, import_react119.useState)(null), [busy13, setBusy2] = (0, import_react119.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react119.useState)(null), [status5, setStatus] = (0, import_react119.useState)(""), [undoId, setUndoId] = (0, import_react119.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending3), diffs = pendingDiffs(baseline, pending3), canEdit = writable && editable && !busy13;
+    let list = useTrackList(), player2 = usePlayer(), liveRegionId = (0, import_react119.useId)(), space = list.space || "Serato Library", [baseline, setBaseline] = (0, import_react119.useState)(() => padsFromCues(track.cues)), [pending3, setPending] = (0, import_react119.useState)(() => padsFromCues(track.cues)), [fingerprint, setFingerprint] = (0, import_react119.useState)(null), [palette2, setPalette] = (0, import_react119.useState)(DEFAULT_PALETTE), [beatMs, setBeatMs] = (0, import_react119.useState)(null), [editable, setEditable] = (0, import_react119.useState)(!1), [reasonText3, setReasonText] = (0, import_react119.useState)(null), [busy14, setBusy2] = (0, import_react119.useState)(!1), [swapFrom, setSwapFrom] = (0, import_react119.useState)(null), [status5, setStatus] = (0, import_react119.useState)(""), [undoId, setUndoId] = (0, import_react119.useState)(lastUndoSnapshot), dirty = padsDirty(baseline, pending3), diffs = pendingDiffs(baseline, pending3), canEdit = writable && editable && !busy14;
     (0, import_react119.useEffect)(() => {
       let cancelled = !1;
       return setBaseline(padsFromCues(track.cues)), setPending(padsFromCues(track.cues)), setSwapFrom(null), setStatus(""), previewCueEdit(track.id, space).then((plan) => {
@@ -116031,7 +116222,7 @@ ${card.lines.join(`
       }
     }
     async function onUndoLast() {
-      if (!(!undoId || busy13)) {
+      if (!(!undoId || busy14)) {
         setBusy2(!0);
         try {
           await undoCueEdit(undoId), lastUndoSnapshot = null, setUndoId(null);
@@ -116105,7 +116296,7 @@ ${card.lines.join(`
                 type: "button",
                 className: "text-button",
                 ref: tooltipRef2(cueEditDiscardTip),
-                disabled: busy13,
+                disabled: busy14,
                 onClick: onDiscard,
                 children: t("markers.cueEdit.discard")
               }
@@ -116118,7 +116309,7 @@ ${card.lines.join(`
             type: "button",
             className: "text-button",
             ref: tooltipRef2(tips.cueEditUndo),
-            disabled: busy13,
+            disabled: busy14,
             onClick: () => {
               onUndoLast();
             },
@@ -116695,7 +116886,7 @@ ${card.lines.join(`
 
   // src/components/MixCompat.tsx
   function MixCompat({ trackId: trackId3, path, space, crate }) {
-    let [reply, setReply] = (0, import_react121.useState)(null), [error2, setError] = (0, import_react121.useState)(""), [busy13, setBusy2] = (0, import_react121.useState)(!1), [round4, setRound] = (0, import_react121.useState)(0);
+    let [reply, setReply] = (0, import_react121.useState)(null), [error2, setError] = (0, import_react121.useState)(""), [busy14, setBusy2] = (0, import_react121.useState)(!1), [round4, setRound] = (0, import_react121.useState)(0);
     (0, import_react121.useEffect)(() => {
       if (!path) return;
       let cancelled = !1;
@@ -116723,10 +116914,10 @@ ${card.lines.join(`
       }
     }
     let rows = reply?.suggestions ?? [], note2 = "";
-    return busy13 ? note2 = t("mixCompat.loading") : error2 ? note2 = error2 : reply && (note2 = rows.length ? t("mixCompat.intro") : t("mixCompat.none")), /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "mix-compat", "data-mix-compat": "", children: [
+    return busy14 ? note2 = t("mixCompat.loading") : error2 ? note2 = error2 : reply && (note2 = rows.length ? t("mixCompat.intro") : t("mixCompat.none")), /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { className: "mix-compat", "data-mix-compat": "", children: [
       /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("h4", { className: "detail-kicker mix-compat-heading", children: t("mixCompat.heading") }),
       /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("p", { className: "detail-kicker", "aria-live": "polite", children: note2 }),
-      !busy13 && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("ul", { className: "related-list", "aria-label": t("mixCompat.heading"), children: rows.map((row) => {
+      !busy14 && rows.length ? /* @__PURE__ */ (0, import_jsx_runtime348.jsx)("ul", { className: "related-list", "aria-label": t("mixCompat.heading"), children: rows.map((row) => {
         let name = row.title || t("track.untitled");
         return /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("li", { className: "related-row", children: [
           /* @__PURE__ */ (0, import_jsx_runtime348.jsxs)("div", { children: [
@@ -116754,7 +116945,7 @@ ${card.lines.join(`
           className: "text-button",
           "data-mix-rebuild": "",
           ref: tooltipRef(tips.mixRebuild),
-          disabled: busy13,
+          disabled: busy14,
           onClick: () => {
             rebuild();
           },
@@ -116795,7 +116986,7 @@ ${card.lines.join(`
     embedded = !1,
     onSavedCount
   }) {
-    let list = useTrackList(), path = relatedPath(track), [busy13, setBusy2] = (0, import_react122.useState)(!!path), [loadError, setLoadError] = (0, import_react122.useState)(""), [payload, setPayload] = (0, import_react122.useState)(null), [query, setQuery] = (0, import_react122.useState)(""), [chosen4, setChosen] = (0, import_react122.useState)(null), [note2, setNote] = (0, import_react122.useState)(""), [rating, setRating] = (0, import_react122.useState)(""), [mutual, setMutual] = (0, import_react122.useState)(!0), [versionOf, setVersionOf] = (0, import_react122.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react122.useState)(null), [versionBusy, setVersionBusy] = (0, import_react122.useState)(!1), [saving2, setSaving] = (0, import_react122.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react122.useState)(!1);
+    let list = useTrackList(), path = relatedPath(track), [busy14, setBusy2] = (0, import_react122.useState)(!!path), [loadError, setLoadError] = (0, import_react122.useState)(""), [payload, setPayload] = (0, import_react122.useState)(null), [query, setQuery] = (0, import_react122.useState)(""), [chosen4, setChosen] = (0, import_react122.useState)(null), [note2, setNote] = (0, import_react122.useState)(""), [rating, setRating] = (0, import_react122.useState)(""), [mutual, setMutual] = (0, import_react122.useState)(!0), [versionOf, setVersionOf] = (0, import_react122.useState)(!1), [versionGroups, setVersionGroups] = (0, import_react122.useState)(null), [versionBusy, setVersionBusy] = (0, import_react122.useState)(!1), [saving2, setSaving] = (0, import_react122.useState)(!1), [crateOnly, setCrateOnly] = (0, import_react122.useState)(!1);
     (0, import_react122.useEffect)(() => {
       if (!path) {
         setBusy2(!1), setPayload(null), setLoadError("");
@@ -116823,13 +117014,13 @@ ${card.lines.join(`
         onSavedCount(0);
         return;
       }
-      if (busy13) {
+      if (busy14) {
         onSavedCount(null);
         return;
       }
       let savedNow = Array.isArray(payload?.saved) ? payload.saved.length : 0;
       onSavedCount(savedNow);
-    }, [onSavedCount, path, busy13, payload]), (0, import_react122.useEffect)(() => {
+    }, [onSavedCount, path, busy14, payload]), (0, import_react122.useEffect)(() => {
       setVersionGroups(null), setVersionOf(!1);
     }, [track.id]);
     let hits2 = (0, import_react122.useMemo)(() => {
@@ -116898,7 +117089,7 @@ ${card.lines.join(`
         failureOf(error2).status === 409 ? bridge.lockDown(error2) : (list.setNotice(failureOf(error2).message, "error"), setSaving(!1));
       }
     }
-    let saved = Array.isArray(payload?.saved) ? payload.saved : [], suggested = Array.isArray(payload?.suggested) ? payload.suggested : [], crateName = payload?.crate_name || "Related", headingId = `related-heading-${track.id}`, status5 = path ? loadError || (busy13 ? t("related.loading") : saved.length ? t("related.savedCount", { count: saved.length }) : t("related.noneSaved")) : t("related.noPath");
+    let saved = Array.isArray(payload?.saved) ? payload.saved : [], suggested = Array.isArray(payload?.suggested) ? payload.suggested : [], crateName = payload?.crate_name || "Related", headingId = `related-heading-${track.id}`, status5 = path ? loadError || (busy14 ? t("related.loading") : saved.length ? t("related.savedCount", { count: saved.length }) : t("related.noneSaved")) : t("related.noPath");
     function onSearch(event) {
       setQuery(event.currentTarget.value), setChosen(null);
     }
@@ -116907,7 +117098,7 @@ ${card.lines.join(`
       {
         className: "group",
         "data-track-id": String(track.id),
-        "aria-busy": busy13,
+        "aria-busy": busy14,
         "aria-labelledby": embedded ? void 0 : headingId,
         children: [
           embedded ? null : /* @__PURE__ */ (0, import_jsx_runtime349.jsx)("h3", { id: headingId, children: t("related.heading") }),
@@ -117747,7 +117938,7 @@ ${card.lines.join(`
         { id: "files", labelKey: "view.files", modes: ["files"] },
         { id: "health", labelKey: "view.group.health", modes: ["health", "missing", "duplicates", "stems", "scan", "bitrate", "tags", "lost", "sheet", "energy", "reanalyze", "audio", "gain", "keychange", "carried", "broken", "live", "engine", "streams"] },
         { id: "backups", labelKey: "view.snapshots", modes: ["snapshots"] },
-        { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "djay", "prep", "stale", "usbdrift", "checklist"] }
+        { id: "gig", labelKey: "view.group.gig", modes: ["gig", "cloud", "portable", "stick", "drift", "octave", "players", "djay", "prep", "stale", "usbdrift", "checklist", "rollback"] }
       ], lastMode = {}, NAV_ICON_PATHS = {
         library: "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z",
         files: "M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",
@@ -117872,7 +118063,8 @@ ${card.lines.join(`
         prep: "view.prep",
         stale: "view.stale",
         usbdrift: "view.usbdrift",
-        checklist: "view.checklist"
+        checklist: "view.checklist",
+        rollback: "view.rollback"
       }, CRATE_SCOPED_MODES = [
         "health",
         "gig",
@@ -118114,11 +118306,11 @@ ${card.lines.join(`
   async function refreshM3uPreview() {
     let url = m3uExportUrl();
     if (!url) return;
-    let token12 = ++m3uPreviewToken;
+    let token13 = ++m3uPreviewToken;
     el("m3u-download").disabled = !0, el("m3u-report").textContent = t("neverExport.m3uIntro");
     try {
       let response = await fetch(url), text2 = await response.text();
-      if (token12 !== m3uPreviewToken) return;
+      if (token13 !== m3uPreviewToken) return;
       if (!response.ok || !text2.startsWith("#EXTM3U")) {
         m3uText = "", el("m3u-report").textContent = t("neverExport.m3uFailed");
         return;
@@ -118129,7 +118321,7 @@ ${card.lines.join(`
       el("m3u-report").textContent = notes.length ? notes.join(`
 `) : t("neverExport.m3uNone"), el("m3u-download").disabled = !1;
     } catch {
-      if (token12 !== m3uPreviewToken) return;
+      if (token13 !== m3uPreviewToken) return;
       m3uText = "", el("m3u-report").textContent = t("neverExport.m3uFailed");
     }
   }
@@ -118163,16 +118355,16 @@ ${card.lines.join(`
   }
   function renderShell() {
     markHistoryColumns();
-    let cratesMode = state.mode === "crates", gigMode = state.mode === "gig", cloudMode = state.mode === "cloud", portableMode = state.mode === "portable", stickMode = state.mode === "stick", driftMode = state.mode === "drift", octaveMode = state.mode === "octave", playersMode = state.mode === "players", djayMode = state.mode === "djay", prepMode = state.mode === "prep", staleMode = state.mode === "stale", usbdriftMode = state.mode === "usbdrift", checklistMode = state.mode === "checklist", healthMode = state.mode === "health", statsMode = state.mode === "stats", compareMode = state.mode === "compare", scanMode = state.mode === "scan", bitrateMode = state.mode === "bitrate", tagsMode = state.mode === "tags", lostMode = state.mode === "lost", sheetMode = state.mode === "sheet", energyMode = state.mode === "energy", reanalyzeMode = state.mode === "reanalyze", audioMode = state.mode === "audio", gainMode = state.mode === "gain", keychangeMode = state.mode === "keychange", carriedMode = state.mode === "carried", brokenMode = state.mode === "broken", liveMode = state.mode === "live", engineMode = state.mode === "engine", streamsMode = state.mode === "streams", historyMode = state.mode === "history", showCrates2 = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
+    let cratesMode = state.mode === "crates", gigMode = state.mode === "gig", cloudMode = state.mode === "cloud", portableMode = state.mode === "portable", stickMode = state.mode === "stick", driftMode = state.mode === "drift", octaveMode = state.mode === "octave", playersMode = state.mode === "players", djayMode = state.mode === "djay", prepMode = state.mode === "prep", staleMode = state.mode === "stale", usbdriftMode = state.mode === "usbdrift", checklistMode = state.mode === "checklist", rollbackMode = state.mode === "rollback", healthMode = state.mode === "health", statsMode = state.mode === "stats", compareMode = state.mode === "compare", scanMode = state.mode === "scan", bitrateMode = state.mode === "bitrate", tagsMode = state.mode === "tags", lostMode = state.mode === "lost", sheetMode = state.mode === "sheet", energyMode = state.mode === "energy", reanalyzeMode = state.mode === "reanalyze", audioMode = state.mode === "audio", gainMode = state.mode === "gain", keychangeMode = state.mode === "keychange", carriedMode = state.mode === "carried", brokenMode = state.mode === "broken", liveMode = state.mode === "live", engineMode = state.mode === "engine", streamsMode = state.mode === "streams", historyMode = state.mode === "history", showCrates2 = cratesMode || gigMode || cloudMode || driftMode || octaveMode || playersMode || djayMode || healthMode || scanMode || bitrateMode || energyMode || reanalyzeMode || sheetMode;
     el("crate-tools").hidden = !showCrates2, el("crate-actions").hidden = !cratesMode, el("crate-list").hidden = !showCrates2, el("export-m3u").hidden = !cratesMode, el("stick-before-export").hidden = !cratesMode, el("export-rekordbox").hidden = !cratesMode, el("import-m3u").hidden = !cratesMode, el("session-list").hidden = !historyMode;
     let venueHost = document.getElementById("venue-tag-host");
     venueHost instanceof HTMLElement && (venueHost.hidden = !historyMode);
     let rescueHost = document.getElementById("history-rescue-host");
     rescueHost instanceof HTMLElement && (rescueHost.hidden = !historyMode), el("mode-note").hidden = cratesMode || historyMode, historyMode ? (renderVenueTag(), renderHistoryRescue()) : (unmountVenueTag(), unmountHistoryRescue());
-    let filesMode = state.mode === "files", snapshotsMode = state.mode === "snapshots", panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
-    el("browser").hidden = panelMode, el("track-splitter").hidden = panelMode, el("detail").hidden = panelMode, el("files-panel").hidden = !filesMode, el("snapshots-panel").hidden = !snapshotsMode, el("gig-panel").hidden = !gigMode, el("cloud-panel").hidden = !cloudMode, el("portable-panel").hidden = !portableMode, el("stick-panel").hidden = !stickMode, el("drift-panel").hidden = !driftMode, el("octave-panel").hidden = !octaveMode, el("players-panel").hidden = !playersMode, el("djay-panel").hidden = !djayMode, el("prep-panel").hidden = !prepMode, el("stale-panel").hidden = !staleMode, el("usbdrift-panel").hidden = !usbdriftMode, el("checklist-panel").hidden = !checklistMode, paintPrepLocks(), paintUsbPresetLocks(), el("health-panel").hidden = !healthMode, el("stats-panel").hidden = !statsMode, el("compare-panel").hidden = !compareMode, el("scan-panel").hidden = !scanMode, el("bitrate-panel").hidden = !bitrateMode, el("tags-panel").hidden = !tagsMode, el("lost-panel").hidden = !lostMode, el("sheet-panel").hidden = !sheetMode, el("energy-panel").hidden = !energyMode, el("reanalyze-panel").hidden = !reanalyzeMode, el("audio-panel").hidden = !audioMode, el("gain-panel").hidden = !gainMode, el("keychange-panel").hidden = !keychangeMode, el("carried-panel").hidden = !carriedMode, el("broken-panel").hidden = !brokenMode, el("live-panel").hidden = !liveMode, el("engine-panel").hidden = !engineMode, el("streams-panel").hidden = !streamsMode;
+    let filesMode = state.mode === "files", snapshotsMode = state.mode === "snapshots", panelMode = filesMode || snapshotsMode || gigMode || cloudMode || portableMode || stickMode || driftMode || octaveMode || playersMode || djayMode || prepMode || staleMode || usbdriftMode || checklistMode || rollbackMode || healthMode || statsMode || compareMode || scanMode || bitrateMode || tagsMode || lostMode || sheetMode || energyMode || reanalyzeMode || audioMode || gainMode || keychangeMode || carriedMode || brokenMode || liveMode || engineMode || streamsMode;
+    el("browser").hidden = panelMode, el("track-splitter").hidden = panelMode, el("detail").hidden = panelMode, el("files-panel").hidden = !filesMode, el("snapshots-panel").hidden = !snapshotsMode, el("gig-panel").hidden = !gigMode, el("cloud-panel").hidden = !cloudMode, el("portable-panel").hidden = !portableMode, el("stick-panel").hidden = !stickMode, el("drift-panel").hidden = !driftMode, el("octave-panel").hidden = !octaveMode, el("players-panel").hidden = !playersMode, el("djay-panel").hidden = !djayMode, el("prep-panel").hidden = !prepMode, el("stale-panel").hidden = !staleMode, el("usbdrift-panel").hidden = !usbdriftMode, el("checklist-panel").hidden = !checklistMode, el("rollback-panel").hidden = !rollbackMode, paintPrepLocks(), paintUsbPresetLocks(), el("health-panel").hidden = !healthMode, el("stats-panel").hidden = !statsMode, el("compare-panel").hidden = !compareMode, el("scan-panel").hidden = !scanMode, el("bitrate-panel").hidden = !bitrateMode, el("tags-panel").hidden = !tagsMode, el("lost-panel").hidden = !lostMode, el("sheet-panel").hidden = !sheetMode, el("energy-panel").hidden = !energyMode, el("reanalyze-panel").hidden = !reanalyzeMode, el("audio-panel").hidden = !audioMode, el("gain-panel").hidden = !gainMode, el("keychange-panel").hidden = !keychangeMode, el("carried-panel").hidden = !carriedMode, el("broken-panel").hidden = !brokenMode, el("live-panel").hidden = !liveMode, el("engine-panel").hidden = !engineMode, el("streams-panel").hidden = !streamsMode;
     let listNote = healthListNote();
-    listNote && (el("mode-note").textContent = listNote), filesMode && (el("mode-note").textContent = t("mode.files")), gigMode && (el("mode-note").textContent = t("mode.gig"), document.querySelector(".rules")?.remove()), cloudMode && (el("mode-note").textContent = t("mode.cloud"), document.querySelector(".rules")?.remove()), portableMode && (el("mode-note").textContent = t("mode.portable"), document.querySelector(".rules")?.remove()), stickMode && (el("mode-note").textContent = t("mode.stick"), document.querySelector(".rules")?.remove()), driftMode && (el("mode-note").textContent = t("mode.drift"), document.querySelector(".rules")?.remove()), octaveMode && (el("mode-note").textContent = t("mode.octave"), document.querySelector(".rules")?.remove()), playersMode && (el("mode-note").textContent = t("mode.players"), document.querySelector(".rules")?.remove()), djayMode && (el("mode-note").textContent = t("mode.djay"), document.querySelector(".rules")?.remove()), prepMode && (el("mode-note").textContent = t("mode.prep"), document.querySelector(".rules")?.remove()), staleMode && (el("mode-note").textContent = t("mode.stale"), document.querySelector(".rules")?.remove()), usbdriftMode && (el("mode-note").textContent = t("mode.usbdrift"), document.querySelector(".rules")?.remove()), checklistMode && (el("mode-note").textContent = t("mode.checklist"), document.querySelector(".rules")?.remove()), healthMode && (el("mode-note").textContent = t("mode.health"), document.querySelector(".rules")?.remove()), statsMode && (el("mode-note").textContent = t("mode.stats"), document.querySelector(".rules")?.remove()), compareMode && (el("mode-note").textContent = t("mode.compare"), document.querySelector(".rules")?.remove()), scanMode && (el("mode-note").textContent = t("mode.scan"), document.querySelector(".rules")?.remove()), bitrateMode && (el("mode-note").textContent = t("mode.bitrate"), document.querySelector(".rules")?.remove()), tagsMode && (el("mode-note").textContent = t("mode.tags"), document.querySelector(".rules")?.remove()), lostMode && (el("mode-note").textContent = t("mode.lost"), document.querySelector(".rules")?.remove()), sheetMode && (el("mode-note").textContent = t("mode.sheet"), document.querySelector(".rules")?.remove()), energyMode && (el("mode-note").textContent = t("mode.energy"), document.querySelector(".rules")?.remove()), reanalyzeMode && (el("mode-note").textContent = t("mode.reanalyze"), document.querySelector(".rules")?.remove()), audioMode && (el("mode-note").textContent = t("mode.audio"), document.querySelector(".rules")?.remove()), gainMode && (el("mode-note").textContent = t("mode.gain"), document.querySelector(".rules")?.remove()), keychangeMode && (el("mode-note").textContent = t("mode.keychange"), document.querySelector(".rules")?.remove()), carriedMode && (el("mode-note").textContent = t("mode.carried"), document.querySelector(".rules")?.remove()), brokenMode && (el("mode-note").textContent = t("mode.broken"), document.querySelector(".rules")?.remove()), liveMode && (el("mode-note").textContent = t("mode.live"), document.querySelector(".rules")?.remove()), engineMode && (el("mode-note").textContent = t("mode.engine"), document.querySelector(".rules")?.remove()), streamsMode && (el("mode-note").textContent = t("mode.streams"), document.querySelector(".rules")?.remove()), snapshotsMode && (el("mode-note").textContent = t("mode.snapshots")), paintNav(state.mode), paintSheetChrome({
+    listNote && (el("mode-note").textContent = listNote), filesMode && (el("mode-note").textContent = t("mode.files")), gigMode && (el("mode-note").textContent = t("mode.gig"), document.querySelector(".rules")?.remove()), cloudMode && (el("mode-note").textContent = t("mode.cloud"), document.querySelector(".rules")?.remove()), portableMode && (el("mode-note").textContent = t("mode.portable"), document.querySelector(".rules")?.remove()), stickMode && (el("mode-note").textContent = t("mode.stick"), document.querySelector(".rules")?.remove()), driftMode && (el("mode-note").textContent = t("mode.drift"), document.querySelector(".rules")?.remove()), octaveMode && (el("mode-note").textContent = t("mode.octave"), document.querySelector(".rules")?.remove()), playersMode && (el("mode-note").textContent = t("mode.players"), document.querySelector(".rules")?.remove()), djayMode && (el("mode-note").textContent = t("mode.djay"), document.querySelector(".rules")?.remove()), prepMode && (el("mode-note").textContent = t("mode.prep"), document.querySelector(".rules")?.remove()), staleMode && (el("mode-note").textContent = t("mode.stale"), document.querySelector(".rules")?.remove()), usbdriftMode && (el("mode-note").textContent = t("mode.usbdrift"), document.querySelector(".rules")?.remove()), checklistMode && (el("mode-note").textContent = t("mode.checklist"), document.querySelector(".rules")?.remove()), rollbackMode && (el("mode-note").textContent = t("mode.rollback"), document.querySelector(".rules")?.remove()), healthMode && (el("mode-note").textContent = t("mode.health"), document.querySelector(".rules")?.remove()), statsMode && (el("mode-note").textContent = t("mode.stats"), document.querySelector(".rules")?.remove()), compareMode && (el("mode-note").textContent = t("mode.compare"), document.querySelector(".rules")?.remove()), scanMode && (el("mode-note").textContent = t("mode.scan"), document.querySelector(".rules")?.remove()), bitrateMode && (el("mode-note").textContent = t("mode.bitrate"), document.querySelector(".rules")?.remove()), tagsMode && (el("mode-note").textContent = t("mode.tags"), document.querySelector(".rules")?.remove()), lostMode && (el("mode-note").textContent = t("mode.lost"), document.querySelector(".rules")?.remove()), sheetMode && (el("mode-note").textContent = t("mode.sheet"), document.querySelector(".rules")?.remove()), energyMode && (el("mode-note").textContent = t("mode.energy"), document.querySelector(".rules")?.remove()), reanalyzeMode && (el("mode-note").textContent = t("mode.reanalyze"), document.querySelector(".rules")?.remove()), audioMode && (el("mode-note").textContent = t("mode.audio"), document.querySelector(".rules")?.remove()), gainMode && (el("mode-note").textContent = t("mode.gain"), document.querySelector(".rules")?.remove()), keychangeMode && (el("mode-note").textContent = t("mode.keychange"), document.querySelector(".rules")?.remove()), carriedMode && (el("mode-note").textContent = t("mode.carried"), document.querySelector(".rules")?.remove()), brokenMode && (el("mode-note").textContent = t("mode.broken"), document.querySelector(".rules")?.remove()), liveMode && (el("mode-note").textContent = t("mode.live"), document.querySelector(".rules")?.remove()), engineMode && (el("mode-note").textContent = t("mode.engine"), document.querySelector(".rules")?.remove()), streamsMode && (el("mode-note").textContent = t("mode.streams"), document.querySelector(".rules")?.remove()), snapshotsMode && (el("mode-note").textContent = t("mode.snapshots")), paintNav(state.mode), paintSheetChrome({
       mode: state.mode,
       space: state.space,
       activeCrate: state.activeCrate,
@@ -118320,15 +118512,15 @@ ${card.lines.join(`
   }
   async function selectTrack(id) {
     state.selectedId = id, syncMergeButton(), syncRelinkButton(), paintRows();
-    let token12 = ++state.request;
+    let token13 = ++state.request;
     setTrackDetail({ kind: "reading" }), paintDetailIsland();
     try {
       let response = await fetch(`/api/track?id=${id}&space=${encodeURIComponent(state.space)}`), payload = await readJSONOr(response, {});
       if (!response.ok) throw new Error(serverMessage(payload, t("detail.readFailed", { status: String(response.status) })));
-      if (token12 !== state.request) return;
+      if (token13 !== state.request) return;
       payload.serato && applyStatus2(payload.serato), setTrackDetail({ kind: "track", track: payload }), paintDetailIsland();
     } catch (error2) {
-      if (token12 !== state.request) return;
+      if (token13 !== state.request) return;
       setTrackDetail({ kind: "error", message: failureOf(error2).message }), paintDetailIsland();
     }
   }
@@ -118707,7 +118899,7 @@ ${card.lines.join(`
     }
     mode === "snapshots" && loadSnapshots().catch((error2) => failSnapshots(error2)), mode === "gig" && (loadGigCheck().catch(showGigFailure), loadUsbPresets().catch(() => {
     }), loadLostAndFound().catch(() => {
-    })), mode === "cloud" && loadCloud().catch(showCloudFailure), mode === "portable" && loadPortableView().catch(showPortableFailure), mode === "stick" && loadStickView().catch(showStickFailure), mode === "drift" && loadDrift().catch(showDriftFailure), mode === "octave" && loadOctave().catch(showOctaveFailure), mode === "players" && loadPlayers().catch(showPlayersFailure), mode === "djay" && loadDjay().catch(showDjayFailure), mode === "prep" && loadPrep().catch(showPrepFailure), mode === "stale" && loadStale().catch(showStaleFailure), mode === "usbdrift" && loadUsbDrift().catch(showUsbDriftFailure), mode === "checklist" && loadChecklist().catch(showChecklistFailure), mode === "health" && loadHealth().catch(showHealthFailure), mode === "stats" && loadHistoryStats().catch(showHistoryStatsFailure), mode === "scan" && loadScan("quick").catch(showScanFailure), mode === "bitrate" && loadBitrate().catch(showBitrateFailure), mode === "tags" && loadTags().catch(showTagsFailure), mode === "lost" && loadLostTags().catch(showLostTagsFailure), mode === "sheet" && loadSheetTags().catch(showSheetTagsFailure), mode === "energy" && loadEnergy().catch(showEnergyFailure), mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), mode === "audio" && loadAudioChanged().catch(showAudioChangedFailure), mode === "gain" && loadGainChanged().catch(showGainChangedFailure), mode === "keychange" && loadKeyChanges().catch(showKeyChangesFailure), mode === "carried" && loadCarriedTags().catch(showCarriedTagsFailure), mode === "broken" && loadBrokenSmart().catch(showBrokenSmartFailure), mode === "live" && loadLiveUpdate().catch(showLiveUpdateFailure), mode === "engine" && loadEngineCrates().catch(showEngineCratesFailure), mode === "streams" && loadStreamingSwap().catch(showStreamingSwapFailure), mode === "compare" && loadCrateCompare().catch(showCrateCompareFailure), renderList(), syncHash();
+    })), mode === "cloud" && loadCloud().catch(showCloudFailure), mode === "portable" && loadPortableView().catch(showPortableFailure), mode === "stick" && loadStickView().catch(showStickFailure), mode === "drift" && loadDrift().catch(showDriftFailure), mode === "octave" && loadOctave().catch(showOctaveFailure), mode === "players" && loadPlayers().catch(showPlayersFailure), mode === "djay" && loadDjay().catch(showDjayFailure), mode === "prep" && loadPrep().catch(showPrepFailure), mode === "stale" && loadStale().catch(showStaleFailure), mode === "usbdrift" && loadUsbDrift().catch(showUsbDriftFailure), mode === "checklist" && loadChecklist().catch(showChecklistFailure), mode === "rollback" && loadRollback().catch(showRollbackFailure), mode === "health" && loadHealth().catch(showHealthFailure), mode === "stats" && loadHistoryStats().catch(showHistoryStatsFailure), mode === "scan" && loadScan("quick").catch(showScanFailure), mode === "bitrate" && loadBitrate().catch(showBitrateFailure), mode === "tags" && loadTags().catch(showTagsFailure), mode === "lost" && loadLostTags().catch(showLostTagsFailure), mode === "sheet" && loadSheetTags().catch(showSheetTagsFailure), mode === "energy" && loadEnergy().catch(showEnergyFailure), mode === "reanalyze" && loadReanalyze().catch(showReanalyzeFailure), mode === "audio" && loadAudioChanged().catch(showAudioChangedFailure), mode === "gain" && loadGainChanged().catch(showGainChangedFailure), mode === "keychange" && loadKeyChanges().catch(showKeyChangesFailure), mode === "carried" && loadCarriedTags().catch(showCarriedTagsFailure), mode === "broken" && loadBrokenSmart().catch(showBrokenSmartFailure), mode === "live" && loadLiveUpdate().catch(showLiveUpdateFailure), mode === "engine" && loadEngineCrates().catch(showEngineCratesFailure), mode === "streams" && loadStreamingSwap().catch(showStreamingSwapFailure), mode === "compare" && loadCrateCompare().catch(showCrateCompareFailure), renderList(), syncHash();
   }
   async function applyIncomingHash() {
     let previous2 = document.activeElement, parsed = parseHash(location.hash), space = parsed.space ?? state.space, crateInList = (id) => id === "all" || state.crates.some((crate2) => crate2.id === id), crate = crateInList(parsed.crate) ? parsed.crate : "all", canonical = formatHash(space, parsed.mode, crate);
@@ -118768,7 +118960,7 @@ ${card.lines.join(`
       let jobs2 = [loadLibrary()];
       state.mode === "history" && jobs2.push(loadHistory()), state.mode === "duplicates" && jobs2.push(loadDuplicates()), state.mode === "gig" && (jobs2.push(loadGigCheck().catch(showGigFailure)), jobs2.push(loadUsbPresets().catch(() => {
       })), jobs2.push(loadLostAndFound().catch(() => {
-      }))), state.mode === "cloud" && jobs2.push(loadCloud().catch(showCloudFailure)), state.mode === "portable" && jobs2.push(loadPortableView().catch(showPortableFailure)), state.mode === "stick" && jobs2.push(loadStickView().catch(showStickFailure)), state.mode === "drift" && jobs2.push(loadDrift().catch(showDriftFailure)), state.mode === "octave" && jobs2.push(loadOctave().catch(showOctaveFailure)), state.mode === "players" && jobs2.push(loadPlayers().catch(showPlayersFailure)), state.mode === "djay" && jobs2.push(loadDjay().catch(showDjayFailure)), state.mode === "prep" && jobs2.push(loadPrep().catch(showPrepFailure)), state.mode === "stale" && jobs2.push(loadStale().catch(showStaleFailure)), state.mode === "usbdrift" && jobs2.push(loadUsbDrift().catch(showUsbDriftFailure)), state.mode === "checklist" && jobs2.push(loadChecklist().catch(showChecklistFailure)), state.mode === "health" && jobs2.push(loadHealth().catch(showHealthFailure)), state.mode === "stats" && jobs2.push(loadHistoryStats().catch(showHistoryStatsFailure)), state.mode === "scan" && jobs2.push(loadScan().catch(showScanFailure)), state.mode === "bitrate" && jobs2.push(loadBitrate().catch(showBitrateFailure)), state.mode === "tags" && jobs2.push(loadTags().catch(showTagsFailure)), state.mode === "lost" && jobs2.push(loadLostTags().catch(showLostTagsFailure)), state.mode === "sheet" && jobs2.push(loadSheetTags().catch(showSheetTagsFailure)), state.mode === "energy" && jobs2.push(loadEnergy().catch(showEnergyFailure)), state.mode === "reanalyze" && jobs2.push(loadReanalyze().catch(showReanalyzeFailure)), state.mode === "audio" && jobs2.push(loadAudioChanged().catch(showAudioChangedFailure)), state.mode === "gain" && jobs2.push(loadGainChanged().catch(showGainChangedFailure)), state.mode === "keychange" && jobs2.push(loadKeyChanges().catch(showKeyChangesFailure)), state.mode === "carried" && jobs2.push(loadCarriedTags().catch(showCarriedTagsFailure)), state.mode === "broken" && jobs2.push(loadBrokenSmart().catch(showBrokenSmartFailure)), state.mode === "live" && jobs2.push(loadLiveUpdate().catch(showLiveUpdateFailure)), state.mode === "engine" && jobs2.push(loadEngineCrates().catch(showEngineCratesFailure)), state.mode === "streams" && jobs2.push(loadStreamingSwap().catch(showStreamingSwapFailure)), state.mode === "compare" && jobs2.push(loadCrateCompare().catch(showCrateCompareFailure)), Promise.all(jobs2).catch(showFailure);
+      }))), state.mode === "cloud" && jobs2.push(loadCloud().catch(showCloudFailure)), state.mode === "portable" && jobs2.push(loadPortableView().catch(showPortableFailure)), state.mode === "stick" && jobs2.push(loadStickView().catch(showStickFailure)), state.mode === "drift" && jobs2.push(loadDrift().catch(showDriftFailure)), state.mode === "octave" && jobs2.push(loadOctave().catch(showOctaveFailure)), state.mode === "players" && jobs2.push(loadPlayers().catch(showPlayersFailure)), state.mode === "djay" && jobs2.push(loadDjay().catch(showDjayFailure)), state.mode === "prep" && jobs2.push(loadPrep().catch(showPrepFailure)), state.mode === "stale" && jobs2.push(loadStale().catch(showStaleFailure)), state.mode === "usbdrift" && jobs2.push(loadUsbDrift().catch(showUsbDriftFailure)), state.mode === "checklist" && jobs2.push(loadChecklist().catch(showChecklistFailure)), state.mode === "rollback" && jobs2.push(loadRollback().catch(showRollbackFailure)), state.mode === "health" && jobs2.push(loadHealth().catch(showHealthFailure)), state.mode === "stats" && jobs2.push(loadHistoryStats().catch(showHistoryStatsFailure)), state.mode === "scan" && jobs2.push(loadScan().catch(showScanFailure)), state.mode === "bitrate" && jobs2.push(loadBitrate().catch(showBitrateFailure)), state.mode === "tags" && jobs2.push(loadTags().catch(showTagsFailure)), state.mode === "lost" && jobs2.push(loadLostTags().catch(showLostTagsFailure)), state.mode === "sheet" && jobs2.push(loadSheetTags().catch(showSheetTagsFailure)), state.mode === "energy" && jobs2.push(loadEnergy().catch(showEnergyFailure)), state.mode === "reanalyze" && jobs2.push(loadReanalyze().catch(showReanalyzeFailure)), state.mode === "audio" && jobs2.push(loadAudioChanged().catch(showAudioChangedFailure)), state.mode === "gain" && jobs2.push(loadGainChanged().catch(showGainChangedFailure)), state.mode === "keychange" && jobs2.push(loadKeyChanges().catch(showKeyChangesFailure)), state.mode === "carried" && jobs2.push(loadCarriedTags().catch(showCarriedTagsFailure)), state.mode === "broken" && jobs2.push(loadBrokenSmart().catch(showBrokenSmartFailure)), state.mode === "live" && jobs2.push(loadLiveUpdate().catch(showLiveUpdateFailure)), state.mode === "engine" && jobs2.push(loadEngineCrates().catch(showEngineCratesFailure)), state.mode === "streams" && jobs2.push(loadStreamingSwap().catch(showStreamingSwapFailure)), state.mode === "compare" && jobs2.push(loadCrateCompare().catch(showCrateCompareFailure)), Promise.all(jobs2).catch(showFailure);
     }), el("export-m3u").addEventListener("click", () => exportPlaylistM3u()), wireM3uDialog(), el("stick-before-export").addEventListener("click", () => setMode("stick")), el("import-m3u").addEventListener("click", () => {
       if (playlistCrate() != null) {
         if (!state.writable) {
@@ -118788,7 +118980,7 @@ ${card.lines.join(`
         loadLostAndFound().catch(() => {
         })
       ]).then(() => {
-      }) : state.mode === "cloud" ? loadCloud().catch(showCloudFailure) : state.mode === "portable" ? loadPortableView().catch(showPortableFailure) : state.mode === "stick" ? loadStickView().catch(showStickFailure) : state.mode === "drift" ? loadDrift().catch(showDriftFailure) : state.mode === "octave" ? loadOctave().catch(showOctaveFailure) : state.mode === "players" ? loadPlayers().catch(showPlayersFailure) : state.mode === "djay" ? loadDjay().catch(showDjayFailure) : state.mode === "prep" ? loadPrep().catch(showPrepFailure) : state.mode === "stale" ? loadStale().catch(showStaleFailure) : state.mode === "usbdrift" ? loadUsbDrift().catch(showUsbDriftFailure) : state.mode === "checklist" ? loadChecklist().catch(showChecklistFailure) : state.mode === "health" ? loadHealth().catch(showHealthFailure) : state.mode === "stats" ? loadHistoryStats().catch(showHistoryStatsFailure) : state.mode === "scan" ? loadScan().catch(showScanFailure) : state.mode === "bitrate" ? loadBitrate().catch(showBitrateFailure) : state.mode === "tags" ? loadTags().catch(showTagsFailure) : state.mode === "lost" ? loadLostTags().catch(showLostTagsFailure) : state.mode === "sheet" ? loadSheetTags().catch(showSheetTagsFailure) : state.mode === "energy" ? loadEnergy().catch(showEnergyFailure) : state.mode === "reanalyze" ? loadReanalyze().catch(showReanalyzeFailure) : state.mode === "audio" ? loadAudioChanged().catch(showAudioChangedFailure) : state.mode === "gain" ? loadGainChanged().catch(showGainChangedFailure) : state.mode === "keychange" ? loadKeyChanges().catch(showKeyChangesFailure) : state.mode === "carried" ? loadCarriedTags().catch(showCarriedTagsFailure) : state.mode === "broken" ? loadBrokenSmart().catch(showBrokenSmartFailure) : state.mode === "live" ? loadLiveUpdate().catch(showLiveUpdateFailure) : state.mode === "engine" ? loadEngineCrates().catch(showEngineCratesFailure) : state.mode === "streams" ? loadStreamingSwap().catch(showStreamingSwapFailure) : state.mode === "compare" ? loadCrateCompare().catch(showCrateCompareFailure) : null).catch(showFailure);
+      }) : state.mode === "cloud" ? loadCloud().catch(showCloudFailure) : state.mode === "portable" ? loadPortableView().catch(showPortableFailure) : state.mode === "stick" ? loadStickView().catch(showStickFailure) : state.mode === "drift" ? loadDrift().catch(showDriftFailure) : state.mode === "octave" ? loadOctave().catch(showOctaveFailure) : state.mode === "players" ? loadPlayers().catch(showPlayersFailure) : state.mode === "djay" ? loadDjay().catch(showDjayFailure) : state.mode === "prep" ? loadPrep().catch(showPrepFailure) : state.mode === "stale" ? loadStale().catch(showStaleFailure) : state.mode === "usbdrift" ? loadUsbDrift().catch(showUsbDriftFailure) : state.mode === "checklist" ? loadChecklist().catch(showChecklistFailure) : state.mode === "rollback" ? loadRollback().catch(showRollbackFailure) : state.mode === "health" ? loadHealth().catch(showHealthFailure) : state.mode === "stats" ? loadHistoryStats().catch(showHistoryStatsFailure) : state.mode === "scan" ? loadScan().catch(showScanFailure) : state.mode === "bitrate" ? loadBitrate().catch(showBitrateFailure) : state.mode === "tags" ? loadTags().catch(showTagsFailure) : state.mode === "lost" ? loadLostTags().catch(showLostTagsFailure) : state.mode === "sheet" ? loadSheetTags().catch(showSheetTagsFailure) : state.mode === "energy" ? loadEnergy().catch(showEnergyFailure) : state.mode === "reanalyze" ? loadReanalyze().catch(showReanalyzeFailure) : state.mode === "audio" ? loadAudioChanged().catch(showAudioChangedFailure) : state.mode === "gain" ? loadGainChanged().catch(showGainChangedFailure) : state.mode === "keychange" ? loadKeyChanges().catch(showKeyChangesFailure) : state.mode === "carried" ? loadCarriedTags().catch(showCarriedTagsFailure) : state.mode === "broken" ? loadBrokenSmart().catch(showBrokenSmartFailure) : state.mode === "live" ? loadLiveUpdate().catch(showLiveUpdateFailure) : state.mode === "engine" ? loadEngineCrates().catch(showEngineCratesFailure) : state.mode === "streams" ? loadStreamingSwap().catch(showStreamingSwapFailure) : state.mode === "compare" ? loadCrateCompare().catch(showCrateCompareFailure) : null).catch(showFailure);
     }), el("views").addEventListener("click", (event) => {
       let button = event.target.closest("button");
       button?.dataset.nav && setMode(modeForGroup(button.dataset.nav));
@@ -118832,6 +119024,7 @@ ${card.lines.join(`
       init_usb_drift();
       init_djay();
       init_checklist();
+      init_rollback();
       init_health();
       init_health_list();
       init_history_stats();
@@ -119121,13 +119314,13 @@ ${card.lines.join(`
   }
   function mountSplitter(options) {
     let { handle: handle3, container: container2, first, property, minFirst, minSecond, onCommit } = options, step = options.step ?? 16, current5 = null, available = () => container2.clientWidth - handle3.offsetWidth, fitted = (width2) => clampWidth(width2, available(), minFirst, minSecond), shown = () => current5 == null ? first.getBoundingClientRect().width : fitted(current5);
-    function paint10() {
+    function paint11() {
       current5 == null ? container2.style.removeProperty(property) : container2.style.setProperty(property, `${fitted(current5)}px`);
       let room = available();
       handle3.setAttribute("aria-valuemin", String(minFirst)), handle3.setAttribute("aria-valuemax", String(Math.max(minFirst, Math.round(room - minSecond)))), handle3.setAttribute("aria-valuenow", String(Math.round(shown())));
     }
     function move(width2) {
-      current5 = fitted(width2), paint10();
+      current5 = fitted(width2), paint11();
     }
     return handle3.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
@@ -119151,13 +119344,13 @@ ${card.lines.join(`
       let before = current5;
       move(next3), current5 !== before && onCommit(current5);
     }), handle3.addEventListener("dblclick", () => {
-      current5 = null, paint10(), onCommit(null);
-    }), paint10(), {
+      current5 = null, paint11(), onCommit(null);
+    }), paint11(), {
       set(width2) {
-        current5 = width2 == null ? null : Math.round(width2), paint10();
+        current5 = width2 == null ? null : Math.round(width2), paint11();
       },
       width: () => current5,
-      refit: paint10
+      refit: paint11
     };
   }
 
@@ -119248,7 +119441,7 @@ ${card.lines.join(`
     section2 != null && (typeof section2.hot_loops == "boolean" && (el("rekordbox-hot-loops").checked = section2.hot_loops), typeof section2.memory_cues == "boolean" && (el("rekordbox-memory").checked = section2.memory_cues), typeof section2.omit_third_party_cues == "boolean" && (el("rekordbox-omit-third-party").checked = section2.omit_third_party_cues), (section2.key_notation === "asis" || section2.key_notation === "camelot" || section2.key_notation === "classical") && (el("rekordbox-key").value = section2.key_notation));
   }
   async function saveRekordboxExport() {
-    let key = el("rekordbox-key").value, notation = key === "camelot" || key === "classical" ? key : "asis", token12 = ++rekordboxToken;
+    let key = el("rekordbox-key").value, notation = key === "camelot" || key === "classical" ? key : "asis", token13 = ++rekordboxToken;
     try {
       let payload = await postJSON("/api/settings", {
         rekordbox: {
@@ -119258,7 +119451,7 @@ ${card.lines.join(`
           key_notation: notation
         }
       });
-      token12 === rekordboxToken && applyRekordboxExport(payload);
+      token13 === rekordboxToken && applyRekordboxExport(payload);
     } catch {
     }
   }
@@ -119285,14 +119478,14 @@ ${card.lines.join(`
       gate !== "cancel" && fetchRekordboxReport();
     });
   }
-  function recordRekordboxExport(token12) {
-    token12 && postJSON("/api/rekordbox-record", { token: token12 }).catch(() => {
+  function recordRekordboxExport(token13) {
+    token13 && postJSON("/api/rekordbox-record", { token: token13 }).catch(() => {
     });
   }
   function fetchRekordboxReport() {
-    let token12 = ++rekordboxReportToken;
+    let token13 = ++rekordboxReportToken;
     rekordboxXml = "", rekordboxFilename = "rekordbox.xml", rekordboxFullXml = "", rekordboxFullToken = "", rekordboxChangesXml = "", rekordboxChangesToken = "", rekordboxChangesShown = !1, fetch(rekordboxExportUrl(!0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
-      if (token12 !== rekordboxReportToken) return;
+      if (token13 !== rekordboxReportToken) return;
       if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
         let message = serverMessage(body2, t("rekordbox.failed"));
         el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
@@ -119304,7 +119497,7 @@ ${card.lines.join(`
       let flush = body2.session_flush;
       el("rekordbox-status").textContent = flush?.crates_pending_flush ? t("sessionFlush.mayMiss") : "", el("rekordbox-dialog").open || el("rekordbox-dialog").showModal();
     }).catch((error2) => {
-      if (token12 !== rekordboxReportToken) return;
+      if (token13 !== rekordboxReportToken) return;
       let message = failureOf(error2).message;
       el("rekordbox-dialog").open ? el("rekordbox-status").textContent = message : setNotice3(message, "error");
     });
@@ -119405,7 +119598,7 @@ ${card.lines.join(`
     note2 && (danger ? note2.textContent = t("merge.trashFiles", { files: trashable.map((file) => file.file).join(", ") }) : note2.textContent = t("merge.filesStay"));
   }
   async function refreshMergePreview() {
-    let keepId = selectedMergeKeepId(), token12 = ++mergeToken;
+    let keepId = selectedMergeKeepId(), token13 = ++mergeToken;
     mergeLoading = !1, mergePreview = null, mergeSampleOverwrite = !1, el("merge-status").textContent = "", renderMergePreview(null), syncTrashChoice(), el("merge-confirm").disabled = !0;
     try {
       let preview = await postJSON("/api/duplicates/merge", {
@@ -119413,10 +119606,10 @@ ${card.lines.join(`
         keep_id: keepId,
         preview: !0
       });
-      if (token12 !== mergeToken) return;
+      if (token13 !== mergeToken) return;
       mergePreview = preview, renderMergePreview(preview), preview.writable === !1 && (el("merge-status").textContent = t("merge.quitSerato")), syncTrashChoice();
     } catch (error2) {
-      if (token12 !== mergeToken) return;
+      if (token13 !== mergeToken) return;
       mergePreview = null, el("merge-preview").replaceChildren();
       let failed = document.createElement("p");
       failed.textContent = t("merge.previewFailed"), el("merge-preview").append(failed), el("merge-status").textContent = failureOf(error2).message, syncTrashChoice();
@@ -119585,7 +119778,7 @@ ${card.lines.join(`
     }
   }
   async function refreshReplacePreview() {
-    let fromId = replaceFromId, toId = replaceToId, token12 = ++replaceToken;
+    let fromId = replaceFromId, toId = replaceToId, token13 = ++replaceToken;
     if (replaceLoading = !1, replacePreview = null, el("crates-replace-status").textContent = "", fromId == null || toId == null) {
       el("crates-replace-preview").replaceChildren();
       let missing = document.createElement("p");
@@ -119601,10 +119794,10 @@ ${card.lines.join(`
         preview: !0,
         retire: el("crates-replace-retire").checked
       });
-      if (token12 !== replaceToken) return;
+      if (token13 !== replaceToken) return;
       replacePreview = preview, renderCratesReplacePreview(preview), preview.writable === !1 && (el("crates-replace-status").textContent = t("cratesReplace.quitSerato")), syncReplaceConfirm();
     } catch (error2) {
-      if (token12 !== replaceToken) return;
+      if (token13 !== replaceToken) return;
       replacePreview = null, el("crates-replace-preview").replaceChildren();
       let failed = document.createElement("p");
       failed.textContent = t("cratesReplace.previewFailed"), el("crates-replace-preview").append(failed), el("crates-replace-status").textContent = failureOf(error2).message, syncReplaceConfirm();
@@ -119677,9 +119870,9 @@ ${card.lines.join(`
     return wizard.open(options), !0;
   }
   async function loadPrivacy() {
-    let token12 = rekordboxToken, response = await fetch("/api/settings"), payload = await readJSONOr(response, {});
+    let token13 = rekordboxToken, response = await fetch("/api/settings"), payload = await readJSONOr(response, {});
     if (!response.ok) throw new Error(serverMessage(payload, t("sharing.loadFailed")));
-    applyPrivacy(payload), applyLanguage(payload), applyLayout(payload), applyAppearance(payload), applyGigLock(payload), applyAcoustid(payload), applyProtected(payload), applyCopies(payload), applyShortcuts(payload), token12 === rekordboxToken && applyRekordboxExport(payload), !(!state.wizardComplete && openWizard(!1, el("search"))) && payload.needs_consent_prompt && showConsent();
+    applyPrivacy(payload), applyLanguage(payload), applyLayout(payload), applyAppearance(payload), applyGigLock(payload), applyAcoustid(payload), applyProtected(payload), applyCopies(payload), applyShortcuts(payload), token13 === rekordboxToken && applyRekordboxExport(payload), !(!state.wizardComplete && openWizard(!1, el("search"))) && payload.needs_consent_prompt && showConsent();
   }
   function relinkReason(reason) {
     return reason === "same name and size" ? t("relink.reason.nameAndSize") : reason === "same name" ? t("relink.reason.name") : reason === "same size" ? t("relink.reason.size") : reason === "folder moved" ? t("relink.reason.folder") : t("relink.reason.unknown", { reason });
@@ -119826,13 +120019,13 @@ ${card.lines.join(`
     }), el("rekordbox-cancel").addEventListener("click", () => {
       rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, el("rekordbox-dialog").close();
     });
-    let downloadHeld = (xml, token12, filename) => {
+    let downloadHeld = (xml, token13, filename) => {
       if (!xml.startsWith("<?xml")) {
         el("rekordbox-status").textContent = t("rekordbox.notXml");
         return;
       }
       let blob = new Blob([xml], { type: "application/xml" }), url = URL.createObjectURL(blob), link = document.createElement("a");
-      link.href = url, link.download = filename, link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), recordRekordboxExport(token12), rekordboxRecordToken = "", rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, rekordboxFilename = "rekordbox.xml", el("rekordbox-dialog").close();
+      link.href = url, link.download = filename, link.click(), setTimeout(() => URL.revokeObjectURL(url), 1500), recordRekordboxExport(token13), rekordboxRecordToken = "", rekordboxXml = "", rekordboxFullXml = "", rekordboxChangesXml = "", rekordboxChangesShown = !1, rekordboxFilename = "rekordbox.xml", el("rekordbox-dialog").close();
     };
     el("rekordbox-download").addEventListener("click", () => {
       downloadHeld(rekordboxFullXml, rekordboxFullToken, "rekordbox.xml");
@@ -119841,9 +120034,9 @@ ${card.lines.join(`
         downloadHeld(rekordboxChangesXml, rekordboxChangesToken, "rekordbox-changes.xml");
         return;
       }
-      let token12 = ++rekordboxReportToken;
+      let token13 = ++rekordboxReportToken;
       fetch(rekordboxExportUrl(!0, !0)).then((response) => response.json().then((body2) => ({ ok: response.ok, body: body2 }))).then(({ ok, body: body2 }) => {
-        if (token12 !== rekordboxReportToken) return;
+        if (token13 !== rekordboxReportToken) return;
         if (!ok || typeof body2.xml != "string" || !body2.xml.startsWith("<?xml")) {
           el("rekordbox-status").textContent = serverMessage(body2, t("rekordbox.failed"));
           return;
@@ -119852,7 +120045,7 @@ ${card.lines.join(`
         let counts = rekordboxIdentity(body2);
         fillRekordboxReport(body2.report || [], counts.updated, counts.added), el("rekordbox-status").textContent = t("rekordbox.changesReady");
       }).catch((error2) => {
-        token12 === rekordboxReportToken && (el("rekordbox-status").textContent = failureOf(error2).message);
+        token13 === rekordboxReportToken && (el("rekordbox-status").textContent = failureOf(error2).message);
       });
     }), el("health-list-chrome").addEventListener("click", (event) => {
       let button = event.target.closest("button");
@@ -119994,6 +120187,7 @@ ${card.lines.join(`
   init_usb_drift();
   init_djay();
   init_checklist();
+  init_rollback();
   init_health();
   init_history_stats();
   init_scan();
@@ -120383,6 +120577,7 @@ ${card.lines.join(`
   init_usb_drift();
   init_djay();
   init_checklist();
+  init_rollback();
   init_health();
   init_history_stats();
   init_scan();
@@ -120482,11 +120677,11 @@ ${card.lines.join(`
   }
   function repaintQuickOpen() {
     let dialog = document.getElementById("quick-open");
-    !(dialog instanceof HTMLDialogElement) || !dialog.open || (labelQuickOpen(), paint8());
+    !(dialog instanceof HTMLDialogElement) || !dialog.open || (labelQuickOpen(), paint9());
   }
   function openQuickOpen() {
     let dialog = el("quick-open");
-    dialog.open || (returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null, pendingQuery = "", hits = [], active = 0, phase = "idle", truncated = !1, window.clearTimeout(timer3), el("quick-open-query").value = "", labelQuickOpen(), paint8(), dialog.showModal(), el("quick-open-query").focus());
+    dialog.open || (returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null, pendingQuery = "", hits = [], active = 0, phase = "idle", truncated = !1, window.clearTimeout(timer3), el("quick-open-query").value = "", labelQuickOpen(), paint9(), dialog.showModal(), el("quick-open-query").focus());
   }
   function closeQuickOpen() {
     let dialog = el("quick-open");
@@ -120515,7 +120710,7 @@ ${card.lines.join(`
         let chosen4 = hits[active];
         chosen4 && activate(chosen4);
       }
-      event.key !== "Enter" && paint8();
+      event.key !== "Enter" && paint9();
     }
   }
   function schedule2() {
@@ -120524,10 +120719,10 @@ ${card.lines.join(`
     pendingQuery = query;
     let local = localHits(query);
     if (hits = local, active = 0, truncated = !1, !query.trim()) {
-      phase = "idle", requestToken += 1, paint8();
+      phase = "idle", requestToken += 1, paint9();
       return;
     }
-    phase = "loading", paint8(), timer3 = window.setTimeout(() => {
+    phase = "loading", paint9(), timer3 = window.setTimeout(() => {
       loadFiles(query.trim(), local);
     }, QUICK_OPEN_MS);
   }
@@ -120535,17 +120730,17 @@ ${card.lines.join(`
     return mergeHits(matchViewHits(query), matchCrateHits(query), trackHits(query), []);
   }
   async function loadFiles(query, local) {
-    let token12 = ++requestToken;
+    let token13 = ++requestToken;
     phase = "loading";
     try {
       let response = await fetch(`/api/files?q=${encodeURIComponent(query)}`), payload = await readJSONOr(response, {});
-      if (token12 !== requestToken) return;
+      if (token13 !== requestToken) return;
       if (!response.ok) throw new Error(payload.error || t("quickOpen.fileError"));
       let files = fileHits(payload), views = local.filter((hit) => hit.kind === "view"), crates = local.filter((hit) => hit.kind === "crate"), tracks = local.filter((hit) => hit.kind === "track");
-      hits = mergeHits(views, crates, tracks, files), truncated = !!payload.truncated, phase = "ready", active >= hits.length && (active = Math.max(0, hits.length - 1)), paint8();
+      hits = mergeHits(views, crates, tracks, files), truncated = !!payload.truncated, phase = "ready", active >= hits.length && (active = Math.max(0, hits.length - 1)), paint9();
     } catch {
-      if (token12 !== requestToken) return;
-      hits = local, phase = "error", paint8();
+      if (token13 !== requestToken) return;
+      hits = local, phase = "error", paint9();
     }
   }
   function trackHits(query) {
@@ -120641,7 +120836,7 @@ ${card.lines.join(`
     let item = document.querySelector(`#crate-list .crate[data-id="${String(hit.crateId)}"]`);
     item && focusCrateItem(item);
   }
-  function paint8() {
+  function paint9() {
     let status5 = el("quick-open-status"), list = el("quick-open-list"), retry2 = el("quick-open-retry"), query = pendingQuery.trim();
     retry2.hidden = phase !== "error", list.replaceChildren(), query ? phase === "loading" ? status5.textContent = t("quickOpen.searching") : phase === "error" ? status5.textContent = t("quickOpen.fileError") : hits.length ? status5.textContent = truncated ? t("quickOpen.truncated") : t("quickOpen.matchCount", { count: hits.length }) : status5.textContent = t("quickOpen.none", { query }) : status5.textContent = t("quickOpen.empty"), hits.forEach((hit, index) => {
       let item = document.createElement("li"), kind2 = kindLabel2(hit), button = buttonEl(quickOpenHit(kind2, hit.title, hit.detail));
@@ -121159,7 +121354,7 @@ ${card.lines.join(`
   init_dom();
   init_i18n();
   init_settings();
-  var UPDATE_CHOICE_EVENT = "serato-update-choice", latest27 = null, dismissed = !1, token11 = 0, wired3 = !1;
+  var UPDATE_CHOICE_EVENT = "serato-update-choice", latest27 = null, dismissed = !1, token12 = 0, wired3 = !1;
   function parseUpdateStatus(value) {
     if (typeof value != "object" || value === null || Array.isArray(value)) return null;
     let body2 = value, enabled = body2.enabled;
@@ -121178,13 +121373,13 @@ ${card.lines.join(`
     };
   }
   async function loadUpdate() {
-    let mine = ++token11;
+    let mine = ++token12;
     try {
       let response = await fetch("/api/update"), body2 = response.ok ? await response.json() : null;
-      if (mine !== token11) return;
+      if (mine !== token12) return;
       latest27 = parseUpdateStatus(body2);
     } catch {
-      if (mine !== token11) return;
+      if (mine !== token12) return;
       latest27 = null;
     }
     paintUpdate();
@@ -121275,7 +121470,7 @@ ${card.lines.join(`
     let trimmed = commit.trim().toLowerCase();
     return /^[0-9a-f]{7,40}$/.test(trimmed) ? trimmed.slice(0, 7) : null;
   }
-  function paint9(label) {
+  function paint10(label) {
     painted = label;
     let about = document.getElementById("about-version"), copyStatus = document.getElementById("version-copy-status");
     if (copyStatus && (copyStatus.textContent = ""), !label) {
@@ -121287,13 +121482,13 @@ ${card.lines.join(`
     copyText2 = label, about && (about.textContent = label), el("help-version").textContent = label, patchSettings({ aboutVersion: label, versionCopyStatus: "" });
   }
   function repaintVersion() {
-    painted !== void 0 && paint9(painted);
+    painted !== void 0 && paint10(painted);
   }
   async function loadVersion() {
     try {
-      paint9(versionLabel(await getVersion()));
+      paint10(versionLabel(await getVersion()));
     } catch {
-      paint9(null);
+      paint10(null);
     }
   }
   async function copyVersion() {
@@ -121327,7 +121522,7 @@ ${card.lines.join(`
   // src/lib/ui/locale-wiring.ts
   init_views();
   function repaintAll() {
-    applyStatic(document), repaintViews(), state.mode === "snapshots" && renderSnapshots(), state.mode === "gig" && (repaintGig(), repaintUsbPresets(), repaintLostAndFound()), state.mode === "cloud" && repaintCloud(), state.mode === "drift" && repaintDrift(), state.mode === "octave" && repaintOctave(), state.mode === "players" && repaintPlayers(), state.mode === "djay" && repaintDjay(), state.mode === "prep" && repaintPrep(), state.mode === "stale" && repaintStale(), state.mode === "usbdrift" && repaintUsbDrift(), state.mode === "checklist" && repaintChecklist(), state.mode === "stick" && repaintStick(), state.mode === "health" && repaintHealth(), state.mode === "stats" && repaintHistoryStats(), state.mode === "scan" && repaintScan(), state.mode === "bitrate" && repaintBitrate(), state.mode === "tags" && repaintTags(), state.mode === "lost" && repaintLostTags(), state.mode === "sheet" && repaintSheetTags(), state.mode === "energy" && repaintEnergy(), state.mode === "reanalyze" && repaintReanalyze(), state.mode === "audio" && repaintAudioChanged(), state.mode === "gain" && repaintGainChanged(), state.mode === "keychange" && repaintKeyChanges(), state.mode === "carried" && repaintCarriedTags(), state.mode === "broken" && repaintBrokenSmart(), state.mode === "live" && repaintLiveUpdate(), state.mode === "engine" && repaintEngineCrates(), state.mode === "streams" && repaintStreamingSwap(), state.mode === "compare" && repaintCrateCompare(), repaintPortable(), repaintSnapshotPlan(), repaintDialogs(), repaintCheatSheet(), repaintQuickOpen(), repaintPlayer(), repaintVersion(), repaintUpdate(), refreshTooltips();
+    applyStatic(document), repaintViews(), state.mode === "snapshots" && renderSnapshots(), state.mode === "gig" && (repaintGig(), repaintUsbPresets(), repaintLostAndFound()), state.mode === "cloud" && repaintCloud(), state.mode === "drift" && repaintDrift(), state.mode === "octave" && repaintOctave(), state.mode === "players" && repaintPlayers(), state.mode === "djay" && repaintDjay(), state.mode === "prep" && repaintPrep(), state.mode === "stale" && repaintStale(), state.mode === "usbdrift" && repaintUsbDrift(), state.mode === "checklist" && repaintChecklist(), state.mode === "rollback" && repaintRollback(), state.mode === "stick" && repaintStick(), state.mode === "health" && repaintHealth(), state.mode === "stats" && repaintHistoryStats(), state.mode === "scan" && repaintScan(), state.mode === "bitrate" && repaintBitrate(), state.mode === "tags" && repaintTags(), state.mode === "lost" && repaintLostTags(), state.mode === "sheet" && repaintSheetTags(), state.mode === "energy" && repaintEnergy(), state.mode === "reanalyze" && repaintReanalyze(), state.mode === "audio" && repaintAudioChanged(), state.mode === "gain" && repaintGainChanged(), state.mode === "keychange" && repaintKeyChanges(), state.mode === "carried" && repaintCarriedTags(), state.mode === "broken" && repaintBrokenSmart(), state.mode === "live" && repaintLiveUpdate(), state.mode === "engine" && repaintEngineCrates(), state.mode === "streams" && repaintStreamingSwap(), state.mode === "compare" && repaintCrateCompare(), repaintPortable(), repaintSnapshotPlan(), repaintDialogs(), repaintCheatSheet(), repaintQuickOpen(), repaintPlayer(), repaintVersion(), repaintUpdate(), refreshTooltips();
   }
   var stop = null;
   function wireLocale() {
@@ -121350,7 +121545,7 @@ ${card.lines.join(`
   init_views();
   var PREVIEW_DELAY_MS = 250, previewTimer = 0, previewToken = 0, syncing = !1;
   async function previewFolderSync() {
-    let token12 = ++previewToken, form = readFolderSyncForm(), crate = state.activeCrate;
+    let token13 = ++previewToken, form = readFolderSyncForm(), crate = state.activeCrate;
     if (!form || typeof crate != "number") {
       el("folder-sync-preview").textContent = "", el("folder-sync-run").disabled = !0;
       return;
@@ -121365,10 +121560,10 @@ ${card.lines.join(`
         subcrates: form.subcrates,
         full: form.full
       });
-      if (token12 !== previewToken) return;
+      if (token13 !== previewToken) return;
       el("folder-sync-preview").textContent = folderSyncPreviewText(reply), el("folder-sync-run").disabled = syncing || !folderSyncHasWork(reply);
     } catch (error2) {
-      if (token12 !== previewToken) return;
+      if (token13 !== previewToken) return;
       el("folder-sync-preview").textContent = failureOf(error2).message, el("folder-sync-run").disabled = !0;
     }
   }
@@ -121443,7 +121638,7 @@ ${card.lines.join(`
     el("preset-name").placeholder = preset ? presetName(preset) : "";
   }
   async function previewPreset2() {
-    let token12 = ++previewToken2, preset = readPresetForm();
+    let token13 = ++previewToken2, preset = readPresetForm();
     if (syncNamePlaceholder(preset), el("preset-create").disabled = !preset || creating, !preset) {
       el("preset-preview").textContent = "", syncPresetIntro(!1);
       return;
@@ -121451,13 +121646,13 @@ ${card.lines.join(`
     el("preset-preview").textContent = t("presets.counting");
     try {
       let reply = await postJSON("/api/smart-preset", { action: "preview", space: state.space, preset });
-      if (token12 !== previewToken2) return;
+      if (token13 !== previewToken2) return;
       let matchLine = t("presets.matches", { count: Number(reply.count) || 0 }), leftOut = neverExportLines(reply.never_export);
       el("preset-preview").textContent = leftOut.length ? `${matchLine}
 ${leftOut.join(`
 `)}` : matchLine, syncPresetIntro(!!reply.native);
     } catch (error2) {
-      if (token12 !== previewToken2) return;
+      if (token13 !== previewToken2) return;
       el("preset-preview").textContent = failureOf(error2).message, el("preset-create").disabled = !0, syncPresetIntro(!1);
     }
   }
@@ -121635,7 +121830,7 @@ ${leftOut.join(`
     el("crate-tree-name").placeholder = tree ? defaultTreeName(tree.kind) : "";
   }
   async function previewCrateTree() {
-    let token12 = ++previewToken3, tree = readTreeForm();
+    let token13 = ++previewToken3, tree = readTreeForm();
     if (syncNamePlaceholder2(tree), el("crate-tree-create").disabled = !0, !tree) {
       el("crate-tree-preview").textContent = "";
       return;
@@ -121647,11 +121842,11 @@ ${leftOut.join(`
         space: state.space,
         tree
       });
-      if (token12 !== previewToken3) return;
+      if (token13 !== previewToken3) return;
       let children = Array.isArray(reply.children) ? reply.children : [];
       el("crate-tree-preview").textContent = crateTreePreviewText(children), el("crate-tree-create").disabled = creating2 || !crateTreeHasChildren(children);
     } catch (error2) {
-      if (token12 !== previewToken3) return;
+      if (token13 !== previewToken3) return;
       el("crate-tree-preview").textContent = failureOf(error2).message, el("crate-tree-create").disabled = !0;
     }
   }
@@ -123536,7 +123731,8 @@ ${leftOut.join(`
     "view-prep": "prep",
     "view-stale": "stale",
     "view-usbdrift": "usbdrift",
-    "view-checklist": "checklist"
+    "view-checklist": "checklist",
+    "view-rollback": "rollback"
   };
   function runDesktopAction(action) {
     if (action === "find") {
@@ -123702,6 +123898,7 @@ ${leftOut.join(`
   wireUsbDrift();
   wireDjay();
   wireChecklist((mode) => setMode(mode));
+  wireRollback();
   wireHistoryStats();
   wireScan();
   wireBitrate();

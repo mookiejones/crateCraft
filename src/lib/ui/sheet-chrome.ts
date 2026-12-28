@@ -47,6 +47,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   stale: "view.stale",
   usbdrift: "view.usbdrift",
   checklist: "view.checklist",
+  rollback: "view.rollback",
 };
 
 /** Views whose crate list filters the report on the sheet. */

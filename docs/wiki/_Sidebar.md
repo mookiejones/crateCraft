@@ -49,6 +49,7 @@
 [Stale stick](Stale-Stick)
 [Playlist drift](Playlist-Drift)
 [Gig checklist](Gig-Checklist)
+[Roll back Serato](Roll-Back-Serato)
 [Library still readable](Library-Readable)
 
 **The app**

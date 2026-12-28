@@ -342,6 +342,37 @@ export interface GigChecklistReport {
   code?: string;
 }
 
+/** GET and POST /api/serato-rollback. */
+export interface SeratoRollbackTrack {
+  id?: number;
+  title?: string;
+  artist?: string;
+}
+
+export interface SeratoRollbackReport {
+  preview?: boolean;
+  written?: boolean;
+  uninstalls?: boolean;
+  downgrade_safe?: boolean;
+  flexible_only_safe?: boolean;
+  lucid_parsed?: boolean;
+  serato_running?: boolean;
+  snapshot_allowed?: boolean;
+  archive_url?: string;
+  promise?: string;
+  promise_source?: string;
+  hardware_note?: string;
+  flexible_only?: SeratoRollbackTrack[];
+  flexible_only_count?: number;
+  skipped_count?: number;
+  snapshot_id?: string | null;
+  complete?: boolean;
+  master?: boolean;
+  root?: boolean;
+  error?: string;
+  code?: string;
+}
+
 /** GET /api/stale-stick. The saved file omits crates and passed. */
 export interface StaleStickMissing {
   track?: string;
