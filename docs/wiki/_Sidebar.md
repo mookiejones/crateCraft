@@ -40,6 +40,7 @@
 [Set spacing](Set-Spacing)
 [Cloud-only](Cloud-Only)
 [Stick check](Stick-Check)
+[Import stick](Import-Stick)
 [Lossless masters](Lossless-Masters)
 [Rekordbox stick databases](Rekordbox-Stick)
 [Won't play](Wont-Play)

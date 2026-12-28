@@ -47,6 +47,7 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   prep: "view.prep",
   stale: "view.stale",
   usbdrift: "view.usbdrift",
+  importstick: "view.importstick",
   checklist: "view.checklist",
   rollback: "view.rollback",
 };

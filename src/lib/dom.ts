@@ -241,6 +241,17 @@ export interface ElementIds {
   "usbdrift-run": HTMLButtonElement;
   "usbdrift-status": HTMLParagraphElement;
   "usbdrift-report": HTMLDivElement;
+  "importstick-panel": HTMLElement;
+  "importstick-drive": HTMLInputElement;
+  "importstick-drives": HTMLSelectElement;
+  "importstick-dest": HTMLInputElement;
+  "importstick-cues": HTMLInputElement;
+  "importstick-list": HTMLButtonElement;
+  "importstick-preview": HTMLButtonElement;
+  "importstick-apply": HTMLButtonElement;
+  "importstick-undo": HTMLButtonElement;
+  "importstick-status": HTMLParagraphElement;
+  "importstick-report": HTMLDivElement;
   "rollback-panel": HTMLElement;
   "rollback-refresh": HTMLButtonElement;
   "rollback-snapshot": HTMLButtonElement;
