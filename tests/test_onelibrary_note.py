@@ -16,6 +16,7 @@ READ_ONLY_MENTIONS = {
     "stick_health.py",
     "stick_rekordbox.py",
     "usb_playlist_drift.py",
+    "stick_import.py",
     # Byte-copies an existing stick file. Does not encrypt or invent rows.
     "stick_clone.py",
 }

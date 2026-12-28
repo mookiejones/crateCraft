@@ -2,7 +2,8 @@
 
 crateCraft keeps its own record of the values it last wrote: crate
 membership from Sync folder, track fields from Tag spellings, and the
-playlists, cues, and tags of the last Rekordbox export. That record sits in
+playlists, cues, and tags of the last Rekordbox export, and the members of
+each USB playlist crateCraft last wrote. That record sits in
 ``last-written.json`` beside ``settings.json``. It is not a copy of the
 Serato library and it is never written inside the Serato folder.
 
@@ -528,3 +529,105 @@ def merge_rekordbox(record: ExportRecord) -> None:
     current.tracks.update(record.tracks)
     current.prints.update(record.prints)
     remember_rekordbox(current)
+
+
+# --- USB playlist membership ---------------------------------------------
+
+
+def usb_stick_key(stick: str) -> str:
+    """Key USB playlist records by the resolved stick root.
+
+    Args:
+        stick: Stick path.
+
+    Returns:
+        NFC path with ``/`` separators. Case folds on macOS and Windows.
+    """
+    return path_key(str(Path(stick).resolve()))
+
+
+def usb_playlist_key(stick: str, rel: str) -> str:
+    """Key one playlist on one stick.
+
+    Args:
+        stick: Stick path.
+        rel: Playlist path relative to the stick root.
+
+    Returns:
+        ``"<stick>|<rel>"``.
+    """
+    return f"{usb_stick_key(stick)}|{path_key(rel)}"
+
+
+def usb_members(stick: str, rel: str) -> set[str] | None:
+    """Return the members crateCraft last wrote into one USB playlist.
+
+    Args:
+        stick: Stick path.
+        rel: Playlist path relative to the stick root.
+
+    Returns:
+        Path keys, or None when that playlist has no record.
+    """
+    raw = _section("usb").get(usb_playlist_key(stick, rel))
+    if not isinstance(raw, list):
+        return None
+    return {str(item) for item in raw if isinstance(item, str)}
+
+
+def usb_stick_records(stick: str) -> dict[str, list[str]]:
+    """Return every USB playlist record for one stick.
+
+    Args:
+        stick: Stick path.
+
+    Returns:
+        Relative playlist path to the members last written. Empty when
+        nothing is recorded.
+    """
+    prefix = usb_stick_key(stick) + "|"
+    found: dict[str, list[str]] = {}
+    for key, raw in _section("usb").items():
+        if not str(key).startswith(prefix) or not isinstance(raw, list):
+            continue
+        found[str(key)[len(prefix):]] = [str(item) for item in raw if isinstance(item, str)]
+    return found
+
+
+def remember_usb(stick: str, members: Mapping[str, Iterable[str]]) -> None:
+    """Record the members crateCraft just wrote, per USB playlist.
+
+    Args:
+        stick: Stick path.
+        members: Relative playlist path to track path keys.
+    """
+    if not members:
+        return
+    _update(
+        "usb",
+        {
+            usb_playlist_key(stick, rel): sorted({path_key(item) for item in items})
+            for rel, items in members.items()
+        },
+    )
+
+
+def restore_usb(stick: str, records: Mapping[str, Sequence[str]] | None) -> None:
+    """Put one stick's USB playlist records back.
+
+    Args:
+        stick: Stick path.
+        records: Relative path to members, or None to drop every record
+            for that stick.
+    """
+    prefix = usb_stick_key(stick) + "|"
+    change: dict[str, object] = {
+        key: None for key in _section("usb") if str(key).startswith(prefix)
+    }
+    if records:
+        for rel, items in records.items():
+            change[usb_playlist_key(stick, rel)] = sorted(
+                {path_key(item) for item in items}
+            )
+    if change:
+        _update("usb", change)

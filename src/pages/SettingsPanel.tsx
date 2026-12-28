@@ -18,6 +18,7 @@ import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { MuiThemeProof } from "../components/MuiThemeProof";
+import { NeverExportPanel } from "../components/NeverExportPanel";
 import { ShortcutTable } from "../components/ShortcutTable";
 import { useSettings } from "../containers/SettingsContext";
 import { LANGUAGES, LANGUAGE_NAMES, t } from "../lib/i18n";
@@ -219,6 +220,7 @@ export function SettingsPanel() {
         {settings.languageStatus}
       </Typography>
       <ShortcutTable />
+      <NeverExportPanel />
       <TextField
         id="acoustid-user-key"
         type="password"

@@ -254,16 +254,15 @@ class UsbPresetTests(unittest.TestCase):
         self.assertTrue((stick / "PIONEER" / "Playlists" / "Openers.m3u").is_file())
 
     def test_decline_clear_aborts_when_the_same_crate_would_change(self) -> None:
+        """An unreadable same-named crate is refused. A readable one updates in place."""
         stick, music, _config = self._world()
         self._library(music)
         existing = stick / "_Serato_" / "Subcrates" / "Openers.crate"
         _touch(existing, "different-bytes")
         preset_id = str(self._save()["preset"]["id"])
-        plan = usb_presets.preview(stick, preset_id)
-        self.assertIs(plan["conflict"], True)
         with self.assertRaises(LibraryError) as caught:
-            self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
-        self.assertEqual(caught.exception.message, usb_presets.CONFLICT)
+            usb_presets.preview(stick, preset_id)
+        self.assertEqual(caught.exception.message, usb_presets.UNREADABLE)
         self.assertEqual(existing.read_text(encoding="utf-8"), "different-bytes")
         self.assertFalse((stick / "Music").exists())
 
@@ -423,6 +422,7 @@ class UsbPresetTests(unittest.TestCase):
                 )
         self.assertEqual(existing.read_text(encoding="utf-8"), "old-friday")
         self.assertFalse((stick / "Music" / "same-a.mp3").exists())
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
         self.assertEqual((stick / "Notes" / "todo.txt").read_text(encoding="utf-8"), "leave me")
 
     def test_undo_restores_the_previous_stick(self) -> None:
@@ -467,6 +467,228 @@ class UsbPresetTests(unittest.TestCase):
         })
         self.assertIs(report["preview"], True)
         self.assertFalse((stick / "Music").exists())
+
+    def test_rekordbox_apply_removes_leftover_sync_and_keeps_export_databases(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        folder = stick / "PIONEER" / "rekordbox"
+        _touch(folder / "export.pdb", "pdb-bytes")
+        _touch(folder / "exportExt.pdb", "ext-bytes")
+        _touch(folder / "exportLibrary.db", "lib-bytes")
+        _touch(folder / "exportSyncCore.db", "sync-bytes")
+        _touch(folder / "exportSyncCore.db-wal", "wal-bytes")
+        _touch(folder / "exportSyncCore.db-shm", "shm-bytes")
+        preset_id = str(self._save(rekordbox=True)["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertIn("sync_removed", plan["notes"])
+        self.assertIn("sync_unverified", plan["notes"])
+        self.assertTrue((folder / "exportSyncCore.db").is_file())
+        result = self._apply(stick, preset_id)
+        self.assertIs(result["written"], True)
+        self.assertFalse((folder / "exportSyncCore.db").exists())
+        self.assertFalse((folder / "exportSyncCore.db-wal").exists())
+        self.assertFalse((folder / "exportSyncCore.db-shm").exists())
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+        self.assertEqual((folder / "exportExt.pdb").read_text(encoding="utf-8"), "ext-bytes")
+        self.assertEqual((folder / "exportLibrary.db").read_text(encoding="utf-8"), "lib-bytes")
+        report = " ".join(str(line) for line in result["loss_report"])
+        self.assertIn("unverified", report)
+        undone = usb_presets.undo(
+            stick,
+            str(result["snapshot_id"]),
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+        )
+        self.assertIs(undone["written"], True)
+        self.assertEqual((folder / "exportSyncCore.db").read_text(encoding="utf-8"), "sync-bytes")
+        self.assertEqual((folder / "exportSyncCore.db-wal").read_text(encoding="utf-8"), "wal-bytes")
+        self.assertEqual((folder / "exportSyncCore.db-shm").read_text(encoding="utf-8"), "shm-bytes")
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+
+    def test_sync_delete_failure_puts_the_sync_file_back(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        folder = stick / "PIONEER" / "rekordbox"
+        _touch(folder / "export.pdb", "pdb-bytes")
+        _touch(folder / "exportSyncCore.db", "sync-bytes")
+        _touch(folder / "exportSyncCore.db-wal", "wal-bytes")
+        preset_id = str(self._save(rekordbox=True)["preset"]["id"])
+
+        def boom(drive: object) -> list[str]:
+            sync = Path(str(drive)) / "PIONEER" / "rekordbox" / "exportSyncCore.db"
+            sync.unlink()
+            raise LibraryError(usb_presets.VERIFY, 409)
+
+        with mock.patch("stick_rekordbox.drop_leftover_sync", side_effect=boom):
+            with self.assertRaises(LibraryError):
+                self._apply(stick, preset_id)
+        self.assertEqual((folder / "exportSyncCore.db").read_text(encoding="utf-8"), "sync-bytes")
+        self.assertEqual((folder / "exportSyncCore.db-wal").read_text(encoding="utf-8"), "wal-bytes")
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+        self.assertFalse((stick / "Music" / "same-a.mp3").exists())
+
+    def test_rekordbox_apply_without_a_sync_file_keeps_export_databases(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        folder = stick / "PIONEER" / "rekordbox"
+        _touch(folder / "export.pdb", "pdb-bytes")
+        _touch(folder / "exportLibrary.db", "lib-bytes")
+        preset_id = str(self._save(rekordbox=True)["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertNotIn("sync_removed", plan["notes"])
+        result = self._apply(stick, preset_id)
+        self.assertIs(result["written"], True)
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+        self.assertEqual((folder / "exportLibrary.db").read_text(encoding="utf-8"), "lib-bytes")
+        self.assertFalse((folder / "exportSyncCore.db").exists())
+
+    def test_serato_only_apply_leaves_a_leftover_sync_file(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        folder = stick / "PIONEER" / "rekordbox"
+        _touch(folder / "export.pdb", "pdb-bytes")
+        _touch(folder / "exportSyncCore.db", "sync-bytes")
+        preset_id = str(self._save(rekordbox=False)["preset"]["id"])
+        result = self._apply(stick, preset_id)
+        self.assertIs(result["written"], True)
+        self.assertEqual((folder / "exportSyncCore.db").read_text(encoding="utf-8"), "sync-bytes")
+        self.assertEqual((folder / "export.pdb").read_text(encoding="utf-8"), "pdb-bytes")
+
+    def test_first_export_adds_and_second_updates_in_place(self) -> None:
+        """A second apply updates Openers.crate. No Openers (1) copy is written."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        first = usb_presets.preview(stick, preset_id)
+        self.assertEqual(first["added_count"], 1)
+        self.assertEqual(first["updated_count"], 0)
+        self.assertEqual(first["suffixed"], [])
+        written = self._apply(stick, preset_id, fingerprint=first["fingerprint"])
+        self.assertIs(written["written"], True)
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        self.assertTrue(crate.is_file())
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        second = usb_presets.preview(stick, preset_id)
+        self.assertEqual(second["updated_count"], 1)
+        self.assertEqual(second["added_count"], 0)
+        again = self._apply(stick, preset_id, fingerprint=second["fingerprint"])
+        self.assertIs(again["written"], True)
+        names = sorted(path.name for path in (stick / "_Serato_" / "Subcrates").iterdir())
+        self.assertEqual(names, ["Openers.crate"])
+        members = snapshots_members(crate)
+        self.assertEqual(members, ["Music/same-a.mp3", "Music/same-b.mp3"])
+
+    def test_removed_stick_track_is_not_added_back(self) -> None:
+        """A track the DJ removed from the stick playlist stays out (#529)."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        self._apply(stick, preset_id)
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        crate.write_bytes(usb_presets._crate_bytes([]))
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        plan = usb_presets.preview(stick, preset_id)
+        self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        self.assertEqual(snapshots_members(crate), ["Music/same-b.mp3"])
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
+
+    def test_renamed_destination_is_left_and_the_original_name_is_added(self) -> None:
+        """A crate the DJ renamed stays. The export adds the original name, not Name (1)."""
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        self._apply(stick, preset_id)
+        original = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        renamed = stick / "_Serato_" / "Subcrates" / "Friday.crate"
+        before = original.read_bytes()
+        original.rename(renamed)
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertEqual(plan["added_count"], 1)
+        self.assertEqual(plan["updated_count"], 0)
+        self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        self.assertTrue(renamed.is_file())
+        self.assertTrue(original.is_file())
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
+        self.assertEqual(renamed.read_bytes(), before)
+
+    def test_unrecorded_same_named_crate_keeps_dj_edits(self) -> None:
+        """A same-named crate with no last-written record keeps DJ edits."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        crate.parent.mkdir(parents=True, exist_ok=True)
+        # DJ removed same-a and added same-b. crateCraft never recorded this file.
+        crate.write_bytes(usb_presets._crate_bytes(["Music/same-b.mp3"]))
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        preset_id = str(self._save()["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertEqual(plan["updated_count"], 1)
+        self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        self.assertEqual(snapshots_members(crate), ["Music/same-b.mp3"])
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
+        again = usb_presets.preview(stick, preset_id)
+        self._apply(stick, preset_id, fingerprint=again["fingerprint"])
+        self.assertEqual(snapshots_members(crate), ["Music/same-b.mp3"])
+
+    def test_three_exports_keep_unrecorded_dj_edits(self) -> None:
+        """Three exports leave an unrecorded stick crate as the DJ edited it."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        crate.parent.mkdir(parents=True, exist_ok=True)
+        start = ["Music/dj-extra.mp3", "Music/same-b.mp3"]
+        crate.write_bytes(usb_presets._crate_bytes(start))
+        preset_id = str(self._save()["preset"]["id"])
+        for _ in range(3):
+            plan = usb_presets.preview(stick, preset_id)
+            self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+            self.assertEqual(snapshots_members(crate), start)
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
+
+    def test_three_exports_keep_a_recorded_removal_out(self) -> None:
+        """After a recorded export, a DJ removal stays out on the third export."""
+        stick, music, _config = self._world()
+        temp = self._library(music)
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+            conn.commit()
+        preset_id = str(self._save()["preset"]["id"])
+        self._apply(stick, preset_id)
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        self.assertEqual(snapshots_members(crate), ["Music/same-a.mp3", "Music/same-b.mp3"])
+        crate.write_bytes(usb_presets._crate_bytes(["Music/same-b.mp3"]))
+        for _ in range(2):
+            plan = usb_presets.preview(stick, preset_id)
+            self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+            self.assertEqual(snapshots_members(crate), ["Music/same-b.mp3"])
+        self.assertFalse((stick / "_Serato_" / "Subcrates" / "Openers (1).crate").exists())
+
+
+def snapshots_members(path: Path) -> list[str]:
+    """Return crate member paths from a synthetic crate file."""
+    import snapshots
+
+    return [item.replace("\\", "/") for item in snapshots.parse_serato_bytes(path.read_bytes())]
 
 
 class UsbPresetRouteTests(unittest.TestCase):

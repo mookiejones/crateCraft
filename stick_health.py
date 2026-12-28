@@ -647,6 +647,8 @@ def _collect_audio(root: Path) -> list[Path]:
             if name.casefold() not in SKIP_DIRS and not name.startswith(".")
         ]
         for name in filenames:
+            if name.startswith("."):
+                continue
             if Path(name).suffix.casefold() not in AUDIO_SUFFIXES:
                 continue
             path = Path(dirpath) / name

@@ -41,12 +41,15 @@ export const VIEW_LABEL_KEYS: Record<ViewMode, MessageKey> = {
   stick: "view.stick",
   drift: "view.drift",
   octave: "view.octave",
+  flacseek: "view.flacseek",
   players: "view.players",
   djay: "view.djay",
   prep: "view.prep",
   stale: "view.stale",
   usbdrift: "view.usbdrift",
+  importstick: "view.importstick",
   checklist: "view.checklist",
+  rollback: "view.rollback",
 };
 
 /** Views whose crate list filters the report on the sheet. */
@@ -56,6 +59,7 @@ export const CRATE_SCOPED_MODES: readonly ViewMode[] = [
   "cloud",
   "drift",
   "octave",
+  "flacseek",
   "players",
   "djay",
   "scan",

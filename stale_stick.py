@@ -204,6 +204,8 @@ def _stick_names(root: str) -> set[str]:
             kept.append(dirname)
         dirnames[:] = kept
         for filename in filenames:
+            if filename.startswith("."):
+                continue
             file = _under(base, os.path.join(dirpath, filename))
             if file is None or not file.startswith(base + os.sep) or os.path.islink(file):
                 continue
