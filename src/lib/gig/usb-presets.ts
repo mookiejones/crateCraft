@@ -16,6 +16,7 @@ import { hasKey, serverMessage, t } from "../i18n";
 import { state } from "../state";
 import { openConfirm } from "../ui/shared-dialog";
 import { setNotice } from "../ui/notice-store";
+import { neverExportLines, type NeverExportReport } from "../never-export";
 
 interface PresetRow {
   id: string;
@@ -48,14 +49,16 @@ interface Plan {
   preview?: boolean;
   written?: boolean;
   fingerprint?: string;
-  conflict?: boolean;
   existing_playlists?: { name: string; rel: string }[];
   kept_playlists?: string[];
+  updated_count?: number;
+  added_count?: number;
   notes?: string[];
   snapshot_id?: string;
   writes?: { kind?: string; rel?: string }[];
   error?: string;
   code?: string;
+  never_export?: NeverExportReport;
 }
 
 let token = 0;
@@ -316,9 +319,14 @@ function paintPlan(plan: Plan): void {
   const report = el("usb-preset-report");
   report.replaceChildren();
   const lines = [
+    t("usbPreset.identity", {
+      updated: plan.updated_count ?? 0,
+      added: plan.added_count ?? 0,
+    }),
     ...(plan.existing_playlists ?? []).map((row) => t("usbPreset.existing", { name: row.name })),
     ...(plan.notes ?? []).map((code) => noteText(code)),
     ...(plan.writes ?? []).map((row) => row.rel || ""),
+    ...neverExportLines(plan.never_export),
   ].filter(Boolean);
   for (const line of lines) {
     const item = document.createElement("p");
@@ -335,12 +343,14 @@ async function previewPreset(): Promise<void> {
   paintLocks();
   try {
     const wantsClear = el("usb-preset-clear").checked;
+    const skipNever = el("usb-preset-never-export-skip").checked;
     const plan = await postJSON<Plan>("/api/usb-presets", {
       action: "preview",
       stick: pair.stick,
       id: pair.id,
       clear_playlists: wantsClear,
       confirm_clear: wantsClear,
+      never_export: !skipNever,
     });
     paintPlan(plan);
     el("usb-preset-status").textContent = t("usbPreset.previewed");
@@ -360,12 +370,14 @@ async function applyPreset(): Promise<void> {
   paintLocks();
   try {
     const wantsClear = el("usb-preset-clear").checked;
+    const skipNever = el("usb-preset-never-export-skip").checked;
     let plan = await postJSON<Plan>("/api/usb-presets", {
       action: "preview",
       stick: pair.stick,
       id: pair.id,
       clear_playlists: false,
       confirm_clear: false,
+      never_export: !skipNever,
     });
     paintPlan(plan);
     const existing = plan.existing_playlists ?? [];
@@ -378,10 +390,6 @@ async function applyPreset(): Promise<void> {
         cancelLabel: t("usbPreset.clearKeep"),
       });
     }
-    if (!confirmClear && plan.conflict) {
-      el("usb-preset-status").textContent = t("usbPreset.kept");
-      return;
-    }
     if (confirmClear) {
       plan = await postJSON<Plan>("/api/usb-presets", {
         action: "preview",
@@ -389,6 +397,7 @@ async function applyPreset(): Promise<void> {
         id: pair.id,
         clear_playlists: true,
         confirm_clear: true,
+        never_export: !skipNever,
       });
       paintPlan(plan);
     }
@@ -408,6 +417,7 @@ async function applyPreset(): Promise<void> {
       fingerprint: plan.fingerprint,
       clear_playlists: confirmClear,
       confirm_clear: confirmClear,
+      never_export: !skipNever,
     });
     lastSnapshot = written.snapshot_id || "";
     el("usb-preset-status").textContent = written.written ? t("usbPreset.applied") : t("usbPreset.empty");

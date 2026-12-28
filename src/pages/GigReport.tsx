@@ -29,6 +29,7 @@ import { tips, type TipSpec } from "../lib/ui/tooltip-strings";
 import { CloudDownloadControls } from "../components/CloudDownloadControls";
 import { GigDetailsGroup } from "./GigDetailsGroup";
 import { GigLoudness } from "../components/GigLoudness";
+import { GigSetSpacing } from "../components/GigSetSpacing";
 import { LibraryReadablePanel } from "../components/LibraryReadablePanel";
 import { orphanedStemsText } from "../lib/files/stems-view";
 
@@ -218,6 +219,7 @@ export function GigReport() {
         ? <p id="gig-hidden-subcrates" className="gig-note" role="status">{t("gig.hiddenSubcrates")}</p>
         : null}
       {payload.loudness ? <GigLoudness loudness={payload.loudness} /> : null}
+      {payload.set_spacing ? <GigSetSpacing spacing={payload.set_spacing} /> : null}
       {payload.library_readable ? <LibraryReadablePanel report={payload.library_readable} /> : null}
       {done
         ? (

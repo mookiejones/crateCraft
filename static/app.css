@@ -1005,10 +1005,12 @@ button:disabled { cursor: default; }
 }
 
 .rekordbox-hot-loops,
-.rekordbox-omit-third-party {
+.rekordbox-omit-third-party,
+.rekordbox-never-export-skip {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-1);
+  white-space: normal;
 }
 
 .rekordbox-help {
@@ -1898,6 +1900,16 @@ dialog p,
 .dialog-status {
   margin-top: var(--space-3);
   color: var(--quiet);
+}
+
+#preset-preview,
+#m3u-report {
+  white-space: pre-line;
+}
+
+#m3u-report {
+  margin: var(--space-3) 0 0;
+  font: inherit;
 }
 
 .dialog-actions {

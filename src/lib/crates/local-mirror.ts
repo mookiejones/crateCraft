@@ -5,6 +5,7 @@
  */
 
 import { t } from "../i18n";
+import type { NeverExportReport } from "../never-export";
 
 export type LocalMirrorReason = "already_local" | "all_streaming" | "generated";
 
@@ -28,6 +29,7 @@ export interface LocalMirrorReply {
   replaced?: { id: number; name: string } | null;
   queued?: boolean;
   warning?: string;
+  never_export?: NeverExportReport;
 }
 
 const BLOCKED: ReadonlySet<string> = new Set(["already_local", "all_streaming", "generated"]);
