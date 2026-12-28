@@ -13,10 +13,12 @@ Clearing playlists already on the stick is off until the caller sends
 leaves playlists this preset is not writing. A playlist whose name and
 folder path already match is updated in place. The write never creates a
 ``Playlist (1)`` copy. A track the DJ removed from that playlist since
-the last write stays out (#529). An archive-role drive is refused before
-any stick file is created. The stick is never formatted. A failed write
-puts the previous stick bytes back. Undo restores that journal when the
-stick still matches.
+the last write stays out (#529). A Never export track is removed from a
+same-named playlist even when there is no last-written record, and even
+when the DJ added that track on the stick. An archive-role drive is
+refused before any stick file is created. The stick is never formatted.
+A failed write puts the previous stick bytes back. Undo restores that
+journal when the stick still matches.
 
 ``python3 usb_presets.py`` prints the saved presets. Ideas only from
 Stickmate (GPL-3.0); that source is not copied.
@@ -466,7 +468,8 @@ def _plan(
     _require_music_folder(music)
     _require_plain_folder(root, music)
     existing = _existing_playlists(root)
-    crates, never_report = _crate_payloads(preset, never_export=never_export)
+    crates, never_report, blocked_names = _crate_payloads(preset, never_export=never_export)
+    blocked_paths = {f"{music}/{name}" for name in blocked_names}
     writes: list[dict[str, object]] = []
     deletes: list[dict[str, object]] = []
     kept: list[str] = []
@@ -528,7 +531,11 @@ def _plan(
         if dest.is_file() and not dest.is_symlink():
             current = _read_playlist_members(dest, kind)
             base = last_written.usb_members(stick_key, rel)
-            item["members"] = _merged_members(base, current, wanted)
+            item["members"] = _without_never_export(
+                _merged_members(base, current, wanted),
+                blocked_paths,
+                wanted,
+            )
             updated.append({"name": dest.stem, "rel": rel})
         else:
             added.append({"name": dest.stem, "rel": rel})
@@ -699,7 +706,7 @@ def _crate_payloads(
     preset: Mapping[str, object],
     *,
     never_export: bool = True,
-) -> tuple[list[dict[str, object]], dict[str, object]]:
+) -> tuple[list[dict[str, object]], dict[str, object], set[str]]:
     """Read crate members and resolve each track file. The library is not written."""
     import never_export as never_export_list
 
@@ -750,14 +757,19 @@ def _crate_payloads(
             found.append({"id": crate_id, "name": name, "tracks": tracks})
         classified = never_export_list.classify(conn, space, seen_rows, enabled=never_export)
         blocked = {int(item["id"]) for item in classified["excluded"]}  # type: ignore[union-attr]
+        blocked_names: set[str] = set()
         if blocked:
             for crate in found:
-                crate["tracks"] = [
-                    track
-                    for track in crate["tracks"]  # type: ignore[union-attr]
-                    if int(str(track.get("id") or "0")) not in blocked
-                ]
-        return found, classified
+                kept: list[dict[str, str]] = []
+                for track in crate["tracks"]:  # type: ignore[union-attr]
+                    if int(str(track.get("id") or "0")) in blocked:
+                        name = str(track.get("dest_name") or "")
+                        if name:
+                            blocked_names.add(name)
+                        continue
+                    kept.append(track)
+                crate["tracks"] = kept
+        return found, classified, blocked_names
     finally:
         conn.close()
 
@@ -1196,6 +1208,45 @@ def _merged_members(
             continue
         kept.append(by_key[key])
         seen.add(key)
+    return kept
+
+
+def _without_never_export(
+    members: Sequence[str],
+    blocked_paths: set[str],
+    wanted: Sequence[str],
+) -> list[str]:
+    """Drop Never export tracks from a playlist that is updated in place.
+
+    A DJ-added track that is not on the Never export list stays. A Never
+    export track is removed even when there is no last-written record and
+    even when the DJ added it on the stick.
+
+    Args:
+        members: Paths after the in-place merge.
+        blocked_paths: Stick-relative paths of Never export tracks.
+        wanted: Paths this export would write from the library.
+
+    Returns:
+        Members with Never export tracks removed, in the same order.
+    """
+    if not blocked_paths:
+        return list(members)
+    blocked_keys = {last_written.path_key(path) for path in blocked_paths}
+    blocked_names = {
+        last_written.path_key(Path(path.replace("\\", "/")).name) for path in blocked_paths
+    }
+    wanted_keys = {last_written.path_key(path) for path in wanted}
+    kept: list[str] = []
+    for member in members:
+        key = last_written.path_key(member)
+        if key in wanted_keys:
+            kept.append(member)
+            continue
+        name = last_written.path_key(Path(member.replace("\\", "/")).name)
+        if key in blocked_keys or name in blocked_names:
+            continue
+        kept.append(member)
     return kept
 
 

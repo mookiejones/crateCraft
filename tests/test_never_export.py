@@ -402,6 +402,143 @@ class NeverExportExportTests(unittest.TestCase):
             self.assertIn("same-b.mp3", writes)
             self.assertFalse((stick / "Music" / "same-a.mp3").exists())
 
+    def test_usb_reexport_strips_never_export_without_a_record(self) -> None:
+        stick, crate, playlist, preset_id = self._usb_openers()
+        import last_written
+        import usb_presets
+
+        self._usb_apply(stick, preset_id)
+        self.assertIn("Music/same-a.mp3", self._crate_members(crate))
+        self.assertIn("Music/same-a.mp3", playlist.read_text(encoding="utf-8"))
+        never_export.update(
+            {"action": "add", "kind": "tag", "field": "genre", "value": "Nope"},
+            SPACE,
+        )
+        last_written.store_path().unlink()
+        plan = usb_presets.preview(stick, preset_id)
+        excluded = plan["never_export"]["excluded"]  # type: ignore[index]
+        self.assertEqual([item["id"] for item in excluded], [1])
+        self._usb_apply(stick, preset_id, fingerprint=str(plan["fingerprint"]))
+        self.assertEqual(self._crate_members(crate), ["Music/same-b.mp3"])
+        text = playlist.read_text(encoding="utf-8")
+        self.assertNotIn("same-a.mp3", text)
+        self.assertIn("Music/same-b.mp3", text)
+
+    def test_usb_reexport_strips_a_hand_added_never_export_track(self) -> None:
+        stick, crate, playlist, preset_id = self._usb_openers()
+        import usb_presets
+
+        self._usb_apply(stick, preset_id)
+        never_export.update(
+            {"action": "add", "kind": "tag", "field": "genre", "value": "Nope"},
+            SPACE,
+        )
+        plan = usb_presets.preview(stick, preset_id)
+        self._usb_apply(stick, preset_id, fingerprint=str(plan["fingerprint"]))
+        self.assertEqual(self._crate_members(crate), ["Music/same-b.mp3"])
+        crate.write_bytes(usb_presets._crate_bytes(["Music/same-b.mp3", "Music/same-a.mp3"]))
+        playlist.write_text(
+            "#EXTM3U\nMusic/same-b.mp3\nMusic/same-a.mp3\n",
+            encoding="utf-8",
+        )
+        again = usb_presets.preview(stick, preset_id)
+        excluded = again["never_export"]["excluded"]  # type: ignore[index]
+        self.assertEqual([item["id"] for item in excluded], [1])
+        self._usb_apply(stick, preset_id, fingerprint=str(again["fingerprint"]))
+        self.assertEqual(self._crate_members(crate), ["Music/same-b.mp3"])
+        text = playlist.read_text(encoding="utf-8")
+        self.assertNotIn("same-a.mp3", text)
+        self.assertIn("Music/same-b.mp3", text)
+
+    def _usb_openers(self) -> tuple[Path, Path, Path, str]:
+        import drive_roles
+        import usb_presets
+        import volumes
+
+        config = tempfile.TemporaryDirectory()
+        self.addCleanup(config.cleanup)
+        env = mock.patch.dict(os.environ, {app_config.CONFIG_ENV: config.name})
+        env.start()
+        self.addCleanup(env.stop)
+        temp = TempLibrary()
+        temp.__enter__()
+        self.addCleanup(temp.__exit__, None, None, None)
+        music = temp.root / "library-music"
+        music.mkdir()
+        (music / "same-a.mp3").write_text("aaa", encoding="utf-8")
+        (music / "same-b.mp3").write_text("bbb", encoding="utf-8")
+        stick = temp.root / "stick"
+        stick.mkdir()
+        with open_database(temp.db) as conn:
+            conn.execute(
+                "UPDATE asset SET portable_id = ?, genre = 'Nope' WHERE id = 1",
+                (str(music / "same-a.mp3"),),
+            )
+            conn.execute(
+                "UPDATE asset SET portable_id = ? WHERE id = 2",
+                (str(music / "same-b.mp3"),),
+            )
+            conn.execute(
+                """
+                INSERT INTO container
+                    (id, parent_id, name, type, list_order, space_id, time_added, expanded, portable_id)
+                VALUES (10, 1, 'Openers', 1, 1, 1, 2, 0, '')
+                """
+            )
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (1, 10, 0)"
+            )
+            conn.execute(
+                "INSERT INTO container_asset (asset_id, container_id, list_order) VALUES (2, 10, 1)"
+            )
+        real = volumes.volume_of
+
+        def volume_of(path: str) -> volumes.Volume | None:
+            text = str(path)
+            if text == str(stick) or text.startswith(str(stick) + os.sep):
+                return volumes.Volume("GIG", str(stick), "posix")
+            return real(path)
+
+        patch = mock.patch("volumes.volume_of", side_effect=volume_of)
+        patch.start()
+        self.addCleanup(patch.stop)
+        drive_roles.set_role(str(stick), "gig", "GIG")
+        saved = usb_presets.save_preset({
+            "action": "save",
+            "name": "Openers stick",
+            "space": SPACE,
+            "crates": [{"id": 10, "name": "Openers"}],
+            "layout": {"music_folder": "Music", "serato": True, "rekordbox": True},
+            "player_settings": {
+                "quantize": True,
+                "tempo_range": "8",
+                "hot_cue_colors": False,
+            },
+        })
+        preset_id = str(saved["presets"][0]["id"])  # type: ignore[index]
+        crate = stick / "_Serato_" / "Subcrates" / "Openers.crate"
+        playlist = stick / "PIONEER" / "Playlists" / "Openers.m3u"
+        return stick, crate, playlist, preset_id
+
+    def _usb_apply(self, stick: Path, preset_id: str, fingerprint: str | None = None) -> None:
+        import usb_presets
+
+        plan = usb_presets.preview(stick, preset_id)
+        usb_presets.apply_preset(
+            stick,
+            preset_id,
+            confirm=True,
+            fingerprint=fingerprint or str(plan["fingerprint"]),
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+        )
+
+    def _crate_members(self, path: Path) -> list[str]:
+        import snapshots
+
+        return [item.replace("\\", "/") for item in snapshots.parse_serato_bytes(path.read_bytes())]
+
 
 class NeverExportRouteTests(unittest.TestCase):
     def test_routes_add_and_remove_without_writing_the_library(self) -> None:
