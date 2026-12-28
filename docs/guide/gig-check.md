@@ -39,7 +39,11 @@ This check does not change rekordbox. It does not write a USB stick. The score d
 
 ## USB stick presets
 
-**USB stick presets** sits on Ready. Save a named pack, such as **Black tie** or **House party**: the crates, the music folder on the stick, whether to write Serato crates and rekordbox playlists, and player settings remembered on this computer. **Preview stick write** lists what would change and writes nothing. **Clear playlists already on the stick** starts off. Apply asks before clearing. Cancel leaves those playlists. If leaving them would have to change a same-named playlist, the write stops. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. Other folders on the stick stay. An archive drive is refused. The stick is never formatted. Quit Serato and rekordbox first. **Undo preset write** puts the stick back if it has not changed since.
+**USB stick presets** sits on Ready. Save a named pack, such as **Black tie** or **House party**: the crates, the music folder on the stick, whether to write Serato crates and rekordbox playlists, and player settings remembered on this computer. **Preview stick write** lists what would change and writes nothing. **Clear playlists already on the stick** starts off. Apply asks before clearing. Cancel leaves those playlists. A playlist with the same name is updated in place. With no earlier record of that write, tracks already on the stick stay, and a track missing from that playlist is not added back. Writes stay inside `_Serato_`, `PIONEER`, and the music folder you chose. Other folders on the stick stay. An archive drive is refused. The stick is never formatted. Quit Serato and rekordbox first. **Undo preset write** puts the stick back if it has not changed since.
+
+## Lost and found
+
+**Lost and found** sits on Ready. Tick **Write a lost-and-found file**, enter a name and phone (or other contact), and pick a gig or backup stick. Preview first. The file is written only after you confirm the stick. An existing `LOST AND FOUND.txt` stays until you confirm a replace. The library and the export databases are not changed. See [Lost and found](lost-and-found.md).
 
 ## Tonight crates
 
@@ -89,6 +93,14 @@ The first time, nothing is measured yet, so nothing is flagged. Click **Measure 
 A crate needs at least three measured tracks before anything is compared. When half the crate or more sits far from the middle, nothing is flagged. Structure flags (a long intro in a crate of cold opens) need section analysis, which is not built yet; the block says so.
 
 `python3 gig_check.py --crate ID --loudness` prints the same block.
+
+## Set spacing
+
+With a crate selected, Ready lists two versions of the same song in that crate, such as the original and a remix or edit, and the same artist on two tracks that sit next to each other. The warning is under **Set spacing**. It also adds one line to **Holding it back**. That line takes 0 points and is never **Not ready** on its own.
+
+The check reads titles, artists, and crate order. It does not remove, hide, or reorder a track, and it does not write a crate. **All tracks** does not run this check, because a whole space has no set order. This is not the venue repeat guard, which flags tracks already played at a venue.
+
+`python3 gig_check.py --crate ID` prints the same block.
 
 ## What changed
 

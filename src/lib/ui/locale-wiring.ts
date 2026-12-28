@@ -10,6 +10,7 @@
 import { repaintDialogs } from "./dialogs";
 import { repaintGig } from "../gig/gig";
 import { repaintUsbPresets } from "../gig/usb-presets";
+import { repaintLostAndFound } from "../gig/lost-and-found";
 import { repaintCloud } from "../gig/cloud";
 import { repaintDrift } from "../gig/drift";
 import { repaintOctave } from "../gig/octave";
@@ -20,6 +21,7 @@ import { repaintStale } from "../gig/stale";
 import { repaintUsbDrift } from "../gig/usb-drift";
 import { repaintDjay } from "../gig/djay";
 import { repaintChecklist } from "../gig/checklist";
+import { repaintRollback } from "../gig/rollback";
 import { repaintHealth } from "../health/health";
 import { repaintHistoryStats } from "../history/history-stats";
 import { repaintScan } from "../health/scan";
@@ -67,6 +69,7 @@ export function repaintAll(): void {
   if (state.mode === "gig") {
     repaintGig();
     repaintUsbPresets();
+    repaintLostAndFound();
   }
   if (state.mode === "cloud") repaintCloud();
   if (state.mode === "drift") repaintDrift();
@@ -78,6 +81,7 @@ export function repaintAll(): void {
   if (state.mode === "stale") repaintStale();
   if (state.mode === "usbdrift") repaintUsbDrift();
   if (state.mode === "checklist") repaintChecklist();
+  if (state.mode === "rollback") repaintRollback();
   if (state.mode === "stick") repaintStick();
   if (state.mode === "health") repaintHealth();
   if (state.mode === "stats") repaintHistoryStats();

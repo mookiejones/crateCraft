@@ -110,6 +110,7 @@ describe("parseHash", () => {
       "stale",
       "usbdrift",
       "checklist",
+      "rollback",
     ] as const;
     for (const mode of modes) {
       const hash = formatHash("Serato Library", mode, "all");

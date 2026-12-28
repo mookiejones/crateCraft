@@ -37,6 +37,7 @@
 [BPM check](BPM-Check)
 [FLAC seek tables](FLAC-Seek-Tables)
 [Loudness flags](Loudness-Flags)
+[Set spacing](Set-Spacing)
 [Cloud-only](Cloud-Only)
 [Stick check](Stick-Check)
 [Lossless masters](Lossless-Masters)
@@ -44,10 +45,12 @@
 [Won't play](Wont-Play)
 [djay view](Djay-View)
 [USB stick presets](USB-Stick-Presets)
+[Lost and found](Lost-and-Found)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
 [Playlist drift](Playlist-Drift)
 [Gig checklist](Gig-Checklist)
+[Roll back Serato](Roll-Back-Serato)
 [Library still readable](Library-Readable)
 
 **The app**

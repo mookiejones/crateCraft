@@ -194,6 +194,7 @@ def build_menu(dispatch: Dispatch, language: str | None) -> list[object]:
                         item("view.stale", "view-stale"),
                         item("view.usbdrift", "view-usbdrift"),
                         item("view.checklist", "view-checklist"),
+                        item("view.rollback", "view-rollback"),
                     ],
                 ),
                 MenuSeparator(),
