@@ -47,6 +47,7 @@
 [djay view](Djay-View)
 [USB stick presets](USB-Stick-Presets)
 [Lost and found](Lost-and-Found)
+[Clone a gig USB](Clone-Gig-USB)
 [Prep for gig](Prep-for-Gig)
 [Stale stick](Stale-Stick)
 [Playlist drift](Playlist-Drift)

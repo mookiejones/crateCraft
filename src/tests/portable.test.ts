@@ -175,6 +175,7 @@ describe("portable drive check", () => {
     expect(fetchMock.mock.calls.map((call) => call[0]).filter((url) => !String(url).includes("unfinished=1"))).toEqual([
       "/api/stick-rekordbox?drive=%2FVolumes%2FGIGDRIVE",
       "/api/stick-backup?source=%2FVolumes%2FGIGDRIVE",
+      "/api/stick-clone?source=%2FVolumes%2FGIGDRIVE",
       "/api/drive-check?drive=%2FVolumes%2FGIGDRIVE",
     ]);
     expect((document.querySelector("#portable-dialog") as HTMLDialogElement).open).toBe(true);
@@ -334,6 +335,7 @@ describe("portable drive view", () => {
       "/api/library-roots",
       "/api/stick-rekordbox?drive=%2FVolumes%2FGIGDRIVE",
       "/api/stick-backup?source=%2FVolumes%2FGIGDRIVE",
+      "/api/stick-clone?source=%2FVolumes%2FGIGDRIVE",
       "/api/drive-check?drive=%2FVolumes%2FGIGDRIVE",
     ]);
     expect(document.querySelector("#portable-view-verdict")?.textContent).toBe(

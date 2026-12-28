@@ -66,6 +66,10 @@ The list under that line names each problem. Fix it on the laptop. The check doe
 
 **Rekordbox stick databases** sits under **Check drive**. Snapshot copies `export.pdb`, `exportExt.pdb`, `exportLibrary.db`, and `exportSyncCore.db`. Restore deletes the sync file, then puts back the export files the snapshot saved. Audio files are not copied or restored by this path. See [Rekordbox stick databases](rekordbox-stick.md).
 
+## Clone to a second USB
+
+**Clone to a second USB** sits under **Check drive**. It clones the chosen stick onto a second USB, or copies ticked crates or playlists. Preview first. Clone and Copy stay off until that preview. The source stick is never written. The laptop library is not changed. A target that already holds a different library needs a separate confirm, and that target is snapshotted before the write. A selective copy writes the source stick's rewritten database, so tracks that stay on the target can drop out of that database until undo. Each copied file is hash-checked. **Undo clone** previews first and keeps a file added after the clone.
+
 ## Back up this stick
 
 **Back up this stick** sits under **Check drive**. It copies the stick's music and `_Serato_` folder to another drive or a mounted disk image. The source stick is never written. This is not **Music files** on Backups (that mirrors the laptop library).

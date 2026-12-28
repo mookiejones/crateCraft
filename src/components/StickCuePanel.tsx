@@ -23,6 +23,7 @@ import {
 import { t } from "../lib/i18n";
 import { setNotice } from "../lib/ui/notice-store";
 import { StickBackupPanel } from "./StickBackupPanel";
+import { StickClonePanel } from "./StickClonePanel";
 import { StickMastersPanel } from "./StickMastersPanel";
 import { StickRekordboxPanel } from "./StickRekordboxPanel";
 import { tooltipRef } from "./tooltip-ref";
@@ -168,6 +169,7 @@ export function PortableFindings() {
       <StickMastersPanel />
       <StickRekordboxPanel />
       <StickBackupPanel />
+      <StickClonePanel />
       <StickCuePanel surface="gig" />
     </>
   );
