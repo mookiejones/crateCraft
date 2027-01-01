@@ -16502,6 +16502,20 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_undo_changed": "The stick changed after the preset write. Nothing was written.",
         "error.usb_preset_verify": "The stick write did not match. The stick was put back.",
         "error.usb_preset_empty": "Nothing to write for this USB preset.",
+        "error.usb_preset_filesystem": "This stick is APFS or NTFS. Use FAT32 or exFAT. Nothing was written.",
+        "error.usb_preset_readonly": "This stick is read-only. Nothing was written.",
+        "error.usb_preset_unfinished": "Finish or undo the last USB preset write first. Nothing was written.",
+        "error.usb_preset_resume_missing": "There is no unfinished USB preset write to finish.",
+        "usbPreset.resume": "Finish last write",
+        "usbPreset.resumeNone": "There is no unfinished USB preset write to finish.",
+        "usbPreset.resumed": "The unfinished USB preset write finished.",
+        "usbPreset.keptTracks": "Kept {count} tracks already on the stick with the same hash.",
+        "usbPreset.skippedTracks": "Skipped {count} tracks.",
+        "usbPreset.keptTrack": "Kept: {title}",
+        "usbPreset.skippedTrack": "Skipped: {title}",
+        "usbPreset.note.format_exfat": "This stick is exFAT. Some older CDJs read FAT32 more reliably.",
+        "usbPreset.note.format_fat32_guid": "This stick is FAT32 with a GUID partition map. Some players expect MBR.",
+        "tooltip.usbPresetResume": "Continue a USB preset write that stopped before it verified.",
         "usbPreset.cratesLabel": "Crates in this USB preset",
         "usbPreset.note.settings_kept": "Player settings saved with this preset stay on this computer. Existing settings on the stick are left as they are.",
         "usbPreset.note.pdb_kept": "The rekordbox USB database stays. crateCraft does not rewrite it.",
@@ -21110,6 +21124,20 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_undo_changed": "El USB cambió después de la escritura. No se escribió nada.",
         "error.usb_preset_verify": "La escritura del USB no coincidió. El USB se devolvió.",
         "error.usb_preset_empty": "No hay nada que escribir para este preajuste USB.",
+        "error.usb_preset_filesystem": "Este USB es APFS o NTFS. Usa FAT32 o exFAT. No se escribió nada.",
+        "error.usb_preset_readonly": "Este USB es de solo lectura. No se escribió nada.",
+        "error.usb_preset_unfinished": "Termina o deshaz la última escritura de preajuste USB. No se escribió nada.",
+        "error.usb_preset_resume_missing": "No hay una escritura de preajuste USB sin terminar.",
+        "usbPreset.resume": "Terminar la última escritura",
+        "usbPreset.resumeNone": "No hay una escritura de preajuste USB sin terminar.",
+        "usbPreset.resumed": "La escritura de preajuste USB sin terminar acabó.",
+        "usbPreset.keptTracks": "Se conservaron {count} temas que ya están en el USB con el mismo hash.",
+        "usbPreset.skippedTracks": "Se omitieron {count} temas.",
+        "usbPreset.keptTrack": "Conservado: {title}",
+        "usbPreset.skippedTrack": "Omitido: {title}",
+        "usbPreset.note.format_exfat": "Este USB es exFAT. Algunos CDJ antiguos leen FAT32 con más fiabilidad.",
+        "usbPreset.note.format_fat32_guid": "Este USB es FAT32 con mapa de particiones GUID. Algunos reproductores esperan MBR.",
+        "tooltip.usbPresetResume": "Sigue una escritura de preajuste USB que se cortó antes de verificarse.",
         "usbPreset.cratesLabel": "Cajas de este preajuste USB",
         "usbPreset.note.settings_kept": "Los ajustes del reproductor de este preajuste se quedan en este ordenador. Los ajustes que ya están en el USB se dejan.",
         "usbPreset.note.pdb_kept": "La base USB de rekordbox se queda. crateCraft no la reescribe.",
@@ -21974,6 +22002,7 @@ Error generating stack: ` + x.message + `
       "usb-preset-preview": tips.usbPresetPreview,
       "usb-preset-apply": tips.usbPresetApply,
       "usb-preset-undo": tips.usbPresetUndo,
+      "usb-preset-resume": tips.usbPresetResume,
       "lost-found-opt-in": tips.lostFoundOptIn,
       "lost-found-name": tips.lostFoundName,
       "lost-found-phone": tips.lostFoundPhone,
@@ -23014,6 +23043,7 @@ Error generating stack: ` + x.message + `
         usbPresetPreview: spec("tooltip.usbPresetPreview"),
         usbPresetApply: spec("tooltip.usbPresetApply"),
         usbPresetUndo: spec("tooltip.usbPresetUndo"),
+        usbPresetResume: spec("tooltip.usbPresetResume"),
         lostFoundOptIn: spec("tooltip.lostFoundOptIn"),
         lostFoundName: spec("tooltip.lostFoundName"),
         lostFoundPhone: spec("tooltip.lostFoundPhone"),
@@ -109161,6 +109191,8 @@ ${card.lines.join(`
       applyPreset();
     }), el("usb-preset-undo").addEventListener("click", () => {
       undoPreset();
+    }), el("usb-preset-resume").addEventListener("click", () => {
+      resumePreset();
     }), el("usb-preset-select").addEventListener("change", () => {
       fillFromSaved();
     }));
@@ -109180,7 +109212,8 @@ ${card.lines.join(`
       listing = {
         presets: Array.isArray(payload.presets) ? payload.presets : [],
         crates: Array.isArray(payload.crates) ? payload.crates : [],
-        connected: Array.isArray(payload.connected) ? payload.connected : []
+        connected: Array.isArray(payload.connected) ? payload.connected : [],
+        unfinished: Array.isArray(payload.unfinished) ? payload.unfinished : []
       }, paint2();
     } catch {
       if (mine !== token3) return;
@@ -109198,7 +109231,7 @@ ${card.lines.join(`
   }
   function paintLocks() {
     let locked = !state.writable || busy10;
-    el("usb-preset-preview").disabled = busy10, el("usb-preset-apply").disabled = locked, el("usb-preset-undo").disabled = locked, el("usb-preset-save").disabled = busy10, el("usb-preset-delete").disabled = busy10;
+    el("usb-preset-preview").disabled = busy10, el("usb-preset-apply").disabled = locked, el("usb-preset-undo").disabled = locked, el("usb-preset-resume").disabled = locked, el("usb-preset-save").disabled = busy10, el("usb-preset-delete").disabled = busy10;
   }
   function fail2(message) {
     el("usb-preset-status").textContent = message, setNotice(message, "error");
@@ -109302,6 +109335,10 @@ ${card.lines.join(`
       ...(plan.existing_playlists ?? []).map((row) => t("usbPreset.existing", { name: row.name })),
       ...(plan.notes ?? []).map((code) => noteText2(code)),
       ...(plan.writes ?? []).map((row) => row.rel || ""),
+      t("usbPreset.keptTracks", { count: plan.kept_tracks?.length ?? 0 }),
+      ...(plan.kept_tracks ?? []).map((row) => t("usbPreset.keptTrack", { title: row.title || row.rel || "" })),
+      t("usbPreset.skippedTracks", { count: plan.skipped_tracks?.length ?? 0 }),
+      ...(plan.skipped_tracks ?? []).map((row) => t("usbPreset.skippedTrack", { title: row.title || "" })),
       ...neverExportLines(plan.never_export)
     ].filter(Boolean);
     for (let line2 of lines) {
@@ -109383,6 +109420,28 @@ ${card.lines.join(`
       } finally {
         busy10 = !1, paintLocks();
       }
+    }
+  }
+  async function resumePreset() {
+    if (!state.writable) return;
+    let stick = el("usb-preset-stick").value, row = (listing?.unfinished ?? []).find((item) => item.stick === stick) ?? listing?.unfinished?.[0];
+    if (!row?.snapshot_id) {
+      fail2(t("usbPreset.resumeNone"));
+      return;
+    }
+    busy10 = !0, paintLocks();
+    try {
+      let written = await postJSON("/api/usb-presets", {
+        action: "resume",
+        confirm: !0,
+        stick: row.stick || stick,
+        snapshot_id: row.snapshot_id
+      });
+      lastSnapshot2 = written.snapshot_id || row.snapshot_id, el("usb-preset-status").textContent = written.written ? t("usbPreset.resumed") : t("usbPreset.empty"), paintPlan(written), await loadUsbPresets();
+    } catch (error2) {
+      handle(error2);
+    } finally {
+      busy10 = !1, paintLocks();
     }
   }
   async function undoPreset() {

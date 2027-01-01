@@ -1074,6 +1074,37 @@ class FilesystemNameTests(unittest.TestCase):
         letters = drive_check._other_drive_letters("Music/a.mp3", ("D:",))
         self.assertEqual([os.fspath(item) for item in letters], ["D:\\Music\\a.mp3"])
 
+    def test_macos_and_windows_filesystem_detection_is_mocked(self) -> None:
+        """macOS asks ``stat``. Windows asks ``GetVolumeInformationW``.
+
+        Returns:
+            None.
+        """
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        completed = unittest.mock.Mock()
+        completed.returncode = 0
+        completed.stdout = "exfat\n"
+        with patch("drive_check.os.name", "posix"), patch(
+            "drive_check.sys.platform", "darwin"
+        ), patch("drive_check.subprocess.run", return_value=completed) as run:
+            self.assertEqual(drive_check.detect_filesystem(root), "exfat")
+            run.assert_called()
+            self.assertEqual(run.call_args[0][0][:3], ["stat", "-f", "%T"])
+
+        kernel = unittest.mock.Mock()
+
+        def fill(_root, _name, _nlen, _serial, _max, _flags, buffer, _blen):
+            buffer.value = "NTFS"
+            return 1
+
+        kernel.GetVolumeInformationW.side_effect = fill
+        with patch("drive_check.os.name", "nt"), patch(
+            "drive_check.ctypes.WinDLL", return_value=kernel, create=True
+        ):
+            self.assertEqual(drive_check.detect_filesystem(root), "NTFS")
+
 
 if __name__ == "__main__":
     unittest.main()

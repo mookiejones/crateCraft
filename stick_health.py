@@ -23,10 +23,12 @@ later without timing the stick again.
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -871,9 +873,206 @@ def _partition_map(
     blob = partition_blob
     if blob is None and probe:
         blob = _probe_partition(root, mounts)
-    if not blob:
+    if blob:
+        return classify_partition(blob)
+    if probe and partition_blob is None and mounts is None:
+        if sys.platform == "darwin":
+            return _darwin_partition_map(root)
+        if os.name == "nt":
+            return _windows_partition_map(root)
+    return "unknown"
+
+
+def partition_map_of(root: Path) -> str:
+    """Return ``mbr``, ``guid``, or ``unknown`` for the disk that holds ``root``.
+
+    Linux classifies the boot sector. macOS asks ``diskutil``. Windows asks
+    the volume for its partition style. Nothing is written.
+
+    Args:
+        root: Directory on the volume.
+
+    Returns:
+        The partition map name. A probe that cannot run is ``unknown``.
+    """
+    return _partition_map(
+        root,
+        partition_map=None,
+        partition_blob=None,
+        probe=True,
+        mounts=None,
+    )
+
+
+def volume_readonly(root: Path) -> bool:
+    """Return whether the volume that holds ``root`` is mounted read-only.
+
+    Linux reads ``/proc/mounts``. macOS asks ``diskutil``. Windows reads the
+    volume flags. A probe that cannot run is not treated as read-only.
+
+    Args:
+        root: Directory on the volume.
+
+    Returns:
+        True only when the operating system reports a read-only mount.
+    """
+    try:
+        if os.name == "nt":
+            return _windows_readonly(root)
+        if sys.platform == "darwin":
+            return _darwin_readonly(root)
+        text = Path("/proc/mounts").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return _linux_readonly(root, text)
+
+
+def _linux_readonly(root: Path, mounts: str) -> bool:
+    """Return whether the longest matching mount is read-only."""
+    try:
+        target = PurePosixPath(root.resolve())
+    except OSError:
+        return False
+    best = -1
+    readonly = False
+    for line in mounts.splitlines():
+        fields = line.split()
+        if len(fields) < 4:
+            continue
+        mount = PurePosixPath(_unescape_mount(fields[1]))
+        if target != mount and mount not in target.parents:
+            continue
+        depth = len(mount.parts)
+        if depth > best:
+            best = depth
+            options = {part.strip() for part in fields[3].split(",")}
+            readonly = "ro" in options
+    return readonly
+
+
+def _darwin_diskutil(path: Path) -> str:
+    """Return ``diskutil info`` text, or blank when the ask fails."""
+    try:
+        completed = subprocess.run(
+            ["diskutil", "info", os.fspath(path)],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=4,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    if completed.returncode != 0:
+        return ""
+    return completed.stdout
+
+
+def _darwin_field(text: str, label: str) -> str:
+    """Return one ``diskutil info`` field, or blank."""
+    prefix = label.casefold()
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.casefold().startswith(prefix):
+            return stripped.split(":", 1)[-1].strip()
+    return ""
+
+
+def _darwin_readonly(root: Path) -> bool:
+    """Return whether macOS reports the volume as read-only."""
+    text = _darwin_diskutil(root)
+    for label in ("Read-Only Volume", "Volume Read-Only", "Media Read-Only"):
+        value = _darwin_field(text, label).casefold()
+        if value in {"yes", "true"}:
+            return True
+        if value in {"no", "false"}:
+            return False
+    return False
+
+
+def _darwin_partition_map(root: Path) -> str:
+    """Return the macOS partition map from ``diskutil info``."""
+    text = _darwin_diskutil(root)
+    whole = _darwin_field(text, "Part of Whole")
+    if whole:
+        text = _darwin_diskutil(Path("/dev") / whole) or text
+    blob = text.casefold()
+    if "guid_partition_scheme" in blob or "gpt" in blob:
+        return "guid"
+    if "fdisk_partition_scheme" in blob or "mbr" in blob:
+        return "mbr"
+    return "unknown"
+
+
+def _windows_root(path: Path) -> str:
+    """Return a Windows volume root such as ``E:\\``."""
+    text = os.fspath(path)
+    if len(text) >= 2 and text[1] == ":":
+        return text[0] + ":\\"
+    anchor = path.anchor
+    return anchor if anchor else text
+
+
+def _windows_readonly(root: Path) -> bool:
+    """Return whether Windows reports the volume as read-only."""
+    flags = ctypes.c_uint32(0)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.GetVolumeInformationW.argtypes = [
+        ctypes.c_wchar_p,
+        ctypes.c_wchar_p,
+        ctypes.c_uint32,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.POINTER(ctypes.c_uint32),
+        ctypes.c_wchar_p,
+        ctypes.c_uint32,
+    ]
+    kernel32.GetVolumeInformationW.restype = ctypes.c_int
+    ok = kernel32.GetVolumeInformationW(
+        _windows_root(root), None, 0, None, None, ctypes.byref(flags), None, 0
+    )
+    if not ok:
+        return False
+    return bool(flags.value & 0x00080000)
+
+
+def _windows_partition_map(root: Path) -> str:
+    """Return ``mbr`` or ``guid`` from the Windows partition style."""
+    drive = _windows_root(root).rstrip("\\")
+    handle = ctypes.windll.kernel32.CreateFileW(
+        "\\\\.\\" + drive,
+        0x80000000,
+        0x00000001 | 0x00000002,
+        None,
+        3,
+        0,
+        None,
+    )
+    if handle in (0, -1, 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF):
         return "unknown"
-    return classify_partition(blob)
+    try:
+        # PARTITION_INFORMATION_EX is 144 bytes on 64-bit Windows.
+        buf = ctypes.create_string_buffer(144)
+        returned = ctypes.c_uint32(0)
+        ok = ctypes.windll.kernel32.DeviceIoControl(
+            handle,
+            0x00070048,
+            None,
+            0,
+            buf,
+            144,
+            ctypes.byref(returned),
+            None,
+        )
+        if not ok:
+            return "unknown"
+        style = int.from_bytes(buf.raw[0:4], "little")
+    finally:
+        ctypes.windll.kernel32.CloseHandle(handle)
+    if style == 1:
+        return "guid"
+    if style == 0:
+        return "mbr"
+    return "unknown"
 
 
 def _probe_partition(root: Path, mounts: str | None) -> bytes | None:
@@ -885,10 +1084,12 @@ def _probe_partition(root: Path, mounts: str | None) -> bytes | None:
 
     Returns:
         Boot bytes, or None when the disk cannot be read. Nothing is written.
+        macOS and Windows do not return boot bytes; callers that need the
+        map on those systems use :func:`partition_map_of`.
     """
+    if mounts is None and sys.platform != "linux":
+        return None
     if mounts is None:
-        if sys.platform != "linux":
-            return None
         try:
             mounts = Path("/proc/mounts").read_text(encoding="utf-8", errors="replace")
         except OSError:

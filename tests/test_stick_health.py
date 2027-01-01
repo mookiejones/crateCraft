@@ -17,7 +17,7 @@ import urllib.request
 from contextlib import redirect_stdout
 from http.server import ThreadingHTTPServer
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.parse import quote, urlencode
 
 import library
@@ -523,3 +523,63 @@ class StickHealthTests(unittest.TestCase):
         self.assertIn("`stick_health.py`", agents)
         self.assertIn("`/api/stick-health`", agents)
         self.assertEqual(agents, (root / "CLAUDE.md").read_text(encoding="utf-8"))
+
+
+class StickWriteProbeTests(unittest.TestCase):
+    """macOS and Windows partition and read-only probes, mocked."""
+
+    def test_darwin_partition_and_readonly_read_diskutil(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+
+        def fake_run(argv: list[str], **_kwargs: object) -> object:
+            text = "   Part of Whole:           disk4\n"
+            if argv[-1].endswith("disk4"):
+                text = "   Content:                 GUID_partition_scheme\n"
+            if "Read-Only" in text:
+                text = text
+            completed = unittest.mock.Mock()
+            completed.returncode = 0
+            if argv[-1] == os.fspath(root):
+                completed.stdout = (
+                    "   Part of Whole:           disk4\n"
+                    "   Read-Only Volume:        Yes\n"
+                )
+            else:
+                completed.stdout = "   Content:                 GUID_partition_scheme\n"
+            return completed
+
+        with patch("stick_health.sys.platform", "darwin"), patch(
+            "stick_health.subprocess.run", side_effect=fake_run
+        ):
+            self.assertEqual(stick_health.partition_map_of(root), "guid")
+            self.assertTrue(stick_health.volume_readonly(root))
+
+    def test_windows_partition_and_readonly_use_volume_calls(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+
+        def volume_info(path, *_args):
+            flags = _args[4]
+            flags._obj.value = 0x00080000
+            return 1
+
+        kernel = unittest.mock.Mock()
+        kernel.GetVolumeInformationW.side_effect = volume_info
+        kernel.CreateFileW.return_value = 7
+        kernel.CloseHandle.return_value = 1
+
+        def ioctl(_handle, _code, _in, _in_len, buf, _out_len, _returned, _overlap):
+            buf.raw = (1).to_bytes(4, "little") + bytes(140)
+            return 1
+
+        kernel.DeviceIoControl.side_effect = ioctl
+        windll = unittest.mock.Mock()
+        windll.kernel32 = kernel
+        with patch("stick_health.os.name", "nt"), patch(
+            "stick_health.ctypes.WinDLL", return_value=kernel, create=True
+        ), patch("stick_health.ctypes.windll", windll, create=True):
+            self.assertTrue(stick_health.volume_readonly(root))
+            self.assertEqual(stick_health._windows_partition_map(root), "guid")

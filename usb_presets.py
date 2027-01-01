@@ -18,7 +18,12 @@ same-named playlist even when there is no last-written record, and even
 when the DJ added that track on the stick. An archive-role drive is
 refused before any stick file is created. The stick is never formatted.
 A failed write puts the previous stick bytes back. Undo restores that
-journal when the stick still matches.
+journal when the stick still matches. APFS, NTFS, and read-only sticks
+are refused. exFAT, and FAT32 on a GUID map, are warnings. A track
+already on the stick is kept only when its content hash matches. Each
+new file is read back from a side file before it replaces the previous
+bytes. A write that was cut off stays in the journal until Finish or
+Undo. Preview names kept and skipped tracks.
 
 A rekordbox-layout apply that finds a rekordbox export database
 snapshots those stick databases, then removes leftover
@@ -44,6 +49,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 import app_config
+import drive_check
 import drive_crates
 import drive_roles
 import gig_check
@@ -51,13 +57,14 @@ import last_written
 import library
 import other_dj
 import snapshots
+import stick_health
 from library import LibraryError
 
 STORE_NAME = "usb-presets.json"
 JOURNAL_NAME = "usb-preset-undo"
 NAME_MAX = 80
 TEMPO_MAX = 16
-ACTIONS = frozenset({"save", "delete", "preview", "apply", "undo"})
+ACTIONS = frozenset({"save", "delete", "preview", "apply", "undo", "resume"})
 CRATE_VERSION = "1.0/Serato ScratchLive Crate"
 SNAPSHOT_REASON = "Before USB stick preset."
 SERATO_DIR = "_Serato_"
@@ -90,6 +97,14 @@ NOTE_PDB = "pdb_kept"
 NOTE_SYNC_REMOVED = "sync_removed"
 NOTE_SYNC_UNVERIFIED = "sync_unverified"
 NOTE_SYNC_PLUG = "sync_plug"
+NOTE_EXFAT = "format_exfat"
+NOTE_FAT32_GUID = "format_fat32_guid"
+FS_BLOCKED = "This stick is APFS or NTFS. Use FAT32 or exFAT. Nothing was written."
+STICK_READONLY = "This stick is read-only. Nothing was written."
+UNFINISHED = "Finish or undo the last USB preset write first. Nothing was written."
+RESUME_MISSING = "There is no unfinished USB preset write to finish."
+BLOCKED_FS = frozenset({"apfs", "ntfs", "ntfs3"})
+EXFAT_FS = frozenset({"exfat", "exfatfs", "texfat"})
 
 RunningFn = Callable[[], bool]
 TakeFn = Callable[[], str]
@@ -122,6 +137,7 @@ def listing(space: str = "") -> dict[str, object]:
         "presets": _public_presets(),
         "crates": crates,
         "connected": drive_roles.connected_drives(),
+        "unfinished": unfinished_writes(),
         "preview": True,
         "written": False,
     }
@@ -239,6 +255,7 @@ def preview(
         LibraryError: When the stick, the preset, or a path is refused.
     """
     root = _require_stick(stick)
+    _refuse_unfinished(root)
     preset = _require_preset(preset_id)
     plan = _plan(root, preset, clear_playlists=clear_playlists, never_export=never_export)
     return _report(root, preset, plan, preview=True, written=False, snapshot_id="")
@@ -286,6 +303,7 @@ def apply_preset(
     if clear_playlists is True and confirm_clear is not True:
         clearing = False
     root = _require_stick(stick)
+    _refuse_unfinished(root)
     preset = _require_preset(preset_id)
     plan = _plan(root, preset, clear_playlists=clearing, never_export=never_export)
     plan_id = str(plan["fingerprint"])
@@ -298,7 +316,8 @@ def apply_preset(
     deletes = plan["deletes"]
     if not isinstance(writes, list) or not isinstance(deletes, list):
         raise LibraryError(INVALID, 400)
-    if not writes and not deletes:
+    kept_tracks = plan.get("kept_tracks")
+    if not writes and not deletes and not kept_tracks:
         return _report(root, preset, plan, preview=False, written=False, snapshot_id="")
     library_snapshot = _take(take)
     drop_sync = plan.get("drop_sync") is True
@@ -314,6 +333,10 @@ def apply_preset(
             raise LibraryError(message, status) from exc
     journal = _Journal(root)
     journal.usb_before = last_written.usb_stick_records(str(root))
+    journal.plan = dict(plan)
+    journal.preset_id = str(preset.get("id") or "")
+    journal.complete = False
+    journal.save()
     try:
         _publish(journal, root, preset, plan)
         if drop_sync:
@@ -324,10 +347,13 @@ def apply_preset(
             _verify_sync_gone(root)
     except LibraryError:
         journal.rollback()
+        journal.mark_undone()
         raise
     except Exception as exc:
         journal.rollback()
+        journal.mark_undone()
         raise LibraryError(VERIFY, 409) from exc
+    journal.complete = True
     journal.save()
     last_written.remember_usb(str(root), _written_members(root, plan))
     report = _report(
@@ -417,6 +443,12 @@ def action(payload: Mapping[str, object]) -> dict[str, object]:
             str(payload.get("snapshot_id") or ""),
             confirm=payload.get("confirm") is True,
         )
+    if name == "resume":
+        return resume_preset(
+            stick,
+            str(payload.get("snapshot_id") or ""),
+            confirm=payload.get("confirm") is True,
+        )
     preset_id = str(payload.get("id") or payload.get("preset") or "")
     clear_playlists = payload.get("clear_playlists") is True
     confirm_clear = payload.get("confirm_clear") is True
@@ -493,26 +525,37 @@ def _plan(
     _require_music_folder(music)
     _require_plain_folder(root, music)
     existing = _existing_playlists(root)
-    crates, never_report, blocked_names = _crate_payloads(preset, never_export=never_export)
+    crates, never_report, blocked_names, skipped_tracks = _crate_payloads(
+        preset, never_export=never_export
+    )
     blocked_paths = {f"{music}/{name}" for name in blocked_names}
     writes: list[dict[str, object]] = []
     deletes: list[dict[str, object]] = []
     kept: list[str] = []
     copies: list[dict[str, str]] = []
+    kept_tracks: list[dict[str, str]] = []
     for crate in crates:
         for track in crate["tracks"]:
             source = Path(str(track["source"]))
             dest_name = str(track["dest_name"])
             dest = root / music / dest_name
             _assert_allowed(root, dest, music)
+            rel = dest.relative_to(root).as_posix()
             copies.append({
                 "source": str(source),
-                "dest": dest.relative_to(root).as_posix(),
+                "dest": rel,
                 "crate": str(crate["name"]),
             })
+            if _same_hash(source, dest):
+                kept_tracks.append({
+                    "rel": rel,
+                    "title": str(track.get("title") or dest_name),
+                    "reason": "hash",
+                })
+                continue
             writes.append({
                 "kind": "music",
-                "rel": dest.relative_to(root).as_posix(),
+                "rel": rel,
                 "source": str(source),
             })
         if layout.get("serato") is True:
@@ -585,7 +628,11 @@ def _plan(
             if str(item["rel"]).casefold() in planned_folds:
                 continue
             kept.append(str(item["name"]))
+    stick_facts = inspect_stick(root)
     notes = [NOTE_SETTINGS]
+    for warning in stick_facts.get("warnings") or []:
+        if isinstance(warning, str):
+            notes.append(warning)
     pioneer = root / PIONEER_DIR
     pdb = pioneer / "rekordbox" / "export.pdb"
     if not pioneer.is_symlink() and pdb.is_file() and not pdb.is_symlink():
@@ -595,7 +642,7 @@ def _plan(
     if leftover:
         notes.extend([NOTE_SYNC_REMOVED, NOTE_SYNC_PLUG, NOTE_SYNC_UNVERIFIED])
     fingerprint = _fingerprint(
-        root, preset, writes, deletes, clear_playlists, leftover
+        root, preset, writes, deletes, clear_playlists, leftover, kept_tracks
     )
     return {
         "writes": writes,
@@ -603,6 +650,10 @@ def _plan(
         "copies": copies,
         "existing_playlists": existing,
         "kept_playlists": kept,
+        "kept_tracks": kept_tracks,
+        "skipped_tracks": skipped_tracks,
+        "filesystem": stick_facts.get("filesystem"),
+        "partition_map": stick_facts.get("partition_map"),
         "clear_playlists": clear_playlists,
         "updated": updated,
         "added": added,
@@ -620,7 +671,7 @@ def _plan(
 
 
 def _publish(journal: "_Journal", root: Path, preset: Mapping[str, object], plan: Mapping[str, object]) -> None:
-    """Apply deletes, copies, and playlist files through the journal."""
+    """Stage each new file, read it back, then replace the previous bytes."""
     layout = preset["layout"]
     music = DEFAULT_MUSIC
     if isinstance(layout, dict):
@@ -629,45 +680,71 @@ def _publish(journal: "_Journal", root: Path, preset: Mapping[str, object], plan
     writes = plan.get("writes")
     if not isinstance(deletes, list) or not isinstance(writes, list):
         raise LibraryError(INVALID, 400)
+    published = {str(row.get("rel") or "") for row in journal.published}
+    staged: list[tuple[Path, Path, dict[str, object]]] = []
+    seen: set[str] = set()
+    for item in writes:
+        if not isinstance(item, dict):
+            continue
+        rel = str(item["rel"])
+        if rel in seen or rel in published:
+            continue
+        seen.add(rel)
+        dest = root / rel
+        _assert_allowed(root, dest, music)
+        if dest.is_file() and not dest.is_symlink() and _write_matches(dest, item):
+            journal.note_published(dest)
+            journal.save()
+            continue
+        journal.note_dirs(dest.parent, root)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        partial = dest.with_name(dest.name + ".partial")
+        if partial.is_symlink():
+            raise LibraryError(STICK_SHORTCUT, 400)
+        kind = str(item.get("kind") or "")
+        if kind == "music":
+            source = Path(str(item.get("source") or ""))
+            if not source.is_file() or source.is_symlink():
+                raise LibraryError(VERIFY, 409)
+            shutil.copyfile(source, partial)
+            if _hash_file(partial) != _hash_file(source):
+                partial.unlink(missing_ok=True)
+                raise LibraryError(VERIFY, 409)
+        elif kind == "crate":
+            payload = bytes.fromhex(str(item.get("bytes") or ""))
+            partial.write_bytes(payload)
+            if partial.read_bytes() != payload:
+                partial.unlink(missing_ok=True)
+                raise LibraryError(VERIFY, 409)
+        elif kind == "playlist":
+            text = str(item.get("text") or "")
+            partial.write_text(text, encoding="utf-8")
+            if partial.read_text(encoding="utf-8") != text:
+                partial.unlink(missing_ok=True)
+                raise LibraryError(VERIFY, 409)
+        else:
+            raise LibraryError(INVALID, 400)
+        staged.append((dest, partial, item))
+        journal.save()
     for item in deletes:
         if not isinstance(item, dict):
             continue
         dest = root / str(item["rel"])
         _assert_allowed(root, dest, music)
         journal.remember(dest)
+        journal.save()
         if dest.is_symlink():
             raise LibraryError(STICK_SHORTCUT, 400)
         if dest.is_file():
             dest.unlink()
             journal.note_deleted(dest)
-    seen: set[str] = set()
-    for item in writes:
-        if not isinstance(item, dict):
-            continue
-        rel = str(item["rel"])
-        if rel in seen:
-            continue
-        seen.add(rel)
-        dest = root / rel
-        _assert_allowed(root, dest, music)
-        journal.note_dirs(dest.parent, root)
+            journal.save()
+    for dest, partial, _item in staged:
         journal.remember(dest)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        kind = str(item.get("kind") or "")
-        if kind == "music":
-            source = Path(str(item.get("source") or ""))
-            if not source.is_file() or source.is_symlink():
-                raise LibraryError(VERIFY, 409)
-            partial = dest.with_name(dest.name + ".partial")
-            shutil.copyfile(source, partial)
-            os.replace(partial, dest)
-        elif kind == "crate":
-            dest.write_bytes(bytes.fromhex(str(item.get("bytes") or "")))
-        elif kind == "playlist":
-            dest.write_text(str(item.get("text") or ""), encoding="utf-8")
-        else:
-            raise LibraryError(INVALID, 400)
+        journal.save()
+        os.replace(partial, dest)
         journal.note_published(dest)
+        journal.save()
 
 
 def _verify(root: Path, plan: Mapping[str, object]) -> None:
@@ -694,6 +771,22 @@ def _verify(root: Path, plan: Mapping[str, object]) -> None:
         elif kind == "playlist":
             if not dest.is_file() or dest.read_text(encoding="utf-8") != str(item.get("text") or ""):
                 raise LibraryError(VERIFY, 409)
+    kept_tracks = plan.get("kept_tracks")
+    if isinstance(kept_tracks, list):
+        copies = plan.get("copies")
+        by_rel: dict[str, str] = {}
+        if isinstance(copies, list):
+            for row in copies:
+                if isinstance(row, dict):
+                    by_rel[str(row.get("dest") or "")] = str(row.get("source") or "")
+        for item in kept_tracks:
+            if not isinstance(item, dict):
+                continue
+            rel = str(item.get("rel") or "")
+            dest = root / rel
+            source = Path(by_rel.get(rel) or "")
+            if not dest.is_file() or not source.is_file() or _hash_file(dest) != _hash_file(source):
+                raise LibraryError(VERIFY, 409)
 
 
 def _report(
@@ -715,6 +808,10 @@ def _report(
         "clear_playlists": plan.get("clear_playlists") is True,
         "existing_playlists": plan.get("existing_playlists"),
         "kept_playlists": plan.get("kept_playlists"),
+        "kept_tracks": plan.get("kept_tracks"),
+        "skipped_tracks": plan.get("skipped_tracks"),
+        "filesystem": plan.get("filesystem"),
+        "partition_map": plan.get("partition_map"),
         "updated": plan.get("updated"),
         "added": plan.get("added"),
         "updated_count": plan.get("updated_count"),
@@ -743,7 +840,7 @@ def _crate_payloads(
     preset: Mapping[str, object],
     *,
     never_export: bool = True,
-) -> tuple[list[dict[str, object]], dict[str, object], set[str]]:
+) -> tuple[list[dict[str, object]], dict[str, object], set[str], list[dict[str, str]]]:
     """Read crate members and resolve each track file. The library is not written."""
     import never_export as never_export_list
 
@@ -760,6 +857,7 @@ def _crate_payloads(
         used_names: set[str] = set()
         seen_rows: list[sqlite3.Row] = []
         seen_ids: set[int] = set()
+        skipped: list[dict[str, str]] = []
         for item in raw_crates:
             crate_id = _crate_id(item)
             row = library.container_in_space(conn, crate_id, space)
@@ -782,6 +880,10 @@ def _crate_payloads(
                     seen_rows.append(asset)
                 source = _source_file(str(asset["portable_id"] or ""), str(asset["file_name"] or ""))
                 if source is None:
+                    skipped.append({
+                        "title": str(asset["name"] or asset["file_name"] or ""),
+                        "reason": "missing",
+                    })
                     continue
                 dest_name = _dest_name(source.name, used_names)
                 used_names.add(dest_name.casefold())
@@ -803,10 +905,14 @@ def _crate_payloads(
                         name = str(track.get("dest_name") or "")
                         if name:
                             blocked_names.add(name)
+                        skipped.append({
+                            "title": str(track.get("title") or name),
+                            "reason": "never_export",
+                        })
                         continue
                     kept.append(track)
                 crate["tracks"] = kept
-        return found, classified, blocked_names
+        return found, classified, blocked_names, skipped
     finally:
         conn.close()
 
@@ -1025,6 +1131,11 @@ def _require_stick(stick: Path) -> Path:
     except OSError as exc:
         raise LibraryError(drive_roles.NOT_CONNECTED, 400) from exc
     drive_roles.assert_writable(drive_roles.get_role(key))
+    facts = inspect_stick(candidate)
+    if facts.get("readonly") is True:
+        raise LibraryError(STICK_READONLY, 400)
+    if facts.get("blocked") == "filesystem":
+        raise LibraryError(FS_BLOCKED, 400)
     for folder, message in ((SERATO_DIR, SERATO_LINK), (PIONEER_DIR, PIONEER_LINK)):
         path = candidate / folder
         try:
@@ -1429,6 +1540,7 @@ def _fingerprint(
     deletes: Sequence[Mapping[str, object]],
     clear_playlists: bool,
     leftover: Sequence[str] = (),
+    kept_tracks: Sequence[Mapping[str, object]] = (),
 ) -> str:
     body = {
         "stick": str(root),
@@ -1440,9 +1552,168 @@ def _fingerprint(
         "deletes": [{"rel": row.get("rel")} for row in deletes],
         "clear": clear_playlists,
         "leftover_sync": list(leftover),
+        "kept_tracks": [
+            {"rel": row.get("rel"), "reason": row.get("reason")}
+            for row in kept_tracks
+        ],
     }
     encoded = json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
+
+def inspect_stick(root: Path) -> dict[str, object]:
+    """Return filesystem, partition map, and whether a stick write is blocked.
+
+    Detection uses ``drive_check.detect_filesystem`` and
+    ``stick_health.partition_map_of`` / ``volume_readonly``. Nothing is written.
+
+    Args:
+        root: Stick root.
+
+    Returns:
+        ``filesystem``, ``partition_map``, ``readonly``, ``blocked``, and
+        ``warnings``. ``blocked`` is ``readonly``, ``filesystem``, or blank.
+    """
+    filesystem = drive_check.detect_filesystem(root)
+    partition = stick_health.partition_map_of(root)
+    readonly = stick_health.volume_readonly(root)
+    folded = (filesystem or "").casefold()
+    blocked = ""
+    if readonly:
+        blocked = "readonly"
+    elif folded in BLOCKED_FS:
+        blocked = "filesystem"
+    warnings: list[str] = []
+    if folded in EXFAT_FS:
+        warnings.append(NOTE_EXFAT)
+    if drive_check.is_fat_filesystem(filesystem) and partition == "guid":
+        warnings.append(NOTE_FAT32_GUID)
+    return {
+        "filesystem": filesystem,
+        "partition_map": partition,
+        "readonly": readonly,
+        "blocked": blocked,
+        "warnings": warnings,
+    }
+
+
+def unfinished_writes() -> list[dict[str, str]]:
+    """Return USB preset writes that were cut off. Nothing is written."""
+    folder = app_config.config_dir() / JOURNAL_NAME
+    if not folder.is_dir():
+        return []
+    found: list[dict[str, str]] = []
+    for child in sorted(folder.iterdir()):
+        journal = _Journal.load(child.name)
+        if journal is None or journal.complete:
+            continue
+        found.append({
+            "stick": str(journal.root),
+            "snapshot_id": journal.snapshot_id,
+            "preset_id": journal.preset_id,
+        })
+    return found
+
+
+def _refuse_unfinished(root: Path) -> None:
+    """Refuse a new plan while this stick still has a cut-off write."""
+    resolved = str(root.resolve())
+    for row in unfinished_writes():
+        if row.get("stick") == resolved:
+            raise LibraryError(UNFINISHED, 409)
+
+
+def resume_preset(
+    stick: Path,
+    snapshot_id: str,
+    *,
+    confirm: bool,
+    serato_running: RunningFn | None = None,
+    rekordbox_open: RunningFn | None = None,
+) -> dict[str, object]:
+    """Finish a USB preset write that was cut off.
+
+    Args:
+        stick: Stick root.
+        snapshot_id: Journal id from the unfinished list.
+        confirm: True continues the write. False describes it.
+        serato_running: None asks the operating system.
+        rekordbox_open: None asks the operating system.
+
+    Returns:
+        The report. ``written`` is true only when the stick matches.
+
+    Raises:
+        LibraryError: When the journal is missing or the stick is refused.
+    """
+    root = _require_stick(stick)
+    journal = _Journal.load(snapshot_id)
+    if journal is None or journal.root != root.resolve() or journal.complete:
+        raise LibraryError(RESUME_MISSING, 404)
+    plan = journal.plan
+    try:
+        preset = _require_preset(journal.preset_id) if journal.preset_id else {"id": "", "layout": {}}
+    except LibraryError:
+        preset = {"id": journal.preset_id, "layout": {}}
+    if not confirm:
+        return {
+            "preview": True,
+            "written": False,
+            "snapshot_id": snapshot_id,
+            "stick": str(root),
+            "kept_tracks": plan.get("kept_tracks"),
+            "skipped_tracks": plan.get("skipped_tracks"),
+        }
+    _require_apps(serato_running, rekordbox_open)
+    try:
+        _publish(journal, root, preset, plan)
+        if plan.get("drop_sync") is True:
+            _drop_leftover_sync(journal, root)
+        _verify(root, plan)
+    except LibraryError:
+        journal.rollback()
+        journal.mark_undone()
+        raise
+    except Exception as exc:
+        journal.rollback()
+        journal.mark_undone()
+        raise LibraryError(VERIFY, 409) from exc
+    journal.complete = True
+    journal.save()
+    last_written.remember_usb(str(root), _written_members(root, plan))
+    return _report(
+        root,
+        preset if isinstance(preset, dict) else {"id": journal.preset_id},
+        plan,
+        preview=False,
+        written=True,
+        snapshot_id=journal.snapshot_id,
+    )
+
+
+def _same_hash(source: Path, dest: Path) -> bool:
+    """Return whether ``dest`` is a regular file with the same SHA-256."""
+    try:
+        if dest.is_symlink() or not dest.is_file() or not source.is_file():
+            return False
+        return _hash_file(dest) == _hash_file(source)
+    except OSError:
+        return False
+
+
+def _write_matches(dest: Path, item: Mapping[str, object]) -> bool:
+    """Return whether ``dest`` already holds the planned bytes."""
+    kind = str(item.get("kind") or "")
+    try:
+        if kind == "music":
+            return _same_hash(Path(str(item.get("source") or "")), dest)
+        if kind == "crate":
+            return dest.read_bytes() == bytes.fromhex(str(item.get("bytes") or ""))
+        if kind == "playlist":
+            return dest.read_text(encoding="utf-8") == str(item.get("text") or "")
+    except (OSError, ValueError, UnicodeError):
+        return False
+    return False
 
 
 def _hash_file(path: Path) -> str:
@@ -1468,6 +1739,9 @@ class _Journal:
         self.created_dirs: list[str] = []
         self.deleted: list[str] = []
         self.usb_before: dict[str, list[str]] = {}
+        self.complete = True
+        self.plan: dict[str, object] = {}
+        self.preset_id = ""
 
     def remember(self, dest: Path) -> None:
         """Copy an existing stick file into the journal before it is replaced."""
@@ -1514,6 +1788,9 @@ class _Journal:
             "deleted": self.deleted,
             "usb_before": self.usb_before,
             "undone": False,
+            "complete": self.complete,
+            "plan": self.plan,
+            "preset_id": self.preset_id,
         }
         (self.folder / "manifest.json").write_text(json.dumps(body), encoding="utf-8")
 
@@ -1589,6 +1866,7 @@ class _Journal:
             return None
         if not isinstance(body, dict) or body.get("undone") is True:
             return None
+        # A finished journal stays loadable for Undo. Only complete false is unfinished.
         stick = body.get("stick")
         if not isinstance(stick, str):
             return None
@@ -1603,6 +1881,10 @@ class _Journal:
         journal.published = [row for row in published if isinstance(row, dict)] if isinstance(published, list) else []
         journal.created_dirs = [row for row in created if isinstance(row, str)] if isinstance(created, list) else []
         journal.deleted = [row for row in deleted if isinstance(row, str)] if isinstance(deleted, list) else []
+        journal.complete = body.get("complete") is not False
+        plan = body.get("plan")
+        journal.plan = dict(plan) if isinstance(plan, dict) else {}
+        journal.preset_id = str(body.get("preset_id") or "")
         usb_before = body.get("usb_before")
         if isinstance(usb_before, dict):
             journal.usb_before = {

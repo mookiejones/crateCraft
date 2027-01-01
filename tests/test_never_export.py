@@ -379,7 +379,11 @@ class NeverExportExportTests(unittest.TestCase):
                     return volumes.Volume("GIG", str(stick), "posix")
                 return real(path)
 
-            with mock.patch("volumes.volume_of", side_effect=volume_of):
+            with mock.patch("volumes.volume_of", side_effect=volume_of), mock.patch(
+                "drive_check.detect_filesystem", return_value="vfat"
+            ), mock.patch("stick_health.partition_map_of", return_value="mbr"), mock.patch(
+                "stick_health.volume_readonly", return_value=False
+            ):
                 drive_roles.set_role(str(stick), "gig", "GIG")
                 saved = usb_presets.save_preset({
                     "action": "save",
@@ -535,6 +539,14 @@ class NeverExportExportTests(unittest.TestCase):
         patch = mock.patch("volumes.volume_of", side_effect=volume_of)
         patch.start()
         self.addCleanup(patch.stop)
+        for target, value in (
+            ("drive_check.detect_filesystem", "vfat"),
+            ("stick_health.partition_map_of", "mbr"),
+            ("stick_health.volume_readonly", False),
+        ):
+            extra = mock.patch(target, return_value=value)
+            extra.start()
+            self.addCleanup(extra.stop)
         drive_roles.set_role(str(stick), "gig", "GIG")
         saved = usb_presets.save_preset({
             "action": "save",

@@ -71,6 +71,7 @@ describe("usb stick presets", () => {
       "usb-preset-preview",
       "usb-preset-apply",
       "usb-preset-undo",
+      "usb-preset-resume",
     ] as const;
     for (const id of ids) {
       const node = el(id);
@@ -121,6 +122,54 @@ describe("usb stick presets", () => {
     expect(t("usbPreset.note.sync_removed")).toContain("exportSyncCore.db");
     expect(t("usbPreset.note.sync_unverified").toLowerCase()).toContain("unverified");
     expect(t("usbPreset.identity", { updated: 1, added: 2 })).toContain("1");
+    expect(t("usbPreset.note.format_exfat").toLowerCase()).toContain("exfat");
+    expect(t("usbPreset.note.format_fat32_guid")).toContain("GUID");
+    expect(t("tooltip.usbPresetResume").length).toBeGreaterThan(10);
+  });
+
+  it("shows kept and skipped tracks and finishes a cut-off write", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+      if (String(input).startsWith("/api/usb-presets") && init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+        bodies.push(body);
+        if (body.action === "preview") {
+          return jsonResponse({
+            preview: true,
+            written: false,
+            fingerprint: "f",
+            existing_playlists: [],
+            writes: [],
+            notes: ["format_exfat"],
+            kept_tracks: [{ rel: "Music/same-a.mp3", title: "Alpha", reason: "hash" }],
+            skipped_tracks: [{ title: "Gone", reason: "missing" }],
+            updated_count: 0,
+            added_count: 1,
+          });
+        }
+        return jsonResponse({ preview: false, written: true, snapshot_id: "snap-2", notes: [] });
+      }
+      return jsonResponse({
+        ...listing,
+        unfinished: [{ stick: "/Volumes/GIG", snapshot_id: "snap-cut", preset_id: "abc" }],
+      });
+    }));
+    await loadUsbPresets();
+    el("usb-preset-select").value = "abc";
+    el("usb-preset-stick").value = "/Volumes/GIG";
+    el("usb-preset-preview").click();
+    await vi.waitFor(() =>
+      expect(el("usb-preset-report").textContent).toContain(t("usbPreset.keptTrack", { title: "Alpha" })),
+    );
+    expect(el("usb-preset-report").textContent).toContain(t("usbPreset.skippedTrack", { title: "Gone" }));
+    expect(el("usb-preset-report").textContent).toContain(t("usbPreset.note.format_exfat"));
+    el("usb-preset-resume").click();
+    await vi.waitFor(() => expect(bodies.some((body) => body.action === "resume")).toBe(true));
+    expect(bodies.find((body) => body.action === "resume")).toMatchObject({
+      action: "resume",
+      confirm: true,
+      snapshot_id: "snap-cut",
+    });
   });
 
   it("shows updated vs added counts on the preview", async () => {

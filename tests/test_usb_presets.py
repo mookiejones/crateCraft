@@ -58,6 +58,9 @@ class UsbPresetTests(unittest.TestCase):
         patches = [
             mock.patch.dict(os.environ, {app_config.CONFIG_ENV: str(config)}),
             mock.patch("volumes.volume_of", side_effect=volume_of),
+            mock.patch("drive_check.detect_filesystem", return_value="vfat"),
+            mock.patch("stick_health.partition_map_of", return_value="mbr"),
+            mock.patch("stick_health.volume_readonly", return_value=False),
         ]
         for patch in patches:
             patch.start()
@@ -737,3 +740,137 @@ class UsbPresetRouteTests(unittest.TestCase):
         self.assertIn("`/api/usb-presets`", architecture)
         self.assertIn("`/api/usb-presets`", agents)
         self.assertIn("usb_presets.py", agents)
+
+
+class UsbSafeWriteTests(unittest.TestCase):
+    """Format gate, hash keep, verify-before-swap, and resume (#202)."""
+
+    _world = UsbPresetTests._world
+    _library = UsbPresetTests._library
+    _save = UsbPresetTests._save
+    _apply = UsbPresetTests._apply
+
+    def test_apfs_ntfs_and_readonly_are_refused_before_a_write(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        before = sorted(path.relative_to(stick).as_posix() for path in stick.rglob("*"))
+        for name in ("apfs", "NTFS", "ntfs"):
+            with mock.patch("drive_check.detect_filesystem", return_value=name):
+                with self.assertRaises(LibraryError) as caught:
+                    usb_presets.preview(stick, preset_id)
+                self.assertEqual(caught.exception.message, usb_presets.FS_BLOCKED)
+        with mock.patch("stick_health.volume_readonly", return_value=True):
+            with self.assertRaises(LibraryError) as caught:
+                usb_presets.preview(stick, preset_id)
+            self.assertEqual(caught.exception.message, usb_presets.STICK_READONLY)
+        after = sorted(path.relative_to(stick).as_posix() for path in stick.rglob("*"))
+        self.assertEqual(before, after)
+
+    def test_exfat_and_fat32_guid_warn_and_fat32_mbr_does_not(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        with mock.patch("drive_check.detect_filesystem", return_value="exfat"):
+            plan = usb_presets.preview(stick, preset_id)
+        self.assertIn("format_exfat", plan["notes"])
+        self.assertNotIn("format_fat32_guid", plan["notes"])
+        with mock.patch("drive_check.detect_filesystem", return_value="FAT32"):
+            with mock.patch("stick_health.partition_map_of", return_value="guid"):
+                plan = usb_presets.preview(stick, preset_id)
+        self.assertIn("format_fat32_guid", plan["notes"])
+        plan = usb_presets.preview(stick, preset_id)
+        self.assertNotIn("format_exfat", plan["notes"])
+        self.assertNotIn("format_fat32_guid", plan["notes"])
+
+    def test_matching_hash_is_kept_and_same_name_different_bytes_is_recopied(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        first = self._apply(stick, preset_id)
+        self.assertIs(first["written"], True)
+        dest = stick / "Music" / "same-a.mp3"
+        kept_hash = _hash(dest)
+        plan = usb_presets.preview(stick, preset_id)
+        kept = [row["rel"] for row in plan["kept_tracks"]]
+        self.assertIn("Music/same-a.mp3", kept)
+        writes = [row["rel"] for row in plan["writes"] if row.get("kind") == "music"]
+        self.assertNotIn("Music/same-a.mp3", writes)
+        dest.write_text("changed-bytes", encoding="utf-8")
+        plan = usb_presets.preview(stick, preset_id)
+        kept = [row["rel"] for row in plan["kept_tracks"]]
+        self.assertNotIn("Music/same-a.mp3", kept)
+        writes = [row["rel"] for row in plan["writes"] if row.get("kind") == "music"]
+        self.assertIn("Music/same-a.mp3", writes)
+        self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        self.assertEqual(_hash(dest), kept_hash)
+
+    def test_previous_bytes_stay_until_the_side_file_verifies(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        self._apply(stick, preset_id)
+        dest = stick / "Music" / "same-a.mp3"
+        dest.write_text("old-export", encoding="utf-8")
+        plan = usb_presets.preview(stick, preset_id)
+        seen: list[str] = []
+        real_replace = os.replace
+
+        def watch(src: object, dst: object) -> None:
+            if Path(dst) == dest:
+                seen.append(dest.read_text(encoding="utf-8"))
+                self.assertEqual(Path(src).name, "same-a.mp3.partial")
+                self.assertEqual(Path(src).read_text(encoding="utf-8"), "aaa")
+            real_replace(src, dst)
+
+        with mock.patch("usb_presets.os.replace", side_effect=watch):
+            self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        self.assertEqual(seen, ["old-export"])
+        self.assertEqual(dest.read_text(encoding="utf-8"), "aaa")
+
+    def test_cut_off_write_can_be_resumed_and_blocks_a_new_preview(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        preset_id = str(self._save()["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        class CutOff(BaseException):
+            """A process kill. Apply does not catch this, so the journal stays."""
+
+        def cut(journal: object, root: Path, preset: object, current: object) -> None:
+            journal.complete = False  # type: ignore[attr-defined]
+            journal.save()  # type: ignore[attr-defined]
+            raise CutOff()
+
+        with mock.patch("usb_presets._publish", side_effect=cut):
+            with self.assertRaises(CutOff):
+                self._apply(stick, preset_id, fingerprint=plan["fingerprint"])
+        unfinished = usb_presets.unfinished_writes()
+        self.assertEqual(len(unfinished), 1)
+        with self.assertRaises(LibraryError) as blocked:
+            usb_presets.preview(stick, preset_id)
+        self.assertEqual(blocked.exception.message, usb_presets.UNFINISHED)
+        finished = usb_presets.resume_preset(
+            stick,
+            unfinished[0]["snapshot_id"],
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+        )
+        self.assertIs(finished["written"], True)
+        self.assertTrue((stick / "Music" / "same-a.mp3").is_file())
+        self.assertEqual(usb_presets.unfinished_writes(), [])
+
+    def test_missing_source_is_reported_as_skipped(self) -> None:
+        stick, music, _config = self._world()
+        self._library(music)
+        (music / "same-a.mp3").unlink()
+        with open_database(library.MASTER) as conn:
+            conn.execute(
+                "UPDATE asset SET portable_id = ?, file_name = ? WHERE id = 1",
+                (str(music / "gone-a.mp3"), "gone-a.mp3"),
+            )
+            conn.commit()
+        preset_id = str(self._save()["preset"]["id"])
+        plan = usb_presets.preview(stick, preset_id)
+        reasons = [row["reason"] for row in plan["skipped_tracks"]]
+        self.assertIn("missing", reasons)
