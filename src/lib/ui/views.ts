@@ -32,6 +32,7 @@ import { colorHex, compare, durationLabel, isNumericSort, sizeLabel } from "../f
 import { bindSoundSort, dropSoundSort, restoreSort, sortBySound, soundSortActive } from "../tracks/sound-sort";
 import { loadGigCheck, showGigFailure } from "../gig/gig";
 import { loadUsbPresets, paintUsbPresetLocks } from "../gig/usb-presets";
+import { loadStickLayout, paintStickLayoutLocks } from "../gig/stick-layout";
 import { loadLostAndFound } from "../gig/lost-and-found";
 import { loadCloud, showCloudFailure } from "../gig/cloud";
 import { loadDrift, showDriftFailure } from "../gig/drift";
@@ -749,6 +750,7 @@ export function renderShell() {
   el("rollback-panel").hidden = !rollbackMode;
   paintPrepLocks();
   paintUsbPresetLocks();
+  paintStickLayoutLocks();
   el("health-panel").hidden = !healthMode;
   el("stats-panel").hidden = !statsMode;
   el("compare-panel").hidden = !compareMode;
@@ -2987,6 +2989,7 @@ export function setMode(mode: string) {
   if (mode === "gig") {
     loadGigCheck().catch(showGigFailure);
     loadUsbPresets().catch(() => undefined);
+    loadStickLayout().catch(() => undefined);
     loadLostAndFound().catch(() => undefined);
   }
   if (mode === "cloud") loadCloud().catch(showCloudFailure);
@@ -3211,6 +3214,7 @@ export function wireLibrary(): void {
     if (state.mode === "gig") {
       jobs.push(loadGigCheck().catch(showGigFailure));
       jobs.push(loadUsbPresets().catch(() => undefined));
+      jobs.push(loadStickLayout().catch(() => undefined));
       jobs.push(loadLostAndFound().catch(() => undefined));
     }
     if (state.mode === "cloud") jobs.push(loadCloud().catch(showCloudFailure));
@@ -3279,6 +3283,7 @@ export function wireLibrary(): void {
         return Promise.all([
           loadGigCheck().catch(showGigFailure),
           loadUsbPresets().catch(() => undefined),
+          loadStickLayout().catch(() => undefined),
           loadLostAndFound().catch(() => undefined),
         ]).then(() => undefined);
       }
