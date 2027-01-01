@@ -871,16 +871,33 @@ def _partition_map(
     if partition_map in {"mbr", "guid", "unknown"}:
         return partition_map
     blob = partition_blob
-    if blob is None and probe:
+    host = _host_os()
+    if blob is None and probe and host == "linux":
         blob = _probe_partition(root, mounts)
     if blob:
         return classify_partition(blob)
     if probe and partition_blob is None and mounts is None:
-        if sys.platform == "darwin":
+        if host == "darwin":
             return _darwin_partition_map(root)
-        if os.name == "nt":
+        if host == "windows":
             return _windows_partition_map(root)
     return "unknown"
+
+
+def _host_os() -> str:
+    """Return ``windows``, ``darwin``, or ``linux`` for a volume probe.
+
+    Tests patch this function so a Darwin or Windows case does not follow
+    the runner's own ``os.name`` or ``sys.platform``.
+
+    Returns:
+        The host kind used to choose the probe.
+    """
+    if sys.platform == "darwin":
+        return "darwin"
+    if os.name == "nt":
+        return "windows"
+    return "linux"
 
 
 def partition_map_of(root: Path) -> str:
@@ -917,9 +934,10 @@ def volume_readonly(root: Path) -> bool:
         True only when the operating system reports a read-only mount.
     """
     try:
-        if os.name == "nt":
+        host = _host_os()
+        if host == "windows":
             return _windows_readonly(root)
-        if sys.platform == "darwin":
+        if host == "darwin":
             return _darwin_readonly(root)
         text = Path("/proc/mounts").read_text(encoding="utf-8", errors="replace")
     except OSError:

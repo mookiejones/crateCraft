@@ -550,11 +550,17 @@ class StickWriteProbeTests(unittest.TestCase):
                 completed.stdout = "   Content:                 GUID_partition_scheme\n"
             return completed
 
-        with patch("stick_health.sys.platform", "darwin"), patch(
+        with patch("stick_health._host_os", return_value="darwin"), patch(
             "stick_health.subprocess.run", side_effect=fake_run
         ):
             self.assertEqual(stick_health.partition_map_of(root), "guid")
             self.assertTrue(stick_health.volume_readonly(root))
+
+        with patch("stick_health._host_os", return_value="linux"), patch(
+            "stick_health.subprocess.run", side_effect=fake_run
+        ) as diskutil:
+            self.assertFalse(stick_health.volume_readonly(root))
+            diskutil.assert_not_called()
 
     def test_windows_partition_and_readonly_use_volume_calls(self) -> None:
         folder = tempfile.TemporaryDirectory()
@@ -578,8 +584,8 @@ class StickWriteProbeTests(unittest.TestCase):
         kernel.DeviceIoControl.side_effect = ioctl
         windll = unittest.mock.Mock()
         windll.kernel32 = kernel
-        with patch("stick_health.os.name", "nt"), patch(
+        with patch("stick_health._host_os", return_value="windows"), patch(
             "stick_health.ctypes.WinDLL", return_value=kernel, create=True
         ), patch("stick_health.ctypes.windll", windll, create=True):
             self.assertTrue(stick_health.volume_readonly(root))
-            self.assertEqual(stick_health._windows_partition_map(root), "guid")
+            self.assertEqual(stick_health.partition_map_of(root), "guid")
