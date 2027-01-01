@@ -46,6 +46,7 @@ from pathlib import Path
 import app_config
 import drive_crates
 import drive_roles
+import folder_sync
 import gig_check
 import last_written
 import library
@@ -85,6 +86,7 @@ UNDO_CHANGED = "The stick changed after the preset write. Nothing was written."
 VERIFY = "The stick write did not match. The stick was put back."
 SNAPSHOT_FAILED = "The safety snapshot could not be saved. Nothing was written."
 REKORDBOX = "Quit rekordbox first. Nothing was changed."
+LIBRARY_TARGET = "That stick path is the Serato library folder. Nothing was written."
 NOTE_SETTINGS = "settings_kept"
 NOTE_PDB = "pdb_kept"
 NOTE_SYNC_REMOVED = "sync_removed"
@@ -340,13 +342,14 @@ def apply_row(
     rekordbox_open: RunningFn | None = None,
     take: TakeFn | None = None,
     never_export: bool = True,
+    remember_layout: bool = True,
 ) -> dict[str, object]:
     """Write one preset snapshot onto a gig or backup stick, or describe it.
 
     Confirm false returns the preview and does not create a file.
     Clearing playlists stays off unless both ``clear_playlists`` and
     ``confirm_clear`` are true. A successful write records the last good
-    layout beside settings.
+    layout beside settings unless ``remember_layout`` is false.
 
     Args:
         root: Stick root already checked by :func:`_require_stick`.
@@ -359,6 +362,9 @@ def apply_row(
         rekordbox_open: None asks the operating system.
         take: None takes a library snapshot when ``master.sqlite`` exists.
         never_export: True leaves Never export tracks off the stick.
+        remember_layout: True records the last good layout after a
+            successful write. Rebuild passes false so a restore does not
+            replace the saved layout.
 
     Returns:
         The report. ``written`` is true only when the stick matches.
@@ -422,9 +428,10 @@ def apply_row(
         snapshot_id=journal.snapshot_id,
     )
     report["library_snapshot_id"] = library_snapshot
-    import stick_layout
+    if remember_layout:
+        import stick_layout
 
-    stick_layout.remember(root, preset, plan)
+        stick_layout.remember(root, preset, plan)
     return report
 
 
@@ -597,17 +604,20 @@ def _plan(
                 "source": str(source),
                 "dest": dest.relative_to(root).as_posix(),
                 "crate": str(crate["name"]),
+                "id": str(track.get("id") or ""),
             })
             writes.append({
                 "kind": "music",
                 "rel": dest.relative_to(root).as_posix(),
                 "source": str(source),
             })
+        relatives = [f"{music}/{track['dest_name']}" for track in crate["tracks"]]
+        if not relatives:
+            continue
         if layout.get("serato") is True:
             filename = drive_crates._crate_filename(str(crate["name"]))
             dest = root / SERATO_DIR / "Subcrates" / filename
             _assert_allowed(root, dest, music)
-            relatives = [f"{music}/{track['dest_name']}" for track in crate["tracks"]]
             writes.append({
                 "kind": "crate",
                 "rel": dest.relative_to(root).as_posix(),
@@ -616,7 +626,6 @@ def _plan(
         if layout.get("rekordbox") is True:
             dest = root / PIONEER_DIR / "Playlists" / (str(crate["name"]) + ".m3u")
             _assert_allowed(root, dest, music)
-            relatives = [f"{music}/{track['dest_name']}" for track in crate["tracks"]]
             writes.append({
                 "kind": "playlist",
                 "rel": dest.relative_to(root).as_posix(),
@@ -1102,6 +1111,36 @@ def _require_music_folder(name: str) -> str:
     return cleaned
 
 
+def _library_dir() -> Path:
+    """Return the live Serato library folder."""
+    library_file = Path(library.MASTER).expanduser()
+    try:
+        return library_file.resolve(strict=False).parent
+    except OSError:
+        return library_file.parent
+
+
+def _refuse_library_target(dest: Path) -> None:
+    """Refuse a stick path that is, contains, or sits inside the library folder.
+
+    Args:
+        dest: Candidate stick path.
+
+    Raises:
+        LibraryError: When the path overlaps the live library folder.
+    """
+    library_dir = _library_dir()
+    try:
+        resolved = dest.resolve(strict=False)
+    except OSError:
+        resolved = dest
+    for path in (dest, resolved):
+        if folder_sync.rel_parts(library_dir.parts, path.parts) is not None:
+            raise LibraryError(LIBRARY_TARGET, 400)
+        if folder_sync.rel_parts(path.parts, library_dir.parts) is not None:
+            raise LibraryError(LIBRARY_TARGET, 400)
+
+
 def _require_stick(stick: Path) -> Path:
     """Return the stick root after the role and shortcut checks."""
     text = str(stick).strip()
@@ -1125,6 +1164,7 @@ def _require_stick(stick: Path) -> Path:
     except OSError as exc:
         raise LibraryError(drive_roles.NOT_CONNECTED, 400) from exc
     drive_roles.assert_writable(drive_roles.get_role(key))
+    _refuse_library_target(candidate)
     for folder, message in ((SERATO_DIR, SERATO_LINK), (PIONEER_DIR, PIONEER_LINK)):
         path = candidate / folder
         try:

@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import time
 import uuid
 from collections.abc import Mapping, Sequence
@@ -29,6 +28,7 @@ from pathlib import Path
 import app_config
 import drive_check
 import drive_roles
+import library
 import usb_presets
 from library import LibraryError
 
@@ -160,6 +160,7 @@ def apply_layout(
         rekordbox_open=rekordbox_open,
         take=take,
         never_export=never_export,
+        remember_layout=False,
     )
     return _rebuild_report(
         root,
@@ -259,6 +260,7 @@ def _from_write(
                 "source": str(item.get("source") or ""),
                 "dest": str(item.get("dest") or ""),
                 "crate": str(item.get("crate") or ""),
+                "id": str(item.get("id") or ""),
             })
     playlists: list[dict[str, str]] = []
     if isinstance(writes, list):
@@ -354,35 +356,126 @@ def _rebuild_report(
     return out
 
 
+def _path_key(value: str) -> str:
+    """Return a comparable local path key.
+
+    A relative stored path is resolved under the live library folder so
+    the same file is not counted twice.
+    """
+    text = value.strip()
+    if not text:
+        return ""
+    path = Path(text).expanduser()
+    if not path.is_absolute():
+        path = Path(library.MASTER).parent / path
+    try:
+        return str(path.resolve(strict=False))
+    except OSError:
+        return str(path)
+
+
+def _never_export_sources(blocked: set[str]) -> set[str]:
+    """Return local paths for Never export ids. The library is not written."""
+    if not blocked:
+        return set()
+    database = Path(library.MASTER)
+    if not database.is_file():
+        return set()
+    import gig_check
+
+    found: set[str] = set()
+    conn = gig_check.open_read_only(database)
+    try:
+        for asset_id in blocked:
+            if not asset_id.isdigit():
+                continue
+            row = conn.execute(
+                "SELECT portable_id, file_name FROM asset WHERE id = ?",
+                (int(asset_id),),
+            ).fetchone()
+            if row is None:
+                continue
+            portable = str(row[0] or "")
+            file_name = str(row[1] or "")
+            for value in (portable, file_name):
+                key = _path_key(value)
+                if key:
+                    found.add(key)
+            if file_name and "/" not in file_name and "\\" not in file_name:
+                key = _path_key(str(Path(library.MASTER).parent / file_name))
+                if key:
+                    found.add(key)
+    finally:
+        conn.close()
+    return found
+
+
+def _never_export_ids(report: Mapping[str, object]) -> set[str]:
+    """Return asset ids the Never export list left off this write."""
+    found: set[str] = set()
+    never = report.get("never_export")
+    if not isinstance(never, dict):
+        return found
+    excluded = never.get("excluded")
+    if not isinstance(excluded, list):
+        return found
+    for item in excluded:
+        if isinstance(item, dict) and item.get("id") is not None:
+            found.add(str(item.get("id")))
+    return found
+
+
 def _missing_tracks(
     layout: Mapping[str, object],
     report: Mapping[str, object],
 ) -> list[dict[str, str]]:
     """Name saved or planned tracks whose local source file is gone."""
     found: list[dict[str, str]] = []
-    seen: set[str] = set()
+    seen_ids: set[str] = set()
+    seen_sources: set[str] = set()
+    blocked = _never_export_ids(report)
+    blocked_sources = _never_export_sources(blocked)
     report_missing = report.get("missing")
     if isinstance(report_missing, list):
         for item in report_missing:
             if not isinstance(item, dict):
                 continue
-            key = str(item.get("id") or item.get("title") or item.get("source") or "")
-            if key in seen:
+            asset_id = str(item.get("id") or "")
+            source = str(item.get("source") or "")
+            source_key = _path_key(source)
+            if asset_id and asset_id in blocked:
                 continue
-            seen.add(key)
+            if asset_id and asset_id in seen_ids:
+                continue
+            if source_key and source_key in seen_sources:
+                continue
+            if source_key and source_key in blocked_sources:
+                continue
+            if asset_id:
+                seen_ids.add(asset_id)
+            if source_key:
+                seen_sources.add(source_key)
             found.append({
-                "id": str(item.get("id") or ""),
+                "id": asset_id,
                 "title": str(item.get("title") or ""),
                 "crate": str(item.get("crate") or ""),
-                "source": str(item.get("source") or ""),
+                "source": source,
             })
     tracks = layout.get("tracks")
     if isinstance(tracks, list):
         for item in tracks:
             if not isinstance(item, dict):
                 continue
+            asset_id = str(item.get("id") or "")
             source = str(item.get("source") or "")
-            if not source or source in seen:
+            source_key = _path_key(source)
+            if asset_id and asset_id in blocked:
+                continue
+            if asset_id and asset_id in seen_ids:
+                continue
+            if not source_key or source_key in seen_sources:
+                continue
+            if source_key in blocked_sources:
                 continue
             path = Path(source)
             gone = True
@@ -392,9 +485,11 @@ def _missing_tracks(
                 gone = True
             if not gone:
                 continue
-            seen.add(source)
+            if asset_id:
+                seen_ids.add(asset_id)
+            seen_sources.add(source_key)
             found.append({
-                "id": "",
+                "id": asset_id,
                 "title": Path(str(item.get("dest") or source)).name,
                 "crate": str(item.get("crate") or ""),
                 "source": source,
@@ -457,33 +552,22 @@ def _public(layout: Mapping[str, object]) -> dict[str, object]:
     }
 
 
-def _backup_corrupt(path: Path) -> None:
-    """Copy a damaged sidecar aside before a later save replaces it."""
-    try:
-        stamp = str(int(path.stat().st_mtime))
-        backup = path.with_name(f"{path.name}.corrupt-{stamp}")
-        if not backup.exists():
-            shutil.copyfile(path, backup)
-    except OSError:
-        return
-
-
 def _load() -> list[dict[str, object]]:
-    """Read saved layouts. A missing file is empty. A damaged file is backed up."""
+    """Read saved layouts. A missing or damaged file is an empty list.
+
+    A read does not copy or replace the sidecar.
+    """
     path = store_path()
     if not path.is_file():
         return []
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError, UnicodeError):
-        _backup_corrupt(path)
         return []
     if not isinstance(payload, dict):
-        _backup_corrupt(path)
         return []
     rows = payload.get("layouts")
     if not isinstance(rows, list):
-        _backup_corrupt(path)
         return []
     found: list[dict[str, object]] = []
     for item in rows:

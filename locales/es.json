@@ -4616,6 +4616,7 @@
   "stickLayout.fsUnknown": "sistema de archivos desconocido",
   "stickLayout.previewed": "Vista previa lista. No se escribió nada.",
   "stickLayout.writes": "Se escribirían {count} archivos.",
+  "stickLayout.written": "Se escribieron {count} archivos.",
   "stickLayout.filesystem": "Sistema de archivos guardado: {saved}. Este USB es {target}.",
   "stickLayout.missing": "Falta en local: {title} ({crate})",
   "stickLayout.applyConfirm": "¿Escribir este diseño guardado en el USB? Cierra Serato y rekordbox primero. Solo se escriben _Serato_, PIONEER y la carpeta de música elegida. El USB nunca se formatea.",
@@ -4634,5 +4635,6 @@
   "tooltip.stickLayoutApply": "Escribe el diseño guardado en el USB después de la vista previa. Cierra Serato y rekordbox primero.",
   "tooltip.stickLayoutUndo": "Devuelve el USB después de una reconstrucción, si el USB sigue igual.",
   "error.stick_layout_missing": "Ese diseño de USB guardado no está en este ordenador.",
-  "error.stick_layout_choose": "Elige un diseño de USB guardado."
+  "error.stick_layout_choose": "Elige un diseño de USB guardado.",
+  "error.stick_layout_library": "Esa ruta del USB es la carpeta de la biblioteca de Serato. No se escribió nada."
 }

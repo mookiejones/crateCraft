@@ -118,5 +118,51 @@ describe("rebuild stick", () => {
     expect(t("tooltip.stickLayoutPreview").length).toBeGreaterThan(10);
     expect(t("tooltip.stickLayoutPreview")).not.toBe(t("stickLayout.preview"));
     expect(t("stickLayout.missing", { title: "A", crate: "B" })).toContain("A");
+    expect(t("stickLayout.written", { count: 2 })).toContain("2");
+    expect(t("stickLayout.written", { count: 2 })).not.toBe(t("stickLayout.writes", { count: 2 }));
+  });
+
+  it("uses past tense after a rebuild writes", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+      if (String(input).startsWith("/api/stick-layout") && init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as { action?: string };
+        if (body.action === "apply") {
+          return jsonResponse({
+            preview: false,
+            written: true,
+            fingerprint: "f",
+            writes: [{ kind: "music", rel: "Music/same-a.mp3" }],
+            missing: [],
+            notes: [],
+            snapshot_id: "snap",
+            filesystem: "exfat",
+            saved_filesystem: "exfat",
+          });
+        }
+        return jsonResponse({
+          preview: true,
+          written: false,
+          fingerprint: "f",
+          writes: [{ kind: "music", rel: "Music/same-a.mp3" }],
+          missing: [],
+          notes: [],
+          filesystem: "exfat",
+          saved_filesystem: "exfat",
+        });
+      }
+      return jsonResponse(listing);
+    }));
+    await loadStickLayout();
+    el("stick-layout-select").value = "lay1";
+    el("stick-layout-stick").value = "/Volumes/BLANK";
+    el("stick-layout-apply").click();
+    await vi.waitFor(() =>
+      expect(el("stick-layout-report").textContent).toContain(
+        t("stickLayout.written", { count: 1 }),
+      ),
+    );
+    expect(el("stick-layout-report").textContent).not.toContain(
+      t("stickLayout.writes", { count: 1 }),
+    );
   });
 });

@@ -25683,6 +25683,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "stickLayout.fsUnknown": "filesystem unknown",
     "stickLayout.previewed": "Preview ready. Nothing was written.",
     "stickLayout.writes": "{count} files would be written.",
+    "stickLayout.written": "{count} files written.",
     "stickLayout.filesystem": "Saved filesystem {saved}. This stick is {target}.",
     "stickLayout.missing": "Missing locally: {title} ({crate})",
     "stickLayout.applyConfirm": "Write this saved layout onto the stick? Quit Serato and rekordbox first. Only _Serato_, PIONEER, and the chosen music folder are written. The stick is never formatted.",
@@ -25701,7 +25702,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "tooltip.stickLayoutApply": "Write the saved layout onto the stick after preview. Quit Serato and rekordbox first.",
     "tooltip.stickLayoutUndo": "Put the stick back after a rebuild, if the stick still matches.",
     "error.stick_layout_missing": "That saved stick layout is not on this computer.",
-    "error.stick_layout_choose": "Choose a saved stick layout."
+    "error.stick_layout_choose": "Choose a saved stick layout.",
+    "error.stick_layout_library": "That stick path is the Serato library folder. Nothing was written."
   };
 
   // locales/es.json
@@ -30323,6 +30325,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "stickLayout.fsUnknown": "sistema de archivos desconocido",
     "stickLayout.previewed": "Vista previa lista. No se escribió nada.",
     "stickLayout.writes": "Se escribirían {count} archivos.",
+    "stickLayout.written": "Se escribieron {count} archivos.",
     "stickLayout.filesystem": "Sistema de archivos guardado: {saved}. Este USB es {target}.",
     "stickLayout.missing": "Falta en local: {title} ({crate})",
     "stickLayout.applyConfirm": "¿Escribir este diseño guardado en el USB? Cierra Serato y rekordbox primero. Solo se escriben _Serato_, PIONEER y la carpeta de música elegida. El USB nunca se formatea.",
@@ -30341,7 +30344,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     "tooltip.stickLayoutApply": "Escribe el diseño guardado en el USB después de la vista previa. Cierra Serato y rekordbox primero.",
     "tooltip.stickLayoutUndo": "Devuelve el USB después de una reconstrucción, si el USB sigue igual.",
     "error.stick_layout_missing": "Ese diseño de USB guardado no está en este ordenador.",
-    "error.stick_layout_choose": "Elige un diseño de USB guardado."
+    "error.stick_layout_choose": "Elige un diseño de USB guardado.",
+    "error.stick_layout_library": "Esa ruta del USB es la carpeta de la biblioteca de Serato. No se escribió nada."
   };
 
   // src/lib/i18n.ts

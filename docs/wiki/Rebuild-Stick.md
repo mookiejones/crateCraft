@@ -11,4 +11,4 @@ flowchart LR
   preview --> write["Write through the preset export"]
 ```
 
-The original stick is not needed. Clone still needs the source stick. The stick is never formatted. An archive drive is refused. Quit Serato and rekordbox first. Writes stay inside `_Serato_`, `PIONEER`, and the music folder saved with the layout. A failed write puts the previous stick bytes back.
+The original stick is not needed. Clone still needs the source stick. The stick is never formatted. An archive drive is refused. A path that is the Serato library folder, or that contains it, is refused. Quit Serato and rekordbox first. Writes stay inside `_Serato_`, `PIONEER`, and the music folder saved with the layout. Preview names each missing local track once. A crate whose every track is missing is not written. Rebuild does not replace the saved layout. A failed write puts the previous stick bytes back.

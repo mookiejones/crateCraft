@@ -356,7 +356,9 @@ class NeverExportExportTests(unittest.TestCase):
             music.mkdir()
             (music / "same-a.mp3").write_text("aaa", encoding="utf-8")
             (music / "same-b.mp3").write_text("bbb", encoding="utf-8")
-            stick = temp.root / "stick"
+            stick_dir = tempfile.TemporaryDirectory()
+            self.addCleanup(stick_dir.cleanup)
+            stick = Path(stick_dir.name) / "stick"
             stick.mkdir()
             _add_spelling(temp.db, 3, str(music / "same-a.mp3"))
             with open_database(temp.db) as conn:
@@ -500,7 +502,9 @@ class NeverExportExportTests(unittest.TestCase):
         music.mkdir()
         (music / "same-a.mp3").write_text("aaa", encoding="utf-8")
         (music / "same-b.mp3").write_text("bbb", encoding="utf-8")
-        stick = temp.root / "stick"
+        stick_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(stick_dir.cleanup)
+        stick = Path(stick_dir.name) / "stick"
         stick.mkdir()
         with open_database(temp.db) as conn:
             conn.execute(

@@ -419,6 +419,7 @@ ERROR_CODES: dict[str, str] = {
     "Nothing to write for this USB preset.": "usb_preset_empty",
     "That saved stick layout is not on this computer.": "stick_layout_missing",
     "Choose a saved stick layout.": "stick_layout_choose",
+    "That stick path is the Serato library folder. Nothing was written.": "stick_layout_library",
     "Enter a name, a phone, or other contact text. Nothing was written.": "lost_found_contact",
     "Turn on lost-and-found before writing the file. Nothing was written.": "lost_found_opt_in",
     "A lost-and-found file is already on this stick. Confirm to replace it. Nothing was written.": "lost_found_exists",

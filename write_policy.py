@@ -144,7 +144,6 @@ AUDIO_ALLOW: tuple[tuple[str, str], ...] = (
     ("stick_export.py", "Copies stick crate bytes into a snapshot."),
     ("stick_health.py", "Writes a temp read-back of audio bytes sampled from the stick."),
     ("stick_import.py", "Copies new stick audio bytes into the chosen folder, and copies Serato GEOB frames onto a matched library file that has no cues."),
-    ("stick_layout.py", "Copies a damaged last-good-layouts.json aside before a later save replaces it."),
     ("stick_masters.py", "Writes 16-bit WAV and AIFF copies, Serato GEOB frames, and TKEY on AIFF copies of WAV masters, onto the stick."),
     ("stick_rekordbox.py", "Copies rekordbox export database bytes into a snapshot, writes export.pdb, and restores them on the stick."),
     ("tags.py", "mutagen rewrites the tag container. Frame copies and covers write the file."),

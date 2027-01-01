@@ -4616,6 +4616,7 @@
   "stickLayout.fsUnknown": "filesystem unknown",
   "stickLayout.previewed": "Preview ready. Nothing was written.",
   "stickLayout.writes": "{count} files would be written.",
+  "stickLayout.written": "{count} files written.",
   "stickLayout.filesystem": "Saved filesystem {saved}. This stick is {target}.",
   "stickLayout.missing": "Missing locally: {title} ({crate})",
   "stickLayout.applyConfirm": "Write this saved layout onto the stick? Quit Serato and rekordbox first. Only _Serato_, PIONEER, and the chosen music folder are written. The stick is never formatted.",
@@ -4634,5 +4635,6 @@
   "tooltip.stickLayoutApply": "Write the saved layout onto the stick after preview. Quit Serato and rekordbox first.",
   "tooltip.stickLayoutUndo": "Put the stick back after a rebuild, if the stick still matches.",
   "error.stick_layout_missing": "That saved stick layout is not on this computer.",
-  "error.stick_layout_choose": "Choose a saved stick layout."
+  "error.stick_layout_choose": "Choose a saved stick layout.",
+  "error.stick_layout_library": "That stick path is the Serato library folder. Nothing was written."
 }

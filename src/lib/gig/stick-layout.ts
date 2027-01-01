@@ -221,7 +221,9 @@ function paintPlan(plan: Plan): void {
   const report = el("stick-layout-report");
   report.replaceChildren();
   const lines = [
-    t("stickLayout.writes", { count: plan.writes?.length ?? 0 }),
+    t(plan.written ? "stickLayout.written" : "stickLayout.writes", {
+      count: plan.writes?.length ?? 0,
+    }),
     t("stickLayout.filesystem", {
       saved: plan.saved_filesystem || t("stickLayout.fsUnknown"),
       target: plan.filesystem || t("stickLayout.fsUnknown"),

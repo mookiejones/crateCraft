@@ -15,6 +15,8 @@ from unittest import mock
 
 import app_config
 import drive_roles
+import library
+import never_export
 import server
 import stick_layout
 import usb_presets
@@ -162,11 +164,14 @@ class StickLayoutTests(unittest.TestCase):
         self.assertIs(plan["preview"], True)
         self.assertIs(plan["written"], False)
         self.assertTrue(plan["blank"])
-        missing_titles = [row["title"] for row in plan["missing"]]
-        self.assertTrue(any("same-b" in title or title for title in missing_titles))
-        self.assertGreaterEqual(plan["missing_count"], 1)
+        self.assertEqual(plan["missing_count"], 1)
+        self.assertEqual(len(plan["missing"]), 1)
+        missing = plan["missing"][0]
+        self.assertEqual(missing["id"], "2")
+        self.assertTrue("same-b" in missing["title"] or missing["title"])
         writes = [row["rel"] for row in plan["writes"]]
         self.assertTrue(any(rel.endswith("same-a.mp3") for rel in writes))
+        self.assertFalse(any(rel.endswith("same-b.mp3") for rel in writes))
         self.assertFalse((blank / "Music").exists())
         self.assertFalse((blank / "_Serato_").exists())
 
@@ -192,6 +197,137 @@ class StickLayoutTests(unittest.TestCase):
         self.assertTrue((blank / "_Serato_" / "Subcrates" / "Openers.crate").is_file())
         self.assertEqual((blank / "Music" / "same-a.mp3").read_text(encoding="utf-8"), "aaa")
         self.assertFalse((blank / "Notes").exists())
+        self.assertEqual(len(stick_layout.listing()["layouts"]), 1)
+
+    def test_missing_track_is_counted_once(self) -> None:
+        stick, blank, music, _config = self._world()
+        self._library(music)
+        self._apply_preset(stick, self._save())
+        layout_id = str(stick_layout.listing()["layouts"][0]["id"])
+        (music / "same-b.mp3").unlink()
+        plan = stick_layout.preview(blank, layout_id)
+        self.assertEqual(plan["missing_count"], 1)
+        self.assertEqual(len(plan["missing"]), 1)
+        self.assertEqual(plan["missing"][0]["id"], "2")
+        sources = [row["source"] for row in plan["missing"]]
+        self.assertEqual(len(sources), len(set(sources)))
+
+    def test_deleted_never_export_track_is_not_missing(self) -> None:
+        stick, blank, music, _config = self._world()
+        self._library(music)
+        self._apply_preset(stick, self._save())
+        layout_id = str(stick_layout.listing()["layouts"][0]["id"])
+        never_export.update(
+            {"action": "add", "kind": "folder", "path": str(music / "same-b.mp3")},
+            "Serato Library",
+        )
+        (music / "same-b.mp3").unlink()
+        plan = stick_layout.preview(blank, layout_id)
+        self.assertEqual(plan["missing_count"], 0)
+        self.assertEqual(plan["missing"], [])
+        writes = [row["rel"] for row in plan["writes"]]
+        self.assertTrue(any(rel.endswith("same-a.mp3") for rel in writes))
+        self.assertFalse(any("same-b" in rel for rel in writes))
+
+    def test_rebuild_and_undo_leave_the_saved_layouts(self) -> None:
+        stick, blank, music, config = self._world()
+        self._library(music)
+        self._apply_preset(stick, self._save())
+        store = config / "last-good-layouts.json"
+        before = store.read_text(encoding="utf-8")
+        layout_id = str(stick_layout.listing()["layouts"][0]["id"])
+        (music / "same-b.mp3").unlink()
+        plan = stick_layout.preview(blank, layout_id)
+        written = stick_layout.apply_layout(
+            blank,
+            layout_id,
+            confirm=True,
+            fingerprint=str(plan["fingerprint"]),
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+        )
+        self.assertIs(written["written"], True)
+        self.assertEqual(store.read_text(encoding="utf-8"), before)
+        self.assertEqual(len(stick_layout.listing()["layouts"]), 1)
+        undone = stick_layout.undo(
+            blank,
+            str(written["snapshot_id"]),
+            confirm=True,
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+        )
+        self.assertIs(undone["written"], True)
+        self.assertEqual(store.read_text(encoding="utf-8"), before)
+        self.assertEqual(len(stick_layout.listing()["layouts"]), 1)
+
+    def test_library_folder_target_is_refused(self) -> None:
+        stick, _blank, music, _config = self._world()
+        temp = self._library(music)
+        self._apply_preset(stick, self._save())
+        layout_id = str(stick_layout.listing()["layouts"][0]["id"])
+        library_dir = Path(library.MASTER).resolve(strict=False).parent
+        self.assertEqual(library_dir, temp.root.resolve(strict=False))
+        inside = library_dir / "inside-stick"
+        inside.mkdir()
+        parent = library_dir.parent
+        real = volumes.volume_of
+
+        def volume_of(path: str) -> volumes.Volume | None:
+            text = str(path)
+            for candidate, name in (
+                (library_dir, "LIB"),
+                (inside, "INSIDE"),
+                (parent, "PARENT"),
+            ):
+                if text == str(candidate) or text.startswith(str(candidate) + os.sep):
+                    return volumes.Volume(name, str(candidate), "posix")
+            return real(path)
+
+        with mock.patch("volumes.volume_of", side_effect=volume_of):
+            drive_roles.set_role(str(library_dir), "gig", "LIB")
+            drive_roles.set_role(str(inside), "gig", "INSIDE")
+            drive_roles.set_role(str(parent), "gig", "PARENT")
+            for target in (library_dir, inside, parent):
+                with self.subTest(target=str(target)):
+                    with self.assertRaises(LibraryError) as caught:
+                        stick_layout.preview(target, layout_id)
+                    self.assertEqual(caught.exception.message, usb_presets.LIBRARY_TARGET)
+                    self.assertFalse((target / "Music" / "same-a.mp3").exists())
+
+    def test_empty_crate_is_not_written_when_every_track_is_missing(self) -> None:
+        stick, blank, music, _config = self._world()
+        self._library(music)
+        self._apply_preset(stick, self._save())
+        layout_id = str(stick_layout.listing()["layouts"][0]["id"])
+        (music / "same-a.mp3").unlink()
+        (music / "same-b.mp3").unlink()
+        plan = stick_layout.preview(blank, layout_id)
+        writes = [row["rel"] for row in plan["writes"]]
+        self.assertFalse(any(rel.endswith("Openers.crate") for rel in writes))
+        self.assertEqual(plan["missing_count"], 2)
+        result = stick_layout.apply_layout(
+            blank,
+            layout_id,
+            confirm=True,
+            fingerprint=str(plan["fingerprint"]),
+            serato_running=lambda: False,
+            rekordbox_open=lambda: False,
+            take=lambda: "lib-snap",
+        )
+        self.assertIs(result["written"], False)
+        self.assertFalse((blank / "_Serato_").exists())
+        self.assertFalse((blank / "Music").exists())
+
+    def test_listing_does_not_write_a_corrupt_backup(self) -> None:
+        _stick, _blank, music, config = self._world()
+        self._library(music)
+        store = config / "last-good-layouts.json"
+        store.write_text("{not json", encoding="utf-8")
+        listed = stick_layout.listing()
+        self.assertEqual(listed["layouts"], [])
+        self.assertEqual(store.read_text(encoding="utf-8"), "{not json")
+        self.assertEqual(list(config.glob("last-good-layouts.json.corrupt-*")), [])
 
     def test_apply_without_confirm_does_not_write(self) -> None:
         stick, blank, music, _config = self._world()
