@@ -66,6 +66,8 @@ describe("usb playlist drift", () => {
         findings: [{ kind: "tracks_differ", name: "Friday" }],
         fix: "Plug this stick into rekordbox 7.3 before the gig.",
         export_hunch_verified: false,
+        onelibrary_players: ["CDJ-3000X", "XDJ-AZ"],
+        onelibrary_players_verified: false,
       }));
     }));
     el("usbdrift-panel").hidden = false;
@@ -76,6 +78,8 @@ describe("usb playlist drift", () => {
     expect(el("usbdrift-status").textContent).toBe("1 playlist differs between the two libraries.");
     expect(el("usbdrift-report").textContent).toContain("Plug this stick into rekordbox 7.3 before the gig.");
     expect(el("usbdrift-report").textContent).toContain("unverified");
+    expect(el("usbdrift-report").textContent).toContain("CDJ-3000X");
+    expect(el("usbdrift-report").textContent).toContain("OneLibrary");
     expect(el("usbdrift-report").textContent?.toLowerCase()).not.toContain("merge");
     expect(document.activeElement).toBe(el("usbdrift-report"));
     setLocale("es");

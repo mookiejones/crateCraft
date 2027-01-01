@@ -47,6 +47,7 @@ import key_timeline
 import track_shapes
 import auto_cues
 import path_forms
+import stick_cleanup
 import stick_cues
 import suspicious_cues
 import tag_cleanup
@@ -171,6 +172,15 @@ ERROR_CODES: dict[str, str] = {
     "Other Serato tags would have changed, so the files were put back.": "gain_frames_moved",
     "Stored gain could not be rewritten, so nothing was kept.": "gain_cannot_rewrite",
     path_forms.NEEDS_CONFIRM: "path_forms_needs_confirm",
+    stick_cleanup.CHOOSE_STICK: "stick_cleanup_need_drive",
+    stick_cleanup.NEED_OPT_IN: "stick_cleanup_need_opt_in",
+    stick_cleanup.NEED_CONFIRM: "stick_cleanup_needs_confirm",
+    stick_cleanup.FINGERPRINT: "stick_cleanup_fingerprint",
+    stick_cleanup.STICK_SHORTCUT: "stick_cleanup_stick_link",
+    stick_cleanup.NOT_STICK_ROOT: "stick_cleanup_not_root",
+    stick_cleanup.UNDO_MISSING: "stick_cleanup_undo_missing",
+    stick_cleanup.UNDO_CHANGED: "stick_cleanup_undo_changed",
+    stick_cleanup.VERIFY: "stick_cleanup_verify",
     stick_cues.NEEDS_CONFIRM: "stick_cues_needs_confirm",
     stick_cues.NEEDS_DRIVE: "stick_needs_drive",
     "Choose a stick to import.": "stick_import_need_drive",

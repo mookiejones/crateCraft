@@ -315,6 +315,12 @@ class PlaylistDriftTests(unittest.TestCase):
         self.assertEqual(kinds, {("only_device", "Saturday"), ("only_onelibrary", "Sunday")})
         self.assertFalse(report["in_sync"])
         self.assertIn("rekordbox 7.3", str(report["fix"]))
+        self.assertEqual(
+            report["onelibrary_players"],
+            ["CDJ-3000X", "CDJ-1500X", "XDJ-AZ", "XDJ-AN", "OPUS-QUAD", "OMNIS-DUO"],
+        )
+        self.assertFalse(report["onelibrary_players_verified"])
+        self.assertTrue(report["convert_step"])
 
     def test_duplicate_playlist_names_with_different_tracks_are_not_in_sync(self) -> None:
         write_stick(

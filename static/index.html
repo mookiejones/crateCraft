@@ -409,6 +409,19 @@
         <p id="stick-hint" class="gig-note" data-i18n="stick.intro">Run this before you export a stick. It times a sample of tracks and reads those bytes again. A red result means the stick is slow or failing. Nothing is formatted or repaired.</p>
         <p id="stick-status" class="gig-status" role="status" aria-live="polite"></p>
         <div id="stick-report" class="gig-report" tabindex="-1"></div>
+        <h3 id="stick-cleanup-heading" data-i18n="stick.cleanupHeading">Stick cleanup</h3>
+        <p class="gig-note" data-i18n="stick.cleanupIntro">Cleanup stays off. List the files first. Delete removes only .DS_Store, Thumbs.db, and AppleDouble ._ files. Audio, crates, and export databases stay.</p>
+        <label class="stick-cleanup-option">
+          <input id="stick-cleanup-opt" type="checkbox">
+          <span data-i18n="stick.cleanupOpt">Clean stick clutter</span>
+        </label>
+        <div class="browser-bar">
+          <button id="stick-cleanup-list" type="button" data-i18n="stick.cleanupList">List files</button>
+          <button id="stick-cleanup-delete" type="button" data-i18n="stick.cleanupDelete" disabled>Delete listed files</button>
+          <button id="stick-cleanup-undo" type="button" data-i18n="stick.cleanupUndo" disabled>Undo cleanup</button>
+        </div>
+        <p id="stick-cleanup-status" class="gig-status" role="status" aria-live="polite"></p>
+        <ul id="stick-cleanup-files" aria-label="Stick clutter files" data-i18n-attr="aria-label:stick.cleanupFiles"></ul>
       </section>
 
       <section id="importstick-panel" class="scan-panel" role="tabpanel" hidden aria-labelledby="importstick-heading" aria-busy="false">
@@ -1417,6 +1430,26 @@
     <div id="rekordbox-smart"></div>
     <p id="rekordbox-import-note" data-i18n="rekordbox.importFixture">Our test file shows that when rekordbox asks Import to Collection = Yes, the key and the comment update and cues, grids, and playlists stay. Import to Collection = No changes nothing. That result is from a test file, not a live rekordbox run. Changes only compares track fields, cues, and the beatgrid. Adding or removing a track in a crate, or renaming a crate, is not a track-field change.</p>
     <p id="rekordbox-wav-keys" data-i18n="rekordbox.wavKeys">WAV keys are written in this XML. WAV files are not rewritten. Optional AIFF copies on Check drive leave the WAV masters as they are.</p>
+    <h3 id="rekordbox-carry-heading" data-i18n="rekordbox.carryHeading">What carries over to rekordbox</h3>
+    <table id="rekordbox-carry">
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="rekordbox.carryItem">Item</th>
+          <th scope="col" data-i18n="rekordbox.carryStatus">Carries over</th>
+          <th scope="col" data-i18n="rekordbox.carryNote">Note</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p id="rekordbox-onelibrary" class="gig-note" data-i18n="rekordbox.convertStep">Those players need a rekordbox convert step: import rekordbox.xml in rekordbox, then export the USB from rekordbox. crateCraft does not write OneLibrary.</p>
+    <div class="browser-bar rekordbox-drift-bar">
+      <label class="rekordbox-previous">
+        <span data-i18n="rekordbox.stick">Stick to compare (optional)</span>
+        <input id="rekordbox-drift-drive" type="text" spellcheck="false" autocomplete="off" aria-label="Stick to compare after export" data-i18n-attr="aria-label:rekordbox.stickLabel">
+      </label>
+      <button id="rekordbox-drift-run" type="button" data-i18n="rekordbox.comparePlaylists">Compare playlists</button>
+    </div>
+    <div id="rekordbox-drift-report" class="gig-report" tabindex="-1"></div>
     <ul id="rekordbox-report" aria-label="What is not copied" data-i18n-attr="aria-label:rekordbox.reportLabel"></ul>
     <div class="dialog-actions">
       <button id="rekordbox-cancel" type="button" autofocus data-i18n="common.cancel">Cancel</button>

@@ -187,6 +187,12 @@ export interface ElementIds {
   "stick-status": HTMLParagraphElement;
   "stick-report": HTMLDivElement;
   "stick-before-export": HTMLButtonElement;
+  "stick-cleanup-opt": HTMLInputElement;
+  "stick-cleanup-list": HTMLButtonElement;
+  "stick-cleanup-delete": HTMLButtonElement;
+  "stick-cleanup-undo": HTMLButtonElement;
+  "stick-cleanup-status": HTMLParagraphElement;
+  "stick-cleanup-files": HTMLUListElement;
   "cloud-panel": HTMLElement;
   "cloud-scope": HTMLParagraphElement;
   "cloud-status": HTMLParagraphElement;
@@ -471,6 +477,11 @@ export interface ElementIds {
   "rekordbox-wav-keys": HTMLParagraphElement;
   "rekordbox-previous": HTMLInputElement;
   "rekordbox-report": HTMLUListElement;
+  "rekordbox-carry": HTMLTableElement;
+  "rekordbox-onelibrary": HTMLParagraphElement;
+  "rekordbox-drift-drive": HTMLInputElement;
+  "rekordbox-drift-run": HTMLButtonElement;
+  "rekordbox-drift-report": HTMLDivElement;
   "rekordbox-smart": HTMLDivElement;
   "export-rekordbox": HTMLButtonElement;
   "rekordbox-status": HTMLParagraphElement;

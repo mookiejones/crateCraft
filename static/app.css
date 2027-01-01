@@ -2041,6 +2041,33 @@ dialog .settings-field select {
   overflow: auto;
 }
 
+#rekordbox-carry {
+  width: 100%;
+  margin: 8px 0 0;
+  border-collapse: collapse;
+}
+
+#rekordbox-carry th,
+#rekordbox-carry td {
+  text-align: left;
+  padding: 4px 8px;
+  vertical-align: top;
+}
+
+#rekordbox-carry-heading,
+#stick-cleanup-heading {
+  margin: 12px 0 4px;
+  font-size: 1rem;
+}
+
+.rekordbox-drift-bar {
+  margin-top: 8px;
+}
+
+#stick-cleanup-heading {
+  margin-top: 20px;
+}
+
 #rekordbox-report li {
   margin: 6px 0;
 }

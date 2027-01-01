@@ -347,7 +347,10 @@ class StickHealthTests(unittest.TestCase):
         self.assertEqual(by_id["export_pdb"].detail, "present")
         self.assertTrue(by_id["onelibrary"].present)
         self.assertTrue(by_id["serato"].passed)
-        self.assertEqual(report.onelibrary_players, ("CDJ-3000X", "XDJ-AZ", "OPUS-QUAD"))
+        self.assertEqual(
+            report.onelibrary_players,
+            ("CDJ-3000X", "CDJ-1500X", "XDJ-AZ", "XDJ-AN", "OPUS-QUAD", "OMNIS-DUO"),
+        )
         self.assertFalse(report.format_offered)
 
     def test_unreadable_export_is_dying_and_not_passed(self) -> None:

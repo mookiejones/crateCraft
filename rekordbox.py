@@ -49,6 +49,7 @@ import smart_rules
 import rekordbox_resync
 import snapshots
 import stems
+import stick_health
 import tags
 
 
@@ -2025,6 +2026,75 @@ def _loss_report(
             "The WAV masters stay as they are."
         )
     return lines
+
+
+# Carry-over rows for the export dialog. Each id is a fact the XML writer
+# already implements. The page translates the id. ``carries`` is ``yes``,
+# ``partial``, or ``no``.
+_CARRY_ROWS: tuple[tuple[str, str], ...] = (
+    ("crates", "yes"),
+    ("hot_cues", "yes"),
+    ("memory_cues", "partial"),
+    ("loops", "yes"),
+    ("beatgrid", "partial"),
+    ("key", "yes"),
+    ("color", "partial"),
+    ("cue_colors", "partial"),
+    ("cue_names", "partial"),
+    ("wav_key", "partial"),
+    ("flips", "no"),
+    ("stems", "no"),
+    ("analysis", "no"),
+    ("smart_rules", "no"),
+    ("streaming", "no"),
+    ("cloud", "no"),
+    ("usb", "no"),
+)
+
+
+def carry_over_table(*, memory_cues: bool = True, hot_loops: bool = False) -> list[dict[str, str]]:
+    """Return what this XML export carries into rekordbox.
+
+    The rows follow the writer in this module. Memory cues stay partial
+    when the option is off, and loops stay partial when hot loops are off.
+    USB Device Library and OneLibrary are not written.
+
+    Args:
+        memory_cues: Whether hot cues are also written as memory cues.
+        hot_loops: Whether loops may take a free hot-cue pad.
+
+    Returns:
+        One dict per row: ``id``, ``carries`` (``yes``, ``partial``, or
+        ``no``).
+    """
+    rows: list[dict[str, str]] = []
+    for item_id, carries in _CARRY_ROWS:
+        status = carries
+        if item_id == "memory_cues" and not memory_cues:
+            status = "no"
+        if item_id == "loops" and not hot_loops:
+            status = "partial"
+        rows.append({"id": item_id, "carries": status})
+    return rows
+
+
+def onelibrary_warning() -> dict[str, object]:
+    """Name the OneLibrary players and the rekordbox convert step.
+
+    The player list is ``stick_health.ONELIBRARY_PLAYERS``, taken from
+    ``docs/onelibrary.md``. crateCraft does not write OneLibrary. The
+    convert step is import ``rekordbox.xml`` in rekordbox, then export
+    the USB from rekordbox.
+
+    Returns:
+        ``players``, ``verified`` false, and ``convert`` true.
+    """
+    return {
+        "players": list(stick_health.ONELIBRARY_PLAYERS),
+        "verified": False,
+        "convert": True,
+        "writes_onelibrary": False,
+    }
 
 
 def _xml_text(value: str) -> str:

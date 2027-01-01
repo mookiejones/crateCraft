@@ -42,6 +42,7 @@ import { repaintStreamingSwap } from "../health/streaming-swap";
 import { repaintCrateCompare } from "../crates/crate-compare";
 import { repaintPortable } from "../gig/portable";
 import { repaintStick } from "../gig/stick-health";
+import { repaintStickCleanup } from "../gig/stick-cleanup";
 import { repaintStickImport } from "../gig/stick-import";
 import { applyStatic, initialLocale, onLocaleChange, setLocale } from "../i18n";
 import { repaintPlayer } from "../player/player";
@@ -83,7 +84,10 @@ export function repaintAll(): void {
   if (state.mode === "usbdrift") repaintUsbDrift();
   if (state.mode === "checklist") repaintChecklist();
   if (state.mode === "rollback") repaintRollback();
-  if (state.mode === "stick") repaintStick();
+  if (state.mode === "stick") {
+    repaintStick();
+    repaintStickCleanup();
+  }
   if (state.mode === "importstick") repaintStickImport();
   if (state.mode === "health") repaintHealth();
   if (state.mode === "stats") repaintHistoryStats();

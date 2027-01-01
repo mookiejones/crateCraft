@@ -11,4 +11,6 @@ flowchart LR
   back --> red["Red when slow or a read fails"]
 ```
 
-**Not checked** on the coverage line (`export.pdb`, OneLibrary, `_Serato_`) is never a pass. CDJ-3000X, XDJ-AZ, and OPUS-QUAD need OneLibrary. This check does not build that stick. Formatting is not offered, including when the drive holds a Time Machine backup or a `_Serato_` folder.
+**Not checked** on the coverage line (`export.pdb`, OneLibrary, `_Serato_`) is never a pass. CDJ-3000X, CDJ-1500X, XDJ-AZ, XDJ-AN, OPUS-QUAD, and OMNIS-DUO need OneLibrary. This check does not build that stick. Formatting is not offered, including when the drive holds a Time Machine backup or a `_Serato_` folder.
+
+**Stick cleanup** stays off. **List files** names `.DS_Store`, `Thumbs.db`, and AppleDouble `._` files. Delete stays off until that list is shown, the cleanup box is on, and you confirm. Audio, crates, and export databases stay.
