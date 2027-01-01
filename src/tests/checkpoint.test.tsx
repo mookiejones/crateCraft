@@ -16,7 +16,11 @@ vi.mock("../lib/api", async () => {
 
 import { CheckpointPanel } from "../components/CheckpointPanel";
 import { t } from "../lib/i18n";
+import { unmountSnapshots } from "../lib/snapshots/restore";
 import { installPage } from "./test-page";
+
+/** loadSnapshots remounts the Backups Data Grid; jsdom on GHA can exceed waitFor's 1s default. */
+const GRID_WAIT = { timeout: 10_000 };
 
 function snapshotList(): Response {
   return new Response(JSON.stringify({
@@ -47,6 +51,7 @@ describe("CheckpointPanel", () => {
       flushSync(() => root!.unmount());
       root = null;
     }
+    unmountSnapshots();
     vi.unstubAllGlobals();
   });
 
@@ -94,9 +99,10 @@ describe("CheckpointPanel", () => {
       expect(postJSON).toHaveBeenCalledWith("/api/snapshots", { action: "checkpoint", tool: "Lexicon" });
     });
     await vi.waitFor(() => {
+      expect(host.querySelector("#checkpoint-status")?.textContent).toBe(t("snapshots.checkpointSaved"));
       expect(host.querySelector("#checkpoint-put-0")?.getAttribute("data-tooltip")).toBe(t("tooltip.putBackCrate"));
       expect(host.querySelector<HTMLButtonElement>("#checkpoint-put-all")?.disabled).toBe(false);
-    });
+    }, GRID_WAIT);
     host.querySelector<HTMLButtonElement>("#checkpoint-put-0")?.click();
     await vi.waitFor(() => {
       expect(postJSON).toHaveBeenCalledWith("/api/snapshots", {
@@ -107,8 +113,9 @@ describe("CheckpointPanel", () => {
       });
     });
     await vi.waitFor(() => {
+      expect(host.querySelector("#checkpoint-status")?.textContent).toBe(t("snapshots.checkpointPut"));
       expect(host.querySelector<HTMLButtonElement>("#checkpoint-put-all")?.disabled).toBe(false);
-    });
+    }, GRID_WAIT);
     host.querySelector<HTMLButtonElement>("#checkpoint-put-all")?.click();
     await vi.waitFor(() => {
       expect(postJSON).toHaveBeenCalledWith("/api/snapshots", {
@@ -117,5 +124,9 @@ describe("CheckpointPanel", () => {
         confirm: true,
       });
     });
+    await vi.waitFor(() => {
+      expect(host.querySelector("#checkpoint-status")?.textContent).toBe(t("snapshots.checkpointPut"));
+      expect(host.querySelector<HTMLButtonElement>("#checkpoint-put-all")?.disabled).toBe(false);
+    }, GRID_WAIT);
   });
 });
