@@ -119,6 +119,23 @@ class StickCleanupTests(unittest.TestCase):
             )
         self.assertTrue((gig / ".DS_Store").is_file())
 
+    def test_relative_and_parent_paths_are_refused(self) -> None:
+        stick = self._world()
+        with self.assertRaises(LibraryError):
+            stick_cleanup.preview(Path("stick"), cleanup=False)
+        escaped = stick / ".." / "stick"
+        plan = stick_cleanup.preview(escaped, cleanup=False)
+        self.assertFalse(plan["written"])
+        self.assertTrue((stick / ".DS_Store").is_file())
+
+    def test_symlink_stick_is_refused(self) -> None:
+        stick = self._world()
+        link = stick.parent / "stick-link"
+        link.symlink_to(stick)
+        with self.assertRaises(LibraryError):
+            stick_cleanup.preview(link, cleanup=False)
+        self.assertTrue((stick / ".DS_Store").is_file())
+
     def test_symlink_clutter_is_not_listed_or_followed(self) -> None:
         stick = self._world()
         target = stick / "Music" / "song.mp3"

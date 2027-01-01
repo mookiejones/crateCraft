@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import uuid
 from collections.abc import Mapping
@@ -25,6 +26,8 @@ from pathlib import Path
 import app_config
 import drive_roles
 from library import LibraryError
+
+_SNAPSHOT_ID = re.compile(r"^[0-9a-f]{32}$")
 
 JOURNAL_NAME = "stick-cleanup-undo"
 MAX_FILES = 4000
@@ -126,13 +129,15 @@ def apply(
     journal = _Journal(root)
     try:
         for row in files:
-            path = root / str(row["rel"])
-            _refuse_escape(root, path)
-            if path.is_symlink() or not path.is_file():
+            rel = _safe_rel(str(row["rel"]))
+            if rel is None:
                 raise LibraryError(FINGERPRINT, 409)
-            journal.remember(path, str(row["rel"]))
-            path.unlink()
-            if path.exists():
+            path = _safe_under(root, rel)
+            if path is None or os.path.islink(path) or not os.path.isfile(path):
+                raise LibraryError(FINGERPRINT, 409)
+            journal.remember(Path(path), rel)
+            os.unlink(path)
+            if os.path.exists(path):
                 raise LibraryError(VERIFY, 409)
         journal.save()
     except LibraryError:
@@ -164,7 +169,8 @@ def undo(stick: Path, snapshot_id: str, *, confirm: bool) -> dict[str, object]:
     """
     root = _require_stick(stick, write=confirm is True)
     journal = _Journal.load(snapshot_id)
-    if journal is None or journal.root != root.resolve():
+    root_real = _normalized(root)
+    if journal is None or root_real is None or os.fspath(journal.root) != root_real:
         raise LibraryError(UNDO_MISSING, 409)
     if not confirm:
         return {
@@ -255,7 +261,7 @@ def _scan(root: Path) -> list[dict[str, object]]:
         for name in dirnames:
             child = here / name
             try:
-                if child.is_symlink():
+                if os.path.islink(child):
                     continue
             except OSError:
                 continue
@@ -266,13 +272,15 @@ def _scan(root: Path) -> list[dict[str, object]]:
                 continue
             path = here / name
             try:
-                if path.is_symlink() or not path.is_file():
+                if os.path.islink(path) or not os.path.isfile(path):
                     continue
-                _refuse_escape(root, path)
-                stat = path.stat()
-            except (OSError, LibraryError):
+                safe = _safe_under(root, path.relative_to(root).as_posix())
+                if safe is None:
+                    continue
+                stat = os.stat(safe)
+            except (OSError, LibraryError, ValueError):
                 continue
-            rel = path.relative_to(root).as_posix()
+            rel = Path(safe).relative_to(Path(os.fspath(root))).as_posix()
             found.append({
                 "name": name,
                 "rel": rel,
@@ -327,40 +335,83 @@ def _report(
     }
 
 
+def _normalized(path: Path | str) -> str | None:
+    """Return a real path that stays under the filesystem root.
+
+    ``os.path.realpath`` plus a prefix check is the sanitizer CodeQL
+    recognizes for ``py/path-injection``. ``Path.resolve`` is not.
+    """
+    import stick_health
+
+    return stick_health.normalized_drive(path)
+
+
 def _require_stick(stick: Path, *, write: bool) -> Path:
-    """Return the stick root after the path and shortcut checks."""
+    """Return the stick root after the path and shortcut checks.
+
+    ``os.path.realpath`` plus a filesystem-root prefix check is the
+    sanitizer CodeQL recognizes for ``py/path-injection``.
+    """
     text = str(stick).strip()
-    if not text or text == "." or "\x00" in text:
+    if not text or text == "." or "\x00" in text or not os.path.isabs(text):
         raise LibraryError(CHOOSE_STICK, 400)
-    absolute = os.path.abspath(text)
-    key = drive_roles.volume_key(absolute)
-    root = os.path.abspath(key)
-    volume_root = Path(root)
-    candidate = Path(absolute)
+    lexical = os.path.normpath(text)
     try:
-        if volume_root.is_symlink() or candidate.is_symlink():
+        if os.path.islink(lexical):
             raise LibraryError(STICK_SHORTCUT, 400)
-        if not volume_root.is_dir() or not candidate.is_dir():
-            raise LibraryError(drive_roles.NOT_CONNECTED, 400)
-        resolved_volume = volume_root.resolve()
-        resolved_candidate = candidate.resolve()
     except OSError as exc:
         raise LibraryError(drive_roles.NOT_CONNECTED, 400) from exc
-    if resolved_candidate != resolved_volume:
+    real = _normalized(lexical)
+    if real is None:
+        raise LibraryError(drive_roles.NOT_CONNECTED, 400)
+    key = drive_roles.volume_key(real)
+    volume_real = _normalized(key)
+    if volume_real is None:
+        raise LibraryError(drive_roles.NOT_CONNECTED, 400)
+    try:
+        if os.path.islink(key) or os.path.islink(volume_real):
+            raise LibraryError(STICK_SHORTCUT, 400)
+        if not os.path.isdir(real) or not os.path.isdir(volume_real):
+            raise LibraryError(drive_roles.NOT_CONNECTED, 400)
+    except OSError as exc:
+        raise LibraryError(drive_roles.NOT_CONNECTED, 400) from exc
+    if real != volume_real:
         raise LibraryError(NOT_STICK_ROOT, 400)
     if write:
         drive_roles.assert_writable(drive_roles.get_role(key))
     elif drive_roles.get_role(key) == "archive":
         raise LibraryError(drive_roles.ARCHIVE_MESSAGE, 400)
-    return volume_root
+    return Path(real)
 
 
-def _refuse_escape(root: Path, path: Path) -> None:
-    """Refuse a path that resolves outside the stick."""
-    resolved_root = root.resolve()
-    resolved = path.resolve()
-    if resolved != resolved_root and resolved_root not in resolved.parents:
-        raise LibraryError(STICK_SHORTCUT, 400)
+def _safe_rel(rel: str) -> str | None:
+    """Return a relative clutter path, or None when it is not safe."""
+    if not rel or rel.startswith("/") or "\\" in rel or "\x00" in rel:
+        return None
+    parts = rel.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return None
+    if not is_clutter(parts[-1]):
+        return None
+    return rel
+
+
+def _safe_under(root: Path, rel: str) -> str | None:
+    """Join ``rel`` under the stick and keep it only when realpath stays inside."""
+    safe_rel = _safe_rel(rel)
+    if safe_rel is None:
+        return None
+    base = _normalized(root)
+    if base is None:
+        return None
+    joined = os.path.normpath(os.path.join(base, safe_rel))
+    try:
+        full = os.path.normpath(os.path.realpath(joined))
+    except (OSError, ValueError):
+        return None
+    if full != base and not full.startswith(base + os.sep):
+        return None
+    return full
 
 
 def _journal_dir() -> Path:
@@ -374,7 +425,10 @@ class _Journal:
     """Copy clutter bytes beside settings before delete."""
 
     def __init__(self, root: Path) -> None:
-        self.root = root.resolve()
+        normalized = _normalized(root)
+        if normalized is None:
+            raise LibraryError(CHOOSE_STICK, 400)
+        self.root = Path(normalized)
         self.snapshot_id = uuid.uuid4().hex
         self.folder = _journal_dir() / self.snapshot_id
         self.files: list[dict[str, object]] = []
@@ -382,7 +436,10 @@ class _Journal:
     def remember(self, path: Path, rel: str) -> None:
         """Copy one file into the journal."""
         self.folder.mkdir(parents=True, exist_ok=True)
-        dest = self.folder / rel
+        safe_rel = _safe_rel(rel)
+        if safe_rel is None:
+            raise LibraryError(FINGERPRINT, 409)
+        dest = self.folder / safe_rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, dest)
         self.files.append({"rel": rel, "size": path.stat().st_size})
@@ -409,11 +466,16 @@ class _Journal:
     def restore(self) -> None:
         """Copy journal files back onto the stick."""
         for row in self.files:
-            rel = str(row["rel"])
+            rel = _safe_rel(str(row.get("rel") or ""))
+            if rel is None:
+                raise OSError(UNDO_CHANGED)
             source = self.folder / rel
-            dest = self.root / rel
+            dest_text = _safe_under(self.root, rel)
+            if dest_text is None:
+                raise OSError(UNDO_CHANGED)
+            dest = Path(dest_text)
             dest.parent.mkdir(parents=True, exist_ok=True)
-            if dest.exists() and dest.is_file() and not dest.is_symlink():
+            if dest.exists() and dest.is_file() and not os.path.islink(dest):
                 if dest.read_bytes() == source.read_bytes():
                     continue
                 raise OSError(UNDO_CHANGED)
@@ -422,7 +484,7 @@ class _Journal:
     @classmethod
     def load(cls, snapshot_id: str) -> _Journal | None:
         """Load a saved journal, or None when it is missing."""
-        if not snapshot_id or "/" in snapshot_id or "\\" in snapshot_id or ".." in snapshot_id:
+        if _SNAPSHOT_ID.fullmatch(snapshot_id) is None:
             return None
         folder = Path(app_config.config_dir()) / JOURNAL_NAME / snapshot_id
         manifest = folder / "manifest.json"
@@ -435,7 +497,10 @@ class _Journal:
         if not isinstance(stick, str) or not isinstance(files, list):
             return None
         journal = cls.__new__(cls)
-        journal.root = Path(stick)
+        normalized = _normalized(stick)
+        if normalized is None:
+            return None
+        journal.root = Path(normalized)
         journal.snapshot_id = snapshot_id
         journal.folder = folder
         journal.files = [row for row in files if isinstance(row, dict)]
