@@ -17,6 +17,7 @@ import { state } from "../state";
 import { openConfirm } from "../ui/shared-dialog";
 import { setNotice } from "../ui/notice-store";
 import { neverExportLines, type NeverExportReport } from "../never-export";
+import { loadStickLayout } from "./stick-layout";
 
 interface PresetRow {
   id: string;
@@ -440,6 +441,7 @@ async function applyPreset(): Promise<void> {
     lastSnapshot = written.snapshot_id || "";
     el("usb-preset-status").textContent = written.written ? t("usbPreset.applied") : t("usbPreset.empty");
     paintPlan(written);
+    if (written.written) await loadStickLayout().catch(() => undefined);
   } catch (error) {
     handle(error);
   } finally {

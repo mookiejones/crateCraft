@@ -52,6 +52,7 @@ import app_config
 import drive_check
 import drive_crates
 import drive_roles
+import folder_sync
 import gig_check
 import last_written
 import library
@@ -92,6 +93,7 @@ UNDO_CHANGED = "The stick changed after the preset write. Nothing was written."
 VERIFY = "The stick write did not match. The stick was put back."
 SNAPSHOT_FAILED = "The safety snapshot could not be saved. Nothing was written."
 REKORDBOX = "Quit rekordbox first. Nothing was changed."
+LIBRARY_TARGET = "That stick path is the Serato library folder. Nothing was written."
 NOTE_SETTINGS = "settings_kept"
 NOTE_PDB = "pdb_kept"
 NOTE_SYNC_REMOVED = "sync_removed"
@@ -260,6 +262,34 @@ def preview(
     root = _require_stick(stick)
     _refuse_unfinished(root)
     preset = _require_preset(preset_id)
+    return preview_row(
+        root, preset, clear_playlists=clear_playlists, never_export=never_export
+    )
+
+
+def preview_row(
+    root: Path,
+    preset: Mapping[str, object],
+    *,
+    clear_playlists: bool = False,
+    never_export: bool = True,
+) -> dict[str, object]:
+    """Describe one apply of a preset snapshot without creating a file.
+
+    Args:
+        root: Stick root already checked by :func:`_require_stick`.
+        preset: Saved preset or a last-good layout snapshot of one.
+        clear_playlists: True plans to remove playlists already on the
+            stick. The default leaves them.
+        never_export: True leaves Never export tracks off the stick.
+
+    Returns:
+        The plan, including ``fingerprint``, ``missing``, and ``preview`` true.
+
+    Raises:
+        LibraryError: When a path is refused.
+    """
+    _refuse_unfinished(root)
     plan = _plan(root, preset, clear_playlists=clear_playlists, never_export=never_export)
     return _report(root, preset, plan, preview=True, written=False, snapshot_id="")
 
@@ -308,6 +338,67 @@ def apply_preset(
     root = _require_stick(stick)
     _refuse_unfinished(root)
     preset = _require_preset(preset_id)
+    return apply_row(
+        root,
+        preset,
+        confirm=confirm,
+        fingerprint=fingerprint,
+        clear_playlists=clear_playlists,
+        confirm_clear=confirm_clear,
+        serato_running=serato_running,
+        rekordbox_open=rekordbox_open,
+        take=take,
+        never_export=never_export,
+    )
+
+
+def apply_row(
+    root: Path,
+    preset: Mapping[str, object],
+    *,
+    confirm: bool,
+    fingerprint: str,
+    clear_playlists: bool = False,
+    confirm_clear: bool = False,
+    serato_running: RunningFn | None = None,
+    rekordbox_open: RunningFn | None = None,
+    take: TakeFn | None = None,
+    never_export: bool = True,
+    remember_layout: bool = True,
+) -> dict[str, object]:
+    """Write one preset snapshot onto a gig or backup stick, or describe it.
+
+    Confirm false returns the preview and does not create a file.
+    Clearing playlists stays off unless both ``clear_playlists`` and
+    ``confirm_clear`` are true. A successful write records the last good
+    layout beside settings unless ``remember_layout`` is false.
+
+    Args:
+        root: Stick root already checked by :func:`_require_stick`.
+        preset: Saved preset or a last-good layout snapshot of one.
+        confirm: True publishes after the checks.
+        fingerprint: Value from the preview.
+        clear_playlists: True asks to clear playlists already on the stick.
+        confirm_clear: True is the explicit clear confirmation.
+        serato_running: None asks the operating system.
+        rekordbox_open: None asks the operating system.
+        take: None takes a library snapshot when ``master.sqlite`` exists.
+        never_export: True leaves Never export tracks off the stick.
+        remember_layout: True records the last good layout after a
+            successful write. Rebuild passes false so a restore does not
+            replace the saved layout.
+
+    Returns:
+        The report. ``written`` is true only when the stick matches.
+
+    Raises:
+        LibraryError: When the apps, the plan, or verify refuses the
+            write. A failed verify leaves the previous bytes.
+    """
+    clearing = clear_playlists is True and confirm_clear is True
+    if clear_playlists is True and confirm_clear is not True:
+        clearing = False
+    _refuse_unfinished(root)
     plan = _plan(root, preset, clear_playlists=clearing, never_export=never_export)
     plan_id = str(plan["fingerprint"])
     if not confirm:
@@ -369,6 +460,10 @@ def apply_preset(
         snapshot_id=journal.snapshot_id,
     )
     report["library_snapshot_id"] = library_snapshot
+    if remember_layout:
+        import stick_layout
+
+        stick_layout.remember(root, preset, plan)
     return report
 
 
@@ -529,7 +624,7 @@ def _plan(
     _require_music_folder(music)
     _require_plain_folder(root, music)
     existing = _existing_playlists(root)
-    crates, never_report, blocked_names, skipped_tracks = _crate_payloads(
+    crates, never_report, blocked_names, skipped_tracks, missing = _crate_payloads(
         preset, never_export=never_export
     )
     blocked_paths = {f"{music}/{name}" for name in blocked_names}
@@ -549,6 +644,7 @@ def _plan(
                 "source": str(source),
                 "dest": rel,
                 "crate": str(crate["name"]),
+                "id": str(track.get("id") or ""),
             })
             if _same_hash(source, dest):
                 kept_tracks.append({
@@ -562,11 +658,13 @@ def _plan(
                 "rel": rel,
                 "source": str(source),
             })
+        relatives = [f"{music}/{track['dest_name']}" for track in crate["tracks"]]
+        if not relatives:
+            continue
         if layout.get("serato") is True:
             filename = drive_crates._crate_filename(str(crate["name"]))
             dest = root / SERATO_DIR / "Subcrates" / filename
             _assert_allowed(root, dest, music)
-            relatives = [f"{music}/{track['dest_name']}" for track in crate["tracks"]]
             writes.append({
                 "kind": "crate",
                 "rel": dest.relative_to(root).as_posix(),
@@ -575,7 +673,6 @@ def _plan(
         if layout.get("rekordbox") is True:
             dest = root / PIONEER_DIR / "Playlists" / (str(crate["name"]) + ".m3u")
             _assert_allowed(root, dest, music)
-            relatives = [f"{music}/{track['dest_name']}" for track in crate["tracks"]]
             writes.append({
                 "kind": "playlist",
                 "rel": dest.relative_to(root).as_posix(),
@@ -671,6 +768,7 @@ def _plan(
         "leftover_sync": leftover,
         "loss_report": _sync_loss_report(leftover),
         "never_export": never_report,
+        "missing": missing,
     }
 
 
@@ -852,6 +950,7 @@ def _report(
         "leftover_sync": plan.get("leftover_sync"),
         "loss_report": plan.get("loss_report"),
         "never_export": plan.get("never_export"),
+        "missing": plan.get("missing"),
     }
 
 
@@ -859,7 +958,13 @@ def _crate_payloads(
     preset: Mapping[str, object],
     *,
     never_export: bool = True,
-) -> tuple[list[dict[str, object]], dict[str, object], set[str], list[dict[str, str]]]:
+) -> tuple[
+    list[dict[str, object]],
+    dict[str, object],
+    set[str],
+    list[dict[str, str]],
+    list[dict[str, str]],
+]:
     """Read crate members and resolve each track file. The library is not written."""
     import never_export as never_export_list
 
@@ -873,6 +978,7 @@ def _crate_payloads(
     conn = gig_check.open_read_only(database)
     try:
         found: list[dict[str, object]] = []
+        missing: list[dict[str, str]] = []
         used_names: set[str] = set()
         seen_rows: list[sqlite3.Row] = []
         seen_ids: set[int] = set()
@@ -899,9 +1005,16 @@ def _crate_payloads(
                     seen_rows.append(asset)
                 source = _source_file(str(asset["portable_id"] or ""), str(asset["file_name"] or ""))
                 if source is None:
+                    title = str(asset["name"] or asset["file_name"] or "")
                     skipped.append({
-                        "title": str(asset["name"] or asset["file_name"] or ""),
+                        "title": title,
                         "reason": "missing",
+                    })
+                    missing.append({
+                        "id": str(int(asset["id"])),
+                        "title": title,
+                        "crate": name,
+                        "source": str(asset["portable_id"] or asset["file_name"] or ""),
                     })
                     continue
                 dest_name = _dest_name(source.name, used_names)
@@ -931,7 +1044,10 @@ def _crate_payloads(
                         continue
                     kept.append(track)
                 crate["tracks"] = kept
-        return found, classified, blocked_names, skipped
+            missing = [
+                row for row in missing if int(str(row.get("id") or "0")) not in blocked
+            ]
+        return found, classified, blocked_names, skipped, missing
     finally:
         conn.close()
 
@@ -1127,6 +1243,36 @@ def _require_music_folder(name: str) -> str:
     return cleaned
 
 
+def _library_dir() -> Path:
+    """Return the live Serato library folder."""
+    library_file = Path(library.MASTER).expanduser()
+    try:
+        return library_file.resolve(strict=False).parent
+    except OSError:
+        return library_file.parent
+
+
+def _refuse_library_target(dest: Path) -> None:
+    """Refuse a stick path that is, contains, or sits inside the library folder.
+
+    Args:
+        dest: Candidate stick path.
+
+    Raises:
+        LibraryError: When the path overlaps the live library folder.
+    """
+    library_dir = _library_dir()
+    try:
+        resolved = dest.resolve(strict=False)
+    except OSError:
+        resolved = dest
+    for path in (dest, resolved):
+        if folder_sync.rel_parts(library_dir.parts, path.parts) is not None:
+            raise LibraryError(LIBRARY_TARGET, 400)
+        if folder_sync.rel_parts(path.parts, library_dir.parts) is not None:
+            raise LibraryError(LIBRARY_TARGET, 400)
+
+
 def _require_stick(stick: Path) -> Path:
     """Return the stick root after the role and shortcut checks."""
     text = str(stick).strip()
@@ -1150,6 +1296,7 @@ def _require_stick(stick: Path) -> Path:
     except OSError as exc:
         raise LibraryError(drive_roles.NOT_CONNECTED, 400) from exc
     drive_roles.assert_writable(drive_roles.get_role(key))
+    _refuse_library_target(candidate)
     facts = inspect_stick(candidate)
     if facts.get("readonly") is True:
         raise LibraryError(STICK_READONLY, 400)
