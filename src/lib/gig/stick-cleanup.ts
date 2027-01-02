@@ -8,7 +8,7 @@
 
 import { failureOf, postJSON, readJSON } from "../api";
 import { el } from "../dom";
-import { serverMessage, t } from "../i18n";
+import { t } from "../i18n";
 import { setNotice } from "../ui/notice-store";
 import { openConfirm } from "../ui/shared-dialog";
 
@@ -46,6 +46,9 @@ export function wireStickCleanup(): void {
   if (panel.dataset.stickCleanupWired === "true") return;
   panel.dataset.stickCleanupWired = "true";
   el("stick-cleanup-opt").checked = false;
+  el("stick-cleanup-opt").addEventListener("change", () => {
+    paintCleanup();
+  });
   el("stick-cleanup-list").addEventListener("click", () => {
     void listCleanup();
   });
@@ -58,6 +61,8 @@ export function wireStickCleanup(): void {
   el("stick-drive").addEventListener("change", () => {
     listed = false;
     last = null;
+    el("stick-cleanup-status").textContent = "";
+    el("stick-cleanup-files").replaceChildren();
     paintCleanup();
   });
   paintCleanup();
@@ -102,6 +107,9 @@ async function listCleanup(): Promise<void> {
     if (mine !== token) return;
     last = plan;
     listed = true;
+    el("stick-cleanup-status").textContent = t("stick.cleanupListed", {
+      count: (plan.files ?? []).length,
+    });
     paintCleanup();
   } catch (error) {
     if (mine !== token) return;
@@ -141,8 +149,13 @@ async function deleteCleanup(): Promise<void> {
       fingerprint: last.fingerprint || "",
     });
     if (mine !== token) return;
-    last = written;
-    listed = true;
+    last = {
+      ...written,
+      files: [],
+    };
+    if (written.snapshot_id) last.snapshot_id = written.snapshot_id;
+    else delete last.snapshot_id;
+    listed = false;
     el("stick-cleanup-status").textContent = written.written
       ? t("stick.cleanupDeleted", { count: files.length })
       : t("stick.cleanupEmpty");
@@ -176,8 +189,12 @@ async function undoCleanup(): Promise<void> {
       confirm: true,
     });
     if (mine !== token) return;
-    last = restored;
+    last = {
+      ...restored,
+      files: [],
+    };
     listed = false;
+    el("stick-cleanup-files").replaceChildren();
     el("stick-cleanup-status").textContent = t("stick.cleanupUndone");
     paintCleanup();
   } catch (error) {
@@ -202,9 +219,6 @@ function paintCleanup(): void {
         item.textContent = row.rel || row.name || "";
         list.append(item);
       }
-    }
-    if (!el("stick-cleanup-status").textContent) {
-      el("stick-cleanup-status").textContent = t("stick.cleanupListed", { count: files.length });
     }
   }
   el("stick-cleanup-delete").disabled = !opt.checked || !listed || files.length === 0;

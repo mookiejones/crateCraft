@@ -21,9 +21,17 @@ import volumes
 from library import LibraryError
 
 
+APPLEDOUBLE = b"\x00\x05\x16\x07apple"
+
+
 def _touch(path: Path, text: str = "x") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+
+
+def _appledouble(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(APPLEDOUBLE)
 
 
 class StickCleanupTests(unittest.TestCase):
@@ -33,7 +41,7 @@ class StickCleanupTests(unittest.TestCase):
         stick = root / "stick"
         stick.mkdir()
         _touch(stick / ".DS_Store", "finder")
-        _touch(stick / "Music" / "._song.mp3", "apple")
+        _appledouble(stick / "Music" / "._song.mp3")
         _touch(stick / "Thumbs.db", "thumbs")
         _touch(stick / "Music" / "song.mp3", "audio")
         _touch(stick / "PIONEER" / "rekordbox" / "export.pdb", "pdb")
@@ -50,6 +58,8 @@ class StickCleanupTests(unittest.TestCase):
         patches = [
             mock.patch.dict(os.environ, {app_config.CONFIG_ENV: str(config)}),
             mock.patch("volumes.volume_of", side_effect=volume_of),
+            mock.patch("snapshots.serato_dj_running", return_value=False),
+            mock.patch("other_dj.apps_open", return_value=[]),
         ]
         for patch in patches:
             patch.start()
@@ -135,6 +145,85 @@ class StickCleanupTests(unittest.TestCase):
         with self.assertRaises(LibraryError):
             stick_cleanup.preview(link, cleanup=False)
         self.assertTrue((stick / ".DS_Store").is_file())
+
+    def test_listing_fingerprint_allows_later_opt_in(self) -> None:
+        stick = self._world()
+        listed = stick_cleanup.listing(str(stick))
+        written = stick_cleanup.apply(
+            stick,
+            cleanup=True,
+            confirm=True,
+            fingerprint=str(listed["fingerprint"]),
+        )
+        self.assertTrue(written["written"])
+        self.assertFalse((stick / ".DS_Store").exists())
+        self.assertTrue((stick / "PIONEER" / "rekordbox" / "export.pdb").is_file())
+
+    def test_plain_dot_underscore_file_is_not_clutter(self) -> None:
+        stick = self._world()
+        fake = stick / "Music" / "._my_mix.mp3"
+        _touch(fake, "not appledouble")
+        plan = stick_cleanup.preview(stick, cleanup=False)
+        names = {row["rel"] for row in plan["files"]}
+        self.assertNotIn("Music/._my_mix.mp3", names)
+        written = stick_cleanup.apply(
+            stick,
+            cleanup=True,
+            confirm=True,
+            fingerprint=str(plan["fingerprint"]),
+        )
+        self.assertTrue(written["written"])
+        self.assertTrue(fake.is_file())
+        self.assertEqual(fake.read_text(encoding="utf-8"), "not appledouble")
+
+    def test_running_apps_refuse_cleanup(self) -> None:
+        stick = self._world()
+        plan = stick_cleanup.preview(stick, cleanup=False)
+        with mock.patch("snapshots.serato_dj_running", return_value=True):
+            with self.assertRaises(LibraryError):
+                stick_cleanup.apply(
+                    stick,
+                    cleanup=True,
+                    confirm=True,
+                    fingerprint=str(plan["fingerprint"]),
+                )
+        self.assertTrue((stick / ".DS_Store").is_file())
+        with mock.patch("other_dj.apps_open", return_value=["rekordbox"]):
+            with self.assertRaises(LibraryError):
+                stick_cleanup.apply(
+                    stick,
+                    cleanup=True,
+                    confirm=True,
+                    fingerprint=str(plan["fingerprint"]),
+                )
+        self.assertTrue((stick / "Thumbs.db").is_file())
+
+    def test_symlink_swap_does_not_delete_export(self) -> None:
+        stick = self._world()
+        plan = stick_cleanup.preview(stick, cleanup=False)
+        real_scan = stick_cleanup._scan
+
+        def swapping_scan(root: Path) -> list[dict[str, object]]:
+            files = real_scan(root)
+            clutter = stick / ".DS_Store"
+            if clutter.is_file() and not clutter.is_symlink():
+                clutter.unlink()
+                clutter.symlink_to(stick / "PIONEER" / "rekordbox" / "export.pdb")
+            return files
+
+        with mock.patch("stick_cleanup._scan", side_effect=swapping_scan):
+            with self.assertRaises(LibraryError):
+                stick_cleanup.apply(
+                    stick,
+                    cleanup=True,
+                    confirm=True,
+                    fingerprint=str(plan["fingerprint"]),
+                )
+        self.assertEqual(
+            (stick / "PIONEER" / "rekordbox" / "export.pdb").read_text(encoding="utf-8"),
+            "pdb",
+        )
+        self.assertTrue((stick / "Thumbs.db").is_file())
 
     def test_symlink_clutter_is_not_listed_or_followed(self) -> None:
         stick = self._world()

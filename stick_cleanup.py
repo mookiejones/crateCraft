@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import uuid
 from collections.abc import Mapping
 from pathlib import Path
@@ -33,6 +34,8 @@ JOURNAL_NAME = "stick-cleanup-undo"
 MAX_FILES = 4000
 MAX_DIRS = 400
 CLUTTER_NAMES = frozenset({".ds_store", "thumbs.db"})
+APPLEDOUBLE_MAGIC = b"\x00\x05\x16\x07"
+REKORDBOX = "Quit rekordbox first. Nothing was changed."
 
 INVALID = "That request is not valid."
 CHOOSE_STICK = "Choose a gig or backup stick."
@@ -124,6 +127,7 @@ def apply(
         return _report(root, plan, preview=True, written=False, snapshot_id="")
     if fingerprint != plan["fingerprint"]:
         raise LibraryError(FINGERPRINT, 409)
+    _require_apps()
     if not files:
         return _report(root, plan, preview=False, written=False, snapshot_id="")
     journal = _Journal(root)
@@ -133,11 +137,16 @@ def apply(
             if rel is None:
                 raise LibraryError(FINGERPRINT, 409)
             path = _safe_under(root, rel)
-            if path is None or os.path.islink(path) or not os.path.isfile(path):
+            if (
+                path is None
+                or _is_link(path)
+                or not os.path.isfile(path)
+                or not _listed_clutter(path)
+            ):
                 raise LibraryError(FINGERPRINT, 409)
             journal.remember(Path(path), rel)
             os.unlink(path)
-            if os.path.exists(path):
+            if os.path.lexists(path):
                 raise LibraryError(VERIFY, 409)
         journal.save()
     except LibraryError:
@@ -170,7 +179,11 @@ def undo(stick: Path, snapshot_id: str, *, confirm: bool) -> dict[str, object]:
     root = _require_stick(stick, write=confirm is True)
     journal = _Journal.load(snapshot_id)
     root_real = _realpath_under_fs(os.fspath(root))
-    if journal is None or root_real is None or os.fspath(journal.root) != root_real:
+    if (
+        journal is None
+        or root_real is None
+        or _fold_path(os.fspath(journal.root)) != _fold_path(root_real)
+    ):
         raise LibraryError(UNDO_MISSING, 409)
     if not confirm:
         return {
@@ -180,6 +193,7 @@ def undo(stick: Path, snapshot_id: str, *, confirm: bool) -> dict[str, object]:
             "stick": str(root),
             "files": journal.files,
         }
+    _require_apps()
     try:
         journal.restore()
     except OSError as exc:
@@ -240,12 +254,27 @@ def is_clutter(name: str) -> bool:
 
     Returns:
         True for ``.DS_Store``, ``Thumbs.db``, and AppleDouble ``._`` names.
+        A ``._`` name still needs the AppleDouble header before it is listed.
     """
     if not name or name in {".", ".."} or "/" in name or "\\" in name or "\x00" in name:
         return False
-    if name.startswith("._"):
+    if name.startswith("._") and len(name) > 2:
         return True
     return name.casefold() in CLUTTER_NAMES
+
+
+def _listed_clutter(path: str) -> bool:
+    """Return whether ``path`` is a clutter file this cleanup may delete."""
+    name = os.path.basename(path)
+    if not is_clutter(name):
+        return False
+    if not name.startswith("._"):
+        return True
+    try:
+        with open(path, "rb") as handle:
+            return handle.read(4) == APPLEDOUBLE_MAGIC
+    except OSError:
+        return False
 
 
 def _scan(root: Path) -> list[dict[str, object]]:
@@ -264,7 +293,7 @@ def _scan(root: Path) -> list[dict[str, object]]:
         for name in dirnames:
             child = here / name
             try:
-                if os.path.islink(child):
+                if _is_link(os.fspath(child)):
                     continue
             except OSError:
                 continue
@@ -275,10 +304,10 @@ def _scan(root: Path) -> list[dict[str, object]]:
                 continue
             path = here / name
             try:
-                if os.path.islink(path) or not os.path.isfile(path):
+                if _is_link(os.fspath(path)) or not os.path.isfile(path):
                     continue
                 safe = _safe_under(root, path.relative_to(root).as_posix())
-                if safe is None:
+                if safe is None or not _listed_clutter(safe):
                     continue
                 stat = os.stat(safe)
             except (OSError, LibraryError, ValueError):
@@ -301,7 +330,6 @@ def _plan(root: Path, files: list[dict[str, object]], *, cleanup: bool) -> dict[
     """Build the fingerprint and the listed files."""
     body = {
         "stick": str(root),
-        "cleanup": cleanup is True,
         "files": files,
     }
     encoded = json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -345,6 +373,13 @@ def _fs_prefix(path: str) -> str:
     return os.path.abspath(os.sep)
 
 
+def _fold_path(path: str) -> str:
+    """Fold path case on Windows and macOS, where volumes ignore case."""
+    if os.name == "nt" or sys.platform == "darwin":
+        return path.casefold()
+    return path
+
+
 def _realpath_under_fs(path: str) -> str | None:
     """Return a real path that stays under the filesystem root.
 
@@ -355,9 +390,10 @@ def _realpath_under_fs(path: str) -> str | None:
         normalized = os.path.normpath(os.path.realpath(path))
     except (OSError, ValueError):
         return None
-    prefix = _fs_prefix(normalized)
+    prefix = _fold_path(_fs_prefix(normalized))
+    checked = _fold_path(normalized)
     # CodeQL accepts this check only as its own true branch, after realpath.
-    if not prefix or not normalized.startswith(prefix):
+    if not prefix or not checked.startswith(prefix):
         return None
     return normalized
 
@@ -372,22 +408,18 @@ def _require_stick(stick: Path, *, write: bool) -> Path:
     if not text or text == "." or "\x00" in text or not os.path.isabs(text):
         raise LibraryError(CHOOSE_STICK, 400)
     absolute = os.path.abspath(text)
-    prefix = _fs_prefix(absolute)
-    if not prefix or not absolute.startswith(prefix):
+    prefix = _fold_path(_fs_prefix(absolute))
+    if not prefix or not _fold_path(absolute).startswith(prefix):
         raise LibraryError(drive_roles.NOT_CONNECTED, 400)
     key = drive_roles.volume_key(absolute)
     root = os.path.abspath(key)
-    root_prefix = _fs_prefix(root)
-    if not root_prefix or not root.startswith(root_prefix):
+    root_prefix = _fold_path(_fs_prefix(root))
+    if not root_prefix or not _fold_path(root).startswith(root_prefix):
         raise LibraryError(drive_roles.NOT_A_DRIVE, 400)
-    if not absolute.startswith(root):
-        raise LibraryError(NOT_STICK_ROOT, 400)
-    if absolute != root and not absolute.startswith(root + os.sep):
-        raise LibraryError(NOT_STICK_ROOT, 400)
-    if absolute != root:
+    if _fold_path(absolute) != _fold_path(root):
         raise LibraryError(NOT_STICK_ROOT, 400)
     try:
-        if os.path.islink(absolute) or os.path.islink(root):
+        if _is_link(absolute) or _is_link(root):
             raise LibraryError(STICK_SHORTCUT, 400)
         if not os.path.isdir(absolute) or not os.path.isdir(root):
             raise LibraryError(drive_roles.NOT_CONNECTED, 400)
@@ -397,7 +429,7 @@ def _require_stick(stick: Path, *, write: bool) -> Path:
     volume_real = _realpath_under_fs(root)
     if real is None or volume_real is None:
         raise LibraryError(drive_roles.NOT_CONNECTED, 400)
-    if real != volume_real:
+    if _fold_path(real) != _fold_path(volume_real):
         raise LibraryError(NOT_STICK_ROOT, 400)
     if write:
         drive_roles.assert_writable(drive_roles.get_role(key))
@@ -418,8 +450,42 @@ def _safe_rel(rel: str) -> str | None:
     return rel
 
 
+def _is_link(path: str) -> bool:
+    """Return whether ``path`` is a symlink or a Windows junction."""
+    try:
+        if os.path.islink(path):
+            return True
+        isjunction = getattr(os.path, "isjunction", None)
+        return bool(isjunction and isjunction(path))
+    except OSError:
+        return True
+
+
+def _no_links_under(base: str, joined: str) -> bool:
+    """Return whether every component from ``base`` to ``joined`` is a real path."""
+    try:
+        relative = os.path.relpath(joined, base)
+    except ValueError:
+        return False
+    if relative in (os.curdir, ""):
+        return not _is_link(base)
+    current = base
+    for part in Path(relative).parts:
+        if part in ("", ".", ".."):
+            return False
+        current = os.path.join(current, part)
+        if _is_link(current):
+            return False
+    return True
+
+
 def _safe_under(root: Path, rel: str) -> str | None:
-    """Join ``rel`` under the stick and keep it only when realpath stays inside."""
+    """Join ``rel`` under the stick and keep the listed path, not a resolved target.
+
+    A symlink or junction on the listed path, or on a parent under the stick,
+    is refused. ``realpath`` must equal the joined path so a swap cannot
+    redirect the delete onto another file inside the stick.
+    """
     safe_rel = _safe_rel(rel)
     if safe_rel is None:
         return None
@@ -427,15 +493,37 @@ def _safe_under(root: Path, rel: str) -> str | None:
     if base is None:
         return None
     joined = os.path.normpath(os.path.join(base, safe_rel))
+    prefix = base if base.endswith(os.sep) else base + os.sep
+    checked_joined = _fold_path(joined)
+    checked_prefix = _fold_path(prefix)
+    if checked_joined != _fold_path(base) and not checked_joined.startswith(checked_prefix):
+        return None
+    if not _no_links_under(base, joined):
+        return None
     try:
         full = os.path.normpath(os.path.realpath(joined))
     except (OSError, ValueError):
         return None
-    prefix = base if base.endswith(os.sep) else base + os.sep
+    checked_full = _fold_path(full)
     # CodeQL accepts this check only as its own true branch, after realpath.
-    if full != base and not full.startswith(prefix):
+    if checked_full != _fold_path(base) and not checked_full.startswith(checked_prefix):
         return None
-    return full
+    if checked_full != checked_joined:
+        return None
+    if not is_clutter(os.path.basename(joined)):
+        return None
+    return joined
+
+
+def _require_apps() -> None:
+    """Refuse a stick write while Serato DJ or rekordbox is open."""
+    import other_dj
+    import snapshots
+
+    if snapshots.serato_dj_running():
+        raise LibraryError(drive_roles.SERATO_MESSAGE, 409)
+    if other_dj.apps_open(["rekordbox"]):
+        raise LibraryError(REKORDBOX, 409)
 
 
 def _journal_dir() -> Path:
@@ -499,7 +587,9 @@ class _Journal:
                 raise OSError(UNDO_CHANGED)
             dest = Path(dest_text)
             dest.parent.mkdir(parents=True, exist_ok=True)
-            if dest.exists() and dest.is_file() and not os.path.islink(dest):
+            if dest.exists() and not _listed_clutter(os.fspath(dest)):
+                raise OSError(UNDO_CHANGED)
+            if dest.exists() and dest.is_file() and not _is_link(os.fspath(dest)):
                 if dest.read_bytes() == source.read_bytes():
                     continue
                 raise OSError(UNDO_CHANGED)

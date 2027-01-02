@@ -122407,14 +122407,16 @@ ${card.lines.join(`
   var token13 = 0, last7 = null, listed = !1;
   function wireStickCleanup() {
     let panel = el("stick-panel");
-    panel.dataset.stickCleanupWired !== "true" && (panel.dataset.stickCleanupWired = "true", el("stick-cleanup-opt").checked = !1, el("stick-cleanup-list").addEventListener("click", () => {
+    panel.dataset.stickCleanupWired !== "true" && (panel.dataset.stickCleanupWired = "true", el("stick-cleanup-opt").checked = !1, el("stick-cleanup-opt").addEventListener("change", () => {
+      paintCleanup();
+    }), el("stick-cleanup-list").addEventListener("click", () => {
       listCleanup();
     }), el("stick-cleanup-delete").addEventListener("click", () => {
       deleteCleanup();
     }), el("stick-cleanup-undo").addEventListener("click", () => {
       undoCleanup();
     }), el("stick-drive").addEventListener("change", () => {
-      listed = !1, last7 = null, paintCleanup();
+      listed = !1, last7 = null, el("stick-cleanup-status").textContent = "", el("stick-cleanup-files").replaceChildren(), paintCleanup();
     }), paintCleanup());
   }
   function repaintStickCleanup() {
@@ -122434,7 +122436,9 @@ ${card.lines.join(`
         cleanup: el("stick-cleanup-opt").checked
       });
       if (mine !== token13) return;
-      last7 = plan, listed = !0, paintCleanup();
+      last7 = plan, listed = !0, el("stick-cleanup-status").textContent = t("stick.cleanupListed", {
+        count: (plan.files ?? []).length
+      }), paintCleanup();
     } catch (error2) {
       if (mine !== token13) return;
       fail11(failureOf(error2).message || t("stick.cleanupUnreachable"));
@@ -122470,7 +122474,10 @@ ${card.lines.join(`
         fingerprint: last7.fingerprint || ""
       });
       if (mine !== token13) return;
-      last7 = written, listed = !0, el("stick-cleanup-status").textContent = written.written ? t("stick.cleanupDeleted", { count: files.length }) : t("stick.cleanupEmpty"), paintCleanup();
+      last7 = {
+        ...written,
+        files: []
+      }, written.snapshot_id ? last7.snapshot_id = written.snapshot_id : delete last7.snapshot_id, listed = !1, el("stick-cleanup-status").textContent = written.written ? t("stick.cleanupDeleted", { count: files.length }) : t("stick.cleanupEmpty"), paintCleanup();
     } catch (error2) {
       if (mine !== token13) return;
       fail11(failureOf(error2).message || t("stick.cleanupUnreachable"));
@@ -122497,7 +122504,10 @@ ${card.lines.join(`
         confirm: !0
       });
       if (mine !== token13) return;
-      last7 = restored, listed = !1, el("stick-cleanup-status").textContent = t("stick.cleanupUndone"), paintCleanup();
+      last7 = {
+        ...restored,
+        files: []
+      }, listed = !1, el("stick-cleanup-files").replaceChildren(), el("stick-cleanup-status").textContent = t("stick.cleanupUndone"), paintCleanup();
     } catch (error2) {
       if (mine !== token13) return;
       fail11(failureOf(error2).message || t("stick.cleanupUnreachable"));
@@ -122505,7 +122515,7 @@ ${card.lines.join(`
   }
   function paintCleanup() {
     let opt = el("stick-cleanup-opt"), files = last7?.files ?? [], list = el("stick-cleanup-files");
-    if (list.replaceChildren(), listed) {
+    if (list.replaceChildren(), listed)
       if (files.length)
         for (let row of files) {
           let item = document.createElement("li");
@@ -122515,8 +122525,6 @@ ${card.lines.join(`
         let empty = document.createElement("li");
         empty.textContent = t("stick.cleanupEmpty"), list.append(empty);
       }
-      el("stick-cleanup-status").textContent || (el("stick-cleanup-status").textContent = t("stick.cleanupListed", { count: files.length }));
-    }
     el("stick-cleanup-delete").disabled = !opt.checked || !listed || files.length === 0, el("stick-cleanup-undo").disabled = !last7?.snapshot_id;
   }
   function fail11(message) {

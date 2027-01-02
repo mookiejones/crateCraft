@@ -6,7 +6,7 @@ It does not write the stick or the library. It does not format or repair the dri
 
 CDJ-3000X, CDJ-1500X, XDJ-AZ, XDJ-AN, OPUS-QUAD, and OMNIS-DUO need a OneLibrary stick. This check names those players. It does not build that stick.
 
-**Stick cleanup** stays off. **List files** names `.DS_Store`, `Thumbs.db`, and AppleDouble `._` files before anything is deleted. Turn **Clean stick clutter** on, list the files, then confirm. Audio, crates, and export databases stay. **Undo cleanup** puts those files back.
+**Stick cleanup** stays off. **List files** names `.DS_Store`, `Thumbs.db`, and AppleDouble `._` files before anything is deleted. A `._` name without an AppleDouble header stays. Turn **Clean stick clutter** on after that list, then confirm. Quit Serato DJ and rekordbox first. Audio, crates, and export databases stay. **Undo cleanup** puts those files back.
 
 ## Run the check
 
