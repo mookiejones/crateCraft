@@ -46,6 +46,7 @@
 [Won't play](Wont-Play)
 [djay view](Djay-View)
 [USB stick presets](USB-Stick-Presets)
+[Rebuild stick](Rebuild-Stick)
 [Lost and found](Lost-and-Found)
 [Clone a gig USB](Clone-Gig-USB)
 [Prep for gig](Prep-for-Gig)

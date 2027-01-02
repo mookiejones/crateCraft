@@ -113,6 +113,7 @@ import tempo_drift
 import telemetry
 import tonight_crates
 import usb_presets
+import stick_layout
 import lost_and_found
 import review_crates
 import played_tonight
@@ -2137,6 +2138,9 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/lost-and-found":
                 self.send_json(lost_and_found.listing())
                 return
+            if parsed.path == "/api/stick-layout":
+                self.send_json(stick_layout.listing())
+                return
             if parsed.path == "/api/crate-pins":
                 self.send_json(crate_pins.report(require_space(query_text(query, "space"))))
                 return
@@ -3038,6 +3042,7 @@ class Handler(BaseHTTPRequestHandler):
                     history = parsed.path == "/api/history-stats"
                     tonight = parsed.path == "/api/tonight"
                     usb_preset = parsed.path == "/api/usb-presets"
+                    rebuilding = parsed.path == "/api/stick-layout"
                     reviewing = parsed.path == "/api/review-crates"
                     culling = parsed.path == "/api/cull"
                     relinking = parsed.path == "/api/crate-relink"
@@ -3077,6 +3082,16 @@ class Handler(BaseHTTPRequestHandler):
                             usb_preset
                             and (
                                 payload.get("action") in ("preview", "save", "delete")
+                                or (
+                                    payload.get("action") in ("apply", "undo")
+                                    and payload.get("confirm") is not True
+                                )
+                            )
+                        )
+                        or (
+                            rebuilding
+                            and (
+                                payload.get("action") == "preview"
                                 or (
                                     payload.get("action") in ("apply", "undo")
                                     and payload.get("confirm") is not True
@@ -3392,6 +3407,8 @@ class Handler(BaseHTTPRequestHandler):
                         result = reanalyze.action(request)
                     elif usb_preset:
                         result = usb_presets.action(dict(payload))
+                    elif rebuilding:
+                        result = stick_layout.action(dict(payload))
                     elif tonight:
                         request = dict(payload)
                         request["space"] = require_space(optional_text(payload.get("space")))
