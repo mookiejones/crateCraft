@@ -420,6 +420,9 @@ export interface UsbPlaylistDriftReport {
   export_hunch?: string;
   export_hunch_verified?: boolean;
   unchanged?: boolean;
+  onelibrary_players?: string[];
+  onelibrary_players_verified?: boolean;
+  convert_step?: boolean;
   error?: string;
 }
 
@@ -1006,10 +1009,24 @@ export interface LogsPayload {
   error?: string;
 }
 
+export interface RekordboxCarryRow {
+  id?: string;
+  carries?: string;
+}
+
+export interface RekordboxOnelibraryWarning {
+  players?: string[];
+  verified?: boolean;
+  convert?: boolean;
+  writes_onelibrary?: boolean;
+}
+
 export interface RekordboxReport {
   xml?: string;
   report?: string[];
   loss_codes?: string[];
+  carry_over?: RekordboxCarryRow[];
+  onelibrary?: RekordboxOnelibraryWarning;
   error?: string;
 }
 

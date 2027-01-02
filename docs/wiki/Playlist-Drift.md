@@ -11,3 +11,5 @@ flowchart LR
 ```
 
 A missing or unreadable library is not a pass. crateCraft does not merge the two libraries. Whether a crateCraft export ever lands both libraries on a stick without rekordbox stays unverified.
+
+The report names CDJ-3000X, CDJ-1500X, XDJ-AZ, XDJ-AN, OPUS-QUAD, and OMNIS-DUO as needing OneLibrary. Those players need a rekordbox convert step. The player list is unverified on a captured stick. A playlist that exists in only one library is named.

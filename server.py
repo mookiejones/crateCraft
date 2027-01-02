@@ -102,6 +102,7 @@ import stick_backup
 import stick_clone
 import stick_cues
 import stick_import
+import stick_cleanup
 import stick_health
 import stick_masters
 import stick_rekordbox
@@ -2123,6 +2124,10 @@ class Handler(BaseHTTPRequestHandler):
                 drive = query_text(query, "drive", "") or ""
                 self.send_json(usb_playlist_drift.check(drive))
                 return
+            if parsed.path == "/api/stick-cleanup":
+                drive = query_text(query, "drive", "") or ""
+                self.send_json(stick_cleanup.listing(drive))
+                return
             if parsed.path == "/api/gig-checklist":
                 self.send_json(
                     gig_checklist.report(
@@ -2723,6 +2728,11 @@ class Handler(BaseHTTPRequestHandler):
                             "playlists_updated": identity.get("updated_count", 0),
                             "playlists_added": identity.get("added_count", 0),
                             "playlists_suffixed": identity.get("suffixed", []),
+                            "carry_over": rekordbox.carry_over_table(
+                                memory_cues=memory,
+                                hot_loops=hot_loops,
+                            ),
+                            "onelibrary": rekordbox.onelibrary_warning(),
                         }
                     )
                     return
@@ -2896,6 +2906,12 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/lost-and-found":
             try:
                 self.send_json(lost_and_found.action(payload))
+            except library.LibraryError as exc:
+                self.send_json(exc.to_json(), status=exc.status)
+            return
+        if parsed.path == "/api/stick-cleanup":
+            try:
+                self.send_json(stick_cleanup.action(payload))
             except library.LibraryError as exc:
                 self.send_json(exc.to_json(), status=exc.status)
             return

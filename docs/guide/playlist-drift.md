@@ -21,6 +21,8 @@ When they differ, the page names each playlist and says whether it is only in De
 
 A missing or unreadable library file is named and does not pass.
 
+The report names the OneLibrary players from the research note: CDJ-3000X, CDJ-1500X, XDJ-AZ, XDJ-AN, OPUS-QUAD, and OMNIS-DUO. Those players need a rekordbox convert step. The list is unverified on a captured stick.
+
 The report also says the crateCraft export hunch is unverified: whether an export ever lands both libraries on a stick without rekordbox.
 
 **Compare playlists** stays on while Serato is open.

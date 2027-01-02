@@ -26,11 +26,14 @@ import type {
   MergeCrate,
   MergeCueCopy,
   MergePreview,
+  RekordboxCarryRow,
+  RekordboxOnelibraryWarning,
   RelinkCandidate,
   RelinkMatch,
   RelinkPlan,
   SettingsPayload,
   Track,
+  UsbPlaylistDriftReport,
 } from "../api-types";
 import { bridge } from "../bridge";
 import { bindCrateActions } from "../crates/crate-store";
@@ -54,7 +57,7 @@ import {
   selectedDuplicateGroup,
   setNotice,
 } from "./views";
-import { serverMessage, t } from "../i18n";
+import { serverMessage, t, type MessageKey } from "../i18n";
 import type { SessionFlush } from "../api-types";
 import { confirmFreshCrates } from "../session-flush";
 import { mergeStemsLines } from "../files/stems-view";
@@ -270,6 +273,141 @@ export async function saveRekordboxExport(): Promise<void> {
  * @param added Playlists this export adds.
  * @returns Nothing.
  */
+const CARRY_ITEM: Record<string, MessageKey> = {
+  crates: "rekordbox.carry.crates",
+  hot_cues: "rekordbox.carry.hotCues",
+  memory_cues: "rekordbox.carry.memoryCues",
+  loops: "rekordbox.carry.loops",
+  beatgrid: "rekordbox.carry.beatgrid",
+  key: "rekordbox.carry.key",
+  color: "rekordbox.carry.color",
+  cue_colors: "rekordbox.carry.cueColors",
+  cue_names: "rekordbox.carry.cueNames",
+  wav_key: "rekordbox.carry.wavKey",
+  flips: "rekordbox.carry.flips",
+  stems: "rekordbox.carry.stems",
+  analysis: "rekordbox.carry.analysis",
+  smart_rules: "rekordbox.carry.smartRules",
+  streaming: "rekordbox.carry.streaming",
+  cloud: "rekordbox.carry.cloud",
+  usb: "rekordbox.carry.usb",
+};
+
+const CARRY_NOTE: Record<string, MessageKey> = {
+  crates: "rekordbox.carryNote.crates",
+  hot_cues: "rekordbox.carryNote.hotCues",
+  memory_cues: "rekordbox.carryNote.memoryCues",
+  loops: "rekordbox.carryNote.loops",
+  beatgrid: "rekordbox.carryNote.beatgrid",
+  key: "rekordbox.carryNote.key",
+  color: "rekordbox.carryNote.color",
+  cue_colors: "rekordbox.carryNote.cueColors",
+  cue_names: "rekordbox.carryNote.cueNames",
+  wav_key: "rekordbox.carryNote.wavKey",
+  flips: "rekordbox.carryNote.flips",
+  stems: "rekordbox.carryNote.stems",
+  analysis: "rekordbox.carryNote.analysis",
+  smart_rules: "rekordbox.carryNote.smartRules",
+  streaming: "rekordbox.carryNote.streaming",
+  cloud: "rekordbox.carryNote.cloud",
+  usb: "rekordbox.carryNote.usb",
+};
+
+function carryStatus(value: string | undefined): string {
+  if (value === "yes") return t("rekordbox.carry.yes");
+  if (value === "partial") return t("rekordbox.carry.partial");
+  return t("rekordbox.carry.no");
+}
+
+/**
+ * Paint the carry-over table and the OneLibrary player warning.
+ *
+ * Missing rows leave the table empty. Player names come from the report.
+ *
+ * @param rows Carry-over rows from the export.
+ * @param warning OneLibrary player warning from the export.
+ * @returns Nothing.
+ */
+function fillRekordboxCarry(
+  rows: RekordboxCarryRow[] | undefined,
+  warning: RekordboxOnelibraryWarning | undefined,
+): void {
+  const table = el("rekordbox-carry");
+  const body = table.tBodies[0] ?? table.createTBody();
+  body.replaceChildren();
+  for (const row of rows ?? []) {
+    const id = row.id || "";
+    const itemKey = CARRY_ITEM[id];
+    const noteKey = CARRY_NOTE[id];
+    if (!itemKey || !noteKey) continue;
+    const tr = document.createElement("tr");
+    const item = document.createElement("th");
+    item.scope = "row";
+    item.textContent = t(itemKey);
+    const status = document.createElement("td");
+    status.textContent = carryStatus(row.carries);
+    const note = document.createElement("td");
+    note.textContent = t(noteKey);
+    tr.append(item, status, note);
+    body.append(tr);
+  }
+  const players = (warning?.players ?? []).filter((name) => name.trim());
+  const line = el("rekordbox-onelibrary");
+  if (!players.length) {
+    line.textContent = t("rekordbox.convertStep");
+    return;
+  }
+  const verified = warning?.verified === true ? "" : ` ${t("rekordbox.playersUnverified")}`;
+  line.textContent = `${t("rekordbox.onelibrary", { players: players.join(", ") })} ${t("rekordbox.convertStep")}${verified}`;
+}
+
+/**
+ * Compare Device Library and OneLibrary playlists on the stick named
+ * in the export dialog. An empty path does not ask the server.
+ *
+ * @returns {Promise<void>}
+ */
+async function compareRekordboxStick(): Promise<void> {
+  const drive = el("rekordbox-drift-drive").value.trim();
+  const reportEl = el("rekordbox-drift-report");
+  reportEl.replaceChildren();
+  if (!drive) {
+    reportEl.textContent = t("usbdrift.need");
+    return;
+  }
+  try {
+    const response = await fetch(`/api/usb-playlist-drift?drive=${encodeURIComponent(drive)}`);
+    const payload = await response.json() as UsbPlaylistDriftReport;
+    if (!response.ok || typeof payload.error === "string") {
+      reportEl.textContent = serverMessage(payload, t("usbdrift.unreachable"));
+      return;
+    }
+    const findings = payload.findings ?? [];
+    const status = document.createElement("p");
+    status.textContent = payload.in_sync
+      ? t("usbdrift.none")
+      : t("usbdrift.drift", { count: findings.length });
+    reportEl.append(status);
+    for (const row of findings) {
+      const item = document.createElement("p");
+      const kind = row.kind === "only_device"
+        ? t("usbdrift.onlyDevice")
+        : row.kind === "only_onelibrary"
+          ? t("usbdrift.onlyOnelibrary")
+          : row.kind === "tracks_differ"
+            ? t("usbdrift.tracksDiffer")
+            : (row.kind || "");
+      item.textContent = row.name ? `${row.name} — ${kind}` : kind;
+      reportEl.append(item);
+    }
+    const fix = document.createElement("p");
+    fix.textContent = t("usbdrift.fix");
+    reportEl.append(fix);
+  } catch (error) {
+    reportEl.textContent = failureOf(error).message || t("usbdrift.unreachable");
+  }
+}
+
 function fillRekordboxReport(
   lines: string[],
   updated = 0,
@@ -363,6 +501,9 @@ function fetchRekordboxReport(): void {
       rekordboxFullToken = rekordboxRecordToken;
       const counts = rekordboxIdentity(body);
       fillRekordboxReport(body.report || [], counts.updated, counts.added);
+      lastCarryRows = body.carry_over;
+      lastOnelibrary = body.onelibrary;
+      fillRekordboxCarry(lastCarryRows, lastOnelibrary);
       smartRows = readSmartCrates(body);
       paintRekordboxSmart();
       const flush = body.session_flush as SessionFlush | undefined;
@@ -1139,7 +1280,13 @@ export function repaintDialogs(): void {
     fillRelinkBanner();
     renderRelinkRows();
   }
+  if (el("rekordbox-dialog").open) {
+    fillRekordboxCarry(lastCarryRows, lastOnelibrary);
+  }
 }
+
+let lastCarryRows: RekordboxCarryRow[] | undefined;
+let lastOnelibrary: RekordboxOnelibraryWarning | undefined;
 
 async function saveConsent(value: boolean, status: HTMLElement) {
   return saveSharing(value, status);
@@ -1462,6 +1609,9 @@ export function wireDialogs(): void {
   el("rekordbox-key").addEventListener("change", saveExportBar);
   el("rekordbox-previous").addEventListener("change", () => {
     if (el("rekordbox-dialog").open) requestRekordboxReport();
+  });
+  el("rekordbox-drift-run").addEventListener("click", () => {
+    void compareRekordboxStick();
   });
   loadPrivacy().catch((error: unknown) => {
     setNotice(failureOf(error).message || t("sharing.loadFailedOff"), "error");

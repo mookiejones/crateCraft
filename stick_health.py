@@ -8,8 +8,8 @@ and free space are reported with that sample.
 
 export.pdb, OneLibrary, and ``_Serato_`` each get a coverage line.
 An item that was not checked is never marked passed. CDJ-3000X, XDJ-AZ,
-and OPUS-QUAD are named as needing OneLibrary. This module does not
-build that stick.
+OPUS-QUAD, CDJ-1500X, XDJ-AN, and OMNIS-DUO are named as needing
+OneLibrary. This module does not build that stick.
 
 Nothing here writes the stick, the Serato library, or a format of the
 drive. A drive that holds a Time Machine backup or a ``_Serato_`` folder
@@ -102,7 +102,16 @@ SKIP_MOUNTS = frozenset({
     "/mnt",
     "/Volumes",
 })
-ONELIBRARY_PLAYERS = ("CDJ-3000X", "XDJ-AZ", "OPUS-QUAD")
+# Players named in docs/onelibrary.md. crateCraft has not confirmed this
+# list on a captured stick, so callers mark it unverified.
+ONELIBRARY_PLAYERS = (
+    "CDJ-3000X",
+    "CDJ-1500X",
+    "XDJ-AZ",
+    "XDJ-AN",
+    "OPUS-QUAD",
+    "OMNIS-DUO",
+)
 COVERAGE_IDS = ("export_pdb", "onelibrary", "serato")
 HEALTH_NAME = "stick-health.json"
 HEALTH_CAP = 40

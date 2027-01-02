@@ -129,6 +129,20 @@ function paint(report: UsbPlaylistDriftReport): void {
     library: statusWord(report.onelibrary),
   });
   reportEl.append(coverage);
+  const players = (report.onelibrary_players ?? []).filter((name) => name.trim());
+  if (players.length) {
+    const warning = document.createElement("p");
+    warning.textContent = t("usbdrift.players", { players: players.join(", ") });
+    reportEl.append(warning);
+    const convert = document.createElement("p");
+    convert.textContent = t("usbdrift.convert");
+    reportEl.append(convert);
+    if (report.onelibrary_players_verified !== true) {
+      const unverified = document.createElement("p");
+      unverified.textContent = t("usbdrift.playersUnverified");
+      reportEl.append(unverified);
+    }
+  }
   if (!findings.length) return;
   const list = document.createElement("ul");
   for (const row of findings) {

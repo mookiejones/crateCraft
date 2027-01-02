@@ -28,6 +28,7 @@ from pathlib import Path
 
 import export_pdb
 import library
+import stick_health
 
 PAGE_SIZE = export_pdb.PAGE_SIZE
 TABLE_TRACKS = 0
@@ -110,6 +111,9 @@ def check(drive: str) -> dict[str, object]:
         "export_hunch_verified": False,
         "unchanged": unchanged,
         "merge": False,
+        "onelibrary_players": list(stick_health.ONELIBRARY_PLAYERS),
+        "onelibrary_players_verified": False,
+        "convert_step": True,
     }
 
 
