@@ -156,6 +156,7 @@ export interface ElementIds {
   "usb-preset-preview": HTMLButtonElement;
   "usb-preset-apply": HTMLButtonElement;
   "usb-preset-undo": HTMLButtonElement;
+  "usb-preset-resume": HTMLButtonElement;
   "usb-preset-status": HTMLParagraphElement;
   "usb-preset-report": HTMLDivElement;
   "stick-layout-panel": HTMLElement;

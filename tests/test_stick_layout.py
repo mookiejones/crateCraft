@@ -57,6 +57,9 @@ class StickLayoutTests(unittest.TestCase):
         patches = [
             mock.patch.dict(os.environ, {app_config.CONFIG_ENV: str(config)}),
             mock.patch("volumes.volume_of", side_effect=volume_of),
+            mock.patch("drive_check.detect_filesystem", return_value="vfat"),
+            mock.patch("stick_health.partition_map_of", return_value="mbr"),
+            mock.patch("stick_health.volume_readonly", return_value=False),
         ]
         for patch in patches:
             patch.start()
@@ -198,6 +201,17 @@ class StickLayoutTests(unittest.TestCase):
         self.assertEqual((blank / "Music" / "same-a.mp3").read_text(encoding="utf-8"), "aaa")
         self.assertFalse((blank / "Notes").exists())
         self.assertEqual(len(stick_layout.listing()["layouts"]), 1)
+
+    def test_rebuild_refuses_ntfs_before_writing(self) -> None:
+        stick, blank, music, _config = self._world()
+        self._library(music)
+        self._apply_preset(stick, self._save())
+        layout_id = str(stick_layout.listing()["layouts"][0]["id"])
+        with mock.patch("drive_check.detect_filesystem", return_value="ntfs"):
+            with self.assertRaises(LibraryError) as raised:
+                stick_layout.preview(blank, layout_id)
+        self.assertEqual(raised.exception.message, usb_presets.FS_BLOCKED)
+        self.assertFalse((blank / "Music").exists())
 
     def test_missing_track_is_counted_once(self) -> None:
         stick, blank, music, _config = self._world()

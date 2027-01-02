@@ -40,10 +40,17 @@ interface DriveRow {
   role: string;
 }
 
+interface UnfinishedRow {
+  stick: string;
+  snapshot_id: string;
+  preset_id?: string;
+}
+
 interface Listing {
   presets: PresetRow[];
   crates: CrateRow[];
   connected: DriveRow[];
+  unfinished?: UnfinishedRow[];
 }
 
 interface Plan {
@@ -57,6 +64,8 @@ interface Plan {
   notes?: string[];
   snapshot_id?: string;
   writes?: { kind?: string; rel?: string }[];
+  kept_tracks?: { rel?: string; title?: string; reason?: string }[];
+  skipped_tracks?: { title?: string; reason?: string }[];
   error?: string;
   code?: string;
   never_export?: NeverExportReport;
@@ -90,6 +99,9 @@ export function wireUsbPresets(): void {
   });
   el("usb-preset-undo").addEventListener("click", () => {
     void undoPreset();
+  });
+  el("usb-preset-resume").addEventListener("click", () => {
+    void resumePreset();
   });
   el("usb-preset-select").addEventListener("change", () => {
     fillFromSaved();
@@ -130,6 +142,7 @@ export async function loadUsbPresets(): Promise<void> {
       presets: Array.isArray(payload.presets) ? payload.presets : [],
       crates: Array.isArray(payload.crates) ? payload.crates : [],
       connected: Array.isArray(payload.connected) ? payload.connected : [],
+      unfinished: Array.isArray(payload.unfinished) ? payload.unfinished : [],
     };
     paint();
   } catch {
@@ -166,6 +179,7 @@ function paintLocks(): void {
   el("usb-preset-preview").disabled = busy;
   el("usb-preset-apply").disabled = locked;
   el("usb-preset-undo").disabled = locked;
+  el("usb-preset-resume").disabled = locked;
   el("usb-preset-save").disabled = busy;
   el("usb-preset-delete").disabled = busy;
 }
@@ -327,6 +341,10 @@ function paintPlan(plan: Plan): void {
     ...(plan.existing_playlists ?? []).map((row) => t("usbPreset.existing", { name: row.name })),
     ...(plan.notes ?? []).map((code) => noteText(code)),
     ...(plan.writes ?? []).map((row) => row.rel || ""),
+    t("usbPreset.keptTracks", { count: plan.kept_tracks?.length ?? 0 }),
+    ...(plan.kept_tracks ?? []).map((row) => t("usbPreset.keptTrack", { title: row.title || row.rel || "" })),
+    t("usbPreset.skippedTracks", { count: plan.skipped_tracks?.length ?? 0 }),
+    ...(plan.skipped_tracks ?? []).map((row) => t("usbPreset.skippedTrack", { title: row.title || "" })),
     ...neverExportLines(plan.never_export),
   ].filter(Boolean);
   for (const line of lines) {
@@ -432,10 +450,48 @@ async function applyPreset(): Promise<void> {
   }
 }
 
+async function resumePreset(): Promise<void> {
+  if (!state.writable) return;
+  const stick = el("usb-preset-stick").value;
+  const row = (listing?.unfinished ?? []).find((item) => item.stick === stick);
+  if (!stick || !row?.snapshot_id) {
+    fail(t("usbPreset.resumeNone"));
+    return;
+  }
+  if (!(await openConfirm({
+    title: t("usbPreset.resume"),
+    message: t("usbPreset.resumeConfirm", { stick }),
+    confirmLabel: t("usbPreset.resume"),
+  }))) {
+    return;
+  }
+  busy = true;
+  paintLocks();
+  try {
+    const written = await postJSON<Plan>("/api/usb-presets", {
+      action: "resume",
+      confirm: true,
+      stick,
+      snapshot_id: row.snapshot_id,
+    });
+    lastSnapshot = written.snapshot_id || row.snapshot_id;
+    el("usb-preset-status").textContent = written.written ? t("usbPreset.resumed") : t("usbPreset.empty");
+    paintPlan(written);
+    await loadUsbPresets();
+  } catch (error) {
+    handle(error);
+  } finally {
+    busy = false;
+    paintLocks();
+  }
+}
+
 async function undoPreset(): Promise<void> {
   if (!state.writable) return;
   const stick = el("usb-preset-stick").value;
-  if (!stick || !lastSnapshot) {
+  const unfinished = (listing?.unfinished ?? []).find((item) => item.stick === stick);
+  const snapshot = lastSnapshot || unfinished?.snapshot_id || "";
+  if (!stick || !snapshot) {
     fail(t("usbPreset.undoNone"));
     return;
   }
@@ -453,7 +509,7 @@ async function undoPreset(): Promise<void> {
       action: "undo",
       confirm: true,
       stick,
-      snapshot_id: lastSnapshot,
+      snapshot_id: snapshot,
     });
     lastSnapshot = "";
     el("usb-preset-status").textContent = t("usbPreset.undone");
