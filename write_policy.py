@@ -90,6 +90,7 @@ FILESYSTEM_ALLOW: tuple[tuple[str, str], ...] = (
     ("stick_export.py", "Copies stick crates into a snapshot beside settings."),
     ("stick_health.py", "Writes a temp read-back of stick audio and deletes it."),
     ("stick_import.py", "Copies new stick audio into the chosen folder and writes stick-import-undo.json beside settings."),
+    ("stick_layout.py", "Writes last-good-layouts.json beside settings after a successful stick export (#203)."),
     ("stick_masters.py", "Writes WAV or AIFF copies, a stick crate, and the undo journal beside settings."),
     ("stick_rekordbox.py", "Copies rekordbox stick databases beside settings, writes export.pdb, and restores them on the stick."),
     ("tag_cleanup.py", "Writes tag-spellings.json beside settings."),

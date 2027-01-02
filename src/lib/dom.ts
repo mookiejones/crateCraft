@@ -158,6 +158,14 @@ export interface ElementIds {
   "usb-preset-undo": HTMLButtonElement;
   "usb-preset-status": HTMLParagraphElement;
   "usb-preset-report": HTMLDivElement;
+  "stick-layout-panel": HTMLElement;
+  "stick-layout-select": HTMLSelectElement;
+  "stick-layout-stick": HTMLSelectElement;
+  "stick-layout-preview": HTMLButtonElement;
+  "stick-layout-apply": HTMLButtonElement;
+  "stick-layout-undo": HTMLButtonElement;
+  "stick-layout-status": HTMLParagraphElement;
+  "stick-layout-report": HTMLDivElement;
   "lost-found-panel": HTMLElement;
   "lost-found-opt-in": HTMLInputElement;
   "lost-found-name": HTMLInputElement;

@@ -330,6 +330,27 @@
           <p id="usb-preset-status" class="gig-status" role="status" aria-live="polite"></p>
           <div id="usb-preset-report" class="gig-report" tabindex="-1"></div>
         </section>
+        <section id="stick-layout-panel" class="gig-note" aria-labelledby="stick-layout-heading">
+          <h3 id="stick-layout-heading" data-i18n="stickLayout.heading">Rebuild stick</h3>
+          <p id="stick-layout-intro" data-i18n="stickLayout.intro">When a stick dies at the venue, pick the last good layout saved on this computer and write it onto a blank USB. Preview first. Source tracks that are missing locally are named. The original stick is not needed. The stick is never formatted.</p>
+          <div class="browser-bar">
+            <label class="stats-field">
+              <span data-i18n="stickLayout.saved">Saved layout</span>
+              <select id="stick-layout-select" aria-label="Saved stick layout" data-i18n-attr="aria-label:stickLayout.savedLabel"></select>
+            </label>
+            <label class="stats-field">
+              <span data-i18n="stickLayout.stick">Blank gig or backup stick</span>
+              <select id="stick-layout-stick" aria-label="Stick for this rebuild" data-i18n-attr="aria-label:stickLayout.stickLabel"></select>
+            </label>
+          </div>
+          <div class="browser-bar">
+            <button id="stick-layout-preview" type="button" data-i18n="stickLayout.preview">Preview rebuild</button>
+            <button id="stick-layout-apply" type="button" data-i18n="stickLayout.apply">Rebuild stick</button>
+            <button id="stick-layout-undo" type="button" data-i18n="stickLayout.undo">Undo rebuild</button>
+          </div>
+          <p id="stick-layout-status" class="gig-status" role="status" aria-live="polite"></p>
+          <div id="stick-layout-report" class="gig-report" tabindex="-1"></div>
+        </section>
         <section id="lost-found-panel" class="gig-note" aria-labelledby="lost-found-heading">
           <h3 id="lost-found-heading" data-i18n="lostFound.heading">Lost and found</h3>
           <p id="lost-found-intro" data-i18n="lostFound.intro">Write a text file on the gig USB with a name and phone so a finder can reach you. The file is written only when you opt in and enter contact text. An existing file stays until you confirm. The library and the export databases are not changed.</p>
