@@ -129,6 +129,16 @@ class StickCleanupTests(unittest.TestCase):
             )
         self.assertTrue((gig / ".DS_Store").is_file())
 
+    def test_raw_filesystem_prefix_is_required_before_directory_read(self) -> None:
+        stick = self._world()
+        raw = os.path.abspath(str(stick))
+        self.assertEqual(stick_cleanup._raw_under_fs(raw), raw)
+        self.assertTrue(raw.startswith(stick_cleanup._fs_prefix(raw)))
+        self.assertIsNone(stick_cleanup._raw_under_fs("stick"))
+        plan = stick_cleanup.preview(stick, cleanup=False)
+        self.assertFalse(plan["written"])
+        self.assertTrue((stick / ".DS_Store").is_file())
+
     def test_relative_and_parent_paths_are_refused(self) -> None:
         stick = self._world()
         with self.assertRaises(LibraryError):

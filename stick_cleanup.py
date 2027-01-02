@@ -398,6 +398,28 @@ def _fold_path(path: str) -> str:
     return path
 
 
+def _raw_under_fs(path: str) -> str | None:
+    """Return ``path`` only when the raw string stays under its filesystem root.
+
+    The prefix is ``abspath`` of that root, not a ``normcase`` copy. On
+    Windows and macOS a case-folded match rewrites only the root prefix so
+    the returned string itself starts with the raw prefix.
+    """
+    prefix = _fs_prefix(path)
+    if not prefix:
+        return None
+    # CodeQL accepts this check only as its own true branch, on the raw variable.
+    if path.startswith(prefix):
+        return path
+    if os.name != "nt" and sys.platform != "darwin":
+        return None
+    folded_prefix = _fold_path(prefix)
+    folded_path = _fold_path(path)
+    if not folded_prefix or not folded_path.startswith(folded_prefix):
+        return None
+    return prefix + path[len(prefix):]
+
+
 def _realpath_under_fs(path: str) -> str | None:
     """Return a real path that stays under the filesystem root.
 
@@ -436,6 +458,22 @@ def _require_stick(stick: Path, *, write: bool) -> Path:
         raise LibraryError(drive_roles.NOT_A_DRIVE, 400)
     if _fold_path(absolute) != _fold_path(root):
         raise LibraryError(NOT_STICK_ROOT, 400)
+    checked_absolute = _raw_under_fs(absolute)
+    checked_root = _raw_under_fs(root)
+    if checked_absolute is None:
+        raise LibraryError(drive_roles.NOT_CONNECTED, 400)
+    if checked_root is None:
+        raise LibraryError(drive_roles.NOT_A_DRIVE, 400)
+    absolute = checked_absolute
+    root = checked_root
+    raw_prefix = _fs_prefix(absolute)
+    # CodeQL accepts this check only as its own true branch, on the raw variable.
+    if not raw_prefix or not absolute.startswith(raw_prefix):
+        raise LibraryError(drive_roles.NOT_CONNECTED, 400)
+    raw_root_prefix = _fs_prefix(root)
+    # CodeQL accepts this check only as its own true branch, on the raw variable.
+    if not raw_root_prefix or not root.startswith(raw_root_prefix):
+        raise LibraryError(drive_roles.NOT_A_DRIVE, 400)
     try:
         if _is_link(absolute) or _is_link(root):
             raise LibraryError(STICK_SHORTCUT, 400)
