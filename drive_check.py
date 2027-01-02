@@ -1663,29 +1663,52 @@ def _windows_filesystem(path: Path) -> str | None:
     return name or None
 
 
+def _darwin_diskutil_field(text: str, label: str) -> str:
+    """Return one ``diskutil info`` field, or blank."""
+    prefix = label.casefold()
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.casefold().startswith(prefix):
+            return stripped.split(":", 1)[-1].strip()
+    return ""
+
+
 def _darwin_filesystem(path: Path) -> str | None:
     """Return the macOS filesystem name for a path.
+
+    BSD ``stat -f %T`` prints the file type, such as ``/`` for a directory,
+    not the filesystem. ``diskutil info -plist`` names FilesystemType.
 
     Args:
         path: A file or directory on the volume.
 
     Returns:
-        The ``stat -f %T`` name, such as ``msdos`` or ``exfat``, or None.
+        A name such as ``apfs``, ``exfat``, ``hfs``, or ``msdos``, or None.
     """
+    import plistlib
+
     try:
         completed = subprocess.run(
-            ["stat", "-f", "%T", os.fspath(path)],
+            ["diskutil", "info", "-plist", os.fspath(path)],
             check=False,
             capture_output=True,
-            text=True,
-            timeout=2,
+            timeout=4,
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
-    if completed.returncode != 0:
+    if completed.returncode != 0 or not completed.stdout:
         return None
-    name = completed.stdout.strip()
-    return name or None
+    try:
+        payload = plistlib.loads(completed.stdout)
+    except (plistlib.InvalidFileException, ValueError, TypeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    for key in ("FilesystemType", "FilesystemName", "FilesystemPersonality"):
+        value = payload.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return None
 
 
 if __name__ == "__main__":
