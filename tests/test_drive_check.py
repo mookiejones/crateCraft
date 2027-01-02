@@ -1075,7 +1075,7 @@ class FilesystemNameTests(unittest.TestCase):
         self.assertEqual([os.fspath(item) for item in letters], ["D:\\Music\\a.mp3"])
 
     def test_macos_and_windows_filesystem_detection_is_mocked(self) -> None:
-        """macOS asks ``stat``. Windows asks ``GetVolumeInformationW``.
+        """macOS asks ``diskutil info -plist``. Windows asks ``GetVolumeInformationW``.
 
         Returns:
             None.
@@ -1085,13 +1085,22 @@ class FilesystemNameTests(unittest.TestCase):
         root = Path(folder.name)
         completed = unittest.mock.Mock()
         completed.returncode = 0
-        completed.stdout = "exfat\n"
+        completed.stdout = (
+            b'<?xml version="1.0" encoding="UTF-8"?>'
+            b'<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+            b'"http://www.apple.com/DTDs/PropertyList-1.0.dtd">'
+            b'<plist version="1.0"><dict>'
+            b"<key>FilesystemType</key><string>exfat</string>"
+            b"<key>FilesystemName</key><string>ExFAT</string>"
+            b"</dict></plist>"
+        )
         with patch("drive_check.os.name", "posix"), patch(
             "drive_check.sys.platform", "darwin"
         ), patch("drive_check.subprocess.run", return_value=completed) as run:
             self.assertEqual(drive_check.detect_filesystem(root), "exfat")
             run.assert_called()
-            self.assertEqual(run.call_args[0][0][:3], ["stat", "-f", "%T"])
+            self.assertEqual(run.call_args[0][0][:3], ["diskutil", "info", "-plist"])
+            self.assertNotIn("stat", run.call_args[0][0])
 
         kernel = unittest.mock.Mock()
 

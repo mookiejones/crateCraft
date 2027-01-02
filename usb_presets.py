@@ -99,6 +99,9 @@ NOTE_SYNC_UNVERIFIED = "sync_unverified"
 NOTE_SYNC_PLUG = "sync_plug"
 NOTE_EXFAT = "format_exfat"
 NOTE_FAT32_GUID = "format_fat32_guid"
+NOTE_HFS = "format_hfs"
+NOTE_FORMAT_UNKNOWN = "format_unknown"
+NOTE_PARTITION_UNKNOWN = "partition_unknown"
 FS_BLOCKED = "This stick is APFS or NTFS. Use FAT32 or exFAT. Nothing was written."
 STICK_READONLY = "This stick is read-only. Nothing was written."
 UNFINISHED = "Finish or undo the last USB preset write first. Nothing was written."
@@ -335,6 +338,7 @@ def apply_preset(
     journal.usb_before = last_written.usb_stick_records(str(root))
     journal.plan = dict(plan)
     journal.preset_id = str(preset.get("id") or "")
+    journal.export_hashes = dict(export_hashes)
     journal.complete = False
     journal.save()
     try:
@@ -670,12 +674,21 @@ def _plan(
     }
 
 
+def _sync_partial(partial: Path) -> None:
+    """Flush a staged side file before it replaces the previous bytes."""
+    with partial.open("r+b") as handle:
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
 def _publish(journal: "_Journal", root: Path, preset: Mapping[str, object], plan: Mapping[str, object]) -> None:
     """Stage each new file, read it back, then replace the previous bytes."""
-    layout = preset["layout"]
-    music = DEFAULT_MUSIC
-    if isinstance(layout, dict):
-        music = str(layout.get("music_folder") or DEFAULT_MUSIC)
+    music = str(plan.get("music_folder") or "")
+    if not music:
+        layout = preset.get("layout") if isinstance(preset, dict) else None
+        music = DEFAULT_MUSIC
+        if isinstance(layout, dict):
+            music = str(layout.get("music_folder") or DEFAULT_MUSIC)
     deletes = plan.get("deletes")
     writes = plan.get("writes")
     if not isinstance(deletes, list) or not isinstance(writes, list):
@@ -724,12 +737,18 @@ def _publish(journal: "_Journal", root: Path, preset: Mapping[str, object], plan
                 raise LibraryError(VERIFY, 409)
         else:
             raise LibraryError(INVALID, 400)
+        _sync_partial(partial)
         staged.append((dest, partial, item))
+        journal.staged.append(rel)
         journal.save()
+    deleted = set(journal.deleted)
     for item in deletes:
         if not isinstance(item, dict):
             continue
-        dest = root / str(item["rel"])
+        rel = str(item["rel"])
+        if rel in deleted:
+            continue
+        dest = root / rel
         _assert_allowed(root, dest, music)
         journal.remember(dest)
         journal.save()
@@ -1581,13 +1600,19 @@ def inspect_stick(root: Path) -> dict[str, object]:
     blocked = ""
     if readonly:
         blocked = "readonly"
-    elif folded in BLOCKED_FS:
+    elif folded in BLOCKED_FS or "ntfs" in folded or folded.startswith("apfs"):
         blocked = "filesystem"
     warnings: list[str] = []
     if folded in EXFAT_FS:
         warnings.append(NOTE_EXFAT)
     if drive_check.is_fat_filesystem(filesystem) and partition == "guid":
         warnings.append(NOTE_FAT32_GUID)
+    if "hfs" in folded:
+        warnings.append(NOTE_HFS)
+    if not filesystem:
+        warnings.append(NOTE_FORMAT_UNKNOWN)
+    if partition == "unknown":
+        warnings.append(NOTE_PARTITION_UNKNOWN)
     return {
         "filesystem": filesystem,
         "partition_map": partition,
@@ -1651,10 +1676,11 @@ def resume_preset(
     if journal is None or journal.root != root.resolve() or journal.complete:
         raise LibraryError(RESUME_MISSING, 404)
     plan = journal.plan
+    music = str(plan.get("music_folder") or DEFAULT_MUSIC)
     try:
-        preset = _require_preset(journal.preset_id) if journal.preset_id else {"id": "", "layout": {}}
+        preset = _require_preset(journal.preset_id) if journal.preset_id else {"id": "", "layout": {"music_folder": music}}
     except LibraryError:
-        preset = {"id": journal.preset_id, "layout": {}}
+        preset = {"id": journal.preset_id, "layout": {"music_folder": music}}
     if not confirm:
         return {
             "preview": True,
@@ -1670,6 +1696,9 @@ def resume_preset(
         if plan.get("drop_sync") is True:
             _drop_leftover_sync(journal, root)
         _verify(root, plan)
+        if plan.get("drop_sync") is True:
+            _verify_exports_kept(root, journal.export_hashes)
+            _verify_sync_gone(root)
     except LibraryError:
         journal.rollback()
         journal.mark_undone()
@@ -1742,10 +1771,14 @@ class _Journal:
         self.complete = True
         self.plan: dict[str, object] = {}
         self.preset_id = ""
+        self.export_hashes: dict[str, str] = {}
+        self.staged: list[str] = []
 
     def remember(self, dest: Path) -> None:
         """Copy an existing stick file into the journal before it is replaced."""
         rel = dest.resolve().relative_to(self.root).as_posix()
+        if any(row.get("rel") == rel for row in self.preimages):
+            return
         record: dict[str, object] = {"rel": rel, "existed": False}
         try:
             if dest.is_symlink():
@@ -1791,6 +1824,8 @@ class _Journal:
             "complete": self.complete,
             "plan": self.plan,
             "preset_id": self.preset_id,
+            "export_hashes": self.export_hashes,
+            "staged": self.staged,
         }
         (self.folder / "manifest.json").write_text(json.dumps(body), encoding="utf-8")
 
@@ -1824,15 +1859,23 @@ class _Journal:
                 dest.unlink()
         for item in self.preimages:
             rel = str(item["rel"])
-            if rel in published_rels or item.get("existed") is not True:
+            if rel in published_rels:
                 continue
             dest = self.root / rel
             stored = self.folder / "preimage" / rel
-            if stored.is_file() and not dest.exists():
+            if item.get("existed") is True and stored.is_file():
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(stored, dest)
-        for item in self.preimages:
-            rel = str(item["rel"])
+            elif item.get("existed") is not True and dest.is_file() and not dest.is_symlink():
+                dest.unlink()
+        partial_rels = set(self.staged)
+        partial_rels.update(str(item["rel"]) for item in self.preimages)
+        writes = self.plan.get("writes")
+        if isinstance(writes, list):
+            for item in writes:
+                if isinstance(item, dict) and item.get("rel"):
+                    partial_rels.add(str(item["rel"]))
+        for rel in partial_rels:
             partial = self.root / (rel + ".partial")
             partial.unlink(missing_ok=True)
         for rel in sorted(self.created_dirs, key=lambda value: value.count("/"), reverse=True):
@@ -1885,6 +1928,11 @@ class _Journal:
         plan = body.get("plan")
         journal.plan = dict(plan) if isinstance(plan, dict) else {}
         journal.preset_id = str(body.get("preset_id") or "")
+        hashes = body.get("export_hashes")
+        if isinstance(hashes, dict):
+            journal.export_hashes = {str(key): str(value) for key, value in hashes.items()}
+        staged = body.get("staged")
+        journal.staged = [row for row in staged if isinstance(row, str)] if isinstance(staged, list) else []
         usb_before = body.get("usb_before")
         if isinstance(usb_before, dict):
             journal.usb_before = {

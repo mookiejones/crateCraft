@@ -998,13 +998,14 @@ def _darwin_field(text: str, label: str) -> str:
 def _darwin_readonly(root: Path) -> bool:
     """Return whether macOS reports the volume as read-only."""
     text = _darwin_diskutil(root)
-    for label in ("Read-Only Volume", "Volume Read-Only", "Media Read-Only"):
+    saw_no = False
+    for label in ("Read-Only Volume", "Volume Read-Only", "Read-Only Media", "Media Read-Only"):
         value = _darwin_field(text, label).casefold()
         if value in {"yes", "true"}:
             return True
         if value in {"no", "false"}:
-            return False
-    return False
+            saw_no = True
+    return False if saw_no else False
 
 
 def _darwin_partition_map(root: Path) -> str:
@@ -1056,36 +1057,66 @@ def _windows_readonly(root: Path) -> bool:
 def _windows_partition_map(root: Path) -> str:
     """Return ``mbr`` or ``guid`` from the Windows partition style."""
     drive = _windows_root(root).rstrip("\\")
-    handle = ctypes.windll.kernel32.CreateFileW(
-        "\\\\.\\" + drive,
-        0x80000000,
-        0x00000001 | 0x00000002,
-        None,
-        3,
-        0,
-        None,
-    )
-    if handle in (0, -1, 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF):
-        return "unknown"
     try:
-        # PARTITION_INFORMATION_EX is 144 bytes on 64-bit Windows.
-        buf = ctypes.create_string_buffer(144)
-        returned = ctypes.c_uint32(0)
-        ok = ctypes.windll.kernel32.DeviceIoControl(
-            handle,
-            0x00070048,
-            None,
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateFileW.argtypes = [
+            ctypes.c_wchar_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.c_void_p,
+        ]
+        kernel32.CreateFileW.restype = ctypes.c_void_p
+        kernel32.DeviceIoControl.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.POINTER(ctypes.c_uint32),
+            ctypes.c_void_p,
+        ]
+        kernel32.DeviceIoControl.restype = ctypes.c_int
+        kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+        kernel32.CloseHandle.restype = ctypes.c_int
+        # Access 0 is enough for IOCTL_DISK_GET_PARTITION_INFO_EX and does
+        # not require Administrator. GENERIC_READ on \\.\X: does.
+        handle = kernel32.CreateFileW(
+            "\\\\.\\" + drive,
             0,
-            buf,
-            144,
-            ctypes.byref(returned),
+            0x00000001 | 0x00000002,
+            None,
+            3,
+            0,
             None,
         )
-        if not ok:
+        invalid = ctypes.c_void_p(-1).value
+        if handle in (None, 0, invalid):
             return "unknown"
-        style = int.from_bytes(buf.raw[0:4], "little")
-    finally:
-        ctypes.windll.kernel32.CloseHandle(handle)
+        try:
+            # PARTITION_INFORMATION_EX is 144 bytes on 64-bit Windows.
+            buf = ctypes.create_string_buffer(144)
+            returned = ctypes.c_uint32(0)
+            ok = kernel32.DeviceIoControl(
+                handle,
+                0x00070048,
+                None,
+                0,
+                buf,
+                144,
+                ctypes.byref(returned),
+                None,
+            )
+            if not ok:
+                return "unknown"
+            style = int.from_bytes(buf.raw[0:4], "little")
+        finally:
+            kernel32.CloseHandle(handle)
+    except (OSError, AttributeError, ValueError, OverflowError):
+        return "unknown"
     if style == 1:
         return "guid"
     if style == 0:

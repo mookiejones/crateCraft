@@ -16508,6 +16508,10 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_resume_missing": "There is no unfinished USB preset write to finish.",
         "usbPreset.resume": "Finish last write",
         "usbPreset.resumeNone": "There is no unfinished USB preset write to finish.",
+        "usbPreset.resumeConfirm": "Finish the unfinished write on {stick}? Only that stick is written.",
+        "usbPreset.note.format_hfs": "This stick is HFS+. Many CDJs cannot read HFS+.",
+        "usbPreset.note.format_unknown": "The stick filesystem could not be read. Format checks did not run.",
+        "usbPreset.note.partition_unknown": "The partition map could not be read. The FAT32 GUID warning did not run.",
         "usbPreset.resumed": "The unfinished USB preset write finished.",
         "usbPreset.keptTracks": "Kept {count} tracks already on the stick with the same hash.",
         "usbPreset.skippedTracks": "Skipped {count} tracks.",
@@ -21130,6 +21134,10 @@ Error generating stack: ` + x.message + `
         "error.usb_preset_resume_missing": "No hay una escritura de preajuste USB sin terminar.",
         "usbPreset.resume": "Terminar la última escritura",
         "usbPreset.resumeNone": "No hay una escritura de preajuste USB sin terminar.",
+        "usbPreset.resumeConfirm": "¿Terminar la escritura sin acabar en {stick}? Solo se escribe ese USB.",
+        "usbPreset.note.format_hfs": "Este USB es HFS+. Muchos CDJ no pueden leer HFS+.",
+        "usbPreset.note.format_unknown": "No se pudo leer el sistema de archivos del USB. Las comprobaciones de formato no se hicieron.",
+        "usbPreset.note.partition_unknown": "No se pudo leer el mapa de particiones. El aviso de FAT32 GUID no se hizo.",
         "usbPreset.resumed": "La escritura de preajuste USB sin terminar acabó.",
         "usbPreset.keptTracks": "Se conservaron {count} temas que ya están en el USB con el mismo hash.",
         "usbPreset.skippedTracks": "Se omitieron {count} temas.",
@@ -109424,30 +109432,36 @@ ${card.lines.join(`
   }
   async function resumePreset() {
     if (!state.writable) return;
-    let stick = el("usb-preset-stick").value, row = (listing?.unfinished ?? []).find((item) => item.stick === stick) ?? listing?.unfinished?.[0];
-    if (!row?.snapshot_id) {
+    let stick = el("usb-preset-stick").value, row = (listing?.unfinished ?? []).find((item) => item.stick === stick);
+    if (!stick || !row?.snapshot_id) {
       fail2(t("usbPreset.resumeNone"));
       return;
     }
-    busy10 = !0, paintLocks();
-    try {
-      let written = await postJSON("/api/usb-presets", {
-        action: "resume",
-        confirm: !0,
-        stick: row.stick || stick,
-        snapshot_id: row.snapshot_id
-      });
-      lastSnapshot2 = written.snapshot_id || row.snapshot_id, el("usb-preset-status").textContent = written.written ? t("usbPreset.resumed") : t("usbPreset.empty"), paintPlan(written), await loadUsbPresets();
-    } catch (error2) {
-      handle(error2);
-    } finally {
-      busy10 = !1, paintLocks();
+    if (await openConfirm({
+      title: t("usbPreset.resume"),
+      message: t("usbPreset.resumeConfirm", { stick }),
+      confirmLabel: t("usbPreset.resume")
+    })) {
+      busy10 = !0, paintLocks();
+      try {
+        let written = await postJSON("/api/usb-presets", {
+          action: "resume",
+          confirm: !0,
+          stick,
+          snapshot_id: row.snapshot_id
+        });
+        lastSnapshot2 = written.snapshot_id || row.snapshot_id, el("usb-preset-status").textContent = written.written ? t("usbPreset.resumed") : t("usbPreset.empty"), paintPlan(written), await loadUsbPresets();
+      } catch (error2) {
+        handle(error2);
+      } finally {
+        busy10 = !1, paintLocks();
+      }
     }
   }
   async function undoPreset() {
     if (!state.writable) return;
-    let stick = el("usb-preset-stick").value;
-    if (!stick || !lastSnapshot2) {
+    let stick = el("usb-preset-stick").value, unfinished = (listing?.unfinished ?? []).find((item) => item.stick === stick), snapshot5 = lastSnapshot2 || unfinished?.snapshot_id || "";
+    if (!stick || !snapshot5) {
       fail2(t("usbPreset.undoNone"));
       return;
     }
@@ -109462,7 +109476,7 @@ ${card.lines.join(`
           action: "undo",
           confirm: !0,
           stick,
-          snapshot_id: lastSnapshot2
+          snapshot_id: snapshot5
         }), lastSnapshot2 = "", el("usb-preset-status").textContent = t("usbPreset.undone");
       } catch (error2) {
         handle(error2);

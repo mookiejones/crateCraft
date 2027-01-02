@@ -165,11 +165,46 @@ describe("usb stick presets", () => {
     expect(el("usb-preset-report").textContent).toContain(t("usbPreset.note.format_exfat"));
     el("usb-preset-resume").click();
     await vi.waitFor(() => expect(bodies.some((body) => body.action === "resume")).toBe(true));
+    expect(openConfirm).toHaveBeenCalled();
     expect(bodies.find((body) => body.action === "resume")).toMatchObject({
       action: "resume",
       confirm: true,
+      stick: "/Volumes/GIG",
       snapshot_id: "snap-cut",
     });
+  });
+
+  it("undoes an unfinished write after reload and refuses resume on another stick", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+      if (String(input).startsWith("/api/usb-presets") && init?.method === "POST") {
+        bodies.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+        return jsonResponse({ preview: false, written: true, snapshot_id: "snap-cut" });
+      }
+      return jsonResponse({
+        ...listing,
+        connected: [
+          { key: "/Volumes/GIG", name: "GIG", root: "/Volumes/GIG", role: "gig" },
+          { key: "/Volumes/SPARE", name: "SPARE", root: "/Volumes/SPARE", role: "gig" },
+        ],
+        unfinished: [{ stick: "/Volumes/GIG", snapshot_id: "snap-cut", preset_id: "abc" }],
+      });
+    }));
+    await loadUsbPresets();
+    el("usb-preset-stick").value = "/Volumes/GIG";
+    el("usb-preset-undo").click();
+    await vi.waitFor(() => expect(bodies.some((body) => body.action === "undo")).toBe(true));
+    expect(bodies.find((body) => body.action === "undo")).toMatchObject({
+      action: "undo",
+      confirm: true,
+      stick: "/Volumes/GIG",
+      snapshot_id: "snap-cut",
+    });
+    bodies.length = 0;
+    el("usb-preset-stick").value = "/Volumes/SPARE";
+    el("usb-preset-resume").click();
+    await vi.waitFor(() => expect(el("usb-preset-status").textContent).toBe(t("usbPreset.resumeNone")));
+    expect(bodies.some((body) => body.action === "resume")).toBe(false);
   });
 
   it("shows updated vs added counts on the preview", async () => {

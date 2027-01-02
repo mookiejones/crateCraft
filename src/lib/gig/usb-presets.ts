@@ -451,9 +451,16 @@ async function applyPreset(): Promise<void> {
 async function resumePreset(): Promise<void> {
   if (!state.writable) return;
   const stick = el("usb-preset-stick").value;
-  const row = (listing?.unfinished ?? []).find((item) => item.stick === stick) ?? listing?.unfinished?.[0];
-  if (!row?.snapshot_id) {
+  const row = (listing?.unfinished ?? []).find((item) => item.stick === stick);
+  if (!stick || !row?.snapshot_id) {
     fail(t("usbPreset.resumeNone"));
+    return;
+  }
+  if (!(await openConfirm({
+    title: t("usbPreset.resume"),
+    message: t("usbPreset.resumeConfirm", { stick }),
+    confirmLabel: t("usbPreset.resume"),
+  }))) {
     return;
   }
   busy = true;
@@ -462,7 +469,7 @@ async function resumePreset(): Promise<void> {
     const written = await postJSON<Plan>("/api/usb-presets", {
       action: "resume",
       confirm: true,
-      stick: row.stick || stick,
+      stick,
       snapshot_id: row.snapshot_id,
     });
     lastSnapshot = written.snapshot_id || row.snapshot_id;
@@ -480,7 +487,9 @@ async function resumePreset(): Promise<void> {
 async function undoPreset(): Promise<void> {
   if (!state.writable) return;
   const stick = el("usb-preset-stick").value;
-  if (!stick || !lastSnapshot) {
+  const unfinished = (listing?.unfinished ?? []).find((item) => item.stick === stick);
+  const snapshot = lastSnapshot || unfinished?.snapshot_id || "";
+  if (!stick || !snapshot) {
     fail(t("usbPreset.undoNone"));
     return;
   }
@@ -498,7 +507,7 @@ async function undoPreset(): Promise<void> {
       action: "undo",
       confirm: true,
       stick,
-      snapshot_id: lastSnapshot,
+      snapshot_id: snapshot,
     });
     lastSnapshot = "";
     el("usb-preset-status").textContent = t("usbPreset.undone");

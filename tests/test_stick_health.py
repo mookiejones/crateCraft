@@ -556,6 +556,20 @@ class StickWriteProbeTests(unittest.TestCase):
             self.assertEqual(stick_health.partition_map_of(root), "guid")
             self.assertTrue(stick_health.volume_readonly(root))
 
+        def media_readonly(argv: list[str], **_kwargs: object) -> object:
+            completed = unittest.mock.Mock()
+            completed.returncode = 0
+            completed.stdout = (
+                "   Read-Only Volume:        No\n"
+                "   Read-Only Media:         Yes\n"
+            )
+            return completed
+
+        with patch("stick_health._host_os", return_value="darwin"), patch(
+            "stick_health.subprocess.run", side_effect=media_readonly
+        ):
+            self.assertTrue(stick_health.volume_readonly(root))
+
         with patch("stick_health._host_os", return_value="linux"), patch(
             "stick_health.subprocess.run", side_effect=fake_run
         ) as diskutil:
@@ -582,10 +596,16 @@ class StickWriteProbeTests(unittest.TestCase):
             return 1
 
         kernel.DeviceIoControl.side_effect = ioctl
-        windll = unittest.mock.Mock()
-        windll.kernel32 = kernel
         with patch("stick_health._host_os", return_value="windows"), patch(
             "stick_health.ctypes.WinDLL", return_value=kernel, create=True
-        ), patch("stick_health.ctypes.windll", windll, create=True):
+        ):
             self.assertTrue(stick_health.volume_readonly(root))
             self.assertEqual(stick_health.partition_map_of(root), "guid")
+            kernel.CreateFileW.assert_called()
+            self.assertEqual(kernel.CreateFileW.call_args[0][1], 0)
+
+        kernel.CreateFileW.side_effect = OSError("access denied")
+        with patch("stick_health._host_os", return_value="windows"), patch(
+            "stick_health.ctypes.WinDLL", return_value=kernel, create=True
+        ):
+            self.assertEqual(stick_health.partition_map_of(root), "unknown")
